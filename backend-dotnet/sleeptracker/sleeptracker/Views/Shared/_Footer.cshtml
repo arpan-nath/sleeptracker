@@ -1,6 +1,10 @@
 @* Views/Shared/_Footer.cshtml — pied de page global SleepTrack (Bootstrap 5.3) *@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<sleeptracker.SharedResource> L
+@{
+    // Mêmes règles que le header : les pages réservées aux membres ne sont proposées qu'une fois connecté
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+}
 
 <footer class="st-footer">
     <div class="container-xxl">
@@ -49,9 +53,13 @@
             <nav class="col-6 col-lg-3" aria-labelledby="st-footer-nav">
                 <h2 class="st-footer__title" id="st-footer-nav">@L["Navigate"]</h2>
                 <ul class="list-unstyled st-footer__links">
-                    <li><a asp-area="" asp-controller="Dashboard" asp-action="Index">@L["Dashboard"]</a></li>
-                    <li><a asp-area="" asp-controller="Credits" asp-action="Index">@L["AI credits"]</a></li>
-                    <li><a asp-area="" asp-controller="Reports" asp-action="Index">@L["Reports"]</a></li>
+                    @if (isAuthenticated)
+                    {
+                        <li><a asp-area="" asp-controller="Dashboard" asp-action="Index">@L["Dashboard"]</a></li>
+                        <li><a asp-area="" asp-controller="Tracking" asp-action="Index">@L["Tracking"]</a></li>
+                        <li><a asp-area="" asp-controller="Credits" asp-action="Index">@L["AI credits"]</a></li>
+                        <li><a asp-area="" asp-controller="Reports" asp-action="Index">@L["Reports"]</a></li>
+                    }
                     <li><a asp-area="" asp-controller="Articles" asp-action="Index">@L["Blog"]</a></li>
                     <li><a asp-area="" asp-controller="Equipment" asp-action="Index">@L["Shop"]</a></li>
                 </ul>

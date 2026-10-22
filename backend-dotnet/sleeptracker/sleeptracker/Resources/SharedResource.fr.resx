@@ -43,6 +43,9 @@
   <data name="My credits" xml:space="preserve">
     <value>Mes crédits</value>
   </data>
+  <data name="Account menu" xml:space="preserve">
+    <value>Menu du compte</value>
+  </data>
   <data name="Log out" xml:space="preserve">
     <value>Se déconnecter</value>
   </data>

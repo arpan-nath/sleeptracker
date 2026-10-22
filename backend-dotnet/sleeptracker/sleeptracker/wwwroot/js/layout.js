@@ -11,21 +11,23 @@
     const stagger = (value) => (hasAnime ? window.anime.stagger(value) : 0);
 
     // --- Thème clair/sombre (Bootstrap 5.3 : data-bs-theme) ---
-    const themeBtn = document.querySelector("[data-st-theme-toggle]");
+    // Deux boutons : un dans la barre (≥ sm), un dans le menu burger (< sm)
+    const themeBtns = document.querySelectorAll("[data-st-theme-toggle]");
+    let fadeTimer;
     function applyTheme(theme) {
         root.setAttribute("data-bs-theme", theme);
-        themeBtn?.setAttribute("aria-pressed", String(theme === "dark"));
+        themeBtns.forEach(btn => btn.setAttribute("aria-pressed", String(theme === "dark")));
     }
     applyTheme(root.getAttribute("data-bs-theme") || "light");
 
-    themeBtn?.addEventListener("click", () => {
+    themeBtns.forEach(themeBtn => themeBtn.addEventListener("click", () => {
         const next = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
 
         // Fondu des couleurs pendant le changement (sauf si « réduire les animations »)
         if (!reduceMotion) {
             root.classList.add("st-theme-fading");
-            clearTimeout(themeBtn._fadeTimer);
-            themeBtn._fadeTimer = setTimeout(() => root.classList.remove("st-theme-fading"), 350);
+            clearTimeout(fadeTimer);
+            fadeTimer = setTimeout(() => root.classList.remove("st-theme-fading"), 350);
         }
         applyTheme(next);
         try { localStorage.setItem(THEME_KEY, next); } catch { /* stockage indisponible */ }
@@ -35,7 +37,7 @@
             duration: 450,
             ease: "outBack"
         });
-    });
+    }));
 
     // --- Langue : soumission automatique ---
     document.querySelectorAll("[data-st-autosubmit]").forEach(select =>
