@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Skip to content" xml:space="preserve">
+    <value>Ir al contenido</value>
+  </data>
+  <data name="Main navigation" xml:space="preserve">
+    <value>Navegación principal</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Panel</value>
+  </data>
+  <data name="Tracking" xml:space="preserve">
+    <value>Seguimiento</value>
+  </data>
+  <data name="AI credits" xml:space="preserve">
+    <value>Créditos IA</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>Informes</value>
+  </data>
+  <data name="Blog" xml:space="preserve">
+    <value>Blog</value>
+  </data>
+  <data name="Shop" xml:space="preserve">
+    <value>Tienda</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="Toggle theme" xml:space="preserve">
+    <value>Cambiar tema</value>
+  </data>
+  <data name="My profile" xml:space="preserve">
+    <value>Mi perfil</value>
+  </data>
+  <data name="My credits" xml:space="preserve">
+    <value>Mis créditos</value>
+  </data>
+  <data name="Log out" xml:space="preserve">
+    <value>Cerrar sesión</value>
+  </data>
+  <data name="Log in" xml:space="preserve">
+    <value>Iniciar sesión</value>
+  </data>
+  <data name="Sign up" xml:space="preserve">
+    <value>Registrarse</value>
+  </data>
+  <data name="Open menu" xml:space="preserve">
+    <value>Abrir menú</value>
+  </data>
+  <data name="Footer tagline" xml:space="preserve">
+    <value>Sigue tus hábitos de sueño y mejora tu calidad de vida. Únete a nuestra comunidad de durmientes informados.</value>
+  </data>
+  <data name="Social networks" xml:space="preserve">
+    <value>Redes sociales</value>
+  </data>
+  <data name="Navigate" xml:space="preserve">
+    <value>Navegar</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="Our mission" xml:space="preserve">
+    <value>Nuestra misión</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Privacidad</value>
+  </data>
+  <data name="Terms of use" xml:space="preserve">
+    <value>Condiciones de uso</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contacto</value>
+  </data>
+  <data name="All rights reserved." xml:space="preserve">
+    <value>Todos los derechos reservados.</value>
+  </data>
+  <data name="Made with care for sleepers around the world" xml:space="preserve">
+    <value>Pensado con cuidado para los durmientes de todo el mundo</value>
+  </data>
+</root>

@@ -1,0 +1,218 @@
+/* wwwroot/css/layout.css — header + footer SleepTrack (par-dessus Bootstrap 5.3)
+   Charger APRÈS bootstrap.min.css. */
+
+/* ---------- Tokens + surcharge des variables Bootstrap ---------- */
+:root,
+:root[data-bs-theme="light"] {
+    --st-brand: #d9603b;
+    --st-brand-hover: #c4532f;
+    --st-muted: #64748b;
+    --st-subtle: #94a3b8;
+    --st-soft: #f5f3ff;
+    --st-accent-line: #f6dff0;
+    --st-font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font-brand: "Fraunces", Georgia, serif;
+
+    --bs-body-font-family: var(--st-font);
+    --bs-body-bg: #fffdfb;
+    --bs-body-color: #2d3748;
+    --bs-secondary-bg: #ffffff;
+    --bs-border-color: #e9e6ef;
+    --bs-link-color: var(--st-brand);
+    --bs-link-hover-color: var(--st-brand-hover);
+    --bs-link-color-rgb: 217, 96, 59;
+    --bs-link-hover-color-rgb: 196, 83, 47;
+    --bs-focus-ring-color: rgba(217, 96, 59, .35);
+}
+
+:root[data-bs-theme="dark"] {
+    --st-muted: #a0aec0;
+    --st-subtle: #7c8799;
+    --st-soft: #242838;
+    --st-accent-line: #2a2f3d;
+
+    --bs-body-bg: #12141c;
+    --bs-body-color: #e5e7eb;
+    --bs-secondary-bg: #1a1d28;
+    --bs-border-color: #2a2f3d;
+}
+
+/* ---------- Bouton marque (en plus de .btn) ---------- */
+.btn-st {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--st-brand);
+    --bs-btn-border-color: var(--st-brand);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--st-brand-hover);
+    --bs-btn-hover-border-color: var(--st-brand-hover);
+    --bs-btn-active-bg: var(--st-brand-hover);
+    --bs-btn-active-border-color: var(--st-brand-hover);
+    --bs-btn-focus-shadow-rgb: 217, 96, 59;
+    font-weight: 600;
+}
+
+.st-skip {
+    position: absolute; left: 16px; top: 12px; z-index: 1100;
+    padding: 8px 14px; border-radius: 8px;
+    background: var(--st-brand); color: #fff;
+}
+
+/* ---------- Logo ---------- */
+.st-brand {
+    display: inline-flex; align-items: center; gap: 12px;
+    color: var(--st-brand); text-decoration: none;
+}
+.st-brand:hover { color: var(--st-brand); }
+.st-brand__icon {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--st-brand); color: #fff;
+}
+.st-brand__name {
+    font-family: var(--st-font-brand);
+    font-weight: 700; font-size: 1.5rem; letter-spacing: -.01em;
+}
+
+/* ---------- Header ---------- */
+.st-header {
+    background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+    backdrop-filter: saturate(160%) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s, box-shadow .2s;
+}
+.st-header.is-scrolled {
+    border-bottom-color: var(--bs-border-color);
+    box-shadow: 0 2px 12px rgba(45, 55, 72, .06);
+}
+.st-header .navbar { min-height: 72px; }
+
+.st-header .navbar-nav {
+    --bs-nav-link-color: var(--bs-body-color);
+    --bs-nav-link-hover-color: var(--st-brand);
+    --bs-navbar-active-color: var(--st-brand);
+    --bs-nav-link-font-weight: 500;
+    gap: 4px;
+}
+.st-header .nav-link { font-size: 1.05rem; padding-inline: 12px !important; border-radius: 8px; }
+.st-header .nav-link.active { font-weight: 700; }
+
+/* Langue */
+.st-lang .form-select {
+    width: auto; min-width: 74px;
+    border-radius: 12px; font-weight: 600;
+    background-color: var(--bs-secondary-bg);
+}
+
+/* Bouton icône (thème, burger) */
+.st-icon-btn {
+    display: inline-grid; place-items: center;
+    width: 40px; height: 40px; padding: 0;
+    border: 0; border-radius: 50%;
+    color: var(--st-subtle); background: transparent;
+}
+.st-icon-btn:hover { color: var(--st-brand); background: var(--st-soft); }
+.st-icon-btn.navbar-toggler { color: var(--bs-body-color); border: 0; }
+.st-icon-btn .navbar-toggler-icon { width: 22px; height: 22px; }
+.st-icon-btn.navbar-toggler:focus { box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+.st-icon-moon { display: none; }
+[data-bs-theme="dark"] .st-icon-sun { display: none; }
+[data-bs-theme="dark"] .st-icon-moon { display: block; }
+
+/* Menu utilisateur */
+.st-user-toggle {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 2px 6px 2px 2px; border: 0; border-radius: 999px;
+    color: var(--bs-body-color);
+}
+.st-user-toggle::after { color: var(--st-subtle); }
+.st-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--st-brand);
+}
+.st-avatar--initial {
+    display: grid; place-items: center;
+    background: var(--st-soft); color: var(--st-brand); font-weight: 700;
+}
+.st-dropdown {
+    --bs-dropdown-min-width: 200px;
+    --bs-dropdown-padding-x: .5rem;
+    --bs-dropdown-border-radius: 12px;
+    --bs-dropdown-link-hover-bg: var(--st-soft);
+    --bs-dropdown-link-hover-color: var(--st-brand);
+    --bs-dropdown-link-active-bg: var(--st-brand);
+    box-shadow: 0 10px 30px rgba(45, 55, 72, .12);
+}
+.st-dropdown .dropdown-item { border-radius: 8px; padding-block: .55rem; }
+
+/* ---------- Footer ---------- */
+.st-footer {
+    margin-top: 80px;
+    padding: 60px 0 28px;
+    background: var(--bs-secondary-bg);
+    border-top: 1px solid var(--st-accent-line);
+}
+.st-footer__tagline {
+    max-width: 420px;
+    color: var(--st-muted); line-height: 1.75;
+    margin: 18px 0 22px;
+}
+.st-social {
+    display: grid; place-items: center;
+    width: 46px; height: 46px; border-radius: 12px;
+    background: var(--st-soft); color: var(--st-muted);
+    transition: color .15s;
+}
+.st-social:hover { color: var(--st-brand); }
+
+.st-footer__title {
+    margin-bottom: 20px;
+    font-size: .95rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .12em;
+    color: var(--st-subtle);
+}
+.st-footer__links { display: grid; gap: 14px; margin: 0; }
+.st-footer .st-footer__links a { color: var(--st-muted); text-decoration: none; font-size: 1.05rem; }
+.st-footer .st-footer__links a:hover { color: var(--st-brand); }
+
+.st-footer__bottom {
+    margin-top: 48px; padding-top: 28px;
+    border-top: 1px solid var(--bs-border-color);
+    color: var(--st-subtle); font-size: .92rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1199.98px) {           /* < xl : menu burger */
+    .st-header .navbar-collapse {
+        margin-top: 8px; padding: 8px 0 16px;
+        border-top: 1px solid var(--bs-border-color);
+    }
+    .st-header .nav-link { padding-block: 12px; }
+}
+
+@media (max-width: 480px) {
+    .st-brand { gap: 8px; }
+    .st-brand__icon { width: 36px; height: 36px; }
+    .st-brand__name { font-size: 1.15rem; }
+    .st-lang .form-select { min-width: 64px; padding-left: 10px; }
+    .st-avatar, .st-icon-btn { width: 36px; height: 36px; }
+    .st-user-toggle::after { display: none; }
+}
+
+@media (max-width: 360px) {
+    .st-header .st-brand__name { display: none; }
+}
+
+/* ---------- Transition clair ↔ sombre ----------
+   Classe ajoutée sur <html> par layout.js pendant ~350 ms seulement,
+   pour éviter de ralentir la page le reste du temps. */
+.st-theme-fading,
+.st-theme-fading *,
+.st-theme-fading *::before,
+.st-theme-fading *::after {
+    transition: background-color .3s ease, color .3s ease,
+                border-color .3s ease, fill .3s ease, stroke .3s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

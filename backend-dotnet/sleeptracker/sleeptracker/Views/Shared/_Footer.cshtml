@@ -1,0 +1,76 @@
+@* Views/Shared/_Footer.cshtml — pied de page global SleepTrack (Bootstrap 5.3) *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<sleeptracker.SharedResource> L
+
+<footer class="st-footer">
+    <div class="container-xxl">
+        <div class="row gy-5">
+
+            <div class="col-12 col-lg-6">
+                <a class="st-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="st-brand__icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </span>
+                    <span class="st-brand__name">SleepTrack</span>
+                </a>
+                <p class="st-footer__tagline">@L["Footer tagline"]</p>
+
+                <ul class="list-unstyled d-flex gap-3 mb-0" aria-label="@L["Social networks"]">
+                    <li>
+                        <a class="st-social" href="#" aria-label="X / Twitter" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z" />
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="st-social" href="#" aria-label="Facebook" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8h3.3Z" />
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="st-social" href="#" aria-label="Instagram" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="5" />
+                                <circle cx="12" cy="12" r="4" />
+                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                            </svg>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <nav class="col-6 col-lg-3" aria-labelledby="st-footer-nav">
+                <h2 class="st-footer__title" id="st-footer-nav">@L["Navigate"]</h2>
+                <ul class="list-unstyled st-footer__links">
+                    <li><a asp-area="" asp-controller="Dashboard" asp-action="Index">@L["Dashboard"]</a></li>
+                    <li><a asp-area="" asp-controller="Credits" asp-action="Index">@L["AI credits"]</a></li>
+                    <li><a asp-area="" asp-controller="Reports" asp-action="Index">@L["Reports"]</a></li>
+                    <li><a asp-area="" asp-controller="Articles" asp-action="Index">@L["Blog"]</a></li>
+                    <li><a asp-area="" asp-controller="Equipment" asp-action="Index">@L["Shop"]</a></li>
+                </ul>
+            </nav>
+
+            <nav class="col-6 col-lg-3" aria-labelledby="st-footer-about">
+                <h2 class="st-footer__title" id="st-footer-about">@L["About"]</h2>
+                <ul class="list-unstyled st-footer__links">
+                    <li><a asp-area="" asp-controller="Home" asp-action="Mission">@L["Our mission"]</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Privacy">@L["Privacy"]</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Terms">@L["Terms of use"]</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Contact">@L["Contact"]</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="st-footer__bottom d-flex flex-column flex-md-row justify-content-between gap-2">
+            <p class="mb-0">&copy; @DateTime.Now.Year SleepTrack. @L["All rights reserved."]</p>
+            <p class="mb-0">@L["Made with care for sleepers around the world"]</p>
+        </div>
+    </div>
+</footer>

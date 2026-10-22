@@ -1,0 +1,140 @@
+@* Views/Shared/_Header.cshtml — en-tête global SleepTrack (Bootstrap 5.3) *@
+@using System.Globalization
+@using System.Security.Claims
+@using Microsoft.Extensions.Localization
+@* Ajuster le namespace si votre projet ne s'appelle pas « Sleeptrack » *@
+@inject IStringLocalizer<sleeptracker.SharedResource> L
+@{
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    bool IsActive(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+
+    // Liens de navigation selon l'état de connexion et le rôle
+    var navLinks = new List<(string Controller, string Label)>();
+    if (isAuthenticated)
+    {
+        navLinks.Add(("Dashboard", L["Dashboard"].Value));
+        navLinks.Add(("Tracking", L["Tracking"].Value));
+        navLinks.Add(("Credits", L["AI credits"].Value));
+        navLinks.Add(("Reports", L["Reports"].Value));
+    }
+    navLinks.Add(("Articles", L["Blog"].Value));
+    navLinks.Add(("Equipment", L["Shop"].Value));
+    if (User.IsInRole("Admin"))
+    {
+        navLinks.Add(("Admin", L["Admin"].Value));
+    }
+
+    // Nom affiché / avatar : claims optionnels (à alimenter via un UserClaimsPrincipalFactory)
+    var displayName = User.FindFirstValue("display_name")
+                      ?? User.Identity?.Name?.Split('@')[0]
+                      ?? string.Empty;
+    var avatarUrl = User.FindFirstValue("avatar_url");
+    var initial = string.IsNullOrEmpty(displayName) ? "?" : displayName[..1].ToUpperInvariant();
+
+    var languages = new[] { "fr", "en", "es" };
+    var currentLang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+<a class="visually-hidden-focusable st-skip" href="#main">@L["Skip to content"]</a>
+
+<header class="st-header sticky-top" data-st-header>
+    <nav class="navbar navbar-expand-xl" aria-label="@L["Main navigation"]">
+        <div class="container-xxl">
+
+            <a class="navbar-brand st-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="st-brand__icon" data-st-logo aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </span>
+                <span class="st-brand__name">SleepTrack</span>
+            </a>
+
+            @* Actions : à droite sur desktop, à côté du logo sur mobile *@
+            <div class="d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
+                <form class="st-lang" method="post"
+                      asp-area="" asp-controller="Culture" asp-action="Set" asp-route-returnUrl="@returnUrl">
+                    <label class="visually-hidden" for="st-lang-select">@L["Language"]</label>
+                    <select id="st-lang-select" name="culture" class="form-select form-select-sm" data-st-autosubmit>
+                        @foreach (var lang in languages)
+                        {
+                            <option value="@lang" selected="@(lang == currentLang)">@lang.ToUpperInvariant()</option>
+                        }
+                    </select>
+                    <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">OK</button></noscript>
+                </form>
+
+                <button type="button" class="btn st-icon-btn" data-st-theme-toggle
+                        aria-label="@L["Toggle theme"]" aria-pressed="false">
+                    <svg class="st-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <svg class="st-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </button>
+
+                @if (isAuthenticated)
+                {
+                    <div class="dropdown">
+                        <button class="btn st-user-toggle dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                            @if (!string.IsNullOrEmpty(avatarUrl))
+                            {
+                                <img class="st-avatar" src="@avatarUrl" alt="" width="40" height="40" />
+                            }
+                            else
+                            {
+                                <span class="st-avatar st-avatar--initial" aria-hidden="true">@initial</span>
+                            }
+                            <span class="d-none d-sm-inline fw-semibold">@displayName</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end st-dropdown">
+                            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">@L["My profile"]</a></li>
+                            <li><a class="dropdown-item" asp-area="" asp-controller="Credits" asp-action="Index">@L["My credits"]</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" asp-area="Identity" asp-page="/Account/Logout"
+                                      asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                    <button type="submit" class="dropdown-item text-danger">@L["Log out"]</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-outline-secondary d-none d-md-inline-flex" asp-area="Identity" asp-page="/Account/Login">@L["Log in"]</a>
+                    <a class="btn btn-st" asp-area="Identity" asp-page="/Account/Register">@L["Sign up"]</a>
+                }
+
+                <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#st-nav" aria-controls="st-nav" aria-expanded="false"
+                        aria-label="@L["Open menu"]">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="st-nav">
+                <ul class="navbar-nav mx-auto">
+                    @foreach (var link in navLinks)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(IsActive(link.Controller) ? "active" : null)"
+                               asp-area="" asp-controller="@link.Controller" asp-action="Index"
+                               aria-current="@(IsActive(link.Controller) ? "page" : null)">@link.Label</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
