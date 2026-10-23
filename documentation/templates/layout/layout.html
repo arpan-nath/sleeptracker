@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<!--
+    documentation/templates/layout/layout.html — template statique du layout SleepTrack (header + footer)
+    Header + footer du site, rendus en français. Version Razor équivalente : branche 1-layout-razor.
+    Ce template est la référence du design pour l'instant.
+-->
+<html lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Layout - SleepTrack</title>
+
+    <!-- Applique le thème avant l'affichage (évite le flash blanc en mode sombre) -->
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem("st-theme"); } catch (e) {}
+            if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-bs-theme", t);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+    <!-- Bootstrap 5.3.3 (même version que wwwroot/lib/bootstrap de l'app) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="../shared/variables.css"/>
+    <link rel="stylesheet" href="../shared/components.css"/>
+    <link rel="stylesheet" href="layout.css"/>
+</head>
+<body>
+
+<a class="visually-hidden-focusable st-skip" href="#main">Aller au contenu</a>
+
+<!-- ===================== HEADER (visiteur non connecté) ===================== -->
+<header class="st-header sticky-top" data-st-header>
+    <nav class="navbar navbar-expand-xl" aria-label="Navigation principale">
+        <div class="container-xxl">
+
+            <a class="navbar-brand st-brand" href="/">
+                <span class="st-brand__icon" data-st-logo aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </span>
+                <span class="st-brand__name">SleepTrack</span>
+            </a>
+
+            <!-- Actions : à droite sur desktop, à côté du logo sur mobile -->
+            <div class="st-header__actions d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
+                <!-- Langue + thème dans la barre (≥ sm) -->
+                <div class="d-none d-sm-flex align-items-center gap-2">
+                    <form class="st-lang" method="post" action="/Culture/Set?returnUrl=%2F">
+                        <label class="visually-hidden" for="st-lang-select">Langue</label>
+                        <select id="st-lang-select" name="culture" class="form-select form-select-sm" data-st-autosubmit>
+                            <option value="fr" lang="fr" selected>FR</option>
+                            <option value="en" lang="en">EN</option>
+                            <option value="es" lang="es">ES</option>
+                        </select>
+                        <noscript><button type="submit" class="btn btn-sm btn-st-ghost">OK</button></noscript>
+                    </form>
+
+                    <button type="button" class="btn st-icon-btn" data-st-theme-toggle
+                            aria-label="Changer le thème" aria-pressed="false">
+                        <svg class="st-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                        </svg>
+                        <svg class="st-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </button>
+                </div>
+
+                <a class="btn btn-st-ghost d-none d-md-inline-flex" href="/Identity/Account/Login">Connexion</a>
+                <a class="btn btn-st" href="/Identity/Account/Register">Inscription</a>
+
+                <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#st-nav" aria-controls="st-nav" aria-expanded="false"
+                        aria-label="Ouvrir le menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="st-nav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="/Articles">Blog</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Equipment">Boutique</a></li>
+                </ul>
+                <!-- Langue + thème dans le menu burger (< sm), faute de place sur téléphone -->
+                <div class="st-menu-prefs d-flex d-sm-none align-items-center gap-2">
+                    <form class="st-lang" method="post" action="/Culture/Set?returnUrl=%2F">
+                        <label class="visually-hidden" for="st-lang-select-menu">Langue</label>
+                        <select id="st-lang-select-menu" name="culture" class="form-select form-select-sm" data-st-autosubmit>
+                            <option value="fr" lang="fr" selected>FR</option>
+                            <option value="en" lang="en">EN</option>
+                            <option value="es" lang="es">ES</option>
+                        </select>
+                        <noscript><button type="submit" class="btn btn-sm btn-st-ghost">OK</button></noscript>
+                    </form>
+
+                    <button type="button" class="btn st-icon-btn" data-st-theme-toggle
+                            aria-label="Changer le thème" aria-pressed="false">
+                        <svg class="st-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                        </svg>
+                        <svg class="st-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main id="main" role="main" class="container-xxl pb-3">
+
+    <!-- Le contenu de chaque page (RenderBody) va ici -->
+    <section class="py-5">
+        <h1 class="display-6">Contenu de la page</h1>
+        <p class="text-body-secondary mb-0">
+            Dans l'application, chaque vue Razor est insérée ici par <code>@RenderBody()</code>.
+        </p>
+    </section>
+
+    <!-- ========== VARIANTE : header d'un membre connecté (rôle Admin) ==========
+         Dans l'application, c'est le même _Header.cshtml : les liens Tableau de bord, Suivi,
+         Crédits IA et Rapports n'apparaissent qu'une fois connecté, Admin seulement avec le rôle « Admin ».
+         Ici, il n'est pas collant (sticky) pour ne pas se superposer au premier header. -->
+    <section class="py-4">
+        <h2 class="h5 mb-3">Variante : membre connecté (rôle Admin)</h2>
+        <div class="border rounded-3 overflow-visible">
+            <header class="st-header">
+                <nav class="navbar navbar-expand-xl" aria-label="Navigation principale (exemple membre)">
+                    <div class="container-xxl">
+
+                        <a class="navbar-brand st-brand" href="/">
+                            <span class="st-brand__icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                </svg>
+                            </span>
+                            <span class="st-brand__name">SleepTrack</span>
+                        </a>
+
+                        <div class="st-header__actions d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
+                            <div class="d-none d-sm-flex align-items-center gap-2">
+                                <form class="st-lang" method="post" action="/Culture/Set?returnUrl=%2F">
+                                    <label class="visually-hidden" for="st-lang-select-membre">Langue</label>
+                                    <select id="st-lang-select-membre" name="culture" class="form-select form-select-sm">
+                                        <option value="fr" lang="fr" selected>FR</option>
+                                        <option value="en" lang="en">EN</option>
+                                        <option value="es" lang="es">ES</option>
+                                    </select>
+                                </form>
+                                <button type="button" class="btn st-icon-btn" data-st-theme-toggle
+                                        aria-label="Changer le thème" aria-pressed="false">
+                                    <svg class="st-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="4" />
+                                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                                    </svg>
+                                    <svg class="st-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Menu utilisateur : avatar (ou initiale) + nom. Le nom vient du claim « display_name »,
+                                 sinon du début du courriel ; l'image du claim « avatar_url ». -->
+                            <div class="dropdown">
+                                <button class="btn st-user-toggle dropdown-toggle" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false"
+                                        aria-label="sophie, Menu du compte">
+                                    <span class="st-avatar st-avatar--initial" aria-hidden="true">S</span>
+                                    <span class="st-user-name d-none d-sm-inline-block fw-semibold">sophie</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end st-dropdown">
+                                    <li><span class="dropdown-header text-truncate">sophie</span></li>
+                                    <li><a class="dropdown-item" href="/Identity/Account/Manage">Mon profil</a></li>
+                                    <li><a class="dropdown-item" href="/Credits">Mes crédits</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form method="post" action="/Identity/Account/Logout?returnUrl=%2F">
+                                            <button type="submit" class="dropdown-item text-danger">Se déconnecter</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#st-nav-membre" aria-controls="st-nav-membre" aria-expanded="false"
+                                    aria-label="Ouvrir le menu">
+                                <span class="navbar-toggler-icon"></span>
+                            </button>
+                        </div>
+
+                        <div class="collapse navbar-collapse" id="st-nav-membre">
+                            <ul class="navbar-nav mx-auto">
+                                <!-- Lien actif : class « active » + aria-current="page" (détecté par le nom du contrôleur) -->
+                                <li class="nav-item"><a class="nav-link active" href="/Dashboard" aria-current="page">Tableau de bord</a></li>
+                                <li class="nav-item"><a class="nav-link" href="/Tracking">Suivi</a></li>
+                                <li class="nav-item"><a class="nav-link" href="/Credits">Crédits IA</a></li>
+                                <li class="nav-item"><a class="nav-link" href="/Reports">Rapports</a></li>
+                                <li class="nav-item"><a class="nav-link" href="/Articles">Blog</a></li>
+                                <li class="nav-item"><a class="nav-link" href="/Equipment">Boutique</a></li>
+                                <li class="nav-item"><a class="nav-link" href="/Admin">Admin</a></li>
+                            </ul>
+                            <div class="st-menu-prefs d-flex d-sm-none align-items-center gap-2">
+                                <form class="st-lang" method="post" action="/Culture/Set?returnUrl=%2F">
+                                    <label class="visually-hidden" for="st-lang-select-membre-menu">Langue</label>
+                                    <select id="st-lang-select-membre-menu" name="culture" class="form-select form-select-sm">
+                                        <option value="fr" lang="fr" selected>FR</option>
+                                        <option value="en" lang="en">EN</option>
+                                        <option value="es" lang="es">ES</option>
+                                    </select>
+                                </form>
+                                <button type="button" class="btn st-icon-btn" data-st-theme-toggle
+                                        aria-label="Changer le thème" aria-pressed="false">
+                                    <svg class="st-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="4" />
+                                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                                    </svg>
+                                    <svg class="st-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </header>
+        </div>
+    </section>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="st-footer">
+    <div class="container-xxl">
+        <div class="row gy-5">
+
+            <div class="col-12 col-lg-6">
+                <a class="st-brand" href="/">
+                    <span class="st-brand__icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </span>
+                    <span class="st-brand__name">SleepTrack</span>
+                </a>
+                <p class="st-footer__tagline">Suivez vos habitudes de sommeil, améliorez votre qualité de vie. Rejoignez notre communauté de dormeurs avertis.</p>
+
+                <ul class="list-unstyled d-flex gap-3 mb-0" aria-label="Réseaux sociaux">
+                    <li>
+                        <a class="st-social" href="#" aria-label="X / Twitter" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z" />
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="st-social" href="#" aria-label="Facebook" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8h3.3Z" />
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="st-social" href="#" aria-label="Instagram" rel="noopener">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="5" />
+                                <circle cx="12" cy="12" r="4" />
+                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                            </svg>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <nav class="col-6 col-lg-3" aria-labelledby="st-footer-nav">
+                <h2 class="st-footer__title" id="st-footer-nav">Naviguer</h2>
+                <ul class="list-unstyled st-footer__links">
+                    <!-- Membre connecté seulement : Tableau de bord, Suivi, Crédits IA, Rapports -->
+                    <li><a href="/Articles">Blog</a></li>
+                    <li><a href="/Equipment">Boutique</a></li>
+                </ul>
+            </nav>
+
+            <nav class="col-6 col-lg-3" aria-labelledby="st-footer-about">
+                <h2 class="st-footer__title" id="st-footer-about">À propos</h2>
+                <ul class="list-unstyled st-footer__links">
+                    <li><a href="/Home/Mission">Notre mission</a></li>
+                    <li><a href="/Home/Privacy">Confidentialité</a></li>
+                    <li><a href="/Home/Terms">Conditions d’utilisation</a></li>
+                    <li><a href="/Home/Contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="st-footer__bottom d-flex flex-column flex-md-row justify-content-between gap-2">
+            <p class="mb-0">&copy; 2026 SleepTrack. Tous droits réservés.</p>
+            <p class="mb-0">Pensé avec soin pour les dormeurs du monde entier</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4/dist/bundles/anime.umd.min.js"></script>
+<script src="layout.js"></script>
+</body>
+</html>

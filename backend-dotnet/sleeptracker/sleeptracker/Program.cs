@@ -1,22 +1,7 @@
-using System.Globalization;
-using Microsoft.AspNetCore.Localization;
-
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
-builder.Services.AddControllersWithViews()
-    .AddViewLocalization()
-    .AddDataAnnotationsLocalization(o =>
-        o.DataAnnotationLocalizerProvider = (_, f) => f.Create(typeof(sleeptracker.SharedResource)));
-
-var cultures = new[] { "fr", "en", "es" }.Select(c => new CultureInfo(c)).ToList();
-builder.Services.Configure<RequestLocalizationOptions>(o =>
-{
-    o.DefaultRequestCulture = new RequestCulture("fr");
-    o.SupportedCultures = cultures;
-    o.SupportedUICultures = cultures;
-    o.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
-});
+// Add services to the container.
+builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
@@ -29,7 +14,6 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseRequestLocalization();
 app.UseRouting();
 
 app.UseAuthorization();

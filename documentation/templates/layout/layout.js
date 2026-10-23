@@ -1,4 +1,4 @@
-// wwwroot/js/layout.js — interactions du header/footer
+// documentation/templates/layout/layout.js — interactions du header/footer (thème, langue, animations)
 // Dépendances : bootstrap.bundle.min.js (dropdown, collapse) et anime.js v4 (UMD, global « anime »).
 (function () {
     const root = document.documentElement;

@@ -1,0 +1,72 @@
+/* documentation/templates/shared/variables.css — tokens SleepTrack (couleurs, polices, tailles)
+   Référence du design pour tous les templates (= section « Tokens » de wwwroot/css/layout.css, branche 1-layout-razor).
+   Charger APRÈS bootstrap.min.css, dans tous les templates. */
+
+/* ---------- Tokens + surcharge des variables Bootstrap ---------- */
+:root,
+:root[data-bs-theme="light"] {
+    /* --st-brand : couleur d'identité (logo, contour d'avatar).
+       --st-brand-strong : même teinte, plus profonde, pour les fonds de bouton et le texte
+       des liens en mode clair (contraste ≥ 4.5:1, WCAG AA). */
+    --st-brand: #d9603b;
+    --st-brand-strong: #c2502b;
+    --st-brand-strong-hover: #ad4322;
+    --st-muted: #4a5568;
+    --st-subtle: #6b7280;
+    --st-soft: #f5f3ff;
+    --st-accent-line: #f6dff0;
+    --st-control-border: #d9d4e2;
+    --st-control-h: 40px;
+    --st-font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font-brand: "Fraunces", Georgia, serif;
+
+    --bs-body-font-family: var(--st-font);
+    --bs-body-bg: #fffdfb;
+    --bs-body-color: #2d3748;
+    --bs-secondary-bg: #ffffff;
+    --bs-border-color: #e9e6ef;
+    --bs-link-color: var(--st-brand-strong);
+    --bs-link-hover-color: var(--st-brand-strong-hover);
+    --bs-link-color-rgb: 194, 80, 43;
+    --bs-link-hover-color-rgb: 173, 67, 34;
+    --bs-focus-ring-color: rgba(194, 80, 43, .4);
+}
+
+:root[data-bs-theme="dark"] {
+    --st-muted: #a0aec0;
+    --st-subtle: #7c8799;
+    --st-soft: #242838;
+    --st-accent-line: #2a2f3d;
+    --st-control-border: #3a4052;
+
+    --bs-body-bg: #12141c;
+    --bs-body-color: #e5e7eb;
+    --bs-secondary-bg: #1a1d28;
+    --bs-border-color: #2a2f3d;
+    /* Sur fond sombre, la couleur de marque d'origine est déjà assez contrastée */
+    --bs-link-color: var(--st-brand);
+    --bs-link-hover-color: #e8805e;
+    --bs-link-color-rgb: 217, 96, 59;
+    --bs-link-hover-color-rgb: 232, 128, 94;
+    --bs-focus-ring-color: rgba(217, 96, 59, .5);
+}
+
+::selection {
+    background: color-mix(in srgb, var(--st-brand) 30%, transparent);
+    color: var(--bs-body-color);
+}
+
+/* Footer toujours en bas de la fenêtre, même sur une page courte */
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+body > main { flex: 1 0 auto; }
+
+/* Taille de base, comme dans l'app (14 px sur mobile, 16 px à partir de 768 px) */
+html { font-size: 14px; }
+@media (min-width: 768px) {
+    html { font-size: 16px; }
+}
