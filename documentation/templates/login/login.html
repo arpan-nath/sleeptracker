@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion – SleepTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <main class="page">
+        <header class="brand">
+            <div class="logo" aria-hidden="true">🌙</div>
+            <h1>Bon retour !</h1>
+            <p class="subtitle">Connectez-vous pour accéder à votre espace sommeil.</p>
+        </header>
+
+        <section class="card">
+            <div class="demo" aria-label="Comptes de démonstration">
+                <p class="demo-title">Comptes de démonstration :</p>
+                <button type="button" class="demo-account" data-email="sophie@example.fr" data-password="user123">
+                    <strong>Sans crédits</strong> — sophie@example.fr / user123
+                </button>
+                <button type="button" class="demo-account accent" data-email="premium@sleeptrack.fr" data-password="premium123">
+                    <strong>750 crédits</strong> — premium@sleeptrack.fr / premium123
+                </button>
+                <button type="button" class="demo-account" data-email="admin@sleeptrack.fr" data-password="admin123">
+                    <strong>Administration</strong> — admin@sleeptrack.fr / admin123
+                </button>
+            </div>
+
+            <form id="login-form" novalidate>
+                <div class="field">
+                    <label for="email">Adresse courriel</label>
+                    <input type="email" id="email" name="email" placeholder="vous@example.fr" autocomplete="email" required>
+                    <p class="error" id="email-error" role="alert"></p>
+                </div>
+
+                <div class="field">
+                    <label for="password">Mot de passe</label>
+                    <div class="password-wrap">
+                        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                        <button type="button" id="toggle-password" class="toggle" aria-label="Afficher le mot de passe" aria-pressed="false">
+                            <span class="material-icons" aria-hidden="true">visibility</span>
+                        </button>
+                    </div>
+                    <p class="error" id="password-error" role="alert"></p>
+                </div>
+
+                <p class="form-message" id="form-message" role="status"></p>
+
+                <button type="submit" class="submit" id="submit-btn">
+                    <span class="submit-label">Se connecter</span>
+                    <span class="spinner" aria-hidden="true"></span>
+                </button>
+            </form>
+
+            <p class="switch">Pas encore de compte ? <a href="404.html">S'inscrire gratuitement</a></p>
+        </section>
+    </main>
+
+    <script src="login.js"></script>
+</body>
+</html>
