@@ -30,6 +30,27 @@
     font-weight: 600;
 }
 
+/* ---------- Logo ---------- */
+.st-brand {
+    display: inline-flex; align-items: center; gap: 12px;
+    color: var(--st-brand); text-decoration: none;
+}
+.st-brand:hover { color: var(--st-brand); }
+.st-brand__icon {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--st-brand); color: #fff;
+}
+.st-brand__name {
+    font-family: var(--st-font-brand);
+    font-weight: 700; font-size: 1.5rem; letter-spacing: -.01em;
+}
+@media (max-width: 480px) {
+    .st-brand { gap: 8px; }
+    .st-brand__icon { width: 36px; height: 36px; }
+    .st-brand__name { font-size: 1.15rem; }
+}
+
 .st-skip {
     position: absolute; left: 16px; top: 12px; z-index: 1100;
     padding: 8px 14px; border-radius: 8px;
@@ -50,7 +71,7 @@
 }
 
 /* ---------- Transition clair ↔ sombre ----------
-   Classe ajoutée sur <html> par layout.js pendant ~350 ms seulement,
+   Classe ajoutée sur <html> par header.js pendant ~350 ms seulement,
    pour éviter de ralentir la page le reste du temps. */
 .st-theme-fading,
 .st-theme-fading *,

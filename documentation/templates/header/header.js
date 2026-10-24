@@ -1,4 +1,4 @@
-// documentation/templates/layout/layout.js — interactions du header/footer (thème, langue, animations)
+// documentation/templates/header/header.js — interactions du header (thème, langue, menus, animations)
 // Dépendances : bootstrap.bundle.min.js (dropdown, collapse) et anime.js v4 (UMD, global « anime »).
 (function () {
     const root = document.documentElement;
@@ -75,12 +75,6 @@
             ease: "inOutSine"
         });
     });
-
-    // --- Icônes sociales : rebond au survol ---
-    document.querySelectorAll(".st-social").forEach(icon =>
-        icon.addEventListener("mouseenter", () => {
-            animate(icon, { translateY: [0, -4, 0], duration: 400, ease: "outQuad" });
-        }));
 
     // --- Ombre du header au défilement ---
     const header = document.querySelector("[data-st-header]");

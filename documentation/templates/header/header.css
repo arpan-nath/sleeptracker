@@ -1,22 +1,5 @@
-/* documentation/templates/layout/layout.css — header + footer SleepTrack
-   Styles du logo, du header, du footer et du responsive (= wwwroot/css/layout.css de la branche 1-layout-razor).
+/* documentation/templates/header/header.css — header SleepTrack (navigation, langue, thème, menu utilisateur)
    Charger APRÈS ../shared/variables.css et ../shared/components.css. */
-
-/* ---------- Logo ---------- */
-.st-brand {
-    display: inline-flex; align-items: center; gap: 12px;
-    color: var(--st-brand); text-decoration: none;
-}
-.st-brand:hover { color: var(--st-brand); }
-.st-brand__icon {
-    display: grid; place-items: center;
-    width: 40px; height: 40px; border-radius: 10px;
-    background: var(--st-brand); color: #fff;
-}
-.st-brand__name {
-    font-family: var(--st-font-brand);
-    font-weight: 700; font-size: 1.5rem; letter-spacing: -.01em;
-}
 
 /* ---------- Header ---------- */
 .st-header {
@@ -133,50 +116,6 @@
 }
 .st-dropdown .dropdown-item { border-radius: 8px; padding-block: .55rem; }
 
-/* ---------- Footer ---------- */
-.st-footer {
-    margin-top: 80px;
-    padding: 60px 0 28px;
-    background: var(--bs-secondary-bg);
-    border-top: 1px solid var(--st-accent-line);
-}
-.st-footer__tagline {
-    max-width: 420px;
-    color: var(--st-muted); line-height: 1.75;
-    margin: 18px 0 22px;
-}
-.st-social {
-    display: grid; place-items: center;
-    width: 46px; height: 46px; border-radius: 12px;
-    background: var(--st-soft); color: var(--st-muted);
-    transition: color .15s;
-}
-.st-social:hover { color: var(--bs-link-color); }
-.st-footer .st-social:focus-visible { outline-offset: 2px; border-radius: 12px; }
-
-.st-footer__title {
-    margin-bottom: 20px;
-    font-size: .95rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .12em;
-    color: var(--st-subtle);
-}
-/* Même rythme qu'avant (≈ 37 px par ligne), mais la zone cliquable couvre toute la hauteur du texte */
-.st-footer__links { display: grid; gap: 6px; margin: 0; }
-.st-footer .st-footer__links a {
-    display: inline-block; padding-block: 4px;
-    color: var(--st-muted); text-decoration: none; font-size: 1.05rem;
-}
-.st-footer .st-footer__links a:hover {
-    color: var(--bs-link-color);
-    text-decoration: underline; text-underline-offset: 4px;
-}
-
-.st-footer__bottom {
-    margin-top: 48px; padding-top: 28px;
-    border-top: 1px solid var(--bs-border-color);
-    color: var(--st-subtle); font-size: .92rem;
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 1199.98px) {           /* < xl : menu burger */
     .st-header .navbar-collapse {
@@ -194,9 +133,6 @@
 
 @media (max-width: 480px) {
     :root, :root[data-bs-theme] { --st-control-h: 36px; }
-    .st-brand { gap: 8px; }
-    .st-brand__icon { width: 36px; height: 36px; }
-    .st-brand__name { font-size: 1.15rem; }
     .st-lang .form-select { width: 64px; padding-left: 10px; }
     .st-user-toggle::after { display: none; }
 }

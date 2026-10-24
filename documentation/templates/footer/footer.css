@@ -1,0 +1,46 @@
+/* documentation/templates/footer/footer.css — footer SleepTrack (logo, réseaux sociaux, liens)
+   Charger APRÈS ../shared/variables.css et ../shared/components.css. */
+
+/* ---------- Footer ---------- */
+.st-footer {
+    margin-top: 80px;
+    padding: 60px 0 28px;
+    background: var(--bs-secondary-bg);
+    border-top: 1px solid var(--st-accent-line);
+}
+.st-footer__tagline {
+    max-width: 420px;
+    color: var(--st-muted); line-height: 1.75;
+    margin: 18px 0 22px;
+}
+.st-social {
+    display: grid; place-items: center;
+    width: 46px; height: 46px; border-radius: 12px;
+    background: var(--st-soft); color: var(--st-muted);
+    transition: color .15s;
+}
+.st-social:hover { color: var(--bs-link-color); }
+.st-footer .st-social:focus-visible { outline-offset: 2px; border-radius: 12px; }
+
+.st-footer__title {
+    margin-bottom: 20px;
+    font-size: .95rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .12em;
+    color: var(--st-subtle);
+}
+/* Même rythme qu'avant (≈ 37 px par ligne), mais la zone cliquable couvre toute la hauteur du texte */
+.st-footer__links { display: grid; gap: 6px; margin: 0; }
+.st-footer .st-footer__links a {
+    display: inline-block; padding-block: 4px;
+    color: var(--st-muted); text-decoration: none; font-size: 1.05rem;
+}
+.st-footer .st-footer__links a:hover {
+    color: var(--bs-link-color);
+    text-decoration: underline; text-underline-offset: 4px;
+}
+
+.st-footer__bottom {
+    margin-top: 48px; padding-top: 28px;
+    border-top: 1px solid var(--bs-border-color);
+    color: var(--st-subtle); font-size: .92rem;
+}
