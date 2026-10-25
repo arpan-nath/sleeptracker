@@ -2,7 +2,7 @@
 // SleepTrack – Modification du profil
 // Ce fichier gère l'interface : validation avec messages d'erreur,
 // mise en forme de la carte, thème, menus.
-// L'enregistrement des données est fait par le serveur (envoi POST du formulaire).
+// Enrengistrement non fonctionnel.
 // =========================================================
 
 // Identifiants des champs du formulaire.
