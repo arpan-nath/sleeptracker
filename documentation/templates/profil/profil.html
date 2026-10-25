@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon profil – SleepTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profil.css">
+</head>
+<!-- ================= Page non fonctionnel, besoin d'un serveur ================= -->
+<body>
+
+  <!-- ================= BARRE DE NAVIGATION ================= -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="#">
+        <span class="logo-sm" aria-hidden="true">🌙</span>
+        <span class="brand-name">SleepTrack</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+        <a href="#">Tableau de bord</a>
+        <a href="#">Suivi</a>
+        <a href="#">Crédits IA</a>
+        <a href="#">Rapports</a>
+        <a href="#">Blog</a>
+        <a href="#">Boutique</a>
+        <a href="#">Admin</a>
+      </nav>
+
+      <div class="navbar-actions">
+        <!-- Le changement de langue est géré par le serveur -->
+        <div class="lang">
+          <select class="lang-select" id="lang-select" aria-label="Langue">
+            <option value="fr" selected>FR</option>
+            <option value="en">EN</option>
+          </select>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Activer le thème sombre">
+          <span id="theme-icon" aria-hidden="true">☼</span>
+        </button>
+
+        <div class="user-menu">
+          <button type="button" class="user-btn" id="user-btn" aria-haspopup="true" aria-expanded="false" aria-controls="user-dropdown">
+            <span class="avatar sm" aria-hidden="true">ML</span>
+            <span class="user-name">Marie</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="dropdown" id="user-dropdown" hidden>
+            <a href="#" aria-current="page">Mon profil</a>
+            <form method="post">
+              <button type="submit">Se déconnecter</button>
+            </form>
+          </div>
+        </div>
+
+        <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav">
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= CONTENU ================= -->
+  <main class="container">
+
+    <div class="page-head">
+      <p class="eyebrow">Mon compte</p>
+      <h1>Modifier mon profil</h1>
+      <p class="page-sub">Mettez à jour vos coordonnées et votre carte de paiement fictive.</p>
+    </div>
+
+    <section class="card">
+
+      <div class="profile-head">
+        <!-- Remplacer le contenu par <img src="..." alt=""> pour afficher la photo -->
+        <span class="avatar-lg" aria-hidden="true">ML</span>
+        <div>
+          <p class="profile-name">Marie Leroux</p>
+          <p class="profile-credits">1500 crédits disponibles</p>
+        </div>
+      </div>
+
+      <!-- Le serveur recevra les champs via leur attribut name.
+           novalidate : on affiche nos propres messages d'erreur (voir profil.js). -->
+      <form id="profile-form" method="post" novalidate>
+
+        <!-- ---------- Coordonnées ---------- -->
+        <div class="section">
+          <div class="grid-2">
+            <div class="field">
+              <label for="firstname">Prénom</label>
+              <input type="text" id="firstname" name="firstname" value="Marie" autocomplete="given-name" required>
+              <p class="error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="lastname">Nom</label>
+              <input type="text" id="lastname" name="lastname" value="Leroux" autocomplete="family-name" required>
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Adresse courriel</label>
+            <input type="email" id="email" name="email" value="admin@sleeptrack.fr" autocomplete="email" required>
+            <p class="error" role="alert"></p>
+          </div>
+        </div>
+
+        <!-- ---------- Carte bancaire (fictive) ---------- -->
+        <div class="section">
+          <h2 class="section-title">Carte bancaire</h2>
+          <p class="section-sub">Utilisée uniquement pour les paiements simulés.</p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="cardName">Nom sur la carte</label>
+              <input type="text" id="cardName" name="cardName" value="Marie Leroux" autocomplete="cc-name">
+              <p class="error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="cardExpiry">Expiration</label>
+              <input type="text" id="cardExpiry" name="cardExpiry" placeholder="MM / AA" inputmode="numeric" maxlength="7" autocomplete="cc-exp">
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cardNumber">Nouveau numéro de carte</label>
+            <input type="text" id="cardNumber" name="cardNumber" placeholder="4242 4242 4242 4242" inputmode="numeric" maxlength="19" autocomplete="cc-number">
+            <p class="error" role="alert"></p>
+            <p class="hint">Laissez ce champ vide pour conserver la carte actuelle. Seuls les quatre derniers chiffres sont enregistrés.</p>
+          </div>
+        </div>
+
+        <!-- Zone réservée aux messages du serveur (ex. : « Profil mis à jour ») -->
+        <p class="form-message" role="status"></p>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Enregistrer les modifications</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <a href="#" class="help-btn" aria-label="Aide">?</a>
+
+  <script src="profil.js"></script>
+</body>
+</html>
