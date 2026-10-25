@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+    documentation/templates/reports/reports.html — template statique de la page des rapports SleepTrack (membre connecté)
+    D'après la maquette User/Rapport-(Pour Membre)/Rapport1 et le cahier des charges, sections F et I.
+    Contenu de la page seulement (le header et le footer sont dans ../header/ et ../footer/, comme _Layout dans l'app).
+    Le thème suit celui choisi dans le header (localStorage « st-theme ») ou celui du système.
+    Graphiques : Chart.js · Animations : anime.js · Toutes les données affichées sont des exemples fictifs.
+-->
+<html lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Rapports - SleepTrack</title>
+
+    <!-- Applique le thème avant l'affichage (évite le flash blanc en mode sombre) -->
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem("st-theme"); } catch (e) {}
+            if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-bs-theme", t);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+    <!-- Bootstrap 5.3.3 (même version que wwwroot/lib/bootstrap de l'app) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="../shared/variables.css"/>
+    <link rel="stylesheet" href="../shared/components.css"/>
+    <link rel="stylesheet" href="reports.css"/>
+</head>
+<body>
+
+<main id="main" role="main" class="container-xxl st-reports">
+    <!-- DONNÉES D'EXEMPLE : tous les chiffres et textes de cette page sont fictifs (utilisatrice « Sophie »,
+         mêmes nuits que le tableau de bord). Dans l'application, ils viennent de Report (ScoresJson,
+         RecommendationsJson, PdfPath), SleepScore et CreditTransaction. -->
+
+    <!-- ===================== EN-TÊTE DE PAGE ===================== -->
+    <div class="st-page-head">
+        <div>
+            <h1 class="st-page-head__title">Rapports de sommeil</h1>
+            <p class="st-page-head__sub">Une analyse de vos nuits sur la période de votre choix, en PDF ou par courriel.</p>
+        </div>
+        <div class="st-balance">
+            <p class="st-balance__value"><span data-st-balance-text>8</span> crédits</p>
+            <a class="st-link" href="/Credits">Acheter des crédits</a>
+        </div>
+    </div>
+
+    <div class="st-reports__layout">
+
+        <!-- ===================== COLONNE : NOUVEAU RAPPORT + HISTORIQUE ===================== -->
+        <div class="st-reports__side">
+            <section class="st-card" aria-labelledby="st-new-title">
+                <h2 class="st-card__title" id="st-new-title">Nouveau rapport</h2>
+                <p class="st-card__intro">Chaque rapport coûte 1 crédit. Il est débité seulement quand le rapport est généré.</p>
+
+                <!-- Dans l'app : POST /Reports/Create avec @Html.AntiForgeryToken().
+                     data-st-balance = solde de crédits ; s'il est < 1, le bouton est bloqué (vérifié aussi côté serveur). -->
+                <form class="st-new" method="post" action="/Reports/Create" data-st-report-form data-st-balance="8" novalidate>
+                    <fieldset class="st-presets">
+                        <legend class="st-label">Période</legend>
+                        <div class="btn-group st-period" role="group" aria-label="Période rapide">
+                            <input type="radio" class="btn-check" name="preset" id="st-preset-7" value="7" autocomplete="off" checked>
+                            <label class="btn" for="st-preset-7">7 jours</label>
+                            <input type="radio" class="btn-check" name="preset" id="st-preset-30" value="30" autocomplete="off">
+                            <label class="btn" for="st-preset-30">30 jours</label>
+                            <input type="radio" class="btn-check" name="preset" id="st-preset-90" value="90" autocomplete="off">
+                            <label class="btn" for="st-preset-90">90 jours</label>
+                        </div>
+                    </fieldset>
+
+                    <div class="st-dates">
+                        <div>
+                            <label class="st-label" for="st-start">Du</label>
+                            <input class="form-control" type="date" id="st-start" name="DateRangeStart"
+                                   value="2026-10-10" max="2026-10-16" required>
+                        </div>
+                        <div>
+                            <label class="st-label" for="st-end">Au</label>
+                            <input class="form-control" type="date" id="st-end" name="DateRangeEnd"
+                                   value="2026-10-16" max="2026-10-16" required>
+                        </div>
+                    </div>
+                    <p class="st-field-msg" data-st-range-msg aria-live="polite">7 nuits seront analysées.</p>
+
+                    <button type="submit" class="btn btn-st st-new__submit" data-st-report-submit>
+                        Générer le rapport
+                        <span class="st-cost">1 crédit</span>
+                    </button>
+
+                    <!-- Affiché quand le solde est < 1 (géré par reports.js) -->
+                    <p class="st-blocked" data-st-blocked hidden>
+                        Votre solde est de 0 crédit. <a href="/Credits">Achetez 30 crédits pour 10 $ US</a> pour générer un rapport.
+                    </p>
+                </form>
+            </section>
+
+            <section class="st-card" aria-labelledby="st-history-title">
+                <h2 class="st-card__title" id="st-history-title">Mes rapports</h2>
+                <!-- Dans l'app : boucle sur les Report de l'utilisateur, du plus récent au plus ancien -->
+                <ul class="st-history list-unstyled">
+                    <li>
+                        <a class="st-history__item is-current" href="/Reports/Details/12" aria-current="page">
+                            <span class="st-history__range">10 – 16 oct. 2026</span>
+                            <span class="st-history__meta">7 nuits · généré le 17 oct.</span>
+                            <span class="st-history__score">82</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="st-history__item" href="/Reports/Details/9">
+                            <span class="st-history__range">1 – 30 sept. 2026</span>
+                            <span class="st-history__meta">30 nuits · généré le 1<sup>er</sup> oct.</span>
+                            <span class="st-history__score">76</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="st-history__item" href="/Reports/Details/5">
+                            <span class="st-history__range">1 – 31 août 2026</span>
+                            <span class="st-history__meta">31 nuits · généré le 1<sup>er</sup> sept.</span>
+                            <span class="st-history__score">68</span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- ===================== RAPPORT AFFICHÉ ===================== -->
+        <article class="st-card st-report" aria-labelledby="st-report-title">
+
+            <!-- Message après la génération (TempData dans l'app) -->
+            <div class="st-alert" role="status">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <p class="mb-0">Rapport généré. 1 crédit a été utilisé, il vous en reste 8.</p>
+            </div>
+
+            <header class="st-report__head">
+                <div>
+                    <h2 class="st-report__title" id="st-report-title">Du 10 au 16 octobre 2026</h2>
+                    <p class="st-report__meta">7 nuits analysées · généré le 17 octobre 2026</p>
+                </div>
+                <div class="st-report__actions">
+                    <a class="btn btn-st" href="/Reports/Download/12">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                        </svg>
+                        Télécharger le PDF
+                    </a>
+                    <!-- Dans l'app : POST /Reports/Email/12 avec @Html.AntiForgeryToken() -->
+                    <form method="post" action="/Reports/Email/12">
+                        <button type="submit" class="btn btn-st-ghost" aria-describedby="st-email-to">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />
+                            </svg>
+                            Envoyer par courriel
+                        </button>
+                    </form>
+                </div>
+            </header>
+            <p class="st-report__to" id="st-email-to">Envoi à l’adresse de votre compte : sophie@exemple.com</p>
+
+            <!-- Indicateurs du rapport -->
+            <dl class="st-report__kpis">
+                <div class="st-kpi">
+                    <dt class="st-kpi__label">Score moyen</dt>
+                    <dd class="st-kpi__value"><span data-st-count>82</span><small>/100</small></dd>
+                </div>
+                <div class="st-kpi">
+                    <dt class="st-kpi__label">Durée moyenne</dt>
+                    <dd class="st-kpi__value">7 h 49</dd>
+                </div>
+                <div class="st-kpi">
+                    <dt class="st-kpi__label">Qualité moyenne</dt>
+                    <dd class="st-kpi__value">7,7<small>/10</small></dd>
+                </div>
+            </dl>
+
+            <!-- Décomposition des scores + tendance -->
+            <div class="st-report__grid">
+                <section aria-labelledby="st-parts-title">
+                    <h3 class="st-report__h3" id="st-parts-title">Décomposition du score</h3>
+                    <dl class="st-parts">
+                        <div class="st-part">
+                            <dt>Durée</dt>
+                            <dd><span class="st-part__num">37,7<small>/40</small></span>
+                                <span class="st-meter" aria-hidden="true"><span style="--st-meter: 94%"></span></span></dd>
+                        </div>
+                        <div class="st-part">
+                            <dt>Qualité</dt>
+                            <dd><span class="st-part__num">23,1<small>/30</small></span>
+                                <span class="st-meter" aria-hidden="true"><span style="--st-meter: 77%"></span></span></dd>
+                        </div>
+                        <div class="st-part">
+                            <dt>Régularité</dt>
+                            <dd><span class="st-part__num">21<small>/30</small></span>
+                                <span class="st-meter" aria-hidden="true"><span style="--st-meter: 70%"></span></span></dd>
+                        </div>
+                    </dl>
+                    <p class="st-card__note">Moyennes sur la période. Régularité : écart-type de ± 37 min au coucher et ± 31 min au lever.</p>
+                </section>
+
+                <section aria-labelledby="st-trend-title">
+                    <h3 class="st-report__h3" id="st-trend-title">Score par nuit</h3>
+                    <div class="st-chart">
+                        <canvas id="st-chart-report" role="img"
+                                aria-label="Score de sommeil de chaque nuit du 10 au 16 octobre : 88, 82, 86, 72, 87, 76 et 82 sur 100"></canvas>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Résumé et recommandations (texte produit par l'IA à partir des scores déjà calculés, section I) -->
+            <section class="st-advice" aria-labelledby="st-advice-title">
+                <div class="st-advice__head">
+                    <h3 class="st-report__h3" id="st-advice-title">Résumé et recommandations</h3>
+                    <span class="st-chip">Rédigé par l’IA à partir de vos scores</span>
+                </div>
+                <p class="st-advice__summary">
+                    Une semaine solide : 82/100 en moyenne et 7 h 49 de sommeil par nuit, tout près de votre objectif de 8 h.
+                    Votre point à travailler est la régularité (21/30) : votre heure de coucher a varié de 22:00 à minuit.
+                </p>
+                <ol class="st-advice__list">
+                    <li>
+                        <strong>Fixez une heure de coucher.</strong>
+                        Vos trois meilleures nuits (86 à 88) ont commencé entre 22:00 et 23:30. Visez 22:30, même la fin de semaine.
+                    </li>
+                    <li>
+                        <strong>Surveillez la qualité.</strong>
+                        C’est votre composante la plus variable (de 18 à 27 sur 30). Notez vos habitudes les soirs du 13 et du 15 octobre,
+                        vos deux nuits à 6/10, pour repérer ce qui les distingue.
+                    </li>
+                    <li>
+                        <strong>Gardez votre heure de lever.</strong>
+                        Elle a varié de 06:00 à 07:30. Un lever stable aide autant la régularité qu’un coucher stable.
+                    </li>
+                </ol>
+                <p class="st-advice__disclaimer">SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical. Le score est calculé par SleepTrack ; l’IA ne fait que le résumer.</p>
+            </section>
+        </article>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/animejs@4/dist/bundles/anime.umd.min.js"></script>
+<!-- Chart.js 4.4.7 : graphiques (suggestion du client, cahier des charges section 7) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="reports.js"></script>
+</body>
+</html>
