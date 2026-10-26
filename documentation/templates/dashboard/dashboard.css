@@ -18,7 +18,7 @@
     /* Couleurs lues par dashboard.js pour Chart.js */
     --st-chart-bar: var(--st-data);
     --st-chart-grid: #eeebf2;
-    --st-chart-band: color-mix(in srgb, var(--st-data) 8%, transparent);
+    --st-chart-band: color-mix(in srgb, var(--st-data) 18%, transparent);
     padding-block: clamp(24px, 4vw, 40px) 48px;
 }
 [data-bs-theme="dark"] .st-dash {
@@ -27,7 +27,7 @@
     --st-track: #2a2f3d;
     --st-data: #9d86f2;            /* 5.7:1 sur la carte sombre */
     --st-chart-grid: #262a37;
-    --st-chart-band: color-mix(in srgb, var(--st-data) 10%, transparent);
+    --st-chart-band: color-mix(in srgb, var(--st-data) 22%, transparent);
 }
 
 /* ---------- En-tête de page ---------- */
@@ -158,7 +158,7 @@
 .st-part__num { min-width: 3.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .st-part__num small { color: var(--st-subtle); font-weight: 600; }
 /* Détail de la qualité (ComponentsJson), sous la jauge */
-.st-part dd.st-part__detail { grid-column: 2; margin-top: -8px; font-size: .85rem; color: var(--st-muted); }
+.st-part dd.st-part__detail { grid-column: 1 / -1; margin-top: -6px; font-size: .85rem; color: var(--st-muted); }
 .st-meter { flex: 1; height: 8px; border-radius: 99px; background: var(--st-track); overflow: hidden; }
 .st-meter > span { display: block; width: var(--st-meter); height: 100%; border-radius: inherit; background: var(--st-data); transform-origin: left; }
 
