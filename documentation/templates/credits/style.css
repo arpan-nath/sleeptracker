@@ -1,0 +1,328 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    background-color: var(--bg-page);
+    background-image: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--color-sleep-300) 35%, transparent), transparent 34%);
+    color: var(--text);
+}
+
+/* ---------- Page et en-tête ---------- */
+.credits {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 7rem 1rem 4rem; /* 7rem en haut = place pour le header : à ajuster */
+}
+
+.credits-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.credits-intro {
+    max-width: 42rem;
+}
+
+.eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+}
+
+.credits-intro h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--text-strong);
+}
+
+.credits-lead {
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+}
+
+/* Solde actuel */
+.balance-card {
+    flex-shrink: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--bg-card);
+}
+
+.balance-label {
+    margin: 0;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+}
+
+.balance-value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--accent-hover);
+}
+
+.balance-unit {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+/* ---------- Message de confirmation ---------- */
+.success-message {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: #ecfdf5;
+    color: #047857;
+    font-weight: 600;
+}
+
+/* ---------- Packs ---------- */
+.pack-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.pack-card {
+    display: block;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    background: var(--bg-card);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+    .pack-card:hover {
+        border-color: var(--color-sleep-300);
+    }
+
+    .pack-card.selected {
+        border-color: var(--color-sleep-500);
+        background: var(--color-sleep-50);
+        box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-sleep-600) 10%, transparent);
+        transform: translateY(-0.25rem);
+    }
+
+.pack-label {
+    display: inline-flex;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background: var(--color-sleep-100);
+    color: var(--color-sleep-700);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.pack-credits {
+    display: block;
+    margin-top: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-strong);
+}
+
+.pack-unit {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--text-faint);
+}
+
+.pack-price {
+    display: block;
+    margin-top: 1.25rem;
+    font-weight: 700;
+    color: var(--accent-hover);
+}
+
+/* ---------- Barre de sélection ---------- */
+.summary-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    background: var(--bg-card);
+}
+
+    .summary-bar .btn {
+        width: 100%;
+        padding: 0.75rem 1.75rem;
+    }
+
+.summary-label {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-faint);
+}
+
+.summary-value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-strong);
+}
+
+.summary-note {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+/* ---------- Fenêtre de paiement ---------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(4px);
+}
+
+.modal {
+    width: 100%;
+    max-width: 28rem;
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    background: var(--bg-card);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+.modal-eyebrow {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-strong);
+}
+
+.modal-close {
+    border: none;
+    background: none;
+    color: var(--text-faint);
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+    .form-row .form-group {
+        margin-bottom: 0;
+    }
+
+.modal-note {
+    margin: 0.75rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+/* ---------- Mode sombre ---------- */
+:root[data-theme='dark'] .success-message {
+    background: rgba(6, 78, 59, 0.2);
+    color: #6ee7b7;
+}
+
+:root[data-theme='dark'] .pack-card.selected {
+    background: var(--color-night-700);
+}
+
+:root[data-theme='dark'] .pack-label {
+    background: var(--color-night-600);
+    color: var(--color-night-100);
+}
+
+:root[data-theme='dark'] .pack-price {
+    color: var(--color-night-200);
+}
+
+:root[data-theme='dark'] .balance-value {
+    color: var(--color-night-100);
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+    .credits {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+
+    .credits-intro h1 {
+        font-size: 3rem;
+    }
+
+    .pack-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .summary-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2rem;
+    }
+
+        .summary-bar .btn {
+            width: auto;
+        }
+}
+
+@media (min-width: 768px) {
+    .credits-header {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}
+
+@media (min-width: 1024px) {
+    .pack-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}

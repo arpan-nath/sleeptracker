@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crédits IA – SleepTracker</title>
+
+    <link rel="stylesheet" href="../shared/variables.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <main class="credits">
+
+        <!-- En-tête de page + solde -->
+        <header class="credits-header">
+            <div class="credits-intro">
+                <p class="eyebrow">CRÉDITS IA</p>
+                <h1>Choisissez votre recharge</h1>
+                <p class="credits-lead">Utilisez vos crédits pour enrichir vos rapports avec des exports, des résumés et des recommandations personnalisées.</p>
+            </div>
+            <div class="balance-card">
+                <p class="balance-label">Solde actuel</p>
+                <p class="balance-value" id="balance">750</p>
+                <p class="balance-unit">crédits disponibles</p>
+            </div>
+        </header>
+
+        <!-- Message de confirmation (affiché par script.js après l'achat) -->
+        <div id="success-message" class="success-message" role="status" hidden></div>
+
+        <!-- Les 4 packs -->
+        <section class="pack-grid" aria-label="Packs de crédits">
+            <button type="button" class="pack-card" data-credits="150" data-price="2,99 €">
+                <span class="pack-label">Essentiel</span>
+                <span class="pack-credits">150</span>
+                <span class="pack-unit">crédits IA</span>
+                <span class="pack-price">2,99 €</span>
+            </button>
+
+            <button type="button" class="pack-card" data-credits="300" data-price="4,99 €">
+                <span class="pack-label">Confort</span>
+                <span class="pack-credits">300</span>
+                <span class="pack-unit">crédits IA</span>
+                <span class="pack-price">4,99 €</span>
+            </button>
+
+            <button type="button" class="pack-card selected" data-credits="750" data-price="9,99 €">
+                <span class="pack-label">Plus populaire</span>
+                <span class="pack-credits">750</span>
+                <span class="pack-unit">crédits IA</span>
+                <span class="pack-price">9,99 €</span>
+            </button>
+
+            <button type="button" class="pack-card" data-credits="1500" data-price="17,99 €">
+                <span class="pack-label">Maxi</span>
+                <span class="pack-credits">1500</span>
+                <span class="pack-unit">crédits IA</span>
+                <span class="pack-price">17,99 €</span>
+            </button>
+        </section>
+
+        <!-- Barre de sélection -->
+        <section class="summary-bar">
+            <div>
+                <p class="summary-label">Votre sélection</p>
+                <p class="summary-value" id="summary-text">750 crédits pour 9,99 €</p>
+                <p class="summary-note">Paiement fictif, ajout immédiat au solde.</p>
+            </div>
+            <button type="button" id="btn-buy" class="btn btn-primary">Acheter cette recharge</button>
+        </section>
+
+    </main>
+
+    <!-- Fenêtre de paiement (cachée par défaut, affichée par script.js) -->
+    <div id="checkout-modal" class="modal-overlay" hidden>
+        <form id="checkout-form" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <div>
+                    <p class="modal-eyebrow">PAIEMENT SIMULÉ</p>
+                    <h2 id="modal-title"><span id="modal-credits">750</span> crédits</h2>
+                </div>
+                <button type="button" id="close-modal" class="modal-close" aria-label="Fermer">×</button>
+            </div>
+
+            <div class="form-group">
+                <label for="card-number">Numéro de carte</label>
+                <input type="text" id="card-number" inputmode="numeric" autocomplete="cc-number"
+                       placeholder="4242 4242 4242 4242" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <input type="text" aria-label="Date d’expiration" placeholder="MM / AA" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" aria-label="Code CVC" placeholder="CVC" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Confirmer l’achat de <span id="modal-price">9,99 €</span></button>
+            <p class="modal-note">Simulation uniquement — aucune carte ne sera débitée.</p>
+        </form>
+    </div>
+
+    <!-- FOOTER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <script src="script.js"></script>
+</body>
+</html>

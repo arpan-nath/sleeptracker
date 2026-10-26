@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Nunito', system-ui, sans-serif;
+    --color-night-900: #101318;
+    --color-night-850: #15191F;
+    --color-night-800: #1B2028;
+    --color-night-700: #252C35;
+    --color-night-600: #39424D;
+    --color-night-500: #687380;
+    --color-night-400: #98A3AE;
+    --color-night-300: #B8C0C8;
+    --color-night-200: #D3D8DE;
+    --color-night-100: #EEF0F2;
+    --color-sleep-700: #B64A3A;
+    --color-sleep-600: #D76245;
+    --color-sleep-500: #E87D58;
+    --color-sleep-400: #F09B75;
+    --color-sleep-300: #F5BEA2;
+    --color-sleep-100: #FCE2D4;
+    --color-sleep-50: #FFF7F0;
+    /* Rôles (mode clair) */
+    --bg-page: var(--color-sleep-50);
+    --bg-card: #ffffff;
+    --text-strong: #0f172a;
+    --text: #334155;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --border: #ede9fe;
+    --chip-bg: #f5f3ff;
+    --chip-bg-hover: #ede9fe;
+    --accent: var(--color-sleep-600);
+    --accent-hover: var(--color-sleep-700);
+}
+
+[data-palette='sage'] {
+    --color-sleep-700: #3F6B5D;
+    --color-sleep-600: #537F70;
+    --color-sleep-500: #6F998A;
+    --color-sleep-400: #91B2A6;
+    --color-sleep-300: #B8CEC6;
+    --color-sleep-100: #E3EDE9;
+    --color-sleep-50: #F5F9F7;
+}
+
+[data-palette='ocean'] {
+    --color-sleep-700: #36657A;
+    --color-sleep-600: #477C91;
+    --color-sleep-500: #6295A8;
+    --color-sleep-400: #85AEBB;
+    --color-sleep-300: #AFCCD3;
+    --color-sleep-100: #DDECEF;
+    --color-sleep-50: #F3F9FA;
+}
+
+/* Mode sombre : activé seulement avec <html data-theme="dark"> */
+:root[data-theme='dark'] {
+    --bg-page: var(--color-night-900);
+    --bg-card: var(--color-night-800);
+    --text-strong: #f5f3ff;
+    --text: var(--color-night-200);
+    --text-muted: var(--color-night-400);
+    --text-faint: var(--color-night-500);
+    --border: var(--color-night-600);
+    --chip-bg: var(--color-night-700);
+    --chip-bg-hover: var(--color-night-600);
+    --accent: var(--color-sleep-500);
+    --accent-hover: var(--color-sleep-600);
+}
