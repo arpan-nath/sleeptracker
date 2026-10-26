@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique bien-être – SleepTracker</title>
+
+    <link rel="stylesheet" href="../shared/variables.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <main class="shop">
+
+        <!-- En-tête de page -->
+        <header class="shop-header">
+            <h1>Boutique Bien-être 🛍️</h1>
+            <p>Une sélection soigneuse de produits pour améliorer votre environnement et vos habitudes de sommeil.</p>
+            <div class="shop-notice">
+                <span>ℹ️</span>
+                Cliquez sur un article pour être redirigé vers la boutique originale de vente.
+            </div>
+        </header>
+
+        <!-- Filtres et tri -->
+        <div class="shop-toolbar">
+            <div class="filters" role="group" aria-label="Filtrer par catégorie">
+                <button type="button" class="filter-btn active" data-category="Tous">Tous</button>
+                <button type="button" class="filter-btn" data-category="Accessoire">Accessoire</button>
+                <button type="button" class="filter-btn" data-category="Literie">Literie</button>
+                <button type="button" class="filter-btn" data-category="Aromathérapie">Aromathérapie</button>
+                <button type="button" class="filter-btn" data-category="Environnement">Environnement</button>
+                <button type="button" class="filter-btn" data-category="Réveil">Réveil</button>
+                <button type="button" class="filter-btn" data-category="Complément">Complément</button>
+            </div>
+
+            <select id="sort-select" class="sort-select" aria-label="Trier les produits">
+                <option value="default">Trier par défaut</option>
+                <option value="price-asc">Prix croissant</option>
+                <option value="price-desc">Prix décroissant</option>
+                <option value="rating">Mieux notés</option>
+            </select>
+        </div>
+
+        <!-- Grille de produits -->
+        <section class="product-grid" id="product-grid">
+
+            <a class="product-card" href="https://www.amazon.fr/s?k=masque+nuit+blackout+3D" target="_blank" rel="noopener noreferrer"
+               data-category="Accessoire" data-price="38" data-rating="4.7">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=500&h=400&fit=crop&auto=format" alt="Masque de Nuit Manta Sleep Pro">
+                    <span class="product-category">Accessoire</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3>Masque de Nuit Manta Sleep Pro</h3>
+                    <p class="product-desc">Masque 100% blackout avec coussinets en mousse mémoire. Bloque toute lumière sans pression sur les yeux.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">38€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.7 (2&#8239;341)</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a class="product-card" href="https://www.amazon.fr/s?k=machine+bruit+blanc+sommeil" target="_blank" rel="noopener noreferrer"
+               data-category="Environnement" data-price="54" data-rating="4.6">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1608781815570-5ac6979dff50?w=500&h=400&fit=crop&auto=format" alt="Machine à Bruit Blanc LectroFan">
+                    <span class="product-category">Environnement</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3>Machine à Bruit Blanc LectroFan</h3>
+                    <p class="product-desc">20 sons non répétitifs (bruit blanc, rose, brun + ventilateurs). Compact et silencieux, idéal pour dormir ou se concentrer.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">54€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.6 (1&#8239;876)</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a class="product-card" href="https://www.amazon.fr/s?k=couverture+lest%C3%A9e+8kg" target="_blank" rel="noopener noreferrer"
+               data-category="Literie" data-price="89" data-rating="4.5">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&h=400&fit=crop&auto=format" alt="Couverture Lestée 8 kg BearHug">
+                    <span class="product-category">Literie</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3>Couverture Lestée 8 kg BearHug</h3>
+                    <p class="product-desc">Poids thérapeutique pour réduire l’anxiété et améliorer la qualité du sommeil. Housse lavable en coton doux.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">89€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.5 (3&#8239;102)</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a class="product-card" href="https://www.amazon.fr/s?k=diffuseur+aromatherapie+ceramique" target="_blank" rel="noopener noreferrer"
+               data-category="Aromathérapie" data-price="42" data-rating="4.8">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=500&h=400&fit=crop&auto=format" alt="Diffuseur Aromathérapie Vitruvi">
+                    <span class="product-category">Aromathérapie</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3>Diffuseur Aromathérapie Vitruvi</h3>
+                    <p class="product-desc">Diffuseur ultrasons céramique avec minuterie. Compatible avec huiles essentielles de lavande, camomille, bergamote.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">42€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.8 (987)</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a class="product-card" href="https://www.amazon.fr/s?k=r%C3%A9veil+simulateur+aurore+philips" target="_blank" rel="noopener noreferrer"
+               data-category="Réveil" data-price="79" data-rating="4.4">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=500&h=400&fit=crop&auto=format" alt="Réveil Simulateur d’Aurore Philips">
+                    <span class="product-category">Réveil</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3>Réveil Simulateur d’Aurore Philips</h3>
+                    <p class="product-desc">Simulation du lever du soleil sur 30 minutes pour un réveil naturel et doux. Sons naturels intégrés.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">79€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span></div>
+                            <span class="rating-text">4.4 (5&#8239;421)</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a class="product-card" href="https://www.amazon.fr/s?k=spray+oreiller+lavande+sommeil" target="_blank" rel="noopener noreferrer"
+               data-category="Aromathérapie" data-price="19" data-rating="4.3">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1599940778173-e276d4acb2bb?w=500&h=400&fit=crop&auto=format" alt="Spray Oreiller Lavande et Vétiver">
+                    <span class="product-category">Aromathérapie</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3>Spray Oreiller Lavande &amp; Vétiver</h3>
+                    <p class="product-desc">Mélange naturel de lavande, vétiver et camomille. À vaporiser sur l’oreiller avant de dormir. 100% naturel.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">19€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span></div>
+                            <span class="rating-text">4.3 (768)</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a class="product-card" href="https://www.amazon.fr/s?k=lunettes+anti+lumiere+bleue+nuit" target="_blank" rel="noopener noreferrer"
+               data-category="Accessoire" data-price="47" data-rating="4.5">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1574258495973-f010dfbb5371?w=500&h=400&fit=crop&auto=format" alt="Lunettes Anti-Lumière Bleue Prospek">
+                    <span class="product-category">Accessoire</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3>Lunettes Anti-Lumière Bleue Prospek</h3>
+                    <p class="product-desc">Filtrent 99% de la lumière bleue. Idéales pour les soirées devant les écrans. Monture légère et confortable.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">47€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.5 (1&#8239;243)</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a class="product-card" href="https://www.amazon.fr/s?k=melatonine+gummies+5mg" target="_blank" rel="noopener noreferrer"
+               data-category="Complément" data-price="24" data-rating="4.2">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500&h=400&fit=crop&auto=format" alt="Mélatonine Gummies 5 mg">
+                    <span class="product-category">Complément</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3>Mélatonine Gummies 5 mg</h3>
+                    <p class="product-desc">60 gummies à la framboise. Aide à réguler le cycle du sommeil. Sans sucre, végan. À prendre 30 min avant le coucher.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">24€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span></div>
+                            <span class="rating-text">4.2 (4&#8239;521)</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+        </section>
+
+        <!-- Message si aucun produit (affiché par script.js) -->
+        <div id="empty-message" class="empty-message" hidden>
+            <p class="empty-emoji">🛍️</p>
+            <p>Aucun produit dans cette catégorie.</p>
+        </div>
+
+        <!-- Avis sur les liens affiliés -->
+        <div class="affiliate-note">
+            <p>🔗 Ces liens sont des liens affiliés. En achetant via ces liens, vous soutenez SleepTrack sans frais supplémentaires pour vous. Nous sélectionnons uniquement des produits en lesquels nous croyons vraiment.</p>
+        </div>
+
+    </main>
+
+    <!-- FOOTER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <script src="script.js"></script>
+</body>
+</html>
