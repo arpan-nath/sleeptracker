@@ -13,11 +13,15 @@
     --st-night-accent: #e8805e;
     --st-band-bg: color-mix(in srgb, var(--st-brand) 5%, var(--bs-body-bg));
     --st-card-bg: var(--bs-secondary-bg);
+    /* Ombre corail légère, comme les cartes de login/ (même valeur que le tableau de bord) */
+    --st-card-shadow: 0 10px 30px rgba(217, 100, 67, .08), 0 2px 8px rgba(15, 23, 42, .04);
     --st-section-y: clamp(4rem, 9vw, 7.5rem);
 }
 [data-bs-theme="dark"] .st-home {
     --st-band-bg: var(--bs-secondary-bg);
     --st-card-bg: #1f2230;
+    /* Pas de lueur corail sur fond sombre : ombre neutre discrète */
+    --st-card-shadow: 0 2px 10px rgba(0, 0, 0, .25);
 }
 
 /* ---------- Pastille « Exemple » (données fictives à remplacer) ---------- */
@@ -179,6 +183,7 @@
     padding: 28px;
     background: var(--st-card-bg);
     border: 1px solid var(--bs-border-color); border-radius: 18px;
+    box-shadow: var(--st-card-shadow);
     transition: border-color .2s ease, transform .2s ease;
 }
 .st-feature:hover {
@@ -206,6 +211,7 @@
     padding: 40px 32px 36px;
     background: var(--st-card-bg);
     border: 1px solid var(--bs-border-color); border-radius: 18px;
+    box-shadow: var(--st-card-shadow);
     text-align: center;
 }
 /* Trait qui relie les étapes (desktop) */
@@ -237,6 +243,7 @@
     margin: 0; padding: 30px;
     background: var(--st-card-bg);
     border: 1px solid var(--bs-border-color); border-radius: 18px;
+    box-shadow: var(--st-card-shadow);
 }
 .st-stars::before {
     content: "★★★★★";
