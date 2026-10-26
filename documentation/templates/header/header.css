@@ -1,0 +1,142 @@
+/* documentation/templates/header/header.css — header SleepTrack (navigation, langue, thème, menu utilisateur)
+   Charger APRÈS ../shared/variables.css et ../shared/components.css. */
+
+/* ---------- Header ---------- */
+.st-header {
+    background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+    backdrop-filter: saturate(160%) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s, box-shadow .2s;
+}
+.st-header.is-scrolled {
+    border-bottom-color: var(--bs-border-color);
+    box-shadow: 0 2px 12px rgba(45, 55, 72, .06);
+}
+.st-header .navbar { min-height: 72px; }
+
+.st-header .navbar-nav {
+    --bs-nav-link-color: var(--bs-body-color);
+    --bs-nav-link-hover-color: var(--bs-link-hover-color);
+    --bs-navbar-active-color: var(--bs-link-color);
+    --bs-nav-link-font-weight: 500;
+    gap: 4px;
+}
+.st-header .nav-link { font-size: 1.05rem; padding-inline: 12px !important; border-radius: 8px; white-space: nowrap; }
+.st-header .nav-link.active { font-weight: 700; }
+
+/* Desktop : grille 3 colonnes (logo | menu | actions) avec colonnes latérales égales,
+   pour que le menu reste centré sur la page quelle que soit la longueur des libellés
+   à droite (« Connexion » vs « Log in » vs « Iniciar sesión »). */
+@media (min-width: 1200px) {
+    .st-header .navbar > .container-xxl {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        column-gap: 24px;
+        align-items: center;
+    }
+    .st-header .st-brand { grid-column: 1; justify-self: start; }
+    .st-header .navbar-collapse { grid-column: 2; grid-row: 1; }
+    .st-header .st-header__actions { grid-column: 3; justify-self: end; }
+}
+
+/* 1200–1399 px : menu complet (membre + admin) et actions doivent tenir sur une ligne.
+   On resserre les liens et on garde seulement l'avatar (le nom est rappelé dans le menu). */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .st-header .navbar-nav { gap: 2px; }
+    .st-header .nav-link { font-size: 1rem; padding-inline: 8px !important; }
+    .st-header .st-user-name { display: none !important; }
+}
+
+/* Hauteur commune des contrôles de la barre */
+.st-header .btn-st,
+.st-header .btn-st-ghost {
+    display: inline-flex; align-items: center;
+    height: var(--st-control-h);
+    border-radius: 10px;
+}
+
+/* Langue : largeur fixe pour que FR / EN / ES occupent la même place */
+.st-lang .form-select {
+    width: 74px; height: var(--st-control-h);
+    border-color: var(--st-control-border);
+    border-radius: 10px; font-weight: 600;
+    background-color: var(--bs-secondary-bg);
+}
+.st-lang .form-select:focus {
+    border-color: var(--bs-link-color);
+    box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+}
+
+/* Bouton icône (thème, burger) */
+.st-icon-btn {
+    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+    display: inline-grid; place-items: center;
+    width: var(--st-control-h); height: var(--st-control-h); padding: 0;
+    border: 0; border-radius: 50%;
+    color: var(--st-subtle); background: transparent;
+}
+.st-icon-btn:hover { color: var(--bs-link-color); background: var(--st-soft); }
+.st-icon-btn.navbar-toggler { color: var(--bs-body-color); border: 0; }
+.st-icon-btn .navbar-toggler-icon { width: 22px; height: 22px; }
+.st-icon-btn.navbar-toggler:focus { box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+.st-icon-moon { display: none; }
+[data-bs-theme="dark"] .st-icon-sun { display: none; }
+[data-bs-theme="dark"] .st-icon-moon { display: block; }
+
+/* Menu utilisateur */
+.st-user-toggle {
+    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 2px 6px 2px 2px; border: 0; border-radius: 999px;
+    color: var(--bs-body-color);
+}
+.st-user-toggle::after { color: var(--st-subtle); }
+.st-user-name {
+    max-width: 10rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.st-avatar {
+    width: var(--st-control-h); height: var(--st-control-h); border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--st-brand);
+}
+.st-avatar--initial {
+    display: grid; place-items: center;
+    background: var(--st-soft); color: var(--bs-link-color); font-weight: 700;
+}
+.st-dropdown {
+    --bs-dropdown-min-width: 200px;
+    --bs-dropdown-padding-x: .5rem;
+    --bs-dropdown-border-radius: 12px;
+    --bs-dropdown-header-color: var(--st-subtle);
+    --bs-dropdown-link-hover-bg: var(--st-soft);
+    --bs-dropdown-link-hover-color: var(--bs-link-color);
+    --bs-dropdown-link-active-bg: var(--st-brand-strong);
+    max-width: 260px;
+    box-shadow: 0 10px 30px rgba(45, 55, 72, .12);
+}
+.st-dropdown .dropdown-item { border-radius: 8px; padding-block: .55rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1199.98px) {           /* < xl : menu burger */
+    .st-header .navbar-collapse {
+        margin-top: 8px; padding: 8px 0 16px;
+        border-top: 1px solid var(--bs-border-color);
+    }
+    .st-header .nav-link { padding-block: 12px; }
+}
+
+/* < sm : langue et thème passent dans le menu burger */
+.st-menu-prefs {
+    margin-top: 8px; padding: 16px 12px 0;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+@media (max-width: 480px) {
+    :root, :root[data-bs-theme] { --st-control-h: 36px; }
+    .st-lang .form-select { width: 64px; padding-left: 10px; }
+    .st-user-toggle::after { display: none; }
+}
+
+@media (max-width: 360px) {
+    .st-header .st-brand__name { display: none; }
+}
