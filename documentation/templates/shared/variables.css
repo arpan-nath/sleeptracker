@@ -7,18 +7,20 @@
 :root[data-bs-theme="light"] {
     /* --st-brand : couleur d'identité (logo, contour d'avatar).
        --st-brand-strong : même teinte, plus profonde, pour les fonds de bouton et le texte
-       des liens en mode clair (contraste ≥ 4.5:1, WCAG AA). */
+       des liens en mode clair (contraste ≥ 4.5:1 même sur le bas du dégradé #fde9dd, WCAG AA). */
     --st-brand: #d9603b;
-    --st-brand-strong: #c2502b;
-    --st-brand-strong-hover: #ad4322;
+    --st-brand-strong: #b04524;
+    --st-brand-strong-hover: #963a1d;
     --st-muted: #4a5568;
-    --st-subtle: #6b7280;
+    --st-subtle: #5f6673;
     --st-soft: #f5f3ff;
     --st-accent-line: #f6dff0;
     --st-control-border: #d9d4e2;
     --st-control-h: 40px;
     --st-font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
     --st-font-brand: "Fraunces", Georgia, serif;
+    /* Fond de page pêche en dégradé, comme les pages login/ et inscription/ */
+    --st-page-bg: linear-gradient(160deg, #fff6ef 0%, #fde9dd 100%);
 
     --bs-body-font-family: var(--st-font);
     --bs-body-bg: #fffdfb;
@@ -27,9 +29,9 @@
     --bs-border-color: #e9e6ef;
     --bs-link-color: var(--st-brand-strong);
     --bs-link-hover-color: var(--st-brand-strong-hover);
-    --bs-link-color-rgb: 194, 80, 43;
-    --bs-link-hover-color-rgb: 173, 67, 34;
-    --bs-focus-ring-color: rgba(194, 80, 43, .4);
+    --bs-link-color-rgb: 176, 69, 36;
+    --bs-link-hover-color-rgb: 150, 58, 29;
+    --bs-focus-ring-color: rgba(176, 69, 36, .4);
 }
 
 :root[data-bs-theme="dark"] {
@@ -38,6 +40,8 @@
     --st-soft: #242838;
     --st-accent-line: #2a2f3d;
     --st-control-border: #3a4052;
+    /* Mode sombre : fond uni */
+    --st-page-bg: none;
 
     --bs-body-bg: #12141c;
     --bs-body-color: #e5e7eb;
@@ -62,6 +66,9 @@ body {
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
+    /* Le dégradé se pose sur --bs-body-bg (qui reste la couleur des champs de formulaire Bootstrap) */
+    background-image: var(--st-page-bg);
+    background-attachment: fixed;
 }
 body > main { flex: 1 0 auto; }
 
