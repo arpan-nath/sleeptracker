@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi du sommeil – SleepTracker</title>
+
+    <link rel="stylesheet" href="../shared/variables.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <main class="tracker">
+
+        <!-- En-tête de page -->
+        <header class="tracker-header">
+            <h1>Suivi du sommeil 🌙</h1>
+            <p>Enregistrez vos habitudes pour analyser et améliorer vos nuits.</p>
+        </header>
+
+        <div class="tracker-layout">
+
+            <!-- Formulaire -->
+            <section class="panel">
+                <h2>✨ Nouvelle entrée</h2>
+
+                <div id="success-message" class="success-message" role="status" hidden>
+                    ✅ Nuit enregistrée avec succès !
+                </div>
+
+                <form id="sleep-form" class="sleep-form">
+                    <div class="form-group">
+                        <label for="sleep-date">Date</label>
+                        <input type="date" id="sleep-date" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bedtime">🌙 Coucher</label>
+                            <input type="time" id="bedtime" value="23:00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="wake-time">☀️ Lever</label>
+                            <input type="time" id="wake-time" value="07:00" required>
+                        </div>
+                    </div>
+
+                    <!-- Aperçu de la durée -->
+                    <div class="duration-box">
+                        <p class="duration-label">Durée calculée</p>
+                        <p class="duration-value" id="duration-value">8h</p>
+                        <p class="duration-goal" id="duration-goal">✓ Objectif atteint</p>
+                    </div>
+
+                    <!-- Qualité du sommeil -->
+                    <div class="form-group">
+                        <label id="quality-label">Qualité du sommeil</label>
+                        <div class="quality-picker" role="group" aria-labelledby="quality-label">
+                            <button type="button" class="star-btn" data-value="1" aria-label="1 étoile">★</button>
+                            <button type="button" class="star-btn" data-value="2" aria-label="2 étoiles">★</button>
+                            <button type="button" class="star-btn" data-value="3" aria-label="3 étoiles">★</button>
+                            <button type="button" class="star-btn" data-value="4" aria-label="4 étoiles">★</button>
+                            <button type="button" class="star-btn" data-value="5" aria-label="5 étoiles">★</button>
+                        </div>
+                        <p class="quality-text" id="quality-text" hidden></p>
+                        <p class="quality-error" id="quality-error">Veuillez noter votre qualité de sommeil</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Notes (optionnel)</label>
+                        <textarea id="notes" rows="3" placeholder="Rêves, réveils, facteurs... "></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Enregistrer cette nuit</button>
+                </form>
+            </section>
+
+            <!-- Historique -->
+            <section class="panel">
+                <div class="history-header">
+                    <h2>📋 Historique complet</h2>
+                    <span class="badge" id="entry-count">4 nuits</span>
+                </div>
+
+                <div class="history-list" id="history-list">
+
+                    <article class="entry">
+                        <div class="entry-row">
+                            <div class="entry-main">
+                                <span class="entry-emoji">😴</span>
+                                <div>
+                                    <p class="entry-date">lundi 26 octobre</p>
+                                    <p class="entry-times">22:45 → 06:30</p>
+                                </div>
+                            </div>
+                            <div class="entry-side">
+                                <p class="entry-duration">7.75h</p>
+                                <div class="entry-stars" aria-label="Qualité : 4 sur 5">
+                                    <span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="entry-notes">“Bonne nuit, rêve agréable.”</p>
+                    </article>
+
+                    <article class="entry">
+                        <div class="entry-row">
+                            <div class="entry-main">
+                                <span class="entry-emoji">😐</span>
+                                <div>
+                                    <p class="entry-date">dimanche 25 octobre</p>
+                                    <p class="entry-times">23:15 → 07:00</p>
+                                </div>
+                            </div>
+                            <div class="entry-side">
+                                <p class="entry-duration">7.75h</p>
+                                <div class="entry-stars" aria-label="Qualité : 3 sur 5">
+                                    <span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span><span>★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="entry-notes">“Un peu difficile à m’endormir.”</p>
+                    </article>
+
+                    <article class="entry">
+                        <div class="entry-row">
+                            <div class="entry-main">
+                                <span class="entry-emoji">😴</span>
+                                <div>
+                                    <p class="entry-date">samedi 24 octobre</p>
+                                    <p class="entry-times">22:00 → 06:00</p>
+                                </div>
+                            </div>
+                            <div class="entry-side">
+                                <p class="entry-duration">8h</p>
+                                <div class="entry-stars" aria-label="Qualité : 5 sur 5">
+                                    <span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="entry-notes">“Parfait ! Réveil naturel.”</p>
+                    </article>
+
+                    <article class="entry">
+                        <div class="entry-row">
+                            <div class="entry-main">
+                                <span class="entry-emoji">😐</span>
+                                <div>
+                                    <p class="entry-date">vendredi 23 octobre</p>
+                                    <p class="entry-times">00:00 → 07:30</p>
+                                </div>
+                            </div>
+                            <div class="entry-side">
+                                <p class="entry-duration">7.5h</p>
+                                <div class="entry-stars" aria-label="Qualité : 3 sur 5">
+                                    <span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span><span>★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="entry-notes">“Couché trop tard, écran avant de dormir.”</p>
+                    </article>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    background-color: var(--bg-page);
+    background-image: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--color-sleep-300) 35%, transparent), transparent 34%);
+    color: var(--text);
+}
+
+/* Les champs date et heure suivent le mode sombre */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+}
+
+/* ---------- Page et en-tête ---------- */
+.tracker {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 6rem 1rem 2rem; /* 6rem en haut = place pour le header : à ajuster */
+}
+
+.tracker-header {
+    margin-bottom: 2rem;
+}
+
+    .tracker-header h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: var(--text-strong);
+    }
+
+    .tracker-header p {
+        margin: 0.5rem 0 0;
+        color: var(--text-muted);
+    }
+
+.tracker-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+.panel {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--bg-card);
+}
+
+    .panel h2 {
+        margin: 0 0 1.25rem;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-strong);
+    }
+
+/* ---------- Formulaire ---------- */
+.sleep-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+    .sleep-form .form-group {
+        margin-bottom: 0;
+    }
+
+    .sleep-form input,
+    .sleep-form textarea {
+        font-size: 0.875rem;
+    }
+
+    .sleep-form textarea {
+        resize: none;
+    }
+
+    .sleep-form .btn {
+        padding: 0.875rem 1.25rem;
+    }
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.success-message {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Aperçu de la durée */
+.duration-box {
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    background: var(--color-sleep-50);
+    text-align: center;
+}
+
+.duration-label {
+    margin: 0 0 0.125rem;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+.duration-value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.duration-goal {
+    margin: 0.125rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.goal-ok {
+    color: #10b981;
+}
+
+.goal-low {
+    color: #f87171;
+}
+
+.goal-warn {
+    color: #f59e0b;
+}
+
+/* Étoiles de qualité */
+.quality-picker {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.star-btn {
+    flex: 1;
+    padding: 0.5rem 0;
+    border: 1px solid #ddd6fe;
+    border-radius: 0.75rem;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+    .star-btn:hover {
+        border-color: #fcd34d;
+    }
+
+    .star-btn.selected {
+        border-color: #fbbf24;
+        background: #fbbf24;
+        color: #78350f;
+        transform: scale(1.05);
+    }
+
+.quality-text {
+    margin: 0;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #d97706;
+}
+
+.quality-error {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: #f87171;
+}
+
+/* ---------- Historique ---------- */
+.history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+    .history-header h2 {
+        margin: 0;
+    }
+
+.badge {
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    background: var(--color-sleep-50);
+    color: var(--color-sleep-700);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 600px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.entry {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--chip-bg) 50%, transparent);
+}
+
+.entry-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.entry-main {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.entry-emoji {
+    font-size: 1.5rem;
+}
+
+.entry-date {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: capitalize;
+    color: var(--text-strong);
+}
+
+.entry-times {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+.entry-side {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.entry-duration {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.entry-stars {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.125rem;
+}
+
+    .entry-stars span {
+        font-size: 0.75rem;
+        color: #e2e8f0;
+    }
+
+        .entry-stars span.on {
+            color: #fbbf24;
+        }
+
+.entry-notes {
+    margin: 0.5rem 0 0;
+    padding-left: 2.75rem;
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+/* ---------- Mode sombre ---------- */
+:root[data-theme='dark'] .success-message {
+    background: rgba(6, 78, 59, 0.3);
+    color: #34d399;
+}
+
+:root[data-theme='dark'] .duration-box,
+:root[data-theme='dark'] .badge {
+    background: var(--color-night-700);
+}
+
+:root[data-theme='dark'] .duration-value {
+    color: var(--color-sleep-400);
+}
+
+:root[data-theme='dark'] .entry-duration {
+    color: var(--color-sleep-400);
+}
+
+:root[data-theme='dark'] .badge {
+    color: var(--color-sleep-400);
+}
+
+:root[data-theme='dark'] .star-btn {
+    border-color: var(--border);
+}
+
+:root[data-theme='dark'] .quality-text {
+    color: #fbbf24;
+}
+
+:root[data-theme='dark'] .entry-stars span {
+    color: var(--color-night-700);
+}
+
+    :root[data-theme='dark'] .entry-stars span.on {
+        color: #fbbf24;
+    }
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+    .tracker {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+
+    .tracker-header h1 {
+        font-size: 2.25rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .tracker {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+
+    .tracker-layout {
+        grid-template-columns: 2fr 3fr;
+    }
+}
