@@ -34,10 +34,32 @@
 </head>
 <body>
 
-<main id="main" role="main" class="container-xxl st-dash">
+<!-- data-st-target-hours : AppUser.TargetSleepHours (ligne d'objectif du graphique de durée) -->
+<main id="main" role="main" class="container-xxl st-dash" data-st-target-hours="8">
     <!-- DONNÉES D'EXEMPLE : tous les chiffres de cette page sont fictifs (utilisatrice « Sophie »).
-         Dans l'application, ils viennent de SleepEntry, SleepScore, CreditTransaction et du profil.
-         Les graphiques lisent les données dans dashboard.js (constante NIGHTS). -->
+         Dans l'application, ils viennent de SleepEntry, SleepScore, CreditTransaction et AppUser.
+         Les graphiques lisent les données dans dashboard.js (constante NIGHTS).
+         État vide (aucune nuit enregistrée) : ouvrir dashboard.html?vide -->
+
+    <!-- Textes utilisés par dashboard.js. Dans l'app : remplis avec IStringLocalizer (FR/EN/ES, cahier des charges J)
+         et « locale » = culture courante. {0}, {1} : valeurs insérées par le script. -->
+    <script type="application/json" id="st-dash-text">
+        {
+            "locale": "fr-CA",
+            "hours": "{0} h",
+            "hoursMinutes": "{0} h {1}",
+            "nights": "Sur {0} nuits",
+            "tipDuration": "{0} de sommeil",
+            "tipScore": "Score : {0}/100",
+            "tipRoutine": "Coucher {0} → lever {1}",
+            "tableCaption": "Données des graphiques, {0} dernières nuits",
+            "tableHead": ["Nuit", "Coucher", "Lever", "Durée", "Qualité", "Score"],
+            "updated": "Score mis à jour : {0} sur 100"
+        }
+    </script>
+
+    <!-- Temps réel (SignalR, cahier des charges E) : annonce les mises à jour aux lecteurs d'écran -->
+    <p class="visually-hidden" aria-live="polite" data-st-live></p>
 
     <!-- ===================== EN-TÊTE DE PAGE ===================== -->
     <div class="st-dash__head">
@@ -45,13 +67,13 @@
             <span class="st-dash__avatar" aria-hidden="true">S</span>
             <div>
                 <h1 class="st-dash__title">Bonjour, Sophie</h1>
-                <p class="st-dash__sub">90 nuits enregistrées · dernière nuit le 16 octobre</p>
+                <p class="st-dash__sub" data-st-has-data>90 nuits enregistrées · dernière nuit le 16 octobre</p>
             </div>
         </div>
 
         <div class="st-dash__tools">
             <!-- Période : filtre tous les graphiques et les moyennes (7, 30 ou 90 jours, cahier des charges D) -->
-            <div class="btn-group st-period" role="group" aria-label="Période affichée">
+            <div class="btn-group st-period" role="group" aria-label="Période affichée" data-st-has-data>
                 <input type="radio" class="btn-check" name="st-period" id="st-period-7" value="7" autocomplete="off" checked>
                 <label class="btn" for="st-period-7">7 jours</label>
                 <input type="radio" class="btn-check" name="st-period" id="st-period-30" value="30" autocomplete="off">
@@ -69,16 +91,46 @@
         </div>
     </div>
 
+    <!-- ===================== ÉTAT VIDE (aucune SleepEntry) ===================== -->
+    <section class="st-empty" aria-labelledby="st-empty-title" data-st-empty hidden>
+        <div class="st-card st-empty__intro">
+            <h2 class="st-empty__title" id="st-empty-title">Bienvenue sur SleepTrack</h2>
+            <p class="st-empty__text">Enregistrez votre première nuit : votre Score de Sommeil sur 100 (durée, qualité et régularité) apparaîtra ici, avec vos tendances sur 7, 30 et 90 jours.</p>
+            <a class="btn btn-st st-dash__cta" href="/Tracking/Create">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                Enregistrer ma première nuit
+            </a>
+            <p class="st-card__note">10 crédits vous sont offerts à l’inscription : 1 crédit par rapport PDF.</p>
+        </div>
+        <ul class="st-empty__next list-unstyled">
+            <li class="st-card">
+                <h3 class="st-empty__h3"><a href="/Tracking/Habits">Noter mes habitudes</a></h3>
+                <p class="mb-0">Caféine, alcool, écran, exercice, stress et siestes : la base de votre Score d’habitudes.</p>
+            </li>
+            <li class="st-card">
+                <h3 class="st-empty__h3"><a href="/Articles">Lire le blog</a></h3>
+                <p class="mb-0">Des articles pour comprendre le sommeil et améliorer vos nuits.</p>
+            </li>
+            <li class="st-card">
+                <h3 class="st-empty__h3"><a href="/Equipment">Découvrir le matériel</a></h3>
+                <p class="mb-0">Notre sélection de produits pour mieux dormir.</p>
+            </li>
+        </ul>
+    </section>
+
     <!-- ===================== INDICATEURS ===================== -->
-    <section class="st-kpis" aria-label="Indicateurs">
+    <section class="st-kpis" aria-label="Indicateurs" data-st-has-data>
         <div class="st-card st-kpi">
             <h2 class="st-kpi__label">Score de sommeil</h2>
-            <p class="st-kpi__value"><span data-st-count>82</span><small>/100</small></p>
+            <p class="st-kpi__value"><span data-st-count data-st-field="total">82</span><small>/100</small></p>
             <p class="st-kpi__sub">Nuit du 16 octobre</p>
         </div>
         <div class="st-card st-kpi">
             <h2 class="st-kpi__label">Durée moyenne</h2>
-            <p class="st-kpi__value" data-st-kpi="duration">7 h 49</p>
+            <p class="st-kpi__value" data-st-kpi="duration">7 h 25</p>
             <p class="st-kpi__sub"><span data-st-kpi="nights">Sur 7 nuits</span> · objectif 8 h</p>
         </div>
         <div class="st-card st-kpi">
@@ -88,13 +140,13 @@
         </div>
         <div class="st-card st-kpi">
             <h2 class="st-kpi__label">Score d’habitudes</h2>
-            <p class="st-kpi__value"><span data-st-count>68</span><small>/100</small></p>
+            <p class="st-kpi__value"><span data-st-count data-st-field="habit">68</span><small>/100</small></p>
             <p class="st-kpi__sub">Informatif · <a href="/Tracking/Habits">Mes habitudes</a></p>
         </div>
     </section>
 
     <!-- ===================== SCORE + DURÉE ===================== -->
-    <div class="st-grid st-grid--4-8">
+    <div class="st-grid st-grid--4-8" data-st-has-data>
         <section class="st-card st-score" aria-labelledby="st-score-title">
             <h2 class="st-card__title" id="st-score-title">Dernier score</h2>
 
@@ -104,25 +156,27 @@
                     <circle class="st-ring__value" cx="60" cy="60" r="52" pathLength="100"
                             style="stroke-dasharray: 82 100" data-st-ring="82" />
                 </svg>
-                <p class="st-ring__label"><strong data-st-count>82</strong><span>sur 100</span></p>
+                <p class="st-ring__label"><strong data-st-count data-st-field="total">82</strong><span>sur 100</span></p>
             </div>
 
-            <!-- Composantes du moteur de scoring : Durée /40 + Qualité /30 + Régularité /30 -->
+            <!-- Composantes du moteur de scoring (SleepScore) : DurationScore /40 + QualityScore /30 + RoutineScore /30.
+                 Détail de la qualité : ComponentsJson (ressentie /15 + efficacité /10 + sensation de repos /5). -->
             <dl class="st-parts">
                 <div class="st-part">
                     <dt>Durée</dt>
-                    <dd><span class="st-part__num">37<small>/40</small></span>
-                        <span class="st-meter" aria-hidden="true"><span style="--st-meter: 92.5%"></span></span></dd>
+                    <dd><span class="st-part__num"><span data-st-field="duration">37</span><small>/40</small></span>
+                        <span class="st-meter" aria-hidden="true"><span data-st-meter="duration" style="--st-meter: 92.5%"></span></span></dd>
                 </div>
                 <div class="st-part">
                     <dt>Qualité</dt>
-                    <dd><span class="st-part__num">24<small>/30</small></span>
-                        <span class="st-meter" aria-hidden="true"><span style="--st-meter: 80%"></span></span></dd>
+                    <dd><span class="st-part__num"><span data-st-field="quality">24</span><small>/30</small></span>
+                        <span class="st-meter" aria-hidden="true"><span data-st-meter="quality" style="--st-meter: 80%"></span></span></dd>
+                    <dd class="st-part__detail">Ressentie 12/15 · efficacité 9/10 · repos 3/5</dd>
                 </div>
                 <div class="st-part">
                     <dt>Régularité</dt>
-                    <dd><span class="st-part__num">21<small>/30</small></span>
-                        <span class="st-meter" aria-hidden="true"><span style="--st-meter: 70%"></span></span></dd>
+                    <dd><span class="st-part__num"><span data-st-field="routine">21</span><small>/30</small></span>
+                        <span class="st-meter" aria-hidden="true"><span data-st-meter="routine" style="--st-meter: 70%"></span></span></dd>
                 </div>
             </dl>
             <p class="st-card__note">Nuit du 16 octobre · régularité calculée sur 14 jours</p>
@@ -135,13 +189,14 @@
             </div>
             <div class="st-chart">
                 <canvas id="st-chart-duration" role="img"
-                        aria-label="Durée de sommeil par nuit, en heures, comparée à l’objectif de 8 heures"></canvas>
+                        aria-label="Durée de sommeil réelle par nuit, en heures, comparée à l’objectif de 8 heures"></canvas>
             </div>
+            <p class="st-card__note">Durée réelle : temps au lit, moins le temps d’endormissement et 5 minutes par réveil.</p>
         </section>
     </div>
 
     <!-- ===================== SCORE DANS LE TEMPS + RÉGULARITÉ ===================== -->
-    <div class="st-grid st-grid--6-6">
+    <div class="st-grid st-grid--6-6" data-st-has-data>
         <section class="st-card st-chart-card" aria-labelledby="st-trend-title">
             <div class="st-card__head">
                 <h2 class="st-card__title" id="st-trend-title">Évolution du score</h2>
@@ -156,18 +211,18 @@
         <section class="st-card st-chart-card" aria-labelledby="st-routine-title">
             <div class="st-card__head">
                 <h2 class="st-card__title" id="st-routine-title">Heures de coucher et de lever</h2>
-                <span class="st-chip">Écart-type : coucher ± <span data-st-kpi="bed-sd">37</span> min · lever ± <span data-st-kpi="wake-sd">31</span> min</span>
+                <span class="st-chip">Écart-type sur la période : coucher ± <span data-st-kpi="bed-sd">37</span> min · lever ± <span data-st-kpi="wake-sd">31</span> min</span>
             </div>
             <div class="st-chart">
                 <canvas id="st-chart-routine" role="img"
                         aria-label="Heure de coucher et heure de lever de chaque nuit"></canvas>
             </div>
-            <p class="st-card__note">Plus les barres sont alignées, plus votre routine est régulière. Zone colorée : vos heures visées (22 h 30 – 6 h 30).</p>
+            <p class="st-card__note">Zones colorées : heure moyenne de coucher et de lever, plus ou moins l’écart-type. Plus elles sont étroites, plus votre routine est régulière.</p>
         </section>
     </div>
 
     <!-- ===================== RAPPORT + CRÉDITS ===================== -->
-    <div class="st-grid st-grid--8-4">
+    <div class="st-grid st-grid--8-4" data-st-has-data>
         <section class="st-card st-report" aria-labelledby="st-report-title">
             <div>
                 <h2 class="st-report__title" id="st-report-title">Transformez vos nuits en conseils concrets</h2>
@@ -184,55 +239,55 @@
     </div>
 
     <!-- ===================== HISTORIQUE + OBJECTIFS ===================== -->
-    <div class="st-grid st-grid--8-4">
+    <div class="st-grid st-grid--8-4" data-st-has-data>
         <section class="st-card" aria-labelledby="st-history-title">
             <div class="st-card__head">
                 <h2 class="st-card__title" id="st-history-title">Dernières nuits</h2>
                 <a class="st-link" href="/Tracking">Voir tout l’historique</a>
             </div>
-            <!-- Dans l'application : boucle sur les 5 dernières SleepEntry -->
+            <!-- Dans l'application : boucle sur les 5 dernières SleepEntry (lien par Id, durée réelle) -->
             <ul class="st-nights list-unstyled">
                 <li class="st-night">
-                    <a href="/Tracking/Details/2026-10-16">
+                    <a href="/Tracking/Details/90">
                         <span class="st-night__date">Ven. 16 oct.</span>
                         <span class="st-night__time">22:45 → 06:30</span>
-                        <span class="st-night__dur">7 h 45</span>
+                        <span class="st-night__dur">7 h 25</span>
                         <span class="st-night__q">Qualité 8/10</span>
                         <span class="st-night__score">82</span>
                     </a>
                 </li>
                 <li class="st-night">
-                    <a href="/Tracking/Details/2026-10-15">
+                    <a href="/Tracking/Details/89">
                         <span class="st-night__date">Jeu. 15 oct.</span>
                         <span class="st-night__time">23:15 → 07:00</span>
-                        <span class="st-night__dur">7 h 45</span>
+                        <span class="st-night__dur">7 h 10</span>
                         <span class="st-night__q">Qualité 6/10</span>
                         <span class="st-night__score">76</span>
                     </a>
                 </li>
                 <li class="st-night">
-                    <a href="/Tracking/Details/2026-10-14">
+                    <a href="/Tracking/Details/88">
                         <span class="st-night__date">Mer. 14 oct.</span>
                         <span class="st-night__time">22:00 → 06:00</span>
-                        <span class="st-night__dur">8 h</span>
+                        <span class="st-night__dur">7 h 50</span>
                         <span class="st-night__q">Qualité 9/10</span>
                         <span class="st-night__score">87</span>
                     </a>
                 </li>
                 <li class="st-night">
-                    <a href="/Tracking/Details/2026-10-13">
+                    <a href="/Tracking/Details/87">
                         <span class="st-night__date">Mar. 13 oct.</span>
                         <span class="st-night__time">00:00 → 07:30</span>
-                        <span class="st-night__dur">7 h 30</span>
+                        <span class="st-night__dur">6 h 45</span>
                         <span class="st-night__q">Qualité 6/10</span>
                         <span class="st-night__score">72</span>
                     </a>
                 </li>
                 <li class="st-night">
-                    <a href="/Tracking/Details/2026-10-12">
+                    <a href="/Tracking/Details/86">
                         <span class="st-night__date">Lun. 12 oct.</span>
                         <span class="st-night__time">22:30 → 06:30</span>
-                        <span class="st-night__dur">8 h</span>
+                        <span class="st-night__dur">7 h 40</span>
                         <span class="st-night__q">Qualité 8/10</span>
                         <span class="st-night__score">86</span>
                     </a>
@@ -240,15 +295,14 @@
             </ul>
         </section>
 
+        <!-- AppUser.TargetSleepHours et AppUser.Goal (modifiables dans « Gérer son profil ») -->
         <section class="st-card" aria-labelledby="st-goals-title">
             <div class="st-card__head">
                 <h2 class="st-card__title" id="st-goals-title">Mes objectifs</h2>
                 <a class="st-link" href="/Identity/Account/Manage">Modifier</a>
             </div>
             <dl class="st-goals">
-                <div><dt>Durée visée</dt><dd>8 h</dd></div>
-                <div><dt>Heure de coucher</dt><dd>22:30</dd></div>
-                <div><dt>Heure de lever</dt><dd>06:30</dd></div>
+                <div><dt>Durée visée</dt><dd>8 h par nuit</dd></div>
             </dl>
             <figure class="st-goal-quote">
                 <figcaption>Mon but</figcaption>

@@ -157,6 +157,8 @@
 .st-part dd { display: flex; align-items: center; gap: 12px; margin: 0; }
 .st-part__num { min-width: 3.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .st-part__num small { color: var(--st-subtle); font-weight: 600; }
+/* Détail de la qualité (ComponentsJson), sous la jauge */
+.st-part dd.st-part__detail { grid-column: 2; margin-top: -8px; font-size: .85rem; color: var(--st-muted); }
 .st-meter { flex: 1; height: 8px; border-radius: 99px; background: var(--st-track); overflow: hidden; }
 .st-meter > span { display: block; width: var(--st-meter); height: 100%; border-radius: inherit; background: var(--st-data); transform-origin: left; }
 
@@ -227,6 +229,21 @@
 .st-goal-quote figcaption { font-size: .875rem; font-weight: 600; color: var(--st-subtle); margin-bottom: 4px; }
 .st-goal-quote blockquote { font-family: var(--st-font-brand); font-size: 1.1rem; line-height: 1.45; }
 
+/* ---------- État vide (aucune nuit enregistrée) ---------- */
+.st-empty { display: grid; gap: var(--st-gap); margin-bottom: var(--st-gap); }
+.st-empty__intro { padding: clamp(24px, 4vw, 40px); }
+.st-empty__title {
+    margin: 0 0 10px;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.15;
+}
+.st-empty__text { margin: 0 0 22px; max-width: 40rem; color: var(--st-muted); line-height: 1.6; }
+.st-empty__next { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--st-gap); margin: 0; }
+.st-empty__next p { color: var(--st-muted); line-height: 1.6; }
+.st-empty__h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; }
+.st-empty__h3 a { text-decoration: none; }
+.st-empty__h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 .st-dash__disclaimer { margin: 8px 0 0; font-size: .85rem; color: var(--st-subtle); text-align: center; }
 
 /* ---------- Responsive ---------- */
@@ -234,6 +251,7 @@
     .st-kpis { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 767.98px) {
+    .st-empty__next { grid-template-columns: 1fr; }
     .st-night a { grid-template-columns: 1fr auto 2.75rem; row-gap: 2px; }
     .st-night__date { grid-column: 1; }
     .st-night__time { grid-column: 1; grid-row: 2; }

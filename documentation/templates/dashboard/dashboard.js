@@ -3,48 +3,59 @@
 // pour l'anneau du score, les compteurs et l'apparition des cartes.
 (function () {
     // --- Données d'exemple (fictives) : 90 nuits ---
-    // [date, coucher, lever, qualité /10, score durée /40, score qualité /30, score régularité /30]
+    // [Date, Bedtime, WakeTime, SleepOnsetMinutes, Awakenings, QualityRating /10,
+    //  DurationScore /40, QualityScore /30, RoutineScore /30]
     // Dans l'application : SleepEntry + SleepScore de l'utilisateur, envoyés par le contrôleur ou l'API.
     const NIGHTS = [
-        ["2026-07-19","23:00","05:45",7,23,21,30], ["2026-07-20","23:00","05:15",4,17,12,28], ["2026-07-21","22:45","05:15",6,20,18,26], ["2026-07-22","23:00","05:15",8,17,24,27],
-        ["2026-07-23","22:00","04:15",4,17,12,21], ["2026-07-24","23:15","07:00",4,37,12,18], ["2026-07-25","22:45","05:15",8,20,24,19], ["2026-07-26","23:15","05:30",8,17,24,19],
-        ["2026-07-27","22:00","05:00",8,27,24,19], ["2026-07-28","21:45","06:00",8,37,24,18], ["2026-07-29","22:30","04:45",5,17,15,18], ["2026-07-30","21:45","05:45",5,40,15,18],
-        ["2026-07-31","23:00","06:45",5,37,15,17], ["2026-08-01","23:30","06:00",8,20,24,17], ["2026-08-02","23:00","07:00",5,40,15,16], ["2026-08-03","22:00","06:15",8,37,24,16],
-        ["2026-08-04","23:00","06:00",6,27,18,16], ["2026-08-05","21:45","05:45",4,40,12,16], ["2026-08-06","22:45","05:00",8,17,24,17], ["2026-08-07","22:45","06:45",8,40,24,18],
-        ["2026-08-08","23:15","06:45",7,33,21,17], ["2026-08-09","23:30","07:30",6,40,18,16], ["2026-08-10","22:15","05:15",5,27,15,16], ["2026-08-11","23:15","06:15",4,27,12,17],
-        ["2026-08-12","23:00","06:15",8,30,24,18], ["2026-08-13","22:45","06:15",7,33,21,19], ["2026-08-14","23:00","07:15",4,37,12,18], ["2026-08-15","22:30","06:30",7,40,21,18],
-        ["2026-08-16","22:45","06:15",5,33,15,19], ["2026-08-17","22:45","06:30",4,37,12,19], ["2026-08-18","23:00","05:30",8,20,24,19], ["2026-08-19","23:00","06:30",6,33,18,20],
-        ["2026-08-20","23:15","06:45",8,33,24,21], ["2026-08-21","23:30","07:45",7,37,21,20], ["2026-08-22","22:30","05:00",6,20,18,19], ["2026-08-23","23:15","05:45",4,20,12,20],
-        ["2026-08-24","23:15","06:30",8,30,24,21], ["2026-08-25","23:00","07:00",6,40,18,20], ["2026-08-26","23:15","07:00",6,37,18,20], ["2026-08-27","21:45","05:45",6,40,18,19],
-        ["2026-08-28","22:45","07:00",4,37,12,19], ["2026-08-29","23:30","05:45",5,17,15,18], ["2026-08-30","00:00","07:15",5,30,15,17], ["2026-08-31","23:15","06:15",7,27,21,17],
-        ["2026-09-01","22:30","07:00",6,33,18,18], ["2026-09-02","22:15","06:45",9,33,27,17], ["2026-09-03","22:30","06:30",7,40,21,17], ["2026-09-04","23:30","07:45",8,37,24,17],
-        ["2026-09-05","23:30","07:45",8,37,24,18], ["2026-09-06","23:30","07:45",7,37,21,18], ["2026-09-07","22:15","05:30",7,30,21,17], ["2026-09-08","22:15","06:00",7,37,21,16],
-        ["2026-09-09","22:00","06:30",7,33,21,16], ["2026-09-10","22:15","06:15",6,40,18,17], ["2026-09-11","22:45","07:00",8,37,24,17], ["2026-09-12","23:15","07:15",7,40,21,17],
-        ["2026-09-13","23:30","06:30",9,27,27,18], ["2026-09-14","23:00","07:15",9,37,27,18], ["2026-09-15","22:30","06:45",6,37,18,18], ["2026-09-16","22:30","06:45",6,37,18,18],
-        ["2026-09-17","22:15","05:30",7,30,21,17], ["2026-09-18","23:15","06:45",6,33,18,18], ["2026-09-19","23:00","06:00",6,27,18,19], ["2026-09-20","22:45","06:15",6,33,18,20],
-        ["2026-09-21","23:00","07:00",6,40,18,21], ["2026-09-22","22:00","05:45",9,37,27,20], ["2026-09-23","22:15","06:15",8,40,24,20], ["2026-09-24","22:45","06:45",9,40,27,21],
-        ["2026-09-25","22:45","06:00",9,30,27,21], ["2026-09-26","23:15","07:45",9,33,27,20], ["2026-09-27","23:00","06:15",7,30,21,20], ["2026-09-28","22:00","06:00",8,40,24,20],
-        ["2026-09-29","22:30","06:00",6,33,18,20], ["2026-09-30","22:15","06:15",7,40,21,20], ["2026-10-01","22:45","05:45",8,27,24,21], ["2026-10-02","23:15","06:30",8,30,24,21],
-        ["2026-10-03","23:15","07:15",7,40,21,20], ["2026-10-04","23:00","06:45",8,37,24,20], ["2026-10-05","22:45","06:30",7,37,21,20], ["2026-10-06","22:45","06:30",9,37,27,21],
-        ["2026-10-07","22:45","06:30",7,37,21,21], ["2026-10-08","22:30","07:00",8,33,24,21], ["2026-10-09","23:30","06:30",6,27,18,21], ["2026-10-10","23:30","07:30",9,40,27,21],
-        ["2026-10-11","23:00","06:45",8,37,24,21], ["2026-10-12","22:30","06:30",8,40,24,22], ["2026-10-13","00:00","07:30",6,33,18,21], ["2026-10-14","22:00","06:00",9,40,27,20],
-        ["2026-10-15","23:15","07:00",6,37,18,21], ["2026-10-16","22:45","06:30",8,37,24,21]
-    ].map(([date, bed, wake, quality, dScore, qScore, rScore]) => ({
+        ["2026-07-19","23:00","05:45",10,2,7,23,21,30], ["2026-07-20","23:00","05:15",25,2,4,17,12,28], ["2026-07-21","22:45","05:15",15,1,6,20,18,26], ["2026-07-22","23:00","05:15",15,0,8,17,24,27],
+        ["2026-07-23","22:00","04:15",25,2,4,17,12,21], ["2026-07-24","23:15","07:00",20,2,4,37,12,18], ["2026-07-25","22:45","05:15",5,1,8,20,24,19], ["2026-07-26","23:15","05:30",10,1,8,17,24,19],
+        ["2026-07-27","22:00","05:00",20,1,8,27,24,19], ["2026-07-28","21:45","06:00",20,1,8,37,24,18], ["2026-07-29","22:30","04:45",15,2,5,17,15,18], ["2026-07-30","21:45","05:45",25,2,5,40,15,18],
+        ["2026-07-31","23:00","06:45",15,2,5,37,15,17], ["2026-08-01","23:30","06:00",15,0,8,20,24,17], ["2026-08-02","23:00","07:00",25,3,5,40,15,16], ["2026-08-03","22:00","06:15",15,1,8,37,24,16],
+        ["2026-08-04","23:00","06:00",10,1,6,27,18,16], ["2026-08-05","21:45","05:45",20,2,4,40,12,16], ["2026-08-06","22:45","05:00",15,0,8,17,24,17], ["2026-08-07","22:45","06:45",10,2,8,40,24,18],
+        ["2026-08-08","23:15","06:45",15,1,7,33,21,17], ["2026-08-09","23:30","07:30",15,1,6,40,18,16], ["2026-08-10","22:15","05:15",25,1,5,27,15,16], ["2026-08-11","23:15","06:15",20,1,4,27,12,17],
+        ["2026-08-12","23:00","06:15",5,1,8,30,24,18], ["2026-08-13","22:45","06:15",10,2,7,33,21,19], ["2026-08-14","23:00","07:15",20,2,4,37,12,18], ["2026-08-15","22:30","06:30",10,1,7,40,21,18],
+        ["2026-08-16","22:45","06:15",25,3,5,33,15,19], ["2026-08-17","22:45","06:30",15,2,4,37,12,19], ["2026-08-18","23:00","05:30",20,2,8,20,24,19], ["2026-08-19","23:00","06:30",20,0,6,33,18,20],
+        ["2026-08-20","23:15","06:45",15,2,8,33,24,21], ["2026-08-21","23:30","07:45",5,2,7,37,21,20], ["2026-08-22","22:30","05:00",20,0,6,20,18,19], ["2026-08-23","23:15","05:45",25,1,4,20,12,20],
+        ["2026-08-24","23:15","06:30",15,0,8,30,24,21], ["2026-08-25","23:00","07:00",10,1,6,40,18,20], ["2026-08-26","23:15","07:00",15,1,6,37,18,20], ["2026-08-27","21:45","05:45",5,0,6,40,18,19],
+        ["2026-08-28","22:45","07:00",30,3,4,37,12,19], ["2026-08-29","23:30","05:45",25,2,5,17,15,18], ["2026-08-30","00:00","07:15",25,1,5,30,15,17], ["2026-08-31","23:15","06:15",10,1,7,27,21,17],
+        ["2026-09-01","22:30","07:00",5,0,6,33,18,18], ["2026-09-02","22:15","06:45",15,0,9,33,27,17], ["2026-09-03","22:30","06:30",10,0,7,40,21,17], ["2026-09-04","23:30","07:45",15,0,8,37,24,17],
+        ["2026-09-05","23:30","07:45",5,0,8,37,24,18], ["2026-09-06","23:30","07:45",15,1,7,37,21,18], ["2026-09-07","22:15","05:30",20,1,7,30,21,17], ["2026-09-08","22:15","06:00",10,1,7,37,21,16],
+        ["2026-09-09","22:00","06:30",15,0,7,33,21,16], ["2026-09-10","22:15","06:15",10,1,6,40,18,17], ["2026-09-11","22:45","07:00",5,0,8,37,24,17], ["2026-09-12","23:15","07:15",20,1,7,40,21,17],
+        ["2026-09-13","23:30","06:30",10,2,9,27,27,18], ["2026-09-14","23:00","07:15",15,0,9,37,27,18], ["2026-09-15","22:30","06:45",15,2,6,37,18,18], ["2026-09-16","22:30","06:45",20,2,6,37,18,18],
+        ["2026-09-17","22:15","05:30",15,1,7,30,21,17], ["2026-09-18","23:15","06:45",5,0,6,33,18,18], ["2026-09-19","23:00","06:00",5,1,6,27,18,19], ["2026-09-20","22:45","06:15",15,1,6,33,18,20],
+        ["2026-09-21","23:00","07:00",15,2,6,40,18,21], ["2026-09-22","22:00","05:45",5,1,9,37,27,20], ["2026-09-23","22:15","06:15",5,2,8,40,24,20], ["2026-09-24","22:45","06:45",20,0,9,40,27,21],
+        ["2026-09-25","22:45","06:00",10,0,9,30,27,21], ["2026-09-26","23:15","07:45",15,2,9,33,27,20], ["2026-09-27","23:00","06:15",10,2,7,30,21,20], ["2026-09-28","22:00","06:00",10,1,8,40,24,20],
+        ["2026-09-29","22:30","06:00",10,2,6,33,18,20], ["2026-09-30","22:15","06:15",15,1,7,40,21,20], ["2026-10-01","22:45","05:45",15,1,8,27,24,21], ["2026-10-02","23:15","06:30",10,2,8,30,24,21],
+        ["2026-10-03","23:15","07:15",10,2,7,40,21,20], ["2026-10-04","23:00","06:45",10,2,8,37,24,20], ["2026-10-05","22:45","06:30",5,2,7,37,21,20], ["2026-10-06","22:45","06:30",10,1,9,37,27,21],
+        ["2026-10-07","22:45","06:30",5,0,7,37,21,21], ["2026-10-08","22:30","07:00",10,2,8,33,24,21], ["2026-10-09","23:30","06:30",10,2,6,27,18,21], ["2026-10-10","23:30","07:30",10,2,9,40,27,21],
+        ["2026-10-11","23:00","06:45",15,1,8,37,24,21], ["2026-10-12","22:30","06:30",15,1,8,40,24,22], ["2026-10-13","00:00","07:30",30,3,6,33,18,21], ["2026-10-14","22:00","06:00",10,0,9,40,27,20],
+        ["2026-10-15","23:15","07:00",25,2,6,37,18,21], ["2026-10-16","22:45","06:30",15,1,8,37,24,21]
+    ].map(([date, bed, wake, onset, awakenings, quality, dScore, qScore, rScore]) => ({
         date: new Date(date + "T00:00:00"),
         bed: toNightMinutes(bed),
         wake: toNightMinutes(wake),
-        quality,
+        onset, awakenings, quality,
         score: dScore + qScore + rScore
     }));
-
-    const GOAL_HOURS = 8;
-    const GOAL_BED = toNightMinutes("22:30");
-    const GOAL_WAKE = toNightMinutes("06:30");
 
     const root = document.documentElement;
     const dash = document.querySelector(".st-dash");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hasAnime = typeof window.anime !== "undefined" && !reduceMotion;
+
+    // Objectif de durée : AppUser.TargetSleepHours (attribut data-st-target-hours du <main>)
+    const GOAL_HOURS = Number(dash.dataset.stTargetHours) || 8;
+
+    // Textes et langue : bloc JSON #st-dash-text de la page (rempli par Razor depuis les .resx FR/EN/ES)
+    const TEXT = JSON.parse(document.getElementById("st-dash-text").textContent);
+    const tr = (key, ...args) => TEXT[key].replace(/\{(\d)\}/g, (_, i) => args[i]);
+
+    // --- Aucune nuit enregistrée : état vide (démo : ajouter ?vide à l'adresse de la page) ---
+    if (!NIGHTS.length || new URLSearchParams(location.search).has("vide")) {
+        dash.querySelectorAll("[data-st-has-data]").forEach(el => { el.hidden = true; });
+        dash.querySelector("[data-st-empty]").hidden = false;
+        return;
+    }
 
     // --- Outils de format (français) ---
     // Les heures sont comptées en minutes depuis 18:00, pour qu'une nuit 23:00 → 07:00 soit continue.
@@ -60,15 +71,16 @@
     const hoursText = (hours) => {
         const total = Math.round(hours * 60);
         const h = Math.floor(total / 60), m = total % 60;
-        return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h`;
+        return m ? tr("hoursMinutes", h, String(m).padStart(2, "0")) : tr("hours", h);
     };
-    const decimal = new Intl.NumberFormat("fr-CA", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-    const dayShort = new Intl.DateTimeFormat("fr-CA", { weekday: "short", day: "numeric" });
-    const dayMonth = new Intl.DateTimeFormat("fr-CA", { day: "numeric", month: "short" });
-    const dayLong = new Intl.DateTimeFormat("fr-CA", { weekday: "long", day: "numeric", month: "long" });
+    const decimal = new Intl.NumberFormat(TEXT.locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    const dayShort = new Intl.DateTimeFormat(TEXT.locale, { weekday: "short", day: "numeric" });
+    const dayMonth = new Intl.DateTimeFormat(TEXT.locale, { day: "numeric", month: "short" });
+    const dayLong = new Intl.DateTimeFormat(TEXT.locale, { weekday: "long", day: "numeric", month: "long" });
     const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
     const stdDev = (xs) => { const m = mean(xs); return Math.sqrt(mean(xs.map(x => (x - m) ** 2))); };
-    const duration = (n) => (n.wake - n.bed) / 60;
+    // Durée réelle (cahier des charges, section 6) : (lever - coucher) - endormissement - réveils × 5 min
+    const duration = (n) => (n.wake - n.bed - n.onset - n.awakenings * 5) / 60;
 
     // --- Indicateurs qui dépendent de la période ---
     function setText(key, text) {
@@ -77,11 +89,30 @@
     function updateKpis(nights) {
         setText("duration", hoursText(mean(nights.map(duration))));
         setText("quality", decimal.format(mean(nights.map(n => n.quality))));
-        setText("nights", `Sur ${nights.length} nuits`);
+        setText("nights", tr("nights", nights.length));
         setText("score-avg", Math.round(mean(nights.map(n => n.score))));
         setText("bed-sd", Math.round(stdDev(nights.map(n => n.bed))));
         setText("wake-sd", Math.round(stdDev(nights.map(n => n.wake))));
     }
+
+    // --- Temps réel (cahier des charges, section E) ---
+    // Le client SignalR appellera stDashboard.applyUpdate(score) quand une SleepEntry ou une HabitEntry
+    // change et que le SleepScore est recalculé : la page se met à jour sans rechargement.
+    // Essai dans la console : stDashboard.applyUpdate({ total: 85, duration: 38, quality: 25, routine: 22, habit: 70 })
+    const MAX = { duration: 40, quality: 30, routine: 30 };
+    function applyUpdate(score) {
+        Object.entries(score).forEach(([field, value]) => {
+            dash.querySelectorAll(`[data-st-field="${field}"]`).forEach(el => { el.textContent = value; });
+        });
+        const ring = dash.querySelector("[data-st-ring]");
+        if (ring && score.total !== undefined) ring.style.strokeDasharray = `${score.total} 100`;
+        Object.keys(MAX).forEach(part => {
+            const meter = dash.querySelector(`[data-st-meter="${part}"]`);
+            if (meter && score[part] !== undefined) meter.style.setProperty("--st-meter", (score[part] / MAX[part] * 100) + "%");
+        });
+        if (score.total !== undefined) dash.querySelector("[data-st-live]").textContent = tr("updated", score.total);
+    }
+    window.stDashboard = { applyUpdate };
 
     if (typeof window.Chart === "undefined") {
         animateOnce();
@@ -107,18 +138,18 @@
     Chart.defaults.maintainAspectRatio = false;
     if (reduceMotion) Chart.defaults.animation = false;
 
-    // Ligne d'objectif (pointillés) + zone des heures visées, dessinées sous les barres
+    // Ligne d'objectif (pointillés) + zones moyenne ± écart-type, dessinées sous les barres
     const goalLines = {
         id: "stGoals",
         beforeDatasetsDraw(chart, _args, opts) {
             const { ctx, chartArea: area, scales: { y } } = chart;
             ctx.save();
-            if (opts.band) {
-                const top = y.getPixelForValue(opts.band[0]);
-                const bottom = y.getPixelForValue(opts.band[1]);
+            (opts.bands || []).forEach(([from, to]) => {
+                const top = y.getPixelForValue(from);
+                const bottom = y.getPixelForValue(to);
                 ctx.fillStyle = opts.color;
                 ctx.fillRect(area.left, Math.min(top, bottom), area.width, Math.abs(bottom - top));
-            }
+            });
             if (opts.line !== undefined) {
                 const py = Math.round(y.getPixelForValue(opts.line)) + .5;
                 ctx.strokeStyle = opts.color;
@@ -168,9 +199,9 @@
         const o1 = baseOptions(c);
         o1.scales.y.min = 0; o1.scales.y.suggestedMax = 10;
         o1.scales.y.ticks.stepSize = 2;
-        o1.scales.y.ticks.callback = (v) => v + " h";
+        o1.scales.y.ticks.callback = (v) => tr("hours", v);
         o1.plugins.stGoals = { line: GOAL_HOURS, color: c.text };
-        o1.plugins.tooltip.callbacks = { title: titleFor(nights), label: (i) => hoursText(i.raw) + " de sommeil" };
+        o1.plugins.tooltip.callbacks = { title: titleFor(nights), label: (i) => tr("tipDuration", hoursText(i.raw)) };
         charts.duration = new Chart(document.getElementById("st-chart-duration"), {
             type: "bar",
             data: { labels: labels(nights), datasets: [{
@@ -185,7 +216,7 @@
         // 2. Score : ligne
         const o2 = baseOptions(c);
         o2.scales.y.min = 0; o2.scales.y.max = 100; o2.scales.y.ticks.stepSize = 25;
-        o2.plugins.tooltip.callbacks = { title: titleFor(nights), label: (i) => `Score : ${i.raw}/100` };
+        o2.plugins.tooltip.callbacks = { title: titleFor(nights), label: (i) => tr("tipScore", i.raw) };
         charts.score = new Chart(document.getElementById("st-chart-score"), {
             type: "line",
             data: { labels: labels(nights), datasets: [{
@@ -198,17 +229,22 @@
             options: o2
         });
 
-        // 3. Régularité : barres flottantes coucher → lever (la nuit se lit de haut en bas)
-        const lo = Math.floor((Math.min(GOAL_BED, ...nights.map(n => n.bed)) - 30) / 120) * 120;
-        const hi = Math.ceil((Math.max(GOAL_WAKE, ...nights.map(n => n.wake)) + 30) / 120) * 120;
+        // 3. Régularité : barres flottantes coucher → lever (la nuit se lit de haut en bas).
+        // Zones colorées : heure moyenne de coucher et de lever ± écart-type, la mesure de la régularité
+        // (cahier des charges, section 6). Plus elles sont étroites, plus la routine est régulière.
+        const beds = nights.map(n => n.bed), wakes = nights.map(n => n.wake);
+        const bedBand = [mean(beds) - stdDev(beds), mean(beds) + stdDev(beds)];
+        const wakeBand = [mean(wakes) - stdDev(wakes), mean(wakes) + stdDev(wakes)];
+        const lo = Math.floor((Math.min(bedBand[0], ...beds) - 30) / 120) * 120;
+        const hi = Math.ceil((Math.max(wakeBand[1], ...wakes) + 30) / 120) * 120;
         const o3 = baseOptions(c);
         Object.assign(o3.scales.y, { reverse: true, min: lo, max: hi });
         o3.scales.y.ticks.stepSize = 120;
         o3.scales.y.ticks.callback = (v) => clock(v);
-        o3.plugins.stGoals = { band: [GOAL_BED, GOAL_WAKE], color: c.band };
+        o3.plugins.stGoals = { bands: [bedBand, wakeBand], color: c.band };
         o3.plugins.tooltip.callbacks = {
             title: titleFor(nights),
-            label: (i) => `Coucher ${clock(i.raw[0])} → lever ${clock(i.raw[1])}`
+            label: (i) => tr("tipRoutine", clock(i.raw[0]), clock(i.raw[1]))
         };
         charts.routine = new Chart(document.getElementById("st-chart-routine"), {
             type: "bar",
@@ -237,10 +273,9 @@
             box.className = "visually-hidden";
             dash.appendChild(box);
         }
-        box.innerHTML = `<table><caption>Données des graphiques, ${nights.length} dernières nuits</caption>` +
-            "<thead><tr><th scope=\"col\">Nuit</th><th scope=\"col\">Coucher</th><th scope=\"col\">Lever</th>" +
-            "<th scope=\"col\">Durée</th><th scope=\"col\">Qualité</th><th scope=\"col\">Score</th></tr></thead>" +
-            `<tbody>${rows}</tbody></table>`;
+        const head = TEXT.tableHead.map(h => `<th scope="col">${h}</th>`).join("");
+        box.innerHTML = `<table><caption>${tr("tableCaption", nights.length)}</caption>` +
+            `<thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
     }
 
     // --- Période ---
