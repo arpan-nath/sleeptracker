@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog communautaire – SleepTracker</title>
+
+    <link rel="stylesheet" href="../shared/variables.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER  -->
+
+    <main class="blog">
+
+        <!-- En-tête de page -->
+        <section class="blog-header">
+            <div>
+                <h1>Blog Communautaire ✍️</h1>
+                <p>Partagez vos expériences, découvrez les conseils de la communauté.</p>
+            </div>
+            <button type="button" id="toggle-form" class="btn btn-primary">
+                + Nouvelle publication
+            </button>
+        </section>
+
+        <!-- Formulaire (caché par défaut, affiché par script.js) -->
+        <section id="post-form-section" class="post-form-section" hidden>
+            <h2>✍️ Nouvelle publication</h2>
+            <form id="post-form">
+                <div class="form-group">
+                    <label for="post-title">Titre</label>
+                    <input type="text" id="post-title" name="title"
+                           placeholder="Ex: Ma routine du soir qui a tout changé…" required>
+                </div>
+                <div class="form-group">
+                    <label for="post-content">Contenu</label>
+                    <textarea id="post-content" name="content" rows="8"
+                              placeholder="Partagez votre expérience, vos conseils ou vos découvertes sur le sommeil…"
+                              required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="post-tags">Tags <span>(séparés par des virgules)</span></label>
+                    <input type="text" id="post-tags" name="tags"
+                           placeholder="conseils, routine, expérience">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Publier</button>
+                    <button type="button" id="cancel-form" class="btn btn-secondary">Annuler</button>
+                </div>
+            </form>
+        </section>
+
+        <nav class="tag-filters" aria-label="Filtrer par catégorie">
+            <button type="button" class="tag-filter active" data-tag="Tous">Tous</button>
+            <button type="button" class="tag-filter" data-tag="routine">routine</button>
+            <button type="button" class="tag-filter" data-tag="conseils">conseils</button>
+            <button type="button" class="tag-filter" data-tag="expérience">expérience</button>
+            <button type="button" class="tag-filter" data-tag="science">science</button>
+            <button type="button" class="tag-filter" data-tag="lumière bleue">lumière bleue</button>
+            <button type="button" class="tag-filter" data-tag="mélatonine">mélatonine</button>
+            <button type="button" class="tag-filter" data-tag="bien-être">bien-être</button>
+            <button type="button" class="tag-filter" data-tag="conseils pratiques">conseils pratiques</button>
+        </nav>
+
+        <section class="post-grid">
+
+            <article class="post-card" data-tags="routine,conseils,expérience">
+                <div class="post-card-image">
+                    <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=800&h=400&fit=crop&auto=format" alt="Comment j'ai amélioré mon sommeil en 30 jours">
+                    <div class="post-card-tags">
+                        <span class="tag">routine</span>
+                        <span class="tag">conseils</span>
+                    </div>
+                </div>
+                <div class="post-card-body">
+                    <h2>Comment j'ai amélioré mon sommeil en 30 jours</h2>
+                    <p class="post-card-excerpt">Il y a deux mois, je dormais à peine 5 heures par nuit. Voici comment j'ai transformé mes nuits grâce à quelques changements simples.</p>
+                    <div class="post-card-footer">
+                        <div class="post-author">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&auto=format" alt="Sophie Martin" class="avatar">
+                            <div>
+                                <p class="author-name">Sophie Martin</p>
+                                <p class="post-date">19 octobre 2026</p>
+                            </div>
+                        </div>
+                        <div class="post-likes">❤️ 47</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="post-card" data-tags="science,lumière bleue,mélatonine">
+                <div class="post-card-image">
+                    <img src="https://images.unsplash.com/photo-1516939884455-1445c8652f83?w=800&h=400&fit=crop&auto=format" alt="Les effets de la lumière bleue sur notre sommeil">
+                    <div class="post-card-tags">
+                        <span class="tag">science</span>
+                        <span class="tag">lumière bleue</span>
+                    </div>
+                </div>
+                <div class="post-card-body">
+                    <h2>Les effets de la lumière bleue sur notre sommeil</h2>
+                    <p class="post-card-excerpt">On en parle partout, mais peu de gens savent vraiment comment la lumière bleue perturbe notre horloge biologique. Explications claires et solutions pratiques.</p>
+                    <div class="post-card-footer">
+                        <div class="post-author">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&auto=format" alt="Thomas Blanc" class="avatar">
+                            <div>
+                                <p class="author-name">Thomas Blanc</p>
+                                <p class="post-date">12 octobre 2026</p>
+                            </div>
+                        </div>
+                        <div class="post-likes">❤️ 63</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="post-card" data-tags="routine,bien-être,conseils pratiques">
+                <div class="post-card-image">
+                    <img src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=800&h=400&fit=crop&auto=format" alt="Ma routine du soir qui a transformé mes nuits">
+                    <div class="post-card-tags">
+                        <span class="tag">routine</span>
+                        <span class="tag">bien-être</span>
+                    </div>
+                </div>
+                <div class="post-card-body">
+                    <h2>Ma routine du soir qui a transformé mes nuits</h2>
+                    <p class="post-card-excerpt">Après des mois d'expérimentation, j'ai trouvé la routine idéale. 45 minutes le soir pour des nuits réparatrices. Je vous partage tout.</p>
+                    <div class="post-card-footer">
+                        <div class="post-author">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&auto=format" alt="Sophie Martin" class="avatar">
+                            <div>
+                                <p class="author-name">Sophie Martin</p>
+                                <p class="post-date">4 octobre 2026</p>
+                            </div>
+                        </div>
+                        <div class="post-likes">❤️ 89</div>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- Copie l'article ci-dessus 2 ou 3 fois, avec un autre contenu -->
+
+    </main>
+
+    <!-- FOOTER  -->
+
+    <script src="script.js"></script>
+</body>
+</html>
