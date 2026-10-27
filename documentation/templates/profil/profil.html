@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon profil – SleepTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profil.css">
+</head>
+<!--Page non fonctionnel, besoin d'un serveur-->
+<body>
+
+  <main class="container">
+
+    <div class="page-head">
+      <p class="eyebrow">Mon compte</p>
+      <h1>Modifier mon profil</h1>
+      <p class="page-sub">Mettez à jour vos coordonnées et vos préférences de sommeil.</p>
+    </div>
+
+    <section class="card">
+
+      <div class="profile-head">
+        <!-- Remplacer le contenu par <img src="..." alt=""> pour afficher la photo -->
+        <span class="avatar-lg" aria-hidden="true">ML</span>
+        <div>
+          <p class="profile-name">Marie Leroux</p>
+          <!-- Exemple : le nombre de crédits vient du serveur (10 crédits offerts à l'inscription) -->
+          <p class="profile-credits">10 crédits disponibles</p>
+        </div>
+      </div>
+
+      <!-- Le serveur recevra les champs via leur attribut name.
+           novalidate : on affiche nos propres messages d'erreur (voir profil.js). -->
+      <form id="profile-form" method="post" novalidate>
+
+        <!-- ---------- Coordonnées ---------- -->
+        <!-- ---------- Note: j'ai pensée à ajouter une section pour changer le mot de passe, mais cela 
+        amènera l'utilisateur vers une page où il devra entré son mot de passe courant, puis
+        écrire son nouveau mot de passe. Pour l'instant et pour la présentation, le champs
+        mot de passe sera omis.---------- -->
+         
+        <div class="section">
+          <h2 class="section-title">Vos coordonnées</h2>
+          <p class="section-sub">Ceci sont vos informations personnelle</p>
+          <div class="grid-2">
+            <div class="field">
+              <label for="firstname">Prénom</label>
+              <input type="text" id="firstname" name="firstname" value="Marie" autocomplete="given-name" required>
+              <p class="error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="lastname">Nom</label>
+              <input type="text" id="lastname" name="lastname" value="Leroux" autocomplete="family-name" required>
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Adresse courriel</label>
+            <input type="email" id="email" name="email" value="marie.leroux@example.fr" autocomplete="email" required>
+            <p class="error" role="alert"></p>
+          </div>
+        </div>
+
+        <!-- ---------- Mon sommeil ---------- -->
+        <div class="section">
+          <h2 class="section-title">Mon sommeil</h2>
+          <p class="section-sub">Ces informations servent à personnaliser vos objectifs et vos conseils.</p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="birthDate">Date de naissance</label>
+              <input type="date" id="birthDate" name="birthDate" value="1990-04-12" autocomplete="bday" required>
+              <p class="error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="timeZone">Fuseau horaire</label>
+              <!-- Exemple abrégé : le serveur fournit la liste complète des fuseaux IANA -->
+              <select id="timeZone" name="timeZone" required>
+                <option value="">Choisir…</option>
+                <option value="Europe/Paris" selected>Paris</option>
+                <option value="Europe/Brussels">Bruxelles</option>
+                <option value="Europe/Zurich">Zurich</option>
+                <option value="Europe/London">Londres</option>
+                <option value="America/Toronto">Toronto / Montréal</option>
+                <option value="America/New_York">New York</option>
+                <option value="America/Vancouver">Vancouver</option>
+              </select>
+              <p class="error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="targetSleepHours">Objectif d’heures de sommeil</label>
+              <input type="number" id="targetSleepHours" name="targetSleepHours" value="8" min="4" max="12" step="0.5" inputmode="decimal" required>
+              <p class="error" role="alert"></p>
+              <p class="hint">Par nuit, entre 4 et 12 heures.</p>
+            </div>
+            <div class="field">
+              <label for="goal">Mon but</label>
+              <select id="goal" name="goal" required>
+                <option value="">Choisir…</option>
+                <option value="sleep-longer">Dormir plus longtemps</option>
+                <option value="sleep-quality" selected>Améliorer la qualité de mon sommeil</option>
+                <option value="regular-schedule">Avoir des horaires plus réguliers</option>
+                <option value="fewer-awakenings">Réduire les réveils nocturnes</option>
+              </select>
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- Préférences ---------- -->
+        <div class="section">
+          <h2 class="section-title">Préférences</h2>
+          <p class="section-sub">Langue et apparence de l’application.</p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="language">Langue</label>
+              <select id="language" name="language" required>
+                <option value="fr" selected>Français</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+              </select>
+              <p class="error" role="alert"></p>
+            </div>
+
+          <div class="field">
+            <label class="check" for="automaticTheme">
+              <input type="checkbox" id="automaticTheme" name="automaticTheme" value="true">
+              <span>Thème automatique</span>
+            </label>
+            <!-- Quand le thème automatique est coché, le choix Crépuscule / Nuit est désactivé -->
+            <p class="hint">Le thème s’adapte automatiquement, sans que vous ayez à le choisir.</p>
+          </div>
+        </div>
+
+        <!-- Zone réservée aux messages du serveur (ex. : « Profil mis à jour ») -->
+        <p class="form-message" role="status"></p>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Enregistrer les modifications</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!--Section pour le ChatBot-->
+  <a href="#" class="help-btn" aria-label="Aide">?</a>
+
+  <script src="profil.js"></script>
+</body>
+</html>
