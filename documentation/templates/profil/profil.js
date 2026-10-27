@@ -1,23 +1,8 @@
 // =========================================================
 // SleepTrack – Modification du profil
-// JS de la page seulement : thème automatique et affichage du thème.
+// JS de la page seulement : affichage du thème, aperçu de la photo et afficher / masquer les mots de passe.
+// La validation des formulaires est faite par le serveur (vues Razor).
 // =========================================================
-
-// ---------- Thème automatique ----------
-// Quand « Thème automatique » est coché, le choix Crépuscule / Nuit est désactivé.
-// (Un champ désactivé n'est pas envoyé au serveur : le serveur garde alors le thème précédent.)
-const automaticThemeInput = document.getElementById("automaticTheme");
-const themeGroup = document.getElementById("theme-group");
-const themeRadios = document.querySelectorAll('input[name="theme"]');
-
-function syncThemeChoice() {
-  const automatic = automaticThemeInput.checked;
-  themeRadios.forEach((radio) => { radio.disabled = automatic; });
-  themeGroup.classList.toggle("is-disabled", automatic);
-}
-
-automaticThemeInput.addEventListener("change", syncThemeChoice);
-syncThemeChoice();
 
 // ---------- Affichage du thème sombre ----------
 // Même logique que le script du header : lit le choix enregistré (« st-theme »)
@@ -29,3 +14,41 @@ syncThemeChoice();
   if (!theme) theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.setAttribute("data-bs-theme", theme);
 })();
+
+// ---------- Afficher / masquer les mots de passe ----------
+// Chaque bouton agit sur le champ situé dans le même bloc .password-wrap.
+document.querySelectorAll(".toggle").forEach((btn) => {
+  const input = btn.closest(".password-wrap").querySelector("input");
+  const icon = btn.querySelector(".material-icons");
+
+  btn.addEventListener("click", () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    icon.textContent = show ? "visibility_off" : "visibility";
+    btn.setAttribute("aria-pressed", String(show));
+    btn.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe");
+  });
+});
+
+// ---------- Aperçu de la photo de profil ----------
+// Affiche l'image choisie dans l'avatar avant l'envoi. Le fichier est envoyé par le formulaire (champ « photo »).
+const photoInput = document.getElementById("photo");
+const avatarPreview = document.getElementById("avatar-preview");
+
+if (photoInput && avatarPreview) {
+  photoInput.addEventListener("change", () => {
+    const file = photoInput.files[0];
+    if (!file || !file.type.startsWith("image/")) return;
+
+    let img = avatarPreview.querySelector("img");
+    if (!img) {
+      avatarPreview.textContent = "";
+      img = document.createElement("img");
+      img.alt = "";
+      avatarPreview.appendChild(img);
+    }
+    if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+    img.dataset.url = URL.createObjectURL(file);
+    img.src = img.dataset.url;
+  });
+}

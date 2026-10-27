@@ -160,6 +160,49 @@ button, input, select { font-family: inherit; }
 }
 .profile-credits { color: var(--muted-soft); font-size: 1.05rem; margin-top: 0.15rem; }
 
+/* ---------- Photo de profil ---------- */
+.photo-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-top: 0.9rem;
+}
+.photo-field .hint { margin-top: 0; }
+
+/* Champ fichier masqué : le <label> sert de bouton, et reste accessible au clavier */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.photo-field:has(input:focus-visible) .btn-secondary {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+  background: var(--input-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--input-border);
+  border-radius: 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+/* Deux formulaires = deux cartes */
+.card + .card { margin-top: 2rem; }
+
 /* ---------- Sections ---------- */
 .section { padding-top: 2rem; }
 .section + .section {
@@ -200,7 +243,7 @@ legend { padding: 0; }
 input[type="text"],
 input[type="email"],
 input[type="date"],
-input[type="number"],
+input[type="password"],
 select {
   width: 100%;
   padding: 1rem 1.15rem;
@@ -229,7 +272,7 @@ input::placeholder { color: var(--muted-soft); }
 input[type="text"]:focus,
 input[type="email"]:focus,
 input[type="date"]:focus,
-input[type="number"]:focus,
+input[type="password"]:focus,
 select:focus {
   outline: none;
   border-color: var(--primary);
@@ -237,60 +280,39 @@ select:focus {
 }
 
 input.invalid,
-select.invalid { border-color: var(--danger); }
+select.invalid,
+input.input-validation-error,
+select.input-validation-error { border-color: var(--danger); }
 input.invalid:focus,
-select.invalid:focus { box-shadow: 0 0 0 4px rgba(194, 55, 31, 0.15); }
+select.invalid:focus,
+input.input-validation-error:focus,
+select.input-validation-error:focus { box-shadow: 0 0 0 4px rgba(194, 55, 31, 0.15); }
 
-/* ---------- Choix Crépuscule / Nuit ---------- */
-.choice-group {
+/* ---------- Bouton œil (afficher / masquer le mot de passe) ---------- */
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 3.2rem; }
+
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.9rem;
+  transform: translateY(-50%);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  transition: opacity 0.15s;
-}
-.choice-group.is-disabled { opacity: 0.5; }
-
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0.95rem 1.15rem;
-  background: var(--input-bg);
-  color: var(--ink);
-  border: 1.5px solid var(--input-border);
-  border-radius: 16px;
-  font-size: 1.02rem;
-  font-weight: 600;
+  place-items: center;
+  padding: 0.25rem;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--muted-soft);
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: color 0.15s;
 }
-.choice:hover { border-color: var(--primary); }
-.choice:has(input:checked) {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(217, 100, 67, 0.15);
-}
-.choice input { accent-color: var(--primary); }
-.choice-group.is-disabled .choice { cursor: not-allowed; }
+.toggle:hover { color: var(--primary); }
+.toggle .material-icons { font-size: 22px; }
 
-/* ---------- Case à cocher ---------- */
-.check {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 0;
-  color: var(--ink);
-  font-size: 1.02rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.check input {
-  width: 1.15rem;
-  height: 1.15rem;
-  accent-color: var(--primary);
-}
-
-.error {
+.error,
+.field-validation-error {
+  display: block;
   margin-top: 0.4rem;
   color: var(--danger);
   font-size: 0.88rem;
