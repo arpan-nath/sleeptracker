@@ -1,0 +1,20 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: sleeptracker-sql
+    hostname: sleeptracker-sql
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD}
+
+    ports:
+      - "1433:1433"
+
+    volumes:
+      - sleeptracker-sql-data:/var/opt/mssql
+
+volumes:
+  sleeptracker-sql-data:

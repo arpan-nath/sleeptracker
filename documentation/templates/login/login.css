@@ -1,0 +1,400 @@
+﻿:root {
+    --bg-top: #fff6ef;
+    --bg-bottom: #fde9dd;
+    --primary: #d96443;
+    --primary-dark: #c4533a;
+    --ink: #111827;
+    --muted: #64748b;
+    --label: #1f2937;
+    --border: #d9dcf0;
+    --danger: #c2371f;
+    --success: #1f7a4d;
+    --radius-card: 28px;
+    --radius-field: 16px;
+
+    --surface: #ffffff;
+    --input-bg: #ffffff;
+    --bg-glow: transparent;
+    --placeholder: #94a3b8;
+
+    color-scheme: light;
+}
+
+/* Thème sombre : [data-bs-theme="dark"] (header de l'équipe) ou [data-theme="dark"] */
+:root[data-theme="dark"],
+:root[data-bs-theme="dark"] {
+    --bg-top: #0e1014;
+    --bg-bottom: #13161c;
+    --bg-glow: rgba(150, 105, 80, 0.30);
+    --primary: #e06f4f;
+    --primary-dark: #ea8062;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --label: #a9b4c6;
+    --border: #2f3643;
+    --danger: #f87171;
+    --success: #4ade80;
+    --surface: #1a1f29;
+    --input-bg: #262c37;
+    --placeholder: #8391a7;
+
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    min-height: 100%;
+}
+
+body {
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(ellipse 60% 45% at 100% 0%, var(--bg-glow), transparent 70%) fixed,
+        linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%) fixed;
+    -webkit-font-smoothing: antialiased;
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 3rem;
+}
+
+/* ---------- En-tête ---------- */
+.brand {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.logo {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 1.25rem;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    background: var(--primary);
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(217, 100, 67, 0.28);
+}
+
+.brand h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 700;
+    font-size: 2.4rem;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 0.6rem;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+/* ---------- Carte ---------- */
+.card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    padding: 2.5rem 2.5rem 2rem;
+    box-shadow: 0 20px 50px rgba(217, 100, 67, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04);
+    border: 1px solid rgba(217, 220, 240, 0.5);
+}
+
+/* ---------- Formulaire ---------- */
+.field {
+    margin-bottom: 1.35rem;
+}
+
+label {
+    display: block;
+    font-weight: 700;
+    color: var(--label);
+    margin-bottom: 0.6rem;
+    font-size: 1.02rem;
+}
+
+input {
+    width: 100%;
+    font-family: inherit;
+    font-size: 1.02rem;
+    color: var(--ink);
+    background: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-field);
+    padding: 0.95rem 1.15rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+    input::placeholder {
+        color: var(--placeholder);
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(217, 100, 67, 0.15);
+    }
+
+    input.invalid,
+    input.input-validation-error {
+        border-color: var(--danger);
+    }
+
+        input.invalid:focus {
+            box-shadow: 0 0 0 4px rgba(194, 55, 31, 0.12);
+        }
+
+.password-wrap {
+    position: relative;
+}
+
+    .password-wrap input {
+        padding-right: 3.2rem;
+    }
+
+.toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.9rem;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--placeholder);
+    display: grid;
+    place-items: center;
+    padding: 0.25rem;
+    border-radius: 8px;
+    transition: color 0.15s;
+}
+
+    .toggle:hover {
+        color: var(--primary);
+    }
+
+    .toggle:focus-visible {
+        outline: 2px solid var(--primary);
+    }
+
+    .toggle .icon-eye-off {
+        display: none;
+    }
+
+    .toggle[aria-pressed="true"] .icon-eye {
+        display: none;
+    }
+
+    .toggle[aria-pressed="true"] .icon-eye-off {
+        display: block;
+    }
+
+    .toggle .material-icons {
+        font-size: 22px;
+    }
+
+.error,
+.field-validation-error {
+    display: block;
+    color: var(--danger);
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-top: 0.4rem;
+    min-height: 0;
+}
+
+    .error:empty {
+        display: none;
+    }
+
+.form-message {
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+    .form-message:empty {
+        display: none;
+    }
+
+    .form-message.error-msg {
+        color: var(--danger);
+    }
+
+    .form-message.success-msg {
+        color: var(--success);
+    }
+
+/* ---------- Case « Se souvenir de moi » ---------- */
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.97rem;
+    color: var(--label);
+    cursor: pointer;
+}
+
+    .check input {
+        flex: none;
+        width: 1.15rem;
+        height: 1.15rem;
+        padding: 0;
+        accent-color: var(--primary);
+    }
+
+/* ---------- Ligne d'options (se souvenir de moi / mot de passe oublié) ---------- */
+.options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1.35rem;
+}
+
+.link {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+}
+
+    .link:hover {
+        text-decoration: underline;
+    }
+
+/* ---------- Pages secondaires (mot de passe oublié, vérification en deux étapes) ---------- */
+.lead {
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+}
+
+input.code {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.5em;
+    padding-left: 1.6em;
+}
+
+.hint {
+    margin-top: 0.5rem;
+    color: var(--placeholder);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+/* ---------- Bouton ---------- */
+.submit {
+    width: 100%;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #fff;
+    background: var(--primary);
+    border: none;
+    border-radius: var(--radius-field);
+    padding: 1.05rem 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    box-shadow: 0 10px 22px rgba(217, 100, 67, 0.30);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+    .submit:hover {
+        background: var(--primary-dark);
+    }
+
+    .submit:active {
+        transform: translateY(1px);
+        box-shadow: 0 6px 14px rgba(217, 100, 67, 0.28);
+    }
+
+    .submit:focus-visible {
+        outline: 3px solid rgba(217, 100, 67, 0.4);
+        outline-offset: 3px;
+    }
+
+    .submit:disabled {
+        opacity: 0.75;
+        cursor: wait;
+    }
+
+.spinner {
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, 0.45);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+.submit.loading .spinner {
+    display: block;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Pied ---------- */
+.switch {
+    text-align: center;
+    color: var(--muted);
+    margin-top: 1.6rem;
+    font-size: 1rem;
+}
+
+    .switch a {
+        color: var(--primary);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+        .switch a:hover {
+            text-decoration: underline;
+        }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 520px) {
+    .page {
+        padding-top: 1.5rem;
+    }
+
+    .brand h1 {
+        font-size: 2rem;
+    }
+
+    .card {
+        padding: 1.75rem 1.25rem 1.5rem;
+        border-radius: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation-duration: 1.5s !important;
+    }
+}

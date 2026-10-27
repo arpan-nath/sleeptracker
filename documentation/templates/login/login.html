@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion – SleepTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <main class="page">
+        <header class="brand">
+            <div class="logo" aria-hidden="true">🌙</div>
+            <h1>Bon retour !</h1>
+            <p class="subtitle">Connectez-vous pour accéder à votre espace sommeil.</p>
+        </header>
+
+        <section class="card">
+            <!-- Le serveur recevra les champs via leur attribut name et affichera les erreurs
+                 dans les <p class="error"> (validation côté serveur). -->
+            <form id="login-form" method="post" novalidate>
+                <div class="field">
+                    <label for="email">Adresse courriel</label>
+                    <input type="email" id="email" name="email" placeholder="vous@example.fr" autocomplete="email" required>
+                    <p class="error" id="email-error" role="alert"></p>
+                </div>
+
+                <div class="field">
+                    <label for="password">Mot de passe</label>
+                    <div class="password-wrap">
+                        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                        <button type="button" id="toggle-password" class="toggle" aria-label="Afficher le mot de passe" aria-pressed="false">
+                            <span class="material-icons" aria-hidden="true">visibility</span>
+                        </button>
+                    </div>
+                    <p class="error" id="password-error" role="alert"></p>
+                </div>
+
+                <!-- Décochée par défaut. Le serveur (Razor / Identity) crée le cookie persistant
+                     quand la valeur « rememberMe » reçue est vraie : aucun JS nécessaire. -->
+                <div class="options">
+                    <label class="check" for="rememberMe">
+                        <input type="checkbox" id="rememberMe" name="rememberMe" value="true">
+                        <span>Se souvenir de moi</span>
+                    </label>
+                    <a class="link" href="../mot-de-passe-oublie/mot-de-passe-oublie.html">Mot de passe oublié ?</a>
+                </div>
+
+                <p class="form-message" id="form-message" role="status"></p>
+
+                <button type="submit" class="submit" id="submit-btn">
+                    <span class="submit-label">Se connecter</span>
+                    <span class="spinner" aria-hidden="true"></span>
+                </button>
+            </form>
+
+            <p class="switch">Pas encore de compte ? <a href="../inscription/inscription.html">S'inscrire gratuitement</a></p>
+        </section>
+    </main>
+
+    <script src="login.js"></script>
+</body>
+</html>
