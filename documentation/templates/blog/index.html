@@ -53,7 +53,16 @@
             </form>
         </section>
 
-        <nav class="tag-filters" aria-label="Filtrer par catégorie">
+        <!-- Filtres par type -->
+        <div class="type-filters" role="group" aria-label="Filtrer par type d’article">
+            <button type="button" class="type-filter active" data-type="Tous">Tous</button>
+            <button type="button" class="type-filter" data-type="Conseil">Conseil</button>
+            <button type="button" class="type-filter" data-type="Témoignage">Témoignage</button>
+            <button type="button" class="type-filter" data-type="Science">Science</button>
+        </div>
+
+        <!-- Filtres par tag -->
+        <nav class="tag-filters" aria-label="Filtrer par tag">
             <button type="button" class="tag-filter active" data-tag="Tous">Tous</button>
             <button type="button" class="tag-filter" data-tag="routine">routine</button>
             <button type="button" class="tag-filter" data-tag="conseils">conseils</button>
@@ -65,19 +74,21 @@
             <button type="button" class="tag-filter" data-tag="conseils pratiques">conseils pratiques</button>
         </nav>
 
+        <!-- Grille d'articles -->
         <section class="post-grid">
 
-            <article class="post-card" data-tags="routine,conseils,expérience">
+            <article class="post-card" data-type="Témoignage" data-featured="false" data-tags="routine,conseils,expérience">
                 <div class="post-card-image">
-                    <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=800&h=400&fit=crop&auto=format" alt="Comment j'ai amélioré mon sommeil en 30 jours">
+                    <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=800&h=400&fit=crop&auto=format" alt="Comment j’ai amélioré mon sommeil en 30 jours">
                     <div class="post-card-tags">
                         <span class="tag">routine</span>
                         <span class="tag">conseils</span>
                     </div>
                 </div>
                 <div class="post-card-body">
-                    <h2>Comment j'ai amélioré mon sommeil en 30 jours</h2>
-                    <p class="post-card-excerpt">Il y a deux mois, je dormais à peine 5 heures par nuit. Voici comment j'ai transformé mes nuits grâce à quelques changements simples.</p>
+                    <p class="post-card-type">Témoignage</p>
+                    <h2><a class="post-card-link" href="../article/index.html">Comment j’ai amélioré mon sommeil en 30 jours</a></h2>
+                    <p class="post-card-excerpt">Il y a deux mois, je dormais à peine 5 heures par nuit. Voici comment j’ai transformé mes nuits grâce à quelques changements simples.</p>
                     <div class="post-card-footer">
                         <div class="post-author">
                             <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&auto=format" alt="Sophie Martin" class="avatar">
@@ -86,21 +97,25 @@
                                 <p class="post-date">19 octobre 2026</p>
                             </div>
                         </div>
-                        <div class="post-likes">❤️ 47</div>
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime cet article">
+                            <span class="like-icon">🤍</span> <span class="like-count">47</span>
+                        </button>
                     </div>
                 </div>
             </article>
 
-            <article class="post-card" data-tags="science,lumière bleue,mélatonine">
+            <article class="post-card" data-type="Science" data-featured="true" data-tags="science,lumière bleue,mélatonine">
                 <div class="post-card-image">
                     <img src="https://images.unsplash.com/photo-1516939884455-1445c8652f83?w=800&h=400&fit=crop&auto=format" alt="Les effets de la lumière bleue sur notre sommeil">
+                    <span class="badge-featured">★ À la une</span>
                     <div class="post-card-tags">
                         <span class="tag">science</span>
                         <span class="tag">lumière bleue</span>
                     </div>
                 </div>
                 <div class="post-card-body">
-                    <h2>Les effets de la lumière bleue sur notre sommeil</h2>
+                    <p class="post-card-type">Science</p>
+                    <h2><a class="post-card-link" href="../article/index.html">Les effets de la lumière bleue sur notre sommeil</a></h2>
                     <p class="post-card-excerpt">On en parle partout, mais peu de gens savent vraiment comment la lumière bleue perturbe notre horloge biologique. Explications claires et solutions pratiques.</p>
                     <div class="post-card-footer">
                         <div class="post-author">
@@ -110,12 +125,14 @@
                                 <p class="post-date">12 octobre 2026</p>
                             </div>
                         </div>
-                        <div class="post-likes">❤️ 63</div>
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime cet article">
+                            <span class="like-icon">🤍</span> <span class="like-count">63</span>
+                        </button>
                     </div>
                 </div>
             </article>
 
-            <article class="post-card" data-tags="routine,bien-être,conseils pratiques">
+            <article class="post-card" data-type="Conseil" data-featured="false" data-tags="routine,bien-être,conseils pratiques">
                 <div class="post-card-image">
                     <img src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=800&h=400&fit=crop&auto=format" alt="Ma routine du soir qui a transformé mes nuits">
                     <div class="post-card-tags">
@@ -124,8 +141,9 @@
                     </div>
                 </div>
                 <div class="post-card-body">
-                    <h2>Ma routine du soir qui a transformé mes nuits</h2>
-                    <p class="post-card-excerpt">Après des mois d'expérimentation, j'ai trouvé la routine idéale. 45 minutes le soir pour des nuits réparatrices. Je vous partage tout.</p>
+                    <p class="post-card-type">Conseil</p>
+                    <h2><a class="post-card-link" href="../article/index.html">Ma routine du soir qui a transformé mes nuits</a></h2>
+                    <p class="post-card-excerpt">Après des mois d’expérimentation, j’ai trouvé la routine idéale. 45 minutes le soir pour des nuits réparatrices. Je vous partage tout.</p>
                     <div class="post-card-footer">
                         <div class="post-author">
                             <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&auto=format" alt="Sophie Martin" class="avatar">
@@ -134,14 +152,15 @@
                                 <p class="post-date">4 octobre 2026</p>
                             </div>
                         </div>
-                        <div class="post-likes">❤️ 89</div>
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime cet article">
+                            <span class="like-icon">🤍</span> <span class="like-count">89</span>
+                        </button>
                     </div>
                 </div>
             </article>
 
         </section>
 
-        <!-- Copie l'article ci-dessus 2 ou 3 fois, avec un autre contenu -->
 
     </main>
 
