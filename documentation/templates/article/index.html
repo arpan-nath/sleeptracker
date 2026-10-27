@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comment j’ai amélioré mon sommeil en 30 jours – SleepTracker</title>
+
+    <link rel="stylesheet" href="../shared/variables.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER : à brancher quand la branche de ton coéquipier est fusionnée -->
+    <!-- data-connecte="true" : utilisateur connecté. Mets "false" pour voir la version visiteur -->
+    <main class="article-page" id="article-page" data-connecte="true">
+
+        <a class="back-link" href="../blog/index.html">← Retour au blog</a>
+
+        <!-- Image principale + tags -->
+        <div class="article-hero">
+            <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=800&h=400&fit=crop&auto=format" alt="Comment j’ai amélioré mon sommeil en 30 jours">
+            <div class="article-hero-tags">
+                <span class="tag">routine</span>
+                <span class="tag">conseils</span>
+                <span class="tag">expérience</span>
+            </div>
+        </div>
+
+        <!-- Article -->
+        <article>
+            <div class="article-labels">
+                <!-- Badge affiché seulement si IsFeatured = true -->
+                <span class="badge-featured">★ À la une</span>
+                <span class="article-type">Témoignage</span>
+            </div>
+
+            <h1>Comment j’ai amélioré mon sommeil en 30 jours</h1>
+
+            <div class="article-meta">
+                <div class="article-author">
+                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&auto=format" alt="Sophie Martin" class="avatar-lg">
+                    <div>
+                        <p class="author-name">Sophie Martin</p>
+                        <p class="article-date"><time datetime="2026-10-19">lundi 19 octobre 2026</time></p>
+                    </div>
+                </div>
+                <button type="button" id="like-btn" class="like-btn" aria-pressed="false" aria-label="J’aime cet article">
+                    <span class="like-icon">🤍</span> <span class="like-count" id="like-count">47</span>
+                </button>
+            </div>
+            <p class="like-hint" id="like-hint" hidden>🔒 Connectez-vous pour aimer cet article.</p>
+
+            <!-- Corps de l'article (Body) -->
+            <div class="article-body">
+                <p>Il y a deux mois, je dormais à peine 5 heures par nuit. Le stress du travail, les écrans jusqu’à minuit, le café du soir... J’avais accumulé toutes les mauvaises habitudes possibles.</p>
+                <p>Tout a changé quand j’ai commencé à suivre mon sommeil avec SleepTrack. Voir mes données en noir et blanc a été un électrochoc. J’ai alors appliqué une routine simple :</p>
+
+                <h3>1. Heure de coucher fixe à 22h30</h3>
+                <p>Le cerveau aime la régularité. En me couchant à la même heure chaque soir, mon corps a appris à se préparer naturellement au sommeil.</p>
+
+                <h3>2. Pas d’écran 1 heure avant de dormir</h3>
+                <p>La lumière bleue supprime la mélatonine. J’ai remplacé le scroll Instagram par la lecture.</p>
+
+                <h3>3. Routine relaxante du soir</h3>
+                <p>Un bain chaud, de la lavande, et 10 minutes de respiration profonde. Ça peut paraître banal, mais ça marche vraiment.</p>
+
+                <h3>Les résultats après 30 jours :</h3>
+                <p>Mon score de sommeil est passé de 42 à 78 sur 100. Je me réveille naturellement avant mon réveil. Mon humeur et ma concentration au travail se sont nettement améliorées.</p>
+                <p>SleepTrack m’a permis de voir exactement où j’en étais et de mesurer mes progrès. Si vous hésitez encore, lancez-vous !</p>
+            </div>
+        </article>
+
+        <!-- Commentaires (ArticleComment) -->
+        <section class="comments">
+
+            <!-- Version utilisateur connecté (liste + formulaire) -->
+            <div id="comments-connected">
+                <h2>Commentaires (<span id="comment-count">2</span>)</h2>
+
+                <div class="comment-list" id="comment-list">
+                    <article class="comment">
+                        <img class="avatar-md" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&auto=format" alt="Thomas Blanc">
+                        <div class="comment-content">
+                            <p class="comment-head">
+                                <span class="comment-author">Thomas Blanc</span>
+                                <span class="comment-date">22 oct. 2026</span>
+                            </p>
+                            <p class="comment-text">Super article Sophie ! J’ai exactement le même parcours. La régularité des horaires a vraiment tout changé pour moi aussi.</p>
+                        </div>
+                    </article>
+
+                    <article class="comment">
+                        <img class="avatar-md" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&auto=format" alt="Marie Leroux">
+                        <div class="comment-content">
+                            <p class="comment-head">
+                                <span class="comment-author">Marie Leroux</span>
+                                <span class="comment-date">22 oct. 2026</span>
+                            </p>
+                            <p class="comment-text">Merci pour ce témoignage inspirant ! C’est exactement le genre d’histoires qui nous motivent chez SleepTrack. 🌙</p>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Affiché par script.js quand il n'y a aucun commentaire -->
+                <p class="no-comments" id="no-comments" hidden>Aucun commentaire pour le moment. Soyez le premier !</p>
+
+                <form id="comment-form" class="comment-form" method="post" action="#">
+                    <img class="avatar-lg" id="current-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&auto=format" alt="Vous">
+                    <div class="comment-form-body">
+                        <div class="form-group">
+                            <!-- name="Content" : à remplacer par le nom réel de la propriété de ArticleComment -->
+                            <textarea id="comment-text" name="Content" rows="3" aria-label="Votre commentaire"
+                                      placeholder="Partagez votre réaction ou votre expérience…"></textarea>
+                        </div>
+                        <div class="comment-form-actions">
+                            <button type="submit" id="comment-submit" class="btn btn-primary" disabled>Publier le commentaire</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Version visiteur non connecté -->
+            <div id="comments-login" hidden>
+                <h2>Commentaires</h2>
+                <div class="login-box">
+                    <p>🔒 Connectez-vous pour voir et laisser un commentaire</p>
+                    <div class="login-actions">
+                        <!-- Liens à adapter selon les pages de ton équipe -->
+                        <a class="btn btn-ghost" href="../login/index.html">Se connecter</a>
+                        <a class="btn btn-primary" href="../login/index.html">S’inscrire</a>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <script src="script.js"></script>
+</body>
+</html>
