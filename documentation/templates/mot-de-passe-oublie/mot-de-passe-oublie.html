@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mot de passe oublié – SleepTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="mot-de-passe-oublie.css">
+</head>
+<body>
+    <main class="page">
+        <header class="brand">
+            <div class="logo" aria-hidden="true">🌙</div>
+            <h1>Mot de passe oublié ?</h1>
+            <p class="subtitle">Pas de souci, nous vous aidons à en choisir un nouveau.</p>
+        </header>
+
+        <section class="card">
+            <p class="lead">Entrez l’adresse courriel de votre compte. Si elle existe, nous vous enverrons un lien pour réinitialiser votre mot de passe.</p>
+
+            <!-- Le serveur envoie le courriel et affiche toujours le même message de confirmation,
+                 que l'adresse existe ou non (pour ne pas révéler quels comptes existent). -->
+            <form id="forgot-form" method="post" novalidate>
+                <div class="field">
+                    <label for="email">Adresse courriel</label>
+                    <input type="email" id="email" name="email" placeholder="vous@example.fr" autocomplete="email" required>
+                    <p class="error" id="email-error" role="alert"></p>
+                </div>
+
+                <!-- Ex. : « Si ce compte existe, un courriel vient d'être envoyé. » -->
+                <p class="form-message" id="form-message" role="status"></p>
+
+                <button type="submit" class="submit" id="submit-btn">
+                    <span class="submit-label">Envoyer le lien</span>
+                    <span class="spinner" aria-hidden="true"></span>
+                </button>
+            </form>
+
+            <p class="switch"><a href="../login/login.html">← Retour à la connexion</a></p>
+        </section>
+    </main>
+
+    <script src="mot-de-passe-oublie.js"></script>
+</body>
+</html>

@@ -30,13 +30,16 @@ const hashTab = location.hash.slice(1);
 const knownTab = Array.from(tabs).some((tab) => tab.dataset.tab === hashTab);
 showTab(knownTab ? hashTab : "overview");
 
-// ---------- Thème sombre ----------
-// Applique le thème sombre si l'utilisateur l'a choisi ailleurs sur le site
-try {
-  if (localStorage.getItem("sleeptrack-theme") === "dark") {
-    document.documentElement.setAttribute("data-theme", "dark");
-  }
-} catch (e) { /* stockage indisponible */ }
+// ---------- Affichage du thème (clair / sombre) ----------
+// Même logique que le script du header : lit le choix enregistré (« st-theme »)
+// ou, à défaut, le réglage de l'appareil.
+// Peut être retiré si la mise en page commune (header) le fait déjà.
+(function () {
+  let theme = null;
+  try { theme = localStorage.getItem("st-theme"); } catch (e) { /* stockage indisponible */ }
+  if (!theme) theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-bs-theme", theme);
+})();
 
 // ---------- Confirmation avant suppression ----------
 // Chaque <form data-confirm="..."> demande une confirmation avant l'envoi au serveur.

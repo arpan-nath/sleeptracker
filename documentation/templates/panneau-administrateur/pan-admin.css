@@ -1,6 +1,6 @@
 /* =========================================================
    SleepTrack – Panneau d'administration
-   Thème clair par défaut ; thème sombre via [data-theme="dark"]
+   Thème clair par défaut ; thème sombre via [data-bs-theme="dark"] (header de l'équipe) ou [data-theme="dark"]
    ========================================================= */
 
 :root {
@@ -34,7 +34,8 @@
   --font-title: "Fraunces", Georgia, serif;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-bs-theme="dark"] {
   --primary: #ef7f5c;
   --primary-dark: #f4906f;
 

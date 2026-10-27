@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification en deux étapes – SleepTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="verification.css">
+</head>
+<body>
+    <main class="page">
+        <header class="brand">
+            <div class="logo" aria-hidden="true">🌙</div>
+            <h1>Vérification en deux étapes</h1>
+            <p class="subtitle">Une dernière étape pour sécuriser votre compte.</p>
+        </header>
+
+        <section class="card">
+            <p class="lead">Entrez le code à 6 chiffres affiché par votre application d’authentification.</p>
+
+            <!-- Page affichée par le serveur après un mot de passe valide, quand le compte a la 2FA activée. -->
+            <form id="twofa-form" method="post" novalidate>
+                <div class="field">
+                    <label for="twoFactorCode">Code de vérification</label>
+                    <input type="text" id="twoFactorCode" name="twoFactorCode" class="code" placeholder="000000"
+                           inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+                    <p class="error" id="code-error" role="alert"></p>
+                </div>
+
+                <div class="field">
+                    <label class="check" for="rememberMachine">
+                        <input type="checkbox" id="rememberMachine" name="rememberMachine" value="true">
+                        <span>Faire confiance à cet appareil</span>
+                    </label>
+                    <p class="hint">Le code ne vous sera pas redemandé sur cet appareil.</p>
+                </div>
+
+                <p class="form-message" id="form-message" role="status"></p>
+
+                <button type="submit" class="submit" id="submit-btn">
+                    <span class="submit-label">Vérifier</span>
+                    <span class="spinner" aria-hidden="true"></span>
+                </button>
+            </form>
+
+            <!-- Renvoi d'un nouveau code : formulaire séparé, pour ne pas envoyer le code saisi.
+                 Côté serveur (Razor), prévoir un handler dédié, ex. asp-page-handler="ResendCode".
+                 Le serveur doit aussi limiter la fréquence des envois : le délai affiché ici n'est qu'un confort. -->
+            <form id="resend-form" class="resend" method="post">
+                <span>Vous n’avez pas reçu votre code ?</span>
+                <button type="submit" class="link-btn" id="resend-btn">Renvoyer un code</button>
+                <!-- Ex. : « Un nouveau code vient d'être envoyé. » -->
+                <p class="form-message success-msg" id="resend-message" role="status"></p>
+            </form>
+
+            <p class="switch">Plus accès à votre application ? <a href="#">Utiliser un code de récupération</a></p>
+            <p class="switch"><a href="../login/login.html">← Retour à la connexion</a></p>
+        </section>
+    </main>
+
+    <script src="verification.js"></script>
+</body>
+</html>
