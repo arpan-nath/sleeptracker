@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
     documentation/templates/home/home.html — template statique de la page d'accueil SleepTrack
-    Header et footer : copie de layout/layout.html (version visiteur).
+    Contenu de la page seulement (le header et le footer sont dans ../header/ et ../footer/, comme _Layout dans l'app).
     Les éléments marqués « Exemple » (classe st-sample) sont des données fictives à remplacer.
 -->
 <html lang="fr">
@@ -28,101 +28,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="../shared/variables.css"/>
     <link rel="stylesheet" href="../shared/components.css"/>
-    <link rel="stylesheet" href="../layout/layout.css"/>
     <link rel="stylesheet" href="home.css"/>
     <link rel="preload" as="image" href="home-hero.webp" imagesrcset="home-hero-1000.webp 1000w, home-hero.webp 2000w" imagesizes="100vw"/>
 </head>
 <body>
-
-<a class="visually-hidden-focusable st-skip" href="#main">Aller au contenu</a>
-
-<!-- ===================== HEADER (visiteur non connecté) ===================== -->
-<header class="st-header sticky-top" data-st-header>
-    <nav class="navbar navbar-expand-xl" aria-label="Navigation principale">
-        <div class="container-xxl">
-
-            <a class="navbar-brand st-brand" href="/">
-                <span class="st-brand__icon" data-st-logo aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
-                </span>
-                <span class="st-brand__name">SleepTrack</span>
-            </a>
-
-            <!-- Actions : à droite sur desktop, à côté du logo sur mobile -->
-            <div class="st-header__actions d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
-                <!-- Langue + thème dans la barre (≥ sm) -->
-                <div class="d-none d-sm-flex align-items-center gap-2">
-                    <form class="st-lang" method="post" action="/Culture/Set?returnUrl=%2F">
-                        <label class="visually-hidden" for="st-lang-select">Langue</label>
-                        <select id="st-lang-select" name="culture" class="form-select form-select-sm" data-st-autosubmit>
-                            <option value="fr" lang="fr" selected>FR</option>
-                            <option value="en" lang="en">EN</option>
-                            <option value="es" lang="es">ES</option>
-                        </select>
-                        <noscript><button type="submit" class="btn btn-sm btn-st-ghost">OK</button></noscript>
-                    </form>
-
-                    <button type="button" class="btn st-icon-btn" data-st-theme-toggle
-                            aria-label="Changer le thème" aria-pressed="false">
-                        <svg class="st-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4" />
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                        </svg>
-                        <svg class="st-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                        </svg>
-                    </button>
-                </div>
-
-                <a class="btn btn-st-ghost d-none d-md-inline-flex" href="/Identity/Account/Login">Connexion</a>
-                <a class="btn btn-st" href="/Identity/Account/Register">Inscription</a>
-
-                <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#st-nav" aria-controls="st-nav" aria-expanded="false"
-                        aria-label="Ouvrir le menu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-            </div>
-
-            <div class="collapse navbar-collapse" id="st-nav">
-                <ul class="navbar-nav mx-auto">
-                    <li class="nav-item"><a class="nav-link" href="/Articles">Blog</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/Equipment">Boutique</a></li>
-                </ul>
-                <!-- Langue + thème dans le menu burger (< sm), faute de place sur téléphone -->
-                <div class="st-menu-prefs d-flex d-sm-none align-items-center gap-2">
-                    <form class="st-lang" method="post" action="/Culture/Set?returnUrl=%2F">
-                        <label class="visually-hidden" for="st-lang-select-menu">Langue</label>
-                        <select id="st-lang-select-menu" name="culture" class="form-select form-select-sm" data-st-autosubmit>
-                            <option value="fr" lang="fr" selected>FR</option>
-                            <option value="en" lang="en">EN</option>
-                            <option value="es" lang="es">ES</option>
-                        </select>
-                        <noscript><button type="submit" class="btn btn-sm btn-st-ghost">OK</button></noscript>
-                    </form>
-
-                    <button type="button" class="btn st-icon-btn" data-st-theme-toggle
-                            aria-label="Changer le thème" aria-pressed="false">
-                        <svg class="st-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4" />
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                        </svg>
-                        <svg class="st-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </nav>
-</header>
 
 <main id="main" role="main" class="st-home">
 
@@ -140,8 +49,8 @@
             </h1>
             <p class="st-hero__lead" data-st-reveal>
                 Suivez votre sommeil, transformez vos nuits. SleepTrack vous aide à comprendre
-                vos habitudes de sommeil, à mesurer vos progrès et à rejoindre une communauté
-                dédiée à la santé du sommeil.
+                vos habitudes de sommeil, à mesurer vos progrès et à mieux dormir grâce
+                aux articles de notre équipe.
             </p>
             <div class="st-hero__actions" data-st-reveal>
                 <a class="btn btn-st btn-lg" href="/Identity/Account/Register">
@@ -183,10 +92,6 @@
                     <dt>Note moyenne</dt>
                     <dd>4,8/5</dd>
                 </div>
-                <div class="st-stat">
-                    <dt>Amélioration constatée</dt>
-                    <dd data-st-count="94" data-st-suffix="&nbsp;%">94&nbsp;%</dd>
-                </div>
             </dl>
         </div>
     </section>
@@ -196,7 +101,7 @@
         <div class="container-xxl">
             <header class="st-section__head" data-st-reveal>
                 <h2 class="st-section__title" id="st-features-title">Tout ce dont vous avez besoin</h2>
-                <p class="st-section__lead">Une plateforme complète pour comprendre, améliorer et partager votre expérience du sommeil.</p>
+                <p class="st-section__lead">Une plateforme complète pour comprendre et améliorer votre sommeil, nuit après nuit.</p>
             </header>
 
             <ul class="st-features list-unstyled">
@@ -227,8 +132,8 @@
                             <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
                         </svg>
                     </span>
-                    <h3 class="st-feature__title">Blog communautaire</h3>
-                    <p class="st-feature__text">Partagez vos expériences, découvrez les astuces de la communauté et commentez les publications.</p>
+                    <h3 class="st-feature__title">Blog</h3>
+                    <p class="st-feature__text">Des articles rédigés par notre équipe. Aimez-les et donnez votre avis en commentaire.</p>
                 </li>
                 <li class="st-feature" data-st-reveal>
                     <span class="st-feature__icon" aria-hidden="true">
@@ -310,13 +215,52 @@
                     <figure class="st-review">
                         <span class="st-stars" role="img" aria-label="5 étoiles sur 5"></span>
                         <blockquote class="st-review__quote">
-                            <p>«&nbsp;La communauté est bienveillante et les articles du blog sont vraiment de qualité. J’ai appris des choses que je n’aurais jamais trouvées ailleurs.&nbsp;»</p>
+                            <p>«&nbsp;Les articles du blog sont clairs et vraiment de qualité. J’ai appris des choses que je n’aurais jamais trouvées ailleurs.&nbsp;»</p>
                         </blockquote>
                         <figcaption class="st-review__author">
                             <span class="st-avatar-i" aria-hidden="true">É</span>
                             <span><strong>Élise P.</strong><small>Utilisatrice depuis 2 mois</small></span>
                         </figcaption>
                     </figure>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== TARIFS ===================== -->
+    <!-- Cas d'utilisation « Consulter les forfaits » (Visiteur). Cahier des charges A et F :
+         10 crédits offerts à l'inscription, 1 crédit = 1 rapport premium, 30 crédits pour 10 $ US (Stripe). -->
+    <section class="st-section st-section--band" id="tarifs" aria-labelledby="st-pricing-title">
+        <div class="container-xxl">
+            <header class="st-section__head" data-st-reveal>
+                <h2 class="st-section__title" id="st-pricing-title">Tarifs</h2>
+                <p class="st-section__lead">Le suivi est gratuit. Les rapports premium se paient en crédits, sans abonnement.</p>
+            </header>
+
+            <ul class="st-plans list-unstyled">
+                <li class="st-plan" data-st-reveal>
+                    <h3 class="st-plan__name">Gratuit</h3>
+                    <p class="st-plan__price">0&nbsp;$</p>
+                    <p class="st-plan__unit">pour toujours</p>
+                    <ul class="st-plan__list">
+                        <li>Suivi du sommeil et des habitudes</li>
+                        <li>Score de sommeil et tableau de bord sur 7, 30 ou 90&nbsp;jours</li>
+                        <li>Accès au blog et à la boutique</li>
+                        <li><strong>10 crédits offerts</strong> à l’inscription</li>
+                    </ul>
+                    <a class="btn btn-st" href="/Identity/Account/Register">Créer mon compte</a>
+                </li>
+                <li class="st-plan st-plan--credits" data-st-reveal>
+                    <h3 class="st-plan__name">Pack de crédits</h3>
+                    <p class="st-plan__price">10&nbsp;$&nbsp;US</p>
+                    <p class="st-plan__unit">pour 30 crédits</p>
+                    <ul class="st-plan__list">
+                        <li>1 crédit = 1 rapport premium sur la période de votre choix</li>
+                        <li>Décomposition du score, tendances et recommandations</li>
+                        <li>Rapport en PDF, à télécharger ou à recevoir par courriel</li>
+                        <li>Paiement sécurisé par Stripe</li>
+                    </ul>
+                    <a class="btn btn-st-ghost" href="/Identity/Account/Register">Commencer avec 10 crédits</a>
                 </li>
             </ul>
         </div>
@@ -342,83 +286,16 @@
             </div>
         </div>
     </section>
+
+    <!-- Cahier des charges, section 8 -->
+    <p class="container-xxl st-disclaimer">
+        SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical.
+        En cas de trouble du sommeil, consultez un professionnel de la santé.
+    </p>
 </main>
 
-<!-- ===================== FOOTER ===================== -->
-<footer class="st-footer">
-    <div class="container-xxl">
-        <div class="row gy-5">
-
-            <div class="col-12 col-lg-6">
-                <a class="st-brand" href="/">
-                    <span class="st-brand__icon" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                        </svg>
-                    </span>
-                    <span class="st-brand__name">SleepTrack</span>
-                </a>
-                <p class="st-footer__tagline">Suivez vos habitudes de sommeil, améliorez votre qualité de vie. Rejoignez notre communauté de dormeurs avertis.</p>
-
-                <ul class="list-unstyled d-flex gap-3 mb-0" aria-label="Réseaux sociaux">
-                    <li>
-                        <a class="st-social" href="#" aria-label="X / Twitter" rel="noopener">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z" />
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="st-social" href="#" aria-label="Facebook" rel="noopener">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8h3.3Z" />
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="st-social" href="#" aria-label="Instagram" rel="noopener">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="2" aria-hidden="true">
-                                <rect x="3" y="3" width="18" height="18" rx="5" />
-                                <circle cx="12" cy="12" r="4" />
-                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                            </svg>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            <nav class="col-6 col-lg-3" aria-labelledby="st-footer-nav">
-                <h2 class="st-footer__title" id="st-footer-nav">Naviguer</h2>
-                <ul class="list-unstyled st-footer__links">
-                    <!-- Membre connecté seulement : Tableau de bord, Suivi, Crédits IA, Rapports -->
-                    <li><a href="/Articles">Blog</a></li>
-                    <li><a href="/Equipment">Boutique</a></li>
-                </ul>
-            </nav>
-
-            <nav class="col-6 col-lg-3" aria-labelledby="st-footer-about">
-                <h2 class="st-footer__title" id="st-footer-about">À propos</h2>
-                <ul class="list-unstyled st-footer__links">
-                    <li><a href="/Home/Mission">Notre mission</a></li>
-                    <li><a href="/Home/Privacy">Confidentialité</a></li>
-                    <li><a href="/Home/Terms">Conditions d’utilisation</a></li>
-                    <li><a href="/Home/Contact">Contact</a></li>
-                </ul>
-            </nav>
-        </div>
-
-        <div class="st-footer__bottom d-flex flex-column flex-md-row justify-content-between gap-2">
-            <p class="mb-0">&copy; 2026 SleepTrack. Tous droits réservés.</p>
-            <p class="mb-0">Pensé avec soin pour les dormeurs du monde entier</p>
-        </div>
-    </div>
-</footer>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/animejs@4/dist/bundles/anime.umd.min.js"></script>
-<script src="../layout/layout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // documentation/templates/home/home.js — animations de la page d'accueil (apparition au défilement, compteurs)
-// Dépendances : anime.js v4 (UMD, global « anime ») et ../layout/layout.js.
+// Dépendance : anime.js v4 (UMD, global « anime »).
 // Sans anime.js (ou avec « réduire les animations »), le contenu reste affiché tel quel.
 (function () {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

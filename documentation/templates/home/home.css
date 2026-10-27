@@ -1,6 +1,6 @@
 /* documentation/templates/home/home.css — page d'accueil SleepTrack
-   Hero photo, chiffres, fonctionnalités, étapes, témoignages, appel final.
-   Charger APRÈS ../shared/variables.css, ../shared/components.css et ../layout/layout.css. */
+   Hero photo, chiffres, fonctionnalités, étapes, témoignages, tarifs, appel final.
+   Charger APRÈS ../shared/variables.css et ../shared/components.css. */
 
 /* ---------- Tokens de la page ----------
    Le hero et l'appel final restent « de nuit » dans les deux thèmes :
@@ -137,7 +137,7 @@
 }
 .st-stats__sample { position: absolute; top: -1.75rem; right: var(--bs-gutter-x, .75rem); }
 .st-stats__list {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem 1rem;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 1rem;
     margin: 0; text-align: center;
 }
 .st-stat { display: flex; flex-direction: column-reverse; gap: 6px; }
@@ -260,6 +260,53 @@
 .st-review__author strong { display: block; font-weight: 700; }
 .st-review__author small { display: block; color: var(--st-subtle); font-size: .9rem; }
 
+/* ---------- Tarifs ---------- */
+.st-plans {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+    max-width: 56rem; margin: 0 auto;
+}
+.st-plan {
+    display: flex; flex-direction: column;
+    padding: 36px 32px 32px;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color); border-radius: 18px;
+    box-shadow: var(--st-card-shadow);
+}
+.st-plan--credits { border-color: color-mix(in srgb, var(--st-brand) 45%, var(--bs-border-color)); }
+.st-plan__name {
+    margin-bottom: 1rem;
+    font-size: .95rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--bs-link-color);
+}
+.st-plan__price {
+    margin: 0;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(2.4rem, 1.8rem + 2vw, 3.2rem);
+    line-height: 1; letter-spacing: -.02em;
+}
+.st-plan__unit { margin: .5rem 0 1.75rem; color: var(--st-muted); }
+.st-plan__list {
+    flex: 1;
+    display: grid; gap: .75rem; align-content: start;
+    margin: 0 0 2rem; padding: 0;
+    list-style: none;
+}
+.st-plan__list li {
+    position: relative;
+    padding-left: 1.75rem;
+    line-height: 1.6;
+}
+/* Coche (même couleur que les liens) */
+.st-plan__list li::before {
+    content: ""; position: absolute; left: 0; top: .35em;
+    width: 1rem; height: .55rem;
+    border-left: 2px solid var(--bs-link-color);
+    border-bottom: 2px solid var(--bs-link-color);
+    transform: rotate(-45deg) translate(1px, -1px);
+    transform-origin: center;
+}
+.st-plan .btn { align-self: stretch; padding-block: .75rem; border-radius: 12px; font-weight: 700; }
+
 /* ---------- Appel final ---------- */
 .st-cta-wrap { padding-bottom: clamp(1rem, 3vw, 2rem); }
 .st-cta {
@@ -309,6 +356,13 @@
     font-weight: 700;
 }
 
+/* ---------- Mention médicale (cahier des charges, section 8) ---------- */
+.st-disclaimer {
+    margin-block: clamp(1.5rem, 3vw, 2.25rem);
+    font-size: .9rem; line-height: 1.6; text-align: center;
+    color: var(--st-subtle);
+}
+
 /* Focus clavier dans le contenu de la page */
 .st-home a:not(.btn):focus-visible {
     outline: 2px solid var(--bs-link-color);
@@ -323,7 +377,7 @@
     .st-steps,
     .st-reviews { grid-template-columns: 1fr; max-width: 34rem; margin-inline: auto; gap: 24px; }
     .st-step + .st-step::before { top: auto; bottom: 100%; right: auto; left: 50%; width: 1px; height: 24px; }
-    .st-stats__list { grid-template-columns: repeat(2, 1fr); }
+    .st-plans { grid-template-columns: 1fr; max-width: 34rem; }
 }
 @media (max-width: 575.98px) {
     .st-hero { min-height: 0; }
@@ -332,7 +386,8 @@
     }
     .st-hero__actions .btn { width: 100%; justify-content: center; }
     .st-features { grid-template-columns: 1fr; }
-    .st-feature, .st-review { padding: 24px; }
+    .st-stats__list { grid-template-columns: 1fr; }
+    .st-feature, .st-review, .st-plan { padding: 24px; }
     .st-step { padding: 32px 22px 28px; }
     .st-stats__sample { position: static; display: table; margin: 0 auto 1.5rem; }
 }
