@@ -10,7 +10,7 @@ body {
     color: var(--text);
 }
 
-/* Les champs date et heure suivent le mode sombre */
+/* Les champs date, heure et la liste suivent le mode sombre */
 :root[data-theme='dark'] {
     color-scheme: dark;
 }
@@ -43,6 +43,7 @@ body {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.5rem;
+    align-items: start;
 }
 
 .panel {
@@ -51,6 +52,10 @@ body {
     border-radius: 1rem;
     background: var(--bg-card);
 }
+
+    .panel.editing {
+        border-color: var(--color-sleep-500);
+    }
 
     .panel h2 {
         margin: 0 0 1.25rem;
@@ -87,6 +92,7 @@ body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
+    align-items: end;
 }
 
 .success-message {
@@ -97,6 +103,17 @@ body {
     color: #047857;
     font-size: 0.875rem;
     font-weight: 600;
+}
+
+/* Messages d'erreur de champ */
+.field-error {
+    margin: 0.375rem 0 0;
+    font-size: 0.75rem;
+    color: #ef4444;
+}
+
+.form-group input[aria-invalid='true'] {
+    border-color: #f87171;
 }
 
 /* Aperçu de la durée */
@@ -139,50 +156,77 @@ body {
     color: #f59e0b;
 }
 
-/* Étoiles de qualité */
-.quality-picker {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+/* Échelles de 1 à 10 (boutons radio stylisés) */
+.rating-field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
 }
 
-.star-btn {
-    flex: 1;
-    padding: 0.5rem 0;
-    border: 1px solid #ddd6fe;
-    border-radius: 0.75rem;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-    .star-btn:hover {
-        border-color: #fcd34d;
+    .rating-field legend {
+        padding: 0;
+        margin-bottom: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text);
     }
 
-    .star-btn.selected {
+        .rating-field legend span {
+            font-weight: 400;
+            color: var(--text-faint);
+        }
+
+.rating-scale {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0.25rem;
+}
+
+    .rating-scale input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .rating-scale label {
+        padding: 0.5rem 0;
+        border: 1px solid #ddd6fe;
+        border-radius: 0.5rem;
+        text-align: center;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.2s;
+    }
+
+        .rating-scale label:hover {
+            border-color: #fcd34d;
+        }
+
+    .rating-scale input:checked + label {
         border-color: #fbbf24;
         background: #fbbf24;
         color: #78350f;
         transform: scale(1.05);
     }
 
-.quality-text {
-    margin: 0;
-    text-align: center;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #d97706;
+    .rating-scale input:focus-visible + label {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+.form-actions {
+    display: flex;
+    gap: 0.75rem;
 }
 
-.quality-error {
-    margin: 0.25rem 0 0;
-    font-size: 0.75rem;
-    color: #f87171;
-}
+    .form-actions .btn-primary {
+        flex: 1;
+    }
 
 /* ---------- Historique ---------- */
 .history-header {
@@ -209,7 +253,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    max-height: 600px;
+    max-height: 40rem;
     overflow-y: auto;
     padding-right: 0.25rem;
 }
@@ -252,40 +296,84 @@ body {
     color: var(--text-faint);
 }
 
-.entry-side {
-    flex-shrink: 0;
-    text-align: right;
-}
-
 .entry-duration {
     margin: 0;
+    flex-shrink: 0;
     font-family: var(--font-display);
     font-size: 1.125rem;
     font-weight: 700;
     color: var(--accent);
 }
 
-.entry-stars {
+.entry-stats {
     display: flex;
-    justify-content: flex-end;
-    gap: 0.125rem;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
 }
 
-    .entry-stars span {
+    .entry-stats li {
+        padding: 0.25rem 0.625rem;
+        border-radius: 9999px;
+        background: var(--chip-bg);
+        color: var(--text-muted);
         font-size: 0.75rem;
-        color: #e2e8f0;
+        font-weight: 600;
     }
 
-        .entry-stars span.on {
-            color: #fbbf24;
-        }
-
 .entry-notes {
-    margin: 0.5rem 0 0;
-    padding-left: 2.75rem;
+    margin: 0.75rem 0 0;
     font-size: 0.75rem;
     font-style: italic;
     color: var(--text-muted);
+}
+
+.entry-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+}
+
+.entry-btn {
+    padding: 0.375rem 0.75rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--text-muted);
+    font: 600 0.75rem var(--font-body);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+    .entry-btn:hover {
+        background: var(--chip-bg-hover);
+        color: var(--accent);
+    }
+
+.entry-btn-danger {
+    color: #ef4444;
+}
+
+    .entry-btn-danger:hover {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+.empty-history {
+    padding: 2.5rem 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.empty-emoji {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
 }
 
 /* ---------- Mode sombre ---------- */
@@ -299,32 +387,23 @@ body {
     background: var(--color-night-700);
 }
 
-:root[data-theme='dark'] .duration-value {
-    color: var(--color-sleep-400);
-}
-
-:root[data-theme='dark'] .entry-duration {
-    color: var(--color-sleep-400);
-}
-
+:root[data-theme='dark'] .duration-value,
+:root[data-theme='dark'] .entry-duration,
 :root[data-theme='dark'] .badge {
     color: var(--color-sleep-400);
 }
 
-:root[data-theme='dark'] .star-btn {
+:root[data-theme='dark'] .rating-scale label {
     border-color: var(--border);
 }
 
-:root[data-theme='dark'] .quality-text {
-    color: #fbbf24;
+:root[data-theme='dark'] .entry-btn-danger {
+    color: #f87171;
 }
 
-:root[data-theme='dark'] .entry-stars span {
-    color: var(--color-night-700);
-}
-
-    :root[data-theme='dark'] .entry-stars span.on {
-        color: #fbbf24;
+    :root[data-theme='dark'] .entry-btn-danger:hover {
+        background: rgba(69, 10, 10, 0.3);
+        color: #f87171;
     }
 
 /* ---------- Responsive ---------- */
