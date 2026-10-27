@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<!--
+    documentation/templates/home/home.html — template statique de la page d'accueil SleepTrack
+    Contenu de la page seulement (le header et le footer sont dans ../header/ et ../footer/, comme _Layout dans l'app).
+    Les éléments marqués « Exemple » (classe st-sample) sont des données fictives à remplacer.
+-->
+<html lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Accueil - SleepTrack</title>
+
+    <!-- Applique le thème avant l'affichage (évite le flash blanc en mode sombre) -->
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem("st-theme"); } catch (e) {}
+            if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-bs-theme", t);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+    <!-- Bootstrap 5.3.3 (même version que wwwroot/lib/bootstrap de l'app) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="../shared/variables.css"/>
+    <link rel="stylesheet" href="../shared/components.css"/>
+    <link rel="stylesheet" href="home.css"/>
+    <link rel="preload" as="image" href="home-hero.webp" imagesrcset="home-hero-1000.webp 1000w, home-hero.webp 2000w" imagesizes="100vw"/>
+</head>
+<body>
+
+<main id="main" role="main" class="st-home">
+
+    <!-- ===================== HERO ===================== -->
+    <!-- Photo : Annie Spratt, Unsplash (licence Unsplash, usage libre) — unsplash.com/photos/fzVg4I7yx3Q
+         Image retournée horizontalement en CSS pour laisser la place au texte à gauche. -->
+    <section class="st-hero" aria-labelledby="st-hero-title">
+        <img class="st-hero__img" src="home-hero.webp"
+             srcset="home-hero-1000.webp 1000w, home-hero.webp 2000w" sizes="100vw"
+             width="2000" height="1334" alt="" fetchpriority="high"/>
+
+        <div class="container-xxl st-hero__inner">
+            <h1 class="st-hero__title" id="st-hero-title" data-st-reveal>
+                Dormez mieux, <em>vivez mieux.</em>
+            </h1>
+            <p class="st-hero__lead" data-st-reveal>
+                Suivez votre sommeil, transformez vos nuits. SleepTrack vous aide à comprendre
+                vos habitudes de sommeil, à mesurer vos progrès et à mieux dormir grâce
+                aux articles de notre équipe.
+            </p>
+            <div class="st-hero__actions" data-st-reveal>
+                <a class="btn btn-st btn-lg" href="/Identity/Account/Register">
+                    Commencer gratuitement
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                </a>
+                <a class="btn btn-lg st-btn-outline-light" href="/Articles">Explorer le blog</a>
+            </div>
+
+            <!-- EXEMPLE : chiffre fictif, à remplacer par le vrai nombre d'inscrits -->
+            <div class="st-hero__proof" data-st-reveal>
+                <span class="st-avatars" aria-hidden="true">
+                    <span class="st-avatar-i">C</span><span class="st-avatar-i">J</span><span class="st-avatar-i">É</span>
+                </span>
+                <p class="mb-0"><strong>+2&nbsp;800</strong> dormeurs suivent déjà leurs nuits</p>
+                <span class="st-sample">Exemple</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== CHIFFRES ===================== -->
+    <!-- EXEMPLE : chiffres fictifs de la maquette, à remplacer par les vraies données -->
+    <section class="st-stats" aria-label="SleepTrack en chiffres">
+        <div class="container-xxl position-relative">
+            <span class="st-sample st-stats__sample">Chiffres d’exemple</span>
+            <dl class="st-stats__list">
+                <div class="st-stat">
+                    <dt>Utilisateurs actifs</dt>
+                    <dd data-st-count="2800" data-st-suffix="+">2&nbsp;800+</dd>
+                </div>
+                <div class="st-stat">
+                    <dt>Nuits enregistrées</dt>
+                    <dd data-st-count="68000" data-st-suffix="+">68&nbsp;000+</dd>
+                </div>
+                <div class="st-stat">
+                    <dt>Note moyenne</dt>
+                    <dd>4,8/5</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <!-- ===================== FONCTIONNALITÉS ===================== -->
+    <section class="st-section" aria-labelledby="st-features-title">
+        <div class="container-xxl">
+            <header class="st-section__head" data-st-reveal>
+                <h2 class="st-section__title" id="st-features-title">Tout ce dont vous avez besoin</h2>
+                <p class="st-section__lead">Une plateforme complète pour comprendre et améliorer votre sommeil, nuit après nuit.</p>
+            </header>
+
+            <ul class="st-features list-unstyled">
+                <li class="st-feature" data-st-reveal>
+                    <span class="st-feature__icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </span>
+                    <h3 class="st-feature__title">Suivi du sommeil</h3>
+                    <p class="st-feature__text">Enregistrez vos heures de coucher et de lever. Calculez automatiquement votre durée de sommeil et votre score.</p>
+                </li>
+                <li class="st-feature" data-st-reveal>
+                    <span class="st-feature__icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" />
+                        </svg>
+                    </span>
+                    <h3 class="st-feature__title">Tableau de bord</h3>
+                    <p class="st-feature__text">Visualisez vos tendances sur 7, 30 ou 90 jours. Identifiez vos meilleures et pires nuits en un coup d’œil.</p>
+                </li>
+                <li class="st-feature" data-st-reveal>
+                    <span class="st-feature__icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                        </svg>
+                    </span>
+                    <h3 class="st-feature__title">Blog</h3>
+                    <p class="st-feature__text">Des articles rédigés par notre équipe. Aimez-les et donnez votre avis en commentaire.</p>
+                </li>
+                <li class="st-feature" data-st-reveal>
+                    <span class="st-feature__icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
+                    </span>
+                    <h3 class="st-feature__title">Boutique bien-être</h3>
+                    <p class="st-feature__text">Une sélection soigneuse de produits pour améliorer votre environnement de sommeil et vos habitudes.</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== ÉTAPES ===================== -->
+    <section class="st-section st-section--band" aria-labelledby="st-steps-title">
+        <div class="container-xxl">
+            <header class="st-section__head" data-st-reveal>
+                <h2 class="st-section__title" id="st-steps-title">Comment ça fonctionne&nbsp;?</h2>
+                <p class="st-section__lead">Trois étapes simples pour transformer vos nuits.</p>
+            </header>
+
+            <ol class="st-steps list-unstyled">
+                <li class="st-step" data-st-reveal>
+                    <span class="st-step__num" aria-hidden="true">01</span>
+                    <h3 class="st-step__title">Créez votre compte</h3>
+                    <p class="st-step__text">Inscription gratuite en 30 secondes. Définissez vos objectifs de sommeil personnalisés.</p>
+                </li>
+                <li class="st-step" data-st-reveal>
+                    <span class="st-step__num" aria-hidden="true">02</span>
+                    <h3 class="st-step__title">Enregistrez chaque nuit</h3>
+                    <p class="st-step__text">Saisissez votre heure de coucher, de lever et votre qualité de sommeil. En moins de 60 secondes.</p>
+                </li>
+                <li class="st-step" data-st-reveal>
+                    <span class="st-step__num" aria-hidden="true">03</span>
+                    <h3 class="st-step__title">Analysez et progressez</h3>
+                    <p class="st-step__text">Notre algorithme calcule votre score de sommeil et vous propose des recommandations personnalisées.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===================== TÉMOIGNAGES ===================== -->
+    <!-- EXEMPLE : témoignages fictifs de la maquette, à remplacer par de vrais avis -->
+    <section class="st-section" aria-labelledby="st-reviews-title">
+        <div class="container-xxl">
+            <header class="st-section__head" data-st-reveal>
+                <h2 class="st-section__title" id="st-reviews-title">Ils ont transformé leurs nuits</h2>
+                <p class="st-section__lead"><span class="st-sample">Témoignages d’exemple</span></p>
+            </header>
+
+            <ul class="st-reviews list-unstyled">
+                <li data-st-reveal>
+                    <figure class="st-review">
+                        <span class="st-stars" role="img" aria-label="5 étoiles sur 5"></span>
+                        <blockquote class="st-review__quote">
+                            <p>«&nbsp;Mon score de sommeil est passé de 38 à 74 en deux mois. Je n’aurais jamais cru qu’enregistrer mes nuits pouvait changer autant de choses.&nbsp;»</p>
+                        </blockquote>
+                        <figcaption class="st-review__author">
+                            <span class="st-avatar-i" aria-hidden="true">C</span>
+                            <span><strong>Camille R.</strong><small>Utilisatrice depuis 4 mois</small></span>
+                        </figcaption>
+                    </figure>
+                </li>
+                <li data-st-reveal>
+                    <figure class="st-review">
+                        <span class="st-stars" role="img" aria-label="5 étoiles sur 5"></span>
+                        <blockquote class="st-review__quote">
+                            <p>«&nbsp;Le tableau de bord est superbe et intuitif. Je vois enfin clairement l’impact de mon mode de vie sur mes nuits. Indispensable&nbsp;!&nbsp;»</p>
+                        </blockquote>
+                        <figcaption class="st-review__author">
+                            <span class="st-avatar-i" aria-hidden="true">J</span>
+                            <span><strong>Julien M.</strong><small>Utilisateur depuis 6 mois</small></span>
+                        </figcaption>
+                    </figure>
+                </li>
+                <li data-st-reveal>
+                    <figure class="st-review">
+                        <span class="st-stars" role="img" aria-label="5 étoiles sur 5"></span>
+                        <blockquote class="st-review__quote">
+                            <p>«&nbsp;Les articles du blog sont clairs et vraiment de qualité. J’ai appris des choses que je n’aurais jamais trouvées ailleurs.&nbsp;»</p>
+                        </blockquote>
+                        <figcaption class="st-review__author">
+                            <span class="st-avatar-i" aria-hidden="true">É</span>
+                            <span><strong>Élise P.</strong><small>Utilisatrice depuis 2 mois</small></span>
+                        </figcaption>
+                    </figure>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== TARIFS ===================== -->
+    <!-- Cas d'utilisation « Consulter les forfaits » (Visiteur). Cahier des charges A et F :
+         10 crédits offerts à l'inscription, 1 crédit = 1 rapport premium, 30 crédits pour 10 $ US (Stripe). -->
+    <section class="st-section st-section--band" id="tarifs" aria-labelledby="st-pricing-title">
+        <div class="container-xxl">
+            <header class="st-section__head" data-st-reveal>
+                <h2 class="st-section__title" id="st-pricing-title">Tarifs</h2>
+                <p class="st-section__lead">Le suivi est gratuit. Les rapports premium se paient en crédits, sans abonnement.</p>
+            </header>
+
+            <ul class="st-plans list-unstyled">
+                <li class="st-plan" data-st-reveal>
+                    <h3 class="st-plan__name">Gratuit</h3>
+                    <p class="st-plan__price">0&nbsp;$</p>
+                    <p class="st-plan__unit">pour toujours</p>
+                    <ul class="st-plan__list">
+                        <li>Suivi du sommeil et des habitudes</li>
+                        <li>Score de sommeil et tableau de bord sur 7, 30 ou 90&nbsp;jours</li>
+                        <li>Accès au blog et à la boutique</li>
+                        <li><strong>10 crédits offerts</strong> à l’inscription</li>
+                    </ul>
+                    <a class="btn btn-st" href="/Identity/Account/Register">Créer mon compte</a>
+                </li>
+                <li class="st-plan st-plan--credits" data-st-reveal>
+                    <h3 class="st-plan__name">Pack de crédits</h3>
+                    <p class="st-plan__price">10&nbsp;$&nbsp;US</p>
+                    <p class="st-plan__unit">pour 30 crédits</p>
+                    <ul class="st-plan__list">
+                        <li>1 crédit = 1 rapport premium sur la période de votre choix</li>
+                        <li>Décomposition du score, tendances et recommandations</li>
+                        <li>Rapport en PDF, à télécharger ou à recevoir par courriel</li>
+                        <li>Paiement sécurisé par Stripe</li>
+                    </ul>
+                    <a class="btn btn-st-ghost" href="/Identity/Account/Register">Commencer avec 10 crédits</a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ===================== APPEL FINAL ===================== -->
+    <section class="st-cta-wrap" aria-labelledby="st-cta-title">
+        <div class="container-xxl">
+            <div class="st-cta" data-st-reveal>
+                <h2 class="st-cta__title" id="st-cta-title">Prêt à mieux dormir&nbsp;?</h2>
+                <!-- EXEMPLE : « des milliers » est fictif tant que le site n'est pas lancé -->
+                <p class="st-cta__lead">
+                    Rejoignez des milliers de personnes qui ont déjà amélioré leur qualité de sommeil grâce à SleepTrack.
+                    <span class="st-sample">Exemple</span>
+                </p>
+                <a class="btn btn-lg st-btn-light" href="/Identity/Account/Register">
+                    Créer mon compte gratuit
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cahier des charges, section 8 -->
+    <p class="container-xxl st-disclaimer">
+        SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical.
+        En cas de trouble du sommeil, consultez un professionnel de la santé.
+    </p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
