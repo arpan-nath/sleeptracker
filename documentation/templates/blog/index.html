@@ -36,6 +36,15 @@
                            placeholder="Ex: Ma routine du soir qui a tout changé…" required>
                 </div>
                 <div class="form-group">
+                    <label for="post-type">Type</label>
+                    <select id="post-type" name="type" required>
+                        <option value="" disabled selected>Choisissez un type</option>
+                        <option value="Conseil">Conseil</option>
+                        <option value="Témoignage">Témoignage</option>
+                        <option value="Science">Science</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="post-content">Contenu</label>
                     <textarea id="post-content" name="content" rows="8"
                               placeholder="Partagez votre expérience, vos conseils ou vos découvertes sur le sommeil…"
