@@ -1,6 +1,7 @@
 /* =========================================================
    SleepTrack – Modification du profil
-   Thème clair par défaut 
+   Thème clair par défaut ; thème sombre via [data-bs-theme="dark"]
+   (celui du header de l'équipe) ou [data-theme="dark"]
    ========================================================= */
 
 :root {
@@ -32,9 +33,12 @@
   --max: 1100px;
   --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-title: "Fraunces", Georgia, serif;
+
+  color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-bs-theme="dark"] {
   --primary: #e06f4f;
   --primary-dark: #ea8062;
 
@@ -59,6 +63,8 @@
   --help-fg: #111827;
 
   --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -76,7 +82,7 @@ body {
 }
 
 a { color: inherit; }
-button, input { font-family: inherit; }
+button, input, select { font-family: inherit; }
 
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -173,12 +179,14 @@ button, input { font-family: inherit; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 1.5rem;
+  align-items: start;
 }
 
 /* ---------- Champs ---------- */
 .field { margin-bottom: 1.4rem; }
 
-label {
+label,
+legend {
   display: block;
   margin-bottom: 0.6rem;
   color: var(--label);
@@ -186,8 +194,14 @@ label {
   font-size: 1rem;
 }
 
+fieldset { border: 0; min-width: 0; }
+legend { padding: 0; }
+
 input[type="text"],
-input[type="email"] {
+input[type="email"],
+input[type="date"],
+input[type="number"],
+select {
   width: 100%;
   padding: 1rem 1.15rem;
   background: var(--input-bg);
@@ -199,16 +213,82 @@ input[type="email"] {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+/* Liste déroulante : flèche personnalisée */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.8rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.15rem center;
+}
+
 input::placeholder { color: var(--muted-soft); }
 
-input:focus {
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="date"]:focus,
+input[type="number"]:focus,
+select:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 4px rgba(217, 100, 67, 0.15);
 }
 
-input.invalid { border-color: var(--danger); }
-input.invalid:focus { box-shadow: 0 0 0 4px rgba(194, 55, 31, 0.15); }
+input.invalid,
+select.invalid { border-color: var(--danger); }
+input.invalid:focus,
+select.invalid:focus { box-shadow: 0 0 0 4px rgba(194, 55, 31, 0.15); }
+
+/* ---------- Choix Crépuscule / Nuit ---------- */
+.choice-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  transition: opacity 0.15s;
+}
+.choice-group.is-disabled { opacity: 0.5; }
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.95rem 1.15rem;
+  background: var(--input-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--input-border);
+  border-radius: 16px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.choice:hover { border-color: var(--primary); }
+.choice:has(input:checked) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(217, 100, 67, 0.15);
+}
+.choice input { accent-color: var(--primary); }
+.choice-group.is-disabled .choice { cursor: not-allowed; }
+
+/* ---------- Case à cocher ---------- */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--primary);
+}
 
 .error {
   margin-top: 0.4rem;
