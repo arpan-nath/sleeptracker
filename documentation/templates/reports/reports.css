@@ -215,6 +215,8 @@
 .st-part dt { font-weight: 600; }
 .st-part dd { display: flex; align-items: center; gap: 12px; margin: 0; }
 .st-part__num { min-width: 4.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Détail de la qualité (ComponentsJson), sous la jauge, comme sur le tableau de bord */
+.st-part dd.st-part__detail { grid-column: 1 / -1; margin-top: -6px; font-size: .85rem; color: var(--st-muted); }
 .st-part__num small { color: var(--st-subtle); font-weight: 600; }
 .st-meter { flex: 1; height: 8px; border-radius: 99px; background: var(--st-track); overflow: hidden; }
 .st-meter > span {
