@@ -19,20 +19,9 @@
         </header>
 
         <section class="card">
-            <div class="demo" aria-label="Comptes de démonstration">
-                <p class="demo-title">Comptes de démonstration :</p>
-                <button type="button" class="demo-account" data-email="sophie@example.fr" data-password="user123">
-                    <strong>Sans crédits</strong> — sophie@example.fr / user123
-                </button>
-                <button type="button" class="demo-account accent" data-email="premium@sleeptrack.fr" data-password="premium123">
-                    <strong>750 crédits</strong> — premium@sleeptrack.fr / premium123
-                </button>
-                <button type="button" class="demo-account" data-email="admin@sleeptrack.fr" data-password="admin123">
-                    <strong>Administration</strong> — admin@sleeptrack.fr / admin123
-                </button>
-            </div>
-
-            <form id="login-form" novalidate>
+            <!-- Le serveur recevra les champs via leur attribut name et affichera les erreurs
+                 dans les <p class="error"> (validation côté serveur). -->
+            <form id="login-form" method="post" novalidate>
                 <div class="field">
                     <label for="email">Adresse courriel</label>
                     <input type="email" id="email" name="email" placeholder="vous@example.fr" autocomplete="email" required>
@@ -50,6 +39,16 @@
                     <p class="error" id="password-error" role="alert"></p>
                 </div>
 
+                <!-- Décochée par défaut. Le serveur (Razor / Identity) crée le cookie persistant
+                     quand la valeur « rememberMe » reçue est vraie : aucun JS nécessaire. -->
+                <div class="options">
+                    <label class="check" for="rememberMe">
+                        <input type="checkbox" id="rememberMe" name="rememberMe" value="true">
+                        <span>Se souvenir de moi</span>
+                    </label>
+                    <a class="link" href="../mot-de-passe-oublie/mot-de-passe-oublie.html">Mot de passe oublié ?</a>
+                </div>
+
                 <p class="form-message" id="form-message" role="status"></p>
 
                 <button type="submit" class="submit" id="submit-btn">
@@ -58,7 +57,7 @@
                 </button>
             </form>
 
-            <p class="switch">Pas encore de compte ? <a href="/templates/inscription/inscription.html">S'inscrire gratuitement</a></p>
+            <p class="switch">Pas encore de compte ? <a href="../inscription/inscription.html">S'inscrire gratuitement</a></p>
         </section>
     </main>
 

@@ -7,11 +7,38 @@
     --muted: #64748b;
     --label: #1f2937;
     --border: #d9dcf0;
-    --demo-bg: #fff3ec;
     --danger: #c2371f;
     --success: #1f7a4d;
     --radius-card: 28px;
     --radius-field: 16px;
+
+    --surface: #ffffff;
+    --input-bg: #ffffff;
+    --bg-glow: transparent;
+    --placeholder: #94a3b8;
+
+    color-scheme: light;
+}
+
+/* Thème sombre : [data-bs-theme="dark"] (header de l'équipe) ou [data-theme="dark"] */
+:root[data-theme="dark"],
+:root[data-bs-theme="dark"] {
+    --bg-top: #0e1014;
+    --bg-bottom: #13161c;
+    --bg-glow: rgba(150, 105, 80, 0.30);
+    --primary: #e06f4f;
+    --primary-dark: #ea8062;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --label: #a9b4c6;
+    --border: #2f3643;
+    --danger: #f87171;
+    --success: #4ade80;
+    --surface: #1a1f29;
+    --input-bg: #262c37;
+    --placeholder: #8391a7;
+
+    color-scheme: dark;
 }
 
 * {
@@ -27,7 +54,9 @@ html, body {
 body {
     font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--ink);
-    background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%) fixed;
+    background:
+        radial-gradient(ellipse 60% 45% at 100% 0%, var(--bg-glow), transparent 70%) fixed,
+        linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%) fixed;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -75,60 +104,12 @@ body {
 .card {
     width: 100%;
     max-width: 560px;
-    background: #fff;
+    background: var(--surface);
     border-radius: var(--radius-card);
     padding: 2.5rem 2.5rem 2rem;
     box-shadow: 0 20px 50px rgba(217, 100, 67, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04);
     border: 1px solid rgba(217, 220, 240, 0.5);
 }
-
-/* ---------- Comptes de démo ---------- */
-.demo {
-    background: var(--demo-bg);
-    border-radius: 16px;
-    padding: 1rem 1.15rem;
-    margin-bottom: 1.75rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-}
-
-.demo-title {
-    color: var(--primary-dark);
-    font-weight: 700;
-    font-size: 0.95rem;
-    margin-bottom: 0.35rem;
-}
-
-.demo-account {
-    all: unset;
-    display: block;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.95rem;
-    color: #475569;
-    line-height: 1.5;
-    border-radius: 6px;
-    transition: background 0.15s;
-}
-
-    .demo-account strong {
-        color: #334155;
-        font-weight: 800;
-    }
-
-    .demo-account.accent, .demo-account.accent strong {
-        color: var(--primary-dark);
-    }
-
-    .demo-account:hover {
-        background: rgba(217, 100, 67, 0.08);
-    }
-
-    .demo-account:focus-visible {
-        outline: 2px solid var(--primary);
-        outline-offset: 2px;
-    }
 
 /* ---------- Formulaire ---------- */
 .field {
@@ -148,7 +129,7 @@ input {
     font-family: inherit;
     font-size: 1.02rem;
     color: var(--ink);
-    background: #fff;
+    background: var(--input-bg);
     border: 1.5px solid var(--border);
     border-radius: var(--radius-field);
     padding: 0.95rem 1.15rem;
@@ -156,7 +137,7 @@ input {
 }
 
     input::placeholder {
-        color: #94a3b8;
+        color: var(--placeholder);
     }
 
     input:focus {
@@ -165,7 +146,8 @@ input {
         box-shadow: 0 0 0 4px rgba(217, 100, 67, 0.15);
     }
 
-    input.invalid {
+    input.invalid,
+    input.input-validation-error {
         border-color: var(--danger);
     }
 
@@ -189,7 +171,7 @@ input {
     background: none;
     border: none;
     cursor: pointer;
-    color: #94a3b8;
+    color: var(--placeholder);
     display: grid;
     place-items: center;
     padding: 0.25rem;
@@ -221,7 +203,9 @@ input {
         font-size: 22px;
     }
 
-.error {
+.error,
+.field-validation-error {
+    display: block;
     color: var(--danger);
     font-size: 0.88rem;
     font-weight: 600;
@@ -251,6 +235,69 @@ input {
     .form-message.success-msg {
         color: var(--success);
     }
+
+/* ---------- Case « Se souvenir de moi » ---------- */
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.97rem;
+    color: var(--label);
+    cursor: pointer;
+}
+
+    .check input {
+        flex: none;
+        width: 1.15rem;
+        height: 1.15rem;
+        padding: 0;
+        accent-color: var(--primary);
+    }
+
+/* ---------- Ligne d'options (se souvenir de moi / mot de passe oublié) ---------- */
+.options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1.35rem;
+}
+
+.link {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+}
+
+    .link:hover {
+        text-decoration: underline;
+    }
+
+/* ---------- Pages secondaires (mot de passe oublié, vérification en deux étapes) ---------- */
+.lead {
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+}
+
+input.code {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.5em;
+    padding-left: 1.6em;
+}
+
+.hint {
+    margin-top: 0.5rem;
+    color: var(--placeholder);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
 
 /* ---------- Bouton ---------- */
 .submit {
@@ -342,10 +389,6 @@ input {
     .card {
         padding: 1.75rem 1.25rem 1.5rem;
         border-radius: 22px;
-    }
-
-    .demo-account {
-        font-size: 0.88rem;
     }
 }
 
