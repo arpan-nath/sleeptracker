@@ -112,3 +112,9 @@ appsettings.*.Local.json
 *.swp
 *.swo
 *~
+# ========================
+# Sqlite
+# ========================
+*.db
+*.db-shm
+*.db-wal

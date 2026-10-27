@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription – SleepTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="inscription.css">
+</head>
+<body>
+  <main class="page">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌙</div>
+      <h1>Rejoignez-nous</h1>
+      <p class="subtitle">Créez votre compte gratuit et commencez à suivre vos nuits.</p>
+    </div>
+
+    <section class="card">
+      <!-- Le serveur recevra les champs via leur attribut name et affichera les erreurs
+           dans les <p class="error"> (validation côté serveur). -->
+      <form id="signup-form" method="post" novalidate>
+
+        <!-- ---------- Compte ---------- -->
+        <!-- Mêmes noms de champs que la page profil (firstname / lastname) -->
+        <div class="grid-2">
+          <div class="field">
+            <label for="firstname">Prénom</label>
+            <input type="text" id="firstname" name="firstname" placeholder="Marie" autocomplete="given-name" required>
+            <p class="error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="lastname">Nom</label>
+            <input type="text" id="lastname" name="lastname" placeholder="Martin" autocomplete="family-name" required>
+            <p class="error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Adresse courriel</label>
+          <input type="email" id="email" name="email" placeholder="vous@example.fr" autocomplete="email" required>
+          <p class="error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" placeholder="Minimum 6 caractères" autocomplete="new-password" required>
+            <button type="button" class="toggle" aria-label="Afficher le mot de passe" aria-pressed="false">
+              <span class="material-icons" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <p class="error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="confirm">Confirmer le mot de passe</label>
+          <div class="password-wrap">
+            <input type="password" id="confirm" name="confirm" placeholder="••••••••" autocomplete="new-password" required>
+            <button type="button" class="toggle" aria-label="Afficher le mot de passe" aria-pressed="false">
+              <span class="material-icons" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <p class="error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="birthDate">Date de naissance</label>
+          <input type="date" id="birthDate" name="birthDate" autocomplete="bday" required>
+          <p class="error" role="alert"></p>
+          <p class="hint">Utilisée pour adapter vos objectifs de sommeil.</p>
+        </div>
+        
+        <!-- ---------- Consentement ---------- -->
+        <!-- Cases non cochées par défaut : le consentement doit être un geste volontaire.
+             Le serveur enregistre la date et la version des conditions acceptées. -->
+        <div class="section bordered">
+          <h2 class="section-title">Consentement</h2>
+          <p class="section-sub">Les deux cases sont nécessaires pour créer votre compte.</p>
+
+          <div class="field">
+            <label class="check" for="acceptTerms">
+              <input type="checkbox" id="acceptTerms" name="acceptTerms" value="true" required>
+              <span>J’accepte les <a href="#">conditions d’utilisation</a> et la <a href="#">politique de confidentialité</a>.</span>
+            </label>
+            <p class="error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="check" for="consentSleepData">
+              <input type="checkbox" id="consentSleepData" name="consentSleepData" value="true" required>
+              <span>Je consens au traitement de mes données de sommeil (heures, qualité, notes) pour personnaliser mon suivi et mes conseils.</span>
+            </label>
+            <p class="error" role="alert"></p>
+            <p class="hint">Vos données vous appartiennent : vous pourrez consulter ce consentement, exporter vos données ou supprimer votre compte depuis votre profil.</p>
+          </div>
+        </div>
+
+        <!-- Zone réservée aux messages généraux du serveur (ex. : « courriel déjà utilisé ») -->
+        <p class="form-message error-msg" role="alert"></p>
+
+        <button type="submit" class="submit">Créer mon compte</button>
+      </form>
+
+      <p class="switch">Déjà un compte ? <a href="../login/login.html">Se connecter</a></p>
+    </section>
+  </main>
+
+  <script src="inscription.js"></script>
+</body>
+</html>
