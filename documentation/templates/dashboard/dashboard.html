@@ -1,18 +1,10 @@
 <!DOCTYPE html>
-<!--
-    documentation/templates/dashboard/dashboard.html — template statique du tableau de bord SleepTrack (membre connecté)
-    D'après les maquettes User/Dashboard (Dashboard1, Dashboard2) et le cahier des charges, section D.
-    Contenu de la page seulement (le header et le footer sont dans ../header/ et ../footer/, comme _Layout dans l'app).
-    Le thème suit celui choisi dans le header (localStorage « st-theme ») ou celui du système.
-    Graphiques : Chart.js · Animations : anime.js · Toutes les données affichées sont des exemples fictifs.
--->
 <html lang="fr">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Tableau de bord - SleepTrack</title>
 
-    <!-- Applique le thème avant l'affichage (évite le flash blanc en mode sombre) -->
     <script>
         (function () {
             var t = null;
@@ -26,7 +18,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 
-    <!-- Bootstrap 5.3.3 (même version que wwwroot/lib/bootstrap de l'app) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="../shared/variables.css"/>
     <link rel="stylesheet" href="../shared/components.css"/>
@@ -34,15 +25,8 @@
 </head>
 <body>
 
-<!-- data-st-target-hours : AppUser.TargetSleepHours (ligne d'objectif du graphique de durée) -->
 <main id="main" role="main" class="container-xxl st-dash" data-st-target-hours="8">
-    <!-- DONNÉES D'EXEMPLE : tous les chiffres de cette page sont fictifs (utilisatrice « Sophie »).
-         Dans l'application, ils viennent de SleepEntry, SleepScore, CreditTransaction et AppUser.
-         Les graphiques lisent les données dans dashboard.js (constante NIGHTS).
-         État vide (aucune nuit enregistrée) : ouvrir dashboard.html?vide -->
 
-    <!-- Textes utilisés par dashboard.js. Dans l'app : remplis avec IStringLocalizer (FR/EN/ES, cahier des charges J)
-         et « locale » = culture courante. {0}, {1} : valeurs insérées par le script. -->
     <script type="application/json" id="st-dash-text">
         {
             "locale": "fr-CA",
@@ -58,10 +42,8 @@
         }
     </script>
 
-    <!-- Temps réel (SignalR, cahier des charges E) : annonce les mises à jour aux lecteurs d'écran -->
     <p class="visually-hidden" aria-live="polite" data-st-live></p>
 
-    <!-- ===================== EN-TÊTE DE PAGE ===================== -->
     <div class="st-dash__head">
         <div class="st-dash__hello">
             <span class="st-dash__avatar" aria-hidden="true">S</span>
@@ -72,7 +54,7 @@
         </div>
 
         <div class="st-dash__tools">
-            <!-- Période : filtre tous les graphiques et les moyennes (7, 30 ou 90 jours, cahier des charges D) -->
+
             <div class="btn-group st-period" role="group" aria-label="Période affichée" data-st-has-data>
                 <input type="radio" class="btn-check" name="st-period" id="st-period-7" value="7" autocomplete="off" checked>
                 <label class="btn" for="st-period-7">7 jours</label>
@@ -91,7 +73,6 @@
         </div>
     </div>
 
-    <!-- ===================== ÉTAT VIDE (aucune SleepEntry) ===================== -->
     <section class="st-empty" aria-labelledby="st-empty-title" data-st-empty hidden>
         <div class="st-card st-empty__intro">
             <h2 class="st-empty__title" id="st-empty-title">Bienvenue sur SleepTrack</h2>
@@ -121,7 +102,6 @@
         </ul>
     </section>
 
-    <!-- ===================== INDICATEURS ===================== -->
     <section class="st-kpis" aria-label="Indicateurs" data-st-has-data>
         <div class="st-card st-kpi">
             <h2 class="st-kpi__label">Score de sommeil</h2>
@@ -145,7 +125,6 @@
         </div>
     </section>
 
-    <!-- ===================== SCORE + DURÉE ===================== -->
     <div class="st-grid st-grid--4-8" data-st-has-data>
         <section class="st-card st-score" aria-labelledby="st-score-title">
             <h2 class="st-card__title" id="st-score-title">Dernier score</h2>
@@ -159,8 +138,6 @@
                 <p class="st-ring__label"><strong data-st-count data-st-field="total">82</strong><span>sur 100</span></p>
             </div>
 
-            <!-- Composantes du moteur de scoring (SleepScore) : DurationScore /40 + QualityScore /30 + RoutineScore /30.
-                 Détail de la qualité : ComponentsJson (ressentie /15 + efficacité /10 + sensation de repos /5). -->
             <dl class="st-parts">
                 <div class="st-part">
                     <dt>Durée</dt>
@@ -195,7 +172,6 @@
         </section>
     </div>
 
-    <!-- ===================== SCORE DANS LE TEMPS + RÉGULARITÉ ===================== -->
     <div class="st-grid st-grid--6-6" data-st-has-data>
         <section class="st-card st-chart-card" aria-labelledby="st-trend-title">
             <div class="st-card__head">
@@ -221,7 +197,6 @@
         </section>
     </div>
 
-    <!-- ===================== RAPPORT + CRÉDITS ===================== -->
     <div class="st-grid st-grid--8-4" data-st-has-data>
         <section class="st-card st-report" aria-labelledby="st-report-title">
             <div>
@@ -238,14 +213,13 @@
         </section>
     </div>
 
-    <!-- ===================== HISTORIQUE + OBJECTIFS ===================== -->
     <div class="st-grid st-grid--8-4" data-st-has-data>
         <section class="st-card" aria-labelledby="st-history-title">
             <div class="st-card__head">
                 <h2 class="st-card__title" id="st-history-title">Dernières nuits</h2>
                 <a class="st-link" href="/Tracking">Voir tout l’historique</a>
             </div>
-            <!-- Dans l'application : boucle sur les 5 dernières SleepEntry (lien par Id, durée réelle) -->
+
             <ul class="st-nights list-unstyled">
                 <li class="st-night">
                     <a href="/Tracking/Details/90">
@@ -295,7 +269,6 @@
             </ul>
         </section>
 
-        <!-- AppUser.TargetSleepHours et AppUser.Goal (modifiables dans « Gérer son profil ») -->
         <section class="st-card" aria-labelledby="st-goals-title">
             <div class="st-card__head">
                 <h2 class="st-card__title" id="st-goals-title">Mes objectifs</h2>
@@ -315,7 +288,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/animejs@4/dist/bundles/anime.umd.min.js"></script>
-<!-- Chart.js 4.4.7 : graphiques (suggestion du client, cahier des charges section 7) -->
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="dashboard.js"></script>
 </body>

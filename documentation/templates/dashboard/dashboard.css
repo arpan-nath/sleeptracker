@@ -1,36 +1,28 @@
-/* documentation/templates/dashboard/dashboard.css — tableau de bord SleepTrack
-   En-tête de page, indicateurs, score, graphiques (Chart.js), rapport, crédits, historique, objectifs.
-   Charger APRÈS ../shared/variables.css et ../shared/components.css. */
-
-/* ---------- Tokens de la page ---------- */
 .st-dash {
     --st-card-bg: var(--bs-secondary-bg);
     --st-card-radius: 16px;
     --st-card-pad: clamp(18px, 2.2vw, 26px);
     --st-gap: clamp(16px, 2vw, 24px);
-    /* Ombre corail légère, comme les cartes de login/ (adoucie : ici les cartes sont nombreuses et rapprochées) */
+
     --st-card-shadow: 0 10px 30px rgba(217, 100, 67, .08), 0 2px 8px rgba(15, 23, 42, .04);
     --st-track: #ece8f1;
-    /* --st-data : couleur des données (graphiques, anneau, jauges), violet comme sur la maquette.
-       Le corail reste réservé aux actions (boutons, liens) pour qu'elles se repèrent.
-       Contraste ≥ 4.5:1 sur la carte (#7c5cdb sur blanc : 4.8:1). */
+
     --st-data: #7c5cdb;
-    /* Couleurs lues par dashboard.js pour Chart.js */
+
     --st-chart-bar: var(--st-data);
     --st-chart-grid: #eeebf2;
     --st-chart-band: color-mix(in srgb, var(--st-data) 18%, transparent);
     padding-block: clamp(24px, 4vw, 40px) 48px;
 }
 [data-bs-theme="dark"] .st-dash {
-    /* Pas de lueur corail sur fond sombre : ombre neutre discrète */
+
     --st-card-shadow: 0 2px 10px rgba(0, 0, 0, .25);
     --st-track: #2a2f3d;
-    --st-data: #9d86f2;            /* 5.7:1 sur la carte sombre */
+    --st-data: #9d86f2;
     --st-chart-grid: #262a37;
     --st-chart-band: color-mix(in srgb, var(--st-data) 22%, transparent);
 }
 
-/* ---------- En-tête de page ---------- */
 .st-dash__head {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 20px 24px;
@@ -53,7 +45,6 @@
 .st-dash__sub { margin: 4px 0 0; color: var(--st-muted); }
 .st-dash__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 
-/* Sélecteur de période (radios Bootstrap .btn-check) */
 .st-period {
     padding: 4px; border-radius: 12px;
     background: var(--st-soft);
@@ -79,7 +70,6 @@
     height: 44px; padding-inline: 18px; border-radius: 12px;
 }
 
-/* ---------- Cartes ---------- */
 .st-card {
     min-width: 0;
     padding: var(--st-card-pad);
@@ -110,7 +100,6 @@
     outline: 2px solid var(--bs-link-color); outline-offset: 3px; border-radius: 6px;
 }
 
-/* ---------- Grilles ---------- */
 .st-grid { display: grid; gap: var(--st-gap); margin-bottom: var(--st-gap); }
 @media (min-width: 992px) {
     .st-grid--4-8 { grid-template-columns: 4fr 8fr; }
@@ -118,7 +107,6 @@
     .st-grid--8-4 { grid-template-columns: 8fr 4fr; }
 }
 
-/* ---------- Indicateurs ---------- */
 .st-kpis {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--st-gap);
     margin-bottom: var(--st-gap);
@@ -134,7 +122,6 @@
 .st-kpi__value small { margin-left: 2px; font-family: var(--st-font); font-size: 1rem; font-weight: 600; color: var(--st-subtle); letter-spacing: 0; }
 .st-kpi__sub { margin: 10px 0 0; font-size: .875rem; color: var(--st-subtle); }
 
-/* ---------- Score (anneau + composantes) ---------- */
 .st-score { display: flex; flex-direction: column; }
 .st-ring { position: relative; width: min(190px, 70%); margin: 8px auto 22px; }
 .st-ring svg { display: block; width: 100%; transform: rotate(-90deg); }
@@ -157,16 +144,14 @@
 .st-part dd { display: flex; align-items: center; gap: 12px; margin: 0; }
 .st-part__num { min-width: 3.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .st-part__num small { color: var(--st-subtle); font-weight: 600; }
-/* Détail de la qualité (ComponentsJson), sous la jauge */
+
 .st-part dd.st-part__detail { grid-column: 1 / -1; margin-top: -6px; font-size: .85rem; color: var(--st-muted); }
 .st-meter { flex: 1; height: 8px; border-radius: 99px; background: var(--st-track); overflow: hidden; }
 .st-meter > span { display: block; width: var(--st-meter); height: 100%; border-radius: inherit; background: var(--st-data); transform-origin: left; }
 
-/* ---------- Graphiques ---------- */
 .st-chart-card { display: flex; flex-direction: column; }
 .st-chart { position: relative; flex: 1; min-height: 260px; }
 
-/* ---------- Rapport ---------- */
 .st-report {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 18px 28px;
@@ -185,7 +170,6 @@
     font-size: .8rem; font-weight: 700;
 }
 
-/* ---------- Crédits ---------- */
 .st-credits__value {
     margin: 10px 0 0;
     font-family: var(--st-font-brand); font-weight: 700;
@@ -193,7 +177,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Historique ---------- */
 .st-nights { display: grid; gap: 8px; margin: 0; }
 .st-night a {
     display: grid;
@@ -216,7 +199,6 @@
     font-weight: 800; font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Objectifs ---------- */
 .st-goals { display: grid; gap: 4px; margin: 0; }
 .st-goals > div {
     display: flex; justify-content: space-between; gap: 12px;
@@ -229,7 +211,6 @@
 .st-goal-quote figcaption { font-size: .875rem; font-weight: 600; color: var(--st-subtle); margin-bottom: 4px; }
 .st-goal-quote blockquote { font-family: var(--st-font-brand); font-size: 1.1rem; line-height: 1.45; }
 
-/* ---------- État vide (aucune nuit enregistrée) ---------- */
 .st-empty { display: grid; gap: var(--st-gap); margin-bottom: var(--st-gap); }
 .st-empty__intro { padding: clamp(24px, 4vw, 40px); }
 .st-empty__title {
@@ -246,7 +227,6 @@
 
 .st-dash__disclaimer { margin: 8px 0 0; font-size: .85rem; color: var(--st-subtle); text-align: center; }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 991.98px) {
     .st-kpis { grid-template-columns: repeat(2, 1fr); }
 }

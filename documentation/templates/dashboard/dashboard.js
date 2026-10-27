@@ -1,11 +1,4 @@
-// documentation/templates/dashboard/dashboard.js — graphiques et animations du tableau de bord
-// Dépendances : Chart.js 4 (global « Chart ») pour les graphiques, anime.js v4 (global « anime », optionnel)
-// pour l'anneau du score, les compteurs et l'apparition des cartes.
 (function () {
-    // --- Données d'exemple (fictives) : 90 nuits ---
-    // [Date, Bedtime, WakeTime, SleepOnsetMinutes, Awakenings, QualityRating /10,
-    //  DurationScore /40, QualityScore /30, RoutineScore /30]
-    // Dans l'application : SleepEntry + SleepScore de l'utilisateur, envoyés par le contrôleur ou l'API.
     const NIGHTS = [
         ["2026-07-19","23:00","05:45",10,2,7,23,21,30], ["2026-07-20","23:00","05:15",25,2,4,17,12,28], ["2026-07-21","22:45","05:15",15,1,6,20,18,26], ["2026-07-22","23:00","05:15",15,0,8,17,24,27],
         ["2026-07-23","22:00","04:15",25,2,4,17,12,21], ["2026-07-24","23:15","07:00",20,2,4,37,12,18], ["2026-07-25","22:45","05:15",5,1,8,20,24,19], ["2026-07-26","23:15","05:30",10,1,8,17,24,19],
@@ -43,22 +36,17 @@
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hasAnime = typeof window.anime !== "undefined" && !reduceMotion;
 
-    // Objectif de durée : AppUser.TargetSleepHours (attribut data-st-target-hours du <main>)
     const GOAL_HOURS = Number(dash.dataset.stTargetHours) || 8;
 
-    // Textes et langue : bloc JSON #st-dash-text de la page (rempli par Razor depuis les .resx FR/EN/ES)
     const TEXT = JSON.parse(document.getElementById("st-dash-text").textContent);
     const tr = (key, ...args) => TEXT[key].replace(/\{(\d)\}/g, (_, i) => args[i]);
 
-    // --- Aucune nuit enregistrée : état vide (démo : ajouter ?vide à l'adresse de la page) ---
     if (!NIGHTS.length || new URLSearchParams(location.search).has("vide")) {
         dash.querySelectorAll("[data-st-has-data]").forEach(el => { el.hidden = true; });
         dash.querySelector("[data-st-empty]").hidden = false;
         return;
     }
 
-    // --- Outils de format (français) ---
-    // Les heures sont comptées en minutes depuis 18:00, pour qu'une nuit 23:00 → 07:00 soit continue.
     function toNightMinutes(hhmm) {
         const [h, m] = hhmm.split(":").map(Number);
         const total = h * 60 + m;
@@ -79,10 +67,9 @@
     const dayLong = new Intl.DateTimeFormat(TEXT.locale, { weekday: "long", day: "numeric", month: "long" });
     const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
     const stdDev = (xs) => { const m = mean(xs); return Math.sqrt(mean(xs.map(x => (x - m) ** 2))); };
-    // Durée réelle (cahier des charges, section 6) : (lever - coucher) - endormissement - réveils × 5 min
+
     const duration = (n) => (n.wake - n.bed - n.onset - n.awakenings * 5) / 60;
 
-    // --- Indicateurs qui dépendent de la période ---
     function setText(key, text) {
         document.querySelectorAll(`[data-st-kpi="${key}"]`).forEach(el => { el.textContent = text; });
     }
@@ -95,10 +82,6 @@
         setText("wake-sd", Math.round(stdDev(nights.map(n => n.wake))));
     }
 
-    // --- Temps réel (cahier des charges, section E) ---
-    // Le client SignalR appellera stDashboard.applyUpdate(score) quand une SleepEntry ou une HabitEntry
-    // change et que le SleepScore est recalculé : la page se met à jour sans rechargement.
-    // Essai dans la console : stDashboard.applyUpdate({ total: 85, duration: 38, quality: 25, routine: 22, habit: 70 })
     const MAX = { duration: 40, quality: 30, routine: 30 };
     function applyUpdate(score) {
         Object.entries(score).forEach(([field, value]) => {
@@ -119,7 +102,6 @@
         return;
     }
 
-    // --- Couleurs : lues dans les variables CSS, relues quand le thème change ---
     function palette() {
         const css = getComputedStyle(dash);
         const v = (name) => css.getPropertyValue(name).trim();
@@ -138,7 +120,6 @@
     Chart.defaults.maintainAspectRatio = false;
     if (reduceMotion) Chart.defaults.animation = false;
 
-    // Ligne d'objectif (pointillés) + zones moyenne ± écart-type, dessinées sous les barres
     const goalLines = {
         id: "stGoals",
         beforeDatasetsDraw(chart, _args, opts) {
@@ -165,7 +146,7 @@
         return {
             interaction: { mode: "index", intersect: false },
             plugins: {
-                legend: { display: false },     // une seule série par graphique : le titre la nomme
+                legend: { display: false },
                 tooltip: {
                     backgroundColor: c.surface, titleColor: c.ink, bodyColor: c.ink,
                     borderColor: c.grid, borderWidth: 1, padding: 10, cornerRadius: 8,
@@ -195,7 +176,6 @@
         const c = palette();
         const thin = nights.length > 30;
 
-        // 1. Durée : barres + objectif 8 h
         const o1 = baseOptions(c);
         o1.scales.y.min = 0; o1.scales.y.suggestedMax = 10;
         o1.scales.y.ticks.stepSize = 2;
@@ -213,7 +193,6 @@
             options: o1, plugins: [goalLines]
         });
 
-        // 2. Score : ligne
         const o2 = baseOptions(c);
         o2.scales.y.min = 0; o2.scales.y.max = 100; o2.scales.y.ticks.stepSize = 25;
         o2.plugins.tooltip.callbacks = { title: titleFor(nights), label: (i) => tr("tipScore", i.raw) };
@@ -229,9 +208,6 @@
             options: o2
         });
 
-        // 3. Régularité : barres flottantes coucher → lever (la nuit se lit de haut en bas).
-        // Zones colorées : heure moyenne de coucher et de lever ± écart-type, la mesure de la régularité
-        // (cahier des charges, section 6). Plus elles sont étroites, plus la routine est régulière.
         const beds = nights.map(n => n.bed), wakes = nights.map(n => n.wake);
         const bedBand = [mean(beds) - stdDev(beds), mean(beds) + stdDev(beds)];
         const wakeBand = [mean(wakes) - stdDev(wakes), mean(wakes) + stdDev(wakes)];
@@ -260,12 +236,11 @@
         writeTables(nights);
     }
 
-    // Tableau caché pour les lecteurs d'écran (les graphiques sont des images)
     function writeTables(nights) {
         const rows = nights.map(n =>
             `<tr><th scope="row">${dayLong.format(n.date)}</th><td>${clock(n.bed)}</td><td>${clock(n.wake)}</td>` +
             `<td>${hoursText(duration(n))}</td><td>${n.quality}/10</td><td>${n.score}/100</td></tr>`).join("");
-        // Le <table> est dans une <div> : .visually-hidden ne suffit pas à réduire un tableau
+
         let box = document.getElementById("st-chart-data");
         if (!box) {
             box = document.createElement("div");
@@ -278,7 +253,6 @@
             `<thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
     }
 
-    // --- Période ---
     let period = 7;
     const nightsFor = (days) => NIGHTS.slice(-days);
     function render() {
@@ -289,7 +263,6 @@
     document.querySelectorAll('input[name="st-period"]').forEach(radio =>
         radio.addEventListener("change", () => { period = Number(radio.value); render(); }));
 
-    // Le thème change les couleurs : on redessine (sans animation) quand data-bs-theme change
     new MutationObserver(() => {
         const anim = Chart.defaults.animation;
         Chart.defaults.animation = false;
@@ -300,7 +273,6 @@
     render();
     animateOnce();
 
-    // --- Animations anime.js (au chargement seulement) ---
     function animateOnce() {
         if (!hasAnime) return;
         const { animate, stagger } = window.anime;
@@ -313,7 +285,6 @@
             ease: "outQuad"
         });
 
-        // Anneau du score : se remplit jusqu'à la valeur
         const ring = dash.querySelector("[data-st-ring]");
         if (ring) {
             const target = Number(ring.dataset.stRing);
@@ -325,7 +296,6 @@
             });
         }
 
-        // Compteurs (score, habitudes, crédits)
         dash.querySelectorAll("[data-st-count]").forEach(el => {
             const end = Number(el.textContent);
             const state = { v: 0 };
@@ -335,7 +305,6 @@
             });
         });
 
-        // Jauges des composantes
         animate(dash.querySelectorAll(".st-meter > span"), {
             scaleX: { from: 0, to: 1 },
             duration: 900, delay: stagger(90, { start: 300 }), ease: "outCubic"
