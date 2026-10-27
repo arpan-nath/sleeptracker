@@ -1,75 +1,24 @@
-const cartesPack = document.querySelectorAll('.pack-card');
-const texteSelection = document.getElementById('summary-text');
+const formulaireAchat = document.getElementById('checkout-form');
 const boutonAcheter = document.getElementById('btn-buy');
-const fenetrePaiement = document.getElementById('checkout-modal');
-const boutonFermer = document.getElementById('close-modal');
-const formulairePaiement = document.getElementById('checkout-form');
-const modalCredits = document.getElementById('modal-credits');
-const modalPrix = document.getElementById('modal-price');
-const solde = document.getElementById('balance');
-const messageSucces = document.getElementById('success-message');
+const messageSucces = document.getElementById('message-succes');
+const messageAnnule = document.getElementById('message-annule');
 
-// Pack choisi au départ : celui qui a la classe "selected" dans le HTML
-let packChoisi = document.querySelector('.pack-card.selected');
+// ---------- Retour de Stripe ----------
+// Stripe ramène l'utilisateur sur la page avec ?paiement=succes ou ?paiement=annule
+const retour = new URLSearchParams(window.location.search).get('paiement');
+messageSucces.hidden = retour !== 'succes';
+messageAnnule.hidden = retour !== 'annule';
 
-// Met à jour la barre de sélection et la fenêtre de paiement
-function mettreAJourSelection() {
-    const credits = packChoisi.dataset.credits;
-    const prix = packChoisi.dataset.price;
-
-    texteSelection.textContent = `${credits} crédits pour ${prix}`;
-    modalCredits.textContent = credits;
-    modalPrix.textContent = prix;
-}
-
-// Choix d'un pack
-cartesPack.forEach((carte) => {
-    carte.addEventListener('click', () => {
-        cartesPack.forEach((c) => c.classList.remove('selected'));
-        carte.classList.add('selected');
-        packChoisi = carte;
-        mettreAJourSelection();
-    });
-});
-
-// Fenêtre de paiement
-function ouvrirPaiement() {
-    fenetrePaiement.hidden = false;
-}
-
-function fermerPaiement() {
-    fenetrePaiement.hidden = true;
-    formulairePaiement.reset();
-}
-
-boutonAcheter.addEventListener('click', ouvrirPaiement);
-boutonFermer.addEventListener('click', fermerPaiement);
-
-// Clic sur le fond sombre : on ferme
-fenetrePaiement.addEventListener('click', (e) => {
-    if (e.target === fenetrePaiement) {
-        fermerPaiement();
-    }
-});
-
-// Touche Échap : on ferme
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !fenetrePaiement.hidden) {
-        fermerPaiement();
-    }
-});
-
-// Envoi du formulaire (simulation)
-formulairePaiement.addEventListener('submit', (e) => {
+// ---------- Achat : simulation de la redirection vers Stripe Checkout ----------
+formulaireAchat.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    const credits = Number(packChoisi.dataset.credits);
-    solde.textContent = Number(solde.textContent) + credits;
+    boutonAcheter.disabled = true;
+    boutonAcheter.textContent = 'Redirection vers Stripe…';
 
-    messageSucces.textContent = `${credits} crédits ont été ajoutés à votre compte.`;
-    messageSucces.hidden = false;
-
-    fermerPaiement();
+    // Dans le template, rien ne se passe ensuite : on remet le bouton après 3 secondes
+    setTimeout(() => {
+        boutonAcheter.disabled = false;
+        boutonAcheter.textContent = 'Acheter 30 crédits';
+    }, 3000);
 });
-
-mettreAJourSelection();

@@ -80,48 +80,38 @@ body {
     color: var(--text-faint);
 }
 
-/* ---------- Message de confirmation ---------- */
-.success-message {
+/* ---------- Messages de retour de Stripe ---------- */
+.success-message,
+.warning-message {
     margin-bottom: 1.5rem;
     padding: 1rem;
     border-radius: 0.75rem;
-    background: #ecfdf5;
-    color: #047857;
     font-weight: 600;
 }
 
-/* ---------- Packs ---------- */
-.pack-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+.success-message {
+    background: #ecfdf5;
+    color: #047857;
 }
 
-.pack-card {
-    display: block;
+.warning-message {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+/* ---------- Offre unique ---------- */
+.offer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
     padding: 1.5rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--color-sleep-500);
     border-radius: 1.5rem;
-    background: var(--bg-card);
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: all 0.2s;
+    background: var(--color-sleep-50);
+    box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-sleep-600) 10%, transparent);
 }
 
-    .pack-card:hover {
-        border-color: var(--color-sleep-300);
-    }
-
-    .pack-card.selected {
-        border-color: var(--color-sleep-500);
-        background: var(--color-sleep-50);
-        box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-sleep-600) 10%, transparent);
-        transform: translateY(-0.25rem);
-    }
-
-.pack-label {
+.offer-label {
     display: inline-flex;
     padding: 0.25rem 0.75rem;
     border-radius: 9999px;
@@ -131,136 +121,142 @@ body {
     font-weight: 700;
 }
 
-.pack-credits {
-    display: block;
-    margin-top: 1.25rem;
+.offer-credits {
+    margin: 1.25rem 0 0;
     font-family: var(--font-display);
-    font-size: 2.25rem;
+    font-size: 3rem;
     font-weight: 700;
     line-height: 1.1;
     color: var(--text-strong);
 }
 
-.pack-unit {
-    display: block;
+.offer-unit {
+    margin: 0;
     font-size: 0.875rem;
     color: var(--text-faint);
 }
 
-.pack-price {
-    display: block;
-    margin-top: 1.25rem;
+.offer-detail {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.offer-checkout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.offer-price {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.875rem;
     font-weight: 700;
     color: var(--accent-hover);
 }
 
-/* ---------- Barre de sélection ---------- */
-.summary-bar {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-    margin-top: 2rem;
-    padding: 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: 1.5rem;
-    background: var(--bg-card);
-}
-
-    .summary-bar .btn {
-        width: 100%;
-        padding: 0.75rem 1.75rem;
-    }
-
-.summary-label {
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--text-faint);
-}
-
-.summary-value {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text-strong);
-}
-
-.summary-note {
-    margin: 0.25rem 0 0;
-    font-size: 0.75rem;
-    color: var(--text-faint);
-}
-
-/* ---------- Fenêtre de paiement ---------- */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    background: rgba(2, 6, 23, 0.6);
-    backdrop-filter: blur(4px);
-}
-
-.modal {
+.offer-checkout .btn {
     width: 100%;
-    max-width: 28rem;
-    padding: 1.75rem;
-    border: 1px solid var(--border);
-    border-radius: 1.5rem;
-    background: var(--bg-card);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    padding: 0.75rem 1.75rem;
 }
 
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1.5rem;
-}
-
-.modal-eyebrow {
-    margin: 0;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--accent);
-}
-
-.modal-header h2 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text-strong);
-}
-
-.modal-close {
-    border: none;
-    background: none;
-    color: var(--text-faint);
-    font-size: 1.25rem;
-    cursor: pointer;
-}
-
-.form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-}
-
-    .form-row .form-group {
-        margin-bottom: 0;
+    .offer-checkout .btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+        transform: none;
     }
 
-.modal-note {
-    margin: 0.75rem 0 0;
-    text-align: center;
+.stripe-note {
+    margin: 0;
     font-size: 0.75rem;
     color: var(--text-faint);
+}
+
+/* ---------- Historique des transactions ---------- */
+.history {
+    margin-top: 2.5rem;
+}
+
+    .history h2 {
+        margin: 0 0 1rem;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-strong);
+    }
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--bg-card);
+}
+
+.history-table {
+    width: 100%;
+    min-width: 28rem;
+    border-collapse: collapse;
+}
+
+    .history-table th {
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-faint);
+    }
+
+    .history-table td {
+        padding: 0.875rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.875rem;
+        color: var(--text);
+    }
+
+    .history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .history-table .num {
+        text-align: right;
+    }
+
+.type-badge {
+    display: inline-flex;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    background: var(--chip-bg);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+    .type-badge[data-type='FreeGrant'] {
+        background: var(--color-sleep-100);
+        color: var(--color-sleep-700);
+    }
+
+    .type-badge[data-type='Purchase'] {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+.amount-plus {
+    color: #10b981;
+    font-weight: 700;
+}
+
+.amount-minus {
+    color: #ef4444;
+    font-weight: 700;
+}
+
+.balance-after {
+    font-weight: 700;
+    color: var(--text-strong);
 }
 
 /* ---------- Mode sombre ---------- */
@@ -269,21 +265,40 @@ body {
     color: #6ee7b7;
 }
 
-:root[data-theme='dark'] .pack-card.selected {
+:root[data-theme='dark'] .warning-message {
+    background: rgba(69, 26, 3, 0.2);
+    color: #fbbf24;
+}
+
+:root[data-theme='dark'] .offer {
     background: var(--color-night-700);
 }
 
-:root[data-theme='dark'] .pack-label {
+:root[data-theme='dark'] .offer-label {
     background: var(--color-night-600);
     color: var(--color-night-100);
 }
 
-:root[data-theme='dark'] .pack-price {
+:root[data-theme='dark'] .offer-price {
     color: var(--color-night-200);
 }
 
 :root[data-theme='dark'] .balance-value {
     color: var(--color-night-100);
+}
+
+:root[data-theme='dark'] .type-badge[data-type='FreeGrant'] {
+    background: var(--color-night-600);
+    color: var(--color-night-100);
+}
+
+:root[data-theme='dark'] .type-badge[data-type='Purchase'] {
+    background: rgba(6, 78, 59, 0.3);
+    color: #6ee7b7;
+}
+
+:root[data-theme='dark'] .amount-minus {
+    color: #f87171;
 }
 
 /* ---------- Responsive ---------- */
@@ -297,18 +312,19 @@ body {
         font-size: 3rem;
     }
 
-    .pack-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .summary-bar {
+    .offer {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
         padding: 2rem;
     }
 
-        .summary-bar .btn {
+    .offer-checkout {
+        align-items: flex-end;
+        text-align: right;
+    }
+
+        .offer-checkout .btn {
             width: auto;
         }
 }
@@ -322,7 +338,8 @@ body {
 }
 
 @media (min-width: 1024px) {
-    .pack-grid {
-        grid-template-columns: repeat(4, 1fr);
+    .credits {
+        padding-left: 2rem;
+        padding-right: 2rem;
     }
 }
