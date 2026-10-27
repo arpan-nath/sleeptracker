@@ -1,85 +1,23 @@
-// Identifiants des éléments du formulaire.
-// Si les id changent un jour dans le HTML, il suffit de les modifier ici.
-const IDS = {
-  form: "signup-form",
-  name: "name",
-  email: "email",
-  password: "password",
-  confirm: "confirm"
-};
+// =========================================================
+// SleepTrack – Inscription
+// JS de la page seulement : thème et afficher / masquer les mots de passe.
+// La validation du formulaire est faite par le serveur (vues Razor).
+// =========================================================
 
-const form = document.getElementById(IDS.form);
-const nameInput = document.getElementById(IDS.name);
-const emailInput = document.getElementById(IDS.email);
-const passwordInput = document.getElementById(IDS.password);
-const confirmInput = document.getElementById(IDS.confirm);
-
-const inputs = [nameInput, emailInput, passwordInput, confirmInput];
-
-// ---------- Messages d'erreur ----------
-// Le message s'affiche dans le <p class="error"> du même bloc .field
-function setFieldError(input, message) {
-  const errorEl = input.closest(".field").querySelector(".error");
-  errorEl.textContent = message;
-  input.classList.toggle("invalid", Boolean(message));
-}
-
-// L'erreur disparaît dès que la personne modifie le champ
-inputs.forEach((input) => {
-  input.addEventListener("input", () => setFieldError(input, ""));
-});
-
-// ---------- Validation ----------
-function validate() {
-  let valid = true;
-
-  const name = nameInput.value.trim();
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-  const confirm = confirmInput.value;
-
-  if (name.length < 2) {
-    setFieldError(nameInput, "Veuillez entrer votre prénom et votre nom.");
-    valid = false;
-  } else {
-    setFieldError(nameInput, "");
-  }
-
-  if (!email) {
-    setFieldError(emailInput, "Veuillez entrer votre adresse courriel.");
-    valid = false;
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    setFieldError(emailInput, "Cette adresse courriel n’est pas valide.");
-    valid = false;
-  } else {
-    setFieldError(emailInput, "");
-  }
-
-  if (password.length < 6) {
-    setFieldError(passwordInput, "Le mot de passe doit contenir au moins 6 caractères.");
-    valid = false;
-  } else {
-    setFieldError(passwordInput, "");
-  }
-
-  if (!confirm) {
-    setFieldError(confirmInput, "Veuillez confirmer votre mot de passe.");
-    valid = false;
-  } else if (confirm !== password) {
-    setFieldError(confirmInput, "Les mots de passe ne correspondent pas.");
-    valid = false;
-  } else {
-    setFieldError(confirmInput, "");
-  }
-
-  return valid;
-}
-
-
+// ---------- Affichage du thème (clair / sombre) ----------
+// Lit le choix enregistré (« st-theme », comme le header) ou, à défaut, le réglage de l'appareil.
+// Peut être retiré si la mise en page commune (header) le fait déjà.
+(function () {
+  let theme = null;
+  try { theme = localStorage.getItem("st-theme"); } catch (e) { /* stockage indisponible */ }
+  if (!theme) theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-bs-theme", theme);
+})();
 
 // ---------- Afficher / masquer les mots de passe ----------
+// Chaque bouton agit sur le champ situé dans le même bloc .password-wrap.
 document.querySelectorAll(".toggle").forEach((btn) => {
-  const input = document.getElementById(btn.dataset.target);
+  const input = btn.closest(".password-wrap").querySelector("input");
   const icon = btn.querySelector(".material-icons");
 
   btn.addEventListener("click", () => {

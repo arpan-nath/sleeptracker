@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration – SleepTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pan-admin.css">
+</head>
+<body>
+
+  <!-- ================= CONTENU ================= -->
+  <main class="container">
+
+    <div class="page-head">
+      <div class="page-icon" aria-hidden="true">⭐</div>
+      <div>
+        <h1>Panneau d'administration</h1>
+        <p class="page-sub">Connecté en tant que Marie Leroux</p>
+      </div>
+    </div>
+
+    <!-- Onglets -->
+    <div class="tabs" role="tablist" aria-label="Sections d'administration">
+      <button type="button" class="tab active" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">
+        <span aria-hidden="true">📊</span> Vue d'ensemble
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" data-tab="users">
+        <span aria-hidden="true">👥</span> Utilisateurs
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-publications" aria-controls="panel-publications" aria-selected="false" data-tab="publications">
+        <span aria-hidden="true">📄</span> Publications
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-products" aria-controls="panel-products" aria-selected="false" data-tab="products">
+        <span aria-hidden="true">🛍️</span> Produits
+      </button>
+    </div>
+
+    <!-- ========== ONGLET : VUE D'ENSEMBLE ========== -->
+    <section class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Utilisateurs</span>
+            <span class="stat-icon" aria-hidden="true">👥</span>
+          </div>
+          <p class="stat-value blue">3</p>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Publications</span>
+            <span class="stat-icon" aria-hidden="true">📝</span>
+          </div>
+          <p class="stat-value green">5</p>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Nuits enregistrées</span>
+            <span class="stat-icon" aria-hidden="true">🌙</span>
+          </div>
+          <p class="stat-value amber">19</p>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Commentaires</span>
+            <span class="stat-icon" aria-hidden="true">💬</span>
+          </div>
+          <p class="stat-value coral">7</p>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <section class="card">
+          <h2 class="card-eyebrow">Derniers inscrits</h2>
+          <ul class="list">
+            <li class="list-row">
+              <span class="avatar c1" aria-hidden="true">ML</span>
+              <div class="list-main">
+                <p class="list-title">Marie Leroux</p>
+                <p class="list-sub">admin@sleeptrack.fr</p>
+              </div>
+              <span class="badge badge-admin">admin</span>
+            </li>
+            <li class="list-row">
+              <span class="avatar c2" aria-hidden="true">SM</span>
+              <div class="list-main">
+                <p class="list-title">Sophie Martin</p>
+                <p class="list-sub">sophie@example.fr</p>
+              </div>
+              <span class="badge">user</span>
+            </li>
+            <li class="list-row">
+              <span class="avatar c3" aria-hidden="true">TB</span>
+              <div class="list-main">
+                <p class="list-title">Thomas Blanc</p>
+                <p class="list-sub">thomas@example.fr</p>
+              </div>
+              <span class="badge">user</span>
+            </li>
+            <li class="list-row">
+              <span class="avatar c4" aria-hidden="true">CM</span>
+              <div class="list-main">
+                <p class="list-title">Clara Moreau</p>
+                <p class="list-sub">premium@sleeptrack.fr</p>
+              </div>
+              <span class="badge">user</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2 class="card-eyebrow">Publications récentes</h2>
+          <ul class="list">
+            <li class="list-row">
+              <span class="thumb t1" aria-hidden="true">😴</span>
+              <div class="list-main">
+                <p class="list-title">Comment j'ai amélioré mon sommeil en 30 jours</p>
+                <p class="list-sub">Sophie Martin · 11 oct. 2026</p>
+              </div>
+              <span class="likes"><span aria-hidden="true">❤️</span> 47</span>
+            </li>
+            <li class="list-row">
+              <span class="thumb t2" aria-hidden="true">💡</span>
+              <div class="list-main">
+                <p class="list-title">Les effets de la lumière bleue sur notre sommeil</p>
+                <p class="list-sub">Thomas Blanc · 4 oct. 2026</p>
+              </div>
+              <span class="likes"><span aria-hidden="true">❤️</span> 63</span>
+            </li>
+            <li class="list-row">
+              <span class="thumb t3" aria-hidden="true">🌙</span>
+              <div class="list-main">
+                <p class="list-title">Ma routine du soir qui a transformé mes nuits</p>
+                <p class="list-sub">Sophie Martin · 26 sept. 2026</p>
+              </div>
+              <span class="likes"><span aria-hidden="true">❤️</span> 89</span>
+            </li>
+            <li class="list-row">
+              <span class="thumb t4" aria-hidden="true">⏰</span>
+              <div class="list-main">
+                <p class="list-title">Comprendre les cycles du sommeil pour mieux se réveiller</p>
+                <p class="list-sub">Thomas Blanc · 18 sept. 2026</p>
+              </div>
+              <span class="likes"><span aria-hidden="true">❤️</span> 112</span>
+            </li>
+            <li class="list-row">
+              <span class="thumb t5" aria-hidden="true">✨</span>
+              <div class="list-main">
+                <p class="list-title">SleepTrack : notre vision d'un sommeil sain pour tous</p>
+                <p class="list-sub">Marie Leroux · 1 sept. 2026</p>
+              </div>
+              <span class="likes"><span aria-hidden="true">❤️</span> 156</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== ONGLET : UTILISATEURS ========== -->
+    <section class="tab-panel" id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Gestion des utilisateurs</h2>
+          <span class="count-pill">4 comptes</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Utilisateur</th>
+                <th scope="col">Email</th>
+                <th scope="col">Rôle</th>
+                <th scope="col">Inscription</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar c1" aria-hidden="true">ML</span>
+                    <span class="strong">Marie Leroux</span>
+                  </div>
+                </td>
+                <td>admin@sleeptrack.fr</td>
+                <td><span class="badge badge-admin">admin</span></td>
+                <td class="muted">14 janv. 2024</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar c2" aria-hidden="true">SM</span>
+                    <span class="strong">Sophie Martin</span>
+                  </div>
+                </td>
+                <td>sophie@example.fr</td>
+                <td><span class="badge">user</span></td>
+                <td class="muted">9 mars 2024</td>
+                <td>
+                  <form method="post" data-confirm="Supprimer le compte de Sophie Martin ?">
+                    <input type="hidden" name="userId" value="2">
+                    <button type="submit" class="link-danger">Supprimer</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar c3" aria-hidden="true">TB</span>
+                    <span class="strong">Thomas Blanc</span>
+                  </div>
+                </td>
+                <td>thomas@example.fr</td>
+                <td><span class="badge">user</span></td>
+                <td class="muted">21 mai 2024</td>
+                <td>
+                  <form method="post" data-confirm="Supprimer le compte de Thomas Blanc ?">
+                    <input type="hidden" name="userId" value="3">
+                    <button type="submit" class="link-danger">Supprimer</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="cell-user">
+                    <span class="avatar c4" aria-hidden="true">CM</span>
+                    <span class="strong">Clara Moreau</span>
+                  </div>
+                </td>
+                <td>premium@sleeptrack.fr</td>
+                <td><span class="badge">user</span></td>
+                <td class="muted">11 août 2024</td>
+                <td>
+                  <form method="post" data-confirm="Supprimer le compte de Clara Moreau ?">
+                    <input type="hidden" name="userId" value="4">
+                    <button type="submit" class="link-danger">Supprimer</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ONGLET : PUBLICATIONS ========== -->
+    <section class="tab-panel" id="panel-publications" role="tabpanel" aria-labelledby="tab-publications" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Gestion des publications</h2>
+          <span class="count-pill">5 publications</span>
+        </div>
+
+        <ul class="pub-list">
+          <li class="pub-item">
+            <span class="thumb lg t1" aria-hidden="true">😴</span>
+            <div class="pub-main">
+              <h3>Comment j'ai amélioré mon sommeil en 30 jours</h3>
+              <p class="meta">Par Sophie Martin · 11 oct. 2026 · <span aria-hidden="true">❤️</span> 47</p>
+              <ul class="tags">
+                <li>routine</li><li>conseils</li><li>expérience</li>
+              </ul>
+            </div>
+            <div class="pub-actions">
+              <a href="#" class="link-soft">Voir</a>
+              <form method="post" data-confirm="Supprimer cette publication ?">
+                <input type="hidden" name="publicationId" value="1">
+                <button type="submit" class="link-danger">Supprimer</button>
+              </form>
+            </div>
+          </li>
+
+          <li class="pub-item">
+            <span class="thumb lg t2" aria-hidden="true">💡</span>
+            <div class="pub-main">
+              <h3>Les effets de la lumière bleue sur notre sommeil</h3>
+              <p class="meta">Par Thomas Blanc · 4 oct. 2026 · <span aria-hidden="true">❤️</span> 63</p>
+              <ul class="tags">
+                <li>science</li><li>lumière bleue</li><li>mélatonine</li>
+              </ul>
+            </div>
+            <div class="pub-actions">
+              <a href="#" class="link-soft">Voir</a>
+              <form method="post" data-confirm="Supprimer cette publication ?">
+                <input type="hidden" name="publicationId" value="2">
+                <button type="submit" class="link-danger">Supprimer</button>
+              </form>
+            </div>
+          </li>
+
+          <li class="pub-item">
+            <span class="thumb lg t3" aria-hidden="true">🌙</span>
+            <div class="pub-main">
+              <h3>Ma routine du soir qui a transformé mes nuits</h3>
+              <p class="meta">Par Sophie Martin · 26 sept. 2026 · <span aria-hidden="true">❤️</span> 89</p>
+              <ul class="tags">
+                <li>routine</li><li>bien-être</li><li>conseils pratiques</li>
+              </ul>
+            </div>
+            <div class="pub-actions">
+              <a href="#" class="link-soft">Voir</a>
+              <form method="post" data-confirm="Supprimer cette publication ?">
+                <input type="hidden" name="publicationId" value="3">
+                <button type="submit" class="link-danger">Supprimer</button>
+              </form>
+            </div>
+          </li>
+
+          <li class="pub-item">
+            <span class="thumb lg t4" aria-hidden="true">⏰</span>
+            <div class="pub-main">
+              <h3>Comprendre les cycles du sommeil pour mieux se réveiller</h3>
+              <p class="meta">Par Thomas Blanc · 18 sept. 2026 · <span aria-hidden="true">❤️</span> 112</p>
+              <ul class="tags">
+                <li>science</li><li>cycles</li><li>réveil</li>
+              </ul>
+            </div>
+            <div class="pub-actions">
+              <a href="#" class="link-soft">Voir</a>
+              <form method="post" data-confirm="Supprimer cette publication ?">
+                <input type="hidden" name="publicationId" value="4">
+                <button type="submit" class="link-danger">Supprimer</button>
+              </form>
+            </div>
+          </li>
+
+          <li class="pub-item">
+            <span class="thumb lg t5" aria-hidden="true">✨</span>
+            <div class="pub-main">
+              <h3>SleepTrack : notre vision d'un sommeil sain pour tous</h3>
+              <p class="meta">Par Marie Leroux · 1 sept. 2026 · <span aria-hidden="true">❤️</span> 156</p>
+              <ul class="tags">
+                <li>sleeptrack</li><li>équipe</li><li>vision</li>
+              </ul>
+            </div>
+            <div class="pub-actions">
+              <a href="#" class="link-soft">Voir</a>
+              <form method="post" data-confirm="Supprimer cette publication ?">
+                <input type="hidden" name="publicationId" value="5">
+                <button type="submit" class="link-danger">Supprimer</button>
+              </form>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== ONGLET : PRODUITS ========== -->
+    <section class="tab-panel" id="panel-products" role="tabpanel" aria-labelledby="tab-products" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Gestion des produits affiliés</h2>
+          <span class="count-pill">10 produits</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Produit</th>
+                <th scope="col">Catégorie</th>
+                <th scope="col">Prix</th>
+                <th scope="col">Note</th>
+                <th scope="col">Avis</th>
+                <th scope="col">Lien</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t1" aria-hidden="true">😴</span><span class="strong">Masque de Nuit Manta Sleep Pro</span></div></td>
+                <td><span class="badge">Accessoire</span></td>
+                <td class="price">38€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.7</td>
+                <td class="muted">2341</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t2" aria-hidden="true">🔊</span><span class="strong">Machine à Bruit Blanc LectroFan</span></div></td>
+                <td><span class="badge">Environnement</span></td>
+                <td class="price">54€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.6</td>
+                <td class="muted">1876</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t3" aria-hidden="true">🛏️</span><span class="strong">Couverture Lestée 8 kg BearHug</span></div></td>
+                <td><span class="badge">Literie</span></td>
+                <td class="price">89€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.5</td>
+                <td class="muted">3102</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t4" aria-hidden="true">🕯️</span><span class="strong">Diffuseur Aromathérapie Vitruvi</span></div></td>
+                <td><span class="badge">Aromathérapie</span></td>
+                <td class="price">42€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.8</td>
+                <td class="muted">987</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t5" aria-hidden="true">⏰</span><span class="strong">Réveil Simulateur d'Aurore Philips</span></div></td>
+                <td><span class="badge">Réveil</span></td>
+                <td class="price">79€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.4</td>
+                <td class="muted">5421</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t1" aria-hidden="true">🌿</span><span class="strong">Spray Oreiller Lavande &amp; Vétiver</span></div></td>
+                <td><span class="badge">Aromathérapie</span></td>
+                <td class="price">19€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.3</td>
+                <td class="muted">768</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t2" aria-hidden="true">👓</span><span class="strong">Lunettes Anti-Lumière Bleue Prospek</span></div></td>
+                <td><span class="badge">Accessoire</span></td>
+                <td class="price">47€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.5</td>
+                <td class="muted">1243</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <!-- Les 3 lignes suivantes sont des exemples : les captures s'arrêtaient au produit 7 -->
+              <tr>
+                <td><div class="cell-product"><span class="thumb t3" aria-hidden="true">🛌</span><span class="strong">Oreiller Ergonomique à Mémoire de Forme</span></div></td>
+                <td><span class="badge">Literie</span></td>
+                <td class="price">69€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.6</td>
+                <td class="muted">2765</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t4" aria-hidden="true">🍵</span><span class="strong">Tisane Nuit Paisible Bio</span></div></td>
+                <td><span class="badge">Bien-être</span></td>
+                <td class="price">12€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.2</td>
+                <td class="muted">534</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+              <tr>
+                <td><div class="cell-product"><span class="thumb t5" aria-hidden="true">🎧</span><span class="strong">Bouchons d'Oreilles Anti-Bruit Loop Quiet</span></div></td>
+                <td><span class="badge">Accessoire</span></td>
+                <td class="price">24€</td>
+                <td class="rating"><span aria-hidden="true">★</span> 4.4</td>
+                <td class="muted">1630</td>
+                <td><a href="#" class="link-primary" target="_blank" rel="noopener sponsored">Voir →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="pan-admin.js"></script>
+</body>
+</html>
