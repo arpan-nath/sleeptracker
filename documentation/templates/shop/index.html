@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique bien-être – SleepTracker</title>
+
+    <link rel="stylesheet" href="../shared/variables.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER : à brancher quand la branche de ton coéquipier est fusionnée -->
+    <!-- data-connecte="true" : utilisateur connecté. Mets "false" pour voir la version visiteur -->
+    <main class="shop" id="shop-page" data-connecte="true">
+
+        <!-- En-tête de page -->
+        <header class="shop-header">
+            <h1>Boutique Bien-être 🛍️</h1>
+            <p>Une sélection soigneuse de produits pour améliorer votre environnement et vos habitudes de sommeil.</p>
+            <div class="shop-notice">
+                <span>ℹ️</span>
+                Cliquez sur un article pour être redirigé vers la boutique originale de vente.
+            </div>
+        </header>
+
+        <!-- Filtres et tri -->
+        <div class="shop-toolbar">
+            <div class="filters" role="group" aria-label="Filtrer par catégorie">
+                <button type="button" class="filter-btn active" data-category="Tous">Tous</button>
+                <button type="button" class="filter-btn" data-category="Accessoire">Accessoire</button>
+                <button type="button" class="filter-btn" data-category="Literie">Literie</button>
+                <button type="button" class="filter-btn" data-category="Aromathérapie">Aromathérapie</button>
+                <button type="button" class="filter-btn" data-category="Environnement">Environnement</button>
+                <button type="button" class="filter-btn" data-category="Réveil">Réveil</button>
+                <button type="button" class="filter-btn" data-category="Complément">Complément</button>
+            </div>
+
+            <select id="sort-select" class="sort-select" aria-label="Trier les produits">
+                <option value="default">Ordre recommandé</option>
+                <option value="price-asc">Prix croissant</option>
+                <option value="price-desc">Prix décroissant</option>
+                <option value="rating">Mieux notés</option>
+            </select>
+        </div>
+
+        <!-- Grille de produits (écrits dans l'ordre de DisplayOrder) -->
+        <section class="product-grid" id="product-grid">
+
+            <!-- 1 : en vedette -->
+            <article class="product-card" data-category="Literie" data-price="89" data-rating="4.5"
+                     data-order="1" data-featured="true" data-sponsored="false">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&h=400&fit=crop&auto=format" alt="Couverture Lestée 8 kg BearHug">
+                    <div class="product-badges">
+                        <span class="badge-featured">★ En vedette</span>
+                    </div>
+                    <span class="product-category">Literie</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3><a class="product-link" href="https://www.amazon.fr/s?k=couverture+lest%C3%A9e+8kg" target="_blank" rel="sponsored noopener noreferrer">Couverture Lestée 8 kg BearHug</a></h3>
+                    <p class="product-desc">Poids thérapeutique pour réduire l’anxiété et améliorer la qualité du sommeil. Housse lavable en coton doux.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">89€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.5 (3&#8239;102)</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime ce produit">
+                            <span class="like-icon">🤍</span> <span class="like-count">31</span>
+                        </button>
+                        <button type="button" class="comment-btn" aria-label="Voir les commentaires">
+                            💬 Commentaires <span class="comment-count">(2)</span>
+                        </button>
+                        <!-- Commentaires de ce produit (lus par script.js pour remplir la fenêtre) -->
+                        <div class="card-comments" hidden>
+                            <article class="comment">
+                                <img class="avatar-md" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&auto=format" alt="Marie Leroux">
+                                <div class="comment-content">
+                                    <p class="comment-head"><span class="comment-author">Marie Leroux</span><span class="comment-date">21 oct. 2026</span></p>
+                                    <p class="comment-text">Je dors beaucoup mieux depuis que je l’utilise, surtout les soirs de stress.</p>
+                                </div>
+                            </article>
+                            <article class="comment">
+                                <img class="avatar-md" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&auto=format" alt="Thomas Blanc">
+                                <div class="comment-content">
+                                    <p class="comment-head"><span class="comment-author">Thomas Blanc</span><span class="comment-date">24 oct. 2026</span></p>
+                                    <p class="comment-text">Un peu chaude en été, mais la housse lavable est très pratique.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 2 : en vedette et commandité -->
+            <article class="product-card" data-category="Accessoire" data-price="38" data-rating="4.7"
+                     data-order="2" data-featured="true" data-sponsored="true">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=500&h=400&fit=crop&auto=format" alt="Masque de Nuit Manta Sleep Pro">
+                    <div class="product-badges">
+                        <span class="badge-featured">★ En vedette</span>
+                        <span class="badge-sponsored" title="Lien affilié ou partenariat rémunéré">Commandité</span>
+                    </div>
+                    <span class="product-category">Accessoire</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3><a class="product-link" href="https://www.amazon.fr/s?k=masque+nuit+blackout+3D" target="_blank" rel="sponsored noopener noreferrer">Masque de Nuit Manta Sleep Pro</a></h3>
+                    <p class="product-desc">Masque 100% blackout avec coussinets en mousse mémoire. Bloque toute lumière sans pression sur les yeux.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">38€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.7 (2&#8239;341)</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime ce produit">
+                            <span class="like-icon">🤍</span> <span class="like-count">52</span>
+                        </button>
+                        <button type="button" class="comment-btn" aria-label="Voir les commentaires">
+                            💬 Commentaires <span class="comment-count">(1)</span>
+                        </button>
+                        <div class="card-comments" hidden>
+                            <article class="comment">
+                                <img class="avatar-md" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&auto=format" alt="Sophie Martin">
+                                <div class="comment-content">
+                                    <p class="comment-head"><span class="comment-author">Sophie Martin</span><span class="comment-date">23 oct. 2026</span></p>
+                                    <p class="comment-text">Enfin un masque qui ne presse pas sur les yeux. Je le recommande !</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 3 -->
+            <article class="product-card" data-category="Réveil" data-price="79" data-rating="4.4"
+                     data-order="3" data-featured="false" data-sponsored="false">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=500&h=400&fit=crop&auto=format" alt="Réveil Simulateur d’Aurore Philips">
+                    <span class="product-category">Réveil</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3><a class="product-link" href="https://www.amazon.fr/s?k=r%C3%A9veil+simulateur+aurore+philips" target="_blank" rel="sponsored noopener noreferrer">Réveil Simulateur d’Aurore Philips</a></h3>
+                    <p class="product-desc">Simulation du lever du soleil sur 30 minutes pour un réveil naturel et doux. Sons naturels intégrés.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">79€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span></div>
+                            <span class="rating-text">4.4 (5&#8239;421)</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime ce produit">
+                            <span class="like-icon">🤍</span> <span class="like-count">44</span>
+                        </button>
+                        <button type="button" class="comment-btn" aria-label="Voir les commentaires">
+                            💬 Commentaires <span class="comment-count">(1)</span>
+                        </button>
+                        <div class="card-comments" hidden>
+                            <article class="comment">
+                                <img class="avatar-md" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&auto=format" alt="Thomas Blanc">
+                                <div class="comment-content">
+                                    <p class="comment-head"><span class="comment-author">Thomas Blanc</span><span class="comment-date">25 oct. 2026</span></p>
+                                    <p class="comment-text">Le réveil en douceur change vraiment les matins d’hiver.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 4 -->
+            <article class="product-card" data-category="Aromathérapie" data-price="42" data-rating="4.8"
+                     data-order="4" data-featured="false" data-sponsored="false">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=500&h=400&fit=crop&auto=format" alt="Diffuseur Aromathérapie Vitruvi">
+                    <span class="product-category">Aromathérapie</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3><a class="product-link" href="https://www.amazon.fr/s?k=diffuseur+aromatherapie+ceramique" target="_blank" rel="sponsored noopener noreferrer">Diffuseur Aromathérapie Vitruvi</a></h3>
+                    <p class="product-desc">Diffuseur ultrasons céramique avec minuterie. Compatible avec huiles essentielles de lavande, camomille, bergamote.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">42€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.8 (987)</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime ce produit">
+                            <span class="like-icon">🤍</span> <span class="like-count">27</span>
+                        </button>
+                        <button type="button" class="comment-btn" aria-label="Voir les commentaires">
+                            💬 Commentaires <span class="comment-count">(0)</span>
+                        </button>
+                        <div class="card-comments" hidden></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 5 : commandité -->
+            <article class="product-card" data-category="Environnement" data-price="54" data-rating="4.6"
+                     data-order="5" data-featured="false" data-sponsored="true">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1608781815570-5ac6979dff50?w=500&h=400&fit=crop&auto=format" alt="Machine à Bruit Blanc LectroFan">
+                    <div class="product-badges">
+                        <span class="badge-sponsored" title="Lien affilié ou partenariat rémunéré">Commandité</span>
+                    </div>
+                    <span class="product-category">Environnement</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3><a class="product-link" href="https://www.amazon.fr/s?k=machine+bruit+blanc+sommeil" target="_blank" rel="sponsored noopener noreferrer">Machine à Bruit Blanc LectroFan</a></h3>
+                    <p class="product-desc">20 sons non répétitifs (bruit blanc, rose, brun + ventilateurs). Compact et silencieux, idéal pour dormir ou se concentrer.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">54€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.6 (1&#8239;876)</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime ce produit">
+                            <span class="like-icon">🤍</span> <span class="like-count">38</span>
+                        </button>
+                        <button type="button" class="comment-btn" aria-label="Voir les commentaires">
+                            💬 Commentaires <span class="comment-count">(0)</span>
+                        </button>
+                        <div class="card-comments" hidden></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 6 -->
+            <article class="product-card" data-category="Accessoire" data-price="47" data-rating="4.5"
+                     data-order="6" data-featured="false" data-sponsored="false">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1574258495973-f010dfbb5371?w=500&h=400&fit=crop&auto=format" alt="Lunettes Anti-Lumière Bleue Prospek">
+                    <span class="product-category">Accessoire</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3><a class="product-link" href="https://www.amazon.fr/s?k=lunettes+anti+lumiere+bleue+nuit" target="_blank" rel="sponsored noopener noreferrer">Lunettes Anti-Lumière Bleue Prospek</a></h3>
+                    <p class="product-desc">Filtrent 99% de la lumière bleue. Idéales pour les soirées devant les écrans. Monture légère et confortable.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">47€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span></div>
+                            <span class="rating-text">4.5 (1&#8239;243)</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime ce produit">
+                            <span class="like-icon">🤍</span> <span class="like-count">19</span>
+                        </button>
+                        <button type="button" class="comment-btn" aria-label="Voir les commentaires">
+                            💬 Commentaires <span class="comment-count">(0)</span>
+                        </button>
+                        <div class="card-comments" hidden></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 7 -->
+            <article class="product-card" data-category="Aromathérapie" data-price="19" data-rating="4.3"
+                     data-order="7" data-featured="false" data-sponsored="false">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1599940778173-e276d4acb2bb?w=500&h=400&fit=crop&auto=format" alt="Spray Oreiller Lavande et Vétiver">
+                    <span class="product-category">Aromathérapie</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3><a class="product-link" href="https://www.amazon.fr/s?k=spray+oreiller+lavande+sommeil" target="_blank" rel="sponsored noopener noreferrer">Spray Oreiller Lavande &amp; Vétiver</a></h3>
+                    <p class="product-desc">Mélange naturel de lavande, vétiver et camomille. À vaporiser sur l’oreiller avant de dormir. 100% naturel.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">19€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span></div>
+                            <span class="rating-text">4.3 (768)</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime ce produit">
+                            <span class="like-icon">🤍</span> <span class="like-count">12</span>
+                        </button>
+                        <button type="button" class="comment-btn" aria-label="Voir les commentaires">
+                            💬 Commentaires <span class="comment-count">(0)</span>
+                        </button>
+                        <div class="card-comments" hidden></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 8 : commandité -->
+            <article class="product-card" data-category="Complément" data-price="24" data-rating="4.2"
+                     data-order="8" data-featured="false" data-sponsored="true">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=500&h=400&fit=crop&auto=format" alt="Mélatonine Gummies 5 mg">
+                    <div class="product-badges">
+                        <span class="badge-sponsored" title="Lien affilié ou partenariat rémunéré">Commandité</span>
+                    </div>
+                    <span class="product-category">Complément</span>
+                    <div class="product-overlay"><span class="product-cta">Voir le produit →</span></div>
+                </div>
+                <div class="product-info">
+                    <h3><a class="product-link" href="https://www.amazon.fr/s?k=melatonine+gummies+5mg" target="_blank" rel="sponsored noopener noreferrer">Mélatonine Gummies 5 mg</a></h3>
+                    <p class="product-desc">60 gummies à la framboise. Aide à réguler le cycle du sommeil. Sans sucre, végan. À prendre 30 min avant le coucher.</p>
+                    <div class="product-bottom">
+                        <span class="product-price">24€</span>
+                        <div class="product-rating">
+                            <div class="stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span><span class="on">★</span><span>★</span></div>
+                            <span class="rating-text">4.2 (4&#8239;521)</span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button type="button" class="like-btn" aria-pressed="false" aria-label="J’aime ce produit">
+                            <span class="like-icon">🤍</span> <span class="like-count">23</span>
+                        </button>
+                        <button type="button" class="comment-btn" aria-label="Voir les commentaires">
+                            💬 Commentaires <span class="comment-count">(0)</span>
+                        </button>
+                        <div class="card-comments" hidden></div>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- Message si aucun produit (affiché par script.js) -->
+        <div id="empty-message" class="empty-message" hidden>
+            <p class="empty-emoji">🛍️</p>
+            <p>Aucun produit dans cette catégorie.</p>
+        </div>
+
+        <!-- Transparence sur les liens commandités -->
+        <div class="affiliate-note">
+            <p>🔗 Tous les liens de cette page sont des liens affiliés : si vous achetez via ces liens, SleepTrack peut recevoir une commission, sans frais supplémentaires pour vous. Nous sélectionnons uniquement des produits en lesquels nous croyons vraiment.</p>
+        </div>
+
+    </main>
+
+    <!-- Fenêtre des commentaires (partagée entre tous les produits) -->
+    <dialog id="comments-dialog" class="dialog" aria-labelledby="dialog-title">
+        <div class="dialog-body">
+            <div class="dialog-header">
+                <div>
+                    <p class="dialog-eyebrow">COMMENTAIRES</p>
+                    <h2 id="dialog-title">Produit</h2>
+                </div>
+                <button type="button" id="close-dialog" class="dialog-close" aria-label="Fermer">×</button>
+            </div>
+
+            <!-- Version utilisateur connecté (liste + formulaire) -->
+            <div id="dialog-connected">
+                <div class="comment-list" id="dialog-list"></div>
+                <p class="no-comments" id="dialog-empty" hidden>Aucun commentaire pour le moment. Soyez le premier !</p>
+
+                <form id="comment-form" class="comment-form">
+                    <img class="avatar-lg" id="current-avatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&auto=format" alt="Vous">
+                    <div class="comment-form-body">
+                        <div class="form-group">
+                            <textarea id="comment-text" rows="3" aria-label="Votre commentaire"
+                                      placeholder="Partagez votre avis sur ce produit…"></textarea>
+                        </div>
+                        <div class="comment-form-actions">
+                            <button type="submit" id="comment-submit" class="btn btn-primary" disabled>Publier le commentaire</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Version visiteur non connecté -->
+            <div id="dialog-login" hidden>
+                <div class="login-box">
+                    <p>🔒 Connectez-vous pour voir et laisser un commentaire</p>
+                    <div class="login-actions">
+                        <!-- Liens à adapter selon les pages de ton équipe -->
+                        <a class="btn btn-ghost" href="../login/index.html">Se connecter</a>
+                        <a class="btn btn-primary" href="../login/index.html">S’inscrire</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Message temporaire (par exemple : connexion requise pour aimer) -->
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <!-- FOOTER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <script src="script.js"></script>
+</body>
+</html>
