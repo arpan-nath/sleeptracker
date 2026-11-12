@@ -44,7 +44,7 @@
 .st-balance { text-align: right; }
 .st-balance__value {
     margin: 0;
-    font-family: var(--st-font-brand); font-weight: 700; font-size: 1.6rem; line-height: 1.1;
+    font-family: var(--st-font); font-weight: 700; font-size: 1.6rem; line-height: 1.1;
     font-variant-numeric: tabular-nums;
 }
 
@@ -194,7 +194,7 @@
 .st-kpi__label { margin: 0 0 8px; font-size: .9rem; font-weight: 600; color: var(--st-muted); }
 .st-kpi__value {
     margin: 0;
-    font-family: var(--st-font-brand); font-weight: 700;
+    font-family: var(--st-font); font-weight: 700;
     font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem);
     line-height: 1; letter-spacing: -.02em;
     font-variant-numeric: tabular-nums;

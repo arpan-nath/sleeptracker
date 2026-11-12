@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 /* documentation/templates/shared/variables.css — tokens SleepTrack (couleurs, polices, tailles)
    Référence du design pour tous les templates (= section « Tokens » de wwwroot/css/layout.css, branche 1-layout-razor).
@@ -19,7 +19,7 @@
     --st-accent-line: #f6dff0;
     --st-control-border: #d9d4e2;
     --st-control-h: 40px;
-    --st-font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --st-font-brand: "Fraunces", Georgia, serif;
     /* Fond de page pêche en dégradé, comme les pages login/ et inscription/ */
     --st-page-bg: linear-gradient(160deg, #fff6ef 0%, #fde9dd 100%);
@@ -34,7 +34,7 @@
     --bs-link-hover-color-rgb: 150, 58, 29;
     --bs-focus-ring-color: rgba(176, 69, 36, .4);
     --font-display: 'Fraunces', Georgia, serif;
-    --font-body: 'Nunito', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
     --color-night-900: #101318;
     --color-night-850: #15191F;
     --color-night-800: #1B2028;

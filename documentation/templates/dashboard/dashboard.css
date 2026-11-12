@@ -114,7 +114,7 @@
 .st-kpi__label { margin: 0 0 10px; font-size: .9rem; font-weight: 600; color: var(--st-muted); }
 .st-kpi__value {
     margin: 0;
-    font-family: var(--st-font-brand); font-weight: 700;
+    font-family: var(--st-font); font-weight: 700;
     font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem);
     line-height: 1; letter-spacing: -.02em;
     font-variant-numeric: tabular-nums;
@@ -133,7 +133,7 @@
     display: grid; place-content: center; text-align: center;
 }
 .st-ring__label strong {
-    font-family: var(--st-font-brand); font-size: 3rem; line-height: 1;
+    font-family: var(--st-font); font-size: 3rem; line-height: 1;
     font-variant-numeric: tabular-nums;
 }
 .st-ring__label span { font-size: .875rem; color: var(--st-subtle); }
@@ -172,7 +172,7 @@
 
 .st-credits__value {
     margin: 10px 0 0;
-    font-family: var(--st-font-brand); font-weight: 700;
+    font-family: var(--st-font); font-weight: 700;
     font-size: 2.25rem; line-height: 1.1;
     font-variant-numeric: tabular-nums;
 }

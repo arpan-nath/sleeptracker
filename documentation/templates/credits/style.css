@@ -68,7 +68,8 @@ body {
 
 .balance-value {
     margin: 0;
-    font-family: var(--font-display);
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
     font-size: 1.875rem;
     font-weight: 700;
     color: var(--accent-hover);
@@ -123,7 +124,8 @@ body {
 
 .offer-credits {
     margin: 1.25rem 0 0;
-    font-family: var(--font-display);
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
     font-size: 3rem;
     font-weight: 700;
     line-height: 1.1;
@@ -150,7 +152,8 @@ body {
 
 .offer-price {
     margin: 0;
-    font-family: var(--font-display);
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
     font-size: 1.875rem;
     font-weight: 700;
     color: var(--accent-hover);
