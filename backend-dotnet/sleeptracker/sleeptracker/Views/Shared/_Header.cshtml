@@ -136,6 +136,13 @@
                                aria-current="@(isActive ? "page" : null)">@link.Label</a>
                         </li>
                     }
+                    @if (!isAuthenticated)
+                    {
+                        @* < md : le bouton « Connexion » de la barre est masqué faute de place, il passe dans le menu *@
+                        <li class="nav-item d-md-none">
+                            <a class="nav-link" href="~/Identity/Account/Login">@L["Log in"]</a>
+                        </li>
+                    }
                 </ul>
                 <div class="st-menu-prefs d-flex d-sm-none align-items-center gap-2">
                     @{ await RenderPreferences("st-lang-select-menu"); }
