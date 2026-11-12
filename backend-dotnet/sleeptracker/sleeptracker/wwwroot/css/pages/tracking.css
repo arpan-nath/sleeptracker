@@ -128,11 +128,15 @@
 .st-rating { min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
 .st-rating legend { float: none; width: auto; padding: 0; font-size: 1rem; }
 .st-rating legend span { font-weight: 400; color: var(--st-muted); }
-.st-rating__scale { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
+/* 5 par ligne quand la colonne est étroite (jamais une pastille seule sur sa ligne), 10 quand la place le permet */
+.st-rating__scale { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+@media (min-width: 576px) and (max-width: 991.98px), (min-width: 1400px) {
+    .st-rating__scale { grid-template-columns: repeat(10, 1fr); }
+}
 .st-rating__scale input { position: absolute; opacity: 0; pointer-events: none; }
 .st-rating__scale label {
     display: grid; place-items: center;
-    width: var(--st-touch); height: var(--st-touch);
+    min-width: var(--st-touch); height: var(--st-touch);
     border: 1px solid var(--st-control-border); border-radius: var(--st-radius-control);
     background: var(--bs-body-bg);
     font-weight: 700; font-variant-numeric: tabular-nums;
@@ -218,7 +222,7 @@
 }
 
 .st-entry__stats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    display: grid; grid-template-columns: repeat(3, 1fr);
     gap: 10px 16px; margin: 0;
 }
 .st-entry__stats dt { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
