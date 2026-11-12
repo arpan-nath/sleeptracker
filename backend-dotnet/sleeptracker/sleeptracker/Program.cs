@@ -1,3 +1,5 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.Data.Seed;
@@ -7,7 +9,22 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+// Localisation FR (défaut) / EN / ES : textes dans Resources/SharedResource.{fr,en,es}.resx
+builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(o =>
+        o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(sleeptracker.SharedResource)));
+
+var cultures = new[] { "fr", "en", "es" }.Select(c => new CultureInfo(c)).ToList();
+builder.Services.Configure<RequestLocalizationOptions>(o =>
+{
+    o.DefaultRequestCulture = new RequestCulture("fr");
+    o.SupportedCultures = cultures;
+    o.SupportedUICultures = cultures;
+    // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language
+    o.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
+});
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
@@ -33,6 +50,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseRouting();
 
 app.UseAuthentication();

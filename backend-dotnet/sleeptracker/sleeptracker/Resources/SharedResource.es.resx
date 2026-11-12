@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Skip to content" xml:space="preserve">
+    <value>Saltar al contenido</value>
+  </data>
+  <data name="Main navigation" xml:space="preserve">
+    <value>Navegación principal</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Panel</value>
+  </data>
+  <data name="Sleep" xml:space="preserve">
+    <value>Sueño</value>
+  </data>
+  <data name="Habits" xml:space="preserve">
+    <value>Hábitos</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>Informes</value>
+  </data>
+  <data name="Articles" xml:space="preserve">
+    <value>Artículos</value>
+  </data>
+  <data name="Equipment" xml:space="preserve">
+    <value>Equipamiento</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="Dark mode" xml:space="preserve">
+    <value>Modo oscuro</value>
+  </data>
+  <data name="Account menu" xml:space="preserve">
+    <value>Menú de la cuenta</value>
+  </data>
+  <data name="My profile" xml:space="preserve">
+    <value>Mi perfil</value>
+  </data>
+  <data name="Log out" xml:space="preserve">
+    <value>Cerrar sesión</value>
+  </data>
+  <data name="Log in" xml:space="preserve">
+    <value>Iniciar sesión</value>
+  </data>
+  <data name="Sign up" xml:space="preserve">
+    <value>Registrarse</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menú</value>
+  </data>
+  <data name="Track your sleep habits and improve your quality of life. Join our community of savvy sleepers." xml:space="preserve">
+    <value>Sigue tus hábitos de sueño y mejora tu calidad de vida. Únete a nuestra comunidad de personas que duermen mejor.</value>
+  </data>
+  <data name="Social networks" xml:space="preserve">
+    <value>Redes sociales</value>
+  </data>
+  <data name="Navigate" xml:space="preserve">
+    <value>Navegar</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="Our mission" xml:space="preserve">
+    <value>Nuestra misión</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Privacidad</value>
+  </data>
+  <data name="Terms of use" xml:space="preserve">
+    <value>Términos de uso</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contacto</value>
+  </data>
+  <data name="All rights reserved." xml:space="preserve">
+    <value>Todos los derechos reservados.</value>
+  </data>
+  <data name="Made with care for sleepers around the world" xml:space="preserve">
+    <value>Hecho con cariño para quienes duermen en todo el mundo</value>
+  </data>
+</root>
