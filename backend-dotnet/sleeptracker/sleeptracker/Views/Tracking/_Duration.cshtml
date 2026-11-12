@@ -1,0 +1,37 @@
+@* Views/Tracking/_Duration.cshtml — aperçu « Durée réelle » (rendu avec la page, puis rechargé par tracking.js)
+   Toutes les valeurs viennent de ISleepTrackingService : ici, affichage seulement. *@
+@using sleeptracker.Models.ViewModels.Tracking
+@model SleepDurationViewModel?
+
+<p class="st-duration__label">@Localizer["Actual sleep time"]</p>
+@if (Model is null)
+{
+    <p class="st-duration__hint">@Localizer["Enter your bedtime and wake-up time to see your actual sleep time."]</p>
+}
+else if (!Model.IsValid)
+{
+    <p class="st-duration__hint">@Localizer["These values leave no sleep time. Check your bedtime, wake-up time, time to fall asleep and awakenings."]</p>
+}
+else
+{
+    var target = DurationText.Format(Localizer, Model.TargetMinutes);
+    <p class="st-duration__value">@DurationText.Format(Localizer, Model.ActualSleepMinutes)</p>
+    <p class="st-duration__detail">
+        @Localizer["{0} in bed − {1} min to fall asleep − awakenings: {2} × {3} min",
+            DurationText.Format(Localizer, Model.TimeInBedMinutes), Model.SleepOnsetMinutes, Model.Awakenings, Model.MinutesPerAwakening]
+    </p>
+    <p class="st-duration__gap">
+        @if (Model.GapMinutes < 0)
+        {
+            @Localizer["{0} below your goal of {1}", DurationText.Format(Localizer, Model.GapMinutes), target]
+        }
+        else if (Model.GapMinutes > 0)
+        {
+            @Localizer["{0} above your goal of {1}", DurationText.Format(Localizer, Model.GapMinutes), target]
+        }
+        else
+        {
+            @Localizer["Right on your goal of {0}", target]
+        }
+    </p>
+}
