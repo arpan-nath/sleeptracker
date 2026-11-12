@@ -51,7 +51,7 @@ Objectif : chaque page, peu importe qui la fait, doit avoir l'air de sortir du m
 
 ### Source de vérité du design
 
-1. `documentation/templates/shared/variables.css` — tokens (couleurs, polices, tailles, clair/sombre). Dans l'app MVC, ces deux fichiers sont copiés dans `wwwroot/css/variables.css` et `wwwroot/css/components.css` : toute modification se fait dans les deux versions.
+1. `documentation/templates/shared/variables.css` — tokens (couleurs, polices, tailles, clair/sombre). Dans l'app MVC, ces tokens et composants sont repris dans `wwwroot/css/variables.css` et `wwwroot/css/components.css` (sans l'ancien système de variables) : tout ajout ou changement se fait dans les deux versions. Ne recopie jamais un fichier par-dessus l'autre : chacun peut contenir des tokens que l'autre n'a pas encore.
 2. `documentation/templates/shared/components.css` — composants communs (boutons, logo, focus, transition de thème).
 3. `DESIGN.md` à la racine (généré par impeccable, voir plus bas), s'il existe.
 4. Pages de référence qui respectent bien le système : `dashboard/`, `habitudes/`, `reports/`. S'en inspirer pour toute nouvelle page.
@@ -79,6 +79,7 @@ Copier le `<head>` de `dashboard/dashboard.html` plutôt que de le réécrire.
 - **Aucun `:root` et aucune couleur en dur (hex, rgb, hsl) dans le CSS d'une page.** Utiliser uniquement `var(--st-*)` et `var(--bs-*)`.
 - Si un token manque : l'ajouter dans `shared/variables.css` **pour le clair et le sombre**, dans un commit séparé, et le mentionner dans la MR (ce fichier est partagé : risque de conflit).
 - Corps de texte : `var(--st-font)` (Inter). Titres de marque / grands titres : `var(--st-font-brand)` (Fraunces). Aucune autre police.
+- Chiffres : les grands chiffres mis en avant (score principal, KPI, solde de crédits) sont en Fraunces, comme dans `dashboard/` et `reports/`. Tous les autres chiffres (tableaux, listes, formulaires, détails d'un score) sont en Inter avec `font-variant-numeric: tabular-nums`.
 - Couleur d'action : `--st-brand-strong` (fonds de boutons, liens en clair). `--st-brand` sert au logo et aux accents, pas au texte sur fond clair.
 - Texte secondaire : `--st-muted`, puis `--st-subtle`. Fonds doux : `--st-soft`. Bordures de champs : `--st-control-border`, hauteur de champ `--st-control-h`.
 - Fond de page : `--st-page-bg` (dégradé pêche en clair, uni en sombre) — déjà appliqué sur `body`, ne pas le redéfinir.
