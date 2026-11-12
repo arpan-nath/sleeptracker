@@ -18,4 +18,7 @@ public class SleepDurationViewModel
     public int GapMinutes { get; init; }
 
     public bool IsValid => ActualSleepMinutes > 0;
+
+    /// <summary>Vrai tant que l'endormissement ou les réveils ne sont pas saisis : la durée affichée est une estimation.</summary>
+    public bool IsEstimate { get; set; }
 }

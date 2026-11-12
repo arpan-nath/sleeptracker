@@ -167,6 +167,12 @@
 .st-form-actions .btn-st { flex: 1 1 12rem; }
 
 /* ---------- Dernier score ---------- */
+/* Carte compacte : le score à gauche, la date et le lien à droite, pour laisser la place à l'historique */
+.st-last-score { padding-block: 16px; }
+.st-last-score .st-card__title { margin-bottom: 8px; }
+.st-last-score__body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.st-last-score__text { flex: 1 1 14rem; min-width: 0; }
+.st-last-score__text .st-card__note { margin: 0 0 2px; }
 .st-last-score__value {
     margin: 0;
     font-family: var(--st-font-brand); font-weight: 700;
@@ -182,13 +188,18 @@
 }
 
 /* ---------- Historique ---------- */
-.st-entries { display: grid; gap: 12px; margin: 0; }
-.st-entry {
-    padding: 16px 18px;
-    border: 1px solid var(--bs-border-color); border-radius: var(--st-radius-control);
-    background: var(--bs-body-bg);
+/* Les nuits sont séparées par un simple filet : pas de cadre dans le cadre de la carte */
+.st-entries { margin: 0; }
+.st-entry { padding: 16px 0; border-top: 1px solid var(--bs-border-color); }
+.st-entry:first-child { padding-top: 0; border-top: 0; }
+.st-entry:last-child { padding-bottom: 0; }
+/* Nuit en cours de modification : fond doux qui déborde légèrement dans la marge de la carte */
+.st-entry.is-editing {
+    margin-inline: -10px; padding: 14px 10px;
+    border-top-color: transparent; border-radius: var(--st-radius-control);
+    background: var(--st-soft);
 }
-.st-entry.is-editing { border-color: var(--bs-link-color); box-shadow: 0 0 0 1px var(--bs-link-color); }
+.st-entry.is-editing + .st-entry { border-top-color: transparent; }
 .st-entry__head {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 8px 12px; margin-bottom: 12px;
@@ -211,7 +222,9 @@
     min-height: var(--st-touch); padding-inline: 12px;
     border-radius: var(--st-radius-control); font-size: .9rem; font-weight: 600;
 }
+/* « Supprimer » reste discret : sans contour au repos */
 .st-entry__btn--danger {
+    --bs-btn-border-color: transparent;
     --bs-btn-color: var(--bs-danger-text-emphasis);
     --bs-btn-hover-color: var(--bs-danger-text-emphasis);
     --bs-btn-hover-bg: var(--bs-danger-bg-subtle);
@@ -230,8 +243,7 @@
 .st-entry__stats dd small { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
 .st-entry__pending { font-size: .9rem; font-weight: 600; color: var(--st-muted); }
 .st-entry__notes {
-    margin: 12px 0 0; padding-top: 10px;
-    border-top: 1px solid var(--bs-border-color);
+    margin: 10px 0 0;
     font-style: italic; color: var(--st-muted);
     overflow-wrap: anywhere;
 }
@@ -275,6 +287,5 @@
 @media (max-width: 575.98px) {
     .st-track__links { width: 100%; }
     .st-track__links .btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
-    .st-entry { padding: 14px; }
     .st-entry__stats { grid-template-columns: 1fr 1fr; }
 }

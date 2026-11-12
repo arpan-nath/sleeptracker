@@ -204,12 +204,16 @@
             {
                 <section class="st-card st-last-score" aria-labelledby="st-score-title">
                     <h2 class="st-card__title" id="st-score-title">@Localizer["Latest score"]</h2>
-                    <p class="st-last-score__value">@latest.TotalScore<small>/100</small></p>
-                    <p class="st-card__note">
-                        @Localizer["Night of {0}.", NightOf(latest.Date)]
-                        @Localizer["Informational score, not a medical diagnosis."]
-                    </p>
-                    <a class="st-link" href="~/Dashboard">@Localizer["View my trends"]</a>
+                    <div class="st-last-score__body">
+                        <p class="st-last-score__value">@latest.TotalScore<small>/100</small></p>
+                        <div class="st-last-score__text">
+                            <p class="st-card__note">
+                                @Localizer["Night of {0}.", NightOf(latest.Date)]
+                                @Localizer["Informational score, not a medical diagnosis."]
+                            </p>
+                            <a class="st-link" href="~/Dashboard">@Localizer["View my trends"]</a>
+                        </div>
+                    </div>
                 </section>
             }
 

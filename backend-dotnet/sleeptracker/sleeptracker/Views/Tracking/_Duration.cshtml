@@ -3,7 +3,7 @@
 @using sleeptracker.Models.ViewModels.Tracking
 @model SleepDurationViewModel?
 
-<p class="st-duration__label">@Localizer["Actual sleep time"]</p>
+<p class="st-duration__label">@(Model is { IsValid: true, IsEstimate: true } ? Localizer["Estimated sleep time"] : Localizer["Actual sleep time"])</p>
 @if (Model is null)
 {
     <p class="st-duration__hint">@Localizer["Enter your bedtime and wake-up time to see your actual sleep time."]</p>

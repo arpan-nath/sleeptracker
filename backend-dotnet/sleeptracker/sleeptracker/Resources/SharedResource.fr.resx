@@ -286,4 +286,7 @@
   <data name="SleepTrack provides tracking and information, never a medical diagnosis." xml:space="preserve">
     <value>SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical.</value>
   </data>
+  <data name="Estimated sleep time" xml:space="preserve">
+    <value>Durée estimée</value>
+  </data>
 </root>

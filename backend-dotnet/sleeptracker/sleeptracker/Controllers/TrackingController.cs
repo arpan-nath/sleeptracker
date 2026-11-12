@@ -126,6 +126,8 @@ public class TrackingController(ISleepTrackingService sleepTracking) : Controlle
         // Champs vides ou hors bornes pendant la saisie : l'aperçu reste dans les bornes du formulaire.
         var onset = Math.Clamp(sleepOnsetMinutes ?? 0, 0, SleepEntryInputModel.MaxSleepOnsetMinutes);
         var count = Math.Clamp(awakenings ?? 0, 0, SleepEntryInputModel.MaxAwakenings);
-        return await sleepTracking.CalculateDurationAsync(UserId, bedtime.Value, wakeTime.Value, onset, count);
+        var duration = await sleepTracking.CalculateDurationAsync(UserId, bedtime.Value, wakeTime.Value, onset, count);
+        duration.IsEstimate = sleepOnsetMinutes is null || awakenings is null;
+        return duration;
     }
 }
