@@ -64,6 +64,21 @@
     --chip-bg-hover: #ede9fe;
     --accent: var(--color-sleep-600);
     --accent-hover: var(--color-sleep-700);
+
+    /* Cartes (valeurs du tableau de bord, dashboard/dashboard.css) */
+    --st-card-bg: var(--bs-secondary-bg);
+    --st-card-radius: 16px;
+    --st-card-pad: clamp(18px, 2.2vw, 26px);
+    --st-card-shadow: 0 10px 30px rgba(217, 100, 67, .08), 0 2px 8px rgba(15, 23, 42, .04);
+    --st-gap: clamp(16px, 2vw, 24px);
+    /* Données : violet pour les graphiques, anneaux et jauges (le corail reste réservé aux actions) */
+    --st-data: #7c5cdb;
+    --st-track: #ece8f1;
+    --st-chart-grid: #eeebf2;
+    /* Contrôles */
+    --st-on-brand: #fff;
+    --st-radius-control: 12px;
+    --st-touch: 44px;
 }
 
 :root[data-bs-theme="dark"] {
@@ -85,6 +100,21 @@
     --bs-link-color-rgb: 217, 96, 59;
     --bs-link-hover-color-rgb: 232, 128, 94;
     --bs-focus-ring-color: rgba(217, 96, 59, .5);
+
+    /* Cartes */
+    --st-card-bg: var(--bs-secondary-bg);
+    --st-card-radius: 16px;
+    --st-card-pad: clamp(18px, 2.2vw, 26px);
+    --st-card-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+    --st-gap: clamp(16px, 2vw, 24px);
+    /* Données */
+    --st-data: #9d86f2;
+    --st-track: #2a2f3d;
+    --st-chart-grid: #262a37;
+    /* Contrôles */
+    --st-on-brand: #fff;
+    --st-radius-control: 12px;
+    --st-touch: 44px;
 }
 
 ::selection {
