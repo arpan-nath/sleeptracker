@@ -114,7 +114,7 @@
 .st-duration__label { margin: 0; font-size: .85rem; font-weight: 600; color: var(--st-muted); }
 .st-duration__value {
     margin: 2px 0 4px;
-    font-family: var(--st-font-brand); font-weight: 700;
+    font-family: var(--st-font); font-weight: 700;
     font-size: clamp(1.8rem, 1.5rem + 1vw, 2.2rem);
     line-height: 1.1; letter-spacing: -.02em;
     font-variant-numeric: tabular-nums;
@@ -176,7 +176,7 @@
 .st-last-score__text .st-card__note { margin: 0 0 2px; }
 .st-last-score__value {
     margin: 0;
-    font-family: var(--st-font-brand); font-weight: 700;
+    font-family: var(--st-font); font-weight: 700;
     font-size: clamp(2.2rem, 1.7rem + 1.4vw, 2.8rem);
     line-height: 1; letter-spacing: -.02em;
     font-variant-numeric: tabular-nums;
