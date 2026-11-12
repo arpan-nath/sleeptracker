@@ -5,6 +5,7 @@ using sleeptracker.Data;
 using sleeptracker.Data.Seed;
 using Microsoft.AspNetCore.Identity;
 using sleeptracker.Models;
+using sleeptracker.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -35,6 +36,10 @@ builder.Services
     .AddIdentity<AppUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+// Services métier. Pour l'instant des données d'exemple en mémoire :
+// TODO (#13) : remplacer FakeSleepTrackingService par le service EF (AddScoped).
+builder.Services.AddSingleton<ISleepTrackingService, FakeSleepTrackingService>();
+
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {

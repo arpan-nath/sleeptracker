@@ -1,0 +1,325 @@
+@* Views/Tracking/Index.cshtml — suivi du sommeil : saisie d'une nuit, dernier score, historique
+   Structure reprise de documentation/templates/habitudes/ (formulaire 5/12, score + historique 7/12).
+   Aucun calcul ici : durées et scores viennent de ISleepTrackingService. *@
+@using System.Globalization
+@using sleeptracker.Models.ViewModels.Tracking
+@model SleepTrackingViewModel
+@{
+    ViewData["Title"] = Localizer["Sleep tracking"].Value;
+
+    const string dateFormat = "dddd d MMMM";
+    string NightOf(DateOnly date) => date.ToString(dateFormat, CultureInfo.CurrentCulture);
+
+    // Erreurs de validation : chaque champ porte aria-invalid et pointe vers son message (aria-describedby)
+    string? Error(string field) =>
+        ViewData.ModelState.TryGetValue($"Form.{field}", out var state) && state.Errors.Count > 0
+            ? Localizer[state.Errors[0].ErrorMessage].Value
+            : null;
+    string? Invalid(string field) => Error(field) is null ? null : "true";
+    string? DescribedBy(string field, string errorId, string? helpId = null)
+    {
+        var ids = new[] { helpId, Error(field) is null ? null : errorId }.Where(id => id is not null);
+        var joined = string.Join(' ', ids);
+        return joined.Length == 0 ? null : joined;
+    }
+
+    var hasErrors = !ViewData.ModelState.IsValid;
+    var status = TempData["TrackingStatus"] as string;
+    var editedDate = Model.IsEditing && Model.Form.Date is { } d ? NightOf(d) : null;
+    var today = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/tracking.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-track">
+
+    <header class="st-track__head">
+        <div>
+            <h1 class="st-track__title">@Localizer["Sleep tracking"]</h1>
+            <p class="st-track__sub">@Localizer["One entry per night: your bedtime, your wake-up time and how you slept."]</p>
+        </div>
+        <nav class="st-track__links" aria-label="@Localizer["Related pages"]">
+            <a class="btn btn-st-ghost" href="~/Tracking/Habits">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                </svg>
+                @Localizer["Habits"]
+            </a>
+            <a class="btn btn-st-ghost" href="~/Dashboard">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>
+                </svg>
+                @Localizer["Dashboard"]
+            </a>
+        </nav>
+    </header>
+
+    @if (status is not null)
+    {
+        <p class="st-status" role="status" data-st-announce>@Localizer[status]</p>
+    }
+
+    <div class="st-track__layout">
+
+        @* ===================== FORMULAIRE (saisie et modification) ===================== *@
+        <section class="st-card st-sleep-form @(Model.IsEditing ? "is-editing" : null)" id="st-form-card" aria-labelledby="st-form-title">
+            <h2 class="st-card__title" id="st-form-title">
+                @(editedDate is null ? Localizer["New entry"] : Localizer["Edit the night of {0}", editedDate])
+            </h2>
+
+            @if (hasErrors)
+            {
+                <p class="st-status st-status--error" role="alert">@Localizer["The night was not saved. Check the fields marked below."]</p>
+            }
+
+            <form method="post" asp-controller="Tracking" asp-action="Save" novalidate data-st-sleep-form
+                  data-st-duration-url="@Url.Action("Duration", "Tracking")">
+                <input type="hidden" asp-for="Form.Id"/>
+
+                <div class="st-field">
+                    <label class="form-label" asp-for="Form.Date">@Localizer["Date"]</label>
+                    <input class="form-control" type="date" asp-for="Form.Date" asp-format="{0:yyyy-MM-dd}" max="@today" required
+                           aria-invalid="@Invalid("Date")" aria-describedby="@DescribedBy("Date", "st-date-error")"/>
+                    @if (Error("Date") is { } dateError)
+                    {
+                        <p class="st-error" id="st-date-error">@dateError</p>
+                    }
+                </div>
+
+                <div class="st-fields">
+                    <div class="st-field">
+                        <label class="form-label" asp-for="Form.Bedtime">@Localizer["Bedtime"]</label>
+                        <input class="form-control" type="time" asp-for="Form.Bedtime" asp-format="{0:HH:mm}" required data-st-duration-input
+                               aria-invalid="@Invalid("Bedtime")" aria-describedby="@DescribedBy("Bedtime", "st-bedtime-error")"/>
+                        @if (Error("Bedtime") is { } bedtimeError)
+                        {
+                            <p class="st-error" id="st-bedtime-error">@bedtimeError</p>
+                        }
+                    </div>
+                    <div class="st-field">
+                        <label class="form-label" asp-for="Form.WakeTime">@Localizer["Wake-up time"]</label>
+                        <input class="form-control" type="time" asp-for="Form.WakeTime" asp-format="{0:HH:mm}" required data-st-duration-input
+                               aria-invalid="@Invalid("WakeTime")" aria-describedby="@DescribedBy("WakeTime", "st-waketime-error")"/>
+                        @if (Error("WakeTime") is { } wakeError)
+                        {
+                            <p class="st-error" id="st-waketime-error">@wakeError</p>
+                        }
+                    </div>
+                    <div class="st-field">
+                        <label class="form-label" asp-for="Form.SleepOnsetMinutes">@Localizer["Time to fall asleep (min)"]</label>
+                        <input class="form-control" type="number" asp-for="Form.SleepOnsetMinutes" required data-st-duration-input
+                               min="0" max="@SleepEntryInputModel.MaxSleepOnsetMinutes" step="1" inputmode="numeric"
+                               aria-invalid="@Invalid("SleepOnsetMinutes")" aria-describedby="@DescribedBy("SleepOnsetMinutes", "st-onset-error")"/>
+                        @if (Error("SleepOnsetMinutes") is { } onsetError)
+                        {
+                            <p class="st-error" id="st-onset-error">@onsetError</p>
+                        }
+                    </div>
+                    <div class="st-field">
+                        <label class="form-label" asp-for="Form.Awakenings">@Localizer["Number of awakenings"]</label>
+                        <input class="form-control" type="number" asp-for="Form.Awakenings" required data-st-duration-input
+                               min="0" max="@SleepEntryInputModel.MaxAwakenings" step="1" inputmode="numeric"
+                               aria-invalid="@Invalid("Awakenings")" aria-describedby="@DescribedBy("Awakenings", "st-awakenings-error")"/>
+                        @if (Error("Awakenings") is { } awakeningsError)
+                        {
+                            <p class="st-error" id="st-awakenings-error">@awakeningsError</p>
+                        }
+                    </div>
+                </div>
+
+                @* Aperçu calculé par le service ; tracking.js le recharge pendant la saisie *@
+                <div class="st-duration" aria-live="polite" aria-atomic="true" data-st-duration>
+                    <partial name="_Duration" model="Model.Duration"/>
+                </div>
+
+                <fieldset class="st-rating">
+                    <legend class="form-label" id="st-quality-legend">@Localizer["Sleep quality"] <span>@Localizer["(1 to 10)"]</span></legend>
+                    <div class="st-rating__scale" role="radiogroup" aria-labelledby="st-quality-legend" aria-required="true"
+                         aria-invalid="@Invalid("QualityRating")" aria-describedby="@DescribedBy("QualityRating", "st-quality-error", "st-quality-ends")">
+                        @for (var i = 1; i <= 10; i++)
+                        {
+                            <input type="radio" asp-for="Form.QualityRating" value="@i" id="st-quality-@i"/>
+                            <label for="st-quality-@i">@i</label>
+                        }
+                    </div>
+                    <p class="st-rating__ends" id="st-quality-ends">
+                        <span>@Localizer["1 · very poor"]</span>
+                        <span>@Localizer["10 · excellent"]</span>
+                    </p>
+                    @if (Error("QualityRating") is { } qualityError)
+                    {
+                        <p class="st-error" id="st-quality-error">@qualityError</p>
+                    }
+                </fieldset>
+
+                <fieldset class="st-rating">
+                    <legend class="form-label" id="st-refresh-legend">@Localizer["Feeling on waking"] <span>@Localizer["(1 to 10)"]</span></legend>
+                    <div class="st-rating__scale" role="radiogroup" aria-labelledby="st-refresh-legend" aria-required="true"
+                         aria-invalid="@Invalid("RefreshmentRating")" aria-describedby="@DescribedBy("RefreshmentRating", "st-refresh-error", "st-refresh-ends")">
+                        @for (var i = 1; i <= 10; i++)
+                        {
+                            <input type="radio" asp-for="Form.RefreshmentRating" value="@i" id="st-refresh-@i"/>
+                            <label for="st-refresh-@i">@i</label>
+                        }
+                    </div>
+                    <p class="st-rating__ends" id="st-refresh-ends">
+                        <span>@Localizer["1 · not rested at all"]</span>
+                        <span>@Localizer["10 · very rested"]</span>
+                    </p>
+                    @if (Error("RefreshmentRating") is { } refreshError)
+                    {
+                        <p class="st-error" id="st-refresh-error">@refreshError</p>
+                    }
+                </fieldset>
+
+                <div class="st-field">
+                    <label class="form-label" asp-for="Form.Notes">@Localizer["Notes"] <span class="st-optional">@Localizer["(optional)"]</span></label>
+                    <textarea class="form-control" asp-for="Form.Notes" rows="3" maxlength="@SleepEntryInputModel.MaxNotesLength"
+                              aria-invalid="@Invalid("Notes")" aria-describedby="@DescribedBy("Notes", "st-notes-error")"></textarea>
+                    @if (Error("Notes") is { } notesError)
+                    {
+                        <p class="st-error" id="st-notes-error">@notesError</p>
+                    }
+                </div>
+
+                <div class="st-form-actions">
+                    <button type="submit" class="btn btn-st">@(Model.IsEditing ? Localizer["Save changes"] : Localizer["Save this night"])</button>
+                    @if (Model.IsEditing)
+                    {
+                        <a class="btn btn-st-ghost" asp-controller="Tracking" asp-action="Index">@Localizer["Cancel"]</a>
+                    }
+                </div>
+            </form>
+        </section>
+
+        <div class="st-track__side">
+
+            @* ===================== DERNIER SCORE ===================== *@
+            @* TODO (#14) : SleepScore.TotalScore calculé par le service de score ; SignalR pourra le rafraîchir. *@
+            @if (Model.LatestScored is { } latest)
+            {
+                <section class="st-card st-last-score" aria-labelledby="st-score-title">
+                    <h2 class="st-card__title" id="st-score-title">@Localizer["Latest score"]</h2>
+                    <div class="st-last-score__body">
+                        <p class="st-last-score__value">@latest.TotalScore<small>/100</small></p>
+                        <div class="st-last-score__text">
+                            <p class="st-card__note">
+                                @Localizer["Night of {0}.", NightOf(latest.Date)]
+                                @Localizer["Informational score, not a medical diagnosis."]
+                            </p>
+                            <a class="st-link" href="~/Dashboard">@Localizer["View my trends"]</a>
+                        </div>
+                    </div>
+                </section>
+            }
+
+            @* ===================== HISTORIQUE ===================== *@
+            <section class="st-card st-history" aria-labelledby="st-history-title">
+                <div class="st-card__head">
+                    <h2 class="st-card__title" id="st-history-title">@Localizer["History"]</h2>
+                    @if (Model.Entries.Count > 0)
+                    {
+                        <span class="st-chip">@(Model.Entries.Count == 1 ? Localizer["{0} night", 1] : Localizer["{0} nights", Model.Entries.Count])</span>
+                    }
+                </div>
+
+                @if (Model.Entries.Count == 0)
+                {
+                    <div class="st-empty">
+                        <span class="st-empty__icon" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </span>
+                        <p class="st-empty__title">@Localizer["Log your first night"]</p>
+                        <p class="st-empty__text">@Localizer["Fill in the form to record last night. Your history and your Sleep Score will then appear here."]</p>
+                    </div>
+                }
+                else
+                {
+                    <ol class="st-entries list-unstyled">
+                        @foreach (var entry in Model.Entries)
+                        {
+                            var night = NightOf(entry.Date);
+                            <li class="st-entry @(entry.Id == Model.Form.Id ? "is-editing" : null)">
+                                <div class="st-entry__head">
+                                    <div>
+                                        <h3 class="st-entry__date">@night</h3>
+                                        <p class="st-entry__times">
+                                            @Localizer["Bedtime {0} · Wake-up {1}",
+                                                entry.Bedtime.ToString("t", CultureInfo.CurrentCulture), entry.WakeTime.ToString("t", CultureInfo.CurrentCulture)]
+                                        </p>
+                                    </div>
+                                    <div class="st-entry__actions">
+                                        <a class="btn st-entry__btn" asp-controller="Tracking" asp-action="Index" asp-route-edit="@entry.Id"
+                                           asp-fragment="st-form-card" aria-label="@Localizer["Edit the night of {0}", night]">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                            @Localizer["Edit"]
+                                        </a>
+                                        <form method="post" asp-controller="Tracking" asp-action="Delete" data-st-delete data-st-night="@night">
+                                            <input type="hidden" name="id" value="@entry.Id"/>
+                                            <button type="submit" class="btn st-entry__btn st-entry__btn--danger"
+                                                    aria-label="@Localizer["Delete the night of {0}", night]">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                                                @Localizer["Delete"]
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <dl class="st-entry__stats">
+                                    <div>
+                                        <dt>@Localizer["Night score"]</dt>
+                                        <dd>
+                                            @if (entry.TotalScore is { } score)
+                                            {
+                                                @score<small>/100</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="st-entry__pending">@Localizer["Not calculated yet"]</span>
+                                            }
+                                        </dd>
+                                    </div>
+                                    <div><dt>@Localizer["Actual sleep time"]</dt><dd>@DurationText.Format(Localizer, entry.ActualSleepMinutes)</dd></div>
+                                    <div><dt>@Localizer["Quality"]</dt><dd>@entry.QualityRating<small>/10</small></dd></div>
+                                    <div><dt>@Localizer["Feeling on waking"]</dt><dd>@entry.RefreshmentRating<small>/10</small></dd></div>
+                                    <div><dt>@Localizer["Awakenings"]</dt><dd>@(entry.Awakenings == 0 ? Localizer["None"] : entry.Awakenings.ToString(CultureInfo.CurrentCulture))</dd></div>
+                                </dl>
+                                @if (!string.IsNullOrEmpty(entry.Notes))
+                                {
+                                    <p class="st-entry__notes">@entry.Notes</p>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        </div>
+    </div>
+
+    <p class="st-disclaimer">@Localizer["SleepTrack provides tracking and information, never a medical diagnosis."]</p>
+
+    @* Confirmation de suppression : tracking.js l'ouvre avant d'envoyer le formulaire de l'entrée.
+       Sans JavaScript, le bouton « Supprimer » envoie directement le formulaire. *@
+    <dialog class="st-dialog" id="st-delete-dialog" aria-labelledby="st-delete-title" aria-describedby="st-delete-text">
+        <h2 class="st-dialog__title" id="st-delete-title">@Localizer["Delete this night?"]</h2>
+        <p class="st-dialog__text" id="st-delete-text" data-st-delete-text></p>
+        <div class="st-dialog__actions">
+            <button type="button" class="btn btn-st-ghost" data-st-dialog-cancel autofocus>@Localizer["Cancel"]</button>
+            <button type="button" class="btn btn-danger" data-st-dialog-confirm>@Localizer["Delete"]</button>
+        </div>
+    </dialog>
+
+    <script type="application/json" id="st-tracking-text">
+        @Html.Raw(Json.Serialize(new { deleteText = Localizer["The night of {0} will be permanently deleted."].Value }))
+    </script>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/tracking.js" asp-append-version="true"></script>
+}

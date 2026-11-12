@@ -88,4 +88,205 @@
   <data name="Made with care for sleepers around the world" xml:space="preserve">
     <value>Pensé avec soin pour les dormeurs du monde entier</value>
   </data>
+  <data name="Sleep tracking" xml:space="preserve">
+    <value>Suivi du sommeil</value>
+  </data>
+  <data name="One entry per night: your bedtime, your wake-up time and how you slept." xml:space="preserve">
+    <value>Une entrée par nuit : votre coucher, votre lever et la qualité de votre sommeil.</value>
+  </data>
+  <data name="Related pages" xml:space="preserve">
+    <value>Pages liées</value>
+  </data>
+  <data name="New entry" xml:space="preserve">
+    <value>Nouvelle entrée</value>
+  </data>
+  <data name="Edit the night of {0}" xml:space="preserve">
+    <value>Modifier la nuit du {0}</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Bedtime" xml:space="preserve">
+    <value>Coucher</value>
+  </data>
+  <data name="Wake-up time" xml:space="preserve">
+    <value>Lever</value>
+  </data>
+  <data name="Time to fall asleep (min)" xml:space="preserve">
+    <value>Temps d’endormissement (min)</value>
+  </data>
+  <data name="Number of awakenings" xml:space="preserve">
+    <value>Nombre de réveils</value>
+  </data>
+  <data name="Sleep quality" xml:space="preserve">
+    <value>Qualité du sommeil</value>
+  </data>
+  <data name="(1 to 10)" xml:space="preserve">
+    <value>(1 à 10)</value>
+  </data>
+  <data name="1 · very poor" xml:space="preserve">
+    <value>1 · très mauvaise</value>
+  </data>
+  <data name="10 · excellent" xml:space="preserve">
+    <value>10 · excellente</value>
+  </data>
+  <data name="Feeling on waking" xml:space="preserve">
+    <value>Sensation au réveil</value>
+  </data>
+  <data name="1 · not rested at all" xml:space="preserve">
+    <value>1 · pas du tout reposé</value>
+  </data>
+  <data name="10 · very rested" xml:space="preserve">
+    <value>10 · très reposé</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="(optional)" xml:space="preserve">
+    <value>(optionnel)</value>
+  </data>
+  <data name="Save this night" xml:space="preserve">
+    <value>Enregistrer cette nuit</value>
+  </data>
+  <data name="Save changes" xml:space="preserve">
+    <value>Enregistrer les modifications</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Actual sleep time" xml:space="preserve">
+    <value>Durée réelle</value>
+  </data>
+  <data name="{0} h {1:00}" xml:space="preserve">
+    <value>{0} h {1:00}</value>
+  </data>
+  <data name="{0} min" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="{0} in bed − {1} min to fall asleep − awakenings: {2} × {3} min" xml:space="preserve">
+    <value>{0} au lit − {1} min d’endormissement − réveils : {2} × {3} min</value>
+  </data>
+  <data name="{0} below your goal of {1}" xml:space="preserve">
+    <value>{0} sous votre objectif de {1}</value>
+  </data>
+  <data name="{0} above your goal of {1}" xml:space="preserve">
+    <value>{0} au-dessus de votre objectif de {1}</value>
+  </data>
+  <data name="Right on your goal of {0}" xml:space="preserve">
+    <value>Pile sur votre objectif de {0}</value>
+  </data>
+  <data name="Enter your bedtime and wake-up time to see your actual sleep time." xml:space="preserve">
+    <value>Indiquez votre coucher et votre lever pour voir votre durée réelle.</value>
+  </data>
+  <data name="These values leave no sleep time. Check your bedtime, wake-up time, time to fall asleep and awakenings." xml:space="preserve">
+    <value>Ces valeurs ne laissent aucun temps de sommeil. Vérifiez le coucher, le lever, le temps d’endormissement et les réveils.</value>
+  </data>
+  <data name="Latest score" xml:space="preserve">
+    <value>Dernier score</value>
+  </data>
+  <data name="Night of {0}." xml:space="preserve">
+    <value>Nuit du {0}.</value>
+  </data>
+  <data name="Informational score, not a medical diagnosis." xml:space="preserve">
+    <value>Score informatif, pas un diagnostic médical.</value>
+  </data>
+  <data name="View my trends" xml:space="preserve">
+    <value>Voir mes tendances</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Historique</value>
+  </data>
+  <data name="{0} night" xml:space="preserve">
+    <value>{0} nuit</value>
+  </data>
+  <data name="{0} nights" xml:space="preserve">
+    <value>{0} nuits</value>
+  </data>
+  <data name="Bedtime {0} · Wake-up {1}" xml:space="preserve">
+    <value>Coucher {0} · Lever {1}</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Delete the night of {0}" xml:space="preserve">
+    <value>Supprimer la nuit du {0}</value>
+  </data>
+  <data name="Night score" xml:space="preserve">
+    <value>Score de la nuit</value>
+  </data>
+  <data name="Not calculated yet" xml:space="preserve">
+    <value>Pas encore calculé</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Qualité</value>
+  </data>
+  <data name="Awakenings" xml:space="preserve">
+    <value>Réveils</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="Log your first night" xml:space="preserve">
+    <value>Enregistrez votre première nuit</value>
+  </data>
+  <data name="Fill in the form to record last night. Your history and your Sleep Score will then appear here." xml:space="preserve">
+    <value>Remplissez le formulaire pour noter votre dernière nuit. Votre historique et votre Score de sommeil apparaîtront ensuite ici.</value>
+  </data>
+  <data name="Delete this night?" xml:space="preserve">
+    <value>Supprimer cette nuit ?</value>
+  </data>
+  <data name="The night of {0} will be permanently deleted." xml:space="preserve">
+    <value>La nuit du {0} sera supprimée définitivement.</value>
+  </data>
+  <data name="Night saved." xml:space="preserve">
+    <value>Nuit enregistrée.</value>
+  </data>
+  <data name="Night updated." xml:space="preserve">
+    <value>Nuit modifiée.</value>
+  </data>
+  <data name="Night deleted." xml:space="preserve">
+    <value>Nuit supprimée.</value>
+  </data>
+  <data name="This night no longer exists." xml:space="preserve">
+    <value>Cette nuit n’existe plus.</value>
+  </data>
+  <data name="The night was not saved. Check the fields marked below." xml:space="preserve">
+    <value>La nuit n’a pas été enregistrée. Vérifiez les champs signalés ci-dessous.</value>
+  </data>
+  <data name="Enter the date of the night." xml:space="preserve">
+    <value>Indiquez la date de la nuit.</value>
+  </data>
+  <data name="Enter your bedtime." xml:space="preserve">
+    <value>Indiquez l’heure de votre coucher.</value>
+  </data>
+  <data name="Enter your wake-up time." xml:space="preserve">
+    <value>Indiquez l’heure de votre lever.</value>
+  </data>
+  <data name="Enter how long it took you to fall asleep, between 0 and 300 minutes." xml:space="preserve">
+    <value>Indiquez votre temps d’endormissement, entre 0 et 300 minutes.</value>
+  </data>
+  <data name="Enter the number of awakenings, between 0 and 20." xml:space="preserve">
+    <value>Indiquez le nombre de réveils, entre 0 et 20.</value>
+  </data>
+  <data name="Rate your sleep quality from 1 to 10." xml:space="preserve">
+    <value>Notez la qualité de votre sommeil de 1 à 10.</value>
+  </data>
+  <data name="Rate how rested you felt from 1 to 10." xml:space="preserve">
+    <value>Notez votre sensation au réveil de 1 à 10.</value>
+  </data>
+  <data name="Notes cannot exceed 1000 characters." xml:space="preserve">
+    <value>Les notes ne peuvent pas dépasser 1000 caractères.</value>
+  </data>
+  <data name="A night is already recorded for this date. Edit it in the history or choose another date." xml:space="preserve">
+    <value>Une nuit est déjà enregistrée pour cette date. Modifiez-la dans l’historique ou choisissez une autre date.</value>
+  </data>
+  <data name="SleepTrack provides tracking and information, never a medical diagnosis." xml:space="preserve">
+    <value>SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical.</value>
+  </data>
+  <data name="Estimated sleep time" xml:space="preserve">
+    <value>Durée estimée</value>
+  </data>
 </root>

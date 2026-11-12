@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 /* wwwroot/css/variables.css — tokens SleepTrack (couleurs, polices, tailles)
    Copie de documentation/templates/shared/variables.css, sans l'ancien système
@@ -20,7 +20,7 @@
     --st-accent-line: #f6dff0;
     --st-control-border: #d9d4e2;
     --st-control-h: 40px;
-    --st-font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --st-font-brand: "Fraunces", Georgia, serif;
     /* Fond de page pêche en dégradé, comme les pages login/ et inscription/ */
     --st-page-bg: linear-gradient(160deg, #fff6ef 0%, #fde9dd 100%);
