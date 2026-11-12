@@ -132,7 +132,8 @@ body {
 
 .duration-value {
     margin: 0;
-    font-family: var(--font-display);
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--accent);
@@ -299,7 +300,8 @@ body {
 .entry-duration {
     margin: 0;
     flex-shrink: 0;
-    font-family: var(--font-display);
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
     font-size: 1.125rem;
     font-weight: 700;
     color: var(--accent);
