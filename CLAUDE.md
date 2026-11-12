@@ -78,8 +78,8 @@ Copier le `<head>` de `dashboard/dashboard.html` plutôt que de le réécrire.
 
 - **Aucun `:root` et aucune couleur en dur (hex, rgb, hsl) dans le CSS d'une page.** Utiliser uniquement `var(--st-*)` et `var(--bs-*)`.
 - Si un token manque : l'ajouter dans `shared/variables.css` **pour le clair et le sombre**, dans un commit séparé, et le mentionner dans la MR (ce fichier est partagé : risque de conflit).
-- Corps de texte : `var(--st-font)` (Inter). Titres de marque / grands titres : `var(--st-font-brand)` (Fraunces). Aucune autre police.
-- Chiffres : les grands chiffres mis en avant (score principal, KPI, solde de crédits) sont en Fraunces, comme dans `dashboard/` et `reports/`. Tous les autres chiffres (tableaux, listes, formulaires, détails d'un score) sont en Inter avec `font-variant-numeric: tabular-nums`.
+- Corps de texte, chiffres et scores compris : `var(--st-font)` (Inter). Titres de marque / grands titres : `var(--st-font-brand)` (Fraunces). Aucune autre police.
+- Chiffres : toujours en Inter avec `font-variant-numeric: tabular-nums`, y compris les grands chiffres mis en avant (score principal, KPI, solde de crédits). Fraunces est réservé aux titres et aux citations.
 - Couleur d'action : `--st-brand-strong` (fonds de boutons, liens en clair). `--st-brand` sert au logo et aux accents, pas au texte sur fond clair.
 - Texte secondaire : `--st-muted`, puis `--st-subtle`. Fonds doux : `--st-soft`. Bordures de champs : `--st-control-border`, hauteur de champ `--st-control-h`.
 - Fond de page : `--st-page-bg` (dégradé pêche en clair, uni en sombre) — déjà appliqué sur `body`, ne pas le redéfinir.
