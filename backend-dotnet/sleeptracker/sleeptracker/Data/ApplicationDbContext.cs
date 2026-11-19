@@ -109,20 +109,15 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .HasMaxLength(10)
             .IsRequired();
 
+        // Enum ouvert : stocké en texte et sans CHECK, pour ajouter un thème sans migration
         entity.Property(x => x.Theme)
-            .HasConversion<int>();
+            .HasConversion<string>()
+            .HasMaxLength(50);
 
         entity.HasOne(x => x.User)
             .WithOne(x => x.UserPreference)
             .HasForeignKey<UserPreference>(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        entity.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                "CK_UserPreference_Theme",
-                "Theme IN (0, 1)");
-        });
     }
 
     private static void ConfigureSleepEntry(ModelBuilder modelBuilder)
@@ -523,11 +518,15 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     {
         var entity = modelBuilder.Entity<AuditLog>();
 
+        // Enums ouverts : stockés en texte et sans CHECK, pour ajouter une action ou une catégorie
+        // sans migration (et sans dépendre de l'ordre des valeurs dans l'enum)
         entity.Property(x => x.Action)
-            .HasConversion<int>();
+            .HasConversion<string>()
+            .HasMaxLength(50);
 
         entity.Property(x => x.Category)
-            .HasConversion<int>();
+            .HasConversion<string>()
+            .HasMaxLength(50);
 
         entity.Property(x => x.IpAddress)
             .HasMaxLength(45);
@@ -541,16 +540,5 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .WithMany(x => x.AffectedAuditLogs)
             .HasForeignKey(x => x.AffectedUserId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        entity.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                "CK_AuditLog_Category",
-                "Category BETWEEN 0 AND 6");
-
-            table.HasCheckConstraint(
-                "CK_AuditLog_Action",
-                "Action BETWEEN 0 AND 20");
-        });
     }
 }
