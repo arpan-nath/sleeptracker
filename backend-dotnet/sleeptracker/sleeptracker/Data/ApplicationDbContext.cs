@@ -24,6 +24,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
     public DbSet<ArticleType> ArticleTypes => Set<ArticleType>();
     public DbSet<Article> Articles => Set<Article>();
+    public DbSet<Tag> Tags => Set<Tag>();
+    public DbSet<ArticleTag> ArticleTags => Set<ArticleTag>();
     public DbSet<ArticleComment> ArticleComments => Set<ArticleComment>();
     public DbSet<ArticleLike> ArticleLikes => Set<ArticleLike>();
 
@@ -51,6 +53,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
         ConfigureArticleType(modelBuilder);
         ConfigureArticle(modelBuilder);
+        ConfigureTag(modelBuilder);
+        ConfigureArticleTag(modelBuilder);
         ConfigureArticleComment(modelBuilder);
         ConfigureArticleLike(modelBuilder);
 
@@ -353,6 +357,35 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .WithMany(x => x.Articles)
             .HasForeignKey(x => x.AuthorUserId)
             .OnDelete(DeleteBehavior.Restrict);
+    }
+
+    private static void ConfigureTag(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<Tag>();
+
+        entity.HasIndex(x => x.Name)
+            .IsUnique();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
+    }
+
+    private static void ConfigureArticleTag(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<ArticleTag>();
+
+        entity.HasKey(x => new { x.ArticleId, x.TagId });
+
+        entity.HasOne(x => x.Article)
+            .WithMany(x => x.ArticleTags)
+            .HasForeignKey(x => x.ArticleId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        entity.HasOne(x => x.Tag)
+            .WithMany(x => x.ArticleTags)
+            .HasForeignKey(x => x.TagId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     private static void ConfigureArticleComment(ModelBuilder modelBuilder)
