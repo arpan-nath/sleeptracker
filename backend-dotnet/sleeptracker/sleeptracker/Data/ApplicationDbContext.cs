@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using sleeptracker.Data.Seed;
 using sleeptracker.Models;
 
 namespace sleeptracker.Data;
@@ -66,6 +67,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         ConfigureEquipmentLike(modelBuilder);
 
         ConfigureAuditLog(modelBuilder);
+
+        ReferenceData.Seed(modelBuilder);
     }
 
     private static void ConfigureAppUser(ModelBuilder modelBuilder)
