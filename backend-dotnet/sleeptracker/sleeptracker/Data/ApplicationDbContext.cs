@@ -22,10 +22,12 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     public DbSet<CreditTransaction> CreditTransactions => Set<CreditTransaction>();
     public DbSet<Order> Orders => Set<Order>();
 
+    public DbSet<ArticleType> ArticleTypes => Set<ArticleType>();
     public DbSet<Article> Articles => Set<Article>();
     public DbSet<ArticleComment> ArticleComments => Set<ArticleComment>();
     public DbSet<ArticleLike> ArticleLikes => Set<ArticleLike>();
 
+    public DbSet<EquipmentCategory> EquipmentCategories => Set<EquipmentCategory>();
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<EquipmentComment> EquipmentComments => Set<EquipmentComment>();
     public DbSet<EquipmentLike> EquipmentLikes => Set<EquipmentLike>();
@@ -47,10 +49,12 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         ConfigureCreditTransaction(modelBuilder);
         ConfigureOrder(modelBuilder);
 
+        ConfigureArticleType(modelBuilder);
         ConfigureArticle(modelBuilder);
         ConfigureArticleComment(modelBuilder);
         ConfigureArticleLike(modelBuilder);
 
+        ConfigureEquipmentCategory(modelBuilder);
         ConfigureEquipment(modelBuilder);
         ConfigureEquipmentComment(modelBuilder);
         ConfigureEquipmentLike(modelBuilder);
@@ -305,6 +309,18 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         });
     }
 
+    private static void ConfigureArticleType(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<ArticleType>();
+
+        entity.HasIndex(x => x.Name)
+            .IsUnique();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
+    }
+
     private static void ConfigureArticle(ModelBuilder modelBuilder)
     {
         var entity = modelBuilder.Entity<Article>();
@@ -320,9 +336,11 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .HasMaxLength(200)
             .IsRequired();
 
-        entity.Property(x => x.Type)
-            .HasMaxLength(100)
-            .IsRequired();
+        // Restrict : un type utilisé par des articles ne peut pas être supprimé
+        entity.HasOne(x => x.Type)
+            .WithMany(x => x.Articles)
+            .HasForeignKey(x => x.TypeId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         entity.Property(x => x.Summary)
             .HasMaxLength(1000)
@@ -370,6 +388,18 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .OnDelete(DeleteBehavior.Cascade);
     }
 
+    private static void ConfigureEquipmentCategory(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<EquipmentCategory>();
+
+        entity.HasIndex(x => x.Name)
+            .IsUnique();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
+    }
+
     private static void ConfigureEquipment(ModelBuilder modelBuilder)
     {
         var entity = modelBuilder.Entity<Equipment>();
@@ -385,9 +415,11 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .HasMaxLength(1000)
             .IsRequired();
 
-        entity.Property(x => x.Category)
-            .HasMaxLength(100)
-            .IsRequired();
+        // Restrict : une catégorie utilisée par du matériel ne peut pas être supprimée
+        entity.HasOne(x => x.Category)
+            .WithMany(x => x.Equipment)
+            .HasForeignKey(x => x.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void ConfigureEquipmentComment(ModelBuilder modelBuilder)

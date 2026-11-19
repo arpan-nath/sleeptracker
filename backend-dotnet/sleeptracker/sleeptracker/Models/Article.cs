@@ -7,7 +7,8 @@ public class Article
     public AppUser Author { get; set; } = null!;
     public string Title { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
-    public string Type { get; set; } = string.Empty;
+    public int TypeId { get; set; }
+    public ArticleType Type { get; set; } = null!;
     public string Summary { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
     public string? CoverImageUrl { get; set; }

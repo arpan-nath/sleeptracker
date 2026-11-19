@@ -7,7 +7,8 @@ public class Equipment
     public string Description { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
     public string AffiliateUrl { get; set; } = string.Empty;
-    public string Category { get; set; } = string.Empty;
+    public int CategoryId { get; set; }
+    public EquipmentCategory Category { get; set; } = null!;
     public int DisplayOrder { get; set; }
     public bool IsFeatured { get; set; }
     public bool IsSponsored { get; set; }
