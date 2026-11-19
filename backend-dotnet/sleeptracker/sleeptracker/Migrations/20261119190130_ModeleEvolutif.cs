@@ -12,6 +12,24 @@ namespace sleeptracker.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Base existante : refuse de migrer des données qui seraient perdues ou impossibles à rattacher
+            // (type ou catégorie vide, tag de plus de 100 caractères). Rien n'est modifié dans ce cas.
+            migrationBuilder.Sql(@"
+                DECLARE @types int = (SELECT COUNT(*) FROM Articles WHERE LTRIM(RTRIM(Type)) = '');
+                DECLARE @categories int = (SELECT COUNT(*) FROM Equipment WHERE LTRIM(RTRIM(Category)) = '');
+                DECLARE @tags int = (SELECT COUNT(*) FROM Articles a CROSS APPLY STRING_SPLIT(a.Tags, ',') s
+                                     WHERE LEN(LTRIM(RTRIM(s.value))) > 100);
+                IF @types + @categories + @tags > 0
+                BEGIN
+                    DECLARE @message nvarchar(2048) = CONCAT(
+                        N'Migration ModeleEvolutif annulée, aucune donnée modifiée. À corriger avant de relancer : ',
+                        @types, N' article(s) avec Articles.Type vide, ',
+                        @categories, N' matériel(s) avec Equipment.Category vide, ',
+                        @tags, N' tag(s) de plus de 100 caractères dans Articles.Tags.');
+                    THROW 50000, @message, 1;
+                END
+            ");
+
             migrationBuilder.DropForeignKey(
                 name: "FK_ArticleComments_AspNetUsers_UserId",
                 table: "ArticleComments");
@@ -263,28 +281,28 @@ namespace sleeptracker.Migrations
             // Base existante : reprend les anciens textes libres dans les nouvelles tables avant de supprimer les colonnes
             migrationBuilder.Sql(@"
                 INSERT INTO ArticleTypes (Name)
-                SELECT DISTINCT LEFT(LTRIM(RTRIM(a.Type)), 100) FROM Articles a
+                SELECT DISTINCT LTRIM(RTRIM(a.Type)) FROM Articles a
                 WHERE LTRIM(RTRIM(a.Type)) <> ''
-                  AND NOT EXISTS (SELECT 1 FROM ArticleTypes t WHERE t.Name = LEFT(LTRIM(RTRIM(a.Type)), 100));
+                  AND NOT EXISTS (SELECT 1 FROM ArticleTypes t WHERE t.Name = LTRIM(RTRIM(a.Type)));
                 UPDATE a SET TypeId = t.Id FROM Articles a
-                JOIN ArticleTypes t ON t.Name = LEFT(LTRIM(RTRIM(a.Type)), 100);
+                JOIN ArticleTypes t ON t.Name = LTRIM(RTRIM(a.Type));
 
                 INSERT INTO EquipmentCategories (Name)
-                SELECT DISTINCT LEFT(LTRIM(RTRIM(e.Category)), 100) FROM Equipment e
+                SELECT DISTINCT LTRIM(RTRIM(e.Category)) FROM Equipment e
                 WHERE LTRIM(RTRIM(e.Category)) <> ''
-                  AND NOT EXISTS (SELECT 1 FROM EquipmentCategories c WHERE c.Name = LEFT(LTRIM(RTRIM(e.Category)), 100));
+                  AND NOT EXISTS (SELECT 1 FROM EquipmentCategories c WHERE c.Name = LTRIM(RTRIM(e.Category)));
                 UPDATE e SET CategoryId = c.Id FROM Equipment e
-                JOIN EquipmentCategories c ON c.Name = LEFT(LTRIM(RTRIM(e.Category)), 100);
+                JOIN EquipmentCategories c ON c.Name = LTRIM(RTRIM(e.Category));
 
                 INSERT INTO Tags (Name)
-                SELECT DISTINCT LEFT(LTRIM(RTRIM(s.value)), 100) FROM Articles a
+                SELECT DISTINCT LTRIM(RTRIM(s.value)) FROM Articles a
                 CROSS APPLY STRING_SPLIT(a.Tags, ',') s
                 WHERE LTRIM(RTRIM(s.value)) <> ''
-                  AND NOT EXISTS (SELECT 1 FROM Tags t WHERE t.Name = LEFT(LTRIM(RTRIM(s.value)), 100));
+                  AND NOT EXISTS (SELECT 1 FROM Tags t WHERE t.Name = LTRIM(RTRIM(s.value)));
                 INSERT INTO ArticleTags (ArticleId, TagId)
                 SELECT DISTINCT a.Id, t.Id FROM Articles a
                 CROSS APPLY STRING_SPLIT(a.Tags, ',') s
-                JOIN Tags t ON t.Name = LEFT(LTRIM(RTRIM(s.value)), 100);
+                JOIN Tags t ON t.Name = LTRIM(RTRIM(s.value));
             ");
 
             migrationBuilder.DropColumn(
@@ -550,7 +568,7 @@ namespace sleeptracker.Migrations
                 UPDATE a SET Type = t.Name FROM Articles a JOIN ArticleTypes t ON t.Id = a.TypeId;
                 UPDATE e SET Category = c.Name FROM Equipment e JOIN EquipmentCategories c ON c.Id = e.CategoryId;
                 UPDATE a SET Tags = x.Tags FROM Articles a
-                JOIN (SELECT at.ArticleId, STRING_AGG(t.Name, ',') AS Tags
+                JOIN (SELECT at.ArticleId, STRING_AGG(CONVERT(nvarchar(max), t.Name), ',') AS Tags
                       FROM ArticleTags at JOIN Tags t ON t.Id = at.TagId
                       GROUP BY at.ArticleId) x ON x.ArticleId = a.Id;
             ");
