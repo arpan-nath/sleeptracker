@@ -26,10 +26,15 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
     // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language
     o.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
 });
-var connectionString =
-    builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException(
-        "Connection string 'DefaultConnection' not found.");
+// Aucune chaîne de connexion dans le dépôt : chaque développeur met la sienne dans ses user-secrets,
+// lus seulement en environnement Development (voir documentation/setup-base-de-donnees.md).
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Chaîne de connexion 'DefaultConnection' introuvable. Configurer la base locale en suivant " +
+        "documentation/setup-base-de-donnees.md (Docker + dotnet user-secrets).");
+}
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services
