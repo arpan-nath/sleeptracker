@@ -8,7 +8,7 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Developer"
-      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD}
+      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD:?Copie .env.example vers .env et choisis un mot de passe}
 
     ports:
       - "1433:1433"
