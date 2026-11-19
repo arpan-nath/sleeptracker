@@ -20,6 +20,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<CreditTransaction> CreditTransactions => Set<CreditTransaction>();
+    public DbSet<CreditPackage> CreditPackages => Set<CreditPackage>();
     public DbSet<Order> Orders => Set<Order>();
 
     public DbSet<ArticleType> ArticleTypes => Set<ArticleType>();
@@ -49,6 +50,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
         ConfigureReport(modelBuilder);
         ConfigureCreditTransaction(modelBuilder);
+        ConfigureCreditPackage(modelBuilder);
         ConfigureOrder(modelBuilder);
 
         ConfigureArticleType(modelBuilder);
@@ -275,6 +277,29 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         });
     }
 
+    private static void ConfigureCreditPackage(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<CreditPackage>();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
+
+        entity.Property(x => x.PriceUsd)
+            .HasPrecision(10, 2);
+
+        entity.ToTable(table =>
+        {
+            table.HasCheckConstraint(
+                "CK_CreditPackage_Credits",
+                "Credits > 0");
+
+            table.HasCheckConstraint(
+                "CK_CreditPackage_PriceUsd",
+                "PriceUsd >= 0");
+        });
+    }
+
     private static void ConfigureOrder(ModelBuilder modelBuilder)
     {
         var entity = modelBuilder.Entity<Order>();
@@ -295,6 +320,12 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.Orders)
             .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Restrict : un forfait déjà vendu ne peut pas être supprimé (le passer à IsActive = false)
+        entity.HasOne(x => x.CreditPackage)
+            .WithMany(x => x.Orders)
+            .HasForeignKey(x => x.CreditPackageId)
             .OnDelete(DeleteBehavior.Restrict);
 
         entity.ToTable(table =>
