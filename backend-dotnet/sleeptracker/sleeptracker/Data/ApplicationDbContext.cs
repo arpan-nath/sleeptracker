@@ -130,7 +130,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.SleepEntries)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.ToTable(table =>
         {
@@ -162,7 +163,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.HabitEntries)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.ToTable(table =>
         {
@@ -198,7 +200,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.SleepScores)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.ToTable(table =>
         {
@@ -234,7 +237,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.Reports)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.ToTable(table =>
         {
@@ -258,7 +262,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.CreditTransactions)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : transactions gardées pour la comptabilité, anonymisées (UserId mis à null)
+            .OnDelete(DeleteBehavior.SetNull);
 
         entity.ToTable(table =>
         {
@@ -315,7 +320,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.Orders)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : commandes gardées pour la comptabilité, anonymisées (UserId mis à null)
+            .OnDelete(DeleteBehavior.SetNull);
 
         // Restrict : un forfait déjà vendu ne peut pas être supprimé (le passer à IsActive = false)
         entity.HasOne(x => x.CreditPackage)
@@ -382,6 +388,9 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.Author)
             .WithMany(x => x.Articles)
             .HasForeignKey(x => x.AuthorUserId)
+            // Restrict : un admin auteur d'articles ne peut pas supprimer son compte avant que
+            // ses articles soient réattribués. Ce Restrict évite aussi un double chemin de cascade
+            // (AspNetUsers → Articles → ArticleComments / ArticleLikes), refusé par SQL Server.
             .OnDelete(DeleteBehavior.Restrict);
     }
 
@@ -421,7 +430,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.ArticleComments)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.HasOne(x => x.Article)
             .WithMany(x => x.Comments)
@@ -439,7 +449,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.ArticleLikes)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.HasOne(x => x.Article)
             .WithMany(x => x.Likes)
@@ -488,7 +499,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.EquipmentComments)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.HasOne(x => x.Equipment)
             .WithMany(x => x.Comments)
@@ -506,7 +518,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.EquipmentLikes)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.HasOne(x => x.Equipment)
             .WithMany(x => x.Likes)
@@ -534,11 +547,16 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.PerformedByUser)
             .WithMany(x => x.PerformedAuditLogs)
             .HasForeignKey(x => x.PerformedByUserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : journal gardé, anonymisé. SQL Server refuse deux actions
+            // automatiques de AuditLogs vers AspNetUsers : celle-ci reste NO ACTION en base.
+            // TODO (suppression de compte) : mettre PerformedByUserId à null avant de supprimer l'utilisateur
+            // (ExecuteUpdate), sinon la base refuse la suppression.
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
         entity.HasOne(x => x.AffectedUser)
             .WithMany(x => x.AffectedAuditLogs)
             .HasForeignKey(x => x.AffectedUserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : journal gardé, anonymisé par la base (AffectedUserId mis à null)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
