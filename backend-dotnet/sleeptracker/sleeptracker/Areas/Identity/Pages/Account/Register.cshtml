@@ -115,15 +115,9 @@
 
                 <div class="st-field">
                     <label class="form-label" asp-for="Input.TargetSleepHours">@Localizer["Sleep goal per night"]</label>
-                    <select class="form-select" asp-for="Input.TargetSleepHours" required
+                    @* Options construites côté serveur (RegisterModel.SleepHourOptions) : valeur et sélection au même format *@
+                    <select class="form-select" asp-for="Input.TargetSleepHours" asp-items="Model.SleepHourOptions" required
                             aria-invalid="@Invalid("TargetSleepHours")" aria-describedby="@DescribedBy("TargetSleepHours", "st-hours-error", "st-hours-help")">
-                        @foreach (var hours in RegisterModel.SleepHourChoices)
-                        {
-                            var value = hours.ToString(CultureInfo.InvariantCulture);
-                            <option value="@value" selected="@(value == Model.Input.TargetSleepHours)">
-                                @Localizer["{0} hours", hours.ToString("0.#", CultureInfo.CurrentCulture)]
-                            </option>
-                        }
                     </select>
                     <p class="st-help" id="st-hours-help">@Localizer["Between 4 and 12 hours. Used to score the duration of your nights."]</p>
                     @if (Error("TargetSleepHours") is { } hoursError)
