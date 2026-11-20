@@ -10,13 +10,17 @@ namespace sleeptracker.Controllers;
 
 // Réservé aux utilisateurs connectés : sans connexion, redirection vers /Identity/Account/Login.
 [Authorize]
-public class TrackingController(ISleepTrackingService sleepTracking) : Controller
+public class TrackingController(ISleepTrackingService sleepTracking, IUserClock userClock) : Controller
 {
     private const string StatusKey = "TrackingStatus";
     private const string FormPrefix = nameof(SleepTrackingViewModel.Form);
 
-    // Utilisateur connecté (garanti par [Authorize])
-    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+    // Utilisateur connecté (garanti par [Authorize]). Sans identifiant, on s'arrête net plutôt que
+    // de lire ou d'écrire des nuits sans propriétaire.
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } id
+        ? id
+        : throw new InvalidOperationException(
+            "Utilisateur connecté sans identifiant (claim NameIdentifier absent) : impossible de lire ses nuits.");
 
     [HttpGet]
     public async Task<IActionResult> Index(int? edit)
@@ -46,10 +50,10 @@ public class TrackingController(ISleepTrackingService sleepTracking) : Controlle
         }
         else
         {
-            // TODO (#13) : « aujourd'hui » dans le fuseau de l'utilisateur (AppUser.Timezone).
+            // « Aujourd'hui » dans le fuseau de l'utilisateur (date du réveil)
             form = new SleepEntryInputModel
             {
-                Date = DateOnly.FromDateTime(DateTime.Today),
+                Date = await userClock.GetTodayAsync(UserId),
                 Bedtime = new TimeOnly(23, 0),
                 WakeTime = new TimeOnly(7, 0)
             };
