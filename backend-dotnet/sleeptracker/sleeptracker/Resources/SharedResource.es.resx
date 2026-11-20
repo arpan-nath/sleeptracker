@@ -484,4 +484,151 @@
   <data name="Log in with another account" xml:space="preserve">
     <value>Iniciar sesión con otra cuenta</value>
   </data>
+  <data name="My habits" xml:space="preserve">
+    <value>Mis hábitos de vida</value>
+  </data>
+  <data name="One entry per day: caffeine, alcohol, screens, exercise, stress and naps." xml:space="preserve">
+    <value>Una entrada por día: cafeína, alcohol, pantallas, ejercicio, estrés y siestas.</value>
+  </data>
+  <data name="Edit the day of {0}" xml:space="preserve">
+    <value>Editar el día {0}</value>
+  </data>
+  <data name="The day was not saved. Check the fields marked below." xml:space="preserve">
+    <value>El día no se ha guardado. Revise los campos indicados abajo.</value>
+  </data>
+  <data name="Last caffeine" xml:space="preserve">
+    <value>Última cafeína</value>
+  </data>
+  <data name="Leave empty if you had no caffeine." xml:space="preserve">
+    <value>Déjelo vacío si no ha tomado cafeína.</value>
+  </data>
+  <data name="Alcoholic drinks" xml:space="preserve">
+    <value>Bebidas alcohólicas</value>
+  </data>
+  <data name="Screens before bed (min)" xml:space="preserve">
+    <value>Pantallas antes de dormir (min)</value>
+  </data>
+  <data name="Exercise (min)" xml:space="preserve">
+    <value>Ejercicio (min)</value>
+  </data>
+  <data name="Naps (min)" xml:space="preserve">
+    <value>Siestas (min)</value>
+  </data>
+  <data name="Stress level" xml:space="preserve">
+    <value>Nivel de estrés</value>
+  </data>
+  <data name="1 · very calm" xml:space="preserve">
+    <value>1 · mucha calma</value>
+  </data>
+  <data name="10 · very stressed" xml:space="preserve">
+    <value>10 · mucho estrés</value>
+  </data>
+  <data name="Save this day" xml:space="preserve">
+    <value>Guardar el día</value>
+  </data>
+  <data name="Habit score" xml:space="preserve">
+    <value>Puntuación de hábitos</value>
+  </data>
+  <data name="Informational" xml:space="preserve">
+    <value>Informativo</value>
+  </data>
+  <data name="Calculated for {0} from your habits." xml:space="preserve">
+    <value>Calculada para el {0} a partir de sus hábitos.</value>
+  </data>
+  <data name="It does not count in your Sleep Score." xml:space="preserve">
+    <value>No cuenta en su puntuación de sueño.</value>
+  </data>
+  <data name="Coming soon" xml:space="preserve">
+    <value>Próximamente</value>
+  </data>
+  <data name="Your habit score appears here once it is calculated for a day you have recorded." xml:space="preserve">
+    <value>Su puntuación de hábitos aparecerá aquí en cuanto se calcule para un día registrado.</value>
+  </data>
+  <data name="{0} day" xml:space="preserve">
+    <value>{0} día</value>
+  </data>
+  <data name="{0} days" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="Record your habits for today" xml:space="preserve">
+    <value>Registre sus hábitos de hoy</value>
+  </data>
+  <data name="Fill in the form to note your first day. Your history and your habit score will then appear here." xml:space="preserve">
+    <value>Rellene el formulario para anotar su primer día. Su historial y su puntuación de hábitos aparecerán luego aquí.</value>
+  </data>
+  <data name="Delete the day of {0}" xml:space="preserve">
+    <value>Eliminar el día {0}</value>
+  </data>
+  <data name="No caffeine" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="Alcohol" xml:space="preserve">
+    <value>Alcohol</value>
+  </data>
+  <data name="No drinks" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="{0} drink" xml:space="preserve">
+    <value>{0} bebida</value>
+  </data>
+  <data name="{0} drinks" xml:space="preserve">
+    <value>{0} bebidas</value>
+  </data>
+  <data name="Screens before bed" xml:space="preserve">
+    <value>Pantallas antes de dormir</value>
+  </data>
+  <data name="Exercise" xml:space="preserve">
+    <value>Ejercicio</value>
+  </data>
+  <data name="Stress" xml:space="preserve">
+    <value>Estrés</value>
+  </data>
+  <data name="Naps" xml:space="preserve">
+    <value>Siestas</value>
+  </data>
+  <data name="No nap" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="Delete this entry?" xml:space="preserve">
+    <value>¿Eliminar esta entrada?</value>
+  </data>
+  <data name="The entry of {0} will be permanently deleted." xml:space="preserve">
+    <value>La entrada del {0} se eliminará definitivamente.</value>
+  </data>
+  <data name="This day no longer exists." xml:space="preserve">
+    <value>Este día ya no existe.</value>
+  </data>
+  <data name="Day saved." xml:space="preserve">
+    <value>Día guardado.</value>
+  </data>
+  <data name="Day updated." xml:space="preserve">
+    <value>Día actualizado.</value>
+  </data>
+  <data name="Day deleted." xml:space="preserve">
+    <value>Día eliminado.</value>
+  </data>
+  <data name="The date cannot be in the future." xml:space="preserve">
+    <value>La fecha no puede ser futura.</value>
+  </data>
+  <data name="An entry already exists for this date. Edit it in the history or choose another date." xml:space="preserve">
+    <value>Ya existe una entrada para esta fecha. Edítela en el historial o elija otra fecha.</value>
+  </data>
+  <data name="Enter the date of the day." xml:space="preserve">
+    <value>Introduzca la fecha del día.</value>
+  </data>
+  <data name="Enter the number of alcoholic drinks, between 0 and 20." xml:space="preserve">
+    <value>Introduzca el número de bebidas alcohólicas, entre 0 y 20.</value>
+  </data>
+  <data name="Enter your screen time before bed, between 0 and 600 minutes." xml:space="preserve">
+    <value>Introduzca su tiempo de pantalla antes de dormir, entre 0 y 600 minutos.</value>
+  </data>
+  <data name="Enter your exercise time, between 0 and 600 minutes." xml:space="preserve">
+    <value>Introduzca su tiempo de ejercicio, entre 0 y 600 minutos.</value>
+  </data>
+  <data name="Rate your stress level from 1 to 10." xml:space="preserve">
+    <value>Indique su nivel de estrés del 1 al 10.</value>
+  </data>
+  <data name="Enter your nap time, between 0 and 300 minutes." xml:space="preserve">
+    <value>Introduzca su tiempo de siesta, entre 0 y 300 minutos.</value>
+  </data>
 </root>

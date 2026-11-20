@@ -484,4 +484,151 @@
   <data name="Log in with another account" xml:space="preserve">
     <value>Log in with another account</value>
   </data>
+  <data name="My habits" xml:space="preserve">
+    <value>My habits</value>
+  </data>
+  <data name="One entry per day: caffeine, alcohol, screens, exercise, stress and naps." xml:space="preserve">
+    <value>One entry per day: caffeine, alcohol, screens, exercise, stress and naps.</value>
+  </data>
+  <data name="Edit the day of {0}" xml:space="preserve">
+    <value>Edit the day of {0}</value>
+  </data>
+  <data name="The day was not saved. Check the fields marked below." xml:space="preserve">
+    <value>The day was not saved. Check the fields marked below.</value>
+  </data>
+  <data name="Last caffeine" xml:space="preserve">
+    <value>Last caffeine</value>
+  </data>
+  <data name="Leave empty if you had no caffeine." xml:space="preserve">
+    <value>Leave empty if you had no caffeine.</value>
+  </data>
+  <data name="Alcoholic drinks" xml:space="preserve">
+    <value>Alcoholic drinks</value>
+  </data>
+  <data name="Screens before bed (min)" xml:space="preserve">
+    <value>Screens before bed (min)</value>
+  </data>
+  <data name="Exercise (min)" xml:space="preserve">
+    <value>Exercise (min)</value>
+  </data>
+  <data name="Naps (min)" xml:space="preserve">
+    <value>Naps (min)</value>
+  </data>
+  <data name="Stress level" xml:space="preserve">
+    <value>Stress level</value>
+  </data>
+  <data name="1 · very calm" xml:space="preserve">
+    <value>1 · very calm</value>
+  </data>
+  <data name="10 · very stressed" xml:space="preserve">
+    <value>10 · very stressed</value>
+  </data>
+  <data name="Save this day" xml:space="preserve">
+    <value>Save this day</value>
+  </data>
+  <data name="Habit score" xml:space="preserve">
+    <value>Habit score</value>
+  </data>
+  <data name="Informational" xml:space="preserve">
+    <value>Informational</value>
+  </data>
+  <data name="Calculated for {0} from your habits." xml:space="preserve">
+    <value>Calculated for {0} from your habits.</value>
+  </data>
+  <data name="It does not count in your Sleep Score." xml:space="preserve">
+    <value>It does not count in your Sleep Score.</value>
+  </data>
+  <data name="Coming soon" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+  <data name="Your habit score appears here once it is calculated for a day you have recorded." xml:space="preserve">
+    <value>Your habit score appears here once it is calculated for a day you have recorded.</value>
+  </data>
+  <data name="{0} day" xml:space="preserve">
+    <value>{0} day</value>
+  </data>
+  <data name="{0} days" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="Record your habits for today" xml:space="preserve">
+    <value>Record your habits for today</value>
+  </data>
+  <data name="Fill in the form to note your first day. Your history and your habit score will then appear here." xml:space="preserve">
+    <value>Fill in the form to note your first day. Your history and your habit score will then appear here.</value>
+  </data>
+  <data name="Delete the day of {0}" xml:space="preserve">
+    <value>Delete the day of {0}</value>
+  </data>
+  <data name="No caffeine" xml:space="preserve">
+    <value>No caffeine</value>
+  </data>
+  <data name="Alcohol" xml:space="preserve">
+    <value>Alcohol</value>
+  </data>
+  <data name="No drinks" xml:space="preserve">
+    <value>No drinks</value>
+  </data>
+  <data name="{0} drink" xml:space="preserve">
+    <value>{0} drink</value>
+  </data>
+  <data name="{0} drinks" xml:space="preserve">
+    <value>{0} drinks</value>
+  </data>
+  <data name="Screens before bed" xml:space="preserve">
+    <value>Screens before bed</value>
+  </data>
+  <data name="Exercise" xml:space="preserve">
+    <value>Exercise</value>
+  </data>
+  <data name="Stress" xml:space="preserve">
+    <value>Stress</value>
+  </data>
+  <data name="Naps" xml:space="preserve">
+    <value>Naps</value>
+  </data>
+  <data name="No nap" xml:space="preserve">
+    <value>No nap</value>
+  </data>
+  <data name="Delete this entry?" xml:space="preserve">
+    <value>Delete this entry?</value>
+  </data>
+  <data name="The entry of {0} will be permanently deleted." xml:space="preserve">
+    <value>The entry of {0} will be permanently deleted.</value>
+  </data>
+  <data name="This day no longer exists." xml:space="preserve">
+    <value>This day no longer exists.</value>
+  </data>
+  <data name="Day saved." xml:space="preserve">
+    <value>Day saved.</value>
+  </data>
+  <data name="Day updated." xml:space="preserve">
+    <value>Day updated.</value>
+  </data>
+  <data name="Day deleted." xml:space="preserve">
+    <value>Day deleted.</value>
+  </data>
+  <data name="The date cannot be in the future." xml:space="preserve">
+    <value>The date cannot be in the future.</value>
+  </data>
+  <data name="An entry already exists for this date. Edit it in the history or choose another date." xml:space="preserve">
+    <value>An entry already exists for this date. Edit it in the history or choose another date.</value>
+  </data>
+  <data name="Enter the date of the day." xml:space="preserve">
+    <value>Enter the date of the day.</value>
+  </data>
+  <data name="Enter the number of alcoholic drinks, between 0 and 20." xml:space="preserve">
+    <value>Enter the number of alcoholic drinks, between 0 and 20.</value>
+  </data>
+  <data name="Enter your screen time before bed, between 0 and 600 minutes." xml:space="preserve">
+    <value>Enter your screen time before bed, between 0 and 600 minutes.</value>
+  </data>
+  <data name="Enter your exercise time, between 0 and 600 minutes." xml:space="preserve">
+    <value>Enter your exercise time, between 0 and 600 minutes.</value>
+  </data>
+  <data name="Rate your stress level from 1 to 10." xml:space="preserve">
+    <value>Rate your stress level from 1 to 10.</value>
+  </data>
+  <data name="Enter your nap time, between 0 and 300 minutes." xml:space="preserve">
+    <value>Enter your nap time, between 0 and 300 minutes.</value>
+  </data>
 </root>
