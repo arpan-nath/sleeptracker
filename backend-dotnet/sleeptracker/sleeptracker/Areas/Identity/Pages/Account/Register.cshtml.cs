@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using sleeptracker.Data;
 using sleeptracker.Enums;
 using sleeptracker.Models;
@@ -19,6 +21,7 @@ public class RegisterModel(
     ApplicationDbContext db,
     UserManager<AppUser> userManager,
     SignInManager<AppUser> signInManager,
+    IStringLocalizer<SharedResource> localizer,
     ILogger<RegisterModel> logger) : PageModel
 {
     public const string UserRole = "User";
@@ -31,15 +34,28 @@ public class RegisterModel(
     public const decimal DefaultSleepHours = 8m;
     public const int MaxGoalLength = 500;
 
+    /// <summary>
+    /// Valeur envoyée par le formulaire pour un objectif d'heures : invariante ("7.5"), toujours une décimale ("8.0").
+    /// Les options, la valeur par défaut et la valeur réaffichée passent toutes par ici : elles se comparent donc
+    /// à l'identique (un decimal garde son échelle : 4m + 0,5m + 0,5m s'écrit "5.0", alors que 5m s'écrit "5").
+    /// </summary>
+    public static string FormatSleepHours(decimal hours) => hours.ToString("0.0", CultureInfo.InvariantCulture);
+
     /// <summary>Choix de l'objectif d'heures : 4 à 12 h par pas de 0,5 h.</summary>
-    public static IEnumerable<decimal> SleepHourChoices
+    public static IReadOnlyList<decimal> SleepHourChoices { get; } =
+        Enumerable.Range(0, (int)((MaxSleepHours - MinSleepHours) / SleepHoursStep) + 1)
+            .Select(i => MinSleepHours + i * SleepHoursStep)
+            .ToList();
+
+    /// <summary>Options de la liste « Objectif par nuit », la valeur du formulaire sélectionnée (8 h par défaut).</summary>
+    public IEnumerable<SelectListItem> SleepHourOptions => SleepHourChoices.Select(h =>
     {
-        get
-        {
-            for (var h = MinSleepHours; h <= MaxSleepHours; h += SleepHoursStep)
-                yield return h;
-        }
-    }
+        var value = FormatSleepHours(h);
+        return new SelectListItem(
+            localizer["{0} hours", h.ToString("0.#", CultureInfo.CurrentCulture)],
+            value,
+            value == Input.TargetSleepHours);
+    });
 
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -72,7 +88,7 @@ public class RegisterModel(
 
         // Reçu en texte invariant ("7.5") : le binder décimal suivrait la culture de l'interface ("7,5" en français).
         [Required(ErrorMessage = "Choose your sleep goal, between 4 and 12 hours.")]
-        public string TargetSleepHours { get; set; } = DefaultSleepHours.ToString(CultureInfo.InvariantCulture);
+        public string TargetSleepHours { get; set; } = FormatSleepHours(DefaultSleepHours);
 
         [Required(ErrorMessage = "Describe your personal goal.")]
         [StringLength(MaxGoalLength, ErrorMessage = "Your goal cannot exceed 500 characters.")]
@@ -106,7 +122,10 @@ public class RegisterModel(
             ModelState.AddModelError($"{nameof(Input)}.{nameof(Input.Timezone)}", "Choose a time zone from the list.");
 
         var hours = ParseSleepHours(Input.TargetSleepHours);
-        if (!string.IsNullOrEmpty(Input.TargetSleepHours) && hours is null)
+        if (hours is not null)
+            // Réaffichage (formulaire invalide) : même écriture que les options pour rester sélectionné
+            Input.TargetSleepHours = FormatSleepHours(hours.Value);
+        else if (!string.IsNullOrEmpty(Input.TargetSleepHours))
             ModelState.AddModelError($"{nameof(Input)}.{nameof(Input.TargetSleepHours)}",
                 "Choose your sleep goal, between 4 and 12 hours.");
 
