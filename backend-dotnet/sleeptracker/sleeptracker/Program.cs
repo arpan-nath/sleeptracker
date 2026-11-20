@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using sleeptracker.Models;
 using sleeptracker.Services;
 using sleeptracker.Services.Identity;
+using sleeptracker.Services.Navigation;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -62,6 +63,8 @@ builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
 builder.Services.AddScoped<IHabitService, HabitService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IUserClock, UserClock>();
+// Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
+builder.Services.AddSingleton<RouteAvailability>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

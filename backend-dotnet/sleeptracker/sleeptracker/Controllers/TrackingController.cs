@@ -25,6 +25,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
     [HttpGet]
     public async Task<IActionResult> Index(int? edit)
     {
+        var today = await userClock.GetTodayAsync(UserId);
         SleepEntryInputModel form;
         if (edit is not null)
         {
@@ -53,19 +54,24 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
             // « Aujourd'hui » dans le fuseau de l'utilisateur (date du réveil)
             form = new SleepEntryInputModel
             {
-                Date = await userClock.GetTodayAsync(UserId),
+                Date = today,
                 Bedtime = new TimeOnly(23, 0),
                 WakeTime = new TimeOnly(7, 0)
             };
         }
 
-        return View(await BuildPageAsync(form));
+        return View(await BuildPageAsync(form, today));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] SleepEntryInputModel form)
     {
+        // Date future : comparée à « aujourd'hui » de l'utilisateur, pas à la date du serveur
+        var today = await userClock.GetTodayAsync(UserId);
+        if (form.Date is { } date && date > today)
+            ModelState.AddModelError($"{FormPrefix}.{nameof(form.Date)}", "The date cannot be in the future.");
+
         if (ModelState.IsValid)
         {
             switch (await sleepTracking.SaveAsync(UserId, form))
@@ -91,7 +97,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         }
 
         Response.StatusCode = StatusCodes.Status400BadRequest;
-        return View(nameof(Index), await BuildPageAsync(form));
+        return View(nameof(Index), await BuildPageAsync(form, today));
     }
 
     [HttpPost]
@@ -112,7 +118,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         return PartialView("_Duration", await CalculateDurationAsync(bedtime, wakeTime, sleepOnsetMinutes, awakenings));
     }
 
-    private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form)
+    private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form, DateOnly today)
     {
         var entries = await sleepTracking.GetEntriesAsync(UserId);
         return new SleepTrackingViewModel
@@ -120,7 +126,8 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
             Form = form,
             Duration = await CalculateDurationAsync(form.Bedtime, form.WakeTime, form.SleepOnsetMinutes, form.Awakenings),
             Entries = entries,
-            LatestScored = entries.FirstOrDefault(e => e.TotalScore is not null)
+            LatestScored = entries.FirstOrDefault(e => e.TotalScore is not null),
+            Today = today
         };
     }
 
