@@ -4,6 +4,7 @@
 @using System.Globalization
 @using sleeptracker.Models.ViewModels.Tracking
 @model SleepTrackingViewModel
+@inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
     ViewData["Title"] = Localizer["Sleep tracking"].Value;
 
@@ -28,6 +29,11 @@
     var editedDate = Model.IsEditing && Model.Form.Date is { } d ? NightOf(d) : null;
     // « Aujourd'hui » de l'utilisateur (son fuseau), le même que la date par défaut et la validation serveur
     var today = Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    // Liens vers des pages pas encore construites : masqués tant que leur contrôleur n'existe pas (pas de 404).
+    // TODO (#19) : « Tableau de bord » et « Voir mes tendances » réapparaissent quand DashboardController existera.
+    var hasHabits = Routes.Exists("Habits");
+    var hasDashboard = Routes.Exists("Dashboard");
 }
 
 @section Styles {
@@ -41,22 +47,31 @@
             <h1 class="st-track__title">@Localizer["Sleep tracking"]</h1>
             <p class="st-track__sub">@Localizer["One entry per night: your bedtime, your wake-up time and how you slept."]</p>
         </div>
-        <nav class="st-track__links" aria-label="@Localizer["Related pages"]">
-            <a class="btn btn-st-ghost" href="~/Tracking/Habits">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-                </svg>
-                @Localizer["Habits"]
-            </a>
-            <a class="btn btn-st-ghost" href="~/Dashboard">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>
-                </svg>
-                @Localizer["Dashboard"]
-            </a>
-        </nav>
+        @if (hasHabits || hasDashboard)
+        {
+            <nav class="st-track__links" aria-label="@Localizer["Related pages"]">
+                @if (hasHabits)
+                {
+                    <a class="btn btn-st-ghost" href="~/Tracking/Habits">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                        </svg>
+                        @Localizer["Habits"]
+                    </a>
+                }
+                @if (hasDashboard)
+                {
+                    <a class="btn btn-st-ghost" href="~/Dashboard">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>
+                        </svg>
+                        @Localizer["Dashboard"]
+                    </a>
+                }
+            </nav>
+        }
     </header>
 
     @if (status is not null)
@@ -212,7 +227,10 @@
                                 @Localizer["Night of {0}.", NightOf(latest.Date)]
                                 @Localizer["Informational score, not a medical diagnosis."]
                             </p>
-                            <a class="st-link" href="~/Dashboard">@Localizer["View my trends"]</a>
+                            @if (hasDashboard)
+                            {
+                                <a class="st-link" href="~/Dashboard">@Localizer["View my trends"]</a>
+                            }
                         </div>
                     </div>
                 </section>
