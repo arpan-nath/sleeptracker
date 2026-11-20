@@ -1,6 +1,8 @@
 // Services/Scoring/ScoreResult.cs — résultat du calculateur et détail enregistré dans SleepScore.ComponentsJson.
 // Que des records et des types valeur : deux résultats identiques sont égaux (==), ce qui sert aux tests de déterminisme.
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 
 namespace sleeptracker.Services.Scoring;
 
@@ -25,7 +27,11 @@ public sealed record ScoreDetails(
     RoutineDetails Routine,
     HabitDetails Habits)
 {
-    public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    // camelCase ; accents gardés tels quels (« données insuffisantes ») plutôt qu'échappés en \u00e9.
+    public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+    };
 }
 
 public sealed record DurationDetails(
