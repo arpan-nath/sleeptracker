@@ -41,8 +41,9 @@ builder.Services
 // TODO (#13) : remplacer FakeSleepTrackingService par le service EF (AddScoped).
 builder.Services.AddSingleton<ISleepTrackingService, FakeSleepTrackingService>();
 // Score de Sommeil : barème lu dans la section "Scoring" de appsettings.json, validé au démarrage.
+// Une clé inconnue (ex. un ancien « MaxPoints », devenu constante du moteur) bloque aussi le démarrage.
 builder.Services.AddOptions<ScoringOptions>()
-    .Bind(builder.Configuration.GetSection(ScoringOptions.SectionName))
+    .Bind(builder.Configuration.GetSection(ScoringOptions.SectionName), o => o.ErrorOnUnknownConfiguration = true)
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddSingleton<ISleepScoreCalculator, SleepScoreCalculator>();

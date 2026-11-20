@@ -1,5 +1,7 @@
 // Services/Scoring/ScoringOptions.cs — barème du Score de Sommeil, lu dans la section "Scoring" de appsettings.json.
-// Toutes les valeurs du barème vivent ici : le calculateur ne contient aucun seuil en dur.
+// Seuls les seuils, pentes et pénalités sont configurables. Les maximums de points (Durée 40, Qualité 30, Régularité 30,
+// total 100, habitudes 100) ne le sont pas : ils viennent du cahier des charges et des contraintes CHECK de SleepScore,
+// et sont des constantes du moteur (SleepScoreCalculator).
 // Les valeurs par défaut sont celles du barème v0 (documentation/scoring/hypotheses-v0.md) et doivent rester
 // identiques à appsettings.json (vérifié par un test).
 using System.ComponentModel.DataAnnotations;
@@ -48,20 +50,13 @@ public sealed class ScoringOptions : IValidatableObject
             results.Add(new ValidationResult(
                 "Scoring:Quality : EfficiencyZeroPointsPercent doit être inférieur à EfficiencyFullPointsPercent."));
 
-        if (Quality.SubjectiveMaxPoints + Quality.EfficiencyMaxPoints + Quality.RefreshmentMaxPoints > Quality.MaxPoints)
-            results.Add(new ValidationResult(
-                "Scoring:Quality : la somme des maximums (subjective + efficacité + repos) dépasse MaxPoints."));
-
         if (Routine.FullPointsMaxStdDevMinutes >= Routine.ZeroPointsMinStdDevMinutes)
             results.Add(new ValidationResult(
                 "Scoring:Routine : FullPointsMaxStdDevMinutes doit être inférieur à ZeroPointsMinStdDevMinutes."));
 
-        if (Routine.BedtimeMaxPoints + Routine.WakeTimeMaxPoints > Routine.MaxPoints)
+        if (Routine.InsufficientDataPoints > SleepScoreCalculator.MaxRoutinePoints)
             results.Add(new ValidationResult(
-                "Scoring:Routine : BedtimeMaxPoints + WakeTimeMaxPoints dépasse MaxPoints."));
-
-        if (Routine.InsufficientDataPoints > Routine.MaxPoints)
-            results.Add(new ValidationResult("Scoring:Routine : InsufficientDataPoints dépasse MaxPoints."));
+                $"Scoring:Routine : InsufficientDataPoints dépasse le maximum de la régularité ({SleepScoreCalculator.MaxRoutinePoints})."));
 
         if (Routine.MinimumNights > Routine.WindowDays)
             results.Add(new ValidationResult("Scoring:Routine : MinimumNights dépasse WindowDays."));
@@ -77,9 +72,6 @@ public sealed class ScoringOptions : IValidatableObject
 /// <summary>Durée (0-40) : écart entre la durée réelle et l'objectif de l'utilisateur.</summary>
 public sealed class DurationScoringOptions
 {
-    [Range(0, 100)]
-    public decimal MaxPoints { get; set; } = 40;
-
     /// <summary>Écart (minutes) jusqu'auquel tous les points sont donnés.</summary>
     [Range(0, 1440)]
     public int FullPointsMaxDeviationMinutes { get; set; } = 30;
@@ -92,18 +84,9 @@ public sealed class DurationScoringOptions
 /// <summary>Qualité (0-30) = subjective + efficacité + sensation de repos.</summary>
 public sealed class QualityScoringOptions
 {
-    [Range(0, 100)]
-    public decimal MaxPoints { get; set; } = 30;
-
-    /// <summary>Points par point de QualityRating (1-10).</summary>
+    /// <summary>Points par point de QualityRating (1-10), plafonnés à 15.</summary>
     [Range(0, 100)]
     public decimal SubjectivePointsPerRating { get; set; } = 1.5m;
-
-    [Range(0, 100)]
-    public decimal SubjectiveMaxPoints { get; set; } = 15;
-
-    [Range(0, 100)]
-    public decimal EfficiencyMaxPoints { get; set; } = 10;
 
     /// <summary>Efficacité (durée réelle ÷ temps au lit, en %) à partir de laquelle tous les points sont donnés.</summary>
     [Range(0, 100)]
@@ -113,20 +96,14 @@ public sealed class QualityScoringOptions
     [Range(0, 100)]
     public decimal EfficiencyZeroPointsPercent { get; set; } = 65;
 
-    /// <summary>Points par point de RefreshmentRating (1-10).</summary>
+    /// <summary>Points par point de RefreshmentRating (1-10), plafonnés à 5.</summary>
     [Range(0, 100)]
     public decimal RefreshmentPointsPerRating { get; set; } = 0.5m;
-
-    [Range(0, 100)]
-    public decimal RefreshmentMaxPoints { get; set; } = 5;
 }
 
 /// <summary>Régularité (0-30) : écart-type des heures de coucher et de lever sur une fenêtre de jours.</summary>
 public sealed class RoutineScoringOptions
 {
-    [Range(0, 100)]
-    public decimal MaxPoints { get; set; } = 30;
-
     /// <summary>Nombre de jours de la fenêtre, se terminant à la date de la nuit (incluse).</summary>
     [Range(1, 366)]
     public int WindowDays { get; set; } = 14;
@@ -135,18 +112,13 @@ public sealed class RoutineScoringOptions
     [Range(1, 366)]
     public int MinimumNights { get; set; } = 3;
 
+    /// <summary>Points de régularité donnés faute de données (au plus 30, le maximum de la régularité).</summary>
     [Range(0, 100)]
     public decimal InsufficientDataPoints { get; set; } = 15;
 
     /// <summary>Heure de début de la « journée » pour comparer des heures qui traversent minuit (18 → 18 h).</summary>
     [Range(0, 23)]
     public int DayStartHour { get; set; } = 18;
-
-    [Range(0, 100)]
-    public decimal BedtimeMaxPoints { get; set; } = 15;
-
-    [Range(0, 100)]
-    public decimal WakeTimeMaxPoints { get; set; } = 15;
 
     /// <summary>Écart-type (minutes) jusqu'auquel tous les points sont donnés (coucher et lever).</summary>
     [Range(0, 1440)]
@@ -157,12 +129,9 @@ public sealed class RoutineScoringOptions
     public int ZeroPointsMinStdDevMinutes { get; set; } = 90;
 }
 
-/// <summary>Score d'habitudes (0-100, informatif) : MaxScore moins les pénalités, planché à 0.</summary>
+/// <summary>Score d'habitudes (0-100, informatif) : 100 moins les pénalités, planché à 0.</summary>
 public sealed class HabitScoringOptions
 {
-    [Range(0, 1000)]
-    public decimal MaxScore { get; set; } = 100;
-
     /// <summary>Caféine strictement après cette heure → pénalité. Une caféine avant cette heure n'est pas pénalisée.</summary>
     public TimeOnly CaffeineCutoff { get; set; } = new(14, 0);
 

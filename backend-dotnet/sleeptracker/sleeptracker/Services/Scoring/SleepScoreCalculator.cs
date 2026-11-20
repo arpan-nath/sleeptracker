@@ -1,5 +1,7 @@
 // Services/Scoring/SleepScoreCalculator.cs — moteur de score déterministe (cahier des charges, section 6).
-// Aucun seuil en dur : tout le barème vient de ScoringOptions (section "Scoring" de appsettings.json).
+// Seuils, pentes et pénalités : ScoringOptions (section "Scoring" de appsettings.json).
+// Maximums de points : constantes ci-dessous, fixées par le cahier des charges (section 6) et par les contraintes
+// CHECK de SleepScore (CK_SleepScore_*) ; une configuration ne peut donc pas produire un score refusé par la base.
 // Calculs en decimal (pas d'erreur d'arrondi binaire sur les .5) ; seule la racine carrée de l'écart-type passe par double.
 using Microsoft.Extensions.Options;
 using sleeptracker.Models;
@@ -8,6 +10,18 @@ namespace sleeptracker.Services.Scoring;
 
 public sealed class SleepScoreCalculator(IOptions<ScoringOptions> options) : ISleepScoreCalculator
 {
+    // ---- Maximums (cahier des charges, section 6 ; CK_SleepScore_* en base) ------------------------------
+    public const int MaxDurationPoints = 40;          // CK_SleepScore_DurationScore : 0-40
+    public const int MaxQualityPoints = 30;           // CK_SleepScore_QualityScore : 0-30
+    public const int MaxSubjectivePoints = 15;        //   dont qualité subjective
+    public const int MaxEfficiencyPoints = 10;        //   dont efficacité
+    public const int MaxRefreshmentPoints = 5;        //   dont sensation de repos
+    public const int MaxRoutinePoints = 30;           // CK_SleepScore_RoutineScore : 0-30
+    public const int MaxBedtimePoints = 15;           //   dont régularité du coucher
+    public const int MaxWakeTimePoints = 15;          //   dont régularité du lever
+    public const int MaxTotalScore = 100;             // CK_SleepScore_TotalScore : 0-100
+    public const int MaxHabitScore = 100;             // CK_SleepScore_HabitScore : 0-100
+
     /// <summary>Note du détail quand la fenêtre de régularité contient trop peu de nuits.</summary>
     public const string InsufficientDataNote = "données insuffisantes";
 
@@ -39,24 +53,24 @@ public sealed class SleepScoreCalculator(IOptions<ScoringOptions> options) : ISl
         var targetMinutes = targetSleepHours * (decimal)TimeSpan.FromHours(1).TotalMinutes;
         var deviation = Math.Abs(actualSleep - targetMinutes);
         var durationPoints = Decreasing(deviation, duration.FullPointsMaxDeviationMinutes,
-            duration.ZeroPointsMinDeviationMinutes, duration.MaxPoints);
+            duration.ZeroPointsMinDeviationMinutes, MaxDurationPoints);
 
         // ---- Qualité = subjective + efficacité + repos -------------------------------------------------
         var quality = _options.Quality;
-        var subjectivePoints = Capped(night.QualityRating * quality.SubjectivePointsPerRating, quality.SubjectiveMaxPoints);
+        var subjectivePoints = Capped(night.QualityRating * quality.SubjectivePointsPerRating, MaxSubjectivePoints);
         var efficiencyPercent = actualSleep / timeInBed * Percent;
         var efficiencyPoints = Increasing(efficiencyPercent, quality.EfficiencyZeroPointsPercent,
-            quality.EfficiencyFullPointsPercent, quality.EfficiencyMaxPoints);
-        var refreshmentPoints = Capped(night.RefreshmentRating * quality.RefreshmentPointsPerRating, quality.RefreshmentMaxPoints);
+            quality.EfficiencyFullPointsPercent, MaxEfficiencyPoints);
+        var refreshmentPoints = Capped(night.RefreshmentRating * quality.RefreshmentPointsPerRating, MaxRefreshmentPoints);
         var qualityPoints = subjectivePoints + efficiencyPoints + refreshmentPoints;
 
         // ---- Régularité --------------------------------------------------------------------------------
         var routineDetails = CalculateRoutine(night, routineEntries);
 
         // ---- Arrondi : chaque composante une seule fois, puis bornée à son maximum -----------------------
-        var durationScore = RoundAndClamp(durationPoints, duration.MaxPoints);
-        var qualityScore = RoundAndClamp(qualityPoints, quality.MaxPoints);
-        var routineScore = RoundAndClamp(routineDetails.Points, _options.Routine.MaxPoints);
+        var durationScore = RoundAndClamp(durationPoints, MaxDurationPoints);
+        var qualityScore = RoundAndClamp(qualityPoints, MaxQualityPoints);
+        var routineScore = RoundAndClamp(routineDetails.Points, MaxRoutinePoints);
 
         var (habitScore, habitDetails) = CalculateHabits(habit);
 
@@ -109,9 +123,9 @@ public sealed class SleepScoreCalculator(IOptions<ScoringOptions> options) : ISl
         var wakeTimeStdDev = PopulationStdDev(nights.Select(n => SinceDayStart(n.WakeTime)).ToList());
 
         var bedtimePoints = Decreasing(bedtimeStdDev, routine.FullPointsMaxStdDevMinutes,
-            routine.ZeroPointsMinStdDevMinutes, routine.BedtimeMaxPoints);
+            routine.ZeroPointsMinStdDevMinutes, MaxBedtimePoints);
         var wakeTimePoints = Decreasing(wakeTimeStdDev, routine.FullPointsMaxStdDevMinutes,
-            routine.ZeroPointsMinStdDevMinutes, routine.WakeTimeMaxPoints);
+            routine.ZeroPointsMinStdDevMinutes, MaxWakeTimePoints);
 
         return new RoutineDetails(windowStart, windowEnd, nights.Count, InsufficientData: false, null,
             bedtimeStdDev, wakeTimeStdDev, bedtimePoints, wakeTimePoints, bedtimePoints + wakeTimePoints);
@@ -134,8 +148,8 @@ public sealed class SleepScoreCalculator(IOptions<ScoringOptions> options) : ISl
         var nap = habit.NapMinutes > h.NapMaxMinutes ? h.NapPenalty : 0m;
         var exercise = habit.ExerciseMinutes <= 0 ? h.NoExercisePenalty : 0m;
 
-        var score = Math.Max(0m, h.MaxScore - (caffeine + alcohol + screen + stress + nap + exercise));
-        return (RoundAndClamp(score, h.MaxScore),
+        var score = Math.Max(0m, MaxHabitScore - (caffeine + alcohol + screen + stress + nap + exercise));
+        return (RoundAndClamp(score, MaxHabitScore),
             new HabitDetails(HabitScoreAvailable: true, caffeine, alcohol, screen, stress, nap, exercise));
     }
 
@@ -162,8 +176,8 @@ public sealed class SleepScoreCalculator(IOptions<ScoringOptions> options) : ISl
 
     private static decimal Capped(decimal points, decimal max) => Math.Clamp(points, 0m, max);
 
-    private static int RoundAndClamp(decimal points, decimal max) =>
-        (int)Math.Clamp(Math.Round(points, MidpointRounding.AwayFromZero), 0m, Math.Floor(max));
+    private static int RoundAndClamp(decimal points, int max) =>
+        (int)Math.Clamp(Math.Round(points, MidpointRounding.AwayFromZero), 0m, max);
 
     private static decimal PopulationStdDev(IReadOnlyList<decimal> values)
     {

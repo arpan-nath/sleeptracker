@@ -42,13 +42,49 @@ public class ScoringOptionsTests
         Assert.Contains("Scoring:Routine", result.FailureMessage);
     }
 
-    [Fact]
-    public void Maximums_de_qualite_superieurs_au_total_sont_refuses()
+    // Seuils incohérents : seuil bas ≥ seuil haut, pourcentage hors de 0 à 100, minutes négatives, points au-delà du maximum.
+    public static TheoryData<string, Action<ScoringOptions>> Incoherences() => new()
+    {
+        { "FullPointsMaxDeviationMinutes", o => o.Duration.FullPointsMaxDeviationMinutes = 180 },  // = ZeroPointsMin (180)
+        { "EfficiencyZeroPointsPercent", o => o.Quality.EfficiencyZeroPointsPercent = 85 },        // = EfficiencyFull (85)
+        { "EfficiencyZeroPointsPercent", o => o.Quality.EfficiencyZeroPointsPercent = 90 },        // > EfficiencyFull
+        { "FullPointsMaxStdDevMinutes", o => o.Routine.FullPointsMaxStdDevMinutes = 120 },         // > ZeroPointsMin (90)
+        { "ScreenModerateMinMinutes", o => o.Habits.ScreenModerateMinMinutes = 61 },              // > ScreenModerateMax (60)
+        { "MinimumNights", o => o.Routine.MinimumNights = 15 },                                    // > WindowDays (14)
+        { "EfficiencyFullPointsPercent", o => o.Quality.EfficiencyFullPointsPercent = 101 },
+        { "EfficiencyZeroPointsPercent", o => o.Quality.EfficiencyZeroPointsPercent = -1 },
+        { "MinutesPerAwakening", o => o.MinutesPerAwakening = -5 },
+        { "FullPointsMaxDeviationMinutes", o => o.Duration.FullPointsMaxDeviationMinutes = -1 },
+        { "ZeroPointsMinStdDevMinutes", o => o.Routine.ZeroPointsMinStdDevMinutes = -30 },
+        { "ScreenModerateMinMinutes", o => o.Habits.ScreenModerateMinMinutes = -1 },
+        { "NapMaxMinutes", o => o.Habits.NapMaxMinutes = -10 },
+        { "InsufficientDataPoints", o => o.Routine.InsufficientDataPoints = 31 },                  // > maximum de la régularité (30)
+        { "CaffeinePenalty", o => o.Habits.CaffeinePenalty = -1 }
+    };
+
+    [Theory]
+    [MemberData(nameof(Incoherences))]
+    public void Valeur_incoherente_est_refusee(string champ, Action<ScoringOptions> change)
     {
         var options = new ScoringOptions();
-        options.Quality.SubjectiveMaxPoints = 20; // 20 + 10 + 5 > 30
+        change(options);
 
-        Assert.True(Validate(options).Failed);
+        var result = Validate(options);
+
+        Assert.True(result.Failed);
+        Assert.Contains(champ, result.FailureMessage);
+    }
+
+    [Fact]
+    public void Un_maximum_de_points_en_configuration_est_refuse()
+    {
+        // Les maximums sont des constantes du moteur : une ancienne clé « MaxPoints » ne doit pas passer inaperçue.
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Scoring:Duration:MaxPoints"] = "50" })
+            .Build();
+
+        Assert.Throws<InvalidOperationException>(() =>
+            configuration.GetSection(ScoringOptions.SectionName).Get<ScoringOptions>(o => o.ErrorOnUnknownConfiguration = true));
     }
 
     [Fact]
