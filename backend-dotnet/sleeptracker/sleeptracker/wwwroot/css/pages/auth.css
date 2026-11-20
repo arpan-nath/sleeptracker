@@ -1,0 +1,129 @@
+/* wwwroot/css/pages/auth.css — pages Identity (inscription, connexion, déconnexion, accès refusé).
+   Structure des templates documentation/templates/inscription/ et login/, migrée vers les tokens :
+   aucune couleur en dur, uniquement var(--st-*) et var(--bs-*). */
+
+.st-auth {
+    max-width: 30rem;
+    padding-block: clamp(28px, 5vw, 56px) clamp(40px, 6vw, 72px);
+}
+.st-auth--wide { max-width: 36rem; }
+
+/* ---------- En-tête : logo, titre, sous-titre ---------- */
+.st-auth__head { text-align: center; margin-bottom: clamp(20px, 3vw, 28px); }
+.st-auth__logo {
+    width: 52px; height: 52px; border-radius: 14px;
+    margin: 0 auto 18px;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--st-brand) 28%, transparent);
+}
+.st-auth__title {
+    font-family: var(--st-font-brand);
+    font-weight: 700;
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);
+    letter-spacing: -.01em; line-height: 1.1;
+    text-wrap: balance;
+    margin-bottom: 10px;
+}
+.st-auth__sub { color: var(--st-muted); font-size: 1.05rem; margin: 0 auto; max-width: 34ch; text-wrap: pretty; }
+
+/* ---------- Carte (même rayon et même ombre que le tableau de bord) ---------- */
+.st-auth__card {
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+    padding: clamp(20px, 4vw, 36px);
+}
+
+/* Sous-titres de sections du formulaire : plus d'espace au-dessus qu'en dessous */
+.st-auth__section {
+    font-size: 1.05rem; font-weight: 700;
+    margin: 28px 0 14px; padding-top: 22px;
+    border-top: 1px solid var(--bs-border-color);
+}
+.st-auth__section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.st-auth__grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    column-gap: 16px; align-items: start;
+}
+
+/* ---------- Champs ---------- */
+.st-auth .st-field { margin-bottom: 18px; min-width: 0; }
+.st-auth .form-label { font-weight: 600; margin-bottom: 6px; }
+.st-auth .form-control,
+.st-auth .form-select {
+    min-height: var(--st-touch);
+    border-color: var(--st-control-border);
+    border-radius: var(--st-radius-control);
+}
+.st-auth textarea.form-control { min-height: 5.5rem; resize: vertical; }
+.st-auth .form-control:focus,
+.st-auth .form-select:focus {
+    border-color: var(--bs-link-color);
+    box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+}
+.st-auth [aria-invalid="true"] { border-color: var(--bs-form-invalid-border-color); }
+
+.st-help { margin: 6px 0 0; font-size: .875rem; color: var(--st-muted); }
+.st-error {
+    margin: 6px 0 0;
+    font-size: .875rem; font-weight: 600;
+    color: var(--bs-danger-text-emphasis);
+}
+
+/* Mot de passe + bouton œil (affiché par auth.js) */
+.st-password { position: relative; }
+.st-password.has-toggle .form-control { padding-right: calc(var(--st-touch) + 4px); }
+.st-password__toggle {
+    position: absolute; top: 0; right: 0;
+    width: var(--st-touch); height: var(--st-touch);
+    display: grid; place-items: center;
+    background: none; border: 0; border-radius: var(--st-radius-control);
+    color: var(--st-muted); cursor: pointer;
+}
+.st-password__toggle:hover { color: var(--bs-body-color); }
+.st-password__toggle[aria-pressed="true"] { color: var(--bs-link-color); }
+.st-password__toggle:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: -4px; }
+
+/* Cases à cocher : cible confortable, case aux couleurs de la marque */
+.st-check { display: flex; gap: 10px; align-items: flex-start; padding-left: 0; min-height: var(--st-touch); }
+.st-check .form-check-input {
+    flex: none; float: none; margin: 2px 0 0;
+    width: 1.25rem; height: 1.25rem;
+    border-color: var(--st-control-border);
+}
+.st-check .form-check-input:checked { background-color: var(--st-brand-strong); border-color: var(--st-brand-strong); }
+.st-check .form-check-input:focus { border-color: var(--bs-link-color); box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+.st-check .form-check-label { line-height: 1.45; }
+
+/* ---------- Ligne d'options (se souvenir de moi) ---------- */
+.st-auth__options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 18px; }
+.st-auth__options .st-check { min-height: 0; align-items: center; }
+.st-auth__options .st-check .form-check-input { margin-top: 0; }
+
+/* ---------- Bouton principal et notes ---------- */
+.st-auth__submit { width: 100%; min-height: calc(var(--st-touch) + 4px); font-size: 1.05rem; }
+.st-auth__submit:disabled { opacity: .7; cursor: progress; }
+.st-auth__note { margin: 12px 0 0; text-align: center; font-size: .9rem; color: var(--st-muted); }
+.st-auth__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.st-auth__actions .btn { flex: 1 1 12rem; min-height: var(--st-touch); }
+
+.st-auth__switch { margin: 20px 0 0; text-align: center; color: var(--st-muted); }
+.st-auth__switch a,
+.st-auth__text a { font-weight: 600; text-underline-offset: 3px; }
+.st-auth a:not(.btn):focus-visible {
+    outline: 2px solid var(--bs-link-color); outline-offset: 3px; border-radius: 4px;
+}
+.st-auth__text { margin: 0 0 20px; color: var(--st-muted); text-wrap: pretty; }
+
+/* ---------- Messages ---------- */
+.st-status {
+    margin: 0 0 20px; padding: 10px 14px; border-radius: 10px;
+    background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis);
+    border: 1px solid var(--bs-success-border-subtle);
+    font-weight: 600;
+}
+.st-status--error {
+    background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis);
+    border-color: var(--bs-danger-border-subtle);
+}

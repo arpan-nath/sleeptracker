@@ -1,0 +1,193 @@
+@page
+@* Areas/Identity/Pages/Account/Register.cshtml — inscription. Structure reprise de documentation/templates/inscription/,
+   migrée vers les tokens --st-* / --bs-* (wwwroot/css/pages/auth.css). *@
+@using System.Globalization
+@model RegisterModel
+@{
+    ViewData["Title"] = Localizer["Sign up"].Value;
+
+    // Erreurs de validation : chaque champ porte aria-invalid et pointe vers son message (aria-describedby)
+    string? Error(string field) =>
+        ViewData.ModelState.TryGetValue($"Input.{field}", out var state) && state.Errors.Count > 0
+            ? Localizer[state.Errors[0].ErrorMessage].Value
+            : null;
+    string? Invalid(string field) => Error(field) is null ? null : "true";
+    string? DescribedBy(string field, string errorId, string? helpId = null)
+    {
+        var ids = new[] { helpId, Error(field) is null ? null : errorId }.Where(id => id is not null);
+        var joined = string.Join(' ', ids);
+        return joined.Length == 0 ? null : joined;
+    }
+
+    var formErrors = ViewData.ModelState.TryGetValue(string.Empty, out var formState)
+        ? formState.Errors.Select(e => Localizer[e.ErrorMessage].Value).ToList()
+        : new List<string>();
+    if (Model.FormError is not null)
+    {
+        formErrors.Add(Localizer[Model.FormError].Value);
+    }
+    var hasErrors = !ViewData.ModelState.IsValid || Model.FormError is not null;
+    var today = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-auth st-auth--wide">
+    <header class="st-auth__head">
+        <span class="st-brand__icon st-auth__logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+        </span>
+        <h1 class="st-auth__title">@Localizer["Join us"]</h1>
+        <p class="st-auth__sub">@Localizer["Create your free account and start tracking your nights."]</p>
+    </header>
+
+    <section class="st-auth__card" aria-labelledby="st-account-title">
+        @if (hasErrors)
+        {
+            <div class="st-status st-status--error" role="alert">
+                <p class="mb-0">@Localizer["Your account was not created. Check the fields marked below."]</p>
+                @foreach (var formError in formErrors)
+                {
+                    <p class="mb-0 mt-1">@formError</p>
+                }
+            </div>
+        }
+
+        <form method="post" novalidate data-st-auth-form>
+            <h2 class="st-auth__section" id="st-account-title">@Localizer["Your account"]</h2>
+
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.Email">@Localizer["Email address"]</label>
+                <input class="form-control" type="email" asp-for="Input.Email" autocomplete="email" required
+                       spellcheck="false" autocapitalize="off"
+                       aria-invalid="@Invalid("Email")" aria-describedby="@DescribedBy("Email", "st-email-error")"/>
+                @if (Error("Email") is { } emailError)
+                {
+                    <p class="st-error" id="st-email-error">@emailError</p>
+                }
+            </div>
+
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.Password">@Localizer["Password"]</label>
+                <div class="st-password" data-st-password>
+                    <input class="form-control" asp-for="Input.Password" autocomplete="new-password" required minlength="8"
+                           aria-invalid="@Invalid("Password")" aria-describedby="@DescribedBy("Password", "st-password-error", "st-password-help")"/>
+                    <partial name="_PasswordToggle"/>
+                </div>
+                <p class="st-help" id="st-password-help">@Localizer["At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol."]</p>
+                @if (Error("Password") is { } passwordError)
+                {
+                    <p class="st-error" id="st-password-error">@passwordError</p>
+                }
+            </div>
+
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.ConfirmPassword">@Localizer["Confirm the password"]</label>
+                <div class="st-password" data-st-password>
+                    <input class="form-control" asp-for="Input.ConfirmPassword" autocomplete="new-password" required
+                           aria-invalid="@Invalid("ConfirmPassword")" aria-describedby="@DescribedBy("ConfirmPassword", "st-confirm-error")"/>
+                    <partial name="_PasswordToggle"/>
+                </div>
+                @if (Error("ConfirmPassword") is { } confirmError)
+                {
+                    <p class="st-error" id="st-confirm-error">@confirmError</p>
+                }
+            </div>
+
+            <h2 class="st-auth__section">@Localizer["Your sleep"]</h2>
+
+            <div class="st-auth__grid">
+                <div class="st-field">
+                    <label class="form-label" asp-for="Input.DateOfBirth">@Localizer["Date of birth"]</label>
+                    <input class="form-control" type="date" asp-for="Input.DateOfBirth" asp-format="{0:yyyy-MM-dd}"
+                           min="1900-01-01" max="@today" autocomplete="bday" required
+                           aria-invalid="@Invalid("DateOfBirth")" aria-describedby="@DescribedBy("DateOfBirth", "st-birth-error")"/>
+                    @if (Error("DateOfBirth") is { } birthError)
+                    {
+                        <p class="st-error" id="st-birth-error">@birthError</p>
+                    }
+                </div>
+
+                <div class="st-field">
+                    <label class="form-label" asp-for="Input.TargetSleepHours">@Localizer["Sleep goal per night"]</label>
+                    <select class="form-select" asp-for="Input.TargetSleepHours" required
+                            aria-invalid="@Invalid("TargetSleepHours")" aria-describedby="@DescribedBy("TargetSleepHours", "st-hours-error", "st-hours-help")">
+                        @foreach (var hours in RegisterModel.SleepHourChoices)
+                        {
+                            var value = hours.ToString(CultureInfo.InvariantCulture);
+                            <option value="@value" selected="@(value == Model.Input.TargetSleepHours)">
+                                @Localizer["{0} hours", hours.ToString("0.#", CultureInfo.CurrentCulture)]
+                            </option>
+                        }
+                    </select>
+                    <p class="st-help" id="st-hours-help">@Localizer["Between 4 and 12 hours. Used to score the duration of your nights."]</p>
+                    @if (Error("TargetSleepHours") is { } hoursError)
+                    {
+                        <p class="st-error" id="st-hours-error">@hoursError</p>
+                    }
+                </div>
+            </div>
+
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.Timezone">@Localizer["Time zone"]</label>
+                <select class="form-select" asp-for="Input.Timezone" required
+                        aria-invalid="@Invalid("Timezone")" aria-describedby="@DescribedBy("Timezone", "st-timezone-error", "st-timezone-help")">
+                    @foreach (var zone in TimeZoneCatalog.All)
+                    {
+                        <option value="@zone.Id" selected="@(zone.Id == Model.Input.Timezone)">@zone.Label</option>
+                    }
+                </select>
+                <p class="st-help" id="st-timezone-help">@Localizer["Used to know which day each night belongs to."]</p>
+                @if (Error("Timezone") is { } timezoneError)
+                {
+                    <p class="st-error" id="st-timezone-error">@timezoneError</p>
+                }
+            </div>
+
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.Goal">@Localizer["Personal goal"]</label>
+                <textarea class="form-control" asp-for="Input.Goal" rows="3" maxlength="@RegisterModel.MaxGoalLength" required
+                          aria-invalid="@Invalid("Goal")" aria-describedby="@DescribedBy("Goal", "st-goal-error", "st-goal-help")"></textarea>
+                <p class="st-help" id="st-goal-help">@Localizer["For example: fall asleep before 11 p.m. on weeknights. 500 characters maximum."]</p>
+                @if (Error("Goal") is { } goalError)
+                {
+                    <p class="st-error" id="st-goal-error">@goalError</p>
+                }
+            </div>
+
+            <h2 class="st-auth__section">@Localizer["Consent"]</h2>
+
+            <div class="st-field">
+                <div class="form-check st-check">
+                    <input class="form-check-input" type="checkbox" asp-for="Input.AcceptSleepDataProcessing" required
+                           aria-invalid="@Invalid("AcceptSleepDataProcessing")"
+                           aria-describedby="@DescribedBy("AcceptSleepDataProcessing", "st-consent-error")"/>
+                    <label class="form-check-label" asp-for="Input.AcceptSleepDataProcessing">
+                        @Localizer["I agree that my sleep data is processed for tracking, never for a medical diagnosis."]
+                    </label>
+                </div>
+                @if (Error("AcceptSleepDataProcessing") is { } consentError)
+                {
+                    <p class="st-error" id="st-consent-error">@consentError</p>
+                }
+            </div>
+
+            <button type="submit" class="btn btn-st st-auth__submit" data-st-submit>@Localizer["Create my account"]</button>
+            <p class="st-auth__note">@Localizer["Your account includes 10 free credits for premium reports."]</p>
+        </form>
+    </section>
+
+    <p class="st-auth__switch">
+        @Localizer["Already have an account?"]
+        <a asp-page="./Login">@Localizer["Log in"]</a>
+    </p>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/auth.js" asp-append-version="true"></script>
+}
