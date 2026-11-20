@@ -6,6 +6,7 @@ using sleeptracker.Data.Seed;
 using Microsoft.AspNetCore.Identity;
 using sleeptracker.Models;
 using sleeptracker.Services;
+using sleeptracker.Services.Scoring;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -39,6 +40,11 @@ builder.Services
 // Services métier. Pour l'instant des données d'exemple en mémoire :
 // TODO (#13) : remplacer FakeSleepTrackingService par le service EF (AddScoped).
 builder.Services.AddSingleton<ISleepTrackingService, FakeSleepTrackingService>();
+// Score de Sommeil : barème lu dans la section "Scoring" de appsettings.json, validé au démarrage.
+builder.Services.AddOptions<ScoringOptions>()
+    .Bind(builder.Configuration.GetSection(ScoringOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
