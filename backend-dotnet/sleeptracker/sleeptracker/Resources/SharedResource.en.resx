@@ -439,4 +439,49 @@
   <data name="The password must contain at least one uppercase letter." xml:space="preserve">
     <value>The password must contain at least one uppercase letter.</value>
   </data>
+  <data name="Welcome back!" xml:space="preserve">
+    <value>Welcome back!</value>
+  </data>
+  <data name="Log in to access your sleep space." xml:space="preserve">
+    <value>Log in to access your sleep space.</value>
+  </data>
+  <data name="Remember me" xml:space="preserve">
+    <value>Remember me</value>
+  </data>
+  <data name="No account yet?" xml:space="preserve">
+    <value>No account yet?</value>
+  </data>
+  <data name="Sign up for free" xml:space="preserve">
+    <value>Sign up for free</value>
+  </data>
+  <data name="Enter your password." xml:space="preserve">
+    <value>Enter your password.</value>
+  </data>
+  <data name="Incorrect email address or password." xml:space="preserve">
+    <value>Incorrect email address or password.</value>
+  </data>
+  <data name="Too many failed attempts. Your account is locked for {0} minutes." xml:space="preserve">
+    <value>Too many failed attempts. Your account is locked for {0} minutes.</value>
+  </data>
+  <data name="Do you want to log out of SleepTrack on this device?" xml:space="preserve">
+    <value>Do you want to log out of SleepTrack on this device?</value>
+  </data>
+  <data name="You are logged out." xml:space="preserve">
+    <value>You are logged out.</value>
+  </data>
+  <data name="Back to home" xml:space="preserve">
+    <value>Back to home</value>
+  </data>
+  <data name="Access denied" xml:space="preserve">
+    <value>Access denied</value>
+  </data>
+  <data name="Your account does not have access to this page." xml:space="preserve">
+    <value>Your account does not have access to this page.</value>
+  </data>
+  <data name="If you think this is a mistake, log in with another account or go back to the home page." xml:space="preserve">
+    <value>If you think this is a mistake, log in with another account or go back to the home page.</value>
+  </data>
+  <data name="Log in with another account" xml:space="preserve">
+    <value>Log in with another account</value>
+  </data>
 </root>
