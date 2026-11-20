@@ -65,6 +65,8 @@ public class TrackingController(ISleepTrackingService sleepTracking) : Controlle
             switch (await sleepTracking.SaveAsync(UserId, form))
             {
                 case SleepEntrySaveResult.Saved:
+                    // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(UserId, form.Date) quand le service EF (#13)
+                    // remplacera le faux service ; si la date d'une nuit modifiée change, recalculer aussi l'ancienne date.
                     TempData[StatusKey] = form.Id is null ? "Night saved." : "Night updated.";
                     return RedirectToAction(nameof(Index));
 
@@ -93,6 +95,8 @@ public class TrackingController(ISleepTrackingService sleepTracking) : Controlle
     public async Task<IActionResult> Delete(int id)
     {
         var deleted = await sleepTracking.DeleteAsync(UserId, id);
+        // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(UserId, date de la nuit supprimée) : supprime son score
+        // et recalcule la régularité des nuits suivantes.
         TempData[StatusKey] = deleted ? "Night deleted." : "This night no longer exists.";
         return RedirectToAction(nameof(Index));
     }
