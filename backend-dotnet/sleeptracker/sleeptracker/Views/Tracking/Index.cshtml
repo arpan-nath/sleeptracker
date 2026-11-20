@@ -26,7 +26,8 @@
     var hasErrors = !ViewData.ModelState.IsValid;
     var status = TempData["TrackingStatus"] as string;
     var editedDate = Model.IsEditing && Model.Form.Date is { } d ? NightOf(d) : null;
-    var today = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    // « Aujourd'hui » de l'utilisateur (son fuseau), le même que la date par défaut et la validation serveur
+    var today = Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }
 
 @section Styles {

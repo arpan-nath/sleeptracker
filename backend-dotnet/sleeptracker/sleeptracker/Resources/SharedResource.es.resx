@@ -484,4 +484,7 @@
   <data name="Log in with another account" xml:space="preserve">
     <value>Iniciar sesión con otra cuenta</value>
   </data>
+  <data name="The date cannot be in the future." xml:space="preserve">
+    <value>La fecha no puede ser futura.</value>
+  </data>
 </root>
