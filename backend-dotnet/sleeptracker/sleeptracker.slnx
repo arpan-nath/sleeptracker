@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="sleeptracker.Tests/sleeptracker.Tests.csproj" />
   <Project Path="sleeptracker/sleeptracker.csproj" />
 </Solution>
