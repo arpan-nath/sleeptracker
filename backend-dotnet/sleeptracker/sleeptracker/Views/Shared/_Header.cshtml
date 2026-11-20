@@ -2,27 +2,30 @@
 @using System.Globalization
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<sleeptracker.SharedResource> L
+@inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     string[] adminRoles = ["SuperAdmin", "GestionnaireAdministrateur", "AdminUtilisateur", "AdminMateriel", "AdminArticle"];
     var isAdmin = isAuthenticated && adminRoles.Any(User.IsInRole);
 
-    // Les contrôleurs des pages n'existent pas encore : chemins écrits tels quels
-    // (asp-controller produirait un href vide pour un contrôleur absent).
-    var navLinks = new List<(string Path, string Label)>();
+    // Chemins écrits tels quels (asp-controller produirait un href vide pour un contrôleur absent).
+    // Un lien n'apparaît que si son contrôleur existe : pas de 404 vers une page pas encore construite.
+    // TODO (#19) : « Tableau de bord » réapparaît tout seul quand DashboardController existera.
+    var navLinks = new List<(string Controller, string Path, string Label)>();
     if (isAuthenticated)
     {
-        navLinks.Add(("/Dashboard", L["Dashboard"]));
-        navLinks.Add(("/Tracking", L["Sleep"]));
-        navLinks.Add(("/Tracking/Habits", L["Habits"]));
-        navLinks.Add(("/Reports", L["Reports"]));
+        navLinks.Add(("Dashboard", "/Dashboard", L["Dashboard"]));
+        navLinks.Add(("Tracking", "/Tracking", L["Sleep"]));
+        navLinks.Add(("Habits", "/Tracking/Habits", L["Habits"]));
+        navLinks.Add(("Reports", "/Reports", L["Reports"]));
     }
-    navLinks.Add(("/Articles", L["Articles"]));
-    navLinks.Add(("/Equipment", L["Equipment"]));
+    navLinks.Add(("Articles", "/Articles", L["Articles"]));
+    navLinks.Add(("Equipment", "/Equipment", L["Equipment"]));
     if (isAdmin)
     {
-        navLinks.Add(("/Admin", L["Admin"]));
+        navLinks.Add(("Admin", "/Admin", L["Admin"]));
     }
+    navLinks.RemoveAll(l => !Routes.Exists(l.Controller));
 
     // Lien actif : le chemin le plus long qui correspond (« /Tracking/Habits » l'emporte sur « /Tracking »)
     var requestPath = Context.Request.Path;
