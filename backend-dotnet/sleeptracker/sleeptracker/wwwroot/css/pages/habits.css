@@ -216,6 +216,9 @@
     display: grid; grid-template-columns: repeat(3, 1fr);
     gap: 10px 16px; margin: 0;
 }
+/* Score d'habitudes sur toute la ligne, puis les 6 habitudes en 3 colonnes (2 sous 576 px) : aucune valeur seule */
+.st-entry__stats > .st-entry__score { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; }
+.st-entry__stats > .st-entry__score dd { margin: 0; }
 .st-entry__stats dt { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
 .st-entry__stats dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .st-entry__stats dd small { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
