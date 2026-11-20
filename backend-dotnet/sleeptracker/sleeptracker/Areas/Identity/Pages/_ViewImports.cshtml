@@ -1,0 +1,6 @@
+@using Microsoft.AspNetCore.Identity
+@using sleeptracker
+@using sleeptracker.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@* Textes d'interface : @Localizer["English text"], clé à ajouter dans Resources/SharedResource.{fr,en,es}.resx *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<sleeptracker.SharedResource> Localizer
