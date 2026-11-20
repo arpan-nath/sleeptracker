@@ -45,6 +45,7 @@ builder.Services.AddOptions<ScoringOptions>()
     .Bind(builder.Configuration.GetSection(ScoringOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
+builder.Services.AddSingleton<ISleepScoreCalculator, SleepScoreCalculator>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
