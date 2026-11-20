@@ -2,7 +2,9 @@
 
 Le cahier des charges (section 6) fixe les composantes et leurs maximums : Durée 40, Qualité 30 (subjective 15 + efficacité 10 + repos 5), Régularité 30 (écart-type coucher 15 + lever 15, sur 14 jours). Il renvoie à un « barème client » que le client n'a pas fourni.
 
-**Toutes les valeurs ci-dessous sont des décisions d'équipe**, en attendant la validation du client. Elles se changent dans la section `Scoring` de `backend-dotnet/sleeptracker/sleeptracker/appsettings.json`, sans toucher au code (classe `ScoringOptions`, validée au démarrage de l'app). Après un changement de barème, changer aussi `Scoring:Version`, puis recalculer les scores existants avec `ISleepScoreService.RecalculateAllAsync`.
+**Les seuils, pentes et pénalités ci-dessous sont des décisions d'équipe**, en attendant la validation du client. Ils se changent dans la section `Scoring` de `backend-dotnet/sleeptracker/sleeptracker/appsettings.json`, sans toucher au code (classe `ScoringOptions`, validée au démarrage de l'app : seuil bas ≥ seuil haut, pourcentage hors de 0 à 100, minutes négatives ou clé inconnue bloquent le démarrage).
+
+**Les maximums de points ne sont pas configurables** : Durée 40, Qualité 30 (15 + 10 + 5), Régularité 30 (15 + 15), total 100, habitudes 100. Ils viennent du cahier des charges et des contraintes CHECK de `SleepScore` (`CK_SleepScore_*`), et sont des constantes de `SleepScoreCalculator`. Un test vérifie qu'aucun barème valide ne peut produire un score que la base refuserait. Après un changement de barème, changer aussi `Scoring:Version`, puis recalculer les scores existants avec `ISleepScoreService.RecalculateAllAsync`.
 
 Le score est un indicateur de suivi, **jamais un diagnostic médical**.
 
@@ -32,12 +34,12 @@ Code : `Services/Scoring/SleepScoreCalculator.cs` (calcul pur, déterministe) et
 
 | Règle | Valeur v0 | Clé de configuration | Justification |
 |---|---|---|---|
-| Subjective | QualityRating × 1,5, au plus 15 | `Quality:SubjectivePointsPerRating`, `Quality:SubjectiveMaxPoints` | La note 10 donne exactement le maximum du cahier des charges. |
+| Subjective | QualityRating × 1,5, au plus 15 | `Quality:SubjectivePointsPerRating` (maximum 15 : constante) | La note 10 donne exactement le maximum du cahier des charges. |
 | Efficacité | durée réelle ÷ temps au lit | — | Définition usuelle de l'efficacité du sommeil. |
 | Efficacité, tous les points | ≥ 85 % | `Quality:EfficiencyFullPointsPercent` | Seuil couramment cité pour une bonne efficacité de sommeil. |
 | Efficacité, aucun point | ≤ 65 % | `Quality:EfficiencyZeroPointsPercent` | En dessous, plus d'un tiers du temps au lit se passe éveillé. |
-| Efficacité, entre les deux | linéaire, au plus 10 | `Quality:EfficiencyMaxPoints` | Même principe que la durée. |
-| Repos | RefreshmentRating × 0,5, au plus 5 | `Quality:RefreshmentPointsPerRating`, `Quality:RefreshmentMaxPoints` | La note 10 donne exactement le maximum du cahier des charges. |
+| Efficacité, entre les deux | linéaire, au plus 10 | — (maximum : constante) | Même principe que la durée. |
+| Repos | RefreshmentRating × 0,5, au plus 5 | `Quality:RefreshmentPointsPerRating` (maximum 5 : constante) | La note 10 donne exactement le maximum du cahier des charges. |
 
 ## Régularité (0-30)
 
@@ -47,7 +49,7 @@ Code : `Services/Scoring/SleepScoreCalculator.cs` (calcul pur, déterministe) et
 | Données insuffisantes | moins de 3 nuits → 15, détail « données insuffisantes » | `Routine:MinimumNights`, `Routine:InsufficientDataPoints` | Un écart-type sur 1 ou 2 nuits ne veut rien dire ; 15 = moitié des points, ni bonus ni pénalité. |
 | Passage de minuit | heures converties en minutes depuis 18 h | `Routine:DayStartHour` | 23 h 30 et 0 h 30 restent à 1 h d'écart au lieu de 23 h. |
 | Mesure | écart-type de population des couchers, puis des levers | — | On décrit les nuits saisies, pas un échantillon. |
-| Tous les points | σ ≤ 30 min (15 pour le coucher, 15 pour le lever) | `Routine:FullPointsMaxStdDevMinutes`, `Routine:BedtimeMaxPoints`, `Routine:WakeTimeMaxPoints` | Une demi-heure de variation reste une routine régulière. |
+| Tous les points | σ ≤ 30 min (15 pour le coucher, 15 pour le lever) | `Routine:FullPointsMaxStdDevMinutes` (maximums 15 + 15 : constantes) | Une demi-heure de variation reste une routine régulière. |
 | Aucun point | σ ≥ 90 min | `Routine:ZeroPointsMinStdDevMinutes` | Une heure et demie de variation n'est plus une routine. |
 | Entre les deux | linéaire | — | Même principe que la durée. |
 
@@ -64,7 +66,7 @@ Code : `Services/Scoring/SleepScoreCalculator.cs` (calcul pur, déterministe) et
 | Stress | −(niveau − 1) × 2 | `Habits:StressBaselineLevel`, `Habits:StressPenaltyPerLevel` | Le niveau 1 (bas de l'échelle) ne pénalise pas ; le niveau 10 coûte 18 points. |
 | Sieste | plus de 30 min → −10 | `Habits:NapMaxMinutes`, `Habits:NapPenalty` | Une sieste courte est sans effet ; une longue retarde l'endormissement. |
 | Exercice | 0 min → −10 | `Habits:NoExercisePenalty` | L'activité physique favorise le sommeil ; seule l'absence totale est pénalisée. |
-| Plancher | 0 | `Habits:MaxScore` (point de départ) | Un score négatif n'aurait pas de sens. Avec le barème v0, le pire cas vaut 7. |
+| Plancher | 0 | — (point de départ 100 : constante) | Un score négatif n'aurait pas de sens. Avec le barème v0, le pire cas vaut 7. |
 
 ## Recalcul
 
