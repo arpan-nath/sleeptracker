@@ -220,6 +220,43 @@ public sealed class SleepDataChangeTests : IDisposable
         Assert.Empty(_notifier.Calls);
     }
 
+    [Fact]
+    public async Task Un_echec_au_milieu_du_calcul_annule_les_scores_non_enregistres()
+    {
+        // Nuits D et D+1 déjà notées ; le calculateur échoue au deuxième calcul (D+1) après avoir modifié D
+        await WithTracking(s => s.SaveAsync(UserId, NightCommand(Day)));
+        await WithTracking(s => s.SaveAsync(UserId, NightCommand(Day.AddDays(1))));
+        var before = await ScoresAsync();
+        await using (var update = NewDb())
+        {
+            var night = await update.SleepEntries.SingleAsync(e => e.Date == Day);
+            night.Bedtime = T("22:00");
+            await update.SaveChangesAsync();
+        }
+
+        await using var db = NewDb();
+        var options = Options.Create(new ScoringOptions());
+        var service = new SleepScoreService(db, new FailingOnSecondCalculator(new SleepScoreCalculator(options)), options);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.ComputeAndSaveAsync(UserId, Day));
+
+        db.ChangeTracker.DetectChanges();
+        Assert.All(db.ChangeTracker.Entries<SleepScore>(), e => Assert.Equal(EntityState.Unchanged, e.State));
+        await db.SaveChangesAsync();
+        var after = await ScoresAsync();
+        Assert.Equal(before[Day].TotalScore, after[Day].TotalScore);
+    }
+
+    private sealed class FailingOnSecondCalculator(ISleepScoreCalculator inner) : ISleepScoreCalculator
+    {
+        private int _calls;
+
+        public ScoreResult Calculate(SleepEntry night, IEnumerable<SleepEntry> routineEntries, decimal targetSleepHours, HabitEntry? habit) =>
+            ++_calls == 2
+                ? throw new InvalidOperationException("échec simulé")
+                : inner.Calculate(night, routineEntries, targetSleepHours, habit);
+    }
+
     private sealed class FailingScoreService : ISleepScoreService
     {
         public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
