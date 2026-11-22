@@ -13,8 +13,15 @@
     }
     const live = document.querySelector("[data-st-score-live]");
 
-    // Valeur affichée : « 85/100 », ou « Pas encore calculé » quand le score n'existe pas (ou plus)
+    const time = new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" });
+
+    // Valeur affichée : « 85/100 », ou « Pas encore calculé » quand le score n'existe pas (ou plus).
+    // data-st-score-format="plain" : le nombre seul, ou « — » (pastilles où « /100 » ne tient pas).
     function render(element, value) {
+        if (element.dataset.stScoreFormat === "plain") {
+            element.textContent = value === null || value === undefined ? "—" : String(value);
+            return;
+        }
         if (value === null || value === undefined) {
             const pending = document.createElement("span");
             pending.className = "st-entry__pending";
@@ -27,11 +34,14 @@
         element.replaceChildren(document.createTextNode(String(value)), max);
     }
 
-    function announce() {
+    // « Scores mis à jour. », ou « Score mis à jour à 07:42. » quand le texte attend une heure ({0})
+    function announce(calculatedAt) {
         if (!live) return;
+        const date = new Date(calculatedAt);
+        const message = text.updated.replace("{0}", Number.isNaN(date.getTime()) ? "" : time.format(date));
         // Vider puis remplir : un même texte répété est annoncé à nouveau
         live.textContent = "";
-        window.setTimeout(() => { live.textContent = text.updated; }, 50);
+        window.setTimeout(() => { live.textContent = message; }, 50);
     }
 
     function apply(scores) {
@@ -46,10 +56,10 @@
                 changed = true;
             }
         }
-        if (changed) {
-            announce();
-            document.dispatchEvent(new CustomEvent("st:score-updated", { detail: scores }));
-        }
+        // La page peut traiter elle-même une nouvelle nuit (ex. tableau de bord) : elle le signale par preventDefault()
+        const event = new CustomEvent("st:score-updated", { detail: scores, cancelable: true });
+        const handledByPage = !document.dispatchEvent(event);
+        if ((changed || handledByPage) && scores.length > 0) announce(scores[scores.length - 1].calculatedAt);
     }
 
     const connection = new window.signalR.HubConnectionBuilder()

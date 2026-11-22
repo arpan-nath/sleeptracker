@@ -10,7 +10,6 @@
 
     // Chemins écrits tels quels (asp-controller produirait un href vide pour un contrôleur absent).
     // Un lien n'apparaît que si son contrôleur existe : pas de 404 vers une page pas encore construite.
-    // TODO (#19) : « Tableau de bord » réapparaît tout seul quand DashboardController existera.
     var navLinks = new List<(string Controller, string Path, string Label)>();
     if (isAuthenticated)
     {

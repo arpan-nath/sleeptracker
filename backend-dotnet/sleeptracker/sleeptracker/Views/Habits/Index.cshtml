@@ -34,7 +34,6 @@
     var today = Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     // Liens vers le tableau de bord masqués tant que son contrôleur n'existe pas (pas de 404).
-    // TODO (#19) : « Tableau de bord » et « Voir mes tendances » réapparaissent quand DashboardController existera.
     var hasDashboard = Routes.Exists("Dashboard");
 }
 
