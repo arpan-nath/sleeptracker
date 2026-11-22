@@ -1,4 +1,4 @@
-// Models/ViewModels/Tracking/SleepEntryInputModel.cs — champs du formulaire « nuit de sommeil »
+// ViewModels/Tracking/SleepEntryInputModel.cs — champs du formulaire « nuit de sommeil »
 // Mêmes noms que l'entité SleepEntry. Les messages sont des clés de SharedResource.{fr,en,es}.resx.
 using System.ComponentModel.DataAnnotations;
 

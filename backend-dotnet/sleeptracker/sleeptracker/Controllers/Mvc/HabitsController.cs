@@ -1,4 +1,4 @@
-// Controllers/HabitsController.cs — habitudes de vie (Tracking/Habits), cahier des charges 4.C.
+// Controllers/Mvc/HabitsController.cs — habitudes de vie (Tracking/Habits), cahier des charges 4.C.
 // Ne dépend que des services : aucun calcul ni accès aux données ici. POST + antiforgery, puis redirection (PRG).
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
@@ -36,18 +36,7 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
                 return RedirectToAction(nameof(Index));
             }
 
-            form = new HabitEntryInputModel
-            {
-                Id = entry.Id,
-                Date = entry.Date,
-                CaffeineLastTime = entry.CaffeineLastTime,
-                AlcoholDrinks = entry.AlcoholDrinks,
-                ScreenMinutesBeforeBed = entry.ScreenMinutesBeforeBed,
-                ExerciseMinutes = entry.ExerciseMinutes,
-                StressLevel = entry.StressLevel,
-                NapMinutes = entry.NapMinutes,
-                Notes = entry.Notes
-            };
+            form = entry.ToInputModel();
         }
         else
         {
@@ -75,7 +64,7 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
 
         if (ModelState.IsValid)
         {
-            switch (await habits.SaveAsync(UserId, form))
+            switch (await habits.SaveAsync(UserId, form.ToCommand()))
             {
                 case HabitEntrySaveResult.Saved:
                     TempData[StatusKey] = form.Id is null ? "Day saved." : "Day updated.";
@@ -107,7 +96,7 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
 
     private async Task<HabitsViewModel> BuildPageAsync(HabitEntryInputModel form, DateOnly today)
     {
-        var entries = await habits.GetEntriesAsync(UserId);
+        var entries = (await habits.GetEntriesAsync(UserId)).Select(e => e.ToViewModel()).ToList();
         return new HabitsViewModel
         {
             Form = form,

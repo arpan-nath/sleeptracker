@@ -1,10 +1,11 @@
-// Models/ViewModels/Habits/HabitEntryViewModel.cs — une journée de l'historique des habitudes
-namespace sleeptracker.Models.ViewModels.Habits;
+// DTOs/Habits/HabitEntryDto.cs — une journée d'habitudes renvoyée par IHabitService, avec son score d'habitudes
+namespace sleeptracker.DTOs.Habits;
 
-public class HabitEntryViewModel
+public sealed record HabitEntryDto
 {
     public int Id { get; init; }
     public DateOnly Date { get; init; }
+    /// <summary>Heure de la dernière caféine ; null = pas de caféine ce jour-là.</summary>
     public TimeOnly? CaffeineLastTime { get; init; }
     public int AlcoholDrinks { get; init; }
     public int ScreenMinutesBeforeBed { get; init; }

@@ -1,4 +1,4 @@
-// Models/ViewModels/Tracking/SleepTrackingViewModel.cs — page Tracking/Index
+// ViewModels/Tracking/SleepTrackingViewModel.cs — page Tracking/Index
 namespace sleeptracker.Models.ViewModels.Tracking;
 
 public class SleepTrackingViewModel

@@ -1,4 +1,4 @@
-// Models/ViewModels/Habits/HabitEntryInputModel.cs — champs du formulaire « habitudes d'une journée »
+// ViewModels/Habits/HabitEntryInputModel.cs — champs du formulaire « habitudes d'une journée »
 // Mêmes noms que l'entité HabitEntry. Les messages sont des clés de SharedResource.{fr,en,es}.resx.
 using System.ComponentModel.DataAnnotations;
 

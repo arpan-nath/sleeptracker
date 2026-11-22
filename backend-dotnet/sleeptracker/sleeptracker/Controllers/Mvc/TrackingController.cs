@@ -1,4 +1,4 @@
-// Controllers/TrackingController.cs — suivi du sommeil (Tracking/Index)
+// Controllers/Mvc/TrackingController.cs — suivi du sommeil (Tracking/Index)
 // Ne dépend que de ISleepTrackingService : aucun calcul ni accès aux données ici.
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
@@ -36,18 +36,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
                 return RedirectToAction(nameof(Index));
             }
 
-            form = new SleepEntryInputModel
-            {
-                Id = entry.Id,
-                Date = entry.Date,
-                Bedtime = entry.Bedtime,
-                WakeTime = entry.WakeTime,
-                SleepOnsetMinutes = entry.SleepOnsetMinutes,
-                Awakenings = entry.Awakenings,
-                QualityRating = entry.QualityRating,
-                RefreshmentRating = entry.RefreshmentRating,
-                Notes = entry.Notes
-            };
+            form = entry.ToInputModel();
         }
         else
         {
@@ -74,7 +63,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
 
         if (ModelState.IsValid)
         {
-            switch (await sleepTracking.SaveAsync(UserId, form))
+            switch (await sleepTracking.SaveAsync(UserId, form.ToCommand()))
             {
                 case SleepEntrySaveResult.Saved:
                     // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(UserId, form.Date) quand le service EF (#13)
@@ -124,7 +113,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
 
     private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form, DateOnly today)
     {
-        var entries = await sleepTracking.GetEntriesAsync(UserId);
+        var entries = (await sleepTracking.GetEntriesAsync(UserId)).Select(e => e.ToViewModel()).ToList();
         return new SleepTrackingViewModel
         {
             Form = form,
@@ -144,7 +133,6 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         var onset = Math.Clamp(sleepOnsetMinutes ?? 0, 0, SleepEntryInputModel.MaxSleepOnsetMinutes);
         var count = Math.Clamp(awakenings ?? 0, 0, SleepEntryInputModel.MaxAwakenings);
         var duration = await sleepTracking.CalculateDurationAsync(UserId, bedtime.Value, wakeTime.Value, onset, count);
-        duration.IsEstimate = sleepOnsetMinutes is null || awakenings is null;
-        return duration;
+        return duration.ToViewModel(isEstimate: sleepOnsetMinutes is null || awakenings is null);
     }
 }

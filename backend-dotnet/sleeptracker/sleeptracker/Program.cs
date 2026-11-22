@@ -9,6 +9,9 @@ using sleeptracker.Services;
 using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Navigation;
+using sleeptracker.Services.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -19,6 +22,10 @@ builder.Services.AddControllersWithViews()
     .AddViewLocalization()
     .AddDataAnnotationsLocalization(o =>
         o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(sleeptracker.SharedResource)));
+// Messages du binder MVC (valeur non convertible ou manquante) : mêmes ressources que les DataAnnotations
+builder.Services.AddOptions<MvcOptions>()
+    .Configure<IStringLocalizerFactory>((o, factory) =>
+        ModelBindingMessages.Localize(o.ModelBindingMessageProvider, factory.Create(typeof(sleeptracker.SharedResource))));
 // Pages Identity (Areas/Identity) : Register, Login, Logout et AccessDenied surchargées, les autres de l'UI par défaut
 builder.Services.AddRazorPages();
 
