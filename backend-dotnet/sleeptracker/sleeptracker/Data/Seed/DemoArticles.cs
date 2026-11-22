@@ -16,11 +16,13 @@ public static class DemoArticles
         if (await context.Articles.AnyAsync())
             return;
 
+        // Réutilise un tag déjà présent, quelle que soit sa casse (« Routine » = « routine »), plutôt que d'en créer
+        // un doublon refusé par l'index unique sur Name. La comparaison se fait en mémoire, indépendamment de la collation.
+        var existingTags = (await context.Tags.ToListAsync())
+            .GroupBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var tags = new[] { "routine", "écrans", "lumière", "caféine", "régularité", "chambre" }
-            .ToDictionary(name => name, name => new Tag { Name = name });
-        // Réutilise un tag déjà présent (même nom) plutôt que d'en créer un doublon (index unique sur Name)
-        foreach (var existing in await context.Tags.Where(t => tags.Keys.Contains(t.Name)).ToListAsync())
-            tags[existing.Name] = existing;
+            .ToDictionary(name => name, name => existingTags.GetValueOrDefault(name) ?? new Tag { Name = name });
 
         Article Make(string slug, string title, int type, string summary, string body, string? cover,
             DateTime? publishedAt, params string[] tagNames)
