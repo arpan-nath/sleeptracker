@@ -19,11 +19,13 @@ public sealed class ArticleService(ApplicationDbContext db, TimeProvider time) :
 
     public async Task<ArticleListDto> GetListAsync(int? typeId, int? tagId, CancellationToken cancellationToken = default)
     {
-        var types = await db.ArticleTypes.AsNoTracking()
+        // Seuls les types et les tags d'au moins un article publié : aucun filtre qui ne mène à rien
+        var types = await Published()
+            .Select(a => a.Type)
+            .Distinct()
             .OrderBy(t => t.Name)
             .Select(t => new ArticleFilterOptionDto(t.Id, t.Name))
             .ToListAsync(cancellationToken);
-        // Seuls les tags d'au moins un article publié : aucun filtre qui ne mène à rien
         var tags = await Published()
             .SelectMany(a => a.ArticleTags.Select(at => at.Tag))
             .Distinct()

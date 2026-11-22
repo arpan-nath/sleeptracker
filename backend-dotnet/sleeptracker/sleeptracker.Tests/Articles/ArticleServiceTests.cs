@@ -80,8 +80,22 @@ public sealed class ArticleServiceTests : IDisposable
 
         Assert.Equal(["a-conseil", "b-science", "c-temoignage"], list.Articles.Select(a => a.Slug));
         Assert.Equal(3, list.Types.Count);
-        // Le tag du seul brouillon n'est pas proposé dans les filtres
+        // Le tag du seul brouillon n'est pas proposé dans les filtres (ni un type sans article publié, voir plus bas)
         Assert.Equal(["lumière", "routine"], list.Tags.Select(t => t.Name));
+    }
+
+    [Fact]
+    public async Task Un_type_sans_article_publie_n_est_pas_propose()
+    {
+        // Seul l'article de type Science (3) est publié ; les types 1 et 2 n'ont que des brouillons ou des articles futurs
+        await using (var db = NewDb())
+        {
+            foreach (var article in db.Articles.Where(a => a.TypeId != 3))
+                article.PublishedAt = null;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal([3], (await With(s => s.GetListAsync(null, null))).Types.Select(t => t.Id));
     }
 
     [Fact]
