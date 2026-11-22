@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domaine : entités, énumérations et moteur de score pur. Aucune référence à EF Core ni à ASP.NET Core. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Les fichiers gardent les espaces de noms du projet web (sleeptracker.Models, sleeptracker.Services.Scoring...) -->
+    <RootNamespace>sleeptracker</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- AppUser hérite d'IdentityUser -->
+    <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="10.0.14" />
+    <!-- SleepScoreCalculator reçoit IOptions<ScoringOptions> -->
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.14" />
+  </ItemGroup>
+
+</Project>

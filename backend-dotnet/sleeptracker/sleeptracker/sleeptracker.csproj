@@ -17,4 +17,9 @@
       <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\sleeptracker.Domain\sleeptracker.Domain.csproj" />
+      <ProjectReference Include="..\sleeptracker.Infrastructure\sleeptracker.Infrastructure.csproj" />
+    </ItemGroup>
+
 </Project>
