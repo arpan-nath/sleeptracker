@@ -32,9 +32,12 @@ public static class DemoEquipment
             Make(80, Aromatherapie, "Diffuseur d’huiles essentielles", "Diffuseur silencieux à arrêt automatique, avec veilleuse à intensité réglable.", "diffuseur")
         };
 
-        var existing = await context.Equipment
-            .Where(e => e.AffiliateUrl.StartsWith("https://www.example.com/sleeptrack/"))
-            .ToDictionaryAsync(e => e.AffiliateUrl);
+        // Regroupé en mémoire : deux lignes avec le même lien (saisie manuelle) n'arrêtent pas le démarrage
+        var existing = (await context.Equipment
+                .Where(e => e.AffiliateUrl.StartsWith("https://www.example.com/sleeptrack/"))
+                .ToListAsync())
+            .GroupBy(e => e.AffiliateUrl)
+            .ToDictionary(g => g.Key, g => g.First());
         foreach (var item in demo)
         {
             if (!existing.TryGetValue(item.AffiliateUrl, out var current))
