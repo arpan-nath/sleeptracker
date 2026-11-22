@@ -1,4 +1,4 @@
-// Models/ViewModels/Habits/HabitsViewModel.cs — page Tracking/Habits
+// ViewModels/Habits/HabitsViewModel.cs — page Tracking/Habits
 namespace sleeptracker.Models.ViewModels.Habits;
 
 public class HabitsViewModel

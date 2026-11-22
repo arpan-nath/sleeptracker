@@ -1,4 +1,4 @@
-// Models/ViewModels/Tracking/SleepDurationViewModel.cs — aperçu « Durée réelle » du formulaire
+// ViewModels/Tracking/SleepDurationViewModel.cs — aperçu « Durée réelle » du formulaire
 namespace sleeptracker.Models.ViewModels.Tracking;
 
 /// <summary>Résultat du calcul fait par le service : la vue ne fait qu'afficher ces valeurs.</summary>

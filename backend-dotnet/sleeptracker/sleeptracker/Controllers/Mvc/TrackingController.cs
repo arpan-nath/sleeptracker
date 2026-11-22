@@ -1,4 +1,4 @@
-// Controllers/TrackingController.cs — suivi du sommeil (Tracking/Index)
+// Controllers/Mvc/TrackingController.cs — suivi du sommeil (Tracking/Index)
 // Ne dépend que de ISleepTrackingService : aucun calcul ni accès aux données ici.
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;

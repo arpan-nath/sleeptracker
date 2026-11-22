@@ -1,4 +1,4 @@
-// Models/ViewModels/Habits/HabitEntryViewModel.cs — une journée de l'historique des habitudes
+// ViewModels/Habits/HabitEntryViewModel.cs — une journée de l'historique des habitudes
 namespace sleeptracker.Models.ViewModels.Habits;
 
 public class HabitEntryViewModel

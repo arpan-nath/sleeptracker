@@ -1,4 +1,4 @@
-// Models/ViewModels/Tracking/SleepEntryViewModel.cs — une nuit de l'historique
+// ViewModels/Tracking/SleepEntryViewModel.cs — une nuit de l'historique
 namespace sleeptracker.Models.ViewModels.Tracking;
 
 public class SleepEntryViewModel

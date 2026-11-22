@@ -1,4 +1,4 @@
-// TrackingMappings.cs — conversions entre les DTO du suivi du sommeil et les ViewModels de Tracking/Index.
+// ViewModels/Tracking/TrackingMappings.cs — conversions entre les DTO du suivi du sommeil et les ViewModels de Tracking/Index.
 // Aucun calcul ici : durées et score viennent du service ; la mise en forme reste dans les vues (DurationText).
 using sleeptracker.DTOs.Sleep;
 

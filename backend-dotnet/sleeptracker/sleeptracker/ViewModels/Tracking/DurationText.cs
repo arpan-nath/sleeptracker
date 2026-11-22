@@ -1,4 +1,4 @@
-// Models/ViewModels/Tracking/DurationText.cs — mise en forme localisée d'une durée (« 7 h 25 », « 45 min »)
+// ViewModels/Tracking/DurationText.cs — mise en forme localisée d'une durée (« 7 h 25 », « 45 min »)
 // Affichage seulement : les durées elles-mêmes viennent du service.
 using Microsoft.Extensions.Localization;
 

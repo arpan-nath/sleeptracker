@@ -1,4 +1,4 @@
-// HabitMappings.cs — conversions entre les DTO des habitudes et les ViewModels de Tracking/Habits.
+// ViewModels/Habits/HabitMappings.cs — conversions entre les DTO des habitudes et les ViewModels de Tracking/Habits.
 using sleeptracker.DTOs.Habits;
 
 namespace sleeptracker.Models.ViewModels.Habits;

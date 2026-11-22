@@ -1,4 +1,4 @@
-// Controllers/CultureController.cs — changement de langue (cookie de culture)
+// Controllers/Mvc/CultureController.cs — changement de langue (cookie de culture)
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 
