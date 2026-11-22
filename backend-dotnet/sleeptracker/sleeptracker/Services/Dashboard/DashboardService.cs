@@ -1,0 +1,156 @@
+// Services/Dashboard/DashboardService.cs — lit les nuits, scores, habitudes, crédits et objectifs de l'utilisateur
+// (EF Core, filtré par userId) et calcule les moyennes et la régularité affichées par /Dashboard.
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using sleeptracker.Data;
+using sleeptracker.DTOs.Dashboard;
+using sleeptracker.Services.Scoring;
+
+namespace sleeptracker.Services;
+
+public sealed class DashboardService(
+    ApplicationDbContext db,
+    IOptions<ScoringOptions> options,
+    ILogger<DashboardService> logger) : IDashboardService
+{
+    private const int RecentNightCount = 5;
+    private const int MinutesPerDay = 24 * 60;
+
+    public async Task<DashboardDto> GetAsync(string userId, int period, DateOnly today, CancellationToken cancellationToken = default)
+    {
+        var routine = options.Value.Routine;
+        var from = today.AddDays(-(period - 1));
+
+        var user = await db.Users.AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new { u.TargetSleepHours, u.Goal })
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException($"Utilisateur introuvable : {userId}.");
+        var targetMinutes = (int)Math.Round(user.TargetSleepHours * 60);
+
+        var nights = db.SleepEntries.AsNoTracking().Where(e => e.UserId == userId);
+        var totalNights = await nights.CountAsync(cancellationToken);
+        var lastNight = await nights.MaxAsync(e => (DateOnly?)e.Date, cancellationToken);
+
+        var periodRows = await WithScore(userId, nights.Where(e => e.Date >= from && e.Date <= today).OrderBy(e => e.Date))
+            .ToListAsync(cancellationToken);
+        var recentRows = await WithScore(userId, nights.OrderByDescending(e => e.Date).Take(RecentNightCount))
+            .ToListAsync(cancellationToken);
+
+        var periodNights = periodRows.Select(r => ToNight(r, routine.DayStartHour)).ToList();
+
+        var latestScore = await db.SleepScores.AsNoTracking()
+            .Where(s => s.UserId == userId)
+            .OrderByDescending(s => s.Date)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        // Score d'habitudes : seulement pour une journée d'habitudes qui a aussi une nuit (donc un SleepScore)
+        var latestHabit = await db.HabitEntries.AsNoTracking()
+            .Where(h => h.UserId == userId)
+            .Join(db.SleepScores.Where(s => s.UserId == userId), h => h.Date, s => s.Date,
+                (h, s) => new { h.Date, s.HabitScore })
+            .OrderByDescending(x => x.Date)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var creditBalance = await db.CreditTransactions.AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id)
+            .Select(c => (int?)c.Balance)
+            .FirstOrDefaultAsync(cancellationToken) ?? 0;
+
+        return new DashboardDto
+        {
+            Period = period,
+            Today = today,
+            TotalNights = totalNights,
+            LastNightDate = lastNight,
+            LatestScore = latestScore is null ? null : ToLatestScore(latestScore.Date, latestScore.TotalScore,
+                latestScore.DurationScore, latestScore.QualityScore, latestScore.RoutineScore, latestScore.ComponentsJson),
+            LatestHabitScore = latestHabit is null ? null : new LatestHabitScoreDto(latestHabit.Date, latestHabit.HabitScore),
+            Summary = Summarize(periodNights, targetMinutes),
+            Nights = periodNights,
+            RecentNights = recentRows.Select(r => ToNight(r, routine.DayStartHour)).ToList(),
+            TargetSleepHours = user.TargetSleepHours,
+            TargetSleepMinutes = targetMinutes,
+            Goal = string.IsNullOrWhiteSpace(user.Goal) ? null : user.Goal,
+            CreditBalance = creditBalance,
+            RoutineWindowDays = routine.WindowDays,
+            DayStartHour = routine.DayStartHour
+        };
+    }
+
+    private sealed record NightRow(
+        int Id, DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepOnsetMinutes, int Awakenings,
+        int QualityRating, int? TotalScore);
+
+    // Ajoute le TotalScore de la même date (SleepScores, UserId + Date), ou null s'il n'est pas encore calculé
+    private IQueryable<NightRow> WithScore(string userId, IQueryable<Models.SleepEntry> entries) =>
+        entries.Select(e => new NightRow(
+            e.Id, e.Date, e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings, e.QualityRating,
+            db.SleepScores
+                .Where(s => s.UserId == userId && s.Date == e.Date)
+                .Select(s => (int?)s.TotalScore)
+                .FirstOrDefault()));
+
+    private static DashboardNightDto ToNight(NightRow r, int dayStartHour) => new(
+        r.Id, r.Date, r.Bedtime, r.WakeTime,
+        SinceDayStart(r.Bedtime, dayStartHour),
+        SinceDayStart(r.WakeTime, dayStartHour),
+        SleepDurationRules.ActualSleepMinutes(r.Bedtime, r.WakeTime, r.SleepOnsetMinutes, r.Awakenings),
+        r.QualityRating,
+        r.TotalScore);
+
+    /// <summary>Minutes depuis l'heure de début de la « journée » (18 h) : 23 h → 300, 1 h → 420, 7 h → 780.</summary>
+    private static int SinceDayStart(TimeOnly time, int dayStartHour) =>
+        ((int)time.ToTimeSpan().TotalMinutes - dayStartHour * 60 + MinutesPerDay) % MinutesPerDay;
+
+    private static PeriodSummaryDto Summarize(IReadOnlyList<DashboardNightDto> nights, int targetMinutes)
+    {
+        if (nights.Count == 0)
+            return new PeriodSummaryDto();
+
+        var averageSleep = (int)Math.Round(nights.Average(n => n.ActualSleepMinutes), MidpointRounding.AwayFromZero);
+        var scored = nights.Where(n => n.TotalScore is not null).Select(n => n.TotalScore!.Value).ToList();
+        var beds = nights.Select(n => (double)n.BedtimeMinutes).ToList();
+        var wakes = nights.Select(n => (double)n.WakeTimeMinutes).ToList();
+
+        return new PeriodSummaryDto
+        {
+            Nights = nights.Count,
+            AverageSleepMinutes = averageSleep,
+            AverageGapMinutes = averageSleep - targetMinutes,
+            AverageQuality = Math.Round((decimal)nights.Average(n => n.QualityRating), 1, MidpointRounding.AwayFromZero),
+            AverageScore = scored.Count == 0 ? null : (int)Math.Round(scored.Average(), MidpointRounding.AwayFromZero),
+            BedtimeMeanMinutes = Round(beds.Average()),
+            WakeTimeMeanMinutes = Round(wakes.Average()),
+            BedtimeStdDevMinutes = Round(PopulationStdDev(beds)),
+            WakeTimeStdDevMinutes = Round(PopulationStdDev(wakes))
+        };
+    }
+
+    private static int Round(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
+
+    private static double PopulationStdDev(IReadOnlyList<double> values)
+    {
+        var mean = values.Average();
+        return Math.Sqrt(values.Sum(v => (v - mean) * (v - mean)) / values.Count);
+    }
+
+    private LatestScoreDto ToLatestScore(DateOnly date, int total, int duration, int quality, int routine, string componentsJson)
+    {
+        QualityDetails? parts = null;
+        try
+        {
+            parts = JsonSerializer.Deserialize<ScoreDetails>(componentsJson, ScoreDetails.JsonOptions)?.Quality;
+        }
+        catch (JsonException ex)
+        {
+            // Détail illisible (ancien format) : on affiche le score sans la décomposition de la qualité
+            logger.LogWarning(ex, "Détail du score illisible pour la nuit du {Date}.", date);
+        }
+
+        return new LatestScoreDto(date, total, duration, quality, routine,
+            parts?.SubjectivePoints, parts?.EfficiencyPoints, parts?.RefreshmentPoints);
+    }
+}

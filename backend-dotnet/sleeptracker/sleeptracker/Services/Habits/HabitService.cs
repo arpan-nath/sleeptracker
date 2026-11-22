@@ -5,10 +5,14 @@ using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Habits;
 using sleeptracker.Models;
+using sleeptracker.Services.Scoring;
 
 namespace sleeptracker.Services;
 
-public class HabitService(ApplicationDbContext db, ILogger<HabitService> logger) : IHabitService
+public class HabitService(
+    ApplicationDbContext db,
+    ISleepDataChangeHandler changes,
+    ILogger<HabitService> logger) : IHabitService
 {
     // Violation d'un index unique SQL Server (UserId + Date)
     private static readonly int[] UniqueViolationNumbers = [2601, 2627];
@@ -40,6 +44,7 @@ public class HabitService(ApplicationDbContext db, ILogger<HabitService> logger)
         if (await db.HabitEntries.AnyAsync(h => h.UserId == userId && h.Date == date && h.Id != (command.Id ?? 0)))
             return HabitEntrySaveResult.DuplicateDate;
 
+        var previousDate = entry?.Date;
         if (entry is null)
         {
             entry = new HabitEntry { UserId = userId };
@@ -66,8 +71,8 @@ public class HabitService(ApplicationDbContext db, ILogger<HabitService> logger)
             return HabitEntrySaveResult.DuplicateDate;
         }
 
-        // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(userId, date) pour recalculer le score d'habitudes ;
-        // si la date d'une entrée modifiée a changé, aussi pour l'ancienne date.
+        // Score d'habitudes du jour (porté par le SleepScore de la nuit) ; l'ancienne date aussi si elle a changé
+        await changes.HandleAsync(userId, previousDate is { } previous && previous != date ? [previous, date] : [date]);
         return HabitEntrySaveResult.Saved;
     }
 
@@ -80,7 +85,8 @@ public class HabitService(ApplicationDbContext db, ILogger<HabitService> logger)
         db.HabitEntries.Remove(entry);
         await db.SaveChangesAsync();
 
-        // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(userId, entry.Date) (le score d'habitudes du jour disparaît).
+        // Le score d'habitudes du jour disparaît (la nuit garde son Score de Sommeil)
+        await changes.HandleAsync(userId, [entry.Date]);
         return true;
     }
 

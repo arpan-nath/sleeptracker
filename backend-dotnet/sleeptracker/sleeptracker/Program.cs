@@ -9,6 +9,7 @@ using sleeptracker.Services;
 using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Navigation;
+using sleeptracker.Hubs;
 using sleeptracker.Services.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -77,6 +78,7 @@ builder.Services.AddScoped<IHabitService, HabitService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IUserClock, UserClock>();
 builder.Services.AddScoped<IArticleService, ArticleService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 // Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
 builder.Services.AddSingleton<RouteAvailability>();
 // Score de Sommeil : barème lu dans la section "Scoring" de appsettings.json, validé au démarrage.
@@ -86,8 +88,12 @@ builder.Services.AddOptions<ScoringOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddSingleton<ISleepScoreCalculator, SleepScoreCalculator>();
-// TODO (#14) : service pas encore appelé par les contrôleurs (suivi du sommeil, habitudes, tableau de bord).
 builder.Services.AddScoped<ISleepScoreService, SleepScoreService>();
+// Point unique appelé par les services de suivi après chaque changement : recalcul, puis notification
+builder.Services.AddScoped<ISleepDataChangeHandler, SleepDataChangeHandler>();
+// Scores recalculés envoyés en temps réel à l'utilisateur concerné (hub /hubs/score)
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IScoreNotifier, SignalRScoreNotifier>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -118,6 +124,7 @@ app.MapControllerRoute(
     .WithStaticAssets();
 app.MapRazorPages()
     .WithStaticAssets();
+app.MapHub<ScoreHub>(ScoreHub.Path);
 
 
 app.Run();

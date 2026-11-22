@@ -538,12 +538,6 @@
   <data name="It does not count in your Sleep Score." xml:space="preserve">
     <value>It does not count in your Sleep Score.</value>
   </data>
-  <data name="Coming soon" xml:space="preserve">
-    <value>Coming soon</value>
-  </data>
-  <data name="Your habit score appears here once it is calculated for a day you have recorded." xml:space="preserve">
-    <value>Your habit score appears here once it is calculated for a day you have recorded.</value>
-  </data>
   <data name="{0} day" xml:space="preserve">
     <value>{0} day</value>
   </data>
@@ -696,5 +690,179 @@
   </data>
   <data name="Science" xml:space="preserve">
     <value>Science</value>
+  </data>
+  <data name="Your habit score is calculated when a night is also recorded for the same date." xml:space="preserve">
+    <value>Your habit score is calculated when a night is also recorded for the same date.</value>
+  </data>
+  <data name="Scores updated." xml:space="preserve">
+    <value>Scores updated.</value>
+  </data>
+  <data name="Actual sleep time per night, in hours, compared with your goal of {0}." xml:space="preserve">
+    <value>Actual sleep time per night, in hours, compared with your goal of {0}.</value>
+  </data>
+  <data name="Actual sleep time, last {0} days" xml:space="preserve">
+    <value>Actual sleep time, last {0} days</value>
+  </data>
+  <data name="Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening." xml:space="preserve">
+    <value>Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening.</value>
+  </data>
+  <data name="Articles to understand sleep and improve your nights." xml:space="preserve">
+    <value>Articles to understand sleep and improve your nights.</value>
+  </data>
+  <data name="Average duration" xml:space="preserve">
+    <value>Average duration</value>
+  </data>
+  <data name="Average quality" xml:space="preserve">
+    <value>Average quality</value>
+  </data>
+  <data name="Average: {0}/100" xml:space="preserve">
+    <value>Average: {0}/100</value>
+  </data>
+  <data name="Bedtime and wake-up time of each night." xml:space="preserve">
+    <value>Bedtime and wake-up time of each night.</value>
+  </data>
+  <data name="Bedtime and wake-up times" xml:space="preserve">
+    <value>Bedtime and wake-up times</value>
+  </data>
+  <data name="Bedtime and wake-up times, last {0} days" xml:space="preserve">
+    <value>Bedtime and wake-up times, last {0} days</value>
+  </data>
+  <data name="Buy 30 credits (US$10)" xml:space="preserve">
+    <value>Buy 30 credits (US$10)</value>
+  </data>
+  <data name="Caffeine, alcohol, screens, exercise, stress and naps: the basis of your habit score." xml:space="preserve">
+    <value>Caffeine, alcohol, screens, exercise, stress and naps: the basis of your habit score.</value>
+  </data>
+  <data name="Discover the equipment" xml:space="preserve">
+    <value>Discover the equipment</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Generate a report (1 credit)" xml:space="preserve">
+    <value>Generate a report (1 credit)</value>
+  </data>
+  <data name="Goal: {0}" xml:space="preserve">
+    <value>Goal: {0}</value>
+  </data>
+  <data name="Key figures" xml:space="preserve">
+    <value>Key figures</value>
+  </data>
+  <data name="My credits" xml:space="preserve">
+    <value>My credits</value>
+  </data>
+  <data name="My dashboard" xml:space="preserve">
+    <value>My dashboard</value>
+  </data>
+  <data name="My goals" xml:space="preserve">
+    <value>My goals</value>
+  </data>
+  <data name="Night" xml:space="preserve">
+    <value>Night</value>
+  </data>
+  <data name="No night in the last {0} days." xml:space="preserve">
+    <value>No night in the last {0} days.</value>
+  </data>
+  <data name="Note my habits" xml:space="preserve">
+    <value>Note my habits</value>
+  </data>
+  <data name="Our selection of products for better sleep." xml:space="preserve">
+    <value>Our selection of products for better sleep.</value>
+  </data>
+  <data name="Over {0}" xml:space="preserve">
+    <value>Over {0}</value>
+  </data>
+  <data name="Perceived {0}/15 · efficiency {1}/10 · rest {2}/5" xml:space="preserve">
+    <value>Perceived {0}/15 · efficiency {1}/10 · rest {2}/5</value>
+  </data>
+  <data name="Period shown" xml:space="preserve">
+    <value>Period shown</value>
+  </data>
+  <data name="Quality {0}/10" xml:space="preserve">
+    <value>Quality {0}/10</value>
+  </data>
+  <data name="Read the articles" xml:space="preserve">
+    <value>Read the articles</value>
+  </data>
+  <data name="Recent nights" xml:space="preserve">
+    <value>Recent nights</value>
+  </data>
+  <data name="Record a night" xml:space="preserve">
+    <value>Record a night</value>
+  </data>
+  <data name="Record my first night" xml:space="preserve">
+    <value>Record my first night</value>
+  </data>
+  <data name="Record your first night: your Sleep Score out of 100 (duration, quality and routine) will appear here, with your trends over 7, 30 and 90 days." xml:space="preserve">
+    <value>Record your first night: your Sleep Score out of 100 (duration, quality and routine) will appear here, with your trends over 7, 30 and 90 days.</value>
+  </data>
+  <data name="Routine" xml:space="preserve">
+    <value>Routine</value>
+  </data>
+  <data name="Routine calculated over {0} days." xml:space="preserve">
+    <value>Routine calculated over {0} days.</value>
+  </data>
+  <data name="Score trend" xml:space="preserve">
+    <value>Score trend</value>
+  </data>
+  <data name="Score updated at {0}." xml:space="preserve">
+    <value>Score updated at {0}.</value>
+  </data>
+  <data name="Score: {0}/100" xml:space="preserve">
+    <value>Score: {0}/100</value>
+  </data>
+  <data name="See the full history" xml:space="preserve">
+    <value>See the full history</value>
+  </data>
+  <data name="Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine." xml:space="preserve">
+    <value>Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine.</value>
+  </data>
+  <data name="Show the data" xml:space="preserve">
+    <value>Show the data</value>
+  </data>
+  <data name="Sleep Score" xml:space="preserve">
+    <value>Sleep Score</value>
+  </data>
+  <data name="Sleep Score per night, out of 100." xml:space="preserve">
+    <value>Sleep Score per night, out of 100.</value>
+  </data>
+  <data name="Sleep Score, last {0} days" xml:space="preserve">
+    <value>Sleep Score, last {0} days</value>
+  </data>
+  <data name="Sleep duration" xml:space="preserve">
+    <value>Sleep duration</value>
+  </data>
+  <data name="Target duration" xml:space="preserve">
+    <value>Target duration</value>
+  </data>
+  <data name="Variation: bedtime ± {0} min · wake-up ± {1} min" xml:space="preserve">
+    <value>Variation: bedtime ± {0} min · wake-up ± {1} min</value>
+  </data>
+  <data name="Welcome to SleepTrack" xml:space="preserve">
+    <value>Welcome to SleepTrack</value>
+  </data>
+  <data name="Your Sleep Score appears here once it is calculated for a recorded night." xml:space="preserve">
+    <value>Your Sleep Score appears here once it is calculated for a recorded night.</value>
+  </data>
+  <data name="out of 100" xml:space="preserve">
+    <value>out of 100</value>
+  </data>
+  <data name="{0} credit" xml:space="preserve">
+    <value>{0} credit</value>
+  </data>
+  <data name="{0} credits" xml:space="preserve">
+    <value>{0} credits</value>
+  </data>
+  <data name="{0} h" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="{0} of sleep" xml:space="preserve">
+    <value>{0} of sleep</value>
+  </data>
+  <data name="{0} per night" xml:space="preserve">
+    <value>{0} per night</value>
+  </data>
+  <data name="{0} recorded · last night on {1}" xml:space="preserve">
+    <value>{0} recorded · last night on {1}</value>
   </data>
 </root>
