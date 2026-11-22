@@ -1,19 +1,21 @@
 // Controllers/TrackingController.cs — suivi du sommeil (Tracking/Index)
 // Ne dépend que de ISleepTrackingService : aucun calcul ni accès aux données ici.
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using sleeptracker.Models.ViewModels.Tracking;
 using sleeptracker.Services;
 
 namespace sleeptracker.Controllers;
 
-// TODO (Identity) : ajouter [Authorize] quand la connexion sera branchée.
+// Réservé aux utilisateurs connectés : sans connexion, redirection vers /Identity/Account/Login.
+[Authorize]
 public class TrackingController(ISleepTrackingService sleepTracking) : Controller
 {
     private const string StatusKey = "TrackingStatus";
     private const string FormPrefix = nameof(SleepTrackingViewModel.Form);
 
-    // TODO (Identity) : l'utilisateur connecté ; vide tant que la connexion n'existe pas (le faux service l'ignore).
+    // Utilisateur connecté (garanti par [Authorize])
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
 
     [HttpGet]

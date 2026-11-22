@@ -1,0 +1,88 @@
+@page
+@* Areas/Identity/Pages/Account/Login.cshtml — connexion. Structure reprise de documentation/templates/login/,
+   migrée vers les tokens --st-* / --bs-* (wwwroot/css/pages/auth.css). *@
+@model LoginModel
+@{
+    ViewData["Title"] = Localizer["Log in"].Value;
+
+    string? Error(string field) =>
+        ViewData.ModelState.TryGetValue($"Input.{field}", out var state) && state.Errors.Count > 0
+            ? Localizer[state.Errors[0].ErrorMessage].Value
+            : null;
+    string? Invalid(string field) => Error(field) is null && Model.FormError is null ? null : "true";
+    string? DescribedBy(string field, string errorId)
+    {
+        var ids = new[] { Error(field) is null ? null : errorId, Model.FormError is null ? null : "st-login-error" }
+            .Where(id => id is not null);
+        var joined = string.Join(' ', ids);
+        return joined.Length == 0 ? null : joined;
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-auth">
+    <header class="st-auth__head">
+        <span class="st-brand__icon st-auth__logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+        </span>
+        <h1 class="st-auth__title">@Localizer["Welcome back!"]</h1>
+        <p class="st-auth__sub">@Localizer["Log in to access your sleep space."]</p>
+    </header>
+
+    <section class="st-auth__card" aria-label="@Localizer["Log in"]">
+        @if (Model.FormError is not null)
+        {
+            <p class="st-status st-status--error" id="st-login-error" role="alert">@Localizer[Model.FormError, Model.LockoutMinutes]</p>
+        }
+
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate data-st-auth-form>
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.Email">@Localizer["Email address"]</label>
+                <input class="form-control" type="email" asp-for="Input.Email" autocomplete="username" required
+                       spellcheck="false" autocapitalize="off"
+                       aria-invalid="@Invalid("Email")" aria-describedby="@DescribedBy("Email", "st-email-error")"/>
+                @if (Error("Email") is { } emailError)
+                {
+                    <p class="st-error" id="st-email-error">@emailError</p>
+                }
+            </div>
+
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.Password">@Localizer["Password"]</label>
+                <div class="st-password" data-st-password>
+                    <input class="form-control" asp-for="Input.Password" autocomplete="current-password" required
+                           aria-invalid="@Invalid("Password")" aria-describedby="@DescribedBy("Password", "st-password-error")"/>
+                    <partial name="_PasswordToggle"/>
+                </div>
+                @if (Error("Password") is { } passwordError)
+                {
+                    <p class="st-error" id="st-password-error">@passwordError</p>
+                }
+            </div>
+
+            <div class="st-auth__options">
+                <div class="form-check st-check">
+                    <input class="form-check-input" type="checkbox" asp-for="Input.RememberMe"/>
+                    <label class="form-check-label" asp-for="Input.RememberMe">@Localizer["Remember me"]</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-st st-auth__submit" data-st-submit>@Localizer["Log in"]</button>
+        </form>
+    </section>
+
+    <p class="st-auth__switch">
+        @Localizer["No account yet?"]
+        <a asp-page="./Register">@Localizer["Sign up for free"]</a>
+    </p>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/auth.js" asp-append-version="true"></script>
+}
