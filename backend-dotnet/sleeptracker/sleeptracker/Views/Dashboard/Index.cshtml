@@ -87,12 +87,13 @@
                            aria-current="@(period == Model.Period ? "page" : null)">@Localizer["{0} days", period]</a>
                     }
                 </nav>
+                @* Masqué à l’état vide : le seul appel à l’action y est « Enregistrer ma première nuit » *@
+                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    @Localizer["Record a night"]
+                </a>
             }
-            <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                @Localizer["Record a night"]
-            </a>
         </div>
     </header>
 

@@ -56,9 +56,11 @@
                 });
             const label = dayLong.format(asDate(newest.date));
             dash.querySelectorAll("[data-st-latest-label]").forEach((el) => { el.textContent = tr("nightOf", label); });
-            dash.querySelectorAll("[data-st-quality-detail]").forEach((el) => { el.hidden = true; });
             event.preventDefault();
         }
+        // Le message ne porte pas le détail de la qualité (ressentie, efficacité, repos) : il est masqué
+        // plutôt qu'affiché périmé, et revient au prochain chargement.
+        dash.querySelectorAll("[data-st-quality-detail]").forEach((el) => { el.hidden = true; });
         setLatest(newest);
     });
 
