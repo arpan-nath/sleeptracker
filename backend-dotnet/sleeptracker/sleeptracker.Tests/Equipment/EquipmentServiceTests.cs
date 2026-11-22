@@ -22,10 +22,11 @@ public sealed class EquipmentServiceTests : IDisposable
         using var db = NewDb();
         db.Database.EnsureCreated();
         db.Equipment.AddRange(
-            Item("C", category: 2, order: 30),
+            // D est inséré avant C, avec le même ordre : seul le tri secondaire par nom les remet dans l'ordre
+            Item("D", category: 2, order: 30),
             Item("A", category: 1, order: 20),
             Item("B", category: 1, order: 10),
-            Item("D", category: 2, order: 30));
+            Item("C", category: 2, order: 30));
         db.SaveChanges();
     }
 
@@ -51,8 +52,8 @@ public sealed class EquipmentServiceTests : IDisposable
         var list = await GetAsync(null);
 
         Assert.Equal(["B", "A", "C", "D"], list.Items.Select(i => i.Name));
-        // Seules les catégories qui ont des produits sont proposées
-        Assert.Equal([1, 2], list.Categories.Select(c => c.Id).Order());
+        // Seules les catégories qui ont des produits sont proposées, par nom : Accessoire (1) puis Literie (2)
+        Assert.Equal([1, 2], list.Categories.Select(c => c.Id));
     }
 
     [Fact]
