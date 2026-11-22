@@ -865,4 +865,58 @@
   <data name="{0} recorded · last night on {1}" xml:space="preserve">
     <value>{0} recorded · last night on {1}</value>
   </data>
+  <data name="Equipment for better sleep" xml:space="preserve">
+    <value>Equipment for better sleep</value>
+  </data>
+  <data name="A selection of everyday products for a darker, quieter and more comfortable bedroom." xml:space="preserve">
+    <value>A selection of everyday products for a darker, quieter and more comfortable bedroom.</value>
+  </data>
+  <data name="Affiliate disclosure" xml:space="preserve">
+    <value>Affiliate disclosure</value>
+  </data>
+  <data name="Affiliate links: SleepTrack may receive a commission if you buy through these links, at no extra cost to you." xml:space="preserve">
+    <value>Affiliate links: SleepTrack may receive a commission if you buy through these links, at no extra cost to you.</value>
+  </data>
+  <data name="Does not replace the advice of a health professional." xml:space="preserve">
+    <value>Does not replace the advice of a health professional.</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="{0} product" xml:space="preserve">
+    <value>{0} product</value>
+  </data>
+  <data name="{0} products" xml:space="preserve">
+    <value>{0} products</value>
+  </data>
+  <data name="No product in this category." xml:space="preserve">
+    <value>No product in this category.</value>
+  </data>
+  <data name="Show all" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="See at the merchant" xml:space="preserve">
+    <value>See at the merchant</value>
+  </data>
+  <data name="(opens in a new tab)" xml:space="preserve">
+    <value>(opens in a new tab)</value>
+  </data>
+  <data name="Accessoire" xml:space="preserve">
+    <value>Accessory</value>
+  </data>
+  <data name="Literie" xml:space="preserve">
+    <value>Bedding</value>
+  </data>
+  <data name="Aromathérapie" xml:space="preserve">
+    <value>Aromatherapy</value>
+  </data>
+  <data name="Environnement" xml:space="preserve">
+    <value>Environment</value>
+  </data>
+  <data name="Réveil" xml:space="preserve">
+    <value>Alarm clock</value>
+  </data>
+  <data name="Complément" xml:space="preserve">
+    <value>Supplement</value>
+  </data>
 </root>

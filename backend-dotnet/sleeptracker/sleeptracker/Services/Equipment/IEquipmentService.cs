@@ -1,0 +1,10 @@
+// Services/Equipment/IEquipmentService.cs — produits affiliés publics, triés par DisplayOrder.
+using sleeptracker.DTOs.Equipment;
+
+namespace sleeptracker.Services;
+
+public interface IEquipmentService
+{
+    /// <summary>Produits de la catégorie <paramref name="categoryId"/> (null = toutes), triés par DisplayOrder puis par nom.</summary>
+    Task<EquipmentListDto> GetListAsync(int? categoryId, CancellationToken cancellationToken = default);
+}

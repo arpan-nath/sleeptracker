@@ -30,6 +30,9 @@ public static class DatabaseSeeder
         // Articles de démonstration (développement seulement), écrits par le compte de démonstration
         if (await userManager.FindByEmailAsync(DemoEmail) is { } demo)
             await DemoArticles.SeedAsync(context, demo.Id);
+
+        // Matériel de démonstration (développement seulement)
+        await DemoEquipment.SeedAsync(context);
     }
 
     private static async Task SeedRolesAsync(
