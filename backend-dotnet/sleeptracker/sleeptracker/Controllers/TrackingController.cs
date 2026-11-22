@@ -10,17 +10,22 @@ namespace sleeptracker.Controllers;
 
 // Réservé aux utilisateurs connectés : sans connexion, redirection vers /Identity/Account/Login.
 [Authorize]
-public class TrackingController(ISleepTrackingService sleepTracking) : Controller
+public class TrackingController(ISleepTrackingService sleepTracking, IUserClock userClock) : Controller
 {
     private const string StatusKey = "TrackingStatus";
     private const string FormPrefix = nameof(SleepTrackingViewModel.Form);
 
-    // Utilisateur connecté (garanti par [Authorize])
-    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+    // Utilisateur connecté (garanti par [Authorize]). Sans identifiant, on s'arrête net plutôt que
+    // de lire ou d'écrire des nuits sans propriétaire.
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } id
+        ? id
+        : throw new InvalidOperationException(
+            "Utilisateur connecté sans identifiant (claim NameIdentifier absent) : impossible de lire ses nuits.");
 
     [HttpGet]
     public async Task<IActionResult> Index(int? edit)
     {
+        var today = await userClock.GetTodayAsync(UserId);
         SleepEntryInputModel form;
         if (edit is not null)
         {
@@ -46,22 +51,27 @@ public class TrackingController(ISleepTrackingService sleepTracking) : Controlle
         }
         else
         {
-            // TODO (#13) : « aujourd'hui » dans le fuseau de l'utilisateur (AppUser.Timezone).
+            // « Aujourd'hui » dans le fuseau de l'utilisateur (date du réveil)
             form = new SleepEntryInputModel
             {
-                Date = DateOnly.FromDateTime(DateTime.Today),
+                Date = today,
                 Bedtime = new TimeOnly(23, 0),
                 WakeTime = new TimeOnly(7, 0)
             };
         }
 
-        return View(await BuildPageAsync(form));
+        return View(await BuildPageAsync(form, today));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] SleepEntryInputModel form)
     {
+        // Date future : comparée à « aujourd'hui » de l'utilisateur, pas à la date du serveur
+        var today = await userClock.GetTodayAsync(UserId);
+        if (form.Date is { } date && date > today)
+            ModelState.AddModelError($"{FormPrefix}.{nameof(form.Date)}", "The date cannot be in the future.");
+
         if (ModelState.IsValid)
         {
             switch (await sleepTracking.SaveAsync(UserId, form))
@@ -87,7 +97,7 @@ public class TrackingController(ISleepTrackingService sleepTracking) : Controlle
         }
 
         Response.StatusCode = StatusCodes.Status400BadRequest;
-        return View(nameof(Index), await BuildPageAsync(form));
+        return View(nameof(Index), await BuildPageAsync(form, today));
     }
 
     [HttpPost]
@@ -108,7 +118,7 @@ public class TrackingController(ISleepTrackingService sleepTracking) : Controlle
         return PartialView("_Duration", await CalculateDurationAsync(bedtime, wakeTime, sleepOnsetMinutes, awakenings));
     }
 
-    private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form)
+    private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form, DateOnly today)
     {
         var entries = await sleepTracking.GetEntriesAsync(UserId);
         return new SleepTrackingViewModel
@@ -116,7 +126,8 @@ public class TrackingController(ISleepTrackingService sleepTracking) : Controlle
             Form = form,
             Duration = await CalculateDurationAsync(form.Bedtime, form.WakeTime, form.SleepOnsetMinutes, form.Awakenings),
             Entries = entries,
-            LatestScored = entries.FirstOrDefault(e => e.TotalScore is not null)
+            LatestScored = entries.FirstOrDefault(e => e.TotalScore is not null),
+            Today = today
         };
     }
 

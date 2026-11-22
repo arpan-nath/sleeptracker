@@ -58,9 +58,10 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LogoutPath = "/Identity/Account/Logout";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
-// Services métier. Pour l'instant des données d'exemple en mémoire :
-// TODO (#13) : remplacer FakeSleepTrackingService par le service EF (AddScoped).
-builder.Services.AddSingleton<ISleepTrackingService, FakeSleepTrackingService>();
+// Services métier (EF Core, filtrés par utilisateur)
+builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IUserClock, UserClock>();
 // Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
 builder.Services.AddSingleton<RouteAvailability>();
 
