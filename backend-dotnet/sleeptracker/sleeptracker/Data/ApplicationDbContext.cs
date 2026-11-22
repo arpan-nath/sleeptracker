@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using sleeptracker.Data.Seed;
 using sleeptracker.Models;
 
 namespace sleeptracker.Data;
@@ -20,12 +21,17 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<CreditTransaction> CreditTransactions => Set<CreditTransaction>();
+    public DbSet<CreditPackage> CreditPackages => Set<CreditPackage>();
     public DbSet<Order> Orders => Set<Order>();
 
+    public DbSet<ArticleType> ArticleTypes => Set<ArticleType>();
     public DbSet<Article> Articles => Set<Article>();
+    public DbSet<Tag> Tags => Set<Tag>();
+    public DbSet<ArticleTag> ArticleTags => Set<ArticleTag>();
     public DbSet<ArticleComment> ArticleComments => Set<ArticleComment>();
     public DbSet<ArticleLike> ArticleLikes => Set<ArticleLike>();
 
+    public DbSet<EquipmentCategory> EquipmentCategories => Set<EquipmentCategory>();
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<EquipmentComment> EquipmentComments => Set<EquipmentComment>();
     public DbSet<EquipmentLike> EquipmentLikes => Set<EquipmentLike>();
@@ -45,17 +51,24 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
         ConfigureReport(modelBuilder);
         ConfigureCreditTransaction(modelBuilder);
+        ConfigureCreditPackage(modelBuilder);
         ConfigureOrder(modelBuilder);
 
+        ConfigureArticleType(modelBuilder);
         ConfigureArticle(modelBuilder);
+        ConfigureTag(modelBuilder);
+        ConfigureArticleTag(modelBuilder);
         ConfigureArticleComment(modelBuilder);
         ConfigureArticleLike(modelBuilder);
 
+        ConfigureEquipmentCategory(modelBuilder);
         ConfigureEquipment(modelBuilder);
         ConfigureEquipmentComment(modelBuilder);
         ConfigureEquipmentLike(modelBuilder);
 
         ConfigureAuditLog(modelBuilder);
+
+        ReferenceData.Seed(modelBuilder);
     }
 
     private static void ConfigureAppUser(ModelBuilder modelBuilder)
@@ -99,20 +112,15 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .HasMaxLength(10)
             .IsRequired();
 
+        // Enum ouvert : stocké en texte et sans CHECK, pour ajouter un thème sans migration
         entity.Property(x => x.Theme)
-            .HasConversion<int>();
+            .HasConversion<string>()
+            .HasMaxLength(50);
 
         entity.HasOne(x => x.User)
             .WithOne(x => x.UserPreference)
             .HasForeignKey<UserPreference>(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        entity.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                "CK_UserPreference_Theme",
-                "Theme IN (0, 1)");
-        });
     }
 
     private static void ConfigureSleepEntry(ModelBuilder modelBuilder)
@@ -125,7 +133,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.SleepEntries)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.ToTable(table =>
         {
@@ -157,7 +166,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.HabitEntries)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.ToTable(table =>
         {
@@ -193,7 +203,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.SleepScores)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.ToTable(table =>
         {
@@ -229,7 +240,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.Reports)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.ToTable(table =>
         {
@@ -253,7 +265,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.CreditTransactions)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : transactions gardées pour la comptabilité, anonymisées (UserId mis à null)
+            .OnDelete(DeleteBehavior.SetNull);
 
         entity.ToTable(table =>
         {
@@ -264,6 +277,29 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             table.HasCheckConstraint(
                 "CK_CreditTransaction_Balance",
                 "Balance >= 0");
+        });
+    }
+
+    private static void ConfigureCreditPackage(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<CreditPackage>();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
+
+        entity.Property(x => x.PriceUsd)
+            .HasPrecision(10, 2);
+
+        entity.ToTable(table =>
+        {
+            table.HasCheckConstraint(
+                "CK_CreditPackage_Credits",
+                "Credits > 0");
+
+            table.HasCheckConstraint(
+                "CK_CreditPackage_PriceUsd",
+                "PriceUsd >= 0");
         });
     }
 
@@ -287,6 +323,13 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.Orders)
             .HasForeignKey(x => x.UserId)
+            // Suppression de compte : commandes gardées pour la comptabilité, anonymisées (UserId mis à null)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Restrict : un forfait déjà vendu ne peut pas être supprimé (le passer à IsActive = false)
+        entity.HasOne(x => x.CreditPackage)
+            .WithMany(x => x.Orders)
+            .HasForeignKey(x => x.CreditPackageId)
             .OnDelete(DeleteBehavior.Restrict);
 
         entity.ToTable(table =>
@@ -305,6 +348,18 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         });
     }
 
+    private static void ConfigureArticleType(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<ArticleType>();
+
+        entity.HasIndex(x => x.Name)
+            .IsUnique();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
+    }
+
     private static void ConfigureArticle(ModelBuilder modelBuilder)
     {
         var entity = modelBuilder.Entity<Article>();
@@ -320,9 +375,11 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .HasMaxLength(200)
             .IsRequired();
 
-        entity.Property(x => x.Type)
-            .HasMaxLength(100)
-            .IsRequired();
+        // Restrict : un type utilisé par des articles ne peut pas être supprimé
+        entity.HasOne(x => x.Type)
+            .WithMany(x => x.Articles)
+            .HasForeignKey(x => x.TypeId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         entity.Property(x => x.Summary)
             .HasMaxLength(1000)
@@ -334,7 +391,39 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.Author)
             .WithMany(x => x.Articles)
             .HasForeignKey(x => x.AuthorUserId)
+            // Restrict : un admin auteur d'articles ne peut pas supprimer son compte avant que
+            // ses articles soient réattribués. Ce Restrict évite aussi un double chemin de cascade
+            // (AspNetUsers → Articles → ArticleComments / ArticleLikes), refusé par SQL Server.
             .OnDelete(DeleteBehavior.Restrict);
+    }
+
+    private static void ConfigureTag(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<Tag>();
+
+        entity.HasIndex(x => x.Name)
+            .IsUnique();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
+    }
+
+    private static void ConfigureArticleTag(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<ArticleTag>();
+
+        entity.HasKey(x => new { x.ArticleId, x.TagId });
+
+        entity.HasOne(x => x.Article)
+            .WithMany(x => x.ArticleTags)
+            .HasForeignKey(x => x.ArticleId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        entity.HasOne(x => x.Tag)
+            .WithMany(x => x.ArticleTags)
+            .HasForeignKey(x => x.TagId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     private static void ConfigureArticleComment(ModelBuilder modelBuilder)
@@ -344,7 +433,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.ArticleComments)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.HasOne(x => x.Article)
             .WithMany(x => x.Comments)
@@ -362,12 +452,25 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.ArticleLikes)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.HasOne(x => x.Article)
             .WithMany(x => x.Likes)
             .HasForeignKey(x => x.ArticleId)
             .OnDelete(DeleteBehavior.Cascade);
+    }
+
+    private static void ConfigureEquipmentCategory(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<EquipmentCategory>();
+
+        entity.HasIndex(x => x.Name)
+            .IsUnique();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(100)
+            .IsRequired();
     }
 
     private static void ConfigureEquipment(ModelBuilder modelBuilder)
@@ -385,9 +488,11 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .HasMaxLength(1000)
             .IsRequired();
 
-        entity.Property(x => x.Category)
-            .HasMaxLength(100)
-            .IsRequired();
+        // Restrict : une catégorie utilisée par du matériel ne peut pas être supprimée
+        entity.HasOne(x => x.Category)
+            .WithMany(x => x.Equipment)
+            .HasForeignKey(x => x.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void ConfigureEquipmentComment(ModelBuilder modelBuilder)
@@ -397,7 +502,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.EquipmentComments)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.HasOne(x => x.Equipment)
             .WithMany(x => x.Comments)
@@ -415,7 +521,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.User)
             .WithMany(x => x.EquipmentLikes)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
 
         entity.HasOne(x => x.Equipment)
             .WithMany(x => x.Likes)
@@ -427,11 +534,15 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     {
         var entity = modelBuilder.Entity<AuditLog>();
 
+        // Enums ouverts : stockés en texte et sans CHECK, pour ajouter une action ou une catégorie
+        // sans migration (et sans dépendre de l'ordre des valeurs dans l'enum)
         entity.Property(x => x.Action)
-            .HasConversion<int>();
+            .HasConversion<string>()
+            .HasMaxLength(50);
 
         entity.Property(x => x.Category)
-            .HasConversion<int>();
+            .HasConversion<string>()
+            .HasMaxLength(50);
 
         entity.Property(x => x.IpAddress)
             .HasMaxLength(45);
@@ -439,22 +550,16 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.HasOne(x => x.PerformedByUser)
             .WithMany(x => x.PerformedAuditLogs)
             .HasForeignKey(x => x.PerformedByUserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            // Suppression de compte : journal gardé, anonymisé. SQL Server refuse deux actions
+            // automatiques de AuditLogs vers AspNetUsers : celle-ci reste NO ACTION en base.
+            // TODO (suppression de compte) : mettre PerformedByUserId à null avant de supprimer l'utilisateur
+            // (ExecuteUpdate), sinon la base refuse la suppression.
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
         entity.HasOne(x => x.AffectedUser)
             .WithMany(x => x.AffectedAuditLogs)
             .HasForeignKey(x => x.AffectedUserId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        entity.ToTable(table =>
-        {
-            table.HasCheckConstraint(
-                "CK_AuditLog_Category",
-                "Category BETWEEN 0 AND 6");
-
-            table.HasCheckConstraint(
-                "CK_AuditLog_Action",
-                "Action BETWEEN 0 AND 20");
-        });
+            // Suppression de compte : journal gardé, anonymisé par la base (AffectedUserId mis à null)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
