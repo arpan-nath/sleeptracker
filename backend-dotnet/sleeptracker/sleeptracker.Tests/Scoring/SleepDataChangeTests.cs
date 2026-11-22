@@ -257,6 +257,39 @@ public sealed class SleepDataChangeTests : IDisposable
                 : inner.Calculate(night, routineEntries, targetSleepHours, habit);
     }
 
+    [Fact]
+    public async Task Un_conflit_d_enregistrement_du_score_est_reessaye_une_fois()
+    {
+        await WithTracking(s => s.SaveAsync(UserId, NightCommand(Day)));
+        _notifier.Calls.Clear();
+
+        await using var db = NewDb();
+        var options = Options.Create(new ScoringOptions());
+        var real = new SleepScoreService(db, new SleepScoreCalculator(options), options);
+        var conflictOnce = new ConflictOnceScoreService(real);
+
+        await Handler(db, conflictOnce).HandleAsync(UserId, [Day]);
+
+        Assert.Equal(2, conflictOnce.Calls);
+        Assert.Equal(85, Assert.Single(Assert.Single(_notifier.Calls).Scores).TotalScore);
+    }
+
+    private sealed class ConflictOnceScoreService(ISleepScoreService inner) : ISleepScoreService
+    {
+        public int Calls { get; private set; }
+
+        public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
+            ++Calls == 1
+                ? throw new DbUpdateException("conflit simulé (index unique UserId, Date)")
+                : inner.ComputeAndSaveAsync(userId, date, cancellationToken);
+
+        public Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default) =>
+            inner.RecalculateAllAsync(userId, cancellationToken);
+
+        public Task<IReadOnlyList<SleepScore>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+            inner.GetScoresAsync(userId, from, to, cancellationToken);
+    }
+
     private sealed class FailingScoreService : ISleepScoreService
     {
         public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>

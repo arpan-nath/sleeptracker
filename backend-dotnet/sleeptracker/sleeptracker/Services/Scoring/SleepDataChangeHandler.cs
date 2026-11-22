@@ -1,5 +1,6 @@
 // Services/Scoring/SleepDataChangeHandler.cs — après un changement de nuit ou d'habitudes : recalcul des scores
 // (ISleepScoreService), puis notification (IScoreNotifier). Appelé par les services de suivi, jamais par les contrôleurs.
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Scoring;
 using sleeptracker.Models;
@@ -22,8 +23,7 @@ public sealed class SleepDataChangeHandler(
         IReadOnlyList<SleepScore> current;
         try
         {
-            foreach (var date in touched)
-                await scores.ComputeAndSaveAsync(userId, date, cancellationToken);
+            await ComputeWithOneRetryAsync(userId, touched, cancellationToken);
 
             // Scores que le recalcul a pu changer : chaque date touchée et les jours suivants dont la régularité en dépend
             var span = options.Value.Routine.WindowDays - 1;
@@ -48,5 +48,23 @@ public sealed class SleepDataChangeHandler(
             .ToList();
 
         await notifier.ScoreUpdatedAsync(userId, messages, cancellationToken);
+    }
+
+    // Deux requêtes simultanées (deux onglets) peuvent insérer le même score : la seconde heurte l'index unique
+    // (UserId, Date). Ses changements non enregistrés sont déjà annulés par le service : un nouvel essai relit
+    // la base (le score existe alors) et le met à jour avec les données les plus récentes.
+    private async Task ComputeWithOneRetryAsync(string userId, IReadOnlyList<DateOnly> dates, CancellationToken cancellationToken)
+    {
+        try
+        {
+            foreach (var date in dates)
+                await scores.ComputeAndSaveAsync(userId, date, cancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            logger.LogInformation(ex, "Enregistrement du score refusé (modification simultanée) : nouvel essai.");
+            foreach (var date in dates)
+                await scores.ComputeAndSaveAsync(userId, date, cancellationToken);
+        }
     }
 }
