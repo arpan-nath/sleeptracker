@@ -538,12 +538,6 @@
   <data name="It does not count in your Sleep Score." xml:space="preserve">
     <value>No cuenta en su puntuación de sueño.</value>
   </data>
-  <data name="Coming soon" xml:space="preserve">
-    <value>Próximamente</value>
-  </data>
-  <data name="Your habit score appears here once it is calculated for a day you have recorded." xml:space="preserve">
-    <value>Su puntuación de hábitos aparecerá aquí en cuanto se calcule para un día registrado.</value>
-  </data>
   <data name="{0} day" xml:space="preserve">
     <value>{0} día</value>
   </data>
@@ -642,5 +636,8 @@
   </data>
   <data name="The value must be a number." xml:space="preserve">
     <value>El valor debe ser un número.</value>
+  </data>
+  <data name="Your habit score is calculated when a night is also recorded for the same date." xml:space="preserve">
+    <value>Su puntuación de hábitos se calcula cuando también se registra una noche en la misma fecha.</value>
   </data>
 </root>
