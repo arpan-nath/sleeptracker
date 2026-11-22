@@ -5,8 +5,15 @@ using sleeptracker.DTOs.Equipment;
 
 namespace sleeptracker.Services;
 
-public sealed class EquipmentService(ApplicationDbContext db) : IEquipmentService
+public sealed class EquipmentService(ApplicationDbContext db, ILogger<EquipmentService> logger) : IEquipmentService
 {
+    /// <summary>
+    /// Lien marchand affichable : URL absolue http ou https seulement. Un lien « javascript: », « data: » ou relatif
+    /// enregistré par erreur n'est jamais écrit dans un href.
+    /// </summary>
+    public static bool IsSafeMerchantUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+
     public async Task<EquipmentListDto> GetListAsync(int? categoryId, CancellationToken cancellationToken = default)
     {
         var categories = await db.EquipmentCategories.AsNoTracking()
@@ -27,6 +34,11 @@ public sealed class EquipmentService(ApplicationDbContext db) : IEquipmentServic
             .Select(e => new EquipmentItemDto(e.Id, e.Name, e.Description, e.ImageUrl, e.AffiliateUrl,
                 new EquipmentCategoryDto(e.Category.Id, e.Category.Name)))
             .ToListAsync(cancellationToken);
+
+        // Un produit sans lien marchand valide n'est pas proposé (son bouton « Voir chez le marchand » ne mènerait nulle part)
+        foreach (var invalid in items.Where(i => !IsSafeMerchantUrl(i.AffiliateUrl)))
+            logger.LogWarning("Produit {Id} masqué : lien marchand absent ou non http(s).", invalid.Id);
+        items = items.Where(i => IsSafeMerchantUrl(i.AffiliateUrl)).ToList();
 
         return new EquipmentListDto { Items = items, Categories = categories, CategoryId = categoryId };
     }

@@ -2,6 +2,7 @@
 // EF Core sur SQLite en mémoire (catégories 1 Accessoire … 6 Complément créées par ReferenceData).
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using sleeptracker.Data;
 using sleeptracker.Models;
 using sleeptracker.Services;
@@ -43,7 +44,7 @@ public sealed class EquipmentServiceTests : IDisposable
     private async Task<sleeptracker.DTOs.Equipment.EquipmentListDto> GetAsync(int? categoryId)
     {
         await using var db = NewDb();
-        return await new EquipmentService(db).GetListAsync(categoryId);
+        return await new EquipmentService(db, NullLogger<EquipmentService>.Instance).GetListAsync(categoryId);
     }
 
     [Fact]
@@ -64,6 +65,25 @@ public sealed class EquipmentServiceTests : IDisposable
         Assert.Equal(2, list.CategoryId);
         Assert.Equal(["C", "D"], list.Items.Select(i => i.Name));
         Assert.All(list.Items, i => Assert.Equal(2, i.Category.Id));
+    }
+
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("data:text/html,<script>alert(1)</script>")]
+    [InlineData("/relatif")]
+    [InlineData("")]
+    public async Task Un_produit_sans_lien_http_valide_n_est_pas_propose(string url)
+    {
+        await using (var db = NewDb())
+        {
+            db.Equipment.Add(new Models.Equipment { Name = "Piège", CategoryId = 1, DisplayOrder = 1, Description = "x", AffiliateUrl = url });
+            await db.SaveChangesAsync();
+        }
+
+        var list = await GetAsync(null);
+
+        Assert.DoesNotContain(list.Items, i => i.Name == "Piège");
+        Assert.All(list.Items, i => Assert.StartsWith("https://", i.AffiliateUrl));
     }
 
     [Theory]
