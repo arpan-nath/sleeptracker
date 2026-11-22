@@ -643,4 +643,58 @@
   <data name="The value must be a number." xml:space="preserve">
     <value>El valor debe ser un número.</value>
   </data>
+  <data name="All" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="All tags" xml:space="preserve">
+    <value>Todas las etiquetas</value>
+  </data>
+  <data name="Apply filters" xml:space="preserve">
+    <value>Filtrar</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>Ruta de navegación</value>
+  </data>
+  <data name="Clear filters" xml:space="preserve">
+    <value>Borrar los filtros</value>
+  </data>
+  <data name="General information, not medical advice." xml:space="preserve">
+    <value>Información general, no es un consejo médico.</value>
+  </data>
+  <data name="No article for this filter." xml:space="preserve">
+    <value>Ningún artículo para este filtro.</value>
+  </data>
+  <data name="Practical guidance to understand sleep and improve your nights." xml:space="preserve">
+    <value>Pautas para entender el sueño y mejorar tus noches.</value>
+  </data>
+  <data name="Related articles" xml:space="preserve">
+    <value>Artículos relacionados</value>
+  </data>
+  <data name="Tag" xml:space="preserve">
+    <value>Etiqueta</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="Track your nights with SleepTrack" xml:space="preserve">
+    <value>Sigue tus noches con SleepTrack</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="{0} article" xml:space="preserve">
+    <value>{0} artículo</value>
+  </data>
+  <data name="{0} articles" xml:space="preserve">
+    <value>{0} artículos</value>
+  </data>
+  <data name="Conseil" xml:space="preserve">
+    <value>Consejo</value>
+  </data>
+  <data name="Témoignage" xml:space="preserve">
+    <value>Testimonio</value>
+  </data>
+  <data name="Science" xml:space="preserve">
+    <value>Ciencia</value>
+  </data>
 </root>

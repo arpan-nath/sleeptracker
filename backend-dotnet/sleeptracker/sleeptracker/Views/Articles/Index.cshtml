@@ -1,0 +1,104 @@
+@* Views/Articles/Index.cshtml — articles publics (cahier des charges 4.G), filtres Type et Tag en GET.
+   Les filtres sont un vrai formulaire : ils marchent sans JavaScript et donnent une adresse partageable.
+   Aucun calcul ici : la liste filtrée vient de IArticleService. *@
+@using System.Globalization
+@using sleeptracker.DTOs.Articles
+@model ArticleListDto
+@{
+    ViewData["Title"] = Localizer["Articles"].Value;
+    string PublishedOn(DateTime date) => date.ToString("d MMMM yyyy", CultureInfo.CurrentCulture);
+    string IsoDate(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var count = Model.Articles.Count;
+    var filtered = Model.TypeId is not null || Model.TagId is not null;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/articles.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-articles">
+
+    <header class="st-articles__head">
+        <h1 class="st-articles__title">@Localizer["Articles"]</h1>
+        <p class="st-articles__sub">@Localizer["Practical guidance to understand sleep and improve your nights."]</p>
+    </header>
+
+    <form class="st-card st-filters" method="get" action="@Url.Action("Index", "Articles")">
+        <fieldset class="st-filters__types">
+            <legend class="st-filters__label">@Localizer["Type"]</legend>
+            <div class="st-pills">
+                <input class="st-pill__input" type="radio" name="type" value="" id="st-type-all" checked="@(Model.TypeId is null)"/>
+                <label class="st-pill" for="st-type-all">@Localizer["All"]</label>
+                @foreach (var type in Model.Types)
+                {
+                    <input class="st-pill__input" type="radio" name="type" value="@type.Id" id="st-type-@type.Id" checked="@(Model.TypeId == type.Id)"/>
+                    <label class="st-pill" for="st-type-@type.Id">@Localizer[type.Name]</label>
+                }
+            </div>
+        </fieldset>
+        <div class="st-filters__tag">
+            <label class="st-filters__label" for="st-tag">@Localizer["Tag"]</label>
+            <select class="form-select st-filters__select" id="st-tag" name="tag">
+                <option value="" selected="@(Model.TagId is null)">@Localizer["All tags"]</option>
+                @foreach (var tag in Model.Tags)
+                {
+                    <option value="@tag.Id" selected="@(Model.TagId == tag.Id)">@tag.Name</option>
+                }
+            </select>
+        </div>
+        <div class="st-filters__actions">
+            <button class="btn btn-st" type="submit">@Localizer["Apply filters"]</button>
+            @if (filtered)
+            {
+                <a class="btn btn-st-ghost" asp-controller="Articles" asp-action="Index">@Localizer["Clear filters"]</a>
+            }
+        </div>
+    </form>
+
+    <p class="st-articles__count" role="status">
+        @(count == 1 ? Localizer["{0} article", count] : Localizer["{0} articles", count])
+    </p>
+
+    @if (count == 0)
+    {
+        <div class="st-card st-articles__empty">
+            <p class="st-articles__empty-text">@Localizer["No article for this filter."]</p>
+            <a class="btn btn-st-ghost" asp-controller="Articles" asp-action="Index">@Localizer["Clear filters"]</a>
+        </div>
+    }
+    else
+    {
+        <ul class="st-article-grid list-unstyled">
+            @foreach (var article in Model.Articles)
+            {
+                <li>
+                    <article class="st-card st-article-card">
+                        @if (article.CoverImageUrl is { Length: > 0 } cover)
+                        {
+                            <img class="st-article-card__cover" src="@cover" alt="" width="800" height="400" loading="lazy" decoding="async"/>
+                        }
+                        <div class="st-article-card__body">
+                            <p class="st-article-card__meta">
+                                <span class="st-chip">@Localizer[article.Type.Name]</span>
+                                <time datetime="@IsoDate(article.PublishedAt)">@PublishedOn(article.PublishedAt)</time>
+                            </p>
+                            <h2 class="st-article-card__title">
+                                <a class="st-article-card__link" href="@Url.Action("Details", "Articles", new { slug = article.Slug })">@article.Title</a>
+                            </h2>
+                            <p class="st-article-card__summary">@article.Summary</p>
+                            @if (article.Tags.Count > 0)
+                            {
+                                <ul class="st-tags list-unstyled" aria-label="@Localizer["Tags"]">
+                                    @foreach (var tag in article.Tags)
+                                    {
+                                        <li class="st-tag">#@tag.Name</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </article>
+                </li>
+            }
+        </ul>
+    }
+</div>
