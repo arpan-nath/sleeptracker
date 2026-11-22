@@ -1,0 +1,107 @@
+@* Views/Articles/Details.cshtml — un article public (/Articles/{slug}).
+   Le corps arrive en blocs de texte brut (ArticleBodyParser) : Razor encode tout, aucun HTML du contenu n'est interprété. *@
+@using System.Globalization
+@using sleeptracker.DTOs.Articles
+@model ArticleDetailDto
+@{
+    ViewData["Title"] = Model.Title;
+    string PublishedOn(DateTime date) => date.ToString("d MMMM yyyy", CultureInfo.CurrentCulture);
+    string IsoDate(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/articles.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-article">
+
+    <nav aria-label="@Localizer["Breadcrumb"]">
+        <ol class="st-breadcrumb list-unstyled">
+            <li><a href="@Url.Action("Index", "Articles")">@Localizer["Articles"]</a></li>
+            <li aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <article class="st-article__main">
+        <header class="st-article__head">
+            <p class="st-article__meta">
+                <a class="st-chip st-chip--link" href="@Url.Action("Index", "Articles", new { type = Model.Type.Id })">@Localizer[Model.Type.Name]</a>
+                <time datetime="@IsoDate(Model.PublishedAt)">@PublishedOn(Model.PublishedAt)</time>
+            </p>
+            <h1 class="st-article__title">@Model.Title</h1>
+            <p class="st-article__lead">@Model.Summary</p>
+        </header>
+
+        @if (Model.CoverImageUrl is { Length: > 0 } cover)
+        {
+            <img class="st-article__cover" src="@cover" alt="" width="800" height="400" decoding="async"/>
+        }
+
+        <div class="st-article__body">
+            @foreach (var block in Model.Body)
+            {
+                switch (block.Kind)
+                {
+                    case ArticleBlockKind.Heading:
+                        <h2>@block.Text</h2>
+                        break;
+                    case ArticleBlockKind.List:
+                        <ul>
+                            @foreach (var item in block.Items)
+                            {
+                                <li>@item</li>
+                            }
+                        </ul>
+                        break;
+                    default:
+                        <p>@block.Text</p>
+                        break;
+                }
+            }
+        </div>
+
+        @if (Model.Tags.Count > 0)
+        {
+            <ul class="st-tags st-tags--links list-unstyled" aria-label="@Localizer["Tags"]">
+                @foreach (var tag in Model.Tags)
+                {
+                    <li><a class="st-tag" href="@Url.Action("Index", "Articles", new { tag = tag.Id })">#@tag.Name</a></li>
+                }
+            </ul>
+        }
+
+        <p class="st-article__disclaimer">@Localizer["General information, not medical advice."]</p>
+    </article>
+
+    @if (!isAuthenticated)
+    {
+        <aside class="st-card st-article__cta" aria-labelledby="st-cta-title">
+            <h2 class="st-article__cta-title" id="st-cta-title">@Localizer["Track your nights with SleepTrack"]</h2>
+            <p class="st-article__cta-text">@Localizer["Create your free account and start tracking your nights."]</p>
+            <a class="btn btn-st" href="~/Identity/Account/Register">@Localizer["Create my account"]</a>
+        </aside>
+    }
+
+    @if (Model.Related.Count > 0)
+    {
+        <section class="st-related" aria-labelledby="st-related-title">
+            <h2 class="st-related__title" id="st-related-title">@Localizer["Related articles"]</h2>
+            <ul class="st-related__list list-unstyled">
+                @foreach (var related in Model.Related)
+                {
+                    <li class="st-card st-related__item">
+                        <p class="st-article-card__meta">
+                            <span class="st-chip">@Localizer[related.Type.Name]</span>
+                            <time datetime="@IsoDate(related.PublishedAt)">@PublishedOn(related.PublishedAt)</time>
+                        </p>
+                        <h3 class="st-related__item-title">
+                            <a class="st-article-card__link" href="@Url.Action("Details", "Articles", new { slug = related.Slug })">@related.Title</a>
+                        </h3>
+                        <p class="st-article-card__summary">@related.Summary</p>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>

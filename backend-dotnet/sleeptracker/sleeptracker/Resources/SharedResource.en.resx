@@ -637,6 +637,60 @@
   <data name="The value must be a number." xml:space="preserve">
     <value>The value must be a number.</value>
   </data>
+  <data name="All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="All tags" xml:space="preserve">
+    <value>All tags</value>
+  </data>
+  <data name="Apply filters" xml:space="preserve">
+    <value>Apply filters</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>Breadcrumb</value>
+  </data>
+  <data name="Clear filters" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="General information, not medical advice." xml:space="preserve">
+    <value>General information, not medical advice.</value>
+  </data>
+  <data name="No article for this filter." xml:space="preserve">
+    <value>No article for this filter.</value>
+  </data>
+  <data name="Practical guidance to understand sleep and improve your nights." xml:space="preserve">
+    <value>Practical guidance to understand sleep and improve your nights.</value>
+  </data>
+  <data name="Related articles" xml:space="preserve">
+    <value>Related articles</value>
+  </data>
+  <data name="Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Track your nights with SleepTrack" xml:space="preserve">
+    <value>Track your nights with SleepTrack</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="{0} article" xml:space="preserve">
+    <value>{0} article</value>
+  </data>
+  <data name="{0} articles" xml:space="preserve">
+    <value>{0} articles</value>
+  </data>
+  <data name="Conseil" xml:space="preserve">
+    <value>Advice</value>
+  </data>
+  <data name="Témoignage" xml:space="preserve">
+    <value>Testimonial</value>
+  </data>
+  <data name="Science" xml:space="preserve">
+    <value>Science</value>
+  </data>
   <data name="Your habit score is calculated when a night is also recorded for the same date." xml:space="preserve">
     <value>Your habit score is calculated when a night is also recorded for the same date.</value>
   </data>
