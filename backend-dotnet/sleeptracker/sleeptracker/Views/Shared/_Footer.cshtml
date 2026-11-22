@@ -5,7 +5,6 @@
 @{
     // Mêmes règles que le header : les pages réservées aux membres n'apparaissent qu'une fois connecté,
     // et un lien n'apparaît que si son contrôleur existe (pas de 404 vers une page pas encore construite).
-    // TODO (#19) : « Tableau de bord » réapparaît tout seul quand DashboardController existera.
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var navLinks = new List<(string Controller, string Path, string Label)>();
     if (isAuthenticated)

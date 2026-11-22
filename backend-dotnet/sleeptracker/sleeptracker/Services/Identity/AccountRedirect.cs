@@ -5,10 +5,9 @@ namespace sleeptracker.Services.Identity;
 
 public static class AccountRedirect
 {
-    /// <summary>Suivi du sommeil (/Tracking).</summary>
-    // TODO (#19) : revenir vers /Dashboard quand le tableau de bord existera.
+    /// <summary>Tableau de bord (/Dashboard).</summary>
     public static string Home(IUrlHelper url) =>
-        url.Action("Index", "Tracking") ?? url.Content("~/");
+        url.Action("Index", "Dashboard") ?? url.Content("~/");
 
     /// <summary>returnUrl seulement s'il est local (pas de redirection ouverte), sinon <see cref="Home"/>.</summary>
     public static string LocalOrHome(IUrlHelper url, string? returnUrl) =>
