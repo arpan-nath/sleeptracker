@@ -215,7 +215,7 @@
         <div class="st-track__side">
 
             @* ===================== DERNIER SCORE ===================== *@
-            @* TODO (#14) : SleepScore.TotalScore calculé par le service de score ; SignalR pourra le rafraîchir. *@
+            @* SleepScore.TotalScore, recalculé après chaque enregistrement (ISleepDataChangeHandler) *@
             @if (Model.LatestScored is { } latest)
             {
                 <section class="st-card st-last-score" aria-labelledby="st-score-title">
