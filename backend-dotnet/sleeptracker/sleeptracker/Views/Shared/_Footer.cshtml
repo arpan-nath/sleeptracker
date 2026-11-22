@@ -1,9 +1,32 @@
 @* Views/Shared/_Footer.cshtml — pied de page global SleepTrack (d'après documentation/templates/footer/) *@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<sleeptracker.SharedResource> L
+@inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
-    // Mêmes règles que le header : les pages réservées aux membres n'apparaissent qu'une fois connecté
+    // Mêmes règles que le header : les pages réservées aux membres n'apparaissent qu'une fois connecté,
+    // et un lien n'apparaît que si son contrôleur existe (pas de 404 vers une page pas encore construite).
+    // TODO (#19) : « Tableau de bord » réapparaît tout seul quand DashboardController existera.
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var navLinks = new List<(string Controller, string Path, string Label)>();
+    if (isAuthenticated)
+    {
+        navLinks.Add(("Dashboard", "/Dashboard", L["Dashboard"]));
+        navLinks.Add(("Tracking", "/Tracking", L["Sleep"]));
+        navLinks.Add(("Habits", "/Tracking/Habits", L["Habits"]));
+        navLinks.Add(("Reports", "/Reports", L["Reports"]));
+    }
+    navLinks.Add(("Articles", "/Articles", L["Articles"]));
+    navLinks.Add(("Equipment", "/Equipment", L["Equipment"]));
+    navLinks.RemoveAll(l => !Routes.Exists(l.Controller));
+
+    var aboutLinks = new List<(string Action, string Label)>
+    {
+        ("Mission", L["Our mission"]),
+        ("Privacy", L["Privacy"]),
+        ("Terms", L["Terms of use"]),
+        ("Contact", L["Contact"])
+    };
+    aboutLinks.RemoveAll(l => !Routes.Exists("Home", l.Action));
 }
 
 <footer class="st-footer">
@@ -50,30 +73,32 @@
                 </ul>
             </div>
 
-            <nav class="col-6 col-lg-3" aria-labelledby="st-footer-nav">
-                <h2 class="st-footer__title" id="st-footer-nav">@L["Navigate"]</h2>
-                <ul class="list-unstyled st-footer__links">
-                    @if (isAuthenticated)
-                    {
-                        <li><a href="~/Dashboard">@L["Dashboard"]</a></li>
-                        <li><a href="~/Tracking">@L["Sleep"]</a></li>
-                        <li><a href="~/Tracking/Habits">@L["Habits"]</a></li>
-                        <li><a href="~/Reports">@L["Reports"]</a></li>
-                    }
-                    <li><a href="~/Articles">@L["Articles"]</a></li>
-                    <li><a href="~/Equipment">@L["Equipment"]</a></li>
-                </ul>
-            </nav>
+            @* Une colonne sans lien disponible n'est pas affichée (pas de titre seul) *@
+            @if (navLinks.Count > 0)
+            {
+                <nav class="col-6 col-lg-3" aria-labelledby="st-footer-nav">
+                    <h2 class="st-footer__title" id="st-footer-nav">@L["Navigate"]</h2>
+                    <ul class="list-unstyled st-footer__links">
+                        @foreach (var link in navLinks)
+                        {
+                            <li><a href="@Url.Content("~" + link.Path)">@link.Label</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
 
-            <nav class="col-6 col-lg-3" aria-labelledby="st-footer-about">
-                <h2 class="st-footer__title" id="st-footer-about">@L["About"]</h2>
-                <ul class="list-unstyled st-footer__links">
-                    <li><a href="~/Home/Mission">@L["Our mission"]</a></li>
-                    <li><a asp-area="" asp-controller="Home" asp-action="Privacy">@L["Privacy"]</a></li>
-                    <li><a href="~/Home/Terms">@L["Terms of use"]</a></li>
-                    <li><a href="~/Home/Contact">@L["Contact"]</a></li>
-                </ul>
-            </nav>
+            @if (aboutLinks.Count > 0)
+            {
+                <nav class="col-6 col-lg-3" aria-labelledby="st-footer-about">
+                    <h2 class="st-footer__title" id="st-footer-about">@L["About"]</h2>
+                    <ul class="list-unstyled st-footer__links">
+                        @foreach (var link in aboutLinks)
+                        {
+                            <li><a asp-area="" asp-controller="Home" asp-action="@link.Action">@link.Label</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
         </div>
 
         <div class="st-footer__bottom d-flex flex-column flex-md-row justify-content-between gap-2">

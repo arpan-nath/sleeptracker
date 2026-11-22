@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Identity;
 using sleeptracker.Models;
 using sleeptracker.Services;
 using sleeptracker.Services.Scoring;
+using sleeptracker.Services.Identity;
+using sleeptracker.Services.Navigation;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -17,6 +19,8 @@ builder.Services.AddControllersWithViews()
     .AddViewLocalization()
     .AddDataAnnotationsLocalization(o =>
         o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(sleeptracker.SharedResource)));
+// Pages Identity (Areas/Identity) : Register, Login, Logout et AccessDenied surchargées, les autres de l'UI par défaut
+builder.Services.AddRazorPages();
 
 var cultures = new[] { "fr", "en", "es" }.Select(c => new CultureInfo(c)).ToList();
 builder.Services.Configure<RequestLocalizationOptions>(o =>
@@ -34,12 +38,34 @@ var connectionString =
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services
-    .AddIdentity<AppUser, IdentityRole>()
+    .AddIdentity<AppUser, IdentityRole>(o =>
+    {
+        // Pas encore d'envoi de courriel : la connexion n'attend pas de confirmation
+        o.SignIn.RequireConfirmedAccount = false;
+        o.User.RequireUniqueEmail = true;
+        o.Password.RequiredLength = 8;
+        o.Lockout.MaxFailedAccessAttempts = 5;
+        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+        o.Lockout.AllowedForNewUsers = true;
+    })
     .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
-// Services métier. Pour l'instant des données d'exemple en mémoire :
-// TODO (#13) : remplacer FakeSleepTrackingService par le service EF (AddScoped).
-builder.Services.AddSingleton<ISleepTrackingService, FakeSleepTrackingService>();
+    .AddDefaultTokenProviders()
+    .AddDefaultUI()
+    .AddErrorDescriber<LocalizedIdentityErrorDescriber>();
+// Avec AddIdentity, les chemins par défaut sont /Account/... (404) : on pointe vers l'area Identity
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.LoginPath = "/Identity/Account/Login";
+    o.LogoutPath = "/Identity/Account/Logout";
+    o.AccessDeniedPath = "/Identity/Account/AccessDenied";
+});
+// Services métier (EF Core, filtrés par utilisateur)
+builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
+builder.Services.AddScoped<IHabitService, HabitService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IUserClock, UserClock>();
+// Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
+builder.Services.AddSingleton<RouteAvailability>();
 // Score de Sommeil : barème lu dans la section "Scoring" de appsettings.json, validé au démarrage.
 // Une clé inconnue (ex. un ancien « MaxPoints », devenu constante du moteur) bloque aussi le démarrage.
 builder.Services.AddOptions<ScoringOptions>()
@@ -76,6 +102,8 @@ app.MapStaticAssets();
 app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+app.MapRazorPages()
     .WithStaticAssets();
 
 

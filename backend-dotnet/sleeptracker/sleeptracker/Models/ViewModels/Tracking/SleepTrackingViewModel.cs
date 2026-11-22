@@ -14,5 +14,11 @@ public class SleepTrackingViewModel
     /// <summary>Nuit la plus récente dont le score est calculé ; null s'il n'y en a aucune.</summary>
     public SleepEntryViewModel? LatestScored { get; init; }
 
+    /// <summary>
+    /// « Aujourd'hui » dans le fuseau de l'utilisateur (AppUser.Timezone, repli sur UTC), calculé une fois par requête :
+    /// date proposée par défaut, attribut max du champ date et refus d'une date future côté serveur.
+    /// </summary>
+    public DateOnly Today { get; init; }
+
     public bool IsEditing => Form.Id is not null;
 }

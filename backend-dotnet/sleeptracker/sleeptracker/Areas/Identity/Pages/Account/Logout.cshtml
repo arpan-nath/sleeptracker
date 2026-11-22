@@ -1,0 +1,35 @@
+@page
+@* Areas/Identity/Pages/Account/Logout.cshtml — confirmation de déconnexion (le header envoie directement le POST). *@
+@model LogoutModel
+@{
+    ViewData["Title"] = Localizer["Log out"].Value;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-auth">
+    <header class="st-auth__head">
+        <h1 class="st-auth__title">@Localizer["Log out"]</h1>
+    </header>
+
+    <section class="st-auth__card">
+        @if (Model.IsSignedIn)
+        {
+            <p class="st-auth__text">@Localizer["Do you want to log out of SleepTrack on this device?"]</p>
+            <form method="post" asp-route-returnUrl="/" class="st-auth__actions">
+                <button type="submit" class="btn btn-st">@Localizer["Log out"]</button>
+                <a class="btn btn-st-ghost" href="~/">@Localizer["Cancel"]</a>
+            </form>
+        }
+        else
+        {
+            <p class="st-auth__text">@Localizer["You are logged out."]</p>
+            <div class="st-auth__actions">
+                <a class="btn btn-st" asp-page="./Login">@Localizer["Log in"]</a>
+                <a class="btn btn-st-ghost" href="~/">@Localizer["Back to home"]</a>
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,12 @@
+@* Remplace le layout de l'UI Identity par défaut : les pages qui le demandent explicitement
+   (ex. Account/Manage/_Layout) passent aussi par le layout de l'app. *@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+@section Styles {
+    @await RenderSectionAsync("Styles", required: false)
+}
+@RenderBody()
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

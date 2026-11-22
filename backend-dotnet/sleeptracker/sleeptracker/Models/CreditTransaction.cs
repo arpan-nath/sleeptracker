@@ -5,8 +5,9 @@ namespace sleeptracker.Models;
 public class CreditTransaction
 {
     public int Id { get; set; }
-    public string UserId { get; set; } = string.Empty;
-    public AppUser User { get; set; } = null!;
+    // Null après la suppression du compte (anonymisation)
+    public string? UserId { get; set; }
+    public AppUser? User { get; set; }
     public CreditTransactionType Type { get; set; }
     public int Amount { get; set; }
     public int Balance { get; set; }

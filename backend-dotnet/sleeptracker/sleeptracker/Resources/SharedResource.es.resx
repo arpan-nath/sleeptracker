@@ -289,4 +289,346 @@
   <data name="Estimated sleep time" xml:space="preserve">
     <value>Tiempo estimado de sueño</value>
   </data>
+  <data name="Join us" xml:space="preserve">
+    <value>Únase a nosotros</value>
+  </data>
+  <data name="Create your free account and start tracking your nights." xml:space="preserve">
+    <value>Cree su cuenta gratuita y empiece a seguir sus noches.</value>
+  </data>
+  <data name="Your account was not created. Check the fields marked below." xml:space="preserve">
+    <value>Su cuenta no se ha creado. Revise los campos indicados abajo.</value>
+  </data>
+  <data name="Your account" xml:space="preserve">
+    <value>Su cuenta</value>
+  </data>
+  <data name="Email address" xml:space="preserve">
+    <value>Correo electrónico</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="Show password" xml:space="preserve">
+    <value>Mostrar la contraseña</value>
+  </data>
+  <data name="At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol." xml:space="preserve">
+    <value>Al menos 8 caracteres, con una mayúscula, una minúscula, un número y un símbolo.</value>
+  </data>
+  <data name="Confirm the password" xml:space="preserve">
+    <value>Confirmar la contraseña</value>
+  </data>
+  <data name="Your sleep" xml:space="preserve">
+    <value>Su sueño</value>
+  </data>
+  <data name="Date of birth" xml:space="preserve">
+    <value>Fecha de nacimiento</value>
+  </data>
+  <data name="Sleep goal per night" xml:space="preserve">
+    <value>Objetivo de sueño por noche</value>
+  </data>
+  <data name="{0} hours" xml:space="preserve">
+    <value>{0} horas</value>
+  </data>
+  <data name="Between 4 and 12 hours. Used to score the duration of your nights." xml:space="preserve">
+    <value>Entre 4 y 12 horas. Sirve para puntuar la duración de sus noches.</value>
+  </data>
+  <data name="Time zone" xml:space="preserve">
+    <value>Zona horaria</value>
+  </data>
+  <data name="Used to know which day each night belongs to." xml:space="preserve">
+    <value>Sirve para saber a qué día corresponde cada noche.</value>
+  </data>
+  <data name="Personal goal" xml:space="preserve">
+    <value>Objetivo personal</value>
+  </data>
+  <data name="For example: fall asleep before 11 p.m. on weeknights. 500 characters maximum." xml:space="preserve">
+    <value>Por ejemplo: dormirme antes de las 23 h entre semana. 500 caracteres como máximo.</value>
+  </data>
+  <data name="Consent" xml:space="preserve">
+    <value>Consentimiento</value>
+  </data>
+  <data name="I agree that my sleep data is processed for tracking, never for a medical diagnosis." xml:space="preserve">
+    <value>Acepto que mis datos de sueño se traten para el seguimiento, nunca para un diagnóstico médico.</value>
+  </data>
+  <data name="Create my account" xml:space="preserve">
+    <value>Crear mi cuenta</value>
+  </data>
+  <data name="Your account includes 10 free credits for premium reports." xml:space="preserve">
+    <value>Su cuenta incluye 10 créditos gratuitos para los informes premium.</value>
+  </data>
+  <data name="Already have an account?" xml:space="preserve">
+    <value>¿Ya tiene una cuenta?</value>
+  </data>
+  <data name="Enter your email address." xml:space="preserve">
+    <value>Introduzca su correo electrónico.</value>
+  </data>
+  <data name="Enter a valid email address." xml:space="preserve">
+    <value>Introduzca un correo electrónico válido.</value>
+  </data>
+  <data name="The email address cannot exceed 256 characters." xml:space="preserve">
+    <value>El correo electrónico no puede superar los 256 caracteres.</value>
+  </data>
+  <data name="Choose a password." xml:space="preserve">
+    <value>Elija una contraseña.</value>
+  </data>
+  <data name="The password must contain between 8 and 100 characters." xml:space="preserve">
+    <value>La contraseña debe tener entre 8 y 100 caracteres.</value>
+  </data>
+  <data name="Confirm your password." xml:space="preserve">
+    <value>Confirme su contraseña.</value>
+  </data>
+  <data name="The two passwords do not match." xml:space="preserve">
+    <value>Las dos contraseñas no coinciden.</value>
+  </data>
+  <data name="Enter your date of birth." xml:space="preserve">
+    <value>Introduzca su fecha de nacimiento.</value>
+  </data>
+  <data name="Enter a date of birth in the past." xml:space="preserve">
+    <value>Introduzca una fecha de nacimiento pasada.</value>
+  </data>
+  <data name="Choose your time zone." xml:space="preserve">
+    <value>Elija su zona horaria.</value>
+  </data>
+  <data name="Choose a time zone from the list." xml:space="preserve">
+    <value>Elija una zona horaria de la lista.</value>
+  </data>
+  <data name="Choose your sleep goal, between 4 and 12 hours." xml:space="preserve">
+    <value>Elija su objetivo de sueño, entre 4 y 12 horas.</value>
+  </data>
+  <data name="Describe your personal goal." xml:space="preserve">
+    <value>Describa su objetivo personal.</value>
+  </data>
+  <data name="Your goal cannot exceed 500 characters." xml:space="preserve">
+    <value>Su objetivo no puede superar los 500 caracteres.</value>
+  </data>
+  <data name="You must accept that your sleep data is processed to create an account." xml:space="preserve">
+    <value>Debe aceptar el tratamiento de sus datos de sueño para crear una cuenta.</value>
+  </data>
+  <data name="Your account could not be created. Please try again in a moment." xml:space="preserve">
+    <value>No se ha podido crear su cuenta. Inténtelo de nuevo en un momento.</value>
+  </data>
+  <data name="An unexpected error occurred. Please try again." xml:space="preserve">
+    <value>Se ha producido un error inesperado. Inténtelo de nuevo.</value>
+  </data>
+  <data name="This account was modified at the same time. Please try again." xml:space="preserve">
+    <value>Esta cuenta se ha modificado al mismo tiempo. Inténtelo de nuevo.</value>
+  </data>
+  <data name="An account already exists with this email address." xml:space="preserve">
+    <value>Ya existe una cuenta con este correo electrónico.</value>
+  </data>
+  <data name="Incorrect password." xml:space="preserve">
+    <value>Contraseña incorrecta.</value>
+  </data>
+  <data name="This link is invalid or has expired." xml:space="preserve">
+    <value>Este enlace no es válido o ha caducado.</value>
+  </data>
+  <data name="The password must contain at least {0} characters." xml:space="preserve">
+    <value>La contraseña debe tener al menos {0} caracteres.</value>
+  </data>
+  <data name="The password must use at least {0} different characters." xml:space="preserve">
+    <value>La contraseña debe usar al menos {0} caracteres distintos.</value>
+  </data>
+  <data name="The password must contain at least one symbol, for example ! or ?." xml:space="preserve">
+    <value>La contraseña debe contener al menos un símbolo, por ejemplo ! o ?.</value>
+  </data>
+  <data name="The password must contain at least one digit." xml:space="preserve">
+    <value>La contraseña debe contener al menos un número.</value>
+  </data>
+  <data name="The password must contain at least one lowercase letter." xml:space="preserve">
+    <value>La contraseña debe contener al menos una minúscula.</value>
+  </data>
+  <data name="The password must contain at least one uppercase letter." xml:space="preserve">
+    <value>La contraseña debe contener al menos una mayúscula.</value>
+  </data>
+  <data name="Welcome back!" xml:space="preserve">
+    <value>¡Bienvenido de nuevo!</value>
+  </data>
+  <data name="Log in to access your sleep space." xml:space="preserve">
+    <value>Inicie sesión para acceder a su espacio de sueño.</value>
+  </data>
+  <data name="Remember me" xml:space="preserve">
+    <value>Recordarme</value>
+  </data>
+  <data name="No account yet?" xml:space="preserve">
+    <value>¿Aún no tiene cuenta?</value>
+  </data>
+  <data name="Sign up for free" xml:space="preserve">
+    <value>Registrarse gratis</value>
+  </data>
+  <data name="Enter your password." xml:space="preserve">
+    <value>Introduzca su contraseña.</value>
+  </data>
+  <data name="Incorrect email address or password." xml:space="preserve">
+    <value>Correo electrónico o contraseña incorrectos.</value>
+  </data>
+  <data name="Too many failed attempts. Your account is locked for {0} minutes." xml:space="preserve">
+    <value>Demasiados intentos fallidos. Su cuenta está bloqueada durante {0} minutos.</value>
+  </data>
+  <data name="Do you want to log out of SleepTrack on this device?" xml:space="preserve">
+    <value>¿Quiere cerrar sesión en SleepTrack en este dispositivo?</value>
+  </data>
+  <data name="You are logged out." xml:space="preserve">
+    <value>Ha cerrado sesión.</value>
+  </data>
+  <data name="Back to home" xml:space="preserve">
+    <value>Volver al inicio</value>
+  </data>
+  <data name="Access denied" xml:space="preserve">
+    <value>Acceso denegado</value>
+  </data>
+  <data name="Your account does not have access to this page." xml:space="preserve">
+    <value>Su cuenta no tiene acceso a esta página.</value>
+  </data>
+  <data name="If you think this is a mistake, log in with another account or go back to the home page." xml:space="preserve">
+    <value>Si cree que se trata de un error, inicie sesión con otra cuenta o vuelva al inicio.</value>
+  </data>
+  <data name="Log in with another account" xml:space="preserve">
+    <value>Iniciar sesión con otra cuenta</value>
+  </data>
+  <data name="My habits" xml:space="preserve">
+    <value>Mis hábitos de vida</value>
+  </data>
+  <data name="One entry per day: caffeine, alcohol, screens, exercise, stress and naps." xml:space="preserve">
+    <value>Una entrada por día: cafeína, alcohol, pantallas, ejercicio, estrés y siestas.</value>
+  </data>
+  <data name="Edit the day of {0}" xml:space="preserve">
+    <value>Editar el día {0}</value>
+  </data>
+  <data name="The day was not saved. Check the fields marked below." xml:space="preserve">
+    <value>El día no se ha guardado. Revise los campos indicados abajo.</value>
+  </data>
+  <data name="Last caffeine" xml:space="preserve">
+    <value>Última cafeína</value>
+  </data>
+  <data name="Leave empty if you had no caffeine." xml:space="preserve">
+    <value>Déjelo vacío si no ha tomado cafeína.</value>
+  </data>
+  <data name="Alcoholic drinks" xml:space="preserve">
+    <value>Bebidas alcohólicas</value>
+  </data>
+  <data name="Screens before bed (min)" xml:space="preserve">
+    <value>Pantallas antes de dormir (min)</value>
+  </data>
+  <data name="Exercise (min)" xml:space="preserve">
+    <value>Ejercicio (min)</value>
+  </data>
+  <data name="Naps (min)" xml:space="preserve">
+    <value>Siestas (min)</value>
+  </data>
+  <data name="Stress level" xml:space="preserve">
+    <value>Nivel de estrés</value>
+  </data>
+  <data name="1 · very calm" xml:space="preserve">
+    <value>1 · mucha calma</value>
+  </data>
+  <data name="10 · very stressed" xml:space="preserve">
+    <value>10 · mucho estrés</value>
+  </data>
+  <data name="Save this day" xml:space="preserve">
+    <value>Guardar el día</value>
+  </data>
+  <data name="Habit score" xml:space="preserve">
+    <value>Puntuación de hábitos</value>
+  </data>
+  <data name="Informational" xml:space="preserve">
+    <value>Informativo</value>
+  </data>
+  <data name="Calculated for {0} from your habits." xml:space="preserve">
+    <value>Calculada para el {0} a partir de sus hábitos.</value>
+  </data>
+  <data name="It does not count in your Sleep Score." xml:space="preserve">
+    <value>No cuenta en su puntuación de sueño.</value>
+  </data>
+  <data name="Coming soon" xml:space="preserve">
+    <value>Próximamente</value>
+  </data>
+  <data name="Your habit score appears here once it is calculated for a day you have recorded." xml:space="preserve">
+    <value>Su puntuación de hábitos aparecerá aquí en cuanto se calcule para un día registrado.</value>
+  </data>
+  <data name="{0} day" xml:space="preserve">
+    <value>{0} día</value>
+  </data>
+  <data name="{0} days" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="Record your habits for today" xml:space="preserve">
+    <value>Registre sus hábitos de hoy</value>
+  </data>
+  <data name="Fill in the form to note your first day. Your history and your habit score will then appear here." xml:space="preserve">
+    <value>Rellene el formulario para anotar su primer día. Su historial y su puntuación de hábitos aparecerán luego aquí.</value>
+  </data>
+  <data name="Delete the day of {0}" xml:space="preserve">
+    <value>Eliminar el día {0}</value>
+  </data>
+  <data name="No caffeine" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="Alcohol" xml:space="preserve">
+    <value>Alcohol</value>
+  </data>
+  <data name="No drinks" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="{0} drink" xml:space="preserve">
+    <value>{0} bebida</value>
+  </data>
+  <data name="{0} drinks" xml:space="preserve">
+    <value>{0} bebidas</value>
+  </data>
+  <data name="Screens before bed" xml:space="preserve">
+    <value>Pantallas antes de dormir</value>
+  </data>
+  <data name="Exercise" xml:space="preserve">
+    <value>Ejercicio</value>
+  </data>
+  <data name="Stress" xml:space="preserve">
+    <value>Estrés</value>
+  </data>
+  <data name="Naps" xml:space="preserve">
+    <value>Siestas</value>
+  </data>
+  <data name="No nap" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="Delete this entry?" xml:space="preserve">
+    <value>¿Eliminar esta entrada?</value>
+  </data>
+  <data name="The entry of {0} will be permanently deleted." xml:space="preserve">
+    <value>La entrada del {0} se eliminará definitivamente.</value>
+  </data>
+  <data name="This day no longer exists." xml:space="preserve">
+    <value>Este día ya no existe.</value>
+  </data>
+  <data name="Day saved." xml:space="preserve">
+    <value>Día guardado.</value>
+  </data>
+  <data name="Day updated." xml:space="preserve">
+    <value>Día actualizado.</value>
+  </data>
+  <data name="Day deleted." xml:space="preserve">
+    <value>Día eliminado.</value>
+  </data>
+  <data name="The date cannot be in the future." xml:space="preserve">
+    <value>La fecha no puede ser futura.</value>
+  </data>
+  <data name="An entry already exists for this date. Edit it in the history or choose another date." xml:space="preserve">
+    <value>Ya existe una entrada para esta fecha. Edítela en el historial o elija otra fecha.</value>
+  </data>
+  <data name="Enter the date of the day." xml:space="preserve">
+    <value>Introduzca la fecha del día.</value>
+  </data>
+  <data name="Enter the number of alcoholic drinks, between 0 and 20." xml:space="preserve">
+    <value>Introduzca el número de bebidas alcohólicas, entre 0 y 20.</value>
+  </data>
+  <data name="Enter your screen time before bed, between 0 and 600 minutes." xml:space="preserve">
+    <value>Introduzca su tiempo de pantalla antes de dormir, entre 0 y 600 minutos.</value>
+  </data>
+  <data name="Enter your exercise time, between 0 and 600 minutes." xml:space="preserve">
+    <value>Introduzca su tiempo de ejercicio, entre 0 y 600 minutos.</value>
+  </data>
+  <data name="Rate your stress level from 1 to 10." xml:space="preserve">
+    <value>Indique su nivel de estrés del 1 al 10.</value>
+  </data>
+  <data name="Enter your nap time, between 0 and 300 minutes." xml:space="preserve">
+    <value>Introduzca su tiempo de siesta, entre 0 y 300 minutos.</value>
+  </data>
 </root>

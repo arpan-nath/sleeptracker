@@ -290,18 +290,13 @@ namespace sleeptracker.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("Tags")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -309,6 +304,8 @@ namespace sleeptracker.Migrations
 
                     b.HasIndex("Slug")
                         .IsUnique();
+
+                    b.HasIndex("TypeId");
 
                     b.ToTable("Articles");
                 });
@@ -372,6 +369,59 @@ namespace sleeptracker.Migrations
                     b.ToTable("ArticleLikes");
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.ArticleTag", b =>
+                {
+                    b.Property<int>("ArticleId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TagId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ArticleId", "TagId");
+
+                    b.HasIndex("TagId");
+
+                    b.ToTable("ArticleTags");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.ArticleType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("ArticleTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Conseil"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Témoignage"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Science"
+                        });
+                });
+
             modelBuilder.Entity("sleeptracker.Models.AuditLog", b =>
                 {
                     b.Property<int>("Id")
@@ -380,14 +430,18 @@ namespace sleeptracker.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Action")
-                        .HasColumnType("int");
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("AffectedUserId")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("Category")
-                        .HasColumnType("int");
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -400,7 +454,6 @@ namespace sleeptracker.Migrations
                         .HasColumnType("nvarchar(45)");
 
                     b.Property<string>("PerformedByUserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -409,11 +462,49 @@ namespace sleeptracker.Migrations
 
                     b.HasIndex("PerformedByUserId");
 
-                    b.ToTable("AuditLogs", t =>
-                        {
-                            t.HasCheckConstraint("CK_AuditLog_Action", "Action BETWEEN 0 AND 20");
+                    b.ToTable("AuditLogs");
+                });
 
-                            t.HasCheckConstraint("CK_AuditLog_Category", "Category BETWEEN 0 AND 6");
+            modelBuilder.Entity("sleeptracker.Models.CreditPackage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("PriceUsd")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CreditPackages", t =>
+                        {
+                            t.HasCheckConstraint("CK_CreditPackage_Credits", "Credits > 0");
+
+                            t.HasCheckConstraint("CK_CreditPackage_PriceUsd", "PriceUsd >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Credits = 30,
+                            IsActive = true,
+                            Name = "30 crédits",
+                            PriceUsd = 10.00m
                         });
                 });
 
@@ -443,7 +534,6 @@ namespace sleeptracker.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -471,10 +561,8 @@ namespace sleeptracker.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -500,7 +588,62 @@ namespace sleeptracker.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.ToTable("Equipment");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.EquipmentCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("EquipmentCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Accessoire"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Literie"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Aromathérapie"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Environnement"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Réveil"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Complément"
+                        });
                 });
 
             modelBuilder.Entity("sleeptracker.Models.EquipmentComment", b =>
@@ -632,6 +775,9 @@ namespace sleeptracker.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("CreditPackageId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CreditsGranted")
                         .HasColumnType("int");
 
@@ -644,10 +790,11 @@ namespace sleeptracker.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreditPackageId");
 
                     b.HasIndex("StripeSessionId")
                         .IsUnique();
@@ -816,6 +963,27 @@ namespace sleeptracker.Migrations
                         });
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.Tag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Tags");
+                });
+
             modelBuilder.Entity("sleeptracker.Models.UserPreference", b =>
                 {
                     b.Property<int>("Id")
@@ -832,8 +1000,10 @@ namespace sleeptracker.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<int>("Theme")
-                        .HasColumnType("int");
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -844,10 +1014,7 @@ namespace sleeptracker.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("UserPreferences", t =>
-                        {
-                            t.HasCheckConstraint("CK_UserPreference_Theme", "Theme IN (0, 1)");
-                        });
+                    b.ToTable("UserPreferences");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -909,7 +1076,15 @@ namespace sleeptracker.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("sleeptracker.Models.ArticleType", "Type")
+                        .WithMany("Articles")
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Author");
+
+                    b.Navigation("Type");
                 });
 
             modelBuilder.Entity("sleeptracker.Models.ArticleComment", b =>
@@ -923,7 +1098,7 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("ArticleComments")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Article");
@@ -942,7 +1117,7 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("ArticleLikes")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Article");
@@ -950,18 +1125,35 @@ namespace sleeptracker.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.ArticleTag", b =>
+                {
+                    b.HasOne("sleeptracker.Models.Article", "Article")
+                        .WithMany("ArticleTags")
+                        .HasForeignKey("ArticleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("sleeptracker.Models.Tag", "Tag")
+                        .WithMany("ArticleTags")
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Article");
+
+                    b.Navigation("Tag");
+                });
+
             modelBuilder.Entity("sleeptracker.Models.AuditLog", b =>
                 {
                     b.HasOne("sleeptracker.Models.AppUser", "AffectedUser")
                         .WithMany("AffectedAuditLogs")
                         .HasForeignKey("AffectedUserId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("sleeptracker.Models.AppUser", "PerformedByUser")
                         .WithMany("PerformedAuditLogs")
-                        .HasForeignKey("PerformedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasForeignKey("PerformedByUserId");
 
                     b.Navigation("AffectedUser");
 
@@ -973,10 +1165,20 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("CreditTransactions")
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.Equipment", b =>
+                {
+                    b.HasOne("sleeptracker.Models.EquipmentCategory", "Category")
+                        .WithMany("Equipment")
+                        .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("sleeptracker.Models.EquipmentComment", b =>
@@ -990,7 +1192,7 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("EquipmentComments")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Equipment");
@@ -1009,7 +1211,7 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("EquipmentLikes")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Equipment");
@@ -1022,7 +1224,7 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("HabitEntries")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1030,11 +1232,17 @@ namespace sleeptracker.Migrations
 
             modelBuilder.Entity("sleeptracker.Models.Order", b =>
                 {
+                    b.HasOne("sleeptracker.Models.CreditPackage", "CreditPackage")
+                        .WithMany("Orders")
+                        .HasForeignKey("CreditPackageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("Orders")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreditPackage");
 
                     b.Navigation("User");
                 });
@@ -1044,7 +1252,7 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("Reports")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1055,7 +1263,7 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("SleepEntries")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1066,7 +1274,7 @@ namespace sleeptracker.Migrations
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("SleepScores")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1116,9 +1324,21 @@ namespace sleeptracker.Migrations
 
             modelBuilder.Entity("sleeptracker.Models.Article", b =>
                 {
+                    b.Navigation("ArticleTags");
+
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.ArticleType", b =>
+                {
+                    b.Navigation("Articles");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.CreditPackage", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("sleeptracker.Models.Equipment", b =>
@@ -1126,6 +1346,16 @@ namespace sleeptracker.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.EquipmentCategory", b =>
+                {
+                    b.Navigation("Equipment");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.Tag", b =>
+                {
+                    b.Navigation("ArticleTags");
                 });
 #pragma warning restore 612, 618
         }
