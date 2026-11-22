@@ -85,8 +85,11 @@ builder.Services.AddOptions<ScoringOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddSingleton<ISleepScoreCalculator, SleepScoreCalculator>();
-// TODO (#14) : service pas encore appelé par les contrôleurs (suivi du sommeil, habitudes, tableau de bord).
 builder.Services.AddScoped<ISleepScoreService, SleepScoreService>();
+// Point unique appelé par les services de suivi après chaque changement : recalcul, puis notification
+builder.Services.AddScoped<ISleepDataChangeHandler, SleepDataChangeHandler>();
+// Notification des scores : aucune pour l'instant (diffusion en temps réel à venir)
+builder.Services.AddSingleton<IScoreNotifier, NullScoreNotifier>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

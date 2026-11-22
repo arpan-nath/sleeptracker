@@ -5,10 +5,14 @@ using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Sleep;
 using sleeptracker.Models;
+using sleeptracker.Services.Scoring;
 
 namespace sleeptracker.Services;
 
-public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTrackingService> logger) : ISleepTrackingService
+public class SleepTrackingService(
+    ApplicationDbContext db,
+    ISleepDataChangeHandler changes,
+    ILogger<SleepTrackingService> logger) : ISleepTrackingService
 {
     // Même règle que le barème du Score de Sommeil (#14) et que l'ancien faux service.
     private const int MinutesPerAwakening = 5;
@@ -57,6 +61,7 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         if (await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == date && e.Id != (command.Id ?? 0)))
             return SleepEntrySaveResult.DuplicateDate;
 
+        var previousDate = entry?.Date;
         if (entry is null)
         {
             entry = new SleepEntry { UserId = userId, CreatedAt = DateTime.UtcNow };
@@ -83,8 +88,8 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
             return SleepEntrySaveResult.DuplicateDate;
         }
 
-        // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(userId, date) ; si la date d'une nuit modifiée
-        // a changé, aussi pour l'ancienne date (son score doit disparaître et les nuits suivantes être recalculées).
+        // Score de la nuit (et régularité des nuits suivantes) ; l'ancienne date aussi si elle a changé
+        await changes.HandleAsync(userId, previousDate is { } previous && previous != date ? [previous, date] : [date]);
         return SleepEntrySaveResult.Saved;
     }
 
@@ -97,8 +102,8 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         db.SleepEntries.Remove(entry);
         await db.SaveChangesAsync();
 
-        // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(userId, entry.Date) supprime le score de la nuit
-        // et recalcule la régularité des nuits suivantes.
+        // Supprime le score de la nuit et recalcule la régularité des nuits suivantes
+        await changes.HandleAsync(userId, [entry.Date]);
         return true;
     }
 

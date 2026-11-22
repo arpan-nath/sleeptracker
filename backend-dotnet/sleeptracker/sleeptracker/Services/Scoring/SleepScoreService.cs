@@ -7,8 +7,7 @@ using sleeptracker.Models;
 
 namespace sleeptracker.Services.Scoring;
 
-// TODO (#14) : pas encore appelé. À brancher après chaque création, modification ou suppression
-// de SleepEntry ou de HabitEntry (contrôleurs de suivi), puis notifier le tableau de bord (SignalR).
+// Appelé par SleepDataChangeHandler après chaque changement de nuit ou d'habitudes.
 public sealed class SleepScoreService(
     ApplicationDbContext db,
     ISleepScoreCalculator calculator,
@@ -70,6 +69,13 @@ public sealed class SleepScoreService(
         await db.SaveChangesAsync(cancellationToken);
         return count;
     }
+
+    public async Task<IReadOnlyList<SleepScore>> GetScoresAsync(
+        string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        await db.SleepScores.AsNoTracking()
+            .Where(s => s.UserId == userId && s.Date >= from && s.Date <= to)
+            .OrderBy(s => s.Date)
+            .ToListAsync(cancellationToken);
 
     /// <summary>Calcule et ajoute ou met à jour le score d'une date ; le supprime si la nuit n'existe pas.</summary>
     private SleepScore? Apply(
