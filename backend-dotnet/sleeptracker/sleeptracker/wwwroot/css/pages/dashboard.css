@@ -1,0 +1,236 @@
+/* wwwroot/css/pages/dashboard.css — tableau de bord (Dashboard/Index)
+   D'après documentation/templates/dashboard/dashboard.css. Tokens seulement (var(--st-*), var(--bs-*)) :
+   aucune couleur en dur ; --st-data, --st-track et --st-chart-grid viennent de variables.css (clair et sombre).
+   Chargé via @section Styles. */
+
+.st-dash { padding-block: clamp(24px, 4vw, 40px) 48px; }
+
+/* ---------- En-tête ---------- */
+.st-dash__head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 20px 24px;
+    margin-bottom: var(--st-gap);
+}
+.st-dash__title {
+    margin: 0;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+    letter-spacing: -.015em; line-height: 1.15;
+    text-wrap: balance;
+}
+.st-dash__sub { margin: 4px 0 0; color: var(--st-muted); }
+.st-dash__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* Période : trois liens GET (?period=7|30|90) présentés en sélecteur segmenté */
+.st-period {
+    display: inline-flex; gap: 2px;
+    padding: 4px; border-radius: var(--st-radius-control);
+    background: var(--st-soft);
+    border: 1px solid var(--st-control-border);
+}
+.st-period__link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 36px; padding: .35rem .85rem; border-radius: 9px;
+    color: var(--st-muted); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.st-period__link:hover { color: var(--bs-body-color); }
+.st-period__link[aria-current="page"] {
+    background: var(--st-card-bg); color: var(--bs-body-color);
+    box-shadow: var(--st-card-shadow);
+}
+.st-period__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+
+.st-dash__cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: var(--st-touch); padding-inline: 18px; border-radius: var(--st-radius-control);
+}
+
+/* ---------- Cartes (même style que le suivi du sommeil et les habitudes) ---------- */
+.st-card {
+    min-width: 0;
+    padding: var(--st-card-pad);
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+}
+.st-card__head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 16px; margin-bottom: 18px;
+}
+.st-card__title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.st-score .st-card__title { margin-bottom: 8px; }
+.st-card__note { margin: 14px 0 0; font-size: .875rem; color: var(--st-subtle); }
+
+.st-chip {
+    display: inline-block;
+    padding: 4px 12px; border-radius: 999px;
+    background: var(--st-soft); color: var(--st-muted);
+    font-size: .85rem; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.st-link { font-weight: 600; text-decoration: none; font-size: .95rem; }
+.st-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.st-dash a:not(.btn):focus-visible {
+    outline: 2px solid var(--bs-link-color); outline-offset: 3px; border-radius: 6px;
+}
+
+.st-grid { display: grid; gap: var(--st-gap); margin-bottom: var(--st-gap); }
+.st-dash__side { display: grid; gap: var(--st-gap); align-content: start; min-width: 0; }
+@media (min-width: 992px) {
+    .st-grid--4-8 { grid-template-columns: 4fr 8fr; }
+    .st-grid--6-6 { grid-template-columns: 1fr 1fr; }
+    .st-grid--8-4 { grid-template-columns: 8fr 4fr; }
+}
+
+/* ---------- Indicateurs ---------- */
+.st-kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--st-gap);
+    margin-bottom: var(--st-gap);
+}
+.st-kpi__label { margin: 0 0 10px; font-size: .9rem; font-weight: 600; color: var(--st-muted); }
+.st-kpi__value {
+    margin: 0;
+    font-family: var(--st-font); font-weight: 700;
+    font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem);
+    line-height: 1; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+}
+.st-kpi__value small { margin-left: 2px; font-size: 1rem; font-weight: 600; color: var(--st-subtle); letter-spacing: 0; }
+.st-kpi__value .st-entry__pending { font-size: 1rem; font-weight: 600; color: var(--st-subtle); letter-spacing: 0; }
+.st-kpi__sub {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+    margin: 10px 0 0; font-size: .875rem; color: var(--st-subtle);
+}
+
+/* ---------- Dernier score ---------- */
+.st-score { display: flex; flex-direction: column; }
+.st-ring { position: relative; width: min(190px, 70%); margin: 8px auto 22px; }
+.st-ring svg { display: block; width: 100%; transform: rotate(-90deg); }
+.st-ring circle { fill: none; stroke-width: 10; }
+.st-ring__track { stroke: var(--st-track); }
+.st-ring__value { stroke: var(--st-data); stroke-linecap: round; }
+.st-ring__label {
+    position: absolute; inset: 0; margin: 0;
+    display: grid; place-content: center; text-align: center;
+}
+.st-ring__label strong {
+    font-family: var(--st-font); font-size: 3rem; line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.st-ring__label span { font-size: .875rem; color: var(--st-subtle); }
+
+.st-parts { display: grid; gap: 14px; margin: 0; }
+.st-part { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 12px; }
+.st-part dt { font-weight: 600; }
+.st-part dd { display: flex; align-items: center; gap: 12px; margin: 0; }
+.st-part__num { min-width: 3.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-part__num small { color: var(--st-subtle); font-weight: 600; }
+.st-part dd.st-part__detail { grid-column: 1 / -1; margin-top: -6px; font-size: .85rem; color: var(--st-muted); }
+.st-meter { flex: 1; height: 8px; border-radius: 99px; background: var(--st-track); overflow: hidden; }
+.st-meter > span {
+    display: block; width: var(--st-meter); height: 100%; border-radius: inherit;
+    background: var(--st-data);
+    transition: width .4s ease-out;
+}
+.st-score__disclaimer { margin-top: 6px; }
+.st-score__updated:empty { display: none; }
+.st-score__updated { margin: 10px 0 0; font-size: .875rem; font-weight: 600; color: var(--st-muted); }
+
+/* ---------- Graphiques et données ---------- */
+.st-chart-card { display: flex; flex-direction: column; }
+.st-chart { position: relative; flex: 1; min-height: 260px; }
+.st-data { margin-top: 14px; }
+.st-data summary {
+    display: inline-flex; align-items: center; min-height: var(--st-touch);
+    font-weight: 600; color: var(--bs-link-color); cursor: pointer;
+}
+.st-data summary:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; border-radius: 6px; }
+.st-data__table { margin: 8px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.st-data__table caption { caption-side: top; padding-top: 0; color: var(--st-subtle); font-size: .85rem; }
+.st-data__table th[scope="row"] { font-weight: 500; }
+
+/* ---------- Crédits, dernières nuits, objectifs ---------- */
+.st-credits__value {
+    margin: 10px 0 0;
+    font-family: var(--st-font); font-weight: 700;
+    font-size: 2.25rem; line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.st-credits .st-card__note { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+
+.st-nights { display: grid; gap: 8px; margin: 0; }
+.st-night a {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr auto auto 2.75rem;
+    align-items: center; gap: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--st-soft);
+    color: var(--bs-body-color); text-decoration: none;
+    transition: background-color .15s ease;
+}
+.st-night a:hover { background: color-mix(in srgb, var(--st-brand) 10%, var(--st-soft)); }
+.st-night__date { font-weight: 700; }
+.st-night__time, .st-night__q { color: var(--st-muted); font-variant-numeric: tabular-nums; }
+.st-night__dur { font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-night__score {
+    display: grid; place-items: center;
+    width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    border: 2px solid var(--st-data);
+    font-weight: 800; font-variant-numeric: tabular-nums;
+}
+
+.st-goals { display: grid; gap: 4px; margin: 14px 0 0; }
+.st-goals > div {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.st-goals dt { font-weight: 500; color: var(--st-muted); }
+.st-goals dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-goal-quote { margin: 18px 0 0; }
+.st-goal-quote figcaption { font-size: .875rem; font-weight: 600; color: var(--st-subtle); margin-bottom: 4px; }
+.st-goal-quote blockquote { font-family: var(--st-font-brand); font-size: 1.1rem; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* ---------- État vide ---------- */
+.st-empty { display: grid; gap: var(--st-gap); margin-bottom: var(--st-gap); }
+.st-empty__intro { padding: clamp(24px, 4vw, 40px); }
+.st-empty__title {
+    margin: 0 0 10px;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.15;
+}
+.st-empty__text { margin: 0 0 22px; max-width: 40rem; color: var(--st-muted); line-height: 1.6; }
+.st-empty__next { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--st-gap); margin: 0; }
+.st-empty__next:empty { display: none; }
+.st-empty__next p { color: var(--st-muted); line-height: 1.6; }
+.st-empty__h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; }
+.st-empty__h3 a { text-decoration: none; }
+.st-empty__h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.st-dash__disclaimer { margin: 8px 0 0; font-size: .85rem; color: var(--st-subtle); text-align: center; }
+
+@media (max-width: 991.98px) {
+    .st-kpis { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 767.98px) {
+    .st-empty__next { grid-template-columns: 1fr; }
+    .st-night a { grid-template-columns: 1fr auto 2.75rem; row-gap: 2px; }
+    .st-night__date { grid-column: 1; }
+    .st-night__time { grid-column: 1; grid-row: 2; }
+    .st-night__dur { grid-column: 2; grid-row: 1; }
+    .st-night__q { grid-column: 2; grid-row: 2; font-size: .85rem; }
+    .st-night__score { grid-column: 3; grid-row: 1 / span 2; }
+}
+@media (max-width: 575.98px) {
+    .st-dash__tools { width: 100%; }
+    .st-period { width: 100%; }
+    .st-period__link { flex: 1; }
+    .st-dash__cta { width: 100%; justify-content: center; }
+    .st-kpis { gap: 12px; }
+    .st-chart { min-height: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .st-meter > span, .st-night a { transition: none; }
+}

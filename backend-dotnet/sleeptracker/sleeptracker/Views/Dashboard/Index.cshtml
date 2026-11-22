@@ -1,0 +1,442 @@
+@* Views/Dashboard/Index.cshtml — tableau de bord (cahier des charges 4.D), d'après documentation/templates/dashboard/.
+   Aucun calcul ici : moyennes, régularité et scores viennent de IDashboardService (DashboardDto).
+   Les graphiques (Chart.js) lisent les données dans #st-dash-data ; chaque graphique a aussi son tableau de données. *@
+@using System.Globalization
+@using System.Text.Json
+@using sleeptracker.Controllers
+@using sleeptracker.DTOs.Dashboard
+@using sleeptracker.Models.ViewModels.Tracking
+@model DashboardDto
+@inject sleeptracker.Services.Navigation.RouteAvailability Routes
+@{
+    ViewData["Title"] = Localizer["Dashboard"].Value;
+    // Le statut « Score mis à jour à HH:MM » est visible sur cette page : pas de second statut caché
+    ViewData["ScoreLiveInline"] = true;
+
+    string DayLong(DateOnly date) => date.ToString("dddd d MMMM", CultureInfo.CurrentCulture);
+    string DayShort(DateOnly date) => date.ToString("ddd d MMM", CultureInfo.CurrentCulture);
+    string IsoDate(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string Clock(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
+    string Duration(int minutes) => DurationText.Format(Localizer, minutes);
+    string Nights(int count) => count == 1 ? Localizer["{0} night", count] : Localizer["{0} nights", count];
+    string Number(decimal? value) => value?.ToString("0.#", CultureInfo.CurrentCulture) ?? "—";
+
+    var hasData = Model.TotalNights > 0;
+    var hasPeriodNights = Model.Summary.Nights > 0;
+    var latest = Model.LatestScore;
+    var target = Duration(Model.TargetSleepMinutes);
+
+    var hasHabits = Routes.Exists("Habits");
+    var hasArticles = Routes.Exists("Articles");
+    var hasEquipment = Routes.Exists("Equipment");
+    var hasReports = Routes.Exists("Reports");
+    var hasCredits = Routes.Exists("Credits");
+
+    // Données des graphiques : sérialisation seulement, valeurs déjà calculées par le service
+    var chartData = JsonSerializer.Serialize(new
+    {
+        target = Model.TargetSleepMinutes,
+        dayStartHour = Model.DayStartHour,
+        bedMean = Model.Summary.BedtimeMeanMinutes,
+        bedSd = Model.Summary.BedtimeStdDevMinutes,
+        wakeMean = Model.Summary.WakeTimeMeanMinutes,
+        wakeSd = Model.Summary.WakeTimeStdDevMinutes,
+        nights = Model.Nights.Select(n => new
+        {
+            date = IsoDate(n.Date),
+            bed = n.BedtimeMinutes,
+            wake = n.WakeTimeMinutes,
+            sleep = n.ActualSleepMinutes,
+            score = n.TotalScore
+        })
+    });
+    var text = JsonSerializer.Serialize(new
+    {
+        locale = CultureInfo.CurrentUICulture.Name,
+        hours = Localizer["{0} h"].Value,
+        hoursMinutes = Localizer["{0} h {1:00}"].Value.Replace("{1:00}", "{1}"),
+        tipDuration = Localizer["{0} of sleep"].Value,
+        tipScore = Localizer["Score: {0}/100"].Value,
+        tipRoutine = Localizer["Bedtime {0} · Wake-up {1}"].Value,
+        nightOf = Localizer["Night of {0}."].Value,
+        updatedAt = Localizer["Score updated at {0}."].Value
+    });
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/dashboard.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-dash">
+
+    <header class="st-dash__head">
+        <div>
+            <h1 class="st-dash__title">@Localizer["My dashboard"]</h1>
+            @if (hasData && Model.LastNightDate is { } last)
+            {
+                <p class="st-dash__sub">@Localizer["{0} recorded · last night on {1}", Nights(Model.TotalNights), DayLong(last)]</p>
+            }
+        </div>
+        <div class="st-dash__tools">
+            @if (hasData)
+            {
+                <nav class="st-period" aria-label="@Localizer["Period shown"]">
+                    @foreach (var period in DashboardController.Periods)
+                    {
+                        <a class="st-period__link" href="@Url.Action("Index", "Dashboard", new { period })"
+                           aria-current="@(period == Model.Period ? "page" : null)">@Localizer["{0} days", period]</a>
+                    }
+                </nav>
+            }
+            <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                @Localizer["Record a night"]
+            </a>
+        </div>
+    </header>
+
+    @if (!hasData)
+    {
+        @* ===================== ÉTAT VIDE ===================== *@
+        <section class="st-empty" aria-labelledby="st-empty-title">
+            <div class="st-card st-empty__intro">
+                <h2 class="st-empty__title" id="st-empty-title">@Localizer["Welcome to SleepTrack"]</h2>
+                <p class="st-empty__text">@Localizer["Record your first night: your Sleep Score out of 100 (duration, quality and routine) will appear here, with your trends over 7, 30 and 90 days."]</p>
+                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    @Localizer["Record my first night"]
+                </a>
+            </div>
+            <ul class="st-empty__next list-unstyled">
+                @if (hasHabits)
+                {
+                    <li class="st-card">
+                        <h3 class="st-empty__h3"><a href="~/Tracking/Habits">@Localizer["Note my habits"]</a></h3>
+                        <p class="mb-0">@Localizer["Caffeine, alcohol, screens, exercise, stress and naps: the basis of your habit score."]</p>
+                    </li>
+                }
+                @if (hasArticles)
+                {
+                    <li class="st-card">
+                        <h3 class="st-empty__h3"><a href="~/Articles">@Localizer["Read the articles"]</a></h3>
+                        <p class="mb-0">@Localizer["Articles to understand sleep and improve your nights."]</p>
+                    </li>
+                }
+                @if (hasEquipment)
+                {
+                    <li class="st-card">
+                        <h3 class="st-empty__h3"><a href="~/Equipment">@Localizer["Discover the equipment"]</a></h3>
+                        <p class="mb-0">@Localizer["Our selection of products for better sleep."]</p>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    else
+    {
+        @* ===================== INDICATEURS ===================== *@
+        <section class="st-kpis" aria-label="@Localizer["Key figures"]">
+            <div class="st-card st-kpi">
+                <h2 class="st-kpi__label">@Localizer["Sleep Score"]</h2>
+                @if (latest is not null)
+                {
+                    <p class="st-kpi__value" data-st-score="total" data-st-date="@IsoDate(latest.Date)">@latest.TotalScore<small>/100</small></p>
+                    <p class="st-kpi__sub" data-st-latest-label>@Localizer["Night of {0}.", DayLong(latest.Date)]</p>
+                }
+                else
+                {
+                    <p class="st-kpi__value">—</p>
+                    <p class="st-kpi__sub">@Localizer["Not calculated yet"]</p>
+                }
+            </div>
+            <div class="st-card st-kpi">
+                <h2 class="st-kpi__label">@Localizer["Average duration"]</h2>
+                @if (hasPeriodNights)
+                {
+                    var gap = Model.Summary.AverageGapMinutes!.Value;
+                    <p class="st-kpi__value">@Duration(Model.Summary.AverageSleepMinutes!.Value)</p>
+                    <p class="st-kpi__sub">
+                        @Localizer["Over {0}", Nights(Model.Summary.Nights)] ·
+                        @(gap < 0 ? Localizer["{0} below your goal of {1}", Duration(gap), target]
+                            : gap > 0 ? Localizer["{0} above your goal of {1}", Duration(gap), target]
+                            : Localizer["Right on your goal of {0}", target])
+                    </p>
+                }
+                else
+                {
+                    <p class="st-kpi__value">—</p>
+                    <p class="st-kpi__sub">@Localizer["No night in the last {0} days.", Model.Period]</p>
+                }
+            </div>
+            <div class="st-card st-kpi">
+                <h2 class="st-kpi__label">@Localizer["Average quality"]</h2>
+                @if (hasPeriodNights)
+                {
+                    <p class="st-kpi__value">@Number(Model.Summary.AverageQuality)<small>/10</small></p>
+                    <p class="st-kpi__sub">@Localizer["Over {0}", Nights(Model.Summary.Nights)]</p>
+                }
+                else
+                {
+                    <p class="st-kpi__value">—</p>
+                    <p class="st-kpi__sub">@Localizer["No night in the last {0} days.", Model.Period]</p>
+                }
+            </div>
+            <div class="st-card st-kpi">
+                <h2 class="st-kpi__label">@Localizer["Habit score"]</h2>
+                @if (Model.LatestHabitScore is { } habit)
+                {
+                    <p class="st-kpi__value" data-st-score="habit" data-st-date="@IsoDate(habit.Date)">@habit.HabitScore<small>/100</small></p>
+                }
+                else
+                {
+                    <p class="st-kpi__value">—</p>
+                }
+                <p class="st-kpi__sub">
+                    <span class="st-chip">@Localizer["Informational"]</span>
+                    @if (hasHabits)
+                    {
+                        <a class="st-link" href="~/Tracking/Habits">@Localizer["My habits"]</a>
+                    }
+                </p>
+            </div>
+        </section>
+
+        <div class="st-grid st-grid--4-8">
+            @* ===================== DERNIER SCORE ===================== *@
+            <section class="st-card st-score" aria-labelledby="st-score-title" data-st-latest
+                     data-st-date="@(latest is null ? null : IsoDate(latest.Date))">
+                <h2 class="st-card__title" id="st-score-title">@Localizer["Latest score"]</h2>
+                @if (latest is null)
+                {
+                    <p class="st-card__note">@Localizer["Your Sleep Score appears here once it is calculated for a recorded night."]</p>
+                }
+                else
+                {
+                    <div class="st-ring">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="st-ring__track" cx="60" cy="60" r="52"/>
+                            <circle class="st-ring__value" cx="60" cy="60" r="52" pathLength="100"
+                                    style="stroke-dasharray: @latest.TotalScore 100" data-st-ring/>
+                        </svg>
+                        <p class="st-ring__label">
+                            <strong data-st-part="total">@latest.TotalScore</strong>
+                            <span>@Localizer["out of 100"]</span>
+                        </p>
+                    </div>
+
+                    <dl class="st-parts">
+                        @foreach (var (key, label, value, max) in new[]
+                                  {
+                                      ("duration", Localizer["Duration"].Value, latest.DurationScore, 40),
+                                      ("quality", Localizer["Quality"].Value, latest.QualityScore, 30),
+                                      ("routine", Localizer["Routine"].Value, latest.RoutineScore, 30)
+                                  })
+                        {
+                            <div class="st-part">
+                                <dt>@label</dt>
+                                <dd>
+                                    <span class="st-part__num"><span data-st-part="@key">@value</span><small>/@max</small></span>
+                                    <span class="st-meter" aria-hidden="true">
+                                        <span data-st-meter="@key" data-st-max="@max"
+                                              style="--st-meter: @((value * 100m / max).ToString("0.#", CultureInfo.InvariantCulture))%"></span>
+                                    </span>
+                                </dd>
+                                @if (key == "quality" && latest.SubjectivePoints is { } subjective)
+                                {
+                                    <dd class="st-part__detail" data-st-quality-detail>
+                                        @Localizer["Perceived {0}/15 · efficiency {1}/10 · rest {2}/5",
+                                            Number(subjective), Number(latest.EfficiencyPoints), Number(latest.RefreshmentPoints)]
+                                    </dd>
+                                }
+                            </div>
+                        }
+                    </dl>
+                    <p class="st-card__note">
+                        <span data-st-latest-label>@Localizer["Night of {0}.", DayLong(latest.Date)]</span>
+                        @Localizer["Routine calculated over {0} days.", Model.RoutineWindowDays]
+                    </p>
+                    <p class="st-card__note st-score__disclaimer">@Localizer["Informational score, not a medical diagnosis."]</p>
+                }
+                <p class="st-score__updated" role="status" data-st-score-live></p>
+            </section>
+
+            @* ===================== DURÉE ===================== *@
+            <section class="st-card st-chart-card" aria-labelledby="st-duration-title">
+                <div class="st-card__head">
+                    <h2 class="st-card__title" id="st-duration-title">@Localizer["Sleep duration"]</h2>
+                    <span class="st-chip">@Localizer["Goal: {0}", target]</span>
+                </div>
+                @if (hasPeriodNights)
+                {
+                    <div class="st-chart">
+                        <canvas id="st-chart-duration" role="img"
+                                aria-label="@Localizer["Actual sleep time per night, in hours, compared with your goal of {0}.", target]"></canvas>
+                    </div>
+                    <p class="st-card__note">@Localizer["Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening."]</p>
+                    <details class="st-data">
+                        <summary>@Localizer["Show the data"]</summary>
+                        <div class="table-responsive">
+                            <table class="table table-sm st-data__table">
+                                <caption>@Localizer["Actual sleep time, last {0} days", Model.Period]</caption>
+                                <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Actual sleep time"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var night in Model.Nights)
+                                    {
+                                        <tr><th scope="row">@DayLong(night.Date)</th><td>@Duration(night.ActualSleepMinutes)</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                }
+                else
+                {
+                    <p class="st-card__note">@Localizer["No night in the last {0} days.", Model.Period]</p>
+                }
+            </section>
+        </div>
+
+        @if (hasPeriodNights)
+        {
+            <div class="st-grid st-grid--6-6">
+                @* ===================== ÉVOLUTION DU SCORE ===================== *@
+                <section class="st-card st-chart-card" aria-labelledby="st-trend-title">
+                    <div class="st-card__head">
+                        <h2 class="st-card__title" id="st-trend-title">@Localizer["Score trend"]</h2>
+                        @if (Model.Summary.AverageScore is { } average)
+                        {
+                            <span class="st-chip">@Localizer["Average: {0}/100", average]</span>
+                        }
+                    </div>
+                    <div class="st-chart">
+                        <canvas id="st-chart-score" role="img" aria-label="@Localizer["Sleep Score per night, out of 100."]"></canvas>
+                    </div>
+                    <details class="st-data">
+                        <summary>@Localizer["Show the data"]</summary>
+                        <div class="table-responsive">
+                            <table class="table table-sm st-data__table">
+                                <caption>@Localizer["Sleep Score, last {0} days", Model.Period]</caption>
+                                <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Night score"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var night in Model.Nights)
+                                    {
+                                        <tr>
+                                            <th scope="row">@DayLong(night.Date)</th>
+                                            <td>@(night.TotalScore is { } score ? $"{score}/100" : Localizer["Not calculated yet"].Value)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </section>
+
+                @* ===================== RÉGULARITÉ ===================== *@
+                <section class="st-card st-chart-card" aria-labelledby="st-routine-title">
+                    <div class="st-card__head">
+                        <h2 class="st-card__title" id="st-routine-title">@Localizer["Bedtime and wake-up times"]</h2>
+                        <span class="st-chip">@Localizer["Variation: bedtime ± {0} min · wake-up ± {1} min",
+                            Model.Summary.BedtimeStdDevMinutes!, Model.Summary.WakeTimeStdDevMinutes!]</span>
+                    </div>
+                    <div class="st-chart">
+                        <canvas id="st-chart-routine" role="img" aria-label="@Localizer["Bedtime and wake-up time of each night."]"></canvas>
+                    </div>
+                    <p class="st-card__note">@Localizer["Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine."]</p>
+                    <details class="st-data">
+                        <summary>@Localizer["Show the data"]</summary>
+                        <div class="table-responsive">
+                            <table class="table table-sm st-data__table">
+                                <caption>@Localizer["Bedtime and wake-up times, last {0} days", Model.Period]</caption>
+                                <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Bedtime"]</th><th scope="col">@Localizer["Wake-up time"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var night in Model.Nights)
+                                    {
+                                        <tr><th scope="row">@DayLong(night.Date)</th><td>@Clock(night.Bedtime)</td><td>@Clock(night.WakeTime)</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </section>
+            </div>
+        }
+
+        <div class="st-grid st-grid--8-4">
+            @* ===================== DERNIÈRES NUITS ===================== *@
+            <section class="st-card" aria-labelledby="st-history-title">
+                <div class="st-card__head">
+                    <h2 class="st-card__title" id="st-history-title">@Localizer["Recent nights"]</h2>
+                    <a class="st-link" asp-controller="Tracking" asp-action="Index">@Localizer["See the full history"]</a>
+                </div>
+                <ul class="st-nights list-unstyled">
+                    @foreach (var night in Model.RecentNights)
+                    {
+                        <li class="st-night">
+                            <a href="@Url.Action("Index", "Tracking", new { edit = night.Id })"
+                               aria-label="@Localizer["Edit the night of {0}", DayLong(night.Date)]">
+                                <span class="st-night__date">@DayShort(night.Date)</span>
+                                <span class="st-night__time">@Clock(night.Bedtime) → @Clock(night.WakeTime)</span>
+                                <span class="st-night__dur">@Duration(night.ActualSleepMinutes)</span>
+                                <span class="st-night__q">@Localizer["Quality {0}/10", night.QualityRating]</span>
+                                <span class="st-night__score" data-st-score="total" data-st-score-format="plain"
+                                      data-st-date="@IsoDate(night.Date)">@(night.TotalScore?.ToString(CultureInfo.CurrentCulture) ?? "—")</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <div class="st-dash__side">
+                @* ===================== OBJECTIFS ===================== *@
+                <section class="st-card" aria-labelledby="st-goals-title">
+                    <h2 class="st-card__title" id="st-goals-title">@Localizer["My goals"]</h2>
+                    <dl class="st-goals">
+                        <div><dt>@Localizer["Target duration"]</dt><dd>@Localizer["{0} per night", target]</dd></div>
+                    </dl>
+                    @if (Model.Goal is { } goal)
+                    {
+                        <figure class="st-goal-quote">
+                            <figcaption>@Localizer["Personal goal"]</figcaption>
+                            <blockquote class="mb-0">@goal</blockquote>
+                        </figure>
+                    }
+                </section>
+
+                @* ===================== CRÉDITS ===================== *@
+                <section class="st-card st-credits" aria-labelledby="st-credits-title">
+                    <h2 class="st-card__title" id="st-credits-title">@Localizer["My credits"]</h2>
+                    <p class="st-credits__value">@(Model.CreditBalance == 1 ? Localizer["{0} credit", Model.CreditBalance] : Localizer["{0} credits", Model.CreditBalance])</p>
+                    @if (hasReports || hasCredits)
+                    {
+                        <p class="st-card__note mb-0">
+                            @if (hasReports)
+                            {
+                                <a class="st-link" href="~/Reports">@Localizer["Generate a report (1 credit)"]</a>
+                            }
+                            @if (hasCredits)
+                            {
+                                <a class="st-link" href="~/Credits">@Localizer["Buy 30 credits (US$10)"]</a>
+                            }
+                        </p>
+                    }
+                </section>
+            </div>
+        </div>
+    }
+
+    <p class="st-dash__disclaimer">@Localizer["SleepTrack provides tracking and information, never a medical diagnosis."]</p>
+
+    <script type="application/json" id="st-dash-text">@Html.Raw(text)</script>
+    <script type="application/json" id="st-dash-data">@Html.Raw(chartData)</script>
+</div>
+
+@section Scripts {
+    @if (hasPeriodNights)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    }
+    <script src="~/js/pages/dashboard.js" asp-append-version="true"></script>
+    <partial name="_ScoreLive"/>
+}
