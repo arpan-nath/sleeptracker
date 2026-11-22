@@ -479,7 +479,8 @@ namespace sleeptracker.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             // Le retour arrière échoue si des commandes, transactions ou journaux ont été anonymisés
-            // (UserId ou PerformedByUserId à null) : la colonne ne peut pas redevenir NOT NULL.
+            // (UserId ou PerformedByUserId à null) : EF remplace ces null par '' pour repasser la colonne en NOT NULL,
+            // puis la recréation de la clé étrangère vers AspNetUsers échoue (aucun utilisateur d'Id '').
 
             migrationBuilder.DropForeignKey(
                 name: "FK_ArticleComments_AspNetUsers_UserId",
