@@ -1,4 +1,4 @@
-// Services/ISleepTrackingService.cs — suivi du sommeil : entrées, durée réelle, score de la nuit
+// Services/Sleep/ISleepTrackingService.cs — suivi du sommeil : entrées, durée réelle, score de la nuit
 using sleeptracker.Models.ViewModels.Tracking;
 
 namespace sleeptracker.Services;

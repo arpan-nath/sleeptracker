@@ -1,4 +1,4 @@
-// Services/IHabitService.cs — suivi des habitudes de vie (une entrée par jour et par utilisateur)
+// Services/Habits/IHabitService.cs — suivi des habitudes de vie (une entrée par jour et par utilisateur)
 using sleeptracker.Models.ViewModels.Habits;
 
 namespace sleeptracker.Services;

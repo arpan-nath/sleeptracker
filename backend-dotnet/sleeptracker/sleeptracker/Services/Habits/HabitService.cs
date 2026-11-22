@@ -1,4 +1,4 @@
-// Services/HabitService.cs — habitudes de vie avec EF Core. Toutes les requêtes filtrent par userId :
+// Services/Habits/HabitService.cs — habitudes de vie avec EF Core. Toutes les requêtes filtrent par userId :
 // l'entrée d'un autre utilisateur est « introuvable ».
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
