@@ -103,7 +103,8 @@ public sealed class SleepDataChangeTests : IDisposable
         var call = Assert.Single(_notifier.Calls);
         Assert.Equal(UserId, call.UserId);
         var message = Assert.Single(call.Scores);
-        Assert.Equal((Day, 85, 40, 30, 15, 0, false),
+        // Pas de journée d'habitudes à cette date : pas de score d'habitudes dans le message (null, pas 0)
+        Assert.Equal((Day, 85, 40, 30, 15, (int?)null, false),
             (message.Date, message.TotalScore, message.DurationScore, message.QualityScore, message.RoutineScore,
                 message.HabitScore, message.Removed));
     }
@@ -218,6 +219,76 @@ public sealed class SleepDataChangeTests : IDisposable
         await using var check = NewDb();
         Assert.Equal(1, await check.SleepEntries.CountAsync());
         Assert.Empty(_notifier.Calls);
+    }
+
+    [Fact]
+    public async Task Un_echec_au_milieu_du_calcul_annule_les_scores_non_enregistres()
+    {
+        // Nuits D et D+1 déjà notées ; le calculateur échoue au deuxième calcul (D+1) après avoir modifié D
+        await WithTracking(s => s.SaveAsync(UserId, NightCommand(Day)));
+        await WithTracking(s => s.SaveAsync(UserId, NightCommand(Day.AddDays(1))));
+        var before = await ScoresAsync();
+        await using (var update = NewDb())
+        {
+            var night = await update.SleepEntries.SingleAsync(e => e.Date == Day);
+            night.Bedtime = T("22:00");
+            await update.SaveChangesAsync();
+        }
+
+        await using var db = NewDb();
+        var options = Options.Create(new ScoringOptions());
+        var service = new SleepScoreService(db, new FailingOnSecondCalculator(new SleepScoreCalculator(options)), options);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.ComputeAndSaveAsync(UserId, Day));
+
+        db.ChangeTracker.DetectChanges();
+        Assert.All(db.ChangeTracker.Entries<SleepScore>(), e => Assert.Equal(EntityState.Unchanged, e.State));
+        await db.SaveChangesAsync();
+        var after = await ScoresAsync();
+        Assert.Equal(before[Day].TotalScore, after[Day].TotalScore);
+    }
+
+    private sealed class FailingOnSecondCalculator(ISleepScoreCalculator inner) : ISleepScoreCalculator
+    {
+        private int _calls;
+
+        public ScoreResult Calculate(SleepEntry night, IEnumerable<SleepEntry> routineEntries, decimal targetSleepHours, HabitEntry? habit) =>
+            ++_calls == 2
+                ? throw new InvalidOperationException("échec simulé")
+                : inner.Calculate(night, routineEntries, targetSleepHours, habit);
+    }
+
+    [Fact]
+    public async Task Un_conflit_d_enregistrement_du_score_est_reessaye_une_fois()
+    {
+        await WithTracking(s => s.SaveAsync(UserId, NightCommand(Day)));
+        _notifier.Calls.Clear();
+
+        await using var db = NewDb();
+        var options = Options.Create(new ScoringOptions());
+        var real = new SleepScoreService(db, new SleepScoreCalculator(options), options);
+        var conflictOnce = new ConflictOnceScoreService(real);
+
+        await Handler(db, conflictOnce).HandleAsync(UserId, [Day]);
+
+        Assert.Equal(2, conflictOnce.Calls);
+        Assert.Equal(85, Assert.Single(Assert.Single(_notifier.Calls).Scores).TotalScore);
+    }
+
+    private sealed class ConflictOnceScoreService(ISleepScoreService inner) : ISleepScoreService
+    {
+        public int Calls { get; private set; }
+
+        public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
+            ++Calls == 1
+                ? throw new DbUpdateException("conflit simulé (index unique UserId, Date)")
+                : inner.ComputeAndSaveAsync(userId, date, cancellationToken);
+
+        public Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default) =>
+            inner.RecalculateAllAsync(userId, cancellationToken);
+
+        public Task<IReadOnlyList<SleepScore>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+            inner.GetScoresAsync(userId, from, to, cancellationToken);
     }
 
     [Fact]
