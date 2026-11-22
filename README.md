@@ -75,7 +75,11 @@ Le projet comprend également plusieurs fonctionnalités administratives pour la
 ```text
 project_sleeptracker/
 ├── backend-dotnet/
-│   └── sleeptracker/
+│   └── sleeptracker/                      # solution .NET 10 (sleeptracker.slnx)
+│       ├── sleeptracker/                  # app web MVC : contrôleurs, vues, ViewModels, Program.cs
+│       ├── sleeptracker.Domain/           # entités, énumérations, moteur de score (sans EF Core ni ASP.NET Core)
+│       ├── sleeptracker.Infrastructure/   # DbContext, migrations, seed, services EF Core
+│       └── sleeptracker.Tests/            # tests xUnit
 │
 ├── frontend-react/
 │
@@ -88,3 +92,11 @@ project_sleeptracker/
 # Démarrer en local
 
 Chaque développeur a sa propre base SQL Server dans Docker. Avant le premier `dotnet run`, suivre le guide [Base de données locale (SQL Server dans Docker)](documentation/setup-base-de-donnees.md) : fichier `.env`, `docker compose up -d`, puis chaîne de connexion dans `dotnet user-secrets`.
+
+Dépendances entre projets : `sleeptracker` → `sleeptracker.Infrastructure` → `sleeptracker.Domain`. Domain ne dépend de rien, Infrastructure ne connaît pas le projet web.
+
+Créer une migration, depuis `backend-dotnet/sleeptracker/` :
+
+```bash
+dotnet ef migrations add NomDeLaMigration --project sleeptracker.Infrastructure --startup-project sleeptracker
+```

@@ -8,7 +8,7 @@ Le cahier des charges (section 6) fixe les composantes et leurs maximums : Duré
 
 Le score est un indicateur de suivi, **jamais un diagnostic médical**.
 
-Code : `Services/Scoring/SleepScoreCalculator.cs` (calcul pur, déterministe) et `SleepScoreService.cs` (enregistrement). Tests : `sleeptracker.Tests/Scoring/`.
+Code : `sleeptracker.Domain/Services/Scoring/SleepScoreCalculator.cs` (calcul pur, déterministe) et `sleeptracker.Infrastructure/Services/Scoring/SleepScoreService.cs` (enregistrement). Tests : `sleeptracker.Tests/Scoring/`.
 
 ## Règles communes
 
