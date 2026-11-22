@@ -631,4 +631,16 @@
   <data name="Enter your nap time, between 0 and 300 minutes." xml:space="preserve">
     <value>Introduzca su tiempo de siesta, entre 0 y 300 minutos.</value>
   </data>
+  <data name="The value '{0}' is not valid." xml:space="preserve">
+    <value>El valor «{0}» no es válido.</value>
+  </data>
+  <data name="The value is not valid." xml:space="preserve">
+    <value>El valor no es válido.</value>
+  </data>
+  <data name="A value is required." xml:space="preserve">
+    <value>Se requiere un valor.</value>
+  </data>
+  <data name="The value must be a number." xml:space="preserve">
+    <value>El valor debe ser un número.</value>
+  </data>
 </root>
