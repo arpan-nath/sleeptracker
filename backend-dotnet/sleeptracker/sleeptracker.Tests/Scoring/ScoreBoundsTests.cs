@@ -38,11 +38,11 @@ public partial class ScoreBoundsTests
     {
         var check = CheckMaximums();
 
-        Assert.Equal(check[nameof(SleepScore.DurationScore)], SleepScoreCalculator.MaxDurationPoints);
-        Assert.Equal(check[nameof(SleepScore.QualityScore)], SleepScoreCalculator.MaxQualityPoints);
-        Assert.Equal(check[nameof(SleepScore.RoutineScore)], SleepScoreCalculator.MaxRoutinePoints);
-        Assert.Equal(check[nameof(SleepScore.TotalScore)], SleepScoreCalculator.MaxTotalScore);
-        Assert.Equal(check[nameof(SleepScore.HabitScore)], SleepScoreCalculator.MaxHabitScore);
+        Assert.Equal(SleepScoreCalculator.MaxDurationPoints, check[nameof(SleepScore.DurationScore)]);
+        Assert.Equal(SleepScoreCalculator.MaxQualityPoints, check[nameof(SleepScore.QualityScore)]);
+        Assert.Equal(SleepScoreCalculator.MaxRoutinePoints, check[nameof(SleepScore.RoutineScore)]);
+        Assert.Equal(SleepScoreCalculator.MaxTotalScore, check[nameof(SleepScore.TotalScore)]);
+        Assert.Equal(SleepScoreCalculator.MaxHabitScore, check[nameof(SleepScore.HabitScore)]);
     }
 
     [Fact]
