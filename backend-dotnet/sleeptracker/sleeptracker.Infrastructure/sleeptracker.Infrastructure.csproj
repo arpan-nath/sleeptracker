@@ -15,6 +15,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Usings implicites du SDK Web dont dépendaient les fichiers déplacés (ILogger, CreateScope...) -->
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\sleeptracker.Domain\sleeptracker.Domain.csproj" />
   </ItemGroup>
 
