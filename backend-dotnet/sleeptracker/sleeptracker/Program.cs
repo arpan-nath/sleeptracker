@@ -9,6 +9,7 @@ using sleeptracker.Services;
 using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Navigation;
+using sleeptracker.Hubs;
 using sleeptracker.Services.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -88,8 +89,9 @@ builder.Services.AddSingleton<ISleepScoreCalculator, SleepScoreCalculator>();
 builder.Services.AddScoped<ISleepScoreService, SleepScoreService>();
 // Point unique appelé par les services de suivi après chaque changement : recalcul, puis notification
 builder.Services.AddScoped<ISleepDataChangeHandler, SleepDataChangeHandler>();
-// Notification des scores : aucune pour l'instant (diffusion en temps réel à venir)
-builder.Services.AddSingleton<IScoreNotifier, NullScoreNotifier>();
+// Scores recalculés envoyés en temps réel à l'utilisateur concerné (hub /hubs/score)
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IScoreNotifier, SignalRScoreNotifier>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -120,6 +122,7 @@ app.MapControllerRoute(
     .WithStaticAssets();
 app.MapRazorPages()
     .WithStaticAssets();
+app.MapHub<ScoreHub>(ScoreHub.Path);
 
 
 app.Run();

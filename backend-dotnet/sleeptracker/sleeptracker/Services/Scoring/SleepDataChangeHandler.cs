@@ -47,6 +47,14 @@ public sealed class SleepDataChangeHandler(
             .OrderBy(m => m.Date)
             .ToList();
 
-        await notifier.ScoreUpdatedAsync(userId, messages, cancellationToken);
+        try
+        {
+            await notifier.ScoreUpdatedAsync(userId, messages, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Les scores sont enregistrés : une page ouverte les verra au prochain chargement.
+            logger.LogWarning(ex, "Notification des scores recalculés impossible.");
+        }
     }
 }

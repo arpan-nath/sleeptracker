@@ -220,6 +220,26 @@ public sealed class SleepDataChangeTests : IDisposable
         Assert.Empty(_notifier.Calls);
     }
 
+    [Fact]
+    public async Task Un_echec_de_la_notification_n_empeche_pas_l_enregistrement_du_score()
+    {
+        await using var db = NewDb();
+        var options = Options.Create(new ScoringOptions());
+        var handler = new SleepDataChangeHandler(new SleepScoreService(db, new SleepScoreCalculator(options), options),
+            new FailingNotifier(), options, TimeProvider.System, NullLogger<SleepDataChangeHandler>.Instance);
+        var tracking = new SleepTrackingService(db, handler, NullLogger<SleepTrackingService>.Instance);
+
+        Assert.Equal(SleepEntrySaveResult.Saved, await tracking.SaveAsync(UserId, NightCommand(Day)));
+
+        Assert.Equal(85, (await ScoresAsync())[Day].TotalScore);
+    }
+
+    private sealed class FailingNotifier : IScoreNotifier
+    {
+        public Task ScoreUpdatedAsync(string userId, IReadOnlyList<ScoreUpdatedMessage> scores, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("connexion perdue");
+    }
+
     private sealed class FailingScoreService : ISleepScoreService
     {
         public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
