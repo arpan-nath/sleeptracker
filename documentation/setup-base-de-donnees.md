@@ -74,7 +74,7 @@ Depuis `backend-dotnet/sleeptracker/` :
 dotnet run --project sleeptracker
 ```
 
-Au démarrage en `Development`, `DatabaseSeeder` (`sleeptracker.Infrastructure/Data/Seed/DatabaseSeeder.cs`) crée la base `SleepTracker`, applique les migrations, puis ajoute les rôles et le compte de démonstration `demo@sleeptracker.local` (mot de passe dans le seeder). Pas besoin de lancer `dotnet ef database update`.
+Au démarrage en `Development`, `DatabaseSeeder` (`Data/Seed/DatabaseSeeder.cs`) crée la base `SleepTracker`, applique les migrations, puis ajoute les rôles et le compte de démonstration `demo@sleeptracker.local` (mot de passe dans le seeder). Pas besoin de lancer `dotnet ef database update`.
 
 ## Au quotidien
 
@@ -89,10 +89,8 @@ Au démarrage en `Development`, `DatabaseSeeder` (`sleeptracker.Infrastructure/D
 Créer une migration (outil `dotnet-ef` requis : `dotnet tool install --global dotnet-ef`), depuis `backend-dotnet/sleeptracker/` :
 
 ```bash
-dotnet ef migrations add NomDeLaMigration --project sleeptracker.Infrastructure --startup-project sleeptracker
+dotnet ef migrations add NomDeLaMigration --project sleeptracker
 ```
-
-Le DbContext et les migrations sont dans `sleeptracker.Infrastructure` (`--project`). L'app web `sleeptracker` (`--startup-project`) fournit la configuration, dont la chaîne de connexion des user-secrets.
 
 Elle est appliquée à sa propre base au lancement suivant de l'app. Les autres la reçoivent avec le code, après le merge.
 

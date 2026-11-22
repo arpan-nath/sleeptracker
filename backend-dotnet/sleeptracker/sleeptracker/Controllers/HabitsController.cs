@@ -36,7 +36,18 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
                 return RedirectToAction(nameof(Index));
             }
 
-            form = entry.ToInputModel();
+            form = new HabitEntryInputModel
+            {
+                Id = entry.Id,
+                Date = entry.Date,
+                CaffeineLastTime = entry.CaffeineLastTime,
+                AlcoholDrinks = entry.AlcoholDrinks,
+                ScreenMinutesBeforeBed = entry.ScreenMinutesBeforeBed,
+                ExerciseMinutes = entry.ExerciseMinutes,
+                StressLevel = entry.StressLevel,
+                NapMinutes = entry.NapMinutes,
+                Notes = entry.Notes
+            };
         }
         else
         {
@@ -64,7 +75,7 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
 
         if (ModelState.IsValid)
         {
-            switch (await habits.SaveAsync(UserId, form.ToCommand()))
+            switch (await habits.SaveAsync(UserId, form))
             {
                 case HabitEntrySaveResult.Saved:
                     TempData[StatusKey] = form.Id is null ? "Day saved." : "Day updated.";
@@ -96,7 +107,7 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
 
     private async Task<HabitsViewModel> BuildPageAsync(HabitEntryInputModel form, DateOnly today)
     {
-        var entries = (await habits.GetEntriesAsync(UserId)).Select(d => d.ToViewModel()).ToList();
+        var entries = await habits.GetEntriesAsync(UserId);
         return new HabitsViewModel
         {
             Form = form,

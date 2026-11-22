@@ -4,6 +4,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.Models;
+using sleeptracker.Models.ViewModels.Tracking;
 
 namespace sleeptracker.Services;
 
@@ -16,32 +17,36 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
     // Violation d'un index unique SQL Server (UserId + Date)
     private static readonly int[] UniqueViolationNumbers = [2601, 2627];
 
-    public async Task<IReadOnlyList<SleepNight>> GetEntriesAsync(string userId)
+    public async Task<IReadOnlyList<SleepEntryViewModel>> GetEntriesAsync(string userId)
     {
         var rows = await WithScore(userId, db.SleepEntries.AsNoTracking()
                 .Where(e => e.UserId == userId)
                 .OrderByDescending(e => e.Date))
             .ToListAsync();
-        return rows.Select(r => ToNight(r.Entry, r.TotalScore)).ToList();
+        return rows.Select(r => ToViewModel(r.Entry, r.TotalScore)).ToList();
     }
 
-    public async Task<SleepEntry?> GetEntryAsync(string userId, int id) =>
-        await db.SleepEntries.AsNoTracking()
-            .FirstOrDefaultAsync(e => e.UserId == userId && e.Id == id);
-
-    public async Task<SleepEntrySaveResult> SaveAsync(string userId, SaveSleepEntryCommand command)
+    public async Task<SleepEntryViewModel?> GetEntryAsync(string userId, int id)
     {
-        var date = command.Date;
-        var bedtime = command.Bedtime;
-        var wakeTime = command.WakeTime;
-        var onset = command.SleepOnsetMinutes;
-        var awakenings = command.Awakenings;
+        var row = await WithScore(userId, db.SleepEntries.AsNoTracking()
+                .Where(e => e.UserId == userId && e.Id == id))
+            .FirstOrDefaultAsync();
+        return row is null ? null : ToViewModel(row.Entry, row.TotalScore);
+    }
+
+    public async Task<SleepEntrySaveResult> SaveAsync(string userId, SleepEntryInputModel input)
+    {
+        var date = input.Date!.Value;
+        var bedtime = input.Bedtime!.Value;
+        var wakeTime = input.WakeTime!.Value;
+        var onset = input.SleepOnsetMinutes!.Value;
+        var awakenings = input.Awakenings!.Value;
 
         if (ActualSleepMinutes(bedtime, wakeTime, onset, awakenings) <= 0)
             return SleepEntrySaveResult.InvalidDuration;
 
         SleepEntry? entry = null;
-        if (command.Id is { } id)
+        if (input.Id is { } id)
         {
             entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
             if (entry is null)
@@ -49,7 +54,7 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         }
 
         // Vérification préalable ; l'index unique (UserId, Date) couvre aussi deux envois simultanés
-        if (await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == date && e.Id != (command.Id ?? 0)))
+        if (await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == date && e.Id != (input.Id ?? 0)))
             return SleepEntrySaveResult.DuplicateDate;
 
         if (entry is null)
@@ -63,9 +68,9 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         entry.WakeTime = wakeTime;
         entry.SleepOnsetMinutes = onset;
         entry.Awakenings = awakenings;
-        entry.QualityRating = command.QualityRating;
-        entry.RefreshmentRating = command.RefreshmentRating;
-        entry.Notes = string.IsNullOrWhiteSpace(command.Notes) ? null : command.Notes.Trim();
+        entry.QualityRating = input.QualityRating!.Value;
+        entry.RefreshmentRating = input.RefreshmentRating!.Value;
+        entry.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
 
         try
         {
@@ -97,7 +102,7 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         return true;
     }
 
-    public async Task<SleepDuration> CalculateDurationAsync(
+    public async Task<SleepDurationViewModel> CalculateDurationAsync(
         string userId, TimeOnly bedtime, TimeOnly wakeTime, int sleepOnsetMinutes, int awakenings)
     {
         var targetHours = await db.Users.AsNoTracking()
@@ -108,13 +113,16 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
 
         var actual = ActualSleepMinutes(bedtime, wakeTime, sleepOnsetMinutes, awakenings);
         var target = (int)Math.Round(targetHours * 60);
-        return new SleepDuration(
-            TimeInBedMinutes: TimeInBedMinutes(bedtime, wakeTime),
-            SleepOnsetMinutes: sleepOnsetMinutes,
-            Awakenings: awakenings,
-            MinutesPerAwakening: MinutesPerAwakening,
-            ActualSleepMinutes: actual,
-            TargetMinutes: target);
+        return new SleepDurationViewModel
+        {
+            TimeInBedMinutes = TimeInBedMinutes(bedtime, wakeTime),
+            SleepOnsetMinutes = sleepOnsetMinutes,
+            Awakenings = awakenings,
+            MinutesPerAwakening = MinutesPerAwakening,
+            ActualSleepMinutes = actual,
+            TargetMinutes = target,
+            GapMinutes = actual - target
+        };
     }
 
     private sealed class EntryWithScore
@@ -144,6 +152,18 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
     private static int ActualSleepMinutes(TimeOnly bedtime, TimeOnly wakeTime, int onset, int awakenings) =>
         TimeInBedMinutes(bedtime, wakeTime) - onset - awakenings * MinutesPerAwakening;
 
-    private static SleepNight ToNight(SleepEntry e, int? totalScore) =>
-        new(e, ActualSleepMinutes(e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings), totalScore);
+    private static SleepEntryViewModel ToViewModel(SleepEntry e, int? totalScore) => new()
+    {
+        Id = e.Id,
+        Date = e.Date,
+        Bedtime = e.Bedtime,
+        WakeTime = e.WakeTime,
+        SleepOnsetMinutes = e.SleepOnsetMinutes,
+        Awakenings = e.Awakenings,
+        QualityRating = e.QualityRating,
+        RefreshmentRating = e.RefreshmentRating,
+        Notes = e.Notes,
+        ActualSleepMinutes = ActualSleepMinutes(e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings),
+        TotalScore = totalScore
+    };
 }

@@ -1,9 +1,11 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.Data.Seed;
 using Microsoft.AspNetCore.Identity;
 using sleeptracker.Models;
+using sleeptracker.Services;
 using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Navigation;
@@ -29,8 +31,17 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
     // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language
     o.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
 });
-// Infrastructure : chaîne de connexion (exigée), DbContext et services EF Core (sleeptracker.Infrastructure)
-builder.Services.AddInfrastructure(builder.Configuration);
+// Aucune chaîne de connexion dans le dépôt : chaque développeur met la sienne dans ses user-secrets,
+// lus seulement en environnement Development (voir documentation/setup-base-de-donnees.md).
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Chaîne de connexion 'DefaultConnection' introuvable. Configurer la base locale en suivant " +
+        "documentation/setup-base-de-donnees.md (Docker + dotnet user-secrets).");
+}
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(connectionString));
 builder.Services
     .AddIdentity<AppUser, IdentityRole>(o =>
     {
@@ -53,6 +64,11 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LogoutPath = "/Identity/Account/Logout";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
+// Services métier (EF Core, filtrés par utilisateur)
+builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
+builder.Services.AddScoped<IHabitService, HabitService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IUserClock, UserClock>();
 // Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
 builder.Services.AddSingleton<RouteAvailability>();
 // Score de Sommeil : barème lu dans la section "Scoring" de appsettings.json, validé au démarrage.
@@ -62,6 +78,8 @@ builder.Services.AddOptions<ScoringOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddSingleton<ISleepScoreCalculator, SleepScoreCalculator>();
+// TODO (#14) : service pas encore appelé par les contrôleurs (suivi du sommeil, habitudes, tableau de bord).
+builder.Services.AddScoped<ISleepScoreService, SleepScoreService>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

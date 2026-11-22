@@ -1,6 +1,4 @@
 <Solution>
-  <Project Path="sleeptracker.Domain/sleeptracker.Domain.csproj" />
-  <Project Path="sleeptracker.Infrastructure/sleeptracker.Infrastructure.csproj" />
   <Project Path="sleeptracker.Tests/sleeptracker.Tests.csproj" />
   <Project Path="sleeptracker/sleeptracker.csproj" />
 </Solution>
