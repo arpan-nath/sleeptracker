@@ -643,4 +643,64 @@
   <data name="The value must be a number." xml:space="preserve">
     <value>La valeur doit être un nombre.</value>
   </data>
+  <data name="Equipment for better sleep" xml:space="preserve">
+    <value>Matériel pour mieux dormir</value>
+  </data>
+  <data name="A selection of everyday products for a darker, quieter and more comfortable bedroom." xml:space="preserve">
+    <value>Une sélection de produits du quotidien pour une chambre plus sombre, plus calme et plus confortable.</value>
+  </data>
+  <data name="Affiliate disclosure" xml:space="preserve">
+    <value>Divulgation d’affiliation</value>
+  </data>
+  <data name="Affiliate links: SleepTrack may receive a commission if you buy through these links, at no extra cost to you." xml:space="preserve">
+    <value>Liens affiliés : SleepTrack peut recevoir une commission si vous achetez par ces liens, sans frais supplémentaires pour vous.</value>
+  </data>
+  <data name="Does not replace the advice of a health professional." xml:space="preserve">
+    <value>Ne remplace pas l’avis d’un professionnel de la santé.</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="Apply filters" xml:space="preserve">
+    <value>Filtrer</value>
+  </data>
+  <data name="{0} product" xml:space="preserve">
+    <value>{0} produit</value>
+  </data>
+  <data name="{0} products" xml:space="preserve">
+    <value>{0} produits</value>
+  </data>
+  <data name="No product in this category." xml:space="preserve">
+    <value>Aucun produit dans cette catégorie.</value>
+  </data>
+  <data name="Show all" xml:space="preserve">
+    <value>Tout afficher</value>
+  </data>
+  <data name="See at the merchant" xml:space="preserve">
+    <value>Voir chez le marchand</value>
+  </data>
+  <data name="(opens in a new tab)" xml:space="preserve">
+    <value>(nouvel onglet)</value>
+  </data>
+  <data name="Accessoire" xml:space="preserve">
+    <value>Accessoire</value>
+  </data>
+  <data name="Literie" xml:space="preserve">
+    <value>Literie</value>
+  </data>
+  <data name="Aromathérapie" xml:space="preserve">
+    <value>Aromathérapie</value>
+  </data>
+  <data name="Environnement" xml:space="preserve">
+    <value>Environnement</value>
+  </data>
+  <data name="Réveil" xml:space="preserve">
+    <value>Réveil</value>
+  </data>
+  <data name="Complément" xml:space="preserve">
+    <value>Complément</value>
+  </data>
 </root>
