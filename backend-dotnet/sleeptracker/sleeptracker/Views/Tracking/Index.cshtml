@@ -10,6 +10,8 @@
 
     const string dateFormat = "dddd d MMMM";
     string NightOf(DateOnly date) => date.ToString(dateFormat, CultureInfo.CurrentCulture);
+    // Clé des mises à jour en temps réel (score-live.js)
+    string IsoDate(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     // Erreurs de validation : chaque champ porte aria-invalid et pointe vers son message (aria-describedby)
     string? Error(string field) =>
@@ -221,7 +223,7 @@
                 <section class="st-card st-last-score" aria-labelledby="st-score-title">
                     <h2 class="st-card__title" id="st-score-title">@Localizer["Latest score"]</h2>
                     <div class="st-last-score__body">
-                        <p class="st-last-score__value">@latest.TotalScore<small>/100</small></p>
+                        <p class="st-last-score__value" data-st-score="total" data-st-date="@IsoDate(latest.Date)">@latest.TotalScore<small>/100</small></p>
                         <div class="st-last-score__text">
                             <p class="st-card__note">
                                 @Localizer["Night of {0}.", NightOf(latest.Date)]
@@ -293,7 +295,7 @@
                                 <dl class="st-entry__stats">
                                     <div>
                                         <dt>@Localizer["Night score"]</dt>
-                                        <dd>
+                                        <dd data-st-score="total" data-st-date="@IsoDate(entry.Date)">
                                             @if (entry.TotalScore is { } score)
                                             {
                                                 @score<small>/100</small>
@@ -341,4 +343,5 @@
 
 @section Scripts {
     <script src="~/js/pages/tracking.js" asp-append-version="true"></script>
+    <partial name="_ScoreLive"/>
 }
