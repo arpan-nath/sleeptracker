@@ -60,6 +60,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 });
 // Services métier (EF Core, filtrés par utilisateur)
 builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
+builder.Services.AddScoped<IHabitService, HabitService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IUserClock, UserClock>();
 // Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
