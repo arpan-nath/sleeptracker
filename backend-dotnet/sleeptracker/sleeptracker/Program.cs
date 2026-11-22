@@ -6,6 +6,7 @@ using sleeptracker.Data.Seed;
 using Microsoft.AspNetCore.Identity;
 using sleeptracker.Models;
 using sleeptracker.Services;
+using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Navigation;
 var builder = WebApplication.CreateBuilder(args);
@@ -65,6 +66,15 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IUserClock, UserClock>();
 // Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
 builder.Services.AddSingleton<RouteAvailability>();
+// Score de Sommeil : barème lu dans la section "Scoring" de appsettings.json, validé au démarrage.
+// Une clé inconnue (ex. un ancien « MaxPoints », devenu constante du moteur) bloque aussi le démarrage.
+builder.Services.AddOptions<ScoringOptions>()
+    .Bind(builder.Configuration.GetSection(ScoringOptions.SectionName), o => o.ErrorOnUnknownConfiguration = true)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddSingleton<ISleepScoreCalculator, SleepScoreCalculator>();
+// TODO (#14) : service pas encore appelé par les contrôleurs (suivi du sommeil, habitudes, tableau de bord).
+builder.Services.AddScoped<ISleepScoreService, SleepScoreService>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
