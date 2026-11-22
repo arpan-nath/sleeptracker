@@ -1,0 +1,78 @@
+// EquipmentService : tri par DisplayOrder, filtre par catégorie, catégories proposées, filtre inconnu.
+// EF Core sur SQLite en mémoire (catégories 1 Accessoire … 6 Complément créées par ReferenceData).
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using sleeptracker.Data;
+using sleeptracker.Models;
+using sleeptracker.Services;
+using sleeptracker.Tests.Scoring;
+
+namespace sleeptracker.Tests.Equipment;
+
+public sealed class EquipmentServiceTests : IDisposable
+{
+    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    private readonly DbContextOptions<ApplicationDbContext> _dbOptions;
+
+    public EquipmentServiceTests()
+    {
+        _connection.Open();
+        _dbOptions = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(_connection).Options;
+
+        using var db = NewDb();
+        db.Database.EnsureCreated();
+        db.Equipment.AddRange(
+            Item("C", category: 2, order: 30),
+            Item("A", category: 1, order: 20),
+            Item("B", category: 1, order: 10),
+            Item("D", category: 2, order: 30));
+        db.SaveChanges();
+    }
+
+    private static Models.Equipment Item(string name, int category, int order) => new()
+    {
+        Name = name, CategoryId = category, DisplayOrder = order, Description = $"Description {name}",
+        AffiliateUrl = $"https://www.example.com/{name}"
+    };
+
+    public void Dispose() => _connection.Dispose();
+
+    private ApplicationDbContext NewDb() => new SqliteApplicationDbContext(_dbOptions);
+
+    private async Task<sleeptracker.DTOs.Equipment.EquipmentListDto> GetAsync(int? categoryId)
+    {
+        await using var db = NewDb();
+        return await new EquipmentService(db).GetListAsync(categoryId);
+    }
+
+    [Fact]
+    public async Task Produits_tries_par_ordre_d_affichage_puis_par_nom()
+    {
+        var list = await GetAsync(null);
+
+        Assert.Equal(["B", "A", "C", "D"], list.Items.Select(i => i.Name));
+        // Seules les catégories qui ont des produits sont proposées
+        Assert.Equal([1, 2], list.Categories.Select(c => c.Id).Order());
+    }
+
+    [Fact]
+    public async Task Filtre_par_categorie()
+    {
+        var list = await GetAsync(2);
+
+        Assert.Equal(2, list.CategoryId);
+        Assert.Equal(["C", "D"], list.Items.Select(i => i.Name));
+        Assert.All(list.Items, i => Assert.Equal(2, i.Category.Id));
+    }
+
+    [Theory]
+    [InlineData(6)]   // catégorie existante sans produit
+    [InlineData(999)] // catégorie inconnue
+    public async Task Un_filtre_sans_produit_ou_inconnu_est_ignore(int categoryId)
+    {
+        var list = await GetAsync(categoryId);
+
+        Assert.Null(list.CategoryId);
+        Assert.Equal(4, list.Items.Count);
+    }
+}

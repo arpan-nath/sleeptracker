@@ -24,6 +24,9 @@ public static class DatabaseSeeder
 
         await SeedRolesAsync(roleManager);
         await SeedUsersAsync(userManager, context);
+
+        // Matériel de démonstration (développement seulement)
+        await DemoEquipment.SeedAsync(context);
     }
 
     private static async Task SeedRolesAsync(
