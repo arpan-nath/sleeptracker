@@ -69,7 +69,8 @@
 }
 .st-pill__input:focus-visible + .st-pill { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 
-.st-articles__count { margin: 0 0 16px; font-weight: 600; color: var(--st-muted); }
+.st-articles__count { margin: 0 0 16px; font-weight: 600; color: var(--st-muted); font-variant-numeric: tabular-nums; }
+.st-article-card__meta time, .st-article__meta time { font-variant-numeric: tabular-nums; }
 
 .st-articles__empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .st-articles__empty-text { margin: 0; font-weight: 600; }
