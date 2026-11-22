@@ -206,8 +206,10 @@
         if (routine) {
             const beds = nights.map((n) => n.bed), wakes = nights.map((n) => n.wake);
             const bands = [[DATA.bedMean - DATA.bedSd, DATA.bedMean + DATA.bedSd], [DATA.wakeMean - DATA.wakeSd, DATA.wakeMean + DATA.wakeSd]];
-            const lo = Math.floor((Math.min(bands[0][0], ...beds) - 30) / 120) * 120;
-            const hi = Math.ceil((Math.max(bands[1][1], ...wakes) + 30) / 120) * 120;
+            // Bornes sur toutes les heures et les deux zones : un coucher avant 18 h ou un lever après 18 h reste visible
+            const all = [...beds, ...wakes, ...bands.flat()];
+            const lo = Math.floor((Math.min(...all) - 30) / 120) * 120;
+            const hi = Math.ceil((Math.max(...all) + 30) / 120) * 120;
             const o = baseOptions(c);
             Object.assign(o.scales.y, { reverse: true, min: lo, max: hi });
             o.scales.y.ticks.stepSize = 120;
