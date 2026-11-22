@@ -1,0 +1,146 @@
+// ArticleService et ArticleBodyParser : seuls les articles publiés sont visibles, filtres, slug, articles liés,
+// et corps découpé en texte brut (jamais de HTML interprété). EF Core sur SQLite en mémoire.
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using sleeptracker.Data;
+using sleeptracker.DTOs.Articles;
+using sleeptracker.Models;
+using sleeptracker.Services;
+using sleeptracker.Tests.Scoring;
+
+namespace sleeptracker.Tests.Articles;
+
+public sealed class ArticleServiceTests : IDisposable
+{
+    private static readonly DateTimeOffset Now = new(2026, 11, 22, 12, 0, 0, TimeSpan.Zero);
+    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    private readonly DbContextOptions<ApplicationDbContext> _dbOptions;
+
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    public ArticleServiceTests()
+    {
+        _connection.Open();
+        _dbOptions = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(_connection).Options;
+
+        using var db = NewDb();
+        db.Database.EnsureCreated(); // types 1 Conseil, 2 Témoignage, 3 Science (ReferenceData)
+        db.Users.Add(new AppUser
+        {
+            Id = "author", UserName = "author", Email = "author@test", Timezone = "UTC",
+            TargetSleepHours = 8, Goal = "", DateOfBirth = new DateOnly(2000, 1, 1)
+        });
+        var routine = new Tag { Name = "routine" };
+        var light = new Tag { Name = "lumière" };
+        var draftOnly = new Tag { Name = "brouillon" };
+        db.Articles.AddRange(
+            Article("a-conseil", 1, Now.AddDays(-1), routine),
+            Article("b-science", 3, Now.AddDays(-2), light),
+            Article("c-temoignage", 2, Now.AddDays(-3), routine, light),
+            Article("d-futur", 1, Now.AddDays(1), routine),
+            Article("e-brouillon", 1, null, draftOnly));
+        db.SaveChanges();
+    }
+
+    private static Article Article(string slug, int type, DateTimeOffset? publishedAt, params Tag[] tags)
+    {
+        var article = new Article
+        {
+            AuthorUserId = "author", Slug = slug, Title = slug.ToUpperInvariant(), TypeId = type, Summary = $"Résumé {slug}",
+            Body = "Texte", PublishedAt = publishedAt?.UtcDateTime
+        };
+        foreach (var tag in tags)
+            article.ArticleTags.Add(new ArticleTag { Tag = tag });
+        return article;
+    }
+
+    public void Dispose() => _connection.Dispose();
+
+    private ApplicationDbContext NewDb() => new SqliteApplicationDbContext(_dbOptions);
+
+    private async Task<T> With<T>(Func<ArticleService, Task<T>> action)
+    {
+        await using var db = NewDb();
+        return await action(new ArticleService(db, new FixedTime(Now)));
+    }
+
+    private async Task<int> TagIdAsync(string name)
+    {
+        await using var db = NewDb();
+        return await db.Tags.Where(t => t.Name == name).Select(t => t.Id).SingleAsync();
+    }
+
+    [Fact]
+    public async Task Seuls_les_articles_publies_sont_listes_du_plus_recent_au_plus_ancien()
+    {
+        var list = await With(s => s.GetListAsync(null, null));
+
+        Assert.Equal(["a-conseil", "b-science", "c-temoignage"], list.Articles.Select(a => a.Slug));
+        Assert.Equal(3, list.Types.Count);
+        // Le tag du seul brouillon n'est pas proposé dans les filtres
+        Assert.Equal(["lumière", "routine"], list.Tags.Select(t => t.Name));
+    }
+
+    [Fact]
+    public async Task Filtres_par_type_et_par_tag()
+    {
+        var routine = await TagIdAsync("routine");
+
+        Assert.Equal(["a-conseil"], (await With(s => s.GetListAsync(1, null))).Articles.Select(a => a.Slug));
+        Assert.Equal(["a-conseil", "c-temoignage"], (await With(s => s.GetListAsync(null, routine))).Articles.Select(a => a.Slug));
+        Assert.Empty((await With(s => s.GetListAsync(3, routine))).Articles);
+    }
+
+    [Fact]
+    public async Task Un_filtre_inconnu_est_ignore()
+    {
+        var list = await With(s => s.GetListAsync(999, 999));
+
+        Assert.Equal((null, null, 3), (list.TypeId, list.TagId, list.Articles.Count));
+    }
+
+    [Theory]
+    [InlineData("inconnu")]
+    [InlineData("d-futur")]
+    [InlineData("e-brouillon")]
+    public async Task Un_slug_inconnu_ou_non_publie_ne_renvoie_rien(string slug)
+    {
+        Assert.Null(await With(s => s.GetBySlugAsync(slug)));
+    }
+
+    [Fact]
+    public async Task Detail_avec_ses_tags_et_ses_articles_lies()
+    {
+        var article = await With(s => s.GetBySlugAsync("c-temoignage"));
+
+        Assert.NotNull(article);
+        Assert.Equal(["lumière", "routine"], article.Tags.Select(t => t.Name));
+        // Lié : même type ou un tag en commun, publié, sans lui-même ; jamais le futur ni le brouillon
+        Assert.Equal(["a-conseil", "b-science"], article.Related.Select(a => a.Slug));
+    }
+
+    [Fact]
+    public void Le_corps_est_decoupe_en_texte_brut_sans_interpreter_le_HTML()
+    {
+        var blocks = ArticleBodyParser.Parse("""
+            Premier <b>paragraphe</b>
+            sur deux lignes.
+
+            ## Un titre
+            - un
+            - <script>alert(1)</script>
+            Fin.
+            """);
+
+        Assert.Equal(
+            [ArticleBlockKind.Paragraph, ArticleBlockKind.Heading, ArticleBlockKind.List, ArticleBlockKind.Paragraph],
+            blocks.Select(b => b.Kind));
+        Assert.Equal("Premier <b>paragraphe</b> sur deux lignes.", blocks[0].Text);
+        Assert.Equal("Un titre", blocks[1].Text);
+        Assert.Equal(["un", "<script>alert(1)</script>"], blocks[2].Items);
+        Assert.Empty(ArticleBodyParser.Parse("   "));
+    }
+}
