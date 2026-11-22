@@ -5,15 +5,15 @@ using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Sleep;
 using sleeptracker.Models;
+using sleeptracker.Services.Scoring;
 
 namespace sleeptracker.Services;
 
-public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTrackingService> logger) : ISleepTrackingService
+public class SleepTrackingService(
+    ApplicationDbContext db,
+    ISleepDataChangeHandler changes,
+    ILogger<SleepTrackingService> logger) : ISleepTrackingService
 {
-    // Même règle que le barème du Score de Sommeil (#14) et que l'ancien faux service.
-    private const int MinutesPerAwakening = 5;
-    private const int MinutesPerDay = 24 * 60;
-
     // Violation d'un index unique SQL Server (UserId + Date)
     private static readonly int[] UniqueViolationNumbers = [2601, 2627];
 
@@ -42,7 +42,7 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         var onset = command.SleepOnsetMinutes;
         var awakenings = command.Awakenings;
 
-        if (ActualSleepMinutes(bedtime, wakeTime, onset, awakenings) <= 0)
+        if (SleepDurationRules.ActualSleepMinutes(bedtime, wakeTime, onset, awakenings) <= 0)
             return SleepEntrySaveResult.InvalidDuration;
 
         SleepEntry? entry = null;
@@ -57,6 +57,7 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         if (await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == date && e.Id != (command.Id ?? 0)))
             return SleepEntrySaveResult.DuplicateDate;
 
+        var previousDate = entry?.Date;
         if (entry is null)
         {
             entry = new SleepEntry { UserId = userId, CreatedAt = DateTime.UtcNow };
@@ -83,8 +84,8 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
             return SleepEntrySaveResult.DuplicateDate;
         }
 
-        // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(userId, date) ; si la date d'une nuit modifiée
-        // a changé, aussi pour l'ancienne date (son score doit disparaître et les nuits suivantes être recalculées).
+        // Score de la nuit (et régularité des nuits suivantes) ; l'ancienne date aussi si elle a changé
+        await changes.HandleAsync(userId, previousDate is { } previous && previous != date ? [previous, date] : [date]);
         return SleepEntrySaveResult.Saved;
     }
 
@@ -97,8 +98,8 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         db.SleepEntries.Remove(entry);
         await db.SaveChangesAsync();
 
-        // TODO (#14) : ISleepScoreService.ComputeAndSaveAsync(userId, entry.Date) supprime le score de la nuit
-        // et recalcule la régularité des nuits suivantes.
+        // Supprime le score de la nuit et recalcule la régularité des nuits suivantes
+        await changes.HandleAsync(userId, [entry.Date]);
         return true;
     }
 
@@ -111,14 +112,14 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
             .SingleOrDefaultAsync()
             ?? throw new InvalidOperationException($"Utilisateur introuvable : {userId}.");
 
-        var actual = ActualSleepMinutes(bedtime, wakeTime, sleepOnsetMinutes, awakenings);
+        var actual = SleepDurationRules.ActualSleepMinutes(bedtime, wakeTime, sleepOnsetMinutes, awakenings);
         var target = (int)Math.Round(targetHours * 60);
         return new SleepDurationDto
         {
-            TimeInBedMinutes = TimeInBedMinutes(bedtime, wakeTime),
+            TimeInBedMinutes = SleepDurationRules.TimeInBedMinutes(bedtime, wakeTime),
             SleepOnsetMinutes = sleepOnsetMinutes,
             Awakenings = awakenings,
-            MinutesPerAwakening = MinutesPerAwakening,
+            MinutesPerAwakening = SleepDurationRules.MinutesPerAwakening,
             ActualSleepMinutes = actual,
             TargetMinutes = target,
             GapMinutes = actual - target
@@ -142,16 +143,6 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
                 .FirstOrDefault()
         });
 
-    // Un lever plus tôt que le coucher (ou égal) veut dire « le lendemain ».
-    private static int TimeInBedMinutes(TimeOnly bedtime, TimeOnly wakeTime)
-    {
-        var minutes = (int)(wakeTime - bedtime).TotalMinutes;
-        return minutes <= 0 ? minutes + MinutesPerDay : minutes;
-    }
-
-    private static int ActualSleepMinutes(TimeOnly bedtime, TimeOnly wakeTime, int onset, int awakenings) =>
-        TimeInBedMinutes(bedtime, wakeTime) - onset - awakenings * MinutesPerAwakening;
-
     private static SleepEntryDto ToDto(SleepEntry e, int? totalScore) => new()
     {
         Id = e.Id,
@@ -163,7 +154,7 @@ public class SleepTrackingService(ApplicationDbContext db, ILogger<SleepTracking
         QualityRating = e.QualityRating,
         RefreshmentRating = e.RefreshmentRating,
         Notes = e.Notes,
-        ActualSleepMinutes = ActualSleepMinutes(e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings),
+        ActualSleepMinutes = SleepDurationRules.ActualSleepMinutes(e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings),
         TotalScore = totalScore
     };
 }

@@ -11,6 +11,8 @@
 
     const string dateFormat = "dddd d MMMM";
     string DayOf(DateOnly date) => date.ToString(dateFormat, CultureInfo.CurrentCulture);
+    // Clé des mises à jour en temps réel (score-live.js)
+    string IsoDate(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     string Minutes(int minutes, string noneKey) => minutes == 0 ? Localizer[noneKey].Value : DurationText.Format(Localizer, minutes);
 
     // Erreurs de validation : chaque champ porte aria-invalid et pointe vers son message (aria-describedby)
@@ -32,7 +34,6 @@
     var today = Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     // Liens vers le tableau de bord masqués tant que son contrôleur n'existe pas (pas de 404).
-    // TODO (#19) : « Tableau de bord » et « Voir mes tendances » réapparaissent quand DashboardController existera.
     var hasDashboard = Routes.Exists("Dashboard");
 }
 
@@ -202,7 +203,7 @@
                 </div>
                 @if (Model.LatestScored is { HabitScore: { } habitScore } latest)
                 {
-                    <p class="st-habit-score__value">@habitScore<small>/100</small></p>
+                    <p class="st-habit-score__value" data-st-score="habit" data-st-date="@IsoDate(latest.Date)">@habitScore<small>/100</small></p>
                     <p class="st-card__note">
                         @Localizer["Calculated for {0} from your habits.", DayOf(latest.Date)]
                         @Localizer["It does not count in your Sleep Score."]
@@ -214,9 +215,9 @@
                 }
                 else
                 {
-                    <p class="st-habit-score__pending">@Localizer["Coming soon"]</p>
+                    <p class="st-habit-score__pending">@Localizer["Not calculated yet"]</p>
                     <p class="st-card__note">
-                        @Localizer["Your habit score appears here once it is calculated for a day you have recorded."]
+                        @Localizer["Your habit score is calculated when a night is also recorded for the same date."]
                         @Localizer["It does not count in your Sleep Score."]
                     </p>
                 }
@@ -273,14 +274,14 @@
                                 <dl class="st-entry__stats">
                                     <div class="st-entry__score">
                                         <dt>@Localizer["Habit score"]</dt>
-                                        <dd>
+                                        <dd data-st-score="habit" data-st-date="@IsoDate(entry.Date)">
                                             @if (entry.HabitScore is { } score)
                                             {
                                                 @score<small>/100</small>
                                             }
                                             else
                                             {
-                                                <span class="st-entry__pending">@Localizer["Coming soon"]</span>
+                                                <span class="st-entry__pending">@Localizer["Not calculated yet"]</span>
                                             }
                                         </dd>
                                     </div>
@@ -329,4 +330,5 @@
 
 @section Scripts {
     <script src="~/js/pages/habits.js" asp-append-version="true"></script>
+    <partial name="_ScoreLive"/>
 }

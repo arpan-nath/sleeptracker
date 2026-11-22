@@ -7,14 +7,19 @@ using sleeptracker.Models;
 
 namespace sleeptracker.Services.Scoring;
 
-// TODO (#14) : pas encore appelé. À brancher après chaque création, modification ou suppression
-// de SleepEntry ou de HabitEntry (contrôleurs de suivi), puis notifier le tableau de bord (SignalR).
+// Appelé par SleepDataChangeHandler après chaque changement de nuit ou d'habitudes.
 public sealed class SleepScoreService(
     ApplicationDbContext db,
     ISleepScoreCalculator calculator,
     IOptions<ScoringOptions> options) : ISleepScoreService
 {
-    public async Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default)
+    public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
+        DiscardScoreChangesOnFailure(() => ComputeAndSaveCoreAsync(userId, date, cancellationToken));
+
+    public Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default) =>
+        DiscardScoreChangesOnFailure(() => RecalculateAllCoreAsync(userId, cancellationToken));
+
+    private async Task<SleepScore?> ComputeAndSaveCoreAsync(string userId, DateOnly date, CancellationToken cancellationToken)
     {
         var targetSleepHours = await GetTargetSleepHoursAsync(userId, cancellationToken);
 
@@ -42,7 +47,7 @@ public sealed class SleepScoreService(
         return saved;
     }
 
-    public async Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default)
+    private async Task<int> RecalculateAllCoreAsync(string userId, CancellationToken cancellationToken)
     {
         var targetSleepHours = await GetTargetSleepHoursAsync(userId, cancellationToken);
 
@@ -69,6 +74,44 @@ public sealed class SleepScoreService(
 
         await db.SaveChangesAsync(cancellationToken);
         return count;
+    }
+
+    public async Task<IReadOnlyList<SleepScore>> GetScoresAsync(
+        string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        await db.SleepScores.AsNoTracking()
+            .Where(s => s.UserId == userId && s.Date >= from && s.Date <= to)
+            .OrderBy(s => s.Date)
+            .ToListAsync(cancellationToken);
+
+    /// <summary>
+    /// Le DbContext est partagé par la requête (service de suivi, handler) : si un calcul ou l'enregistrement échoue,
+    /// les scores ajoutés, modifiés ou supprimés et pas encore enregistrés sont annulés, pour qu'un SaveChanges
+    /// ultérieur dans la même requête ne les enregistre pas à moitié.
+    /// </summary>
+    private async Task<T> DiscardScoreChangesOnFailure<T>(Func<Task<T>> action)
+    {
+        try
+        {
+            return await action();
+        }
+        catch
+        {
+            db.ChangeTracker.DetectChanges();
+            foreach (var entry in db.ChangeTracker.Entries<SleepScore>().ToList())
+            {
+                switch (entry.State)
+                {
+                    case EntityState.Added:
+                        entry.State = EntityState.Detached;
+                        break;
+                    case EntityState.Modified or EntityState.Deleted:
+                        entry.CurrentValues.SetValues(entry.OriginalValues);
+                        entry.State = EntityState.Unchanged;
+                        break;
+                }
+            }
+            throw;
+        }
     }
 
     /// <summary>Calcule et ajoute ou met à jour le score d'une date ; le supprime si la nuit n'existe pas.</summary>

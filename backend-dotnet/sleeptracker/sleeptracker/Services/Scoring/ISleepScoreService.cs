@@ -16,4 +16,7 @@ public interface ISleepScoreService
     /// <summary>Recalcule tous les scores de l'utilisateur (après un changement de barème) et supprime ceux sans nuit.</summary>
     /// <returns>Le nombre de scores enregistrés.</returns>
     Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Scores enregistrés de l'utilisateur entre deux dates incluses, triés par date (lecture seule).</summary>
+    Task<IReadOnlyList<SleepScore>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
 }

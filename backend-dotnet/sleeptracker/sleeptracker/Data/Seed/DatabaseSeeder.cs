@@ -7,6 +7,8 @@ namespace sleeptracker.Data.Seed;
 
 public static class DatabaseSeeder
 {
+    private const string DemoEmail = "demo@sleeptracker.local";
+
     public static async Task SeedAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -24,6 +26,10 @@ public static class DatabaseSeeder
 
         await SeedRolesAsync(roleManager);
         await SeedUsersAsync(userManager, context);
+
+        // Articles de démonstration (développement seulement), écrits par le compte de démonstration
+        if (await userManager.FindByEmailAsync(DemoEmail) is { } demo)
+            await DemoArticles.SeedAsync(context, demo.Id);
 
         // Matériel de démonstration (développement seulement)
         await DemoEquipment.SeedAsync(context);
@@ -57,7 +63,7 @@ public static class DatabaseSeeder
         UserManager<AppUser> userManager,
         ApplicationDbContext context)
     {
-        const string email = "demo@sleeptracker.local";
+        const string email = DemoEmail;
 
         var user = await userManager.FindByEmailAsync(email);
 

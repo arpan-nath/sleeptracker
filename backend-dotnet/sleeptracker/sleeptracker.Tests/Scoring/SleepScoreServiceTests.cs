@@ -34,20 +34,6 @@ public sealed class SleepScoreServiceTests : IDisposable
 
     private ApplicationDbContext NewDb() => new SqliteApplicationDbContext(_dbOptions);
 
-    /// <summary>
-    /// Même modèle que l'app, sauf TargetSleepHours stocké en REAL : SQLite range les decimal en texte,
-    /// et le CHECK « TargetSleepHours &lt;= 24 » comparerait alors du texte à un nombre (toujours faux).
-    /// </summary>
-    private sealed class SqliteApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-        : ApplicationDbContext(options)
-    {
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<AppUser>().Property(u => u.TargetSleepHours).HasConversion<double>();
-        }
-    }
-
     private async Task<T> WithService<T>(Func<ISleepScoreService, Task<T>> action, ScoringOptions? options = null)
     {
         await using var db = NewDb();

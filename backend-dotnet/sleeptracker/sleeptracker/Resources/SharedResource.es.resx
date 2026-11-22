@@ -538,12 +538,6 @@
   <data name="It does not count in your Sleep Score." xml:space="preserve">
     <value>No cuenta en su puntuación de sueño.</value>
   </data>
-  <data name="Coming soon" xml:space="preserve">
-    <value>Próximamente</value>
-  </data>
-  <data name="Your habit score appears here once it is calculated for a day you have recorded." xml:space="preserve">
-    <value>Su puntuación de hábitos aparecerá aquí en cuanto se calcule para un día registrado.</value>
-  </data>
   <data name="{0} day" xml:space="preserve">
     <value>{0} día</value>
   </data>
@@ -643,6 +637,234 @@
   <data name="The value must be a number." xml:space="preserve">
     <value>El valor debe ser un número.</value>
   </data>
+  <data name="All" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="All tags" xml:space="preserve">
+    <value>Todas las etiquetas</value>
+  </data>
+  <data name="Apply filters" xml:space="preserve">
+    <value>Filtrar</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>Ruta de navegación</value>
+  </data>
+  <data name="Clear filters" xml:space="preserve">
+    <value>Borrar los filtros</value>
+  </data>
+  <data name="General information, not medical advice." xml:space="preserve">
+    <value>Información general, no es un consejo médico.</value>
+  </data>
+  <data name="No article for this filter." xml:space="preserve">
+    <value>Ningún artículo para este filtro.</value>
+  </data>
+  <data name="Practical guidance to understand sleep and improve your nights." xml:space="preserve">
+    <value>Pautas para entender el sueño y mejorar tus noches.</value>
+  </data>
+  <data name="Related articles" xml:space="preserve">
+    <value>Artículos relacionados</value>
+  </data>
+  <data name="Tag" xml:space="preserve">
+    <value>Etiqueta</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="Track your nights with SleepTrack" xml:space="preserve">
+    <value>Sigue tus noches con SleepTrack</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="{0} article" xml:space="preserve">
+    <value>{0} artículo</value>
+  </data>
+  <data name="{0} articles" xml:space="preserve">
+    <value>{0} artículos</value>
+  </data>
+  <data name="Conseil" xml:space="preserve">
+    <value>Consejo</value>
+  </data>
+  <data name="Témoignage" xml:space="preserve">
+    <value>Testimonio</value>
+  </data>
+  <data name="Science" xml:space="preserve">
+    <value>Ciencia</value>
+  </data>
+  <data name="Your habit score is calculated when a night is also recorded for the same date." xml:space="preserve">
+    <value>Su puntuación de hábitos se calcula cuando también se registra una noche en la misma fecha.</value>
+  </data>
+  <data name="Scores updated." xml:space="preserve">
+    <value>Puntuaciones actualizadas.</value>
+  </data>
+  <data name="Actual sleep time per night, in hours, compared with your goal of {0}." xml:space="preserve">
+    <value>Tiempo real de sueño por noche, en horas, comparado con tu objetivo de {0}.</value>
+  </data>
+  <data name="Actual sleep time, last {0} days" xml:space="preserve">
+    <value>Tiempo real de sueño, últimos {0} días</value>
+  </data>
+  <data name="Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening." xml:space="preserve">
+    <value>Tiempo real: tiempo en la cama, menos el tiempo para dormirte y 5 minutos por despertar.</value>
+  </data>
+  <data name="Articles to understand sleep and improve your nights." xml:space="preserve">
+    <value>Artículos para entender el sueño y mejorar tus noches.</value>
+  </data>
+  <data name="Average duration" xml:space="preserve">
+    <value>Duración media</value>
+  </data>
+  <data name="Average quality" xml:space="preserve">
+    <value>Calidad media</value>
+  </data>
+  <data name="Average: {0}/100" xml:space="preserve">
+    <value>Media: {0}/100</value>
+  </data>
+  <data name="Bedtime and wake-up time of each night." xml:space="preserve">
+    <value>Hora de acostarte y de levantarte de cada noche.</value>
+  </data>
+  <data name="Bedtime and wake-up times" xml:space="preserve">
+    <value>Horas de acostarse y de levantarse</value>
+  </data>
+  <data name="Bedtime and wake-up times, last {0} days" xml:space="preserve">
+    <value>Horas de acostarse y de levantarse, últimos {0} días</value>
+  </data>
+  <data name="Buy 30 credits (US$10)" xml:space="preserve">
+    <value>Comprar 30 créditos (10 US$)</value>
+  </data>
+  <data name="Caffeine, alcohol, screens, exercise, stress and naps: the basis of your habit score." xml:space="preserve">
+    <value>Cafeína, alcohol, pantallas, ejercicio, estrés y siestas: la base de tu puntuación de hábitos.</value>
+  </data>
+  <data name="Discover the equipment" xml:space="preserve">
+    <value>Descubrir el material</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Duración</value>
+  </data>
+  <data name="Generate a report (1 credit)" xml:space="preserve">
+    <value>Generar un informe (1 crédito)</value>
+  </data>
+  <data name="Goal: {0}" xml:space="preserve">
+    <value>Objetivo: {0}</value>
+  </data>
+  <data name="Key figures" xml:space="preserve">
+    <value>Indicadores</value>
+  </data>
+  <data name="My credits" xml:space="preserve">
+    <value>Mis créditos</value>
+  </data>
+  <data name="My dashboard" xml:space="preserve">
+    <value>Mi panel</value>
+  </data>
+  <data name="My goals" xml:space="preserve">
+    <value>Mis objetivos</value>
+  </data>
+  <data name="Night" xml:space="preserve">
+    <value>Noche</value>
+  </data>
+  <data name="No night in the last {0} days." xml:space="preserve">
+    <value>Ninguna noche en los últimos {0} días.</value>
+  </data>
+  <data name="Note my habits" xml:space="preserve">
+    <value>Anotar mis hábitos</value>
+  </data>
+  <data name="Our selection of products for better sleep." xml:space="preserve">
+    <value>Nuestra selección de productos para dormir mejor.</value>
+  </data>
+  <data name="Over {0}" xml:space="preserve">
+    <value>En {0}</value>
+  </data>
+  <data name="Perceived {0}/15 · efficiency {1}/10 · rest {2}/5" xml:space="preserve">
+    <value>Percibida {0}/15 · eficiencia {1}/10 · descanso {2}/5</value>
+  </data>
+  <data name="Period shown" xml:space="preserve">
+    <value>Periodo mostrado</value>
+  </data>
+  <data name="Quality {0}/10" xml:space="preserve">
+    <value>Calidad {0}/10</value>
+  </data>
+  <data name="Read the articles" xml:space="preserve">
+    <value>Leer los artículos</value>
+  </data>
+  <data name="Recent nights" xml:space="preserve">
+    <value>Últimas noches</value>
+  </data>
+  <data name="Record a night" xml:space="preserve">
+    <value>Registrar una noche</value>
+  </data>
+  <data name="Record my first night" xml:space="preserve">
+    <value>Registrar mi primera noche</value>
+  </data>
+  <data name="Record your first night: your Sleep Score out of 100 (duration, quality and routine) will appear here, with your trends over 7, 30 and 90 days." xml:space="preserve">
+    <value>Registra tu primera noche: tu puntuación de sueño sobre 100 (duración, calidad y regularidad) aparecerá aquí, con tus tendencias de 7, 30 y 90 días.</value>
+  </data>
+  <data name="Routine" xml:space="preserve">
+    <value>Regularidad</value>
+  </data>
+  <data name="Routine calculated over {0} days." xml:space="preserve">
+    <value>Regularidad calculada sobre {0} días.</value>
+  </data>
+  <data name="Score trend" xml:space="preserve">
+    <value>Evolución de la puntuación</value>
+  </data>
+  <data name="Score updated at {0}." xml:space="preserve">
+    <value>Puntuación actualizada a las {0}.</value>
+  </data>
+  <data name="Score: {0}/100" xml:space="preserve">
+    <value>Puntuación: {0}/100</value>
+  </data>
+  <data name="See the full history" xml:space="preserve">
+    <value>Ver todo el historial</value>
+  </data>
+  <data name="Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine." xml:space="preserve">
+    <value>Zonas sombreadas: hora media de acostarte y de levantarte, más o menos la desviación típica. Cuanto más estrechas, más regular es tu rutina.</value>
+  </data>
+  <data name="Show the data" xml:space="preserve">
+    <value>Mostrar los datos</value>
+  </data>
+  <data name="Sleep Score" xml:space="preserve">
+    <value>Puntuación de sueño</value>
+  </data>
+  <data name="Sleep Score per night, out of 100." xml:space="preserve">
+    <value>Puntuación de sueño por noche, sobre 100.</value>
+  </data>
+  <data name="Sleep Score, last {0} days" xml:space="preserve">
+    <value>Puntuación de sueño, últimos {0} días</value>
+  </data>
+  <data name="Sleep duration" xml:space="preserve">
+    <value>Duración del sueño</value>
+  </data>
+  <data name="Target duration" xml:space="preserve">
+    <value>Duración objetivo</value>
+  </data>
+  <data name="Variation: bedtime ± {0} min · wake-up ± {1} min" xml:space="preserve">
+    <value>Desviación típica: acostarse ± {0} min · levantarse ± {1} min</value>
+  </data>
+  <data name="Welcome to SleepTrack" xml:space="preserve">
+    <value>Te damos la bienvenida a SleepTrack</value>
+  </data>
+  <data name="Your Sleep Score appears here once it is calculated for a recorded night." xml:space="preserve">
+    <value>Tu puntuación de sueño aparece aquí en cuanto se calcula para una noche registrada.</value>
+  </data>
+  <data name="out of 100" xml:space="preserve">
+    <value>sobre 100</value>
+  </data>
+  <data name="{0} credit" xml:space="preserve">
+    <value>{0} crédito</value>
+  </data>
+  <data name="{0} credits" xml:space="preserve">
+    <value>{0} créditos</value>
+  </data>
+  <data name="{0} h" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="{0} of sleep" xml:space="preserve">
+    <value>{0} de sueño</value>
+  </data>
+  <data name="{0} per night" xml:space="preserve">
+    <value>{0} por noche</value>
+  </data>
+  <data name="{0} recorded · last night on {1}" xml:space="preserve">
+    <value>{0} en total · última noche el {1}</value>
+  </data>
   <data name="Equipment for better sleep" xml:space="preserve">
     <value>Material para dormir mejor</value>
   </data>
@@ -660,12 +882,6 @@
   </data>
   <data name="Category" xml:space="preserve">
     <value>Categoría</value>
-  </data>
-  <data name="All" xml:space="preserve">
-    <value>Todos</value>
-  </data>
-  <data name="Apply filters" xml:space="preserve">
-    <value>Filtrar</value>
   </data>
   <data name="{0} product" xml:space="preserve">
     <value>{0} producto</value>
