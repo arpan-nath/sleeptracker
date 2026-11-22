@@ -640,4 +640,7 @@
   <data name="Your habit score is calculated when a night is also recorded for the same date." xml:space="preserve">
     <value>Su puntuación de hábitos se calcula cuando también se registra una noche en la misma fecha.</value>
   </data>
+  <data name="Scores updated." xml:space="preserve">
+    <value>Puntuaciones actualizadas.</value>
+  </data>
 </root>

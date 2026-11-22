@@ -11,6 +11,8 @@
 
     const string dateFormat = "dddd d MMMM";
     string DayOf(DateOnly date) => date.ToString(dateFormat, CultureInfo.CurrentCulture);
+    // Clé des mises à jour en temps réel (score-live.js)
+    string IsoDate(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     string Minutes(int minutes, string noneKey) => minutes == 0 ? Localizer[noneKey].Value : DurationText.Format(Localizer, minutes);
 
     // Erreurs de validation : chaque champ porte aria-invalid et pointe vers son message (aria-describedby)
@@ -202,7 +204,7 @@
                 </div>
                 @if (Model.LatestScored is { HabitScore: { } habitScore } latest)
                 {
-                    <p class="st-habit-score__value">@habitScore<small>/100</small></p>
+                    <p class="st-habit-score__value" data-st-score="habit" data-st-date="@IsoDate(latest.Date)">@habitScore<small>/100</small></p>
                     <p class="st-card__note">
                         @Localizer["Calculated for {0} from your habits.", DayOf(latest.Date)]
                         @Localizer["It does not count in your Sleep Score."]
@@ -273,7 +275,7 @@
                                 <dl class="st-entry__stats">
                                     <div class="st-entry__score">
                                         <dt>@Localizer["Habit score"]</dt>
-                                        <dd>
+                                        <dd data-st-score="habit" data-st-date="@IsoDate(entry.Date)">
                                             @if (entry.HabitScore is { } score)
                                             {
                                                 @score<small>/100</small>
@@ -329,4 +331,5 @@
 
 @section Scripts {
     <script src="~/js/pages/habits.js" asp-append-version="true"></script>
+    <partial name="_ScoreLive"/>
 }

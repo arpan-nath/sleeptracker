@@ -1,0 +1,17 @@
+@* Views/Shared/_ScoreLive.cshtml — scores mis à jour en temps réel (SignalR, hub /hubs/score).
+   À inclure dans la section Scripts d'une page connectée. Les éléments à mettre à jour portent
+   data-st-score="total|habit" et data-st-date="yyyy-MM-dd". Sans SignalR (script bloqué, connexion refusée),
+   la page reste telle quelle : les scores à jour s'affichent au prochain chargement. *@
+@using System.Text.Json
+@{
+    var text = JsonSerializer.Serialize(new
+    {
+        hubUrl = Url.Content("~/hubs/score"),
+        pending = Localizer["Not calculated yet"].Value,
+        updated = Localizer["Scores updated."].Value
+    });
+}
+<p class="visually-hidden" role="status" data-st-score-live></p>
+<script type="application/json" id="st-score-live-text">@Html.Raw(text)</script>
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js" crossorigin="anonymous"></script>
+<script src="~/js/score-live.js" asp-append-version="true"></script>
