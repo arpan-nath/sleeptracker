@@ -103,7 +103,8 @@ public sealed class SleepDataChangeTests : IDisposable
         var call = Assert.Single(_notifier.Calls);
         Assert.Equal(UserId, call.UserId);
         var message = Assert.Single(call.Scores);
-        Assert.Equal((Day, 85, 40, 30, 15, 0, false),
+        // Pas de journée d'habitudes à cette date : pas de score d'habitudes dans le message (null, pas 0)
+        Assert.Equal((Day, 85, 40, 30, 15, (int?)null, false),
             (message.Date, message.TotalScore, message.DurationScore, message.QualityScore, message.RoutineScore,
                 message.HabitScore, message.Removed));
     }
@@ -288,6 +289,26 @@ public sealed class SleepDataChangeTests : IDisposable
 
         public Task<IReadOnlyList<SleepScore>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
             inner.GetScoresAsync(userId, from, to, cancellationToken);
+    }
+
+    [Fact]
+    public async Task Un_echec_de_la_notification_n_empeche_pas_l_enregistrement_du_score()
+    {
+        await using var db = NewDb();
+        var options = Options.Create(new ScoringOptions());
+        var handler = new SleepDataChangeHandler(new SleepScoreService(db, new SleepScoreCalculator(options), options),
+            new FailingNotifier(), options, TimeProvider.System, NullLogger<SleepDataChangeHandler>.Instance);
+        var tracking = new SleepTrackingService(db, handler, NullLogger<SleepTrackingService>.Instance);
+
+        Assert.Equal(SleepEntrySaveResult.Saved, await tracking.SaveAsync(UserId, NightCommand(Day)));
+
+        Assert.Equal(85, (await ScoresAsync())[Day].TotalScore);
+    }
+
+    private sealed class FailingNotifier : IScoreNotifier
+    {
+        public Task ScoreUpdatedAsync(string userId, IReadOnlyList<ScoreUpdatedMessage> scores, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("connexion perdue");
     }
 
     private sealed class FailingScoreService : ISleepScoreService

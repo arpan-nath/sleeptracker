@@ -1,5 +1,6 @@
 // Services/Scoring/SleepDataChangeHandler.cs — après un changement de nuit ou d'habitudes : recalcul des scores
 // (ISleepScoreService), puis notification (IScoreNotifier). Appelé par les services de suivi, jamais par les contrôleurs.
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Scoring;
@@ -43,11 +44,35 @@ public sealed class SleepDataChangeHandler(
             .Where(d => current.All(s => s.Date != d))
             .Select(d => new ScoreUpdatedMessage(d, null, null, null, null, null, now))
             .Concat(current.Select(s => new ScoreUpdatedMessage(
-                s.Date, s.TotalScore, s.DurationScore, s.QualityScore, s.RoutineScore, s.HabitScore, now)))
+                s.Date, s.TotalScore, s.DurationScore, s.QualityScore, s.RoutineScore, HabitScoreOrNull(s), now)))
             .OrderBy(m => m.Date)
             .ToList();
 
-        await notifier.ScoreUpdatedAsync(userId, messages, cancellationToken);
+        try
+        {
+            await notifier.ScoreUpdatedAsync(userId, messages, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Les scores sont enregistrés : une page ouverte les verra au prochain chargement.
+            logger.LogWarning(ex, "Notification des scores recalculés impossible.");
+        }
+    }
+
+    // Sans journée d'habitudes à cette date, SleepScore.HabitScore vaut 0 avec habitScoreAvailable = false dans le détail :
+    // le message porte alors null, pour qu'aucune page n'affiche ce 0 comme un vrai score d'habitudes.
+    private int? HabitScoreOrNull(SleepScore score)
+    {
+        try
+        {
+            var habits = JsonSerializer.Deserialize<ScoreDetails>(score.ComponentsJson, ScoreDetails.JsonOptions)?.Habits;
+            return habits is { HabitScoreAvailable: false } ? null : score.HabitScore;
+        }
+        catch (JsonException ex)
+        {
+            logger.LogWarning(ex, "Détail du score illisible pour la nuit du {Date}.", score.Date);
+            return score.HabitScore;
+        }
     }
 
     // Deux requêtes simultanées (deux onglets) peuvent insérer le même score : la seconde heurte l'index unique
