@@ -36,12 +36,29 @@
         });
     }
 
+    function clearLatest() {
+        ring.style.strokeDasharray = "0 100";
+        ["total", "duration", "quality", "routine"].forEach((part) => {
+            dash.querySelectorAll(`[data-st-part="${part}"]`).forEach((el) => { el.textContent = "—"; });
+            const meter = dash.querySelector(`[data-st-meter="${part}"]`);
+            if (meter) meter.style.setProperty("--st-meter", "0%");
+        });
+        dash.querySelectorAll("[data-st-quality-detail]").forEach((el) => { el.hidden = true; });
+    }
+
     document.addEventListener("st:score-updated", (event) => {
         if (!card || !ring || !Array.isArray(event.detail)) return;
         const shown = card.dataset.stDate || "";
         const newest = event.detail
             .filter((s) => s.totalScore !== null && s.totalScore !== undefined)
             .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+        const shownRemoved = event.detail.some((s) => s.date === shown && (s.totalScore === null || s.totalScore === undefined));
+        if (shownRemoved && (!newest || newest.date < shown)) {
+            // La nuit affichée n'a plus de score (supprimée) : la carte ne garde pas un score qui n'existe plus.
+            // La nuit précédente n'est pas connue ici : elle s'affichera au prochain chargement.
+            clearLatest();
+            return;
+        }
         if (!newest || newest.date < shown) return;
 
         if (newest.date !== shown) {
