@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crédits – SleepTracker</title>
+
+    <link rel="stylesheet" href="../shared/variables.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <main class="credits">
+
+        <!-- En-tête de page + solde -->
+        <header class="credits-header">
+            <div class="credits-intro">
+                <p class="eyebrow">CRÉDITS</p>
+                <h1>Rechargez vos crédits</h1>
+                <p class="credits-lead">1 crédit permet de générer 1 rapport premium : export PDF, recommandations personnalisées et résumé IA.</p>
+            </div>
+            <div class="balance-card">
+                <p class="balance-label">Solde actuel</p>
+                <p class="balance-value" id="balance">28</p>
+                <p class="balance-unit">crédits disponibles</p>
+            </div>
+        </header>
+
+        <!-- Messages au retour de Stripe (affichés par script.js selon ?paiement=succes ou ?paiement=annule) -->
+        <div id="message-succes" class="success-message" role="status" hidden>
+            ✅ Paiement confirmé : 30 crédits ont été ajoutés à votre solde.
+        </div>
+        <div id="message-annule" class="warning-message" role="status" hidden>
+            Le paiement a été annulé. Aucun montant n’a été débité.
+        </div>
+
+        <!-- Offre unique -->
+        <section class="offer">
+            <div class="offer-main">
+                <span class="offer-label">Recharge</span>
+                <p class="offer-credits">30</p>
+                <p class="offer-unit">crédits</p>
+                <p class="offer-detail">Soit 30 rapports premium (PDF, recommandations, résumé IA).</p>
+            </div>
+
+            <!-- Dans l'app : formulaire POST vers le contrôleur, qui crée la session Stripe Checkout et redirige -->
+            <form id="checkout-form" class="offer-checkout" method="post" action="#">
+                <p class="offer-price">10&nbsp;$&nbsp;US</p>
+                <button type="submit" id="btn-buy" class="btn btn-primary">Acheter 30 crédits</button>
+                <p class="stripe-note">🔒 Paiement sécurisé par Stripe.</p>
+            </form>
+        </section>
+
+        <!-- Historique des transactions -->
+        <section class="history">
+            <h2 id="history-title">Historique des transactions</h2>
+
+            <div class="table-wrap">
+                <table class="history-table" aria-labelledby="history-title">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Type</th>
+                            <th scope="col" class="num">Transaction Crédit</th>
+                            <th scope="col" class="num">Crédit Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><time datetime="2026-10-22">22 octobre 2026</time></td>
+                            <td><span class="type-badge" data-type="Spend">Dépense</span></td>
+                            <td class="num amount-minus">−1</td>
+                            <td class="num balance-after">28</td>
+                        </tr>
+                        <tr>
+                            <td><time datetime="2026-10-18">18 octobre 2026</time></td>
+                            <td><span class="type-badge" data-type="Spend">Dépense</span></td>
+                            <td class="num amount-minus">−1</td>
+                            <td class="num balance-after">29</td>
+                        </tr>
+                        <tr>
+                            <td><time datetime="2026-10-12">12 octobre 2026</time></td>
+                            <td><span class="type-badge" data-type="FreeGrant">Achat</span></td>
+                            <td class="num amount-plus">+30</td>
+                            <td class="num balance-after">30</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <script src="script.js"></script>
+</body>
+</html>

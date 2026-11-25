@@ -81,3 +81,10 @@ project_sleeptracker/
 │
 ├── .gitignore
 └── README.md
+```
+
+---
+
+# Démarrer en local
+
+Chaque développeur a sa propre base SQL Server dans Docker. Avant le premier `dotnet run`, suivre le guide [Base de données locale (SQL Server dans Docker)](documentation/setup-base-de-donnees.md) : fichier `.env`, `docker compose up -d`, puis chaîne de connexion dans `dotnet user-secrets`.

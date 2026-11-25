@@ -1,0 +1,33 @@
+@page
+@* Areas/Identity/Pages/Account/AccessDenied.cshtml — accès refusé (compte connecté sans le rôle demandé). *@
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = Localizer["Access denied"].Value;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-auth">
+    <header class="st-auth__head">
+        <span class="st-brand__icon st-auth__logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+        </span>
+        <h1 class="st-auth__title">@Localizer["Access denied"]</h1>
+        <p class="st-auth__sub">@Localizer["Your account does not have access to this page."]</p>
+    </header>
+
+    <section class="st-auth__card">
+        <p class="st-auth__text">@Localizer["If you think this is a mistake, log in with another account or go back to the home page."]</p>
+        <div class="st-auth__actions">
+            <a class="btn btn-st" href="~/">@Localizer["Back to home"]</a>
+            <form method="post" asp-page="./Logout" asp-route-returnUrl="@Url.Page("./Login", new { returnUrl = Model.ReturnUrl })" class="d-flex flex-grow-1">
+                <button type="submit" class="btn btn-st-ghost flex-grow-1">@Localizer["Log in with another account"]</button>
+            </form>
+        </div>
+    </section>
+</div>

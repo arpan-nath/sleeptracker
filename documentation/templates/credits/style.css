@@ -1,0 +1,348 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    background-color: var(--bg-page);
+    background-image: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--color-sleep-300) 35%, transparent), transparent 34%);
+    color: var(--text);
+}
+
+/* ---------- Page et en-tête ---------- */
+.credits {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 7rem 1rem 4rem; /* 7rem en haut = place pour le header : à ajuster */
+}
+
+.credits-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.credits-intro {
+    max-width: 42rem;
+}
+
+.eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+}
+
+.credits-intro h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--text-strong);
+}
+
+.credits-lead {
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+}
+
+/* Solde actuel */
+.balance-card {
+    flex-shrink: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--bg-card);
+}
+
+.balance-label {
+    margin: 0;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+}
+
+.balance-value {
+    margin: 0;
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--accent-hover);
+}
+
+.balance-unit {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+/* ---------- Messages de retour de Stripe ---------- */
+.success-message,
+.warning-message {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+}
+
+.success-message {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.warning-message {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+/* ---------- Offre unique ---------- */
+.offer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-sleep-500);
+    border-radius: 1.5rem;
+    background: var(--color-sleep-50);
+    box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-sleep-600) 10%, transparent);
+}
+
+.offer-label {
+    display: inline-flex;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background: var(--color-sleep-100);
+    color: var(--color-sleep-700);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.offer-credits {
+    margin: 1.25rem 0 0;
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-strong);
+}
+
+.offer-unit {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-faint);
+}
+
+.offer-detail {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.offer-checkout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.offer-price {
+    margin: 0;
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--accent-hover);
+}
+
+.offer-checkout .btn {
+    width: 100%;
+    padding: 0.75rem 1.75rem;
+}
+
+    .offer-checkout .btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+        transform: none;
+    }
+
+.stripe-note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+/* ---------- Historique des transactions ---------- */
+.history {
+    margin-top: 2.5rem;
+}
+
+    .history h2 {
+        margin: 0 0 1rem;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-strong);
+    }
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--bg-card);
+}
+
+.history-table {
+    width: 100%;
+    min-width: 28rem;
+    border-collapse: collapse;
+}
+
+    .history-table th {
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-faint);
+    }
+
+    .history-table td {
+        padding: 0.875rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.875rem;
+        color: var(--text);
+    }
+
+    .history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .history-table .num {
+        text-align: right;
+    }
+
+.type-badge {
+    display: inline-flex;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    background: var(--chip-bg);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+    .type-badge[data-type='FreeGrant'] {
+        background: var(--color-sleep-100);
+        color: var(--color-sleep-700);
+    }
+
+    .type-badge[data-type='Purchase'] {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+.amount-plus {
+    color: #10b981;
+    font-weight: 700;
+}
+
+.amount-minus {
+    color: #ef4444;
+    font-weight: 700;
+}
+
+.balance-after {
+    font-weight: 700;
+    color: var(--text-strong);
+}
+
+/* ---------- Mode sombre ---------- */
+:root[data-theme='dark'] .success-message {
+    background: rgba(6, 78, 59, 0.2);
+    color: #6ee7b7;
+}
+
+:root[data-theme='dark'] .warning-message {
+    background: rgba(69, 26, 3, 0.2);
+    color: #fbbf24;
+}
+
+:root[data-theme='dark'] .offer {
+    background: var(--color-night-700);
+}
+
+:root[data-theme='dark'] .offer-label {
+    background: var(--color-night-600);
+    color: var(--color-night-100);
+}
+
+:root[data-theme='dark'] .offer-price {
+    color: var(--color-night-200);
+}
+
+:root[data-theme='dark'] .balance-value {
+    color: var(--color-night-100);
+}
+
+:root[data-theme='dark'] .type-badge[data-type='FreeGrant'] {
+    background: var(--color-night-600);
+    color: var(--color-night-100);
+}
+
+:root[data-theme='dark'] .type-badge[data-type='Purchase'] {
+    background: rgba(6, 78, 59, 0.3);
+    color: #6ee7b7;
+}
+
+:root[data-theme='dark'] .amount-minus {
+    color: #f87171;
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 640px) {
+    .credits {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+
+    .credits-intro h1 {
+        font-size: 3rem;
+    }
+
+    .offer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2rem;
+    }
+
+    .offer-checkout {
+        align-items: flex-end;
+        text-align: right;
+    }
+
+        .offer-checkout .btn {
+            width: auto;
+        }
+}
+
+@media (min-width: 768px) {
+    .credits-header {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+}
+
+@media (min-width: 1024px) {
+    .credits {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}

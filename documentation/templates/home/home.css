@@ -1,0 +1,399 @@
+/* documentation/templates/home/home.css — page d'accueil SleepTrack
+   Hero photo, chiffres, fonctionnalités, étapes, témoignages, tarifs, appel final.
+   Charger APRÈS ../shared/variables.css et ../shared/components.css. */
+
+/* ---------- Tokens de la page ----------
+   Le hero et l'appel final restent « de nuit » dans les deux thèmes :
+   ils encadrent la page comme le début et la fin d'une nuit. */
+.st-home {
+    --st-night: #12141c;
+    --st-night-panel: #1a1d28;
+    --st-night-text: #f3f4f6;
+    --st-night-muted: #b4bccb;
+    --st-night-accent: #e8805e;
+    --st-band-bg: color-mix(in srgb, var(--st-brand) 5%, var(--bs-body-bg));
+    --st-card-bg: var(--bs-secondary-bg);
+    /* Ombre corail légère, comme les cartes de login/ (même valeur que le tableau de bord) */
+    --st-card-shadow: 0 10px 30px rgba(217, 100, 67, .08), 0 2px 8px rgba(15, 23, 42, .04);
+    --st-section-y: clamp(4rem, 9vw, 7.5rem);
+}
+[data-bs-theme="dark"] .st-home {
+    --st-band-bg: var(--bs-secondary-bg);
+    --st-card-bg: #1f2230;
+    /* Pas de lueur corail sur fond sombre : ombre neutre discrète */
+    --st-card-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+}
+
+/* ---------- Pastille « Exemple » (données fictives à remplacer) ---------- */
+.st-sample {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px dashed currentColor; border-radius: 999px;
+    font-size: .75rem; font-weight: 700; line-height: 1.5;
+    color: var(--st-subtle);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* ---------- Hero ---------- */
+.st-hero {
+    position: relative; isolation: isolate;
+    display: flex; align-items: center;
+    min-height: min(calc(100dvh - 72px), 860px);
+    padding-block: clamp(4rem, 10vw, 7rem);
+    background: var(--st-night);
+    color: var(--st-night-text);
+    overflow: hidden;
+}
+.st-hero__img {
+    position: absolute; inset: 0; z-index: -2;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: 30% 60%;
+    transform: scaleX(-1);
+}
+/* Voile : sombre à gauche (texte lisible), la photo respire à droite */
+.st-hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+        linear-gradient(90deg, rgba(18, 20, 28, .94) 0%, rgba(18, 20, 28, .82) 45%, rgba(18, 20, 28, .35) 100%),
+        linear-gradient(0deg, rgba(18, 20, 28, .9) 0%, transparent 35%);
+}
+.st-hero__inner > * { max-width: 46rem; }
+
+.st-hero__title {
+    margin-bottom: 1.5rem;
+    font-family: var(--st-font-brand);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 1.4rem + 5.4vw, 6rem);
+    line-height: 1.04; letter-spacing: -.025em;
+    text-wrap: balance;
+}
+.st-hero__title em { color: var(--st-night-accent); }
+
+.st-hero__inner > .st-hero__lead {
+    margin-bottom: 2.5rem;
+    max-width: 36rem;
+    font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem);
+    line-height: 1.65;
+    color: var(--st-night-muted);
+}
+
+.st-hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.st-hero__actions .btn,
+.st-cta .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: .85rem 1.6rem;
+    border-radius: 12px;
+}
+.st-hero__actions .btn svg,
+.st-cta .btn svg { transition: transform .2s ease; }
+.st-hero__actions .btn:hover svg,
+.st-cta .btn:hover svg { transform: translateX(3px); }
+.st-hero .btn-st { box-shadow: 0 10px 24px rgba(0, 0, 0, .3); }
+
+/* Bouton contour sur fond de nuit (fixe dans les deux thèmes) */
+.st-btn-outline-light {
+    --bs-btn-color: var(--st-night-accent);
+    --bs-btn-border-color: var(--st-night-accent);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: rgba(232, 128, 94, .14);
+    --bs-btn-hover-border-color: var(--st-night-accent);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: rgba(232, 128, 94, .22);
+    --bs-btn-active-border-color: var(--st-night-accent);
+    --bs-btn-focus-shadow-rgb: 232, 128, 94;
+    border-width: 1.5px;
+    font-weight: 600;
+}
+
+.st-hero__proof {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+    margin-top: 3rem;
+    color: var(--st-night-muted);
+}
+.st-hero__proof strong { color: var(--st-night-text); }
+.st-hero .st-sample { color: var(--st-night-muted); }
+
+/* Avatars à initiales (aucune photo de vraie personne) */
+.st-avatar-i {
+    display: inline-grid; place-items: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--st-soft); color: var(--bs-link-hover-color);
+    font-weight: 700;
+}
+.st-avatars { display: inline-flex; }
+.st-avatars .st-avatar-i {
+    width: 36px; height: 36px; font-size: .85rem;
+    background: #2a2f3d; color: var(--st-night-accent);
+    border: 2px solid var(--st-night);
+}
+.st-avatars .st-avatar-i + .st-avatar-i { margin-left: -10px; }
+
+/* ---------- Chiffres ---------- */
+.st-stats {
+    padding-block: clamp(2.75rem, 6vw, 4.5rem);
+    background: var(--bs-secondary-bg);
+    border-block: 1px solid var(--bs-border-color);
+}
+.st-stats__sample { position: absolute; top: -1.75rem; right: var(--bs-gutter-x, .75rem); }
+.st-stats__list {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 1rem;
+    margin: 0; text-align: center;
+}
+.st-stat { display: flex; flex-direction: column-reverse; gap: 6px; }
+.st-stat dd {
+    margin: 0;
+    font-family: var(--st-font); font-weight: 700;
+    font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3.1rem);
+    line-height: 1; letter-spacing: -.02em;
+    color: var(--bs-link-color);
+    font-variant-numeric: tabular-nums;
+}
+.st-stat dt { font-weight: 500; color: var(--st-muted); }
+
+/* ---------- Sections ---------- */
+.st-section { padding-block: var(--st-section-y); }
+.st-section--band { background: var(--st-band-bg); }
+
+.st-section__head {
+    max-width: 56rem; margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+    text-align: center;
+}
+.st-section__head .st-section__lead { max-width: 40rem; margin-inline: auto; }
+.st-section__title {
+    margin-bottom: 1rem;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(2rem, 1.3rem + 2.8vw, 3.4rem);
+    line-height: 1.1; letter-spacing: -.02em;
+    text-wrap: balance;
+}
+.st-section__lead {
+    margin: 0;
+    font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem);
+    line-height: 1.6; color: var(--st-muted);
+    text-wrap: pretty;
+}
+
+/* ---------- Fonctionnalités ---------- */
+.st-features {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    margin: 0;
+}
+.st-feature {
+    padding: 28px;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color); border-radius: 18px;
+    box-shadow: var(--st-card-shadow);
+    transition: border-color .2s ease, transform .2s ease;
+}
+.st-feature:hover {
+    border-color: color-mix(in srgb, var(--st-brand) 45%, var(--bs-border-color));
+    transform: translateY(-3px);
+}
+.st-feature__icon {
+    display: grid; place-items: center;
+    width: 52px; height: 52px; margin-bottom: 22px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--st-brand) 12%, transparent);
+    color: var(--bs-link-color);
+}
+.st-feature__title { margin-bottom: .6rem; font-size: 1.2rem; font-weight: 700; }
+.st-feature__text { margin: 0; line-height: 1.7; color: var(--st-muted); }
+
+/* ---------- Étapes ---------- */
+.st-steps {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px;
+    margin: 0;
+    counter-reset: none;
+}
+.st-step {
+    position: relative;
+    padding: 40px 32px 36px;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color); border-radius: 18px;
+    box-shadow: var(--st-card-shadow);
+    text-align: center;
+}
+/* Trait qui relie les étapes (desktop) */
+.st-step + .st-step::before {
+    content: ""; position: absolute;
+    top: 74px; right: 100%;
+    width: 40px; height: 1px;
+    background: var(--bs-border-color);
+}
+.st-step__num {
+    display: inline-grid; place-items: center;
+    width: 68px; height: 68px; margin-bottom: 24px;
+    border-radius: 50%;
+    background: var(--st-brand-strong); color: #fff;
+    font-family: var(--st-font); font-weight: 700; font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 6px 16px rgba(45, 55, 72, .14);
+}
+.st-step__title { margin-bottom: .75rem; font-size: 1.3rem; font-weight: 700; }
+.st-step__text { margin: 0 auto; max-width: 26rem; line-height: 1.7; color: var(--st-muted); }
+
+/* ---------- Témoignages ---------- */
+.st-reviews {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    margin: 0;
+}
+.st-reviews > li { display: flex; }
+.st-review {
+    display: flex; flex-direction: column; flex: 1;
+    margin: 0; padding: 30px;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color); border-radius: 18px;
+    box-shadow: var(--st-card-shadow);
+}
+.st-stars::before {
+    content: "★★★★★";
+    font-size: 1.05rem; letter-spacing: 3px;
+    color: var(--st-brand);
+}
+.st-review__quote { flex: 1; margin: 16px 0 24px; }
+.st-review__quote p {
+    margin: 0;
+    font-size: 1.05rem; font-style: italic; line-height: 1.75;
+    color: var(--bs-body-color);
+}
+.st-review__author { display: flex; align-items: center; gap: 14px; }
+.st-review__author strong { display: block; font-weight: 700; }
+.st-review__author small { display: block; color: var(--st-subtle); font-size: .9rem; }
+
+/* ---------- Tarifs ---------- */
+.st-plans {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+    max-width: 56rem; margin: 0 auto;
+}
+.st-plan {
+    display: flex; flex-direction: column;
+    padding: 36px 32px 32px;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color); border-radius: 18px;
+    box-shadow: var(--st-card-shadow);
+}
+.st-plan--credits { border-color: color-mix(in srgb, var(--st-brand) 45%, var(--bs-border-color)); }
+.st-plan__name {
+    margin-bottom: 1rem;
+    font-size: .95rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--bs-link-color);
+}
+.st-plan__price {
+    margin: 0;
+    font-family: var(--st-font); font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(2.4rem, 1.8rem + 2vw, 3.2rem);
+    line-height: 1; letter-spacing: -.02em;
+}
+.st-plan__unit { margin: .5rem 0 1.75rem; color: var(--st-muted); }
+.st-plan__list {
+    flex: 1;
+    display: grid; gap: .75rem; align-content: start;
+    margin: 0 0 2rem; padding: 0;
+    list-style: none;
+}
+.st-plan__list li {
+    position: relative;
+    padding-left: 1.75rem;
+    line-height: 1.6;
+}
+/* Coche (même couleur que les liens) */
+.st-plan__list li::before {
+    content: ""; position: absolute; left: 0; top: .35em;
+    width: 1rem; height: .55rem;
+    border-left: 2px solid var(--bs-link-color);
+    border-bottom: 2px solid var(--bs-link-color);
+    transform: rotate(-45deg) translate(1px, -1px);
+    transform-origin: center;
+}
+.st-plan .btn { align-self: stretch; padding-block: .75rem; border-radius: 12px; font-weight: 700; }
+
+/* ---------- Appel final ---------- */
+.st-cta-wrap { padding-bottom: clamp(1rem, 3vw, 2rem); }
+.st-cta {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: 28px;
+    background: var(--st-night-panel);
+    color: var(--st-night-text);
+    text-align: center;
+}
+/* Deux « lunes » décoratives, comme sur la maquette */
+.st-cta::before,
+.st-cta::after {
+    content: ""; position: absolute; z-index: -1; border-radius: 50%;
+    background: rgba(255, 255, 255, .06);
+}
+.st-cta::before { width: 320px; height: 320px; top: -160px; left: -160px; }
+.st-cta::after {
+    width: 420px; height: 420px; right: -140px; bottom: -220px;
+    background: color-mix(in srgb, var(--st-brand) 16%, transparent);
+}
+.st-cta__title {
+    margin-bottom: 1rem;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(2.2rem, 1.4rem + 3vw, 3.75rem);
+    line-height: 1.08; letter-spacing: -.02em;
+}
+.st-cta__lead {
+    max-width: 36rem; margin: 0 auto 2.25rem;
+    font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); line-height: 1.6;
+    color: var(--st-night-muted);
+}
+.st-cta .st-sample { color: var(--st-night-muted); margin-left: 4px; }
+
+/* Bouton blanc, texte corail (contraste ≥ 4.5:1) */
+.st-btn-light {
+    --bs-btn-color: var(--st-brand-strong);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #fff;
+    --bs-btn-hover-color: var(--st-brand-strong-hover);
+    --bs-btn-hover-bg: #fff4ef;
+    --bs-btn-hover-border-color: #fff4ef;
+    --bs-btn-active-color: var(--st-brand-strong-hover);
+    --bs-btn-active-bg: #ffe9df;
+    --bs-btn-active-border-color: #ffe9df;
+    --bs-btn-focus-shadow-rgb: 255, 255, 255;
+    font-weight: 700;
+}
+
+/* ---------- Mention médicale (cahier des charges, section 8) ---------- */
+.st-disclaimer {
+    margin-block: clamp(1.5rem, 3vw, 2.25rem);
+    font-size: .9rem; line-height: 1.6; text-align: center;
+    color: var(--st-subtle);
+}
+
+/* Focus clavier dans le contenu de la page */
+.st-home a:not(.btn):focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 3px; border-radius: 6px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1199.98px) {
+    .st-features { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 991.98px) {
+    .st-steps,
+    .st-reviews { grid-template-columns: 1fr; max-width: 34rem; margin-inline: auto; gap: 24px; }
+    .st-step + .st-step::before { top: auto; bottom: 100%; right: auto; left: 50%; width: 1px; height: 24px; }
+    .st-plans { grid-template-columns: 1fr; max-width: 34rem; }
+}
+@media (max-width: 575.98px) {
+    .st-hero { min-height: 0; }
+    .st-hero::before {
+        background: linear-gradient(0deg, rgba(18, 20, 28, .95) 0%, rgba(18, 20, 28, .78) 100%);
+    }
+    .st-hero__actions .btn { width: 100%; justify-content: center; }
+    .st-features { grid-template-columns: 1fr; }
+    .st-stats__list { grid-template-columns: 1fr; }
+    .st-feature, .st-review, .st-plan { padding: 24px; }
+    .st-step { padding: 32px 22px 28px; }
+    .st-stats__sample { position: static; display: table; margin: 0 auto 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-feature:hover { transform: none; }
+}

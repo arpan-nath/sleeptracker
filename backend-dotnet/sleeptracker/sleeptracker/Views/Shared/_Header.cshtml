@@ -1,0 +1,155 @@
+@* Views/Shared/_Header.cshtml — en-tête global SleepTrack (d'après documentation/templates/header/) *@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<sleeptracker.SharedResource> L
+@inject sleeptracker.Services.Navigation.RouteAvailability Routes
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    string[] adminRoles = ["SuperAdmin", "GestionnaireAdministrateur", "AdminUtilisateur", "AdminMateriel", "AdminArticle"];
+    var isAdmin = isAuthenticated && adminRoles.Any(User.IsInRole);
+
+    // Chemins écrits tels quels (asp-controller produirait un href vide pour un contrôleur absent).
+    // Un lien n'apparaît que si son contrôleur existe : pas de 404 vers une page pas encore construite.
+    var navLinks = new List<(string Controller, string Path, string Label)>();
+    if (isAuthenticated)
+    {
+        navLinks.Add(("Dashboard", "/Dashboard", L["Dashboard"]));
+        navLinks.Add(("Tracking", "/Tracking", L["Sleep"]));
+        navLinks.Add(("Habits", "/Tracking/Habits", L["Habits"]));
+        navLinks.Add(("Reports", "/Reports", L["Reports"]));
+    }
+    navLinks.Add(("Articles", "/Articles", L["Articles"]));
+    navLinks.Add(("Equipment", "/Equipment", L["Equipment"]));
+    if (isAdmin)
+    {
+        navLinks.Add(("Admin", "/Admin", L["Admin"]));
+    }
+    navLinks.RemoveAll(l => !Routes.Exists(l.Controller));
+
+    // Lien actif : le chemin le plus long qui correspond (« /Tracking/Habits » l'emporte sur « /Tracking »)
+    var requestPath = Context.Request.Path;
+    var activePath = navLinks
+        .Select(l => l.Path)
+        .Where(p => requestPath.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(p => p.Length)
+        .FirstOrDefault();
+
+    var displayName = User.Identity?.Name?.Split('@')[0] ?? string.Empty;
+    var initial = string.IsNullOrEmpty(displayName) ? "?" : displayName[..1].ToUpperInvariant();
+
+    var languages = new[] { "fr", "en", "es" };
+    var currentLang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+
+    // Langue + thème : dans la barre (≥ sm) et dans le menu burger (< sm), faute de place sur téléphone
+    async Task RenderPreferences(string selectId)
+    {
+        <form class="st-lang" method="post"
+              asp-area="" asp-controller="Culture" asp-action="Set" asp-route-returnUrl="@returnUrl">
+            <label class="visually-hidden" for="@selectId">@L["Language"]</label>
+            <select id="@selectId" name="culture" class="form-select form-select-sm" data-st-autosubmit>
+                @foreach (var lang in languages)
+                {
+                    <option value="@lang" lang="@lang" selected="@(lang == currentLang)">@lang.ToUpperInvariant()</option>
+                }
+            </select>
+            <noscript><button type="submit" class="btn btn-sm btn-st-ghost">@L["Apply"]</button></noscript>
+        </form>
+
+        <button type="button" class="btn st-icon-btn" data-st-theme-toggle
+                aria-label="@L["Dark mode"]" aria-pressed="false">
+            <svg class="st-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="st-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+        </button>
+    }
+}
+
+<a class="visually-hidden-focusable st-skip" href="#main">@L["Skip to content"]</a>
+
+<header class="st-header sticky-top" data-st-header>
+    <nav class="navbar navbar-expand-xl" aria-label="@L["Main navigation"]">
+        <div class="container-xxl">
+
+            <a class="navbar-brand st-brand" href="~/">
+                <span class="st-brand__icon" data-st-logo aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </span>
+                <span class="st-brand__name">SleepTrack</span>
+            </a>
+
+            @* Actions : à droite sur desktop, à côté du logo sur mobile *@
+            <div class="st-header__actions d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
+                <div class="d-none d-sm-flex align-items-center gap-2">
+                    @{ await RenderPreferences("st-lang-select"); }
+                </div>
+
+                @if (isAuthenticated)
+                {
+                    <div class="dropdown">
+                        <button class="btn st-user-toggle dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false"
+                                aria-label="@displayName, @L["Account menu"]">
+                            <span class="st-avatar st-avatar--initial" aria-hidden="true">@initial</span>
+                            <span class="st-user-name d-none d-sm-inline-block fw-semibold">@displayName</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end st-dropdown">
+                            @* Rappel du nom : il est masqué dans la barre quand la place manque *@
+                            <li><span class="dropdown-header text-truncate">@displayName</span></li>
+                            <li><a class="dropdown-item" href="~/Identity/Account/Manage">@L["My profile"]</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" action="~/Identity/Account/Logout?returnUrl=%2F" asp-antiforgery="true">
+                                    <button type="submit" class="dropdown-item st-dropdown__danger">@L["Log out"]</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-st-ghost d-none d-md-inline-flex" href="~/Identity/Account/Login">@L["Log in"]</a>
+                    <a class="btn btn-st" href="~/Identity/Account/Register">@L["Sign up"]</a>
+                }
+
+                <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#st-nav" aria-controls="st-nav" aria-expanded="false"
+                        aria-label="@L["Menu"]">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="st-nav">
+                <ul class="navbar-nav mx-auto">
+                    @foreach (var link in navLinks)
+                    {
+                        var isActive = link.Path == activePath;
+                        <li class="nav-item">
+                            <a class="nav-link @(isActive ? "active" : null)" href="@Url.Content("~" + link.Path)"
+                               aria-current="@(isActive ? "page" : null)">@link.Label</a>
+                        </li>
+                    }
+                    @if (!isAuthenticated)
+                    {
+                        @* < md : le bouton « Connexion » de la barre est masqué faute de place, il passe dans le menu *@
+                        <li class="nav-item d-md-none">
+                            <a class="nav-link" href="~/Identity/Account/Login">@L["Log in"]</a>
+                        </li>
+                    }
+                </ul>
+                <div class="st-menu-prefs d-flex d-sm-none align-items-center gap-2">
+                    @{ await RenderPreferences("st-lang-select-menu"); }
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon profil – SleepTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="profil.css">
+</head>
+<!--Page non fonctionnel, besoin d'un serveur-->
+<body>
+
+  <main class="container">
+
+    <div class="page-head">
+      <p class="eyebrow">Mon compte</p>
+      <h1>Modifier mon profil</h1>
+      <p class="page-sub">Mettez à jour vos coordonnées et votre mot de passe.</p>
+    </div>
+
+    <!-- ============ Formulaire 1 : coordonnées ============ -->
+    <section class="card">
+
+      <!-- Le serveur recevra les champs via leur attribut name et affichera les erreurs
+           dans les <p class="error"> (validation côté serveur). -->
+      <form id="profile-form" method="post" enctype="multipart/form-data" novalidate>
+        <div class="profile-head">
+          <!-- Aperçu de la photo : remplacer le contenu par <img src="..." alt=""> pour afficher la photo actuelle -->
+          <span class="avatar-lg" id="avatar-preview" aria-hidden="true">ML</span>
+          <div class="profile-info">
+            <p class="profile-name">Marie Leroux</p>
+            <!-- Exemple : le nombre de crédits vient du serveur (10 crédits offerts à l'inscription) -->
+            <p class="profile-credits">10 crédits disponibles</p>
+
+            <div class="photo-field">
+              <label class="btn-secondary" for="photo">Changer la photo</label>
+              <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+              <span class="hint">JPG, PNG ou WebP, 2 Mo maximum.</span>
+            </div>
+            <p class="error" role="alert"></p>
+          </div>
+        </div>
+
+
+        <div class="section">
+          <h2 class="section-title">Vos coordonnées</h2>
+          <p class="section-sub">Ce sont vos informations personnelles.</p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="firstname">Prénom</label>
+              <input type="text" id="firstname" name="firstname" value="Marie" autocomplete="given-name" required>
+              <p class="error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="lastname">Nom</label>
+              <input type="text" id="lastname" name="lastname" value="Leroux" autocomplete="family-name" required>
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="email">Adresse courriel</label>
+              <input type="email" id="email" name="email" value="marie.leroux@example.fr" autocomplete="email" required>
+              <p class="error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="birthDate">Date de naissance</label>
+              <input type="date" id="birthDate" name="birthDate" value="1990-04-12" autocomplete="bday" required>
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone réservée aux messages du serveur (ex. : « Profil mis à jour ») -->
+        <p class="form-message" role="status"></p>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Enregistrer les modifications</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ Formulaire 2 : mot de passe ============ -->
+    <!-- Formulaire séparé : il a son propre bouton et sa propre action côté serveur
+         (le champ « mot de passe » n'est pas envoyé avec les coordonnées). -->
+    <section class="card">
+      <form id="password-form" method="post" novalidate>
+
+        <div class="section">
+          <h2 class="section-title">Mot de passe</h2>
+          <p class="section-sub">Entrez votre mot de passe actuel, puis choisissez-en un nouveau.</p>
+
+          <div class="field">
+            <label for="currentPassword">Mot de passe actuel</label>
+            <div class="password-wrap">
+              <input type="password" id="currentPassword" name="currentPassword" placeholder="••••••••" autocomplete="current-password" required>
+              <button type="button" class="toggle" aria-label="Afficher le mot de passe" aria-pressed="false">
+                <span class="material-icons" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <p class="error" role="alert"></p>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="newPassword">Nouveau mot de passe</label>
+              <div class="password-wrap">
+                <input type="password" id="newPassword" name="newPassword" placeholder="Minimum 6 caractères" autocomplete="new-password" required>
+                <button type="button" class="toggle" aria-label="Afficher le mot de passe" aria-pressed="false">
+                  <span class="material-icons" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <p class="error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="confirmNewPassword">Confirmer le nouveau mot de passe</label>
+              <div class="password-wrap">
+                <input type="password" id="confirmNewPassword" name="confirmNewPassword" placeholder="••••••••" autocomplete="new-password" required>
+                <button type="button" class="toggle" aria-label="Afficher le mot de passe" aria-pressed="false">
+                  <span class="material-icons" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <p class="error" role="alert"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone réservée aux messages du serveur (ex. : « Mot de passe modifié ») -->
+        <p class="form-message" role="status"></p>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Changer le mot de passe</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!--Section pour le ChatBot-->
+  <a href="#" class="help-btn" aria-label="Aide">?</a>
+
+  <script src="profil.js"></script>
+</body>
+</html>

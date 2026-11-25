@@ -1,0 +1,42 @@
+// Tests d'architecture (NetArchTest) : les contrôleurs et les ViewModels passent par les services, jamais par le DbContext ;
+// le calculateur du Score de Sommeil reste un calcul pur, sans EF Core.
+using System.Reflection;
+using NetArchTest.Rules;
+using sleeptracker.Controllers;
+using sleeptracker.Data;
+using sleeptracker.Services.Scoring;
+
+namespace sleeptracker.Tests.Architecture;
+
+public class ArchitectureTests
+{
+    private static readonly Assembly App = typeof(TrackingController).Assembly;
+
+    [Theory]
+    [InlineData("sleeptracker.Controllers")]        // Controllers/ (dont Controllers/Mvc/)
+    [InlineData("sleeptracker.Models.ViewModels")]  // ViewModels/ (namespace conservé)
+    public void Controleurs_et_ViewModels_ne_dependent_pas_du_DbContext(string ns)
+    {
+        var types = Types.InAssembly(App).That().ResideInNamespace(ns);
+        // Garde-fou : un namespace renommé ne doit pas rendre le test vide, donc toujours vert.
+        Assert.NotEmpty(types.GetTypes());
+
+        var result = types.ShouldNot().HaveDependencyOn(typeof(ApplicationDbContext).FullName).GetResult();
+
+        Assert.True(result.IsSuccessful, Echecs(result));
+    }
+
+    [Fact]
+    public void SleepScoreCalculator_ne_depend_pas_d_EF_Core()
+    {
+        var types = Types.InAssembly(App).That().HaveName(nameof(SleepScoreCalculator));
+        Assert.Single(types.GetTypes());
+
+        var result = types.ShouldNot().HaveDependencyOn("Microsoft.EntityFrameworkCore").GetResult();
+
+        Assert.True(result.IsSuccessful, Echecs(result));
+    }
+
+    private static string Echecs(TestResult result) =>
+        "Types en infraction : " + string.Join(", ", result.FailingTypeNames ?? []);
+}

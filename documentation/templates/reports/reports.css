@@ -1,0 +1,275 @@
+/* documentation/templates/reports/reports.css — page des rapports SleepTrack
+   En-tête, nouveau rapport (période + crédit), historique, rapport affiché (indicateurs, décomposition,
+   graphique Chart.js, résumé et recommandations).
+   Charger APRÈS ../shared/variables.css et ../shared/components.css. */
+
+/* ---------- Tokens de la page ----------
+   Mêmes valeurs que dashboard.css (cartes, couleur des données) : à déplacer dans shared/ quand
+   les MR des templates seront fusionnées. */
+.st-reports {
+    --st-card-bg: var(--bs-secondary-bg);
+    --st-card-radius: 16px;
+    --st-card-pad: clamp(18px, 2.2vw, 26px);
+    --st-gap: clamp(16px, 2vw, 24px);
+    --st-track: #e6e8f2;
+    /* --st-data : couleur des données (indigo nuit) ; le corail reste réservé aux actions */
+    --st-data: #4352c4;
+    --st-chart-grid: #eceef5;
+    --st-success: #1f7a4d;
+    --st-success-bg: #e8f6ee;
+    padding-block: clamp(24px, 4vw, 40px) 48px;
+}
+[data-bs-theme="dark"] .st-reports {
+    --st-track: #2a2f3d;
+    --st-data: #7787e6;
+    --st-chart-grid: #262a37;
+    --st-success: #6fd3a0;
+    --st-success-bg: #13261d;
+}
+
+/* ---------- En-tête de page ---------- */
+.st-page-head {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: var(--st-gap);
+}
+.st-page-head__title {
+    margin: 0;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    letter-spacing: -.015em; line-height: 1.1;
+}
+.st-page-head__sub { margin: 6px 0 0; color: var(--st-muted); max-width: 40rem; }
+
+.st-balance { text-align: right; }
+.st-balance__value {
+    margin: 0;
+    font-family: var(--st-font); font-weight: 700; font-size: 1.6rem; line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Mise en page ---------- */
+.st-reports__layout { display: grid; gap: var(--st-gap); align-items: start; }
+.st-reports__side { display: grid; gap: var(--st-gap); }
+@media (min-width: 992px) {
+    .st-reports__layout { grid-template-columns: minmax(300px, 4fr) 8fr; }
+    .st-reports__side { position: sticky; top: 96px; }
+}
+
+/* ---------- Cartes ---------- */
+.st-card {
+    min-width: 0;
+    padding: var(--st-card-pad);
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+}
+.st-card__title { margin: 0 0 6px; font-size: 1.2rem; font-weight: 700; }
+.st-card__intro { margin: 0 0 18px; font-size: .9rem; color: var(--st-muted); }
+.st-card__note { margin: 14px 0 0; font-size: .875rem; color: var(--st-subtle); }
+
+.st-chip {
+    display: inline-block;
+    padding: 4px 12px; border-radius: 999px;
+    background: var(--st-soft); color: var(--st-muted);
+    font-size: .85rem; font-weight: 600;
+}
+.st-link { font-weight: 600; text-decoration: none; font-size: .95rem; }
+.st-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.st-reports a:not(.btn):focus-visible {
+    outline: 2px solid var(--bs-link-color); outline-offset: 3px; border-radius: 6px;
+}
+
+/* ---------- Nouveau rapport ---------- */
+.st-new { display: grid; gap: 14px; }
+.st-label { display: block; margin-bottom: 6px; font-size: .9rem; font-weight: 600; }
+.st-presets { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+.st-period {
+    display: flex; width: 100%;
+    padding: 4px; border-radius: 12px;
+    background: var(--st-soft);
+    border: 1px solid var(--st-control-border);
+}
+.st-period .btn {
+    --bs-btn-padding-y: .35rem;
+    --bs-btn-padding-x: .5rem;
+    --bs-btn-font-weight: 600;
+    --bs-btn-color: var(--st-muted);
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-active-color: var(--bs-body-color);
+    flex: 1;
+    border: 0 !important; border-radius: 9px !important;
+}
+.st-period .btn-check:checked + .btn {
+    background: var(--bs-secondary-bg); color: var(--bs-body-color);
+    box-shadow: 0 1px 3px rgba(45, 55, 72, .14);
+}
+.st-period .btn-check:focus-visible + .btn { box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+
+.st-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.st-dates .form-control {
+    height: var(--st-control-h);
+    border-color: var(--st-control-border); border-radius: 10px;
+    background-color: var(--bs-secondary-bg);
+    font-variant-numeric: tabular-nums;
+}
+.st-dates .form-control:focus { border-color: var(--bs-link-color); box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+.st-dates .form-control.is-invalid { border-color: var(--bs-form-invalid-border-color); }
+
+.st-field-msg { margin: -4px 0 0; font-size: .875rem; color: var(--st-subtle); }
+.st-field-msg.is-error { color: var(--bs-form-invalid-color); font-weight: 600; }
+
+.st-new__submit {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 46px; border-radius: 12px;
+}
+.st-cost {
+    padding: 2px 8px; border-radius: 99px;
+    background: rgba(255, 255, 255, .22);
+    font-size: .8rem; font-weight: 700;
+}
+.st-blocked {
+    margin: 0; padding: 12px 14px; border-radius: 12px;
+    background: var(--st-soft); color: var(--bs-body-color);
+    font-size: .9rem;
+}
+/* Corail plus foncé sur ce fond lavande (contraste ≥ 4.5:1) */
+.st-blocked a { color: var(--bs-link-hover-color); font-weight: 600; }
+
+/* ---------- Historique des rapports ---------- */
+.st-history { display: grid; gap: 8px; margin: 12px 0 0; }
+.st-history__item {
+    display: grid; grid-template-columns: 1fr auto; align-items: center;
+    column-gap: 12px;
+    padding: 12px 14px; border-radius: 12px;
+    border: 1px solid transparent;
+    background: var(--st-soft);
+    color: var(--bs-body-color); text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, var(--st-soft)); }
+.st-history__item.is-current { border-color: var(--st-data); }
+.st-history__range { font-weight: 700; }
+.st-history__meta { grid-column: 1; font-size: .85rem; color: var(--st-muted); }
+.st-history__score {
+    grid-column: 2; grid-row: 1 / span 2;
+    display: grid; place-items: center;
+    width: 2.6rem; height: 2.6rem; border-radius: 50%;
+    border: 2px solid var(--st-data);
+    font-weight: 800; font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Rapport affiché ---------- */
+.st-alert {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 22px; padding: 12px 16px; border-radius: 12px;
+    background: var(--st-success-bg); color: var(--st-success);
+    font-weight: 600;
+}
+.st-alert svg { flex: none; }
+
+.st-report__head {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    gap: 16px;
+}
+.st-report__title {
+    margin: 0;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem); line-height: 1.15;
+}
+.st-report__meta { margin: 6px 0 0; color: var(--st-muted); }
+.st-report__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.st-report__actions .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 44px; padding-inline: 16px; border-radius: 12px;
+}
+.st-report__to { margin: 10px 0 0; font-size: .875rem; color: var(--st-subtle); text-align: right; }
+
+.st-report__kpis {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin: 24px 0;
+}
+.st-kpi { padding: 16px 18px; border-radius: 12px; background: var(--st-soft); }
+.st-kpi__label { margin: 0 0 8px; font-size: .9rem; font-weight: 600; color: var(--st-muted); }
+.st-kpi__value {
+    margin: 0;
+    font-family: var(--st-font); font-weight: 700;
+    font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem);
+    line-height: 1; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+}
+.st-kpi__value small { margin-left: 2px; font-family: var(--st-font); font-size: 1rem; font-weight: 600; color: var(--st-muted); letter-spacing: 0; }
+
+.st-report__grid {
+    display: grid; gap: 28px;
+    padding: 24px 0; border-block: 1px solid var(--bs-border-color);
+}
+@media (min-width: 768px) {
+    .st-report__grid { grid-template-columns: 5fr 7fr; }
+}
+.st-report__h3 { margin: 0 0 16px; font-size: 1rem; font-weight: 700; }
+
+.st-parts { display: grid; gap: 14px; margin: 0; }
+.st-part { display: grid; grid-template-columns: 6rem 1fr; align-items: center; gap: 12px; }
+.st-part dt { font-weight: 600; }
+.st-part dd { display: flex; align-items: center; gap: 12px; margin: 0; }
+.st-part__num { min-width: 4.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Détail de la qualité (ComponentsJson), sous la jauge, comme sur le tableau de bord */
+.st-part dd.st-part__detail { grid-column: 1 / -1; margin-top: -6px; font-size: .85rem; color: var(--st-muted); }
+.st-part__num small { color: var(--st-subtle); font-weight: 600; }
+.st-meter { flex: 1; height: 8px; border-radius: 99px; background: var(--st-track); overflow: hidden; }
+.st-meter > span {
+    display: block; width: var(--st-meter); height: 100%;
+    border-radius: inherit; background: var(--st-data); transform-origin: left;
+}
+
+.st-chart { position: relative; height: 220px; }
+
+/* Résumé et recommandations */
+.st-advice { padding-top: 24px; }
+.st-advice__head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 16px; margin-bottom: 14px;
+}
+.st-advice__head .st-report__h3 { margin: 0; }
+.st-advice__summary {
+    margin: 0 0 18px;
+    font-family: var(--st-font-brand); font-size: 1.15rem; line-height: 1.55;
+    max-width: 46rem;
+}
+.st-advice__list {
+    display: grid; gap: 12px;
+    margin: 0; padding: 0; list-style: none;
+    counter-reset: st-advice;
+}
+.st-advice__list li {
+    position: relative;
+    padding: 14px 16px 14px 56px; border-radius: 12px;
+    background: var(--st-soft);
+    line-height: 1.6;
+    counter-increment: st-advice;
+}
+.st-advice__list li::before {
+    content: counter(st-advice);
+    position: absolute; left: 16px; top: 14px;
+    display: grid; place-items: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--st-data); color: #fff;
+    font-size: .85rem; font-weight: 800;
+}
+[data-bs-theme="dark"] .st-advice__list li::before { color: #12141c; }
+.st-advice__list strong { display: block; }
+.st-advice__disclaimer { margin: 18px 0 0; font-size: .85rem; color: var(--st-subtle); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767.98px) {
+    .st-balance { text-align: left; }
+    .st-report__to { text-align: left; }
+}
+@media (max-width: 575.98px) {
+    .st-report__kpis { grid-template-columns: 1fr; }
+    .st-report__actions, .st-report__actions form { width: 100%; }
+    .st-report__actions .btn { width: 100%; justify-content: center; }
+    .st-dates { grid-template-columns: 1fr; }
+}

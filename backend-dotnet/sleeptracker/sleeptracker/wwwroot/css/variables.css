@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* wwwroot/css/variables.css — tokens SleepTrack (couleurs, polices, tailles)
+   Copie de documentation/templates/shared/variables.css, sans l'ancien système
+   (--color-sleep-*, --color-night-*, --accent, --bg-page, --text-*, --chip-*, [data-palette], [data-theme]).
+   Chargé APRÈS bootstrap.min.css par _Layout.cshtml. Seul endroit (avec components.css) où une couleur peut être écrite en dur. */
+
+/* ---------- Tokens + surcharge des variables Bootstrap ---------- */
+:root,
+:root[data-bs-theme="light"] {
+    /* --st-brand : couleur d'identité (logo, contour d'avatar).
+       --st-brand-strong : même teinte, plus profonde, pour les fonds de bouton et le texte
+       des liens en mode clair (contraste ≥ 4.5:1 même sur le bas du dégradé #fde9dd, WCAG AA). */
+    --st-brand: #d9603b;
+    --st-brand-strong: #b04524;
+    --st-brand-strong-hover: #963a1d;
+    --st-muted: #4a5568;
+    --st-subtle: #5f6673;
+    --st-soft: #f5f3ff;
+    --st-accent-line: #f6dff0;
+    --st-control-border: #d9d4e2;
+    --st-control-h: 40px;
+    --st-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font-brand: "Fraunces", Georgia, serif;
+    /* Fond de page pêche en dégradé, comme les pages login/ et inscription/ */
+    --st-page-bg: linear-gradient(160deg, #fff6ef 0%, #fde9dd 100%);
+    --bs-body-font-family: var(--st-font);
+    --bs-body-bg: #fffdfb;
+    --bs-body-color: #2d3748;
+    --bs-secondary-bg: #ffffff;
+    --bs-border-color: #e9e6ef;
+    --bs-link-color: var(--st-brand-strong);
+    --bs-link-hover-color: var(--st-brand-strong-hover);
+    --bs-link-color-rgb: 176, 69, 36;
+    --bs-link-hover-color-rgb: 150, 58, 29;
+    --bs-focus-ring-color: rgba(176, 69, 36, .4);
+
+    /* Cartes (valeurs du tableau de bord, documentation/templates/dashboard/dashboard.css) */
+    --st-card-bg: var(--bs-secondary-bg);
+    --st-card-radius: 16px;
+    --st-card-pad: clamp(18px, 2.2vw, 26px);
+    --st-card-shadow: 0 10px 30px rgba(217, 100, 67, .08), 0 2px 8px rgba(15, 23, 42, .04);
+    --st-gap: clamp(16px, 2vw, 24px);
+    /* Données : violet pour les graphiques, anneaux et jauges (le corail reste réservé aux actions) */
+    --st-data: #7c5cdb;
+    --st-track: #ece8f1;
+    --st-chart-grid: #eeebf2;
+    /* Contrôles */
+    --st-on-brand: #fff;
+    --st-radius-control: 12px;
+    --st-touch: 44px;
+}
+
+:root[data-bs-theme="dark"] {
+    --st-muted: #a0aec0;
+    --st-subtle: #7c8799;
+    --st-soft: #242838;
+    --st-accent-line: #2a2f3d;
+    --st-control-border: #3a4052;
+    /* Mode sombre : fond uni */
+    --st-page-bg: none;
+
+    --bs-body-bg: #12141c;
+    --bs-body-color: #e5e7eb;
+    --bs-secondary-bg: #1a1d28;
+    --bs-border-color: #2a2f3d;
+    /* Sur fond sombre, la couleur de marque d'origine est déjà assez contrastée */
+    --bs-link-color: var(--st-brand);
+    --bs-link-hover-color: #e8805e;
+    --bs-link-color-rgb: 217, 96, 59;
+    --bs-link-hover-color-rgb: 232, 128, 94;
+    --bs-focus-ring-color: rgba(217, 96, 59, .5);
+
+    /* Cartes */
+    --st-card-bg: var(--bs-secondary-bg);
+    --st-card-radius: 16px;
+    --st-card-pad: clamp(18px, 2.2vw, 26px);
+    --st-card-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+    --st-gap: clamp(16px, 2vw, 24px);
+    /* Données */
+    --st-data: #9d86f2;
+    --st-track: #2a2f3d;
+    --st-chart-grid: #262a37;
+    /* Contrôles */
+    --st-on-brand: #fff;
+    --st-radius-control: 12px;
+    --st-touch: 44px;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--st-brand) 30%, transparent);
+    color: var(--bs-body-color);
+}
+
+/* Footer toujours en bas de la fenêtre, même sur une page courte */
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    /* Le dégradé se pose sur --bs-body-bg (qui reste la couleur des champs de formulaire Bootstrap) */
+    background-image: var(--st-page-bg);
+    background-attachment: fixed;
+}
+body > main { flex: 1 0 auto; }
+
+/* Taille de base, comme dans l'app (14 px sur mobile, 16 px à partir de 768 px) */
+html { font-size: 14px; }
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}

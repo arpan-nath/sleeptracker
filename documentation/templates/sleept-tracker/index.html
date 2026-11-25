@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi du sommeil – SleepTracker</title>
+
+    <link rel="stylesheet" href="../shared/variables.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <main class="tracker">
+
+        <!-- En-tête de page -->
+        <header class="tracker-header">
+            <h1>Suivi du sommeil 🌙</h1>
+            <p>Enregistrez vos habitudes pour analyser et améliorer vos nuits.</p>
+        </header>
+
+        <div class="tracker-layout">
+
+            <!-- Formulaire (saisie et modification) -->
+            <section class="panel" id="form-panel">
+                <h2 id="form-title">✨ Nouvelle entrée</h2>
+
+                <div id="success-message" class="success-message" role="status" hidden>
+                    ✅ Nuit enregistrée avec succès !
+                </div>
+
+                <form id="sleep-form" class="sleep-form" method="post">
+
+                    <div class="form-group">
+                        <label for="sleep-date">Date</label>
+                        <input type="date" id="sleep-date" name="Date" required>
+                        <p class="field-error" id="date-error" role="alert" hidden>
+                            Une entrée existe déjà pour cette date. Modifiez-la dans l’historique ou choisissez une autre date.
+                        </p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bedtime">🌙 Coucher</label>
+                            <input type="time" id="bedtime" name="Bedtime" value="23:00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="wake-time">☀️ Lever</label>
+                            <input type="time" id="wake-time" name="WakeTime" value="07:00" required>
+                        </div>
+                    </div>
+
+                    <!-- Aperçu de la durée -->
+                    <div class="duration-box">
+                        <p class="duration-label">Durée calculée</p>
+                        <p class="duration-value" id="duration-value">8h</p>
+                        <p class="duration-goal" id="duration-goal">✓ Objectif atteint</p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="onset">Temps d’endormissement <span>(min)</span></label>
+                            <input type="number" id="onset" name="SleepOnsetMinutes"
+                                   min="0" max="300" step="1" inputmode="numeric" placeholder="Ex : 15" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="awakenings">Nombre de réveils</label>
+                            <input type="number" id="awakenings" name="Awakenings"
+                                   min="0" max="20" step="1" inputmode="numeric" placeholder="Ex : 1" required>
+                        </div>
+                    </div>
+
+                    <!-- Qualité du sommeil : 1 à 10 -->
+                    <fieldset class="rating-field">
+                        <legend>Qualité du sommeil <span>(1 à 10)</span></legend>
+                        <div class="rating-scale">
+                            <input type="radio" name="QualityRating" id="quality-1" value="1"><label for="quality-1">1</label>
+                            <input type="radio" name="QualityRating" id="quality-2" value="2"><label for="quality-2">2</label>
+                            <input type="radio" name="QualityRating" id="quality-3" value="3"><label for="quality-3">3</label>
+                            <input type="radio" name="QualityRating" id="quality-4" value="4"><label for="quality-4">4</label>
+                            <input type="radio" name="QualityRating" id="quality-5" value="5"><label for="quality-5">5</label>
+                            <input type="radio" name="QualityRating" id="quality-6" value="6"><label for="quality-6">6</label>
+                            <input type="radio" name="QualityRating" id="quality-7" value="7"><label for="quality-7">7</label>
+                            <input type="radio" name="QualityRating" id="quality-8" value="8"><label for="quality-8">8</label>
+                            <input type="radio" name="QualityRating" id="quality-9" value="9"><label for="quality-9">9</label>
+                            <input type="radio" name="QualityRating" id="quality-10" value="10"><label for="quality-10">10</label>
+                        </div>
+                        <p class="field-error" id="quality-error" role="alert" hidden>Veuillez noter la qualité de votre sommeil.</p>
+                    </fieldset>
+
+                    <!-- Sensation au réveil : 1 à 10 -->
+                    <fieldset class="rating-field">
+                        <legend>Sensation au réveil <span>(1 à 10)</span></legend>
+                        <div class="rating-scale">
+                            <input type="radio" name="RefreshmentRating" id="refresh-1" value="1"><label for="refresh-1">1</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-2" value="2"><label for="refresh-2">2</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-3" value="3"><label for="refresh-3">3</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-4" value="4"><label for="refresh-4">4</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-5" value="5"><label for="refresh-5">5</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-6" value="6"><label for="refresh-6">6</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-7" value="7"><label for="refresh-7">7</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-8" value="8"><label for="refresh-8">8</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-9" value="9"><label for="refresh-9">9</label>
+                            <input type="radio" name="RefreshmentRating" id="refresh-10" value="10"><label for="refresh-10">10</label>
+                        </div>
+                        <p class="field-error" id="refresh-error" role="alert" hidden>Veuillez noter votre sensation au réveil.</p>
+                    </fieldset>
+
+                    <div class="form-group">
+                        <label for="notes">Notes (optionnel)</label>
+                        <textarea id="notes" name="Notes" rows="3" placeholder="Rêves, réveils, facteurs..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submit-btn" class="btn btn-primary">Enregistrer cette nuit</button>
+                        <button type="button" id="cancel-edit" class="btn btn-secondary" hidden>Annuler</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Historique (consultation, modification, suppression) -->
+            <section class="panel">
+                <div class="history-header">
+                    <h2>📋 Historique complet</h2>
+                    <span class="badge" id="entry-count">4 nuits</span>
+                </div>
+
+                <div class="history-list" id="history-list">
+
+                    <article class="entry" data-date="2026-10-26" data-bedtime="22:45" data-waketime="06:30"
+                             data-onset="15" data-awakenings="1" data-quality="8" data-refreshment="7"
+                             data-notes="Bonne nuit, rêve agréable.">
+                        <div class="entry-row">
+                            <div class="entry-main">
+                                <span class="entry-emoji">😴</span>
+                                <div>
+                                    <p class="entry-date">lundi 26 octobre</p>
+                                    <p class="entry-times">22:45 → 06:30</p>
+                                </div>
+                            </div>
+                            <p class="entry-duration">7.75h</p>
+                        </div>
+                        <ul class="entry-stats">
+                            <li>⏱️ Endormissement : 15 min</li>
+                            <li>🔔 1 réveil</li>
+                            <li>⭐ Qualité : 8/10</li>
+                            <li>☀️ Sensation : 7/10</li>
+                        </ul>
+                        <p class="entry-notes">“Bonne nuit, rêve agréable.”</p>
+                        <div class="entry-actions">
+                            <button type="button" class="entry-btn" data-action="edit">Modifier</button>
+                            <button type="button" class="entry-btn entry-btn-danger" data-action="delete">Supprimer</button>
+                        </div>
+                    </article>
+
+                    <article class="entry" data-date="2026-10-25" data-bedtime="23:15" data-waketime="07:00"
+                             data-onset="35" data-awakenings="2" data-quality="6" data-refreshment="5"
+                             data-notes="Un peu difficile à m’endormir.">
+                        <div class="entry-row">
+                            <div class="entry-main">
+                                <span class="entry-emoji">😐</span>
+                                <div>
+                                    <p class="entry-date">dimanche 25 octobre</p>
+                                    <p class="entry-times">23:15 → 07:00</p>
+                                </div>
+                            </div>
+                            <p class="entry-duration">7.75h</p>
+                        </div>
+                        <ul class="entry-stats">
+                            <li>⏱️ Endormissement : 35 min</li>
+                            <li>🔔 2 réveils</li>
+                            <li>⭐ Qualité : 6/10</li>
+                            <li>☀️ Sensation : 5/10</li>
+                        </ul>
+                        <p class="entry-notes">“Un peu difficile à m’endormir.”</p>
+                        <div class="entry-actions">
+                            <button type="button" class="entry-btn" data-action="edit">Modifier</button>
+                            <button type="button" class="entry-btn entry-btn-danger" data-action="delete">Supprimer</button>
+                        </div>
+                    </article>
+
+                    <article class="entry" data-date="2026-10-24" data-bedtime="22:00" data-waketime="06:00"
+                             data-onset="10" data-awakenings="0" data-quality="10" data-refreshment="9"
+                             data-notes="Parfait ! Réveil naturel.">
+                        <div class="entry-row">
+                            <div class="entry-main">
+                                <span class="entry-emoji">😴</span>
+                                <div>
+                                    <p class="entry-date">samedi 24 octobre</p>
+                                    <p class="entry-times">22:00 → 06:00</p>
+                                </div>
+                            </div>
+                            <p class="entry-duration">8h</p>
+                        </div>
+                        <ul class="entry-stats">
+                            <li>⏱️ Endormissement : 10 min</li>
+                            <li>🔔 Aucun réveil</li>
+                            <li>⭐ Qualité : 10/10</li>
+                            <li>☀️ Sensation : 9/10</li>
+                        </ul>
+                        <p class="entry-notes">“Parfait ! Réveil naturel.”</p>
+                        <div class="entry-actions">
+                            <button type="button" class="entry-btn" data-action="edit">Modifier</button>
+                            <button type="button" class="entry-btn entry-btn-danger" data-action="delete">Supprimer</button>
+                        </div>
+                    </article>
+
+                    <article class="entry" data-date="2026-10-23" data-bedtime="00:00" data-waketime="07:30"
+                             data-onset="25" data-awakenings="1" data-quality="6" data-refreshment="4"
+                             data-notes="Couché trop tard, écran avant de dormir.">
+                        <div class="entry-row">
+                            <div class="entry-main">
+                                <span class="entry-emoji">😐</span>
+                                <div>
+                                    <p class="entry-date">vendredi 23 octobre</p>
+                                    <p class="entry-times">00:00 → 07:30</p>
+                                </div>
+                            </div>
+                            <p class="entry-duration">7.5h</p>
+                        </div>
+                        <ul class="entry-stats">
+                            <li>⏱️ Endormissement : 25 min</li>
+                            <li>🔔 1 réveil</li>
+                            <li>⭐ Qualité : 6/10</li>
+                            <li>☀️ Sensation : 4/10</li>
+                        </ul>
+                        <p class="entry-notes">“Couché trop tard, écran avant de dormir.”</p>
+                        <div class="entry-actions">
+                            <button type="button" class="entry-btn" data-action="edit">Modifier</button>
+                            <button type="button" class="entry-btn entry-btn-danger" data-action="delete">Supprimer</button>
+                        </div>
+                    </article>
+
+                </div>
+
+                <!-- Affiché par script.js quand l'historique est vide -->
+                <div class="empty-history" id="empty-history" hidden>
+                    <p class="empty-emoji">🌙</p>
+                    <p>Aucune nuit enregistrée pour le moment.</p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER : à brancher quand la branche de ton coéquipier est fusionnée -->
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+// Services/Sleep/SleepTrackingService.cs — suivi du sommeil avec EF Core (remplace FakeSleepTrackingService).
+// Toutes les requêtes filtrent par userId : la nuit d'un autre utilisateur est « introuvable ».
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using sleeptracker.Data;
+using sleeptracker.DTOs.Sleep;
+using sleeptracker.Models;
+using sleeptracker.Services.Scoring;
+
+namespace sleeptracker.Services;
+
+public class SleepTrackingService(
+    ApplicationDbContext db,
+    ISleepDataChangeHandler changes,
+    ILogger<SleepTrackingService> logger) : ISleepTrackingService
+{
+    // Violation d'un index unique SQL Server (UserId + Date)
+    private static readonly int[] UniqueViolationNumbers = [2601, 2627];
+
+    public async Task<IReadOnlyList<SleepEntryDto>> GetEntriesAsync(string userId)
+    {
+        var rows = await WithScore(userId, db.SleepEntries.AsNoTracking()
+                .Where(e => e.UserId == userId)
+                .OrderByDescending(e => e.Date))
+            .ToListAsync();
+        return rows.Select(r => ToDto(r.Entry, r.TotalScore)).ToList();
+    }
+
+    public async Task<SleepEntryDto?> GetEntryAsync(string userId, int id)
+    {
+        var row = await WithScore(userId, db.SleepEntries.AsNoTracking()
+                .Where(e => e.UserId == userId && e.Id == id))
+            .FirstOrDefaultAsync();
+        return row is null ? null : ToDto(row.Entry, row.TotalScore);
+    }
+
+    public async Task<SleepEntrySaveResult> SaveAsync(string userId, SaveSleepEntryCommand command)
+    {
+        var date = command.Date;
+        var bedtime = command.Bedtime;
+        var wakeTime = command.WakeTime;
+        var onset = command.SleepOnsetMinutes;
+        var awakenings = command.Awakenings;
+
+        if (SleepDurationRules.ActualSleepMinutes(bedtime, wakeTime, onset, awakenings) <= 0)
+            return SleepEntrySaveResult.InvalidDuration;
+
+        SleepEntry? entry = null;
+        if (command.Id is { } id)
+        {
+            entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
+            if (entry is null)
+                return SleepEntrySaveResult.NotFound;
+        }
+
+        // Vérification préalable ; l'index unique (UserId, Date) couvre aussi deux envois simultanés
+        if (await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == date && e.Id != (command.Id ?? 0)))
+            return SleepEntrySaveResult.DuplicateDate;
+
+        var previousDate = entry?.Date;
+        if (entry is null)
+        {
+            entry = new SleepEntry { UserId = userId, CreatedAt = DateTime.UtcNow };
+            db.SleepEntries.Add(entry);
+        }
+
+        entry.Date = date;
+        entry.Bedtime = bedtime;
+        entry.WakeTime = wakeTime;
+        entry.SleepOnsetMinutes = onset;
+        entry.Awakenings = awakenings;
+        entry.QualityRating = command.QualityRating;
+        entry.RefreshmentRating = command.RefreshmentRating;
+        entry.Notes = string.IsNullOrWhiteSpace(command.Notes) ? null : command.Notes.Trim();
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: var n } && UniqueViolationNumbers.Contains(n))
+        {
+            logger.LogInformation("Nuit en double refusée par l'index unique (UserId, Date).");
+            db.ChangeTracker.Clear();
+            return SleepEntrySaveResult.DuplicateDate;
+        }
+
+        // Score de la nuit (et régularité des nuits suivantes) ; l'ancienne date aussi si elle a changé
+        await changes.HandleAsync(userId, previousDate is { } previous && previous != date ? [previous, date] : [date]);
+        return SleepEntrySaveResult.Saved;
+    }
+
+    public async Task<bool> DeleteAsync(string userId, int id)
+    {
+        var entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
+        if (entry is null)
+            return false;
+
+        db.SleepEntries.Remove(entry);
+        await db.SaveChangesAsync();
+
+        // Supprime le score de la nuit et recalcule la régularité des nuits suivantes
+        await changes.HandleAsync(userId, [entry.Date]);
+        return true;
+    }
+
+    public async Task<SleepDurationDto> CalculateDurationAsync(
+        string userId, TimeOnly bedtime, TimeOnly wakeTime, int sleepOnsetMinutes, int awakenings)
+    {
+        var targetHours = await db.Users.AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => (decimal?)u.TargetSleepHours)
+            .SingleOrDefaultAsync()
+            ?? throw new InvalidOperationException($"Utilisateur introuvable : {userId}.");
+
+        var actual = SleepDurationRules.ActualSleepMinutes(bedtime, wakeTime, sleepOnsetMinutes, awakenings);
+        var target = (int)Math.Round(targetHours * 60);
+        return new SleepDurationDto
+        {
+            TimeInBedMinutes = SleepDurationRules.TimeInBedMinutes(bedtime, wakeTime),
+            SleepOnsetMinutes = sleepOnsetMinutes,
+            Awakenings = awakenings,
+            MinutesPerAwakening = SleepDurationRules.MinutesPerAwakening,
+            ActualSleepMinutes = actual,
+            TargetMinutes = target,
+            GapMinutes = actual - target
+        };
+    }
+
+    private sealed class EntryWithScore
+    {
+        public required SleepEntry Entry { get; init; }
+        public int? TotalScore { get; init; }
+    }
+
+    // Ajoute le TotalScore de la même date (SleepScores, UserId + Date), ou null s'il n'est pas encore calculé
+    private IQueryable<EntryWithScore> WithScore(string userId, IQueryable<SleepEntry> entries) =>
+        entries.Select(e => new EntryWithScore
+        {
+            Entry = e,
+            TotalScore = db.SleepScores
+                .Where(s => s.UserId == userId && s.Date == e.Date)
+                .Select(s => (int?)s.TotalScore)
+                .FirstOrDefault()
+        });
+
+    private static SleepEntryDto ToDto(SleepEntry e, int? totalScore) => new()
+    {
+        Id = e.Id,
+        Date = e.Date,
+        Bedtime = e.Bedtime,
+        WakeTime = e.WakeTime,
+        SleepOnsetMinutes = e.SleepOnsetMinutes,
+        Awakenings = e.Awakenings,
+        QualityRating = e.QualityRating,
+        RefreshmentRating = e.RefreshmentRating,
+        Notes = e.Notes,
+        ActualSleepMinutes = SleepDurationRules.ActualSleepMinutes(e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings),
+        TotalScore = totalScore
+    };
+}

@@ -1,0 +1,246 @@
+/* documentation/templates/habitudes/habitudes.css — suivi des habitudes de vie SleepTrack
+   En-tête de page, formulaire, score d'habitudes, historique, confirmation de suppression.
+   Charger APRÈS ../shared/variables.css et ../shared/components.css. */
+
+/* ---------- Tokens de la page (mêmes valeurs que le tableau de bord) ---------- */
+.st-habits {
+    --st-card-bg: var(--bs-secondary-bg);
+    --st-card-radius: 16px;
+    --st-card-pad: clamp(18px, 2.2vw, 26px);
+    --st-gap: clamp(16px, 2vw, 24px);
+    --st-card-shadow: 0 10px 30px rgba(217, 100, 67, .08), 0 2px 8px rgba(15, 23, 42, .04);
+    padding-block: clamp(24px, 4vw, 40px) 48px;
+}
+[data-bs-theme="dark"] .st-habits {
+    --st-card-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+}
+
+/* ---------- En-tête de page ---------- */
+.st-habits__head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: var(--st-gap);
+}
+.st-habits__title {
+    margin: 0;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+    letter-spacing: -.015em; line-height: 1.15;
+}
+.st-habits__sub { margin: 4px 0 0; color: var(--st-muted); }
+.st-habits__links { display: flex; flex-wrap: wrap; gap: 10px; }
+.st-habits__links .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 44px; padding-inline: 16px; border-radius: 12px;
+}
+
+/* ---------- Disposition ---------- */
+.st-habits__layout { display: grid; gap: var(--st-gap); align-items: start; }
+.st-habits__side { display: grid; gap: var(--st-gap); min-width: 0; }
+@media (min-width: 992px) {
+    .st-habits__layout { grid-template-columns: 5fr 7fr; }
+}
+
+/* ---------- Cartes ---------- */
+.st-card {
+    min-width: 0;
+    padding: var(--st-card-pad);
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+}
+.st-card__head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 16px; margin-bottom: 18px;
+}
+.st-card__title { margin: 0 0 18px; font-size: 1.05rem; font-weight: 700; }
+.st-card__head .st-card__title { margin: 0; }
+.st-card__title:focus { outline: none; }
+.st-card__note { margin: 10px 0 14px; font-size: .9rem; color: var(--st-muted); }
+
+.st-chip {
+    display: inline-block;
+    padding: 4px 12px; border-radius: 999px;
+    background: var(--st-soft); color: var(--st-muted);
+    font-size: .85rem; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.st-link { font-weight: 600; text-decoration: none; font-size: .95rem; }
+.st-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.st-habits a:not(.btn):focus-visible {
+    outline: 2px solid var(--bs-link-color); outline-offset: 3px; border-radius: 6px;
+}
+
+/* ---------- Formulaire ---------- */
+.st-habit-form { transition: border-color .2s ease; }
+.st-habit-form.is-editing { border-color: var(--bs-link-color); }
+
+.st-fields {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 16px; align-items: start;
+    margin-bottom: 20px;
+}
+.st-field { min-width: 0; }
+.st-habit-form > form > .st-field { margin-bottom: 20px; }
+.st-habit-form .form-label { font-weight: 600; margin-bottom: 6px; }
+.st-habit-form .form-control { min-height: var(--st-control-h); border-color: var(--st-control-border); }
+.st-habit-form .form-control:focus { border-color: var(--bs-link-color); box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+.st-habit-form .form-control[aria-invalid="true"] { border-color: var(--bs-form-invalid-border-color); }
+
+.st-help { margin: 6px 0 0; font-size: .85rem; color: var(--st-muted); }
+.st-optional { font-weight: 400; color: var(--st-muted); }
+.st-error {
+    margin: 6px 0 0;
+    font-size: .875rem; font-weight: 600;
+    color: var(--bs-danger-text-emphasis);
+}
+
+/* Message de confirmation (vide = caché) */
+.st-status {
+    margin: 0 0 18px; padding: 10px 14px; border-radius: 10px;
+    background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis);
+    border: 1px solid var(--bs-success-border-subtle);
+    font-weight: 600;
+}
+.st-status:empty { display: none; }
+
+/* Notation 1 à 10 (même composant que la qualité dans le suivi du sommeil) */
+.st-rating { min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
+.st-rating legend { float: none; width: auto; padding: 0; font-size: 1rem; }
+.st-rating legend span { font-weight: 400; color: var(--st-muted); }
+.st-rating .st-help { margin: 0 0 10px; }
+.st-rating__scale {
+    position: relative;
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
+}
+.st-rating__scale input { position: absolute; opacity: 0; pointer-events: none; }
+.st-rating__scale label {
+    padding: .5rem 0;
+    border: 1px solid var(--st-control-border); border-radius: 8px;
+    background: var(--bs-body-bg);
+    text-align: center; font-size: .9rem; font-weight: 700;
+    color: var(--st-muted);
+    cursor: pointer; user-select: none;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.st-rating__scale label:hover { border-color: var(--bs-link-color); color: var(--bs-body-color); }
+.st-rating__scale input:checked + label {
+    border-color: var(--st-brand-strong);
+    background: var(--st-brand-strong); color: var(--bs-white);
+}
+.st-rating__scale input:focus-visible + label {
+    outline: 2px solid var(--bs-link-color); outline-offset: 2px;
+}
+
+.st-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.st-form-actions .btn { min-height: 44px; padding-inline: 18px; border-radius: 12px; }
+.st-form-actions .btn-st { flex: 1 1 12rem; }
+
+/* ---------- Score d'habitudes ---------- */
+.st-habit-score .st-card__head { margin-bottom: 10px; }
+.st-habit-score__value {
+    margin: 0;
+    font-family: var(--st-font); font-weight: 700;
+    font-size: clamp(2.2rem, 1.7rem + 1.4vw, 2.8rem);
+    line-height: 1; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+}
+.st-habit-score__value small {
+    margin-left: 2px;
+    font-family: var(--st-font); font-size: 1rem; font-weight: 600; letter-spacing: 0;
+    color: var(--st-muted);
+}
+
+/* ---------- Historique ---------- */
+.st-entries { display: grid; gap: 12px; margin: 0; }
+.st-entry {
+    padding: 16px 18px;
+    border: 1px solid var(--bs-border-color); border-radius: 12px;
+    background: var(--bs-body-bg);
+}
+.st-entry.is-editing { border-color: var(--bs-link-color); box-shadow: 0 0 0 1px var(--bs-link-color); }
+.st-entry__head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 12px; margin-bottom: 12px;
+}
+.st-entry__date { margin: 0; font-size: 1rem; font-weight: 700; }
+.st-entry__date::first-letter { text-transform: uppercase; }
+.st-entry__actions { display: flex; gap: 6px; }
+.st-entry__btn {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-border-color: var(--st-control-border);
+    --bs-btn-hover-color: var(--bs-link-color);
+    --bs-btn-hover-bg: var(--st-soft);
+    --bs-btn-hover-border-color: var(--st-control-border);
+    --bs-btn-active-color: var(--bs-link-color);
+    --bs-btn-active-bg: var(--st-soft);
+    --bs-btn-active-border-color: var(--bs-link-color);
+    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 34px; border-radius: 8px; font-weight: 600;
+}
+.st-entry__btn--danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+    --bs-btn-hover-color: var(--bs-danger-text-emphasis);
+    --bs-btn-hover-bg: var(--bs-danger-bg-subtle);
+    --bs-btn-hover-border-color: var(--bs-danger-border-subtle);
+    --bs-btn-active-color: var(--bs-danger-text-emphasis);
+    --bs-btn-active-bg: var(--bs-danger-bg-subtle);
+    --bs-btn-active-border-color: var(--bs-danger-border-subtle);
+}
+
+.st-entry__stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 10px 16px; margin: 0;
+}
+.st-entry__stats dt { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
+.st-entry__stats dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-entry__notes {
+    margin: 12px 0 0; padding-top: 10px;
+    border-top: 1px solid var(--bs-border-color);
+    font-style: italic; color: var(--st-muted);
+    overflow-wrap: anywhere;
+}
+
+/* État vide */
+.st-empty { padding: 28px 12px; text-align: center; }
+.st-empty__icon {
+    display: inline-grid; place-items: center;
+    width: 56px; height: 56px; margin-bottom: 14px;
+    border-radius: 16px;
+    background: var(--st-soft); color: var(--bs-link-color);
+}
+.st-empty__title { margin: 0 0 6px; font-weight: 700; }
+.st-empty__text { margin: 0 auto; max-width: 28rem; color: var(--st-muted); }
+
+/* ---------- Mention médicale (cahier des charges, section 8) ---------- */
+.st-disclaimer {
+    margin: var(--st-gap) 0 0;
+    font-size: .9rem; text-align: center;
+    color: var(--st-muted);
+}
+
+/* ---------- Confirmation de suppression ---------- */
+.st-dialog {
+    width: min(26rem, calc(100vw - 32px));
+    padding: 24px;
+    border: 1px solid var(--bs-border-color); border-radius: var(--st-card-radius);
+    background: var(--bs-secondary-bg); color: var(--bs-body-color);
+    box-shadow: var(--st-card-shadow);
+}
+.st-dialog::backdrop { background: rgba(var(--bs-black-rgb), .5); }
+.st-dialog__title { margin: 0 0 8px; font-size: 1.2rem; font-weight: 700; }
+.st-dialog__text { margin: 0 0 20px; color: var(--st-muted); }
+.st-dialog__text strong { color: var(--bs-body-color); }
+.st-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.st-dialog__actions .btn { min-height: 44px; padding-inline: 18px; border-radius: 12px; font-weight: 600; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 575.98px) {
+    .st-habits__links { width: 100%; }
+    .st-habits__links .btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
+    .st-rating__scale { grid-template-columns: repeat(5, 1fr); }
+    .st-entry { padding: 14px; }
+    .st-entry__stats { grid-template-columns: 1fr 1fr; }
+}
