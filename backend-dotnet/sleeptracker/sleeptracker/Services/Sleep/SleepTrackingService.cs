@@ -1,5 +1,6 @@
 // Services/Sleep/SleepTrackingService.cs — suivi du sommeil avec EF Core (remplace FakeSleepTrackingService).
 // Toutes les requêtes filtrent par userId : la nuit d'un autre utilisateur est « introuvable ».
+using sleeptracker.Services.Validation;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -11,6 +12,7 @@ namespace sleeptracker.Services;
 
 public class SleepTrackingService(
     ApplicationDbContext db,
+    IUserClock userClock,
     ISleepDataChangeHandler changes,
     ILogger<SleepTrackingService> logger) : ISleepTrackingService
 {
@@ -34,16 +36,18 @@ public class SleepTrackingService(
         return row is null ? null : ToDto(row.Entry, row.TotalScore);
     }
 
-    public async Task<SleepEntrySaveResult> SaveAsync(string userId, SaveSleepEntryCommand command)
+    public async Task<SaveResult<SleepEntrySaveResult>> SaveAsync(string userId, SaveSleepEntryCommand command)
     {
+        var errors = SleepEntryValidator.Validate(command, await userClock.GetTodayAsync(userId));
+        if (errors.Count > 0)
+            return new(errors.Count == 1 && errors[0].Code == "invalid_duration"
+                ? SleepEntrySaveResult.InvalidDuration : SleepEntrySaveResult.InvalidInput, errors);
+
         var date = command.Date;
         var bedtime = command.Bedtime;
         var wakeTime = command.WakeTime;
         var onset = command.SleepOnsetMinutes;
         var awakenings = command.Awakenings;
-
-        if (SleepDurationRules.ActualSleepMinutes(bedtime, wakeTime, onset, awakenings) <= 0)
-            return SleepEntrySaveResult.InvalidDuration;
 
         SleepEntry? entry = null;
         if (command.Id is { } id)

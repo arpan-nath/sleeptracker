@@ -1,4 +1,5 @@
 // Services/Sleep/ISleepTrackingService.cs — suivi du sommeil : entrées, durée réelle, score de la nuit
+using sleeptracker.Services.Validation;
 using sleeptracker.DTOs.Sleep;
 
 namespace sleeptracker.Services;
@@ -10,7 +11,8 @@ public enum SleepEntrySaveResult
     DuplicateDate,
     /// <summary>L'endormissement et les réveils dépassent le temps passé au lit.</summary>
     InvalidDuration,
-    NotFound
+    NotFound,
+    InvalidInput
 }
 
 public interface ISleepTrackingService
@@ -20,8 +22,8 @@ public interface ISleepTrackingService
 
     Task<SleepEntryDto?> GetEntryAsync(string userId, int id);
 
-    /// <summary>Crée l'entrée (Id vide) ou la modifie. La commande est supposée déjà validée.</summary>
-    Task<SleepEntrySaveResult> SaveAsync(string userId, SaveSleepEntryCommand command);
+    /// <summary>Crée l'entrée (Id vide) ou la modifie. Valide la commande côté service avant toute écriture ; renvoie les erreurs par champ.</summary>
+    Task<SaveResult<SleepEntrySaveResult>> SaveAsync(string userId, SaveSleepEntryCommand command);
 
     Task<bool> DeleteAsync(string userId, int id);
 

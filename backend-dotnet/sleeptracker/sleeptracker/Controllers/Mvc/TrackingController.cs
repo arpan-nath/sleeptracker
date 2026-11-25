@@ -56,15 +56,20 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] SleepEntryInputModel form)
     {
-        // Date future : comparée à « aujourd'hui » de l'utilisateur, pas à la date du serveur
+        // Date utilisée au réaffichage ; la validation de la date appartient au service.
         var today = await userClock.GetTodayAsync(UserId);
-        if (form.Date is { } date && date > today)
-            ModelState.AddModelError($"{FormPrefix}.{nameof(form.Date)}", "The date cannot be in the future.");
 
         if (ModelState.IsValid)
         {
-            switch (await sleepTracking.SaveAsync(UserId, form.ToCommand()))
+            var result = await sleepTracking.SaveAsync(UserId, form.ToCommand());
+            switch (result.Status)
             {
+                case SleepEntrySaveResult.InvalidDuration:
+                case SleepEntrySaveResult.InvalidInput:
+                    foreach (var error in result.Errors)
+                        ModelState.AddModelError($"{FormPrefix}.{error.Field}", error.MessageKey);
+                    break;
+
                 case SleepEntrySaveResult.Saved:
                     TempData[StatusKey] = form.Id is null ? "Night saved." : "Night updated.";
                     return RedirectToAction(nameof(Index));
@@ -78,10 +83,6 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
                         "A night is already recorded for this date. Edit it in the history or choose another date.");
                     break;
 
-                case SleepEntrySaveResult.InvalidDuration:
-                    ModelState.AddModelError($"{FormPrefix}.{nameof(form.SleepOnsetMinutes)}",
-                        "These values leave no sleep time. Check your bedtime, wake-up time, time to fall asleep and awakenings.");
-                    break;
             }
         }
 

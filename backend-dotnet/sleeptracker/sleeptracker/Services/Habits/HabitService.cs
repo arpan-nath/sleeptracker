@@ -1,5 +1,6 @@
 // Services/Habits/HabitService.cs — habitudes de vie avec EF Core. Toutes les requêtes filtrent par userId :
 // l'entrée d'un autre utilisateur est « introuvable ».
+using sleeptracker.Services.Validation;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -11,6 +12,7 @@ namespace sleeptracker.Services;
 
 public class HabitService(
     ApplicationDbContext db,
+    IUserClock userClock,
     ISleepDataChangeHandler changes,
     ILogger<HabitService> logger) : IHabitService
 {
@@ -28,8 +30,12 @@ public class HabitService(
                 .Where(h => h.UserId == userId && h.Id == id))
             .FirstOrDefaultAsync();
 
-    public async Task<HabitEntrySaveResult> SaveAsync(string userId, SaveHabitEntryCommand command)
+    public async Task<SaveResult<HabitEntrySaveResult>> SaveAsync(string userId, SaveHabitEntryCommand command)
     {
+        var errors = HabitEntryValidator.Validate(command, await userClock.GetTodayAsync(userId));
+        if (errors.Count > 0)
+            return new(HabitEntrySaveResult.InvalidInput, errors);
+
         var date = command.Date;
 
         HabitEntry? entry = null;

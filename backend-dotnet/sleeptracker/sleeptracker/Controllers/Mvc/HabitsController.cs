@@ -59,13 +59,17 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
     public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] HabitEntryInputModel form)
     {
         var today = await userClock.GetTodayAsync(UserId);
-        if (form.Date is { } date && date > today)
-            ModelState.AddModelError($"{FormPrefix}.{nameof(form.Date)}", "The date cannot be in the future.");
 
         if (ModelState.IsValid)
         {
-            switch (await habits.SaveAsync(UserId, form.ToCommand()))
+            var result = await habits.SaveAsync(UserId, form.ToCommand());
+            switch (result.Status)
             {
+                case HabitEntrySaveResult.InvalidInput:
+                    foreach (var error in result.Errors)
+                        ModelState.AddModelError($"{FormPrefix}.{error.Field}", error.MessageKey);
+                    break;
+
                 case HabitEntrySaveResult.Saved:
                     TempData[StatusKey] = form.Id is null ? "Day saved." : "Day updated.";
                     return RedirectToAction(nameof(Index));
