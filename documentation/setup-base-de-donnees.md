@@ -49,6 +49,8 @@ docker compose logs -f sqlserver
 
 Attendre la ligne `SQL Server is now ready for client connections`, puis quitter avec `Ctrl+C` (le conteneur continue de tourner). `docker compose ps` doit montrer `sleeptracker-sql` avec le statut `Up`.
 
+La même commande démarre aussi `sleeptracker-mailpit`, le serveur de courriel de test : voir [setup-courriel.md](setup-courriel.md).
+
 Les données sont gardées dans le volume Docker `sleeptracker-sql-data` : elles survivent à un arrêt ou à un redémarrage du conteneur.
 
 ## 3. Donner la chaîne de connexion à l'app (`dotnet user-secrets`)
