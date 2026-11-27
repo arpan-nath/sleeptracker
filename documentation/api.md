@@ -15,11 +15,14 @@ Swagger n’est exposé qu’en développement (et dans les tests d’intégrati
 
 ## Authentification
 
-Pour l'instant, l'API utilise le même cookie de session que les pages Razor : se connecter sur `/Identity/Account/Login`, puis appeler `/api` depuis le même navigateur (ou avec le même cookie). L'authentification par jeton JWT (Duende IdentityServer) fait l'objet de l'issue #45.
+`/api` n'accepte que les **jetons d'accès** (JWT) émis par Duende IdentityServer avec la portée `sleeptrack.api`, obtenus par le client React par authorization code + PKCE (voir [authentification.md](authentification.md)). Le cookie de session des pages Razor ne suffit pas.
 
-- Sans connexion, `/api` répond **401** en ProblemDetails, et non une redirection vers la page de connexion (les pages Razor, elles, redirigent toujours).
-- L'utilisateur est toujours celui de la session : aucun endpoint n'accepte un identifiant d'utilisateur. Une nuit ou une journée d'un autre utilisateur répond **404**, comme une entrée inexistante.
-- Les écritures n'acceptent que `application/json` (sinon **415**). Avec le cookie Identity en `SameSite=Lax`, un autre site ne peut pas faire écrire l'API au nom de l'utilisateur.
+- Sans jeton, ou avec un jeton invalide ou expiré : **401** en ProblemDetails.
+- Avec un jeton sans la portée `sleeptrack.api` (par exemple celui du client MCP) : **403**.
+- L'utilisateur est toujours celui du jeton (`sub`) : aucun endpoint n'accepte un identifiant d'utilisateur. Une nuit ou une journée d'un autre utilisateur répond **404**, comme une entrée inexistante.
+- Les écritures n'acceptent que `application/json` (sinon **415**).
+
+Pour essayer l'API dans Swagger, il faut un jeton : le plus simple est de passer par le client React (voir [frontend-react/README.md](../frontend-react/README.md)).
 
 ## Endpoints
 
@@ -62,8 +65,8 @@ Toutes les erreurs sont au format ProblemDetails (RFC 9457, `application/problem
 | Code | Quand | Contenu utile |
 |---|---|---|
 | 400 | JSON illisible, valeur non convertible (ex. `"date": "demain"`) ou champ obligatoire absent. | `errors` : messages par champ. |
-| 401 | Pas de session. | — |
-| 403 | Rôle insuffisant. | — |
+| 401 | Pas de jeton, ou jeton invalide ou expiré. | — |
+| 403 | Jeton sans la portée `sleeptrack.api`. | — |
 | 404 | Entrée inexistante ou appartenant à un autre utilisateur. | `title` |
 | 409 | Une autre entrée existe déjà pour cette date. | `title` |
 | 415 | Corps qui n'est pas du JSON. | — |
@@ -86,7 +89,7 @@ Le client doit baser sa logique sur `codes` (`future_date`, `out_of_range`, `too
 
 ## Tests
 
-`sleeptracker.Tests/Api/` démarre l'app complète (`WebApplicationFactory<Program>`) sur une base SQLite en mémoire, dans l'environnement `Testing`. Avec l'en-tête `X-Test-User`, une requête est authentifiée pour cet utilisateur ; sans lui, c'est le vrai cookie Identity qui répond. Ces tests couvrent les codes 201, 204, 400, 401, 404, 409, 415 et 422, la localisation des messages, l'isolation entre utilisateurs et le contenu du document OpenAPI.
+`sleeptracker.Tests/Api/` démarre l'app complète (`WebApplicationFactory<Program>`) sur une base SQLite en mémoire, dans l'environnement `Testing`. Avec l'en-tête `X-Test-User`, une requête `/api` est authentifiée pour cet utilisateur ; sans lui, c'est la vraie validation des jetons qui répond. Les jetons réels (PKCE, client MCP) sont testés dans `AuthTests`. Ces tests couvrent les codes 201, 204, 400, 401, 404, 409, 415 et 422, la localisation des messages, l'isolation entre utilisateurs et le contenu du document OpenAPI.
 
 ```bash
 dotnet test backend-dotnet/sleeptracker/sleeptracker.slnx --filter "FullyQualifiedName~Tests.Api"

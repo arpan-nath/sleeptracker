@@ -56,6 +56,10 @@ Les clés de configuration s'écrivent avec `__` à la place de `:` (`Smtp:Host`
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | Derrière un proxy | `true` quand un proxy (hébergeur, Nginx…) termine le HTTPS : l'app sait alors que la requête d'origine était en HTTPS (redirection, cookies sécurisés). |
 | `DataProtection__KeysDirectory` | Non | Dossier des clés qui chiffrent les cookies de session et les jetons antiforgery. `/home/app/keys` par défaut dans l'image : y monter un volume persistant, sinon chaque nouveau conteneur déconnecte tout le monde. |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__Username`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Non | Envoi de courriels. Sans `Smtp__Host`, l'envoi est désactivé (voir [setup-courriel.md](setup-courriel.md)). |
+| `IdentityServer__ReactOrigins__0`… | Si le client React est servi | Origines du client React (adresse de retour `<origine>/app/callback`). Voir [authentification.md](authentification.md). |
+| `IdentityServer__KeyPath` | Non | Clés de signature des jetons, `/home/app/keys/identityserver` par défaut dans l'image : sur le même volume persistant que les clés de chiffrement. |
+| `IdentityServer__McpClientSecret` | Non | Secret du client MCP. Sans lui, le client MCP n'existe pas. |
+| `Duende__IdentityServer__LicenseKey` | En production | Licence Duende IdentityServer. Sans elle, l'app fonctionne mais journalise une erreur de licence. |
 | `Scoring__…` | Non | Barème du Score de Sommeil. Les valeurs de `appsettings.json` s'appliquent par défaut ; une clé inconnue bloque le démarrage. |
 
 Les clés des services ajoutés plus tard (paiement, IA…) suivent la même règle : une variable d'environnement, jamais une valeur dans le dépôt.
@@ -92,5 +96,5 @@ curl http://localhost:8080/health
 | Le conteneur s'arrête aussitôt avec `Chaîne de connexion 'DefaultConnection' introuvable` | `ConnectionStrings__DefaultConnection` n'est pas définie. |
 | `/health` répond 503 | Base injoignable : vérifier la chaîne de connexion et le réseau. |
 | `Création des rôles impossible au démarrage` dans les journaux | Base injoignable ou migrations non appliquées : lancer le bundle, puis redémarrer l'app. |
-| Les utilisateurs sont déconnectés à chaque déploiement | Aucun volume monté sur `DataProtection__KeysDirectory`. |
+| Les utilisateurs sont déconnectés à chaque déploiement, ou les jetons du client React deviennent invalides | Aucun volume persistant monté sur `/home/app/keys` (`DataProtection__KeysDirectory` et `IdentityServer__KeyPath`). |
 | Boucle de redirection ou cookies refusés derrière un proxy HTTPS | `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` manquant. |

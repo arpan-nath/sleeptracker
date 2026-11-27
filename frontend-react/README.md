@@ -15,9 +15,9 @@ npm install
 npm run dev                                  # http://localhost:5173/app/
 ```
 
-Ouvrir <http://localhost:5173/app/>. Sans session, la page renvoie vers la connexion de l'app (compte de démonstration : `demo@sleeptracker.local`), puis revient au tableau de bord.
+Ouvrir <http://localhost:5173/app/>. Le client se connecte par OpenID Connect (authorization code + PKCE) : sans session, la page renvoie vers la connexion de l'app (compte de démonstration : `demo@sleeptracker.local`), puis revient au tableau de bord avec un jeton d'accès gardé en mémoire. Voir [documentation/authentification.md](../documentation/authentification.md).
 
-Le client est servi sous `/app/`. Tout autre chemin (`/api`, `/hubs/score`, `/Identity/...`, `/Tracking`…) est relayé par Vite vers l'app ASP.NET. Le navigateur ne voit donc qu'une seule origine : le cookie de session fonctionne sans CORS, et les liens vers les pages Razor marchent tels quels. Pour une autre adresse de l'app : `SLEEPTRACK_BACKEND=http://localhost:5000 npm run dev`.
+Le client est servi sous `/app/`. Tout autre chemin (`/api`, `/hubs/score`, `/Identity/...`, `/Tracking`…) est relayé par Vite vers l'app ASP.NET. Le navigateur ne voit donc qu'une seule origine : la connexion, l'échange du code et l'API fonctionnent sans CORS, et les liens vers les pages Razor marchent tels quels. Pour une autre adresse de l'app : `SLEEPTRACK_BACKEND=http://localhost:5000 npm run dev`.
 
 | Commande | Rôle |
 |---|---|
@@ -29,11 +29,12 @@ Le client est servi sous `/app/`. Tout autre chemin (`/api`, `/hubs/score`, `/Id
 
 | Fichier | Rôle |
 |---|---|
-| `src/api/apiFetch.ts` | Appel commun à l'API : jeton d'accès (branché par `setAccessTokenProvider`, issue #45), redirection vers la connexion sur 401, `ApiError` avec les erreurs par champ (`fieldErrors`) et leurs codes (`codes`). |
+| `src/auth/auth.ts` | Connexion OpenID Connect (`oidc-client-ts`) : authorization code + PKCE, retour sur `/app/callback`, jeton en mémoire seulement. |
+| `src/api/apiFetch.ts` | Appel commun à l'API : `Authorization: Bearer <jeton>`, reconnexion sur 401, `ApiError` avec les erreurs par champ (`fieldErrors`) et leurs codes (`codes`). |
 | `src/api/dashboard.ts` | Contrat de `DashboardDto` et `getDashboard(period)`. |
 | `src/dashboard/Dashboard.tsx` | La page : en-tête et période, indicateurs, dernier score, graphiques, dernières nuits, objectifs, crédits, état vide, chargement et erreur. |
 | `src/dashboard/charts.ts` | Les trois graphiques Chart.js, portés de `wwwroot/js/pages/dashboard.js`. Couleurs lues dans les tokens, reconstruites au changement de thème. |
-| `src/dashboard/useScoreLive.ts` | Hub SignalR `/hubs/score` : à chaque `ScoreUpdated`, la page relit ses chiffres auprès du serveur et annonce « Score mis à jour à HH:MM ». |
+| `src/dashboard/useScoreLive.ts` | Hub SignalR `/hubs/score` (jeton dans `?access_token=`) : à chaque `ScoreUpdated`, la page relit ses chiffres auprès du serveur et annonce « Score mis à jour à HH:MM ». |
 | `src/i18n/` | Langue (FR par défaut, EN, ES ; choix gardé dans `localStorage["st-lang"]`), formats (« 7 h 25 », « samedi 21 novembre ») et textes. |
 | `src/App.tsx`, `src/theme.ts` | En-tête réduit (logo, langue, thème clair / sombre via `data-bs-theme` et `localStorage["st-theme"]`). |
 
@@ -46,6 +47,5 @@ Le client est servi sous `/app/`. Tout autre chemin (`/api`, `/hubs/score`, `/Id
 
 ## Hors périmètre
 
-- Authentification par jeton (JWT, Duende IdentityServer) : issue #45. `apiFetch` et le hub SignalR utilisent déjà le jeton dès qu'un fournisseur est branché.
 - Liens « Générer un rapport » et « Acheter des crédits » : ils seront ajoutés avec les pages des issues #20 et #36.
 - Hébergement de `dist/` en production.

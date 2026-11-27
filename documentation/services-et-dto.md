@@ -83,7 +83,7 @@ La file garde au plus 100 tâches ; au-delà, `EnqueueAsync` attend qu’une pla
 
 `IRegistrationService` valide la commande puis crée, dans une transaction, le compte, son rôle `User`, ses préférences et les 10 crédits de bienvenue. `RegistrationResult.Succeeded` indique la réussite ; `UserId` fournit alors l’identifiant créé.
 
-Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite la connexion et la mise à jour de la dernière connexion. Le futur parcours API devra définir son mécanisme d’authentification. Ne pas journaliser la commande d’inscription ni ses mots de passe.
+Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite la connexion et la mise à jour de la dernière connexion. Le client React passe par cette même page, via Duende IdentityServer (voir [l’authentification](authentification.md)). Ne pas journaliser la commande d’inscription ni ses mots de passe.
 
 ## Responsabilités des contrôleurs API
 
@@ -101,7 +101,7 @@ Les contrôleurs de `Controllers/Api/` (issue #43, voir [le guide de l’API](ap
 
 ## Travail restant au-delà du rangement
 
-Les nuits, les habitudes et le tableau de bord sont exposés sous `/api` (voir [le guide de l’API](api.md)). Il reste à intégrer l’authentification par jeton (JWT) du frontend React.
+Les nuits, les habitudes et le tableau de bord sont exposés sous `/api` (voir [le guide de l’API](api.md)). Ces routes exigent un jeton d’accès émis par Duende IdentityServer (voir [l’authentification](authentification.md)).
 
 Les services applicatifs de crédits et paiements, de rapports et de gestion du profil restent à développer. Le crédit de bienvenue et la lecture du solde dans le tableau de bord existent déjà. Les services d’articles et de matériel couvrent la consultation publique ; leurs opérations d’administration et d’interaction restent à compléter selon les issues correspondantes.
 
