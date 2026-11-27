@@ -8,6 +8,7 @@ using sleeptracker.Models;
 using sleeptracker.Services;
 using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
+using sleeptracker.Services.Email;
 using sleeptracker.Services.Navigation;
 using sleeptracker.Hubs;
 using sleeptracker.Services.Localization;
@@ -96,6 +97,14 @@ builder.Services.AddScoped<ISleepDataChangeHandler, SleepDataChangeHandler>();
 // Scores recalculés envoyés en temps réel à l'utilisateur concerné (hub /hubs/score)
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IScoreNotifier, SignalRScoreNotifier>();
+// Courriel (MailKit) : serveur SMTP de la section "Smtp" (user-secrets ou variables d'environnement Smtp__*).
+// Sans Smtp:Host, l'app démarre, journalise que l'envoi est désactivé et IEmailSender ne fait rien.
+builder.Services.AddOptions<SmtpOptions>()
+    .Bind(builder.Configuration.GetSection(SmtpOptions.SectionName), o => o.ErrorOnUnknownConfiguration = true)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddSingleton<IEmailSender, MailKitEmailSender>();
+builder.Services.AddHostedService<SmtpStatusLogger>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
