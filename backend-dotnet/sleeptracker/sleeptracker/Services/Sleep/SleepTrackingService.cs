@@ -1,5 +1,7 @@
+using sleeptracker.DTOs.Common;
 // Services/Sleep/SleepTrackingService.cs — suivi du sommeil avec EF Core (remplace FakeSleepTrackingService).
 // Toutes les requêtes filtrent par userId : la nuit d'un autre utilisateur est « introuvable ».
+using sleeptracker.Services.Validation;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -11,50 +13,54 @@ namespace sleeptracker.Services;
 
 public class SleepTrackingService(
     ApplicationDbContext db,
+    IUserClock userClock,
     ISleepDataChangeHandler changes,
     ILogger<SleepTrackingService> logger) : ISleepTrackingService
 {
     // Violation d'un index unique SQL Server (UserId + Date)
     private static readonly int[] UniqueViolationNumbers = [2601, 2627];
 
-    public async Task<IReadOnlyList<SleepEntryDto>> GetEntriesAsync(string userId)
+    public async Task<IReadOnlyList<SleepEntryDto>> GetEntriesAsync(string userId, CancellationToken cancellationToken = default)
     {
         var rows = await WithScore(userId, db.SleepEntries.AsNoTracking()
                 .Where(e => e.UserId == userId)
                 .OrderByDescending(e => e.Date))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
         return rows.Select(r => ToDto(r.Entry, r.TotalScore)).ToList();
     }
 
-    public async Task<SleepEntryDto?> GetEntryAsync(string userId, int id)
+    public async Task<SleepEntryDto?> GetEntryAsync(string userId, int id, CancellationToken cancellationToken = default)
     {
         var row = await WithScore(userId, db.SleepEntries.AsNoTracking()
                 .Where(e => e.UserId == userId && e.Id == id))
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
         return row is null ? null : ToDto(row.Entry, row.TotalScore);
     }
 
-    public async Task<SleepEntrySaveResult> SaveAsync(string userId, SaveSleepEntryCommand command)
+    public async Task<SaveResult<SleepEntrySaveResult>> SaveAsync(string userId, SaveSleepEntryCommand command, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        var errors = SleepEntryValidator.Validate(command, await userClock.GetTodayAsync(userId, cancellationToken));
+        if (errors.Count > 0)
+            return new(errors.Count == 1 && errors[0].Code == "invalid_duration"
+                ? SleepEntrySaveResult.InvalidDuration : SleepEntrySaveResult.InvalidInput, errors);
+
         var date = command.Date;
         var bedtime = command.Bedtime;
         var wakeTime = command.WakeTime;
         var onset = command.SleepOnsetMinutes;
         var awakenings = command.Awakenings;
 
-        if (SleepDurationRules.ActualSleepMinutes(bedtime, wakeTime, onset, awakenings) <= 0)
-            return SleepEntrySaveResult.InvalidDuration;
-
         SleepEntry? entry = null;
         if (command.Id is { } id)
         {
-            entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
+            entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId, cancellationToken);
             if (entry is null)
                 return SleepEntrySaveResult.NotFound;
         }
 
         // Vérification préalable ; l'index unique (UserId, Date) couvre aussi deux envois simultanés
-        if (await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == date && e.Id != (command.Id ?? 0)))
+        if (await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == date && e.Id != (command.Id ?? 0), cancellationToken))
             return SleepEntrySaveResult.DuplicateDate;
 
         var previousDate = entry?.Date;
@@ -75,7 +81,7 @@ public class SleepTrackingService(
 
         try
         {
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: var n } && UniqueViolationNumbers.Contains(n))
         {
@@ -85,31 +91,31 @@ public class SleepTrackingService(
         }
 
         // Score de la nuit (et régularité des nuits suivantes) ; l'ancienne date aussi si elle a changé
-        await changes.HandleAsync(userId, previousDate is { } previous && previous != date ? [previous, date] : [date]);
+        await changes.HandleAsync(userId, previousDate is { } previous && previous != date ? [previous, date] : [date], cancellationToken);
         return SleepEntrySaveResult.Saved;
     }
 
-    public async Task<bool> DeleteAsync(string userId, int id)
+    public async Task<bool> DeleteAsync(string userId, int id, CancellationToken cancellationToken = default)
     {
-        var entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
+        var entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId, cancellationToken);
         if (entry is null)
             return false;
 
         db.SleepEntries.Remove(entry);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(cancellationToken);
 
         // Supprime le score de la nuit et recalcule la régularité des nuits suivantes
-        await changes.HandleAsync(userId, [entry.Date]);
+        await changes.HandleAsync(userId, [entry.Date], cancellationToken);
         return true;
     }
 
     public async Task<SleepDurationDto> CalculateDurationAsync(
-        string userId, TimeOnly bedtime, TimeOnly wakeTime, int sleepOnsetMinutes, int awakenings)
+        string userId, TimeOnly bedtime, TimeOnly wakeTime, int sleepOnsetMinutes, int awakenings, CancellationToken cancellationToken = default)
     {
         var targetHours = await db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
             .Select(u => (decimal?)u.TargetSleepHours)
-            .SingleOrDefaultAsync()
+            .SingleOrDefaultAsync(cancellationToken)
             ?? throw new InvalidOperationException($"Utilisateur introuvable : {userId}.");
 
         var actual = SleepDurationRules.ActualSleepMinutes(bedtime, wakeTime, sleepOnsetMinutes, awakenings);

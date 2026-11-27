@@ -4,7 +4,6 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Scoring;
-using sleeptracker.Models;
 
 namespace sleeptracker.Services.Scoring;
 
@@ -21,7 +20,7 @@ public sealed class SleepDataChangeHandler(
         if (touched.Count == 0)
             return;
 
-        IReadOnlyList<SleepScore> current;
+        IReadOnlyList<SleepScoreDto> current;
         try
         {
             await ComputeWithOneRetryAsync(userId, touched, cancellationToken);
@@ -61,7 +60,7 @@ public sealed class SleepDataChangeHandler(
 
     // Sans journée d'habitudes à cette date, SleepScore.HabitScore vaut 0 avec habitScoreAvailable = false dans le détail :
     // le message porte alors null, pour qu'aucune page n'affiche ce 0 comme un vrai score d'habitudes.
-    private int? HabitScoreOrNull(SleepScore score)
+    private int? HabitScoreOrNull(SleepScoreDto score)
     {
         try
         {

@@ -72,6 +72,7 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LogoutPath = "/Identity/Account/Logout";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
+builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 // Services métier (EF Core, filtrés par utilisateur)
 builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
 builder.Services.AddScoped<IHabitService, HabitService>();

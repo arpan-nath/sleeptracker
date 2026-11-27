@@ -1,3 +1,4 @@
+using sleeptracker.DTOs.Habits;
 // Controllers/Mvc/HabitsController.cs — habitudes de vie (Tracking/Habits), cahier des charges 4.C.
 // Ne dépend que des services : aucun calcul ni accès aux données ici. POST + antiforgery, puis redirection (PRG).
 using System.Security.Claims;
@@ -25,11 +26,11 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
     [HttpGet("")]
     public async Task<IActionResult> Index(int? edit)
     {
-        var today = await userClock.GetTodayAsync(UserId);
+        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
         HabitEntryInputModel form;
         if (edit is not null)
         {
-            var entry = await habits.GetEntryAsync(UserId, edit.Value);
+            var entry = await habits.GetEntryAsync(UserId, edit.Value, HttpContext.RequestAborted);
             if (entry is null)
             {
                 TempData[StatusKey] = "This day no longer exists.";
@@ -58,14 +59,18 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] HabitEntryInputModel form)
     {
-        var today = await userClock.GetTodayAsync(UserId);
-        if (form.Date is { } date && date > today)
-            ModelState.AddModelError($"{FormPrefix}.{nameof(form.Date)}", "The date cannot be in the future.");
+        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
 
         if (ModelState.IsValid)
         {
-            switch (await habits.SaveAsync(UserId, form.ToCommand()))
+            var result = await habits.SaveAsync(UserId, form.ToCommand(), HttpContext.RequestAborted);
+            switch (result.Status)
             {
+                case HabitEntrySaveResult.InvalidInput:
+                    foreach (var error in result.Errors)
+                        ModelState.AddModelError($"{FormPrefix}.{error.Field}", error.MessageKey);
+                    break;
+
                 case HabitEntrySaveResult.Saved:
                     TempData[StatusKey] = form.Id is null ? "Day saved." : "Day updated.";
                     return RedirectToAction(nameof(Index));
@@ -89,14 +94,14 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await habits.DeleteAsync(UserId, id);
+        var deleted = await habits.DeleteAsync(UserId, id, HttpContext.RequestAborted);
         TempData[StatusKey] = deleted ? "Day deleted." : "This day no longer exists.";
         return RedirectToAction(nameof(Index));
     }
 
     private async Task<HabitsViewModel> BuildPageAsync(HabitEntryInputModel form, DateOnly today)
     {
-        var entries = (await habits.GetEntriesAsync(UserId)).Select(e => e.ToViewModel()).ToList();
+        var entries = (await habits.GetEntriesAsync(UserId, HttpContext.RequestAborted)).Select(e => e.ToViewModel()).ToList();
         return new HabitsViewModel
         {
             Form = form,

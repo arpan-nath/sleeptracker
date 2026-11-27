@@ -1,5 +1,7 @@
+using sleeptracker.DTOs.Common;
 // Services/Habits/HabitService.cs — habitudes de vie avec EF Core. Toutes les requêtes filtrent par userId :
 // l'entrée d'un autre utilisateur est « introuvable ».
+using sleeptracker.Services.Validation;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -11,37 +13,43 @@ namespace sleeptracker.Services;
 
 public class HabitService(
     ApplicationDbContext db,
+    IUserClock userClock,
     ISleepDataChangeHandler changes,
     ILogger<HabitService> logger) : IHabitService
 {
     // Violation d'un index unique SQL Server (UserId + Date)
     private static readonly int[] UniqueViolationNumbers = [2601, 2627];
 
-    public async Task<IReadOnlyList<HabitEntryDto>> GetEntriesAsync(string userId) =>
+    public async Task<IReadOnlyList<HabitEntryDto>> GetEntriesAsync(string userId, CancellationToken cancellationToken = default) =>
         await WithScore(userId, db.HabitEntries.AsNoTracking()
                 .Where(h => h.UserId == userId)
                 .OrderByDescending(h => h.Date))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
-    public async Task<HabitEntryDto?> GetEntryAsync(string userId, int id) =>
+    public async Task<HabitEntryDto?> GetEntryAsync(string userId, int id, CancellationToken cancellationToken = default) =>
         await WithScore(userId, db.HabitEntries.AsNoTracking()
                 .Where(h => h.UserId == userId && h.Id == id))
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<HabitEntrySaveResult> SaveAsync(string userId, SaveHabitEntryCommand command)
+    public async Task<SaveResult<HabitEntrySaveResult>> SaveAsync(string userId, SaveHabitEntryCommand command, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        var errors = HabitEntryValidator.Validate(command, await userClock.GetTodayAsync(userId, cancellationToken));
+        if (errors.Count > 0)
+            return new(HabitEntrySaveResult.InvalidInput, errors);
+
         var date = command.Date;
 
         HabitEntry? entry = null;
         if (command.Id is { } id)
         {
-            entry = await db.HabitEntries.FirstOrDefaultAsync(h => h.Id == id && h.UserId == userId);
+            entry = await db.HabitEntries.FirstOrDefaultAsync(h => h.Id == id && h.UserId == userId, cancellationToken);
             if (entry is null)
                 return HabitEntrySaveResult.NotFound;
         }
 
         // Vérification préalable ; l'index unique (UserId, Date) couvre aussi deux envois simultanés
-        if (await db.HabitEntries.AnyAsync(h => h.UserId == userId && h.Date == date && h.Id != (command.Id ?? 0)))
+        if (await db.HabitEntries.AnyAsync(h => h.UserId == userId && h.Date == date && h.Id != (command.Id ?? 0), cancellationToken))
             return HabitEntrySaveResult.DuplicateDate;
 
         var previousDate = entry?.Date;
@@ -62,7 +70,7 @@ public class HabitService(
 
         try
         {
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: var n } && UniqueViolationNumbers.Contains(n))
         {
@@ -72,21 +80,21 @@ public class HabitService(
         }
 
         // Score d'habitudes du jour (porté par le SleepScore de la nuit) ; l'ancienne date aussi si elle a changé
-        await changes.HandleAsync(userId, previousDate is { } previous && previous != date ? [previous, date] : [date]);
+        await changes.HandleAsync(userId, previousDate is { } previous && previous != date ? [previous, date] : [date], cancellationToken);
         return HabitEntrySaveResult.Saved;
     }
 
-    public async Task<bool> DeleteAsync(string userId, int id)
+    public async Task<bool> DeleteAsync(string userId, int id, CancellationToken cancellationToken = default)
     {
-        var entry = await db.HabitEntries.FirstOrDefaultAsync(h => h.Id == id && h.UserId == userId);
+        var entry = await db.HabitEntries.FirstOrDefaultAsync(h => h.Id == id && h.UserId == userId, cancellationToken);
         if (entry is null)
             return false;
 
         db.HabitEntries.Remove(entry);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(cancellationToken);
 
         // Le score d'habitudes du jour disparaît (la nuit garde son Score de Sommeil)
-        await changes.HandleAsync(userId, [entry.Date]);
+        await changes.HandleAsync(userId, [entry.Date], cancellationToken);
         return true;
     }
 

@@ -1,5 +1,6 @@
 // ViewModels/Tracking/SleepEntryInputModel.cs — champs du formulaire « nuit de sommeil »
 // Mêmes noms que l'entité SleepEntry. Les messages sont des clés de SharedResource.{fr,en,es}.resx.
+using sleeptracker.Services.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace sleeptracker.Models.ViewModels.Tracking;
@@ -8,9 +9,9 @@ public class SleepEntryInputModel
 {
     // Bornes maximales reprises du template (endormissement 0-300 min, 0-20 réveils, notes 1000 caractères) :
     // la base n'impose que « >= 0 ». À confirmer avec l'équipe.
-    public const int MaxSleepOnsetMinutes = 300;
-    public const int MaxAwakenings = 20;
-    public const int MaxNotesLength = 1000;
+    public const int MaxSleepOnsetMinutes = EntryLimits.MaxSleepOnsetMinutes;
+    public const int MaxAwakenings = EntryLimits.MaxAwakenings;
+    public const int MaxNotesLength = EntryLimits.MaxNotesLength;
 
     /// <summary>Vide pour une nouvelle entrée, renseigné pour une modification.</summary>
     public int? Id { get; set; }
@@ -33,11 +34,11 @@ public class SleepEntryInputModel
     public int? Awakenings { get; set; }
 
     [Required(ErrorMessage = "Rate your sleep quality from 1 to 10.")]
-    [Range(1, 10, ErrorMessage = "Rate your sleep quality from 1 to 10.")]
+    [Range(EntryLimits.MinRating, EntryLimits.MaxRating, ErrorMessage = "Rate your sleep quality from 1 to 10.")]
     public int? QualityRating { get; set; }
 
     [Required(ErrorMessage = "Rate how rested you felt from 1 to 10.")]
-    [Range(1, 10, ErrorMessage = "Rate how rested you felt from 1 to 10.")]
+    [Range(EntryLimits.MinRating, EntryLimits.MaxRating, ErrorMessage = "Rate how rested you felt from 1 to 10.")]
     public int? RefreshmentRating { get; set; }
 
     [StringLength(MaxNotesLength, ErrorMessage = "Notes cannot exceed 1000 characters.")]

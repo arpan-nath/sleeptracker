@@ -3,6 +3,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using sleeptracker.Data;
+using sleeptracker.DTOs.Scoring;
 using sleeptracker.Models;
 
 namespace sleeptracker.Services.Scoring;
@@ -13,13 +14,13 @@ public sealed class SleepScoreService(
     ISleepScoreCalculator calculator,
     IOptions<ScoringOptions> options) : ISleepScoreService
 {
-    public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
+    public Task<SleepScoreDto?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
         DiscardScoreChangesOnFailure(() => ComputeAndSaveCoreAsync(userId, date, cancellationToken));
 
     public Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default) =>
         DiscardScoreChangesOnFailure(() => RecalculateAllCoreAsync(userId, cancellationToken));
 
-    private async Task<SleepScore?> ComputeAndSaveCoreAsync(string userId, DateOnly date, CancellationToken cancellationToken)
+    private async Task<SleepScoreDto?> ComputeAndSaveCoreAsync(string userId, DateOnly date, CancellationToken cancellationToken)
     {
         var targetSleepHours = await GetTargetSleepHoursAsync(userId, cancellationToken);
 
@@ -44,7 +45,7 @@ public sealed class SleepScoreService(
             Apply(userId, laterNight, entries, habits, scores, targetSleepHours);
 
         await db.SaveChangesAsync(cancellationToken);
-        return saved;
+        return saved is null ? null : ToDto(saved);
     }
 
     private async Task<int> RecalculateAllCoreAsync(string userId, CancellationToken cancellationToken)
@@ -76,11 +77,13 @@ public sealed class SleepScoreService(
         return count;
     }
 
-    public async Task<IReadOnlyList<SleepScore>> GetScoresAsync(
+    public async Task<IReadOnlyList<SleepScoreDto>> GetScoresAsync(
         string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
         await db.SleepScores.AsNoTracking()
             .Where(s => s.UserId == userId && s.Date >= from && s.Date <= to)
             .OrderBy(s => s.Date)
+            .Select(s => new SleepScoreDto(s.Id, s.Date, s.DurationScore, s.QualityScore,
+                s.RoutineScore, s.TotalScore, s.HabitScore, s.ComponentsJson))
             .ToListAsync(cancellationToken);
 
     /// <summary>
@@ -153,6 +156,10 @@ public sealed class SleepScoreService(
         score.ComponentsJson = result.ToComponentsJson();
         return score;
     }
+
+    private static SleepScoreDto ToDto(SleepScore score) => new(
+        score.Id, score.Date, score.DurationScore, score.QualityScore, score.RoutineScore,
+        score.TotalScore, score.HabitScore, score.ComponentsJson);
 
     private async Task<decimal> GetTargetSleepHoursAsync(string userId, CancellationToken cancellationToken) =>
         await db.Users.AsNoTracking()

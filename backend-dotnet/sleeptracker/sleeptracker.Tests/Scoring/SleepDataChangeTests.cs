@@ -39,6 +39,11 @@ public sealed class SleepDataChangeTests : IDisposable
 
     public void Dispose() => _connection.Dispose();
 
+    private sealed class FixedUserClock : IUserClock
+    {
+        public Task<DateOnly> GetTodayAsync(string userId, CancellationToken cancellationToken = default) => Task.FromResult(Day.AddDays(100));
+    }
+
     private ApplicationDbContext NewDb() => new SqliteApplicationDbContext(_dbOptions);
 
     private sealed class RecordingNotifier : IScoreNotifier
@@ -63,13 +68,13 @@ public sealed class SleepDataChangeTests : IDisposable
     private async Task<T> WithTracking<T>(Func<SleepTrackingService, Task<T>> action)
     {
         await using var db = NewDb();
-        return await action(new SleepTrackingService(db, Handler(db), NullLogger<SleepTrackingService>.Instance));
+        return await action(new SleepTrackingService(db, new FixedUserClock(), Handler(db), NullLogger<SleepTrackingService>.Instance));
     }
 
     private async Task<T> WithHabits<T>(Func<HabitService, Task<T>> action)
     {
         await using var db = NewDb();
-        return await action(new HabitService(db, Handler(db), NullLogger<HabitService>.Instance));
+        return await action(new HabitService(db, new FixedUserClock(), Handler(db), NullLogger<HabitService>.Instance));
     }
 
     private static SaveSleepEntryCommand NightCommand(DateOnly date, int? id = null, string bedtime = "23:00") =>
@@ -94,7 +99,7 @@ public sealed class SleepDataChangeTests : IDisposable
     [Fact]
     public async Task Creation_d_une_nuit_enregistre_son_score_et_previent_l_utilisateur()
     {
-        Assert.Equal(SleepEntrySaveResult.Saved, await WithTracking(s => s.SaveAsync(UserId, NightCommand(Day))));
+        Assert.Equal(SleepEntrySaveResult.Saved, (await WithTracking(s => s.SaveAsync(UserId, NightCommand(Day)))).Status);
 
         // 23:00 → 07:00, objectif 8 h, notes 10/10, une seule nuit : 40 + 30 + 15 (données insuffisantes)
         var score = Assert.Single(await ScoresAsync()).Value;
@@ -182,7 +187,7 @@ public sealed class SleepDataChangeTests : IDisposable
         Assert.Equal(0, (await ScoresAsync())[Day].HabitScore);
 
         // Stress 4 : −(4 − 1) × 2 = −6 → 94
-        Assert.Equal(HabitEntrySaveResult.Saved, await WithHabits(s => s.SaveAsync(UserId, HabitCommand(Day, stress: 4))));
+        Assert.Equal(HabitEntrySaveResult.Saved, (await WithHabits(s => s.SaveAsync(UserId, HabitCommand(Day, stress: 4)))).Status);
         Assert.Equal(94, (await ScoresAsync())[Day].HabitScore);
         Assert.Equal(94, _notifier.Calls[^1].Scores.Single(m => m.Date == Day).HabitScore);
 
@@ -212,9 +217,9 @@ public sealed class SleepDataChangeTests : IDisposable
     public async Task Un_echec_du_calcul_n_annule_pas_l_enregistrement_et_ne_previent_personne()
     {
         await using var db = NewDb();
-        var tracking = new SleepTrackingService(db, Handler(db, new FailingScoreService()), NullLogger<SleepTrackingService>.Instance);
+        var tracking = new SleepTrackingService(db, new FixedUserClock(), Handler(db, new FailingScoreService()), NullLogger<SleepTrackingService>.Instance);
 
-        Assert.Equal(SleepEntrySaveResult.Saved, await tracking.SaveAsync(UserId, NightCommand(Day)));
+        Assert.Equal(SleepEntrySaveResult.Saved, (await tracking.SaveAsync(UserId, NightCommand(Day))).Status);
 
         await using var check = NewDb();
         Assert.Equal(1, await check.SleepEntries.CountAsync());
@@ -279,7 +284,7 @@ public sealed class SleepDataChangeTests : IDisposable
     {
         public int Calls { get; private set; }
 
-        public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
+        public Task<SleepScoreDto?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
             ++Calls == 1
                 ? throw new DbUpdateException("conflit simulé (index unique UserId, Date)")
                 : inner.ComputeAndSaveAsync(userId, date, cancellationToken);
@@ -287,7 +292,7 @@ public sealed class SleepDataChangeTests : IDisposable
         public Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default) =>
             inner.RecalculateAllAsync(userId, cancellationToken);
 
-        public Task<IReadOnlyList<SleepScore>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<SleepScoreDto>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
             inner.GetScoresAsync(userId, from, to, cancellationToken);
     }
 
@@ -298,9 +303,9 @@ public sealed class SleepDataChangeTests : IDisposable
         var options = Options.Create(new ScoringOptions());
         var handler = new SleepDataChangeHandler(new SleepScoreService(db, new SleepScoreCalculator(options), options),
             new FailingNotifier(), options, TimeProvider.System, NullLogger<SleepDataChangeHandler>.Instance);
-        var tracking = new SleepTrackingService(db, handler, NullLogger<SleepTrackingService>.Instance);
+        var tracking = new SleepTrackingService(db, new FixedUserClock(), handler, NullLogger<SleepTrackingService>.Instance);
 
-        Assert.Equal(SleepEntrySaveResult.Saved, await tracking.SaveAsync(UserId, NightCommand(Day)));
+        Assert.Equal(SleepEntrySaveResult.Saved, (await tracking.SaveAsync(UserId, NightCommand(Day))).Status);
 
         Assert.Equal(85, (await ScoresAsync())[Day].TotalScore);
     }
@@ -313,13 +318,13 @@ public sealed class SleepDataChangeTests : IDisposable
 
     private sealed class FailingScoreService : ISleepScoreService
     {
-        public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
+        public Task<SleepScoreDto?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("échec simulé");
 
         public Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("échec simulé");
 
-        public Task<IReadOnlyList<SleepScore>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<SleepScoreDto>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("échec simulé");
     }
 }

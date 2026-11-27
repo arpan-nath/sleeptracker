@@ -55,6 +55,47 @@ public sealed class SleepScoreServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Score_retourne_est_un_instantane_independant_des_recalculs()
+    {
+        await AddNightsAsync(Night(Day, quality: 10));
+        await using var db = NewDb();
+        var opts = Options.Create(new ScoringOptions());
+        var service = new SleepScoreService(db, new SleepScoreCalculator(opts), opts);
+        var before = (await service.ComputeAndSaveAsync(UserId, Day))!;
+        var originalQuality = before.QualityScore;
+        var night = await db.SleepEntries.SingleAsync();
+        night.QualityRating = 2;
+        await db.SaveChangesAsync();
+        var after = (await service.ComputeAndSaveAsync(UserId, Day))!;
+
+        Assert.Equal(before.Id, after.Id);
+        Assert.Equal(originalQuality - 12, after.QualityScore);
+        Assert.Equal(originalQuality, before.QualityScore);
+        Assert.Equal(before.TotalScore, before.DurationScore + before.QualityScore + before.RoutineScore);
+        Assert.Contains("\"version\":\"v0\"", before.ComponentsJson);
+    }
+
+    [Fact]
+    public async Task Lecture_DTO_filtre_proprietaire_et_periode_sans_suivi_EF()
+    {
+        await AddNightsAsync(Night(Day.AddDays(-1)), Night(Day), Night(Day.AddDays(1)), Night(Day.AddDays(2)));
+        await WithService(s => s.RecalculateAllAsync(UserId));
+        await using var db = NewDb();
+        db.Users.Add(new AppUser { Id = "autre", Timezone = "America/Toronto", TargetSleepHours = 8,
+            Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1) });
+        db.SleepScores.Add(new SleepScore { UserId = "autre", Date = Day, ComponentsJson = "{}" });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var opts = Options.Create(new ScoringOptions());
+        var service = new SleepScoreService(db, new SleepScoreCalculator(opts), opts);
+        var scores = await service.GetScoresAsync(UserId, Day, Day.AddDays(1));
+
+        Assert.Equal(new[] { Day, Day.AddDays(1) }, scores.Select(s => s.Date));
+        Assert.All(scores, s => Assert.Contains("\"version\":\"v0\"", s.ComponentsJson));
+        Assert.Empty(db.ChangeTracker.Entries());
+    }
+
+    [Fact]
     public async Task Insertion_enregistre_le_score_de_la_nuit()
     {
         // Nuit seule, 23:00 → 07:00, endormissement 20, 2 réveils, notes 7 / 6 :

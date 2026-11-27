@@ -1,5 +1,6 @@
 // ViewModels/Habits/HabitEntryInputModel.cs — champs du formulaire « habitudes d'une journée »
 // Mêmes noms que l'entité HabitEntry. Les messages sont des clés de SharedResource.{fr,en,es}.resx.
+using sleeptracker.Services.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace sleeptracker.Models.ViewModels.Habits;
@@ -7,11 +8,11 @@ namespace sleeptracker.Models.ViewModels.Habits;
 public class HabitEntryInputModel
 {
     // Bornes reprises du template habitudes/ (la base n'impose que « >= 0 » et le stress 1-10).
-    public const int MaxAlcoholDrinks = 20;
-    public const int MaxScreenMinutes = 600;
-    public const int MaxExerciseMinutes = 600;
-    public const int MaxNapMinutes = 300;
-    public const int MaxNotesLength = 1000;
+    public const int MaxAlcoholDrinks = EntryLimits.MaxAlcoholDrinks;
+    public const int MaxScreenMinutes = EntryLimits.MaxScreenMinutes;
+    public const int MaxExerciseMinutes = EntryLimits.MaxExerciseMinutes;
+    public const int MaxNapMinutes = EntryLimits.MaxNapMinutes;
+    public const int MaxNotesLength = EntryLimits.MaxNotesLength;
 
     /// <summary>Vide pour une nouvelle entrée, renseigné pour une modification.</summary>
     public int? Id { get; set; }
@@ -35,7 +36,7 @@ public class HabitEntryInputModel
     public int? ExerciseMinutes { get; set; }
 
     [Required(ErrorMessage = "Rate your stress level from 1 to 10.")]
-    [Range(1, 10, ErrorMessage = "Rate your stress level from 1 to 10.")]
+    [Range(EntryLimits.MinRating, EntryLimits.MaxRating, ErrorMessage = "Rate your stress level from 1 to 10.")]
     public int? StressLevel { get; set; }
 
     [Required(ErrorMessage = "Enter your nap time, between 0 and 300 minutes.")]

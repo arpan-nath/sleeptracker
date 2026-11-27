@@ -4,5 +4,5 @@ namespace sleeptracker.Services;
 public interface IUserClock
 {
     /// <summary>« Aujourd'hui » pour l'utilisateur ; UTC si son fuseau est inconnu du système.</summary>
-    Task<DateOnly> GetTodayAsync(string userId);
+    Task<DateOnly> GetTodayAsync(string userId, CancellationToken cancellationToken = default);
 }

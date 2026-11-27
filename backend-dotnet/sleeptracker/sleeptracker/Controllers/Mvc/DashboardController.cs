@@ -10,8 +10,8 @@ namespace sleeptracker.Controllers;
 [Authorize]
 public class DashboardController(IDashboardService dashboard, IUserClock userClock) : Controller
 {
-    public const int DefaultPeriod = 7;
-    public static readonly IReadOnlyList<int> Periods = [7, 30, 90];
+    public const int DefaultPeriod = DashboardPeriods.Default;
+    public static IReadOnlyList<int> Periods => DashboardPeriods.Allowed;
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } id
         ? id
@@ -21,11 +21,7 @@ public class DashboardController(IDashboardService dashboard, IUserClock userClo
     [HttpGet]
     public async Task<IActionResult> Index(int period = DefaultPeriod, CancellationToken cancellationToken = default)
     {
-        // Une période inconnue (lien modifié à la main) affiche la période par défaut
-        if (!Periods.Contains(period))
-            period = DefaultPeriod;
-
-        var today = await userClock.GetTodayAsync(UserId);
+        var today = await userClock.GetTodayAsync(UserId, cancellationToken);
         return View(await dashboard.GetAsync(UserId, period, today, cancellationToken));
     }
 }
