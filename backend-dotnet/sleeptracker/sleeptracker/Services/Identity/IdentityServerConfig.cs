@@ -1,0 +1,109 @@
+// Services/Identity/IdentityServerConfig.cs — Duende IdentityServer (issue #45) : ressources, portées et clients.
+// Les pages Razor gardent le cookie Identity ; /api et le hub acceptent un jeton d'accès (JWT) émis par ce serveur.
+//   - sleeptrack-react : client React, authorization code + PKCE, sans secret ; jeton gardé en mémoire par le client.
+//   - sleeptrack-mcp   : futur serveur MCP, client credentials, portée « sleeptrack.mcp » seulement (droits limités).
+// Configuration : section "IdentityServer" (voir documentation/authentification.md). Aucun secret dans le dépôt.
+using Duende.IdentityServer;
+using Duende.IdentityServer.Models;
+
+namespace sleeptracker.Services.Identity;
+
+public static class ApiAuth
+{
+    /// <summary>Schéma des requêtes /api : renvoie vers la validation locale des jetons (LocalApi de Duende).</summary>
+    public const string Scheme = "SleepTrackApi";
+
+    /// <summary>Utilisateur connecté avec un jeton portant la portée <see cref="ApiScope"/>.</summary>
+    public const string UserPolicy = "ApiUser";
+
+    /// <summary>Client MCP (client credentials) avec la portée <see cref="McpScope"/>.</summary>
+    public const string McpPolicy = "McpClient";
+
+    /// <summary>Hub des scores : cookie des pages Razor, ou jeton utilisateur du client React.</summary>
+    public const string HubPolicy = "ScoreHub";
+
+    public const string ApiScope = "sleeptrack.api";
+    public const string McpScope = "sleeptrack.mcp";
+    public const string ApiResourceName = "sleeptrack";
+
+    public const string ReactClientId = "sleeptrack-react";
+    public const string McpClientId = "sleeptrack-mcp";
+
+    /// <summary>Chemin du client React, sous lequel il reçoit le code d'autorisation (/app/callback).</summary>
+    public const string ReactBasePath = "/app/";
+}
+
+/// <summary>Section "IdentityServer" de la configuration (variables d'environnement IdentityServer__…).</summary>
+public sealed class IdentityServerSettings
+{
+    public const string SectionName = "IdentityServer";
+
+    /// <summary>Origines qui servent le client React (ex. https://sleeptrack.exemple.com). Développement : Vite.</summary>
+    public string[] ReactOrigins { get; set; } = ["http://localhost:5173", "http://127.0.0.1:5173"];
+
+    /// <summary>Secret du client MCP. Vide : le client MCP n'existe pas (aucun jeton ne peut être demandé pour lui).</summary>
+    public string? McpClientSecret { get; set; }
+
+    /// <summary>Dossier des clés de signature des jetons (doit persister). Vide : « keys » dans le dossier de l'app.</summary>
+    public string? KeyPath { get; set; }
+}
+
+public static class IdentityServerConfig
+{
+    public static IEnumerable<IdentityResource> IdentityResources =>
+    [
+        new IdentityResources.OpenId(),
+        new IdentityResources.Profile()
+    ];
+
+    public static IEnumerable<ApiScope> ApiScopes =>
+    [
+        new(ApiAuth.ApiScope, "Données de l'utilisateur connecté (SleepTrack)"),
+        new(ApiAuth.McpScope, "Outils MCP de SleepTrack (droits limités)")
+    ];
+
+    // Ressource « sleeptrack » : les jetons portent l'audience correspondante
+    public static IEnumerable<ApiResource> ApiResources =>
+    [
+        new(ApiAuth.ApiResourceName, "API SleepTrack") { Scopes = { ApiAuth.ApiScope, ApiAuth.McpScope } }
+    ];
+
+    public static IEnumerable<Client> Clients(IdentityServerSettings settings)
+    {
+        var origins = settings.ReactOrigins.Select(o => o.TrimEnd('/')).ToArray();
+        yield return new Client
+        {
+            ClientId = ApiAuth.ReactClientId,
+            ClientName = "SleepTrack (React)",
+            AllowedGrantTypes = GrantTypes.Code,
+            RequirePkce = true,
+            RequireClientSecret = false,
+            RequireConsent = false,
+            RedirectUris = origins.Select(o => $"{o}{ApiAuth.ReactBasePath}callback").ToList(),
+            PostLogoutRedirectUris = origins.Select(o => $"{o}{ApiAuth.ReactBasePath}").ToList(),
+            AllowedCorsOrigins = origins,
+            AllowedScopes =
+            {
+                IdentityServerConstants.StandardScopes.OpenId,
+                IdentityServerConstants.StandardScopes.Profile,
+                ApiAuth.ApiScope
+            },
+            // Pas de jeton de rafraîchissement : le jeton reste en mémoire et la session de l'app le renouvelle
+            AllowOfflineAccess = false,
+            AccessTokenLifetime = 3600
+        };
+
+        if (!string.IsNullOrWhiteSpace(settings.McpClientSecret))
+        {
+            yield return new Client
+            {
+                ClientId = ApiAuth.McpClientId,
+                ClientName = "SleepTrack MCP",
+                AllowedGrantTypes = GrantTypes.ClientCredentials,
+                ClientSecrets = { new Secret(settings.McpClientSecret.Sha256()) },
+                AllowedScopes = { ApiAuth.McpScope },
+                AccessTokenLifetime = 900
+            };
+        }
+    }
+}

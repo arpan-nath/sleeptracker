@@ -1,4 +1,4 @@
-// Controllers/Api/ApiControllerBase.cs — base des contrôleurs de /api : authentification obligatoire, réponses JSON,
+// Controllers/Api/ApiControllerBase.cs — base des contrôleurs de /api : jeton d'accès obligatoire, réponses JSON,
 // utilisateur tiré de l'identité connectée, erreurs au format ProblemDetails (RFC 9457) avec messages localisés.
 // Aucun calcul ici : tout passe par les services, comme pour les contrôleurs MVC.
 using System.Security.Claims;
@@ -8,18 +8,21 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
 using sleeptracker.DTOs.Common;
+using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Controllers.Api;
 
 [ApiController]
-[Authorize]
+// Jeton d'accès avec la portée « sleeptrack.api » (client React) ; le cookie des pages Razor ne suffit pas
+[Authorize(Policy = ApiAuth.UserPolicy)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 public abstract class ApiControllerBase(IStringLocalizer<SharedResource> localizer) : ControllerBase
 {
     protected IStringLocalizer<SharedResource> Localizer => localizer;
 
     /// <summary>Identifiant de l'utilisateur connecté, jamais une valeur fournie par le client.</summary>
-    protected string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } id
+    protected string UserId => (User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub")) is { Length: > 0 } id
         ? id
         : throw new InvalidOperationException(
             "Utilisateur connecté sans identifiant (claim NameIdentifier absent) : requête API refusée.");

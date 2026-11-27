@@ -1,5 +1,5 @@
-// Controllers/Api/ApiProblems.cs — réponses d'erreur des requêtes /api écrites hors d'un contrôleur
-// (cookie d'authentification, gestionnaire d'exceptions), au même format ProblemDetails que les contrôleurs.
+// Controllers/Api/ApiProblems.cs — réponses d'erreur des requêtes /api produites hors d'un contrôleur
+// (validation du modèle, pages de statut, gestionnaire d'exceptions), au même format ProblemDetails que les contrôleurs.
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -9,18 +9,6 @@ namespace sleeptracker.Controllers.Api;
 public static class ApiProblems
 {
     public static bool IsApiRequest(HttpRequest request) => request.Path.StartsWithSegments("/api");
-
-    /// <summary>Écrit un ProblemDetails vide avec ce statut (ex. 401 au lieu d'une redirection vers la connexion).</summary>
-    public static Task WriteAsync(HttpContext context, int statusCode)
-    {
-        context.Response.StatusCode = statusCode;
-        var problems = context.RequestServices.GetRequiredService<IProblemDetailsService>();
-        return problems.WriteAsync(new ProblemDetailsContext
-        {
-            HttpContext = context,
-            ProblemDetails = { Status = statusCode }
-        }).AsTask();
-    }
 
     /// <summary>
     /// Réponse 400 de [ApiController] (JSON illisible, champ obligatoire absent) avec les mêmes noms de champs que le JSON

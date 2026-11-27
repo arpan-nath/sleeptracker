@@ -21,7 +21,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 \
-    DataProtection__KeysDirectory=/home/app/keys
+    DataProtection__KeysDirectory=/home/app/keys \
+    IdentityServer__KeyPath=/home/app/keys/identityserver
 COPY --from=build /app/publish .
 # Utilisateur non root fourni par l'image (« app »)
 USER $APP_UID

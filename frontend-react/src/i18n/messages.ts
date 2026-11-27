@@ -93,9 +93,11 @@ const fr = {
   "Habits": "Habitudes",
   "Articles": "Articles",
   "Equipment": "Matériel",
+  "Log in": "Connexion",
   "Loading your dashboard…": "Chargement de votre tableau de bord…",
   "Your dashboard could not be loaded. Check your connection, then try again.": "Votre tableau de bord n’a pas pu être chargé. Vérifiez votre connexion, puis réessayez.",
-  "Try again": "Réessayer"
+  "Try again": "Réessayer",
+  "Sign-in failed. Try again in a moment.": "La connexion a échoué. Réessayez dans un instant."
 } as const
 
 export type MessageKey = keyof typeof fr
@@ -188,9 +190,11 @@ const en: Record<MessageKey, string> = {
   "Habits": "Habits",
   "Articles": "Articles",
   "Equipment": "Equipment",
+  "Log in": "Log in",
   "Loading your dashboard…": "Loading your dashboard…",
   "Your dashboard could not be loaded. Check your connection, then try again.": "Your dashboard could not be loaded. Check your connection, then try again.",
-  "Try again": "Try again"
+  "Try again": "Try again",
+  "Sign-in failed. Try again in a moment.": "Sign-in failed. Try again in a moment."
 }
 
 const es: Record<MessageKey, string> = {
@@ -281,9 +285,11 @@ const es: Record<MessageKey, string> = {
   "Habits": "Hábitos",
   "Articles": "Artículos",
   "Equipment": "Equipamiento",
+  "Log in": "Iniciar sesión",
   "Loading your dashboard…": "Cargando tu panel…",
   "Your dashboard could not be loaded. Check your connection, then try again.": "No se pudo cargar tu panel. Comprueba tu conexión e inténtalo de nuevo.",
-  "Try again": "Reintentar"
+  "Try again": "Reintentar",
+  "Sign-in failed. Try again in a moment.": "No se pudo iniciar sesión. Inténtalo de nuevo en un momento."
 }
 
 export const messages: Record<Language, Record<MessageKey, string>> = { fr, en, es }
