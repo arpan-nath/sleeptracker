@@ -61,12 +61,11 @@ Le projet comprend également plusieurs fonctionnalités administratives pour la
 - JWT
 - rôles Identity
 
-## Services externes prévus
+## Services externes
 
-- Stripe pour les paiements;
-- SMTP pour l’envoi de courriels;
-- API d’intelligence artificielle;
-- génération de fichiers PDF.
+- SMTP pour l’envoi de courriels (MailKit ; Mailpit en local) : en place;
+- Stripe pour les paiements : prévu (issue #36);
+- API d’intelligence artificielle et génération de PDF (QuestPDF) pour les rapports : prévus (issue #20).
 
 ---
 
@@ -74,19 +73,62 @@ Le projet comprend également plusieurs fonctionnalités administratives pour la
 
 ```text
 project_sleeptracker/
-├── backend-dotnet/
-│   └── sleeptracker/
-│
-├── frontend-react/
-│
-├── .gitignore
+├── backend-dotnet/sleeptracker/       solution .NET 10 (sleeptracker.slnx)
+│   ├── sleeptracker/                  app ASP.NET Core : MVC/Razor, Web API, SignalR, IdentityServer
+│   ├── sleeptracker.Tests/            tests xUnit (unitaires, intégration, architecture)
+│   └── Dockerfile                     image de déploiement
+├── frontend-react/                    client React du tableau de bord (Vite, servi sous /app/)
+├── documentation/                     cahier des charges, UML, maquettes, templates HTML et guides
+├── docker-compose.yml                 SQL Server et Mailpit pour le développement
+├── .gitlab-ci.yml                     build, tests, SAST, détection de secrets, bundle de migrations
+├── CLAUDE.md / AGENTS.md              règles communes de l'équipe (code, UI, Git)
 └── README.md
 ```
+
+L’organisation du code et ses règles sont décrites dans [documentation/architecture.md](documentation/architecture.md).
 
 ---
 
 # Démarrer en local
 
-Chaque développeur a sa propre base SQL Server dans Docker. Avant le premier `dotnet run`, suivre le guide [Base de données locale (SQL Server dans Docker)](documentation/setup-base-de-donnees.md) : fichier `.env`, `docker compose up -d`, puis chaîne de connexion dans `dotnet user-secrets`.
+Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/), le SDK .NET 10 et, pour le client React, Node.js 20.19+ ou 22.12+.
 
-Pour travailler sur le backend et préparer les contrôleurs API destinés à React, consulter le guide [Services et DTO du backend](documentation/services-et-dto.md) : contrats disponibles, résultats de validation et responsabilités des contrôleurs.
+1. **Base de données et courriel** : depuis la racine, `cp .env.example .env`, choisir un mot de passe dans `.env`, puis `docker compose up -d`. Voir [setup-base-de-donnees.md](documentation/setup-base-de-donnees.md).
+2. **Chaîne de connexion** : depuis `backend-dotnet/sleeptracker/`,
+   `dotnet user-secrets set 'ConnectionStrings:DefaultConnection' 'Server=localhost,1433;Database=SleepTracker;User Id=sa;Password=VOTRE_MOT_DE_PASSE;TrustServerCertificate=True;' --project sleeptracker`
+3. **Courriel (facultatif)** : brancher l’app sur Mailpit, voir [setup-courriel.md](documentation/setup-courriel.md).
+4. **Lancer l’app** : `dotnet run --project sleeptracker`, puis ouvrir <http://localhost:5175>. Au premier lancement, la base est créée et migrée, et le compte de démonstration `demo@sleeptracker.local` est ajouté (mot de passe dans `Data/Seed/DatabaseSeeder.cs`).
+5. **Client React (facultatif)** : depuis `frontend-react/`, `npm install` puis `npm run dev`, et ouvrir <http://localhost:5173/app/>. Voir [frontend-react/README.md](frontend-react/README.md).
+6. **Tests** : depuis `backend-dotnet/sleeptracker/`, `dotnet test`. Le test d’envoi réel de courriel est ignoré si Mailpit ne tourne pas.
+
+Pour montrer l’application de bout en bout, suivre [documentation/demo.md](documentation/demo.md).
+
+---
+
+# Documentation
+
+| Guide | Contenu |
+|---|---|
+| [architecture.md](documentation/architecture.md) | Organisation du projet, couches, règles (services → DTO, contrôleurs sans calcul), tests |
+| [decisions.md](documentation/decisions.md) | Décisions prises (barème v0, rédacteurs vérifiés, IA pour les rapports seulement…) et décisions en attente |
+| [setup-base-de-donnees.md](documentation/setup-base-de-donnees.md) | SQL Server dans Docker, user-secrets, migrations |
+| [setup-courriel.md](documentation/setup-courriel.md) | Mailpit, configuration SMTP, `IEmailSender` |
+| [services-et-dto.md](documentation/services-et-dto.md) | Services applicatifs, DTO, tâches en arrière-plan |
+| [api.md](documentation/api.md) | Endpoints `/api`, erreurs ProblemDetails, Swagger |
+| [authentification.md](documentation/authentification.md) | Cookie, Duende IdentityServer, jetons d’accès, client MCP |
+| [deploiement.md](documentation/deploiement.md) | Image Docker, variables d’environnement, bundle de migrations, `/health` |
+| [scoring/hypotheses-v0.md](documentation/scoring/hypotheses-v0.md) | Barème v0 du Score de Sommeil |
+| [demo.md](documentation/demo.md) | Procédure de démonstration |
+| [frontend-react/README.md](frontend-react/README.md) | Client React du tableau de bord |
+
+Les références fonctionnelles restent le [cahier des charges](documentation/cahier-des-charges/cahier_des_charges_sleeptrack_A26.pdf), les [diagrammes UML et ER](documentation/diagramme-uml/export/), les [maquettes](documentation/wireframes/) et les [templates HTML](documentation/templates/).
+
+---
+
+# Travailler sur le projet
+
+- Une issue GitLab = une branche et une Merge Request, créées depuis l’issue, vers `main`. La branche `developpement` n’existe plus depuis le 26 novembre 2026.
+- Commits en français : `type : description (#numéro)`, avec les types `feature`, `fix`, `documentation`, `ci` et `chore`.
+- Le pipeline (build Release et tests .NET, SAST, détection de secrets, bundle de migrations) doit être vert avant la fusion.
+- Aucun secret dans le dépôt : user-secrets en local, variables d’environnement en déploiement.
+- Les règles d’interface (tokens, accessibilité, thème, skill impeccable) sont dans `CLAUDE.md` et `AGENTS.md`.
