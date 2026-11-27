@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Client React de SleepTrack
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Le tableau de bord en React (issue #44), avec React 19, TypeScript et Vite. Il affiche les mêmes contenus, chiffres et textes que la page Razor `/Dashboard`, à partir de l'API `GET /api/dashboard` (voir [documentation/api.md](../documentation/api.md)). Les autres pages restent dans l'app Razor.
 
-Currently, two official plugins are available:
+## Lancer en développement
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Prérequis : l'app ASP.NET démarrée (voir [documentation/setup-base-de-donnees.md](../documentation/setup-base-de-donnees.md)).
 
-## React Compiler
+```bash
+# Terminal 1, depuis backend-dotnet/sleeptracker/
+dotnet run --project sleeptracker            # http://localhost:5175
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+# Terminal 2, depuis frontend-react/
+npm install
+npm run dev                                  # http://localhost:5173/app/
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Ouvrir <http://localhost:5173/app/>. Sans session, la page renvoie vers la connexion de l'app (compte de démonstration : `demo@sleeptracker.local`), puis revient au tableau de bord.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Le client est servi sous `/app/`. Tout autre chemin (`/api`, `/hubs/score`, `/Identity/...`, `/Tracking`…) est relayé par Vite vers l'app ASP.NET. Le navigateur ne voit donc qu'une seule origine : le cookie de session fonctionne sans CORS, et les liens vers les pages Razor marchent tels quels. Pour une autre adresse de l'app : `SLEEPTRACK_BACKEND=http://localhost:5000 npm run dev`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement avec rechargement à chaud. |
+| `npm run build` | Vérification TypeScript, puis compilation dans `dist/` (servie sous `/app/`). |
+| `npm run lint` | ESLint. |
 
-```
+## Organisation
+
+| Fichier | Rôle |
+|---|---|
+| `src/api/apiFetch.ts` | Appel commun à l'API : jeton d'accès (branché par `setAccessTokenProvider`, issue #45), redirection vers la connexion sur 401, `ApiError` avec les erreurs par champ (`fieldErrors`) et leurs codes (`codes`). |
+| `src/api/dashboard.ts` | Contrat de `DashboardDto` et `getDashboard(period)`. |
+| `src/dashboard/Dashboard.tsx` | La page : en-tête et période, indicateurs, dernier score, graphiques, dernières nuits, objectifs, crédits, état vide, chargement et erreur. |
+| `src/dashboard/charts.ts` | Les trois graphiques Chart.js, portés de `wwwroot/js/pages/dashboard.js`. Couleurs lues dans les tokens, reconstruites au changement de thème. |
+| `src/dashboard/useScoreLive.ts` | Hub SignalR `/hubs/score` : à chaque `ScoreUpdated`, la page relit ses chiffres auprès du serveur et annonce « Score mis à jour à HH:MM ». |
+| `src/i18n/` | Langue (FR par défaut, EN, ES ; choix gardé dans `localStorage["st-lang"]`), formats (« 7 h 25 », « samedi 21 novembre ») et textes. |
+| `src/App.tsx`, `src/theme.ts` | En-tête réduit (logo, langue, thème clair / sombre via `data-bs-theme` et `localStorage["st-theme"]`). |
+
+## Règles suivies
+
+- **Aucun calcul de score ni de moyenne** dans le client : tout vient du serveur.
+- **Styles** : les feuilles de l'app Razor elles-mêmes (`wwwroot/css/variables.css`, `components.css`, `layout.css`, `pages/dashboard.css`), importées par `src/main.tsx`. Il n'y a pas de troisième copie des tokens : un changement de token ou du tableau de bord s'applique aux deux. `src/styles/app.css` ne contient que les états de chargement et d'erreur, en tokens seulement.
+- **Textes** : `src/i18n/messages.ts` reprend les traductions de `Resources/SharedResource.{fr,en,es}.resx`, avec la même clé (le texte anglais). Pour un nouveau texte présent dans l'app Razor, recopier sa traduction depuis les trois `.resx`. Les textes propres au client sont à la fin de chaque langue.
+- **Accessibilité** : un seul `<h1>`, `<main id="main">`, lien d'évitement, tableau de données sous chaque graphique, statut `role="status"` pour les mises à jour en direct, animations des graphiques coupées avec `prefers-reduced-motion`.
+
+## Hors périmètre
+
+- Authentification par jeton (JWT, Duende IdentityServer) : issue #45. `apiFetch` et le hub SignalR utilisent déjà le jeton dès qu'un fournisseur est branché.
+- Liens « Générer un rapport » et « Acheter des crédits » : ils seront ajoutés avec les pages des issues #20 et #36.
+- Hébergement de `dist/` en production.
