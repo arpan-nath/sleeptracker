@@ -81,6 +81,7 @@ builder.Services.AddScoped<IUserClock, UserClock>();
 builder.Services.AddScoped<IArticleService, ArticleService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+builder.Services.AddScoped<ICreditService, CreditService>();
 // Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
 builder.Services.AddSingleton<RouteAvailability>();
 // Score de Sommeil : barème lu dans la section "Scoring" de appsettings.json, validé au démarrage.
