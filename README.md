@@ -88,3 +88,5 @@ project_sleeptracker/
 # Démarrer en local
 
 Chaque développeur a sa propre base SQL Server dans Docker. Avant le premier `dotnet run`, suivre le guide [Base de données locale (SQL Server dans Docker)](documentation/setup-base-de-donnees.md) : fichier `.env`, `docker compose up -d`, puis chaîne de connexion dans `dotnet user-secrets`.
+
+Pour travailler sur le backend et préparer les contrôleurs API destinés à React, consulter le guide [Services et DTO du backend](documentation/services-et-dto.md) : contrats disponibles, résultats de validation et responsabilités des contrôleurs.
