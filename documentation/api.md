@@ -11,7 +11,7 @@ En développement (`dotnet run --project sleeptracker`) :
 | Swagger UI | <http://localhost:5175/swagger> |
 | Document OpenAPI | <http://localhost:5175/openapi/v1.json> |
 
-Swagger n'est pas exposé en production. Il décrit chaque endpoint, ses paramètres, ses corps JSON et ses codes d'erreur.
+Swagger n’est exposé qu’en développement (et dans les tests d’intégration). Il décrit chaque endpoint, ses paramètres, ses corps JSON et ses codes d'erreur.
 
 ## Authentification
 

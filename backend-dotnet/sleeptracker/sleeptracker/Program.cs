@@ -121,7 +121,7 @@ builder.Services.AddHostedService<SmtpStatusLogger>();
 builder.Services.AddSingleton<BackgroundTaskQueue>();
 builder.Services.AddSingleton<IBackgroundTaskQueue>(sp => sp.GetRequiredService<BackgroundTaskQueue>());
 builder.Services.AddHostedService<QueuedTaskWorker>();
-// Web API (/api) : erreurs ProblemDetails, document OpenAPI et Swagger UI hors production (voir documentation/api.md)
+// Web API (/api) : erreurs ProblemDetails ; document OpenAPI et Swagger UI en développement (voir documentation/api.md)
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);
 
