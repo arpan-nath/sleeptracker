@@ -1,0 +1,30 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using sleeptracker.Models.ViewModels.Credits;
+using sleeptracker.Services;
+using sleeptracker.Services.Payments;
+
+namespace sleeptracker.Controllers;
+
+[Authorize]
+public sealed class CreditsController(ICreditService credits, IOptions<StripeOptions> stripe) : Controller
+{
+    public const string ErrorKey = "CreditsError";
+
+    [HttpGet]
+    public async Task<IActionResult> Index(string? payment, CancellationToken cancellationToken = default)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
+        var available = true;
+        try { stripe.Value.ValidateCheckout(); stripe.Value.ValidateWebhook(); }
+        catch (PaymentConfigurationException) { available = false; }
+
+        // Ces paramètres signalent seulement le retour du navigateur, jamais un paiement vérifié.
+        var notice = TempData[ErrorKey] is string error && error is "unavailable" or "package"
+            ? error : payment switch { "returned" => "returned", "canceled" => "canceled", _ => null };
+        return View(new CreditsViewModel(await credits.GetAsync(userId, cancellationToken), available, notice));
+    }
+}

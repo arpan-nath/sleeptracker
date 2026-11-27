@@ -12,6 +12,7 @@ public sealed class StripeCheckoutGateway(IOptions<StripeOptions> options, IStri
     {
         var config = options.Value;
         config.ValidateCheckout();
+        config.ValidateWebhook();
         var sessions = new SessionService(client ?? new StripeClient(config.SecretKey));
         var session = await sessions.CreateAsync(new SessionCreateOptions
         {

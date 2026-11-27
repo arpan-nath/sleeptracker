@@ -18,16 +18,23 @@ public sealed class PaymentsController(IPaymentService payments, ILogger<Payment
         try
         {
             var checkout = await payments.CreateCheckoutAsync(userId, packageId, cancellationToken);
-            return checkout is null ? NotFound() : Redirect(checkout.Url);
+            if (checkout is null)
+            {
+                TempData[CreditsController.ErrorKey] = "package";
+                return RedirectToAction("Index", "Credits");
+            }
+            return Redirect(checkout.Url);
         }
         catch (PaymentConfigurationException)
         {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+            TempData[CreditsController.ErrorKey] = "unavailable";
+            return RedirectToAction("Index", "Credits");
         }
         catch (Stripe.StripeException)
         {
             logger.LogWarning("Création de session Checkout indisponible.");
-            return StatusCode(StatusCodes.Status502BadGateway);
+            TempData[CreditsController.ErrorKey] = "unavailable";
+            return RedirectToAction("Index", "Credits");
         }
     }
 

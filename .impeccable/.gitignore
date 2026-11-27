@@ -1,0 +1,4 @@
+# Captures et configuration locale de vérification, hors livrables applicatifs.
+review/
+mocks/
+config.local.json

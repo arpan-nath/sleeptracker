@@ -1,0 +1,120 @@
+@using System.Globalization
+@using System.Text.Json
+@using sleeptracker.Enums
+@model sleeptracker.Models.ViewModels.Credits.CreditsViewModel
+@{
+    ViewData["Title"] = Localizer["My credits"].Value;
+    string Number(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
+    string TypeLabel(CreditTransactionType type) => Localizer[type switch
+    {
+        CreditTransactionType.FreeGrant => "Welcome credits",
+        CreditTransactionType.Purchase => "Purchase",
+        CreditTransactionType.Spend => "Report",
+        _ => "Other transaction"
+    }].Value;
+    var text = JsonSerializer.Serialize(new { redirecting = Localizer["Opening Stripe…"].Value });
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/credits.css" asp-append-version="true" />
+}
+<div class="container-xxl st-credits">
+    <header class="st-credits__head d-flex flex-column flex-md-row justify-content-between gap-4">
+        <div>
+            <h1 class="st-credits__title">@Localizer["My credits"]</h1>
+            <p class="st-credits__intro">@Localizer["One credit gives you one premium report: PDF, recommendations and an AI summary."]</p>
+        </div>
+        <div class="st-credits__balance" aria-labelledby="st-balance-label">
+            <p id="st-balance-label" class="st-credits__muted mb-1">@Localizer["Current balance"]</p>
+            <p class="st-credits__balance-value mb-0">@Number(Model.Overview.Balance)</p>
+            <p class="st-credits__muted mb-0">@Localizer["credits available"]</p>
+        </div>
+    </header>
+
+    @if (Model.Notice is not null)
+    {
+        <div class="st-credits__notice" role="status">
+            <p class="mb-2">@Localizer[Model.Notice switch
+            {
+                "returned" => "Back from Stripe. Your credits will appear once your payment is confirmed. Refresh your balance if needed.",
+                "canceled" => "You are back from checkout. Check your balance and transaction history before starting another purchase.",
+                "package" => "This offer is no longer available. Choose an available offer below.",
+                _ => "We could not open checkout. Please try again later."
+            }]</p>
+            <a asp-controller="Credits" asp-action="Index" class="btn btn-st-ghost">@Localizer["Refresh balance"]</a>
+        </div>
+    }
+
+    <section aria-labelledby="st-topup-title" class="st-credits__purchase">
+        <h2 id="st-topup-title" class="st-credits__heading">@Localizer["Add credits"]</h2>
+        @if (Model.Overview.Packages.Count == 0)
+        {
+            <p class="st-credits__panel st-credits__muted">@Localizer["No credit package is available at the moment. Please check back later."]</p>
+        }
+        else
+        {
+            @if (!Model.CheckoutAvailable)
+            {
+                <p id="st-checkout-unavailable" class="st-credits__muted">@Localizer["Purchases are temporarily unavailable. Your existing credits remain available."]</p>
+            }
+            @foreach (var package in Model.Overview.Packages)
+            {
+                <div class="st-credits__panel st-credits__offer d-flex flex-column flex-md-row justify-content-between gap-4">
+                    <div>
+                        <p class="st-credits__package mb-2">@Localizer["{0} credits", Number(package.Credits)]</p>
+                        <p class="st-credits__muted mb-0">@Localizer["Use your credits when you generate a premium report."]</p>
+                    </div>
+                    <form asp-controller="Payments" asp-action="Checkout" method="post" data-st-checkout>
+                        <input type="hidden" name="packageId" value="@package.Id" />
+                        <p class="st-credits__price mb-3">@Localizer["{0} USD", package.PriceUsd.ToString("N2", CultureInfo.CurrentCulture)]</p>
+                        <button type="submit" class="btn btn-st" disabled="@(!Model.CheckoutAvailable)"
+                                aria-describedby="@(!Model.CheckoutAvailable ? "st-checkout-unavailable" : null)">
+                            @Localizer["Buy {0} credits", Number(package.Credits)]
+                        </button>
+                        <p class="st-credits__muted st-credits__payment-note mt-2 mb-0">@Localizer["Checkout is handled by Stripe."]</p>
+                    </form>
+                </div>
+            }
+        }
+        <p data-st-checkout-status class="st-credits__muted mt-2 mb-0" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="st-history-title">
+        <h2 id="st-history-title" class="st-credits__heading">@Localizer["Transaction history"]</h2>
+        @if (Model.Overview.Transactions.Count == 0)
+        {
+            <div class="st-credits__panel">
+                <p class="fw-semibold mb-1">@Localizer["No transactions yet"]</p>
+                <p class="st-credits__muted mb-0">@Localizer["Your credit purchases and use will appear here."]</p>
+            </div>
+        }
+        else
+        {
+            <div class="st-credits__panel st-credits__history" tabindex="0" role="region" aria-labelledby="st-history-title">
+                <table class="st-credits__table">
+                    <caption class="visually-hidden">@Localizer["Credit transactions, newest first. Dates are shown in UTC."]</caption>
+                    <thead><tr>
+                        <th scope="col">@Localizer["Date (UTC)"]</th>
+                        <th scope="col">@Localizer["Type"]</th>
+                        <th scope="col" class="st-credits__number">@Localizer["Change"]</th>
+                        <th scope="col" class="st-credits__number">@Localizer["Balance"]</th>
+                    </tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Overview.Transactions)
+                    {
+                        <tr>
+                            <td><time datetime="@item.CreatedAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@item.CreatedAt.ToString("d MMM yyyy", CultureInfo.CurrentCulture)</time></td>
+                            <td>@TypeLabel(item.Type)</td>
+                            <td class="st-credits__number">@(item.Amount > 0 ? "+" : "")@Number(item.Amount)</td>
+                            <td class="st-credits__number fw-semibold">@Number(item.Balance)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+@section Scripts {
+    <script type="application/json" id="st-credits-text">@Html.Raw(text)</script>
+    <script src="~/js/pages/credits.js" asp-append-version="true"></script>
+}

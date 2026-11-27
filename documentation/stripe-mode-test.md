@@ -10,8 +10,8 @@ Depuis `backend-dotnet/sleeptracker/`, configurer les valeurs suivantes dans les
 | --- | --- |
 | `Stripe:SecretKey` | Clé secrète de test du compte Stripe, préfixe `sk_test_` ou `rk_test_`. |
 | `Stripe:WebhookSecret` | Secret de signature `whsec_…` fourni par le listener local ou par la destination webhook. |
-| `Stripe:SuccessUrl` | URL absolue d’une page de retour existante, par exemple `https://localhost:7073/Dashboard`. |
-| `Stripe:CancelUrl` | URL absolue de retour après abandon, par exemple `https://localhost:7073/Dashboard`. |
+| `Stripe:SuccessUrl` | URL absolue d’une page de retour existante, par exemple `https://localhost:7073/Credits?payment=returned`. |
+| `Stripe:CancelUrl` | URL absolue de retour après abandon, par exemple `https://localhost:7073/Credits?payment=canceled`. |
 
 Utiliser `dotnet user-secrets set <clé> <valeur> --project sleeptracker`. Ne pas mettre les secrets dans `appsettings.json`, les logs ou le dépôt. En environnement hébergé, utiliser les variables `Stripe__SecretKey`, `Stripe__WebhookSecret`, `Stripe__SuccessUrl` et `Stripe__CancelUrl`.
 
@@ -31,12 +31,12 @@ Le retour arrière rétablit la liste de types 0, 1 et 2 : il échouera si de no
 
 | Endpoint | Protection et comportement |
 | --- | --- |
-| `POST /Credits/Checkout` | Utilisateur connecté et jeton antiforgery. Reçoit `packageId` dans le formulaire ; redirige vers Checkout après sauvegarde de la commande. 404 si le forfait actif ou le compte actif est introuvable. |
+| `POST /Credits/Checkout` | Utilisateur connecté et jeton antiforgery. Reçoit `packageId` dans le formulaire ; redirige vers Checkout après sauvegarde de la commande. Retour sur `/Credits` avec un message si l’offre n’est plus disponible ou si Checkout ne peut pas être ouvert. |
 | `POST /payments/stripe/webhook` | Corps JSON brut et en-tête `Stripe-Signature`. Aucun cookie ni jeton antiforgery ; la signature authentifie Stripe. Taille maximale du corps : 1 Mio. |
 
-Le contrôleur Checkout est un adaptateur MVC pour le futur formulaire Razor. Les contrôleurs API pourront appeler `IPaymentService.CreateCheckoutAsync` et retourner le `CheckoutDto` en JSON après leur propre authentification et leur protection contre les requêtes forgées.
+Le contrôleur Checkout est un adaptateur MVC utilisé par le formulaire Razor de `/Credits`. Les contrôleurs API pourront appeler `IPaymentService.CreateCheckoutAsync` et retourner le `CheckoutDto` en JSON après leur propre authentification et leur protection contre les requêtes forgées.
 
-L’application ne possède pas encore la page Razor des crédits. Pour vérifier le POST avant cette intégration, utiliser un client authentifié avec les cookies de session et le jeton antiforgery d’un formulaire existant ; envoyer le jeton dans `__RequestVerificationToken` avec `packageId=1`. Un appel anonyme ou sans antiforgery doit être refusé. Les seuls paramètres métier acceptés sont ceux du contrat : le prix, les crédits et l’identifiant utilisateur sont déterminés côté serveur.
+Se connecter puis ouvrir `/Credits` (également accessible depuis le menu du compte). La page affiche les données de `ICreditService`. Le bouton est désactivé si la configuration Stripe est incomplète ; un historique vide et l’absence de forfait actif ont chacun leur message. Les textes sont localisés en français, anglais et espagnol. Un POST anonyme ou sans jeton antiforgery doit être refusé. Le prix, les crédits et l’identifiant utilisateur sont déterminés côté serveur.
 
 Une visite de l’URL de succès n’ajoute aucun crédit et ne prouve pas que le webhook a fini. La page doit relire le solde. Un retour par l’URL d’abandon ne marque pas immédiatement la commande comme annulée : le paiement peut encore être repris jusqu’à l’expiration de la session.
 

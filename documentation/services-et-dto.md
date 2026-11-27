@@ -12,7 +12,7 @@ Dans `backend-dotnet/sleeptracker/sleeptracker/` :
 | `Data/` et `Migrations/` | Configuration EF Core et évolution de la base. |
 | `DTOs/` | Commandes d’entrée, données de sortie et résultats des services. |
 | `Services/` | Validation métier, accès aux données et orchestration. |
-| `Models/ViewModels/` | Modèles de formulaires et de pages MVC. |
+| `ViewModels/` | Modèles de formulaires et de pages MVC. |
 | `Controllers/Mvc/` | Adaptation HTTP et affichage Razor. |
 | `Areas/Identity/Pages/Account/` | Pages Identity, connexion et déconnexion. |
 
@@ -82,7 +82,7 @@ Les DTO C# ne constituent pas une API consommable directement par React. Il rest
 
 Le service de lecture des crédits est disponible : historique trié par date décroissante puis identifiant décroissant, solde issu de la première transaction, forfaits actifs lus depuis `CreditPackage`. Sans transaction, le solde vaut zéro. Les identifiants vides sont refusés ; l’appelant doit fournir l’identité authentifiée.
 
-Le backend Stripe Checkout, le webhook de crédit et la migration de la contrainte de type sont implémentés dans l’issue #36. Voir [la configuration Stripe de test](stripe-mode-test.md). La page Razor de crédits et son bouton d’achat restent à intégrer. Les services de rapports et de gestion du profil restent à développer. Le crédit de bienvenue et la lecture du solde dans le tableau de bord existent déjà. Les services d’articles et de matériel couvrent la consultation publique ; leurs opérations d’administration et d’interaction restent à compléter selon les issues correspondantes.
+Le backend Stripe Checkout, le webhook de crédit et la migration de la contrainte de type sont implémentés dans l’issue #36. Voir [la configuration Stripe de test](stripe-mode-test.md). La page Razor `/Credits` affiche le solde, les forfaits actifs et l’historique. Son formulaire protégé par antiforgery ouvre Stripe ; les retours de paiement n’annoncent pas de crédit à partir de l’URL seule. Les services de rapports et de gestion du profil restent à développer. Le crédit de bienvenue et la lecture du solde dans le tableau de bord existent déjà. Les services d’articles et de matériel couvrent la consultation publique ; leurs opérations d’administration et d’interaction restent à compléter selon les issues correspondantes.
 
 ## Vérification
 

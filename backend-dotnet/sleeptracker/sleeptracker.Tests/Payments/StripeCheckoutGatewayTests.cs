@@ -82,6 +82,15 @@ public sealed class StripeCheckoutGatewayTests
         Assert.Throws<PaymentConfigurationException>(() => new StripeCheckoutGateway(Options.Create(new StripeOptions())).Verify("", ""));
     }
 
+    [Fact]
+    public async Task Checkout_refuse_si_le_secret_du_webhook_manque()
+    {
+        var config = Config;
+        config.WebhookSecret = "";
+        await Assert.ThrowsAsync<PaymentConfigurationException>(() =>
+            new StripeCheckoutGateway(Options.Create(config)).CreateAsync(new(1, "Forfait", 30, 10)));
+    }
+
     private sealed class StripeHandler : HttpMessageHandler
     {
         public string Body { get; private set; } = "";
