@@ -1,0 +1,91 @@
+/* documentation/templates/home-variantes/tokens-proposes.css
+   PROPOSITIONS — à valider en équipe avant de passer dans shared/variables.css.
+   Contient les seules valeurs écrites en dur des trois variantes de la page d'accueil :
+   - les tokens « nuit » (sections qui restent sombres dans les deux thèmes) ;
+   - les tokens de ciel de la variante C ;
+   - les polices proposées par variante (attribut data-st-variant sur <html>).
+   Charger APRÈS ../../shared/variables.css et AVANT le CSS de la variante. */
+
+/* ---------- Nuit : identique en clair et en sombre ---------- */
+:root,
+:root[data-bs-theme="light"],
+:root[data-bs-theme="dark"] {
+    --st-night: #12141c;              /* = --bs-body-bg du thème sombre */
+    --st-night-raised: #1a1d28;       /* = --bs-secondary-bg du thème sombre */
+    --st-night-line: rgba(243, 244, 246, .14);
+    --st-night-text: #f3f4f6;
+    --st-night-muted: #b4bccb;        /* 9,6:1 sur --st-night */
+    --st-night-accent: #e8805e;       /* = --bs-link-hover-color sombre, 6,6:1 sur --st-night */
+    --st-night-data: #9d86f2;         /* = --st-data du thème sombre */
+
+    /* Variante C : couleurs du ciel interpolées pendant le défilement */
+    --st-sky-dusk: #f3b49a;
+    --st-sky-night: #12141c;
+    --st-sky-dawn: #fde9dd;
+
+    /* Rayon des grands panneaux (variante B) */
+    --st-radius-panel: 28px;
+    --st-radius-tile: 22px;
+}
+
+/* ---------- Tokens déjà présents dans wwwroot/css/variables.css (socle #16) ----------
+   mais pas encore dans documentation/templates/shared/variables.css : recopiés ici pour que
+   les templates s'affichent comme dans l'app. À supprimer quand shared/variables.css sera à jour. */
+:root,
+:root[data-bs-theme="light"] {
+    --st-card-bg: var(--bs-secondary-bg);
+    --st-card-radius: 16px;
+    --st-card-pad: clamp(18px, 2.2vw, 26px);
+    --st-card-shadow: 0 10px 30px rgba(217, 100, 67, .08), 0 2px 8px rgba(15, 23, 42, .04);
+    --st-gap: clamp(16px, 2vw, 24px);
+    --st-data: #7c5cdb;
+    --st-track: #ece8f1;
+    --st-chart-grid: #eeebf2;
+    --st-on-brand: #fff;
+    --st-radius-control: 12px;
+    --st-touch: 44px;
+}
+:root[data-bs-theme="dark"] {
+    --st-card-bg: var(--bs-secondary-bg);
+    --st-card-radius: 16px;
+    --st-card-pad: clamp(18px, 2.2vw, 26px);
+    --st-card-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+    --st-gap: clamp(16px, 2vw, 24px);
+    --st-data: #9d86f2;
+    --st-track: #2a2f3d;
+    --st-chart-grid: #262a37;
+    --st-on-brand: #fff;
+    --st-radius-control: 12px;
+    --st-touch: 44px;
+}
+
+/* ---------- Polices proposées ---------- */
+/* A — Veille : Geist (texte et titres) + Geist Mono (mesures et valeurs uniquement) */
+html[data-st-variant="veille"],
+html[data-st-variant="veille"][data-bs-theme] {
+    --st-font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font-brand: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font-data: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --bs-body-font-family: var(--st-font);
+    --font-body: var(--st-font);   /* ancienne variable encore utilisée par .btn dans shared/components.css */
+}
+
+/* B — Lucide : Figtree en graisses légères */
+html[data-st-variant="lucide"],
+html[data-st-variant="lucide"][data-bs-theme] {
+    --st-font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font-brand: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font-data: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-body-font-family: var(--st-font);
+    --font-body: var(--st-font);
+}
+
+/* C — Une nuit : polices actuelles de l'équipe (Fraunces + Inter, issue #24), seulement plus petites */
+html[data-st-variant="nuit"],
+html[data-st-variant="nuit"][data-bs-theme] {
+    --st-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --st-font-brand: "Fraunces", Georgia, serif;
+    --st-font-data: var(--st-font);
+    --bs-body-font-family: var(--st-font);
+    --font-body: var(--st-font);
+}

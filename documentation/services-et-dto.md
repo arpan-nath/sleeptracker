@@ -85,7 +85,10 @@ La file garde au plus 100 tâches ; au-delà, `EnqueueAsync` attend qu’une pla
 
 Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite la connexion et la mise à jour de la dernière connexion. Le futur parcours API devra définir son mécanisme d’authentification. Ne pas journaliser la commande d’inscription ni ses mots de passe.
 
-## Responsabilités des futurs contrôleurs API
+## Responsabilités des contrôleurs API
+
+Les contrôleurs de `Controllers/Api/` (issue #43, voir [le guide de l’API](api.md)) appliquent ces règles ; tout nouveau contrôleur API doit les suivre.
+
 
 1. Authentifier les opérations personnelles et obtenir `userId` depuis l’identité authentifiée, jamais depuis une valeur libre fournie par React. Les services filtrent leurs requêtes par cet identifiant, mais n’authentifient pas l’appelant.
 2. Convertir les données HTTP en commandes et appeler le service correspondant. Les dates et heures mal formées doivent être rejetées lors de la lecture de la requête.
@@ -94,11 +97,11 @@ Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite
 5. Protéger les opérations administratives par rôle. Le recalcul complet actuel est réservé au rôle `SuperAdmin` dans `AdminScoresController`.
 6. Transmettre le `CancellationToken` de la requête aux méthodes asynchrones des services. Le suivi du sommeil, les habitudes et l’horloge le transmettent aux accès EF Core ; les écritures de suivi le transmettent aussi au recalcul des scores. Une annulation après l’enregistrement ne revient pas sur les données déjà enregistrées et peut interrompre le recalcul ou la notification : relire les données avant de réessayer une écriture dont le résultat est incertain.
 
-`CalculateDurationAsync` fournit un aperçu de durée ; la validation complète d’une nuit a lieu dans `SaveAsync`. Le futur endpoint d’aperçu doit vérifier ses paramètres.
+`CalculateDurationAsync` fournit un aperçu de durée ; la validation complète d’une nuit a lieu dans `SaveAsync`. L’endpoint d’aperçu (`GET /api/sleep-entries/duration`) vérifie ses paramètres avec les mêmes bornes que l’enregistrement.
 
 ## Travail restant au-delà du rangement
 
-Les DTO C# ne constituent pas une API consommable directement par React. Il reste à créer les endpoints, définir leurs réponses JSON et intégrer l’authentification du frontend.
+Les nuits, les habitudes et le tableau de bord sont exposés sous `/api` (voir [le guide de l’API](api.md)). Il reste à intégrer l’authentification par jeton (JWT) du frontend React.
 
 Les services applicatifs de crédits et paiements, de rapports et de gestion du profil restent à développer. Le crédit de bienvenue et la lecture du solde dans le tableau de bord existent déjà. Les services d’articles et de matériel couvrent la consultation publique ; leurs opérations d’administration et d’interaction restent à compléter selon les issues correspondantes.
 
