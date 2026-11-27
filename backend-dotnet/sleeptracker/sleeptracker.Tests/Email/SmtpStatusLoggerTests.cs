@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using sleeptracker.Services.Email;
+using sleeptracker.Tests.Support;
 
 namespace sleeptracker.Tests.Email;
 
