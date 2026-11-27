@@ -1,0 +1,101 @@
+# Architecture
+
+Ce guide sert à reprendre le projet : où se trouve quoi, et quelles règles respecter en ajoutant du code. Le détail des contrats de services est dans [services-et-dto.md](services-et-dto.md).
+
+## Vue d’ensemble
+
+```text
+Navigateur ── pages Razor (cookie Identity) ───────┐
+          └── client React /app/ (jeton d'accès) ──┤
+                                                   ▼
+          app ASP.NET Core (un seul projet, .NET 10)
+          ├── Controllers/Mvc   pages Razor
+          ├── Controllers/Api   /api (JSON)
+          ├── Hubs/ScoreHub     /hubs/score (SignalR)
+          ├── IdentityServer    /connect/*, /.well-known/* (Duende)
+          └── Services/         règles métier ── EF Core ── SQL Server
+                    ├── Email   MailKit ── SMTP (Mailpit en local)
+                    └── Background  file de tâches en mémoire
+```
+
+**Un seul projet ASP.NET Core** (`backend-dotnet/sleeptracker/sleeptracker/`) porte les pages Razor, l’API, le hub SignalR et IdentityServer. Ils partagent les mêmes services : une règle métier n’est écrite qu’une fois, quel que soit le client.
+
+## Dossiers du backend
+
+| Dossier | Rôle |
+|---|---|
+| `Models/`, `Enums/` | Entités persistées (fidèles au modèle du cahier des charges) et types métier |
+| `Data/` | `ApplicationDbContext`, configuration EF, données de référence (`HasData`), seed de développement, contexte des outils EF |
+| `Migrations/` | Migrations EF Core |
+| `DTOs/` | Contrats des services : commandes d’entrée, données de sortie, résultats (`SaveResult<TStatus>`, `FieldError`) |
+| `Services/` | Règles métier, validation, accès aux données, calcul du score, courriel, tâches en arrière-plan, IdentityServer |
+| `Controllers/Mvc/` | Pages Razor : lecture de la requête, appel d’un service, choix de la vue |
+| `Controllers/Api/` | Endpoints `/api` : même rôle, en JSON et ProblemDetails |
+| `Hubs/` | Hub SignalR des scores et identification de l’utilisateur SignalR |
+| `ViewModels/` | Modèles de formulaires et de pages Razor (namespace `sleeptracker.Models.ViewModels`) |
+| `Views/`, `Areas/Identity/` | Vues Razor ; pages Identity surchargées (connexion, inscription, déconnexion) |
+| `Resources/` | Textes localisés `SharedResource.{fr,en,es}.resx` (clé = texte anglais) |
+| `wwwroot/` | CSS (tokens, composants, pages), JS des pages ; aussi importés par le client React |
+
+## Règles
+
+Les trois premières sont vérifiées par des tests d’architecture (`sleeptracker.Tests/Architecture/`, NetArchTest) :
+
+1. **Les contrôleurs et les ViewModels ne dépendent jamais du `DbContext`** : ils appellent un service.
+2. **Le calcul du Score de Sommeil est pur** : `SleepScoreCalculator` ne dépend pas d’EF Core, et les mêmes entrées donnent toujours le même score.
+3. **MailKit reste derrière `IEmailSender`** : seul `Services/Email` en dépend.
+4. **Aucun calcul dans les contrôleurs ni dans les vues** : moyennes, durées et scores viennent des services. Le client React ne calcule rien non plus.
+5. **Les services valident avant d’écrire** et renvoient un statut avec des erreurs par champ (code stable et clé de localisation), jamais une exception pour une saisie invalide.
+6. **L’utilisateur vient de l’identité connectée** (cookie ou jeton), jamais d’une valeur envoyée par le client. Les services filtrent chaque requête par cet identifiant.
+7. **Le `CancellationToken` de la requête** est transmis aux services, puis à EF Core.
+8. **Aucun texte d’interface en dur** : `IStringLocalizer<SharedResource>`, avec la clé dans les trois `.resx`.
+9. **Aucun secret dans le dépôt** : user-secrets en local, variables d’environnement en déploiement.
+10. **Le score n’est jamais présenté comme un diagnostic médical.**
+
+## Flux principaux
+
+**Enregistrer une nuit**, depuis Razor ou `/api` :
+1. Le contrôleur appelle `ISleepTrackingService.SaveAsync(userId, commande)`.
+2. Le service valide la commande, puis enregistre la nuit.
+3. Il appelle `ISleepDataChangeHandler`, qui recalcule les scores concernés (`ISleepScoreService`) puis notifie l’utilisateur par SignalR (`ScoreUpdated`).
+4. Les pages ouvertes (Razor ou React) se mettent à jour sans rechargement.
+
+Un échec du recalcul est journalisé, mais n’annule pas l’enregistrement.
+
+**Traitements longs** (rapports, envois) : `IBackgroundTaskQueue.EnqueueAsync` les exécute hors de la requête, une portée DI par tâche, avec un journal de chaque échec.
+
+**Connexion** :
+- Les pages Razor utilisent le cookie Identity.
+- Le client React obtient un jeton par authorization code + PKCE auprès de Duende IdentityServer, hébergé dans l’app, qui renvoie vers la même page de connexion.
+- `/api` n’accepte que les jetons. Voir [authentification.md](authentification.md).
+
+## Configuration
+
+| Section | Rôle | Guide |
+|---|---|---|
+| `ConnectionStrings:DefaultConnection` | Base SQL Server (obligatoire) | [setup-base-de-donnees.md](setup-base-de-donnees.md) |
+| `Scoring` | Barème du score, validé au démarrage | [scoring/hypotheses-v0.md](scoring/hypotheses-v0.md) |
+| `Smtp` | Envoi de courriels (facultatif) | [setup-courriel.md](setup-courriel.md) |
+| `IdentityServer`, `Duende:IdentityServer:LicenseKey` | Clients, clés de signature, licence | [authentification.md](authentification.md) |
+| `DataProtection:KeysDirectory` | Clés de chiffrement des cookies en conteneur | [deploiement.md](deploiement.md) |
+
+Une clé inconnue dans `Scoring` ou `Smtp` bloque le démarrage : une faute de frappe ne passe pas inaperçue.
+
+## Client React
+
+`frontend-react/` reprend le tableau de bord en consommant `/api/dashboard`. Il réutilise les CSS de `wwwroot` et les traductions des `.resx`. Voir [frontend-react/README.md](../frontend-react/README.md).
+
+## Tests
+
+`backend-dotnet/sleeptracker/sleeptracker.Tests/` (xUnit) :
+
+| Dossier | Ce qui est testé |
+|---|---|
+| `Scoring/` | Calcul du score (barème, bornes, déterminisme), recalcul après un changement, configuration du barème |
+| `Validation/`, `Identity/` | Règles de saisie, inscription (transaction, 10 crédits offerts) |
+| `Dashboard/`, `Articles/`, `Equipment/` | Services de lecture, filtrés par utilisateur |
+| `Api/` | App complète (`WebApplicationFactory`, SQLite en mémoire) : codes HTTP, ProblemDetails, isolation entre utilisateurs, OpenAPI, `/health`, flux PKCE, client MCP |
+| `Email/`, `Background/`, `Hubs/` | Courriel (dont un envoi réel vers Mailpit s’il tourne), file de tâches, notifications SignalR |
+| `Architecture/` | Règles de dépendances ci-dessus |
+
+La CI (`.gitlab-ci.yml`) compile en Release et lance tous les tests sur chaque Merge Request et sur `main`.

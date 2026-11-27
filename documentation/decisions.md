@@ -1,0 +1,35 @@
+# Décisions prises
+
+Les choix qui ne se déduisent pas du code. Chaque décision renvoie à sa source. Les décisions encore ouvertes sont suivies dans l’issue #51, « Décisions produit en attente ».
+
+## Produit
+
+| Décision | Détail | Source |
+|---|---|---|
+| **Barème v0 du Score de Sommeil** | Les maximums viennent du cahier des charges (Durée 40, Qualité 30, Régularité 30). Les seuils, pentes et pénalités sont des décisions d’équipe, en attendant le barème du client, et se règlent dans la section `Scoring` sans toucher au code. Le Score d’Habitudes reste informatif. | [scoring/hypotheses-v0.md](scoring/hypotheses-v0.md) |
+| **Date d’une nuit = date du réveil** | Une seule nuit et une seule journée d’habitudes par utilisateur et par date. | [services-et-dto.md](services-et-dto.md) |
+| **Rédacteurs vérifiés** | Un utilisateur devient rédacteur après validation, par un admin, de sa candidature (motivation et CV en PDF). Ses articles ne sont publiés qu’après confirmation par un admin. | Décision du client, issues #41 et #42 |
+| **IA pour les rapports seulement** | L’IA rédige les recommandations des rapports premium à partir de chiffres déjà calculés par l’app. Elle ne calcule jamais le score et n’écrit plus d’articles (abandonné). | Cahier des charges 4.I ; issues #20 et #46 |
+| **Jamais un diagnostic médical** | Le score et les rapports sont présentés comme du suivi et de l’information. | Cahier des charges 8 |
+| **Crédits** | 10 crédits offerts à l’inscription ; un rapport coûte 1 crédit ; achat de 30 crédits pour 10 $ US (Stripe). | Cahier des charges 4.F ; issues #20 et #36 |
+
+## Technique
+
+| Décision | Détail | Source |
+|---|---|---|
+| **Un seul projet ASP.NET Core** | Razor, API, SignalR et IdentityServer partagent les mêmes services et DTO, sans projet Domain ni Infrastructure séparé. | Issue #29 ; [architecture.md](architecture.md) |
+| **Base locale par développeur** | SQL Server dans Docker sur chaque poste : une migration ne touche que sa propre base. | Issue #25 ; [setup-base-de-donnees.md](setup-base-de-donnees.md) |
+| **Migrations hors développement par bundle** | Aucune migration au démarrage hors développement : la CI construit un bundle EF, appliqué manuellement. | Issue #47 ; [deploiement.md](deploiement.md) |
+| **File de tâches en mémoire** | `Channel` + `BackgroundService`. Une file persistante ne serait utile qu’avec plusieurs instances de l’app. | Issue #34 |
+| **Courriel par MailKit, Mailpit en local** | Sans configuration SMTP, l’app démarre et l’envoi est désactivé. | Issue #33 ; [setup-courriel.md](setup-courriel.md) |
+| **`/api` par jeton seulement** | Duende IdentityServer dans l’app ; le client React passe par authorization code + PKCE, avec le jeton en mémoire ; le cookie reste pour Razor. | Issue #45 ; [authentification.md](authentification.md) |
+| **Client React sous `/app/`, même origine** | En développement, Vite relaie le reste vers l’app ASP.NET : pas de CORS. Le client réutilise les CSS et les traductions de l’app Razor. | Issue #44 ; [frontend-react/README.md](../frontend-react/README.md) |
+| **Branches vers `main`** | La branche `developpement` a été fusionnée dans `main` et supprimée le 26 novembre 2026 : les Merge Requests ciblent `main`. | Décision d’équipe du 26 novembre 2026 |
+
+## En attente (issue #51)
+
+- Rôle du serveur MCP : quels outils exposer (issue #46). Le client `sleeptrack-mcp` et sa portée existent déjà.
+- Articles des admins : publiés directement, ou confirmés comme ceux des rédacteurs.
+- Nouvelle candidature de rédacteur après un refus, et son délai.
+- Date de remise et format de la démonstration.
+- Licence Duende IdentityServer pour la production (édition Community ou autre) : voir [authentification.md](authentification.md).
