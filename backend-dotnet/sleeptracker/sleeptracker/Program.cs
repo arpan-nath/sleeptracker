@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -49,11 +50,19 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        "Chaîne de connexion 'DefaultConnection' introuvable. Configurer la base locale en suivant " +
-        "documentation/setup-base-de-donnees.md (Docker + dotnet user-secrets).");
+        "Chaîne de connexion 'DefaultConnection' introuvable. En local, suivre documentation/setup-base-de-donnees.md " +
+        "(Docker + dotnet user-secrets) ; en déploiement, définir ConnectionStrings__DefaultConnection " +
+        "(documentation/deploiement.md).");
 }
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+// /health : 200 quand la base répond, 503 sinon (sonde de l'hébergeur ou de l'orchestrateur, voir documentation/deploiement.md)
+builder.Services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>("database");
+// Clés de chiffrement des cookies (session, antiforgery) : en conteneur, les garder dans un dossier persistant
+// (DataProtection__KeysDirectory), sinon chaque redémarrage déconnecte tout le monde.
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("SleepTrack");
+if (builder.Configuration["DataProtection:KeysDirectory"] is { Length: > 0 } keysDirectory)
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysDirectory));
 builder.Services
     .AddIdentity<AppUser, IdentityRole>(o =>
     {
@@ -130,6 +139,11 @@ if (app.Environment.IsDevelopment())
 {
     await DatabaseSeeder.SeedAsync(app.Services);
 }
+else
+{
+    // Hors développement : aucune migration au démarrage (bundle de la CI), seulement les rôles Identity manquants
+    await DatabaseSeeder.EnsureRolesAsync(app.Services, app.Logger);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -157,6 +171,7 @@ app.MapControllerRoute(
 app.MapRazorPages()
     .WithStaticAssets();
 app.MapHub<ScoreHub>(ScoreHub.Path);
+app.MapHealthChecks("/health").AllowAnonymous();
 // Document OpenAPI (/openapi/v1.json) et Swagger UI (/swagger) : développement et tests d'intégration seulement
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {

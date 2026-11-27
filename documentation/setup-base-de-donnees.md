@@ -96,6 +96,8 @@ dotnet ef migrations add NomDeLaMigration --project sleeptracker
 
 Elle est appliquée à sa propre base au lancement suivant de l'app. Les autres la reçoivent avec le code, après le merge.
 
+`dotnet ef` utilise `Data/DesignTimeDbContextFactory.cs` (chaîne lue dans les user-secrets ou les variables d'environnement) : il ne démarre pas l'app. Hors développement, les migrations passent par un bundle construit par la CI : voir [deploiement.md](deploiement.md).
+
 ## Changer de mot de passe
 
 SQL Server n'applique `SQLSERVER_PASSWORD` qu'à la toute première création du volume. Modifier `.env` ensuite ne change rien. Pour changer de mot de passe :
