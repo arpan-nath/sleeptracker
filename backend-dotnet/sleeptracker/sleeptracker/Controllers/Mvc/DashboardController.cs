@@ -21,7 +21,7 @@ public class DashboardController(IDashboardService dashboard, IUserClock userClo
     [HttpGet]
     public async Task<IActionResult> Index(int period = DefaultPeriod, CancellationToken cancellationToken = default)
     {
-        var today = await userClock.GetTodayAsync(UserId);
+        var today = await userClock.GetTodayAsync(UserId, cancellationToken);
         return View(await dashboard.GetAsync(UserId, period, today, cancellationToken));
     }
 }

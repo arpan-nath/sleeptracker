@@ -26,11 +26,11 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
     [HttpGet]
     public async Task<IActionResult> Index(int? edit)
     {
-        var today = await userClock.GetTodayAsync(UserId);
+        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
         SleepEntryInputModel form;
         if (edit is not null)
         {
-            var entry = await sleepTracking.GetEntryAsync(UserId, edit.Value);
+            var entry = await sleepTracking.GetEntryAsync(UserId, edit.Value, HttpContext.RequestAborted);
             if (entry is null)
             {
                 TempData[StatusKey] = "This night no longer exists.";
@@ -58,11 +58,11 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
     public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] SleepEntryInputModel form)
     {
         // Date utilisée au réaffichage ; la validation de la date appartient au service.
-        var today = await userClock.GetTodayAsync(UserId);
+        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
 
         if (ModelState.IsValid)
         {
-            var result = await sleepTracking.SaveAsync(UserId, form.ToCommand());
+            var result = await sleepTracking.SaveAsync(UserId, form.ToCommand(), HttpContext.RequestAborted);
             switch (result.Status)
             {
                 case SleepEntrySaveResult.InvalidDuration:
@@ -95,7 +95,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await sleepTracking.DeleteAsync(UserId, id);
+        var deleted = await sleepTracking.DeleteAsync(UserId, id, HttpContext.RequestAborted);
         TempData[StatusKey] = deleted ? "Night deleted." : "This night no longer exists.";
         return RedirectToAction(nameof(Index));
     }
@@ -111,7 +111,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
 
     private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form, DateOnly today)
     {
-        var entries = (await sleepTracking.GetEntriesAsync(UserId)).Select(e => e.ToViewModel()).ToList();
+        var entries = (await sleepTracking.GetEntriesAsync(UserId, HttpContext.RequestAborted)).Select(e => e.ToViewModel()).ToList();
         return new SleepTrackingViewModel
         {
             Form = form,
@@ -130,7 +130,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         // Champs vides ou hors bornes pendant la saisie : l'aperçu reste dans les bornes du formulaire.
         var onset = Math.Clamp(sleepOnsetMinutes ?? 0, 0, SleepEntryInputModel.MaxSleepOnsetMinutes);
         var count = Math.Clamp(awakenings ?? 0, 0, SleepEntryInputModel.MaxAwakenings);
-        var duration = await sleepTracking.CalculateDurationAsync(UserId, bedtime.Value, wakeTime.Value, onset, count);
+        var duration = await sleepTracking.CalculateDurationAsync(UserId, bedtime.Value, wakeTime.Value, onset, count, HttpContext.RequestAborted);
         return duration.ToViewModel(isEstimate: sleepOnsetMinutes is null || awakenings is null);
     }
 }

@@ -70,7 +70,7 @@ Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite
 3. Traduire les résultats en réponses HTTP et définir un format d’erreurs commun. Les DTO de services ne fixent encore ni les routes ni les codes HTTP.
 4. Pour le tableau de bord, obtenir `today` avec `IUserClock`. Le service accepte 7, 30 ou 90 jours et remplace toute autre valeur par 7 avant de calculer la période. `DashboardPeriods` expose les choix partagés ; le DTO retourné indique la période effectivement utilisée.
 5. Protéger les opérations administratives par rôle. Le recalcul complet actuel est réservé au rôle `SuperAdmin` dans `AdminScoresController`.
-6. Transmettre le `CancellationToken` aux méthodes qui le prennent en charge. Les contrats de suivi du sommeil, d’habitudes et d’horloge n’en proposent pas encore.
+6. Transmettre le `CancellationToken` de la requête aux méthodes asynchrones des services. Le suivi du sommeil, les habitudes et l’horloge le transmettent aux accès EF Core ; les écritures de suivi le transmettent aussi au recalcul des scores. Une annulation après l’enregistrement ne revient pas sur les données déjà enregistrées et peut interrompre le recalcul ou la notification : relire les données avant de réessayer une écriture dont le résultat est incertain.
 
 `CalculateDurationAsync` fournit un aperçu de durée ; la validation complète d’une nuit a lieu dans `SaveAsync`. Le futur endpoint d’aperçu doit vérifier ses paramètres.
 

@@ -51,11 +51,69 @@ public sealed class EntryValidationTests : IDisposable
     private sealed class Changes : ISleepDataChangeHandler
     {
         public int Calls { get; private set; }
+        public CancellationToken LastToken { get; private set; }
         public Task HandleAsync(string userId, IReadOnlyCollection<DateOnly> dates, CancellationToken cancellationToken = default)
-        { Calls++; return Task.CompletedTask; }
+        { Calls++; LastToken = cancellationToken; return Task.CompletedTask; }
     }
     private static SaveSleepEntryCommand Night => new(null, Today, new(23, 0), new(7, 0), 0, 0, 10, 10, null);
     private static SaveHabitEntryCommand Day => new(null, Today, null, 0, 0, 0, 1, 0, null);
+
+    [Fact]
+    public async Task Annulation_avant_enregistrement_necrit_rien_et_ne_recalcule_pas()
+    {
+        using var source = new CancellationTokenSource();
+        source.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sleep.SaveAsync("toronto", Night, source.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => habits.SaveAsync("toronto", Day, source.Token));
+
+        Assert.Empty(await db.SleepEntries.ToListAsync());
+        Assert.Empty(await db.HabitEntries.ToListAsync());
+        Assert.Equal(0, changes.Calls);
+    }
+
+    [Fact]
+    public async Task Lectures_et_suppressions_observent_annulation_et_preservent_les_entrees()
+    {
+        await sleep.SaveAsync("toronto", Night);
+        await habits.SaveAsync("toronto", Day);
+        var nightId = await db.SleepEntries.Select(e => e.Id).SingleAsync();
+        var dayId = await db.HabitEntries.Select(e => e.Id).SingleAsync();
+        var calls = changes.Calls;
+        using var source = new CancellationTokenSource();
+        source.Cancel();
+        var token = source.Token;
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sleep.GetEntriesAsync("toronto", token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => habits.GetEntriesAsync("toronto", token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sleep.GetEntryAsync("toronto", nightId, token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => habits.GetEntryAsync("toronto", dayId, token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sleep.DeleteAsync("toronto", nightId, token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => habits.DeleteAsync("toronto", dayId, token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => clock.GetTodayAsync("toronto", token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sleep.CalculateDurationAsync("toronto", new(23, 0), new(7, 0), 0, 0, token));
+
+        Assert.Single(await db.SleepEntries.ToListAsync());
+        Assert.Single(await db.HabitEntries.ToListAsync());
+        Assert.Equal(calls, changes.Calls);
+    }
+
+    [Fact]
+    public async Task Enregistrements_et_suppressions_transmettent_le_jeton_au_recalcul()
+    {
+        using var source = new CancellationTokenSource();
+        var token = source.Token;
+
+        await sleep.SaveAsync("toronto", Night, token);
+        Assert.Equal(token, changes.LastToken);
+        await habits.SaveAsync("toronto", Day, token);
+        Assert.Equal(token, changes.LastToken);
+        await sleep.DeleteAsync("toronto", await db.SleepEntries.Select(e => e.Id).SingleAsync(), token);
+        Assert.Equal(token, changes.LastToken);
+        await habits.DeleteAsync("toronto", await db.HabitEntries.Select(e => e.Id).SingleAsync(), token);
+        Assert.Equal(token, changes.LastToken);
+        Assert.Equal(4, changes.Calls);
+    }
 
     public static IEnumerable<object[]> InvalidNights()
     {

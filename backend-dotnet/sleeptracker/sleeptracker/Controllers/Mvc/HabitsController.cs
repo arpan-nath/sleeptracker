@@ -26,11 +26,11 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
     [HttpGet("")]
     public async Task<IActionResult> Index(int? edit)
     {
-        var today = await userClock.GetTodayAsync(UserId);
+        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
         HabitEntryInputModel form;
         if (edit is not null)
         {
-            var entry = await habits.GetEntryAsync(UserId, edit.Value);
+            var entry = await habits.GetEntryAsync(UserId, edit.Value, HttpContext.RequestAborted);
             if (entry is null)
             {
                 TempData[StatusKey] = "This day no longer exists.";
@@ -59,11 +59,11 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] HabitEntryInputModel form)
     {
-        var today = await userClock.GetTodayAsync(UserId);
+        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
 
         if (ModelState.IsValid)
         {
-            var result = await habits.SaveAsync(UserId, form.ToCommand());
+            var result = await habits.SaveAsync(UserId, form.ToCommand(), HttpContext.RequestAborted);
             switch (result.Status)
             {
                 case HabitEntrySaveResult.InvalidInput:
@@ -94,14 +94,14 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await habits.DeleteAsync(UserId, id);
+        var deleted = await habits.DeleteAsync(UserId, id, HttpContext.RequestAborted);
         TempData[StatusKey] = deleted ? "Day deleted." : "This day no longer exists.";
         return RedirectToAction(nameof(Index));
     }
 
     private async Task<HabitsViewModel> BuildPageAsync(HabitEntryInputModel form, DateOnly today)
     {
-        var entries = (await habits.GetEntriesAsync(UserId)).Select(e => e.ToViewModel()).ToList();
+        var entries = (await habits.GetEntriesAsync(UserId, HttpContext.RequestAborted)).Select(e => e.ToViewModel()).ToList();
         return new HabitsViewModel
         {
             Form = form,

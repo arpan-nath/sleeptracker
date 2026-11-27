@@ -41,7 +41,7 @@ public sealed class SleepDataChangeTests : IDisposable
 
     private sealed class FixedUserClock : IUserClock
     {
-        public Task<DateOnly> GetTodayAsync(string userId) => Task.FromResult(Day.AddDays(100));
+        public Task<DateOnly> GetTodayAsync(string userId, CancellationToken cancellationToken = default) => Task.FromResult(Day.AddDays(100));
     }
 
     private ApplicationDbContext NewDb() => new SqliteApplicationDbContext(_dbOptions);

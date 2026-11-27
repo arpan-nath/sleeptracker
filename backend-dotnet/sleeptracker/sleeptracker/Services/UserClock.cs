@@ -7,12 +7,12 @@ namespace sleeptracker.Services;
 
 public class UserClock(ApplicationDbContext db, TimeProvider time, ILogger<UserClock> logger) : IUserClock
 {
-    public async Task<DateOnly> GetTodayAsync(string userId)
+    public async Task<DateOnly> GetTodayAsync(string userId, CancellationToken cancellationToken = default)
     {
         var timezone = await db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
             .Select(u => u.Timezone)
-            .SingleOrDefaultAsync();
+            .SingleOrDefaultAsync(cancellationToken);
 
         var zone = TimeZoneInfo.Utc;
         if (!string.IsNullOrWhiteSpace(timezone))
