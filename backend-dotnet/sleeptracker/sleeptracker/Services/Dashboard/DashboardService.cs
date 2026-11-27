@@ -19,6 +19,7 @@ public sealed class DashboardService(
 
     public async Task<DashboardDto> GetAsync(string userId, int period, DateOnly today, CancellationToken cancellationToken = default)
     {
+        period = DashboardPeriods.Normalize(period);
         var routine = options.Value.Routine;
         var from = today.AddDays(-(period - 1));
 

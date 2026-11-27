@@ -90,6 +90,39 @@ public sealed class DashboardServiceTests : IDisposable
         Assert.Equal((3, Day), (week.TotalNights, week.LastNightDate));
     }
 
+    [Theory]
+    [InlineData(7)]
+    [InlineData(30)]
+    [InlineData(90)]
+    public async Task Periode_acceptee_conserve_ses_bornes_inclusives(int period)
+    {
+        var first = Day.AddDays(-(period - 1));
+        await AddAsync(Night(first.AddDays(-1)), Night(first), Night(Day), Night(Day.AddDays(1)));
+
+        var dash = await GetAsync(period);
+
+        Assert.Equal(period, dash.Period);
+        Assert.Equal(new[] { first, Day }, dash.Nights.Select(n => n.Date));
+        Assert.Equal(2, dash.Summary.Nights);
+    }
+
+    [Theory]
+    [InlineData(int.MinValue)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(14)]
+    [InlineData(int.MaxValue)]
+    public async Task Periode_inconnue_utilise_sept_jours_meme_sans_controleur(int period)
+    {
+        await AddAsync(Night(Day.AddDays(-7)), Night(Day.AddDays(-6)), Night(Day));
+
+        var dash = await GetAsync(period);
+
+        Assert.Equal(7, dash.Period);
+        Assert.Equal(new[] { Day.AddDays(-6), Day }, dash.Nights.Select(n => n.Date));
+        Assert.Equal(2, dash.Summary.Nights);
+    }
+
     [Fact]
     public async Task Moyennes_et_regularite_de_la_periode()
     {

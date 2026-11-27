@@ -68,7 +68,7 @@ Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite
 1. Authentifier les opérations personnelles et obtenir `userId` depuis l’identité authentifiée, jamais depuis une valeur libre fournie par React. Les services filtrent leurs requêtes par cet identifiant, mais n’authentifient pas l’appelant.
 2. Convertir les données HTTP en commandes et appeler le service correspondant. Les dates et heures mal formées doivent être rejetées lors de la lecture de la requête.
 3. Traduire les résultats en réponses HTTP et définir un format d’erreurs commun. Les DTO de services ne fixent encore ni les routes ni les codes HTTP.
-4. Pour le tableau de bord, obtenir `today` avec `IUserClock`. Le contrôleur MVC accepte actuellement 7, 30 ou 90 jours et remplace toute autre valeur par 7. Cette restriction est encore dans le contrôleur MVC ; l’API devra la traiter aussi ou la déplacer dans une règle partagée.
+4. Pour le tableau de bord, obtenir `today` avec `IUserClock`. Le service accepte 7, 30 ou 90 jours et remplace toute autre valeur par 7 avant de calculer la période. `DashboardPeriods` expose les choix partagés ; le DTO retourné indique la période effectivement utilisée.
 5. Protéger les opérations administratives par rôle. Le recalcul complet actuel est réservé au rôle `SuperAdmin` dans `AdminScoresController`.
 6. Transmettre le `CancellationToken` aux méthodes qui le prennent en charge. Les contrats de suivi du sommeil, d’habitudes et d’horloge n’en proposent pas encore.
 
