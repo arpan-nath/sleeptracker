@@ -16,5 +16,15 @@ services:
     volumes:
       - sleeptracker-sql-data:/var/opt/mssql
 
+  # Serveur SMTP de test : capture les courriels envoyés par l'app, sans jamais les livrer.
+  # Boîte de réception : http://localhost:8025 (voir documentation/setup-courriel.md).
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    container_name: sleeptracker-mailpit
+
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # interface web et API
+
 volumes:
   sleeptracker-sql-data:
