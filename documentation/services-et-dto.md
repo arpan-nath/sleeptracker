@@ -32,8 +32,9 @@ Ces services sont déjà enregistrés dans `Program.cs`.
 | `ISleepScoreService` | Calculer et enregistrer un score, lire les scores d’une période (`SleepScoreDto`), recalculer tous les scores d’un utilisateur. |
 | `IRegistrationService` | Créer un compte avec `RegisterAccountCommand` et retourner `RegistrationResult`. |
 | `IUserClock` | Obtenir la date du jour dans le fuseau de l’utilisateur. |
+| `IEmailSender` | Envoyer un `EmailMessage` (texte, HTML et pièces jointes optionnels) et obtenir un `EmailSendStatus`. Voir [le guide du courriel](setup-courriel.md). |
 
-Les interfaces de suivi, de tableau de bord, d’articles, de matériel et d’horloge utilisent le namespace `sleeptracker.Services`. Les interfaces de scores et d’inscription utilisent respectivement `sleeptracker.Services.Scoring` et `sleeptracker.Services.Identity`.
+Les interfaces de suivi, de tableau de bord, d’articles, de matériel et d’horloge utilisent le namespace `sleeptracker.Services`. Les interfaces de scores, d’inscription et de courriel utilisent respectivement `sleeptracker.Services.Scoring`, `sleeptracker.Services.Identity` et `sleeptracker.Services.Email`.
 
 `ISleepScoreCalculator` est le moteur de calcul métier. Il travaille sur les modèles en interne ; les contrôleurs utilisent les services applicatifs. Les hypothèses de calcul sont décrites dans [le barème v0](scoring/hypotheses-v0.md).
 
