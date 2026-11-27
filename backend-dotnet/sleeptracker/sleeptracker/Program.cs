@@ -139,6 +139,11 @@ if (app.Environment.IsDevelopment())
 {
     await DatabaseSeeder.SeedAsync(app.Services);
 }
+else
+{
+    // Hors développement : aucune migration au démarrage (bundle de la CI), seulement les rôles Identity manquants
+    await DatabaseSeeder.EnsureRolesAsync(app.Services, app.Logger);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
