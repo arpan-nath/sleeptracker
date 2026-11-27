@@ -1,6 +1,6 @@
 // src/api/apiFetch.ts — appel commun à l'API (/api) : jeton d'accès, 401, erreurs ProblemDetails par champ.
-// Aujourd'hui la session est le cookie Identity (même origine grâce au proxy Vite). Le jeton JWT de l'issue #45
-// se branche avec setAccessTokenProvider : apiFetch l'ajoute alors en « Authorization: Bearer ».
+// /api n'accepte que les jetons d'accès (issue #45) : src/auth/auth.ts branche le jeton avec setAccessTokenProvider
+// (« Authorization: Bearer ») et la reconnexion avec setUnauthorizedHandler.
 
 /** Fournit le jeton d'accès courant, ou null sans jeton (session par cookie). */
 export type AccessTokenProvider = () => Promise<string | null> | string | null
@@ -15,9 +15,14 @@ export function getAccessToken(): Promise<string | null> {
   return Promise.resolve(accessTokenProvider())
 }
 
-/** Page de connexion de l'app ; on y revient sur la page courante une fois connecté. */
-export function loginUrl(returnUrl = window.location.pathname + window.location.search): string {
-  return `/Identity/Account/Login?ReturnUrl=${encodeURIComponent(returnUrl)}`
+/** Réaction à un 401 : par défaut la page de connexion de l'app, remplacée par la connexion OpenID Connect. */
+let unauthorizedHandler: () => Promise<void> | void = () => {
+  const returnUrl = window.location.pathname + window.location.search
+  window.location.assign(`/Identity/Account/Login?ReturnUrl=${encodeURIComponent(returnUrl)}`)
+}
+
+export function setUnauthorizedHandler(handler: () => Promise<void> | void): void {
+  unauthorizedHandler = handler
 }
 
 /**
@@ -59,7 +64,7 @@ async function readProblem(response: Response): Promise<Partial<ProblemBody>> {
 }
 
 /**
- * Appelle l'API et renvoie le corps JSON. Sans session (401), redirige vers la connexion et ne se résout jamais.
+ * Appelle l'API et renvoie le corps JSON. Sans jeton valide (401), lance la connexion et ne se résout jamais.
  * Toute autre erreur HTTP lève une ApiError ; une panne réseau lève l'erreur de fetch (TypeError).
  */
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -72,7 +77,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const response = await fetch(path, { ...init, headers, credentials: 'same-origin' })
 
   if (response.status === 401) {
-    window.location.assign(loginUrl())
+    void unauthorizedHandler()
     return new Promise<T>(() => {})
   }
   if (!response.ok) throw new ApiError(response.status, await readProblem(response))

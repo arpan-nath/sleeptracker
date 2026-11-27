@@ -37,14 +37,15 @@ export function useScoreLive(onUpdated: (scores: ScoreUpdatedMessage[]) => void)
       if (Array.isArray(scores) && scores.length > 0) handler.current(scores)
     })
 
-    let stopped = false
-    connection.start().catch(() => {
-      /* hub injoignable ou connexion refusée : la page garde ses chiffres */
-    })
+    // Démarrage au tour suivant : un montage aussitôt démonté (StrictMode en développement) n'ouvre aucune connexion
+    const timer = window.setTimeout(() => {
+      connection.start().catch(() => {
+        /* hub injoignable ou connexion refusée : la page garde ses chiffres */
+      })
+    }, 0)
 
     return () => {
-      if (stopped) return
-      stopped = true
+      window.clearTimeout(timer)
       void connection.stop().catch(() => {})
     }
   }, [])
