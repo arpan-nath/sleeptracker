@@ -2,13 +2,13 @@
 // aucune méthode appelable par le client. Chaque message va à un seul utilisateur (Clients.User), jamais à tous.
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
+using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Hubs;
 
-// Connexion par le cookie d'Identity ; l'utilisateur SignalR est le claim NameIdentifier (Id de AppUser).
-// TODO (phase 8) : accepter aussi un jeton JWT (client React) : JwtBearerEvents.OnMessageReceived qui lit
-// « access_token » dans la query string pour les requêtes vers /hubs/score.
-[Authorize]
+// Connexion par le cookie Identity (pages Razor) ou par un jeton d'accès avec la portée « sleeptrack.api »
+// (client React, ?access_token= recopié par HubAccessToken). L'utilisateur SignalR vient de UserIdProvider.
+[Authorize(Policy = ApiAuth.HubPolicy)]
 public class ScoreHub : Hub
 {
     public const string Path = "/hubs/score";

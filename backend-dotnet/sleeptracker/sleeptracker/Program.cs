@@ -1,5 +1,8 @@
 using System.Globalization;
+using Duende.IdentityServer;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -84,16 +87,56 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LoginPath = "/Identity/Account/Login";
     o.LogoutPath = "/Identity/Account/Logout";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
-    // /api : pas de redirection vers une page HTML, mais 401 (non connecté) ou 403 (rôle insuffisant) en ProblemDetails
-    var redirectToLogin = o.Events.OnRedirectToLogin;
-    var redirectToAccessDenied = o.Events.OnRedirectToAccessDenied;
-    o.Events.OnRedirectToLogin = ctx => ApiProblems.IsApiRequest(ctx.Request)
-        ? ApiProblems.WriteAsync(ctx.HttpContext, StatusCodes.Status401Unauthorized)
-        : redirectToLogin(ctx);
-    o.Events.OnRedirectToAccessDenied = ctx => ApiProblems.IsApiRequest(ctx.Request)
-        ? ApiProblems.WriteAsync(ctx.HttpContext, StatusCodes.Status403Forbidden)
-        : redirectToAccessDenied(ctx);
 });
+// Duende IdentityServer : jetons d'accès (JWT) pour /api, le hub et le futur serveur MCP. La connexion reste la page
+// Identity (/Identity/Account/Login) ; les pages Razor gardent le cookie. Voir documentation/authentification.md.
+var identityServer = builder.Configuration.GetSection(IdentityServerSettings.SectionName).Get<IdentityServerSettings>()
+                     ?? new IdentityServerSettings();
+builder.Services
+    .AddIdentityServer(o =>
+    {
+        o.UserInteraction.LoginUrl = "/Identity/Account/Login";
+        o.UserInteraction.LoginReturnUrlParameter = "ReturnUrl";
+        o.UserInteraction.LogoutUrl = "/Identity/Account/Logout";
+        o.Authentication.CheckSessionCookieSameSiteMode = SameSiteMode.Lax;
+        o.KeyManagement.KeyPath = string.IsNullOrWhiteSpace(identityServer.KeyPath)
+            ? Path.Combine(builder.Environment.ContentRootPath, "keys")
+            : identityServer.KeyPath;
+    })
+    .AddInMemoryIdentityResources(IdentityServerConfig.IdentityResources)
+    .AddInMemoryApiScopes(IdentityServerConfig.ApiScopes)
+    .AddInMemoryApiResources(IdentityServerConfig.ApiResources)
+    .AddInMemoryClients(IdentityServerConfig.Clients(identityServer).ToList())
+    .AddAspNetIdentity<AppUser>();
+// Les contrôleurs Razor lisent ClaimTypes.NameIdentifier : on le garde à côté de « sub » dans la session
+NameIdentifierClaimsFactory.Decorate(builder.Services);
+// AddAspNetIdentity passe les cookies en SameSite=None (session par iframe, non utilisée ici) : les navigateurs les
+// refusent alors sans HTTPS. On revient à Lax, comme avant IdentityServer.
+builder.Services.PostConfigure<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme,
+    o => o.Cookie.SameSite = SameSiteMode.Lax);
+// /api n'accepte que les jetons (validés localement, sans appel réseau) : un cookie seul y reçoit 401
+builder.Services.AddAuthentication()
+    .AddLocalApi(o => o.ExpectedScope = null)
+    .AddPolicyScheme(ApiAuth.Scheme, ApiAuth.Scheme,
+        o => o.ForwardDefault = IdentityServerConstants.LocalApi.AuthenticationScheme);
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy(ApiAuth.UserPolicy, p => p
+        .AddAuthenticationSchemes(ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireClaim("scope", ApiAuth.ApiScope));
+    o.AddPolicy(ApiAuth.McpPolicy, p => p
+        .AddAuthenticationSchemes(ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireClaim("scope", ApiAuth.McpScope));
+    o.AddPolicy(ApiAuth.HubPolicy, p => p
+        .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireAssertion(ctx => ctx.User.HasClaim("scope", ApiAuth.ApiScope)
+                                 || ctx.User.Identities.Any(i => i.AuthenticationType == IdentityConstants.ApplicationScheme)));
+});
+// Utilisateur SignalR : NameIdentifier (cookie) ou « sub » (jeton)
+builder.Services.AddSingleton<IUserIdProvider, UserIdProvider>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 // Services métier (EF Core, filtrés par utilisateur)
 builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
@@ -157,9 +200,14 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRequestLocalization();
+// /api : 401, 403, 404… sans corps reçoivent un ProblemDetails, comme les erreurs des contrôleurs
+app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseStatusCodePages());
 app.UseRouting();
 
-app.UseAuthentication();
+// Le client JavaScript de SignalR envoie le jeton dans la query string (?access_token=) pour les WebSockets
+app.Use(HubAccessToken.CopyToAuthorizationHeader);
+// UseIdentityServer inclut UseAuthentication
+app.UseIdentityServer();
 app.UseAuthorization();
 
 app.MapStaticAssets();
