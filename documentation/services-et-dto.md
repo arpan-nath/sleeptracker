@@ -12,7 +12,7 @@ Dans `backend-dotnet/sleeptracker/sleeptracker/` :
 | `Data/` et `Migrations/` | Configuration EF Core et évolution de la base. |
 | `DTOs/` | Commandes d’entrée, données de sortie et résultats des services. |
 | `Services/` | Validation métier, accès aux données et orchestration. |
-| `Models/ViewModels/` | Modèles de formulaires et de pages MVC. |
+| `ViewModels/` | Modèles de formulaires et de pages MVC. |
 | `Controllers/Mvc/` | Adaptation HTTP et affichage Razor. |
 | `Areas/Identity/Pages/Account/` | Pages Identity, connexion et déconnexion. |
 
@@ -31,6 +31,8 @@ Ces services sont déjà enregistrés dans `Program.cs`.
 | `IEquipmentService` | Lire le matériel, éventuellement filtré par catégorie (`EquipmentListDto`). |
 | `ISleepScoreService` | Calculer et enregistrer un score, lire les scores d’une période (`SleepScoreDto`), recalculer tous les scores d’un utilisateur. |
 | `IRegistrationService` | Créer un compte avec `RegisterAccountCommand` et retourner `RegistrationResult`. |
+| `IPaymentService` | Créer une session Checkout et traiter le webhook signé (`CheckoutDto`, `WebhookResult`). Namespace `sleeptracker.Services.Payments`. |
+| `ICreditService` | Lire le solde, l’historique personnel et les forfaits actifs (`CreditOverviewDto`). |
 | `IUserClock` | Obtenir la date du jour dans le fuseau de l’utilisateur. |
 | `IEmailSender` | Envoyer un `EmailMessage` (texte, HTML et pièces jointes optionnels) et obtenir un `EmailSendStatus`. Voir [le guide du courriel](setup-courriel.md). |
 | `IBackgroundTaskQueue` | Mettre en file un traitement long, exécuté hors de la requête HTTP. Voir « Tâches en arrière-plan » plus bas. |
@@ -103,7 +105,9 @@ Les contrôleurs de `Controllers/Api/` (issue #43, voir [le guide de l’API](ap
 
 Les nuits, les habitudes et le tableau de bord sont exposés sous `/api` (voir [le guide de l’API](api.md)). Ces routes exigent un jeton d’accès émis par Duende IdentityServer (voir [l’authentification](authentification.md)).
 
-Les services applicatifs de crédits et paiements, de rapports et de gestion du profil restent à développer. Le crédit de bienvenue et la lecture du solde dans le tableau de bord existent déjà. Les services d’articles et de matériel couvrent la consultation publique ; leurs opérations d’administration et d’interaction restent à compléter selon les issues correspondantes.
+Le service de lecture des crédits est disponible : historique trié par date décroissante puis identifiant décroissant, solde issu de la première transaction, forfaits actifs lus depuis `CreditPackage`. Sans transaction, le solde vaut zéro. Les identifiants vides sont refusés ; l’appelant doit fournir l’identité authentifiée.
+
+Le backend Stripe Checkout, le webhook de crédit et la migration de la contrainte de type sont implémentés dans l’issue #36. Voir [la configuration Stripe de test](stripe-mode-test.md). La page Razor `/Credits` affiche le solde, les forfaits actifs et l’historique. Son formulaire protégé par antiforgery ouvre Stripe ; les retours de paiement n’annoncent pas de crédit à partir de l’URL seule. Les services de rapports et de gestion du profil restent à développer. Le crédit de bienvenue et la lecture du solde dans le tableau de bord existent déjà. Les services d’articles et de matériel couvrent la consultation publique ; leurs opérations d’administration et d’interaction restent à compléter selon les issues correspondantes.
 
 ## Vérification
 

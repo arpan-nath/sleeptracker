@@ -919,6 +919,87 @@
   <data name="Complément" xml:space="preserve">
     <value>Supplement</value>
   </data>
+  <data name="One credit gives you one premium report: PDF, recommendations and an AI summary." xml:space="preserve">
+    <value>One credit gives you one premium report: PDF, recommendations and an AI summary.</value>
+  </data>
+  <data name="Current balance" xml:space="preserve">
+    <value>Current balance</value>
+  </data>
+  <data name="credits available" xml:space="preserve">
+    <value>credits available</value>
+  </data>
+  <data name="Back from Stripe. Your credits will appear once your payment is confirmed. Refresh your balance if needed." xml:space="preserve">
+    <value>Back from Stripe. Your credits will appear once your payment is confirmed. Refresh your balance if needed.</value>
+  </data>
+  <data name="You are back from checkout. Check your balance and transaction history before starting another purchase." xml:space="preserve">
+    <value>You are back from checkout. Check your balance and transaction history before starting another purchase.</value>
+  </data>
+  <data name="This offer is no longer available. Choose an available offer below." xml:space="preserve">
+    <value>This offer is no longer available. Choose an available offer below.</value>
+  </data>
+  <data name="We could not open checkout. Please try again later." xml:space="preserve">
+    <value>We could not open checkout. Please try again later.</value>
+  </data>
+  <data name="Refresh balance" xml:space="preserve">
+    <value>Refresh balance</value>
+  </data>
+  <data name="Add credits" xml:space="preserve">
+    <value>Add credits</value>
+  </data>
+  <data name="No credit package is available at the moment. Please check back later." xml:space="preserve">
+    <value>No credit package is available at the moment. Please check back later.</value>
+  </data>
+  <data name="Purchases are temporarily unavailable. Your existing credits remain available." xml:space="preserve">
+    <value>Purchases are temporarily unavailable. Your existing credits remain available.</value>
+  </data>
+  <data name="Use your credits when you generate a premium report." xml:space="preserve">
+    <value>Use your credits when you generate a premium report.</value>
+  </data>
+  <data name="{0} USD" xml:space="preserve">
+    <value>{0} USD</value>
+  </data>
+  <data name="Buy {0} credits" xml:space="preserve">
+    <value>Buy {0} credits</value>
+  </data>
+  <data name="Checkout is handled by Stripe." xml:space="preserve">
+    <value>Checkout is handled by Stripe.</value>
+  </data>
+  <data name="Transaction history" xml:space="preserve">
+    <value>Transaction history</value>
+  </data>
+  <data name="No transactions yet" xml:space="preserve">
+    <value>No transactions yet</value>
+  </data>
+  <data name="Your credit purchases and use will appear here." xml:space="preserve">
+    <value>Your credit purchases and use will appear here.</value>
+  </data>
+  <data name="Credit transactions, newest first. Dates are shown in UTC." xml:space="preserve">
+    <value>Credit transactions, newest first. Dates are shown in UTC.</value>
+  </data>
+  <data name="Date (UTC)" xml:space="preserve">
+    <value>Date (UTC)</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="Welcome credits" xml:space="preserve">
+    <value>Welcome credits</value>
+  </data>
+  <data name="Purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="Other transaction" xml:space="preserve">
+    <value>Other transaction</value>
+  </data>
+  <data name="Opening Stripe…" xml:space="preserve">
+    <value>Opening Stripe…</value>
+  </data>
   <data name="The values entered are not valid." xml:space="preserve">
     <value>The values entered are not valid.</value>
   </data>

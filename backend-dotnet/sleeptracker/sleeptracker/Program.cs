@@ -10,6 +10,7 @@ using sleeptracker.Data.Seed;
 using Microsoft.AspNetCore.Identity;
 using sleeptracker.Models;
 using sleeptracker.Services;
+using sleeptracker.Services.Payments;
 using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Email;
@@ -146,6 +147,10 @@ builder.Services.AddScoped<IUserClock, UserClock>();
 builder.Services.AddScoped<IArticleService, ArticleService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+builder.Services.AddScoped<ICreditService, CreditService>();
+builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
+builder.Services.AddScoped<IStripeCheckoutGateway, StripeCheckoutGateway>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 // Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
 builder.Services.AddSingleton<RouteAvailability>();
 // Score de Sommeil : barème lu dans la section "Scoring" de appsettings.json, validé au démarrage.

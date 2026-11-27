@@ -1,0 +1,32 @@
+/* Page crédits : système partagé du tableau de bord, clair et sombre. */
+.st-credits { padding-block: clamp(1.5rem, 4vw, 2.5rem) 3rem; }
+.st-credits__head, .st-credits__purchase { margin-bottom: 2rem; }
+.st-credits__title { margin: 0; font-family: var(--st-font-brand); font-weight: 700; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); line-height: 1.15; text-wrap: balance; }
+.st-credits__intro { margin: .75rem 0 0; max-width: 42rem; color: var(--st-muted); text-wrap: pretty; }
+.st-credits__heading { font-size: 1.2rem; font-weight: 700; margin: 0 0 1rem; }
+.st-credits__panel, .st-credits__balance { padding: var(--st-card-pad); border-radius: var(--st-card-radius); background: var(--st-card-bg); box-shadow: var(--st-card-shadow); min-width: 0; }
+.st-credits__balance { flex-shrink: 0; min-width: 12rem; }
+.st-credits__balance-value { font-size: 2.5rem; font-weight: 700; line-height: 1.2; font-family: var(--st-font); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.st-credits__muted { color: var(--st-muted); }
+.st-credits__package { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-credits__price { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-credits__offer { align-items: start; margin-bottom: 1rem; }
+.st-credits__offer > * { min-width: 0; }
+.st-credits__offer form { width: 100%; }
+.st-credits__offer .btn { width: 100%; }
+.st-credits .btn { min-height: var(--st-touch); white-space: normal; }
+.st-credits__payment-note { font-size: .875rem; }
+.st-credits__notice { padding: 1.25rem; margin-bottom: 2rem; border: 1px solid var(--st-control-border); border-radius: var(--st-card-radius); background: var(--st-soft); }
+.st-credits__history { overflow-x: auto; }
+.st-credits__table { width: 100%; border-collapse: collapse; }
+.st-credits__table th { color: var(--st-muted); font-weight: 600; }
+.st-credits__table th, .st-credits__table td { padding: .9rem .5rem; border-bottom: 1px solid var(--bs-border-color); vertical-align: middle; }
+.st-credits__table th:first-child, .st-credits__table td:first-child { padding-left: 0; width: 29%; }
+.st-credits__table th:last-child, .st-credits__table td:last-child { padding-right: 0; }
+.st-credits__table tr:last-child td { border-bottom: 0; }
+.st-credits__number { text-align: right; font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) {
+    .st-credits__offer { align-items: center; }
+    .st-credits__offer form { width: auto; min-width: 15rem; text-align: right; }
+    .st-credits__offer .btn { width: auto; }
+}
