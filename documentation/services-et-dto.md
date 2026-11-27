@@ -33,8 +33,9 @@ Ces services sont déjà enregistrés dans `Program.cs`.
 | `IRegistrationService` | Créer un compte avec `RegisterAccountCommand` et retourner `RegistrationResult`. |
 | `IUserClock` | Obtenir la date du jour dans le fuseau de l’utilisateur. |
 | `IEmailSender` | Envoyer un `EmailMessage` (texte, HTML et pièces jointes optionnels) et obtenir un `EmailSendStatus`. Voir [le guide du courriel](setup-courriel.md). |
+| `IBackgroundTaskQueue` | Mettre en file un traitement long, exécuté hors de la requête HTTP. Voir « Tâches en arrière-plan » plus bas. |
 
-Les interfaces de suivi, de tableau de bord, d’articles, de matériel et d’horloge utilisent le namespace `sleeptracker.Services`. Les interfaces de scores, d’inscription et de courriel utilisent respectivement `sleeptracker.Services.Scoring`, `sleeptracker.Services.Identity` et `sleeptracker.Services.Email`.
+Les interfaces de suivi, de tableau de bord, d’articles, de matériel et d’horloge utilisent le namespace `sleeptracker.Services`. Les interfaces de scores, d’inscription, de courriel et de tâches en arrière-plan utilisent respectivement `sleeptracker.Services.Scoring`, `sleeptracker.Services.Identity`, `sleeptracker.Services.Email` et `sleeptracker.Services.Background`.
 
 `ISleepScoreCalculator` est le moteur de calcul métier. Il travaille sur les modèles en interne ; les contrôleurs utilisent les services applicatifs. Les hypothèses de calcul sont décrites dans [le barème v0](scoring/hypotheses-v0.md).
 
@@ -57,6 +58,26 @@ Chaque erreur contient `Field` (nom du champ), `Code` (identifiant exploitable p
 Les lectures individuelles retournent `null` et les suppressions retournent `false` lorsque l’entrée est introuvable pour l’utilisateur. Les statuts `DuplicateDate` et `NotFound` peuvent avoir une liste d’erreurs vide : il faut toujours lire `Status`.
 
 Les services de suivi déclenchent déjà le recalcul des scores et les notifications SignalR après une modification. Le contrôleur ne doit pas les déclencher une deuxième fois. L’entrée peut être enregistrée même si le recalcul échoue : cet échec est journalisé et ne transforme pas l’enregistrement en échec.
+
+## Tâches en arrière-plan
+
+`IBackgroundTaskQueue.EnqueueAsync(name, work)` ajoute un traitement à une file en mémoire et retourne aussitôt son identifiant, sans attendre l’exécution. `QueuedTaskWorker` (un `BackgroundService`) exécute les tâches une à une :
+
+- chaque tâche reçoit un `IServiceProvider` venant d’une portée DI créée pour elle seule : y résoudre ses services (`ApplicationDbContext`, `IEmailSender`…). Ne jamais capturer dans le délégué un service de la requête ni le `HttpContext`, qui n’existent plus quand la tâche s’exécute ;
+- une tâche qui lève une exception est journalisée en `Error` avec son nom et son identifiant (`Tâche report-pdf (…) en échec.`), puis la suivante s’exécute : une erreur n’arrête ni le service ni l’app ;
+- le `CancellationToken` reçu est annulé à l’arrêt de l’app ;
+- `name` est un nom court du traitement (ex. `report-pdf`) : il apparaît dans les journaux, donc aucune donnée personnelle.
+
+```csharp
+var taskId = await queue.EnqueueAsync("report-email", async (services, ct) =>
+{
+    var sender = services.GetRequiredService<IEmailSender>();
+    var status = await sender.SendAsync(message, ct);
+    // lire status : Failed est déjà journalisé par IEmailSender
+}, cancellationToken);
+```
+
+La file garde au plus 100 tâches ; au-delà, `EnqueueAsync` attend qu’une place se libère. Elle est en mémoire : les tâches non exécutées sont perdues à l’arrêt de l’app (un avertissement donne leur nombre). Une file persistante ne serait utile qu’avec plusieurs instances de l’app.
 
 ## Inscription
 
