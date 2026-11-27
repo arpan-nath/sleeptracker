@@ -1,0 +1,13 @@
+/* src/styles/app.css — seuls ajouts du client React aux styles de l'app Razor (wwwroot/css) :
+   états de chargement et d'erreur du tableau de bord. Tokens seulement, aucune couleur en dur. */
+
+.st-dash__state {
+    margin: var(--st-gap) 0;
+    color: var(--st-muted);
+}
+.st-card.st-dash__state {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px 20px;
+    color: var(--bs-body-color);
+}
+.st-card.st-dash__state p { margin: 0; max-width: 60ch; }
