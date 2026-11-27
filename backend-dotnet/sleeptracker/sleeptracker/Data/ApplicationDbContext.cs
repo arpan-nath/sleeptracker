@@ -271,10 +271,6 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.ToTable(table =>
         {
             table.HasCheckConstraint(
-                "CK_CreditTransaction_Type",
-                "Type IN (0, 1, 2)");
-
-            table.HasCheckConstraint(
                 "CK_CreditTransaction_Balance",
                 "Balance >= 0");
         });

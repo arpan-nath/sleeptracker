@@ -31,6 +31,7 @@ Ces services sont déjà enregistrés dans `Program.cs`.
 | `IEquipmentService` | Lire le matériel, éventuellement filtré par catégorie (`EquipmentListDto`). |
 | `ISleepScoreService` | Calculer et enregistrer un score, lire les scores d’une période (`SleepScoreDto`), recalculer tous les scores d’un utilisateur. |
 | `IRegistrationService` | Créer un compte avec `RegisterAccountCommand` et retourner `RegistrationResult`. |
+| `IPaymentService` | Créer une session Checkout et traiter le webhook signé (`CheckoutDto`, `WebhookResult`). Namespace `sleeptracker.Services.Payments`. |
 | `ICreditService` | Lire le solde, l’historique personnel et les forfaits actifs (`CreditOverviewDto`). |
 | `IUserClock` | Obtenir la date du jour dans le fuseau de l’utilisateur. |
 
@@ -81,7 +82,7 @@ Les DTO C# ne constituent pas une API consommable directement par React. Il rest
 
 Le service de lecture des crédits est disponible : historique trié par date décroissante puis identifiant décroissant, solde issu de la première transaction, forfaits actifs lus depuis `CreditPackage`. Sans transaction, le solde vaut zéro. Les identifiants vides sont refusés ; l’appelant doit fournir l’identité authentifiée.
 
-L’achat avec Stripe Checkout, le webhook de crédit et la migration de la contrainte de type restent à implémenter dans l’issue #36. Les services de rapports et de gestion du profil restent à développer. Le crédit de bienvenue et la lecture du solde dans le tableau de bord existent déjà. Les services d’articles et de matériel couvrent la consultation publique ; leurs opérations d’administration et d’interaction restent à compléter selon les issues correspondantes.
+Le backend Stripe Checkout, le webhook de crédit et la migration de la contrainte de type sont implémentés dans l’issue #36. Voir [la configuration Stripe de test](stripe-mode-test.md). La page Razor de crédits et son bouton d’achat restent à intégrer. Les services de rapports et de gestion du profil restent à développer. Le crédit de bienvenue et la lecture du solde dans le tableau de bord existent déjà. Les services d’articles et de matériel couvrent la consultation publique ; leurs opérations d’administration et d’interaction restent à compléter selon les issues correspondantes.
 
 ## Vérification
 

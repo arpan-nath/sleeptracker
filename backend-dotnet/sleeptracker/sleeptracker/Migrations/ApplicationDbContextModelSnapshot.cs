@@ -543,8 +543,6 @@ namespace sleeptracker.Migrations
                     b.ToTable("CreditTransactions", t =>
                         {
                             t.HasCheckConstraint("CK_CreditTransaction_Balance", "Balance >= 0");
-
-                            t.HasCheckConstraint("CK_CreditTransaction_Type", "Type IN (0, 1, 2)");
                         });
                 });
 
