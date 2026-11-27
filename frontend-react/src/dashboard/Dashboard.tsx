@@ -1,0 +1,473 @@
+// src/dashboard/Dashboard.tsx — tableau de bord React (issue #44) : mêmes contenus, classes et textes que /Dashboard
+// (Views/Dashboard/Index.cshtml), à partir de GET /api/dashboard. Aucun calcul : tout vient du serveur.
+// Mise à jour en direct : à chaque « ScoreUpdated » (SignalR), les chiffres sont relus auprès du serveur.
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { ApiError } from '../api/apiFetch'
+import { defaultPeriod, getDashboard, periods, type Dashboard as DashboardData } from '../api/dashboard'
+import { useI18n } from '../i18n/context'
+import { buildCharts } from './charts'
+import { backendRoutes } from './routes'
+import { useScoreLive } from './useScoreLive'
+
+type State =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; data: DashboardData }
+
+function periodFromUrl(): number {
+  const value = Number(new URLSearchParams(window.location.search).get('period'))
+  return (periods as readonly number[]).includes(value) ? value : defaultPeriod
+}
+
+const PlusIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
+       strokeLinecap="round" aria-hidden="true">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+)
+
+export default function Dashboard() {
+  const i18n = useI18n()
+  const { t } = i18n
+  const [period, setPeriod] = useState(periodFromUrl)
+  const [state, setState] = useState<State>({ status: 'loading' })
+  const [reload, setReload] = useState(0)
+  const [liveMessage, setLiveMessage] = useState('')
+
+  // Chargement (et rechargement après un score recalculé) ; les chiffres affichés restent pendant le rechargement
+  useEffect(() => {
+    const controller = new AbortController()
+    getDashboard(period, controller.signal)
+      .then((data) => setState({ status: 'ready', data }))
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        console.warn('Tableau de bord indisponible', error instanceof ApiError ? error.status : error)
+        setState((current) => (current.status === 'ready' ? current : { status: 'error' }))
+      })
+    return () => controller.abort()
+  }, [period, reload])
+
+  // Retour arrière du navigateur entre les périodes
+  useEffect(() => {
+    const onPop = () => setPeriod(periodFromUrl())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  useScoreLive(
+    useCallback(
+      (scores) => {
+        setReload((n) => n + 1)
+        const at = new Date(scores[scores.length - 1].calculatedAt)
+        const time = new Intl.DateTimeFormat(i18n.lang, { hour: '2-digit', minute: '2-digit' })
+        // Vider puis remplir : un même texte répété est annoncé à nouveau par les lecteurs d'écran
+        setLiveMessage('')
+        window.setTimeout(
+          () => setLiveMessage(i18n.t('Score updated at {0}.', Number.isNaN(at.getTime()) ? '' : time.format(at))),
+          50,
+        )
+      },
+      [i18n],
+    ),
+  )
+
+  const choosePeriod = (event: MouseEvent<HTMLAnchorElement>, next: number) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+    event.preventDefault()
+    if (next === period) return
+    window.history.pushState(null, '', `?period=${next}`)
+    setPeriod(next)
+  }
+
+  return (
+    <div className="container-xxl st-dash">
+      <Header data={state.status === 'ready' ? state.data : null} period={period} onPeriod={choosePeriod} />
+
+      {state.status === 'loading' && (
+        <p className="st-dash__state" role="status">{t('Loading your dashboard…')}</p>
+      )}
+      {state.status === 'error' && (
+        <div className="st-card st-dash__state" role="alert">
+          <p>{t('Your dashboard could not be loaded. Check your connection, then try again.')}</p>
+          <button type="button" className="btn btn-st-ghost"
+                  onClick={() => { setState({ status: 'loading' }); setReload((n) => n + 1) }}>
+            {t('Try again')}
+          </button>
+        </div>
+      )}
+      {state.status === 'ready' && (state.data.totalNights > 0
+        ? <Content data={state.data} liveMessage={liveMessage} />
+        : <Empty />)}
+
+      <p className="st-dash__disclaimer">{t('SleepTrack provides tracking and information, never a medical diagnosis.')}</p>
+    </div>
+  )
+}
+
+function Header({ data, period, onPeriod }: {
+  data: DashboardData | null
+  period: number
+  onPeriod: (event: MouseEvent<HTMLAnchorElement>, period: number) => void
+}) {
+  const { t, nights, dayLong } = useI18n()
+  const hasData = !!data && data.totalNights > 0
+  return (
+    <header className="st-dash__head">
+      <div>
+        <h1 className="st-dash__title">{t('My dashboard')}</h1>
+        {hasData && data.lastNightDate && (
+          <p className="st-dash__sub">{t('{0} recorded · last night on {1}', nights(data.totalNights), dayLong(data.lastNightDate))}</p>
+        )}
+      </div>
+      <div className="st-dash__tools">
+        {hasData && (
+          <>
+            <nav className="st-period" aria-label={t('Period shown')}>
+              {periods.map((p) => (
+                <a key={p} className="st-period__link" href={`?period=${p}`}
+                   aria-current={p === period ? 'page' : undefined} onClick={(e) => onPeriod(e, p)}>
+                  {t('{0} days', p)}
+                </a>
+              ))}
+            </nav>
+            {/* Masqué à l'état vide : le seul appel à l'action y est « Enregistrer ma première nuit » */}
+            <a className="btn btn-st st-dash__cta" href={backendRoutes.tracking}>
+              <PlusIcon />
+              {t('Record a night')}
+            </a>
+          </>
+        )}
+      </div>
+    </header>
+  )
+}
+
+function Empty() {
+  const { t } = useI18n()
+  return (
+    <section className="st-empty" aria-labelledby="st-empty-title">
+      <div className="st-card st-empty__intro">
+        <h2 className="st-empty__title" id="st-empty-title">{t('Welcome to SleepTrack')}</h2>
+        <p className="st-empty__text">
+          {t('Record your first night: your Sleep Score out of 100 (duration, quality and routine) will appear here, with your trends over 7, 30 and 90 days.')}
+        </p>
+        <a className="btn btn-st st-dash__cta" href={backendRoutes.tracking}>
+          <PlusIcon />
+          {t('Record my first night')}
+        </a>
+      </div>
+      <ul className="st-empty__next list-unstyled">
+        <li className="st-card">
+          <h3 className="st-empty__h3"><a href={backendRoutes.habits}>{t('Note my habits')}</a></h3>
+          <p className="mb-0">{t('Caffeine, alcohol, screens, exercise, stress and naps: the basis of your habit score.')}</p>
+        </li>
+        <li className="st-card">
+          <h3 className="st-empty__h3"><a href={backendRoutes.articles}>{t('Read the articles')}</a></h3>
+          <p className="mb-0">{t('Articles to understand sleep and improve your nights.')}</p>
+        </li>
+        <li className="st-card">
+          <h3 className="st-empty__h3"><a href={backendRoutes.equipment}>{t('Discover the equipment')}</a></h3>
+          <p className="mb-0">{t('Our selection of products for better sleep.')}</p>
+        </li>
+      </ul>
+    </section>
+  )
+}
+
+function Content({ data, liveMessage }: { data: DashboardData; liveMessage: string }) {
+  const i18n = useI18n()
+  const { t, duration, nights, number, dayLong, dayShort, clock } = i18n
+  const latest = data.latestScore
+  const summary = data.summary
+  const hasPeriodNights = summary.nights > 0
+  const target = duration(data.targetSleepMinutes)
+  const noNight = t('No night in the last {0} days.', data.period)
+
+  const durationRef = useRef<HTMLCanvasElement>(null)
+  const scoreRef = useRef<HTMLCanvasElement>(null)
+  const routineRef = useRef<HTMLCanvasElement>(null)
+
+  // Graphiques : reconstruits quand les données, la langue ou le thème (data-bs-theme) changent
+  useEffect(() => {
+    let destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n)
+    const observer = new MutationObserver(() => {
+      destroy()
+      destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n)
+    })
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] })
+    return () => {
+      observer.disconnect()
+      destroy()
+    }
+  }, [data, i18n])
+
+  const gap = summary.averageGapMinutes ?? 0
+  const parts = latest
+    ? [
+        { key: 'duration', label: t('Duration'), value: latest.durationScore, max: 40 },
+        { key: 'quality', label: t('Quality'), value: latest.qualityScore, max: 30 },
+        { key: 'routine', label: t('Routine'), value: latest.routineScore, max: 30 },
+      ]
+    : []
+
+  return (
+    <>
+      {/* ===================== INDICATEURS ===================== */}
+      <section className="st-kpis" aria-label={t('Key figures')}>
+        <div className="st-card st-kpi">
+          <h2 className="st-kpi__label">{t('Sleep Score')}</h2>
+          {latest ? (
+            <>
+              <p className="st-kpi__value">{latest.totalScore}<small>/100</small></p>
+              <p className="st-kpi__sub">{t('Night of {0}.', dayLong(latest.date))}</p>
+            </>
+          ) : (
+            <>
+              <p className="st-kpi__value">—</p>
+              <p className="st-kpi__sub">{t('Not calculated yet')}</p>
+            </>
+          )}
+        </div>
+        <div className="st-card st-kpi">
+          <h2 className="st-kpi__label">{t('Average duration')}</h2>
+          {hasPeriodNights && summary.averageSleepMinutes !== null ? (
+            <>
+              <p className="st-kpi__value">{duration(summary.averageSleepMinutes)}</p>
+              <p className="st-kpi__sub">
+                {t('Over {0}', nights(summary.nights))} ·{' '}
+                {gap < 0
+                  ? t('{0} below your goal of {1}', duration(gap), target)
+                  : gap > 0
+                    ? t('{0} above your goal of {1}', duration(gap), target)
+                    : t('Right on your goal of {0}', target)}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="st-kpi__value">—</p>
+              <p className="st-kpi__sub">{noNight}</p>
+            </>
+          )}
+        </div>
+        <div className="st-card st-kpi">
+          <h2 className="st-kpi__label">{t('Average quality')}</h2>
+          {hasPeriodNights ? (
+            <>
+              <p className="st-kpi__value">{number(summary.averageQuality)}<small>/10</small></p>
+              <p className="st-kpi__sub">{t('Over {0}', nights(summary.nights))}</p>
+            </>
+          ) : (
+            <>
+              <p className="st-kpi__value">—</p>
+              <p className="st-kpi__sub">{noNight}</p>
+            </>
+          )}
+        </div>
+        <div className="st-card st-kpi">
+          <h2 className="st-kpi__label">{t('Habit score')}</h2>
+          {data.latestHabitScore
+            ? <p className="st-kpi__value">{data.latestHabitScore.habitScore}<small>/100</small></p>
+            : <p className="st-kpi__value">—</p>}
+          <p className="st-kpi__sub">
+            <span className="st-chip">{t('Informational')}</span>{' '}
+            <a className="st-link" href={backendRoutes.habits}>{t('My habits')}</a>
+          </p>
+        </div>
+      </section>
+
+      <div className="st-grid st-grid--4-8">
+        {/* ===================== DERNIER SCORE ===================== */}
+        <section className="st-card st-score" aria-labelledby="st-score-title">
+          <h2 className="st-card__title" id="st-score-title">{t('Latest score')}</h2>
+          {latest === null ? (
+            <p className="st-card__note">{t('Your Sleep Score appears here once it is calculated for a recorded night.')}</p>
+          ) : (
+            <>
+              <div className="st-ring">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle className="st-ring__track" cx="60" cy="60" r="52" />
+                  <circle className="st-ring__value" cx="60" cy="60" r="52" pathLength={100}
+                          style={{ strokeDasharray: `${latest.totalScore} 100` }} />
+                </svg>
+                <p className="st-ring__label">
+                  <strong>{latest.totalScore}</strong>
+                  <span>{t('out of 100')}</span>
+                </p>
+              </div>
+
+              <dl className="st-parts">
+                {parts.map((part) => (
+                  <div className="st-part" key={part.key}>
+                    <dt>{part.label}</dt>
+                    <dd>
+                      <span className="st-part__num">{part.value}<small>/{part.max}</small></span>
+                      <span className="st-meter" aria-hidden="true">
+                        <span style={{ '--st-meter': `${(part.value * 100) / part.max}%` } as CSSProperties} />
+                      </span>
+                    </dd>
+                    {part.key === 'quality' && latest.subjectivePoints !== null && (
+                      <dd className="st-part__detail">
+                        {t('Perceived {0}/15 · efficiency {1}/10 · rest {2}/5',
+                          number(latest.subjectivePoints), number(latest.efficiencyPoints), number(latest.refreshmentPoints))}
+                      </dd>
+                    )}
+                  </div>
+                ))}
+              </dl>
+              <p className="st-card__note">
+                {t('Night of {0}.', dayLong(latest.date))} {t('Routine calculated over {0} days.', data.routineWindowDays)}
+              </p>
+              <p className="st-card__note st-score__disclaimer">{t('Informational score, not a medical diagnosis.')}</p>
+            </>
+          )}
+          <p className="st-score__updated" role="status">{liveMessage}</p>
+        </section>
+
+        {/* ===================== DURÉE ===================== */}
+        <section className="st-card st-chart-card" aria-labelledby="st-duration-title">
+          <div className="st-card__head">
+            <h2 className="st-card__title" id="st-duration-title">{t('Sleep duration')}</h2>
+            <span className="st-chip">{t('Goal: {0}', target)}</span>
+          </div>
+          {hasPeriodNights ? (
+            <>
+              <div className="st-chart">
+                <canvas ref={durationRef} role="img"
+                        aria-label={t('Actual sleep time per night, in hours, compared with your goal of {0}.', target)} />
+              </div>
+              <p className="st-card__note">
+                {t('Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening.')}
+              </p>
+              <DataTable caption={t('Actual sleep time, last {0} days', data.period)}
+                         columns={[t('Actual sleep time')]}
+                         rows={data.nights.map((n) => ({ key: n.id, head: dayLong(n.date), cells: [duration(n.actualSleepMinutes)] }))} />
+            </>
+          ) : (
+            <p className="st-card__note">{noNight}</p>
+          )}
+        </section>
+      </div>
+
+      {hasPeriodNights && (
+        <div className="st-grid st-grid--6-6">
+          {/* ===================== ÉVOLUTION DU SCORE ===================== */}
+          <section className="st-card st-chart-card" aria-labelledby="st-trend-title">
+            <div className="st-card__head">
+              <h2 className="st-card__title" id="st-trend-title">{t('Score trend')}</h2>
+              {summary.averageScore !== null && <span className="st-chip">{t('Average: {0}/100', summary.averageScore)}</span>}
+            </div>
+            <div className="st-chart">
+              <canvas ref={scoreRef} role="img" aria-label={t('Sleep Score per night, out of 100.')} />
+            </div>
+            <DataTable caption={t('Sleep Score, last {0} days', data.period)}
+                       columns={[t('Night score')]}
+                       rows={data.nights.map((n) => ({
+                         key: n.id, head: dayLong(n.date),
+                         cells: [n.totalScore !== null ? `${n.totalScore}/100` : t('Not calculated yet')],
+                       }))} />
+          </section>
+
+          {/* ===================== RÉGULARITÉ ===================== */}
+          <section className="st-card st-chart-card" aria-labelledby="st-routine-title">
+            <div className="st-card__head">
+              <h2 className="st-card__title" id="st-routine-title">{t('Bedtime and wake-up times')}</h2>
+              <span className="st-chip">
+                {t('Variation: bedtime ± {0} min · wake-up ± {1} min', summary.bedtimeStdDevMinutes ?? 0, summary.wakeTimeStdDevMinutes ?? 0)}
+              </span>
+            </div>
+            <div className="st-chart">
+              <canvas ref={routineRef} role="img" aria-label={t('Bedtime and wake-up time of each night.')} />
+            </div>
+            <p className="st-card__note">
+              {t('Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine.')}
+            </p>
+            <DataTable caption={t('Bedtime and wake-up times, last {0} days', data.period)}
+                       columns={[t('Bedtime'), t('Wake-up time')]}
+                       rows={data.nights.map((n) => ({ key: n.id, head: dayLong(n.date), cells: [clock(n.bedtime), clock(n.wakeTime)] }))} />
+          </section>
+        </div>
+      )}
+
+      <div className="st-grid st-grid--8-4">
+        {/* ===================== DERNIÈRES NUITS ===================== */}
+        <section className="st-card" aria-labelledby="st-history-title">
+          <div className="st-card__head">
+            <h2 className="st-card__title" id="st-history-title">{t('Recent nights')}</h2>
+            <a className="st-link" href={backendRoutes.tracking}>{t('See the full history')}</a>
+          </div>
+          <ul className="st-nights list-unstyled">
+            {data.recentNights.map((night) => (
+              <li className="st-night" key={night.id}>
+                <a href={backendRoutes.editNight(night.id)} aria-label={t('Edit the night of {0}', dayLong(night.date))}>
+                  <span className="st-night__date">{dayShort(night.date)}</span>
+                  <span className="st-night__time">{clock(night.bedtime)} → {clock(night.wakeTime)}</span>
+                  <span className="st-night__dur">{duration(night.actualSleepMinutes)}</span>
+                  <span className="st-night__q">{t('Quality {0}/10', night.qualityRating)}</span>
+                  <span className="st-night__score">{night.totalScore ?? '—'}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="st-dash__side">
+          {/* ===================== OBJECTIFS ===================== */}
+          <section className="st-card" aria-labelledby="st-goals-title">
+            <h2 className="st-card__title" id="st-goals-title">{t('My goals')}</h2>
+            <dl className="st-goals">
+              <div><dt>{t('Target duration')}</dt><dd>{t('{0} per night', target)}</dd></div>
+            </dl>
+            {data.goal && (
+              <figure className="st-goal-quote">
+                <figcaption>{t('Personal goal')}</figcaption>
+                <blockquote className="mb-0">{data.goal}</blockquote>
+              </figure>
+            )}
+          </section>
+
+          {/* ===================== CRÉDITS ===================== */}
+          {/* Liens « Générer un rapport » et « Acheter des crédits » : à ajouter avec les pages des issues #20 et #36 */}
+          <section className="st-card st-credits" aria-labelledby="st-credits-title">
+            <h2 className="st-card__title" id="st-credits-title">{t('My credits')}</h2>
+            <p className="st-credits__value">
+              {data.creditBalance === 1 ? t('{0} credit', data.creditBalance) : t('{0} credits', data.creditBalance)}
+            </p>
+          </section>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/** Tableau de données accessible sous chaque graphique (« Afficher les données »). */
+function DataTable({ caption, columns, rows }: {
+  caption: string
+  columns: string[]
+  rows: Array<{ key: number; head: string; cells: string[] }>
+}) {
+  const { t } = useI18n()
+  return (
+    <details className="st-data">
+      <summary>{t('Show the data')}</summary>
+      <div className="table-responsive">
+        <table className="table table-sm st-data__table">
+          <caption>{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('Night')}</th>
+              {columns.map((c) => <th scope="col" key={c}>{c}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <th scope="row">{row.head}</th>
+                {row.cells.map((cell, i) => <td key={i}>{cell}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )
+}
