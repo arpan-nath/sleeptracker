@@ -9,6 +9,7 @@ using sleeptracker.Services;
 using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Email;
+using sleeptracker.Services.Background;
 using sleeptracker.Services.Navigation;
 using sleeptracker.Hubs;
 using sleeptracker.Services.Localization;
@@ -105,6 +106,10 @@ builder.Services.AddOptions<SmtpOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<IEmailSender, MailKitEmailSender>();
 builder.Services.AddHostedService<SmtpStatusLogger>();
+// Tâches en arrière-plan : file en mémoire, exécutée hors de la requête HTTP, une portée DI par tâche
+builder.Services.AddSingleton<BackgroundTaskQueue>();
+builder.Services.AddSingleton<IBackgroundTaskQueue>(sp => sp.GetRequiredService<BackgroundTaskQueue>());
+builder.Services.AddHostedService<QueuedTaskWorker>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
