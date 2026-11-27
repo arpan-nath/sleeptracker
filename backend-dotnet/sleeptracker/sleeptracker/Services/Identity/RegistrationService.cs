@@ -1,3 +1,4 @@
+using sleeptracker.DTOs.Common;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

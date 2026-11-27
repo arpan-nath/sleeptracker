@@ -1,3 +1,4 @@
+using sleeptracker.DTOs.Habits;
 // Controllers/Mvc/HabitsController.cs — habitudes de vie (Tracking/Habits), cahier des charges 4.C.
 // Ne dépend que des services : aucun calcul ni accès aux données ici. POST + antiforgery, puis redirection (PRG).
 using System.Security.Claims;

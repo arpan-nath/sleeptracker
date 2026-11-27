@@ -1,3 +1,4 @@
+using sleeptracker.DTOs.Common;
 // Services/Sleep/SleepTrackingService.cs — suivi du sommeil avec EF Core (remplace FakeSleepTrackingService).
 // Toutes les requêtes filtrent par userId : la nuit d'un autre utilisateur est « introuvable ».
 using sleeptracker.Services.Validation;

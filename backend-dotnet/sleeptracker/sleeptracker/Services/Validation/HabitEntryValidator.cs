@@ -1,3 +1,4 @@
+using sleeptracker.DTOs.Common;
 using sleeptracker.DTOs.Habits;
 
 namespace sleeptracker.Services.Validation;

@@ -1,13 +1,6 @@
-// Contrat commun aux services, indépendant de MVC et de la langue de l'interface.
+using sleeptracker.DTOs.Common;
+
 namespace sleeptracker.Services.Validation;
-
-public sealed record FieldError(string Field, string Code, string MessageKey);
-
-public sealed record SaveResult<TStatus>(TStatus Status, IReadOnlyList<FieldError> Errors)
-    where TStatus : struct, Enum
-{
-    public static implicit operator SaveResult<TStatus>(TStatus status) => new(status, Array.Empty<FieldError>());
-}
 
 // Bornes existantes des formulaires, désormais partagées avec les services.
 public static class EntryLimits

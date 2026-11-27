@@ -1,3 +1,4 @@
+using sleeptracker.DTOs.Common;
 // Services/Habits/HabitService.cs — habitudes de vie avec EF Core. Toutes les requêtes filtrent par userId :
 // l'entrée d'un autre utilisateur est « introuvable ».
 using sleeptracker.Services.Validation;

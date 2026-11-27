@@ -1,19 +1,8 @@
 // Services/Sleep/ISleepTrackingService.cs — suivi du sommeil : entrées, durée réelle, score de la nuit
-using sleeptracker.Services.Validation;
+using sleeptracker.DTOs.Common;
 using sleeptracker.DTOs.Sleep;
 
 namespace sleeptracker.Services;
-
-public enum SleepEntrySaveResult
-{
-    Saved,
-    /// <summary>Une autre entrée existe déjà pour cette date (index unique UserId + Date).</summary>
-    DuplicateDate,
-    /// <summary>L'endormissement et les réveils dépassent le temps passé au lit.</summary>
-    InvalidDuration,
-    NotFound,
-    InvalidInput
-}
 
 public interface ISleepTrackingService
 {

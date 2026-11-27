@@ -1,3 +1,4 @@
+using sleeptracker.DTOs.Sleep;
 // Controllers/Mvc/TrackingController.cs — suivi du sommeil (Tracking/Index)
 // Ne dépend que de ISleepTrackingService : aucun calcul ni accès aux données ici.
 using System.Security.Claims;

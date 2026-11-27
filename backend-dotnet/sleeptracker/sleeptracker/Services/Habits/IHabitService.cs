@@ -1,17 +1,8 @@
 // Services/Habits/IHabitService.cs — suivi des habitudes de vie (une entrée par jour et par utilisateur)
-using sleeptracker.Services.Validation;
+using sleeptracker.DTOs.Common;
 using sleeptracker.DTOs.Habits;
 
 namespace sleeptracker.Services;
-
-public enum HabitEntrySaveResult
-{
-    Saved,
-    /// <summary>Une autre entrée existe déjà pour cette date (index unique UserId + Date).</summary>
-    DuplicateDate,
-    NotFound,
-    InvalidInput
-}
 
 public interface IHabitService
 {
