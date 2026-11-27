@@ -55,6 +55,9 @@
 *.snupkg
 packages/
 
+# Clés de signature des jetons (Duende IdentityServer) et de chiffrement : jamais dans le dépôt
+backend-dotnet/sleeptracker/sleeptracker/keys/
+
 # Build / Publish
 **/publish/
 **/artifacts/

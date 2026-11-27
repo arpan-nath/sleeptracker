@@ -1000,4 +1000,7 @@
   <data name="Opening Stripe…" xml:space="preserve">
     <value>Opening Stripe…</value>
   </data>
+  <data name="The values entered are not valid." xml:space="preserve">
+    <value>The values entered are not valid.</value>
+  </data>
 </root>

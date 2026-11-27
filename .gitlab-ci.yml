@@ -10,6 +10,8 @@ stages:
   - build
   - test
   - secret-detection
+  - package
+  - deploy
 
 variables:
   SECRET_DETECTION_ENABLED: 'true'
@@ -27,6 +29,38 @@ dotnet_build:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Bundle de migrations EF (exécutable autonome linux-x64) : applique les migrations à une base sans SDK ni code source.
+# Construit sur les MR (vérifie que les migrations se compilent hors de l'app) et sur main (artefact à déployer).
+migrations_bundle:
+  stage: package
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  needs: [dotnet_build]
+  script:
+    - cd backend-dotnet/sleeptracker
+    - dotnet tool install --global dotnet-ef --version 10.0.14
+    - export PATH="$PATH:$HOME/.dotnet/tools"
+    - dotnet restore sleeptracker --runtime linux-x64
+    - dotnet ef migrations bundle --project sleeptracker --configuration Release --runtime linux-x64 --self-contained --output efbundle --force
+  artifacts:
+    paths:
+      - backend-dotnet/sleeptracker/efbundle
+    expire_in: 30 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Application des migrations à la base de déploiement : manuelle, sur main, seulement si la variable CI masquée
+# DEPLOY_DB_CONNECTION_STRING est définie (Settings > CI/CD > Variables). Voir documentation/deploiement.md.
+migrate_database:
+  stage: deploy
+  image: mcr.microsoft.com/dotnet/runtime-deps:10.0
+  needs: [migrations_bundle]
+  script:
+    - ./backend-dotnet/sleeptracker/efbundle --connection "$DEPLOY_DB_CONNECTION_STRING"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $DEPLOY_DB_CONNECTION_STRING'
+      when: manual
 
 sast:
   stage: test

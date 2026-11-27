@@ -1,5 +1,5 @@
 // Tests d'architecture (NetArchTest) : les contrôleurs et les ViewModels passent par les services, jamais par le DbContext ;
-// le calculateur du Score de Sommeil reste un calcul pur, sans EF Core.
+// le calculateur du Score de Sommeil reste un calcul pur, sans EF Core ; MailKit reste derrière IEmailSender.
 using System.Reflection;
 using NetArchTest.Rules;
 using sleeptracker.Controllers;
@@ -33,6 +33,18 @@ public class ArchitectureTests
         Assert.Single(types.GetTypes());
 
         var result = types.ShouldNot().HaveDependencyOn("Microsoft.EntityFrameworkCore").GetResult();
+
+        Assert.True(result.IsSuccessful, Echecs(result));
+    }
+
+    [Theory]
+    [InlineData("MailKit")]
+    [InlineData("MimeKit")]
+    public void Seul_le_service_de_courriel_depend_de_MailKit(string library)
+    {
+        // Les autres couches passent par IEmailSender : changer de librairie ne touche que Services/Email.
+        var result = Types.InAssembly(App).That().DoNotResideInNamespace("sleeptracker.Services.Email")
+            .ShouldNot().HaveDependencyOn(library).GetResult();
 
         Assert.True(result.IsSuccessful, Echecs(result));
     }

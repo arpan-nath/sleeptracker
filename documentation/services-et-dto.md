@@ -34,8 +34,10 @@ Ces services sont déjà enregistrés dans `Program.cs`.
 | `IPaymentService` | Créer une session Checkout et traiter le webhook signé (`CheckoutDto`, `WebhookResult`). Namespace `sleeptracker.Services.Payments`. |
 | `ICreditService` | Lire le solde, l’historique personnel et les forfaits actifs (`CreditOverviewDto`). |
 | `IUserClock` | Obtenir la date du jour dans le fuseau de l’utilisateur. |
+| `IEmailSender` | Envoyer un `EmailMessage` (texte, HTML et pièces jointes optionnels) et obtenir un `EmailSendStatus`. Voir [le guide du courriel](setup-courriel.md). |
+| `IBackgroundTaskQueue` | Mettre en file un traitement long, exécuté hors de la requête HTTP. Voir « Tâches en arrière-plan » plus bas. |
 
-Les interfaces de suivi, de tableau de bord, d’articles, de matériel et d’horloge utilisent le namespace `sleeptracker.Services`. Les interfaces de scores et d’inscription utilisent respectivement `sleeptracker.Services.Scoring` et `sleeptracker.Services.Identity`.
+Les interfaces de suivi, de tableau de bord, d’articles, de matériel et d’horloge utilisent le namespace `sleeptracker.Services`. Les interfaces de scores, d’inscription, de courriel et de tâches en arrière-plan utilisent respectivement `sleeptracker.Services.Scoring`, `sleeptracker.Services.Identity`, `sleeptracker.Services.Email` et `sleeptracker.Services.Background`.
 
 `ISleepScoreCalculator` est le moteur de calcul métier. Il travaille sur les modèles en interne ; les contrôleurs utilisent les services applicatifs. Les hypothèses de calcul sont décrites dans [le barème v0](scoring/hypotheses-v0.md).
 
@@ -59,13 +61,36 @@ Les lectures individuelles retournent `null` et les suppressions retournent `fal
 
 Les services de suivi déclenchent déjà le recalcul des scores et les notifications SignalR après une modification. Le contrôleur ne doit pas les déclencher une deuxième fois. L’entrée peut être enregistrée même si le recalcul échoue : cet échec est journalisé et ne transforme pas l’enregistrement en échec.
 
+## Tâches en arrière-plan
+
+`IBackgroundTaskQueue.EnqueueAsync(name, work)` ajoute un traitement à une file en mémoire et retourne aussitôt son identifiant, sans attendre l’exécution. `QueuedTaskWorker` (un `BackgroundService`) exécute les tâches une à une :
+
+- chaque tâche reçoit un `IServiceProvider` venant d’une portée DI créée pour elle seule : y résoudre ses services (`ApplicationDbContext`, `IEmailSender`…). Ne jamais capturer dans le délégué un service de la requête ni le `HttpContext`, qui n’existent plus quand la tâche s’exécute ;
+- une tâche qui lève une exception est journalisée en `Error` avec son nom et son identifiant (`Tâche report-pdf (…) en échec.`), puis la suivante s’exécute : une erreur n’arrête ni le service ni l’app ;
+- le `CancellationToken` reçu est annulé à l’arrêt de l’app ;
+- `name` est un nom court du traitement (ex. `report-pdf`) : il apparaît dans les journaux, donc aucune donnée personnelle.
+
+```csharp
+var taskId = await queue.EnqueueAsync("report-email", async (services, ct) =>
+{
+    var sender = services.GetRequiredService<IEmailSender>();
+    var status = await sender.SendAsync(message, ct);
+    // lire status : Failed est déjà journalisé par IEmailSender
+}, cancellationToken);
+```
+
+La file garde au plus 100 tâches ; au-delà, `EnqueueAsync` attend qu’une place se libère. Elle est en mémoire : les tâches non exécutées sont perdues à l’arrêt de l’app (un avertissement donne leur nombre). Une file persistante ne serait utile qu’avec plusieurs instances de l’app.
+
 ## Inscription
 
 `IRegistrationService` valide la commande puis crée, dans une transaction, le compte, son rôle `User`, ses préférences et les 10 crédits de bienvenue. `RegistrationResult.Succeeded` indique la réussite ; `UserId` fournit alors l’identifiant créé.
 
-Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite la connexion et la mise à jour de la dernière connexion. Le futur parcours API devra définir son mécanisme d’authentification. Ne pas journaliser la commande d’inscription ni ses mots de passe.
+Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite la connexion et la mise à jour de la dernière connexion. Le client React passe par cette même page, via Duende IdentityServer (voir [l’authentification](authentification.md)). Ne pas journaliser la commande d’inscription ni ses mots de passe.
 
-## Responsabilités des futurs contrôleurs API
+## Responsabilités des contrôleurs API
+
+Les contrôleurs de `Controllers/Api/` (issue #43, voir [le guide de l’API](api.md)) appliquent ces règles ; tout nouveau contrôleur API doit les suivre.
+
 
 1. Authentifier les opérations personnelles et obtenir `userId` depuis l’identité authentifiée, jamais depuis une valeur libre fournie par React. Les services filtrent leurs requêtes par cet identifiant, mais n’authentifient pas l’appelant.
 2. Convertir les données HTTP en commandes et appeler le service correspondant. Les dates et heures mal formées doivent être rejetées lors de la lecture de la requête.
@@ -74,11 +99,11 @@ Le service ne connecte pas le compte. La page Identity actuelle effectue ensuite
 5. Protéger les opérations administratives par rôle. Le recalcul complet actuel est réservé au rôle `SuperAdmin` dans `AdminScoresController`.
 6. Transmettre le `CancellationToken` de la requête aux méthodes asynchrones des services. Le suivi du sommeil, les habitudes et l’horloge le transmettent aux accès EF Core ; les écritures de suivi le transmettent aussi au recalcul des scores. Une annulation après l’enregistrement ne revient pas sur les données déjà enregistrées et peut interrompre le recalcul ou la notification : relire les données avant de réessayer une écriture dont le résultat est incertain.
 
-`CalculateDurationAsync` fournit un aperçu de durée ; la validation complète d’une nuit a lieu dans `SaveAsync`. Le futur endpoint d’aperçu doit vérifier ses paramètres.
+`CalculateDurationAsync` fournit un aperçu de durée ; la validation complète d’une nuit a lieu dans `SaveAsync`. L’endpoint d’aperçu (`GET /api/sleep-entries/duration`) vérifie ses paramètres avec les mêmes bornes que l’enregistrement.
 
 ## Travail restant au-delà du rangement
 
-Les DTO C# ne constituent pas une API consommable directement par React. Il reste à créer les endpoints, définir leurs réponses JSON et intégrer l’authentification du frontend.
+Les nuits, les habitudes et le tableau de bord sont exposés sous `/api` (voir [le guide de l’API](api.md)). Ces routes exigent un jeton d’accès émis par Duende IdentityServer (voir [l’authentification](authentification.md)).
 
 Le service de lecture des crédits est disponible : historique trié par date décroissante puis identifiant décroissant, solde issu de la première transaction, forfaits actifs lus depuis `CreditPackage`. Sans transaction, le solde vaut zéro. Les identifiants vides sont refusés ; l’appelant doit fournir l’identité authentifiée.
 

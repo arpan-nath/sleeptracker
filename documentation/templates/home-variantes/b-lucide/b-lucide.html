@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<!--
+    documentation/templates/home-variantes/b-lucide/b-lucide.html
+    Variante B « Lucide » de la page d'accueil : matin clair, titre qui s'écrit, nuit racontée en quatre temps,
+    grille éditoriale (bento). Inspiration : « Lucid - AI recovery ecosystems » (Dribbble).
+    Contenu de la page seulement (header et footer = partials _Header / _Footer dans l'app).
+    Les éléments marqués « Exemple » (classe st-sample) sont des données de démonstration.
+-->
+<html lang="fr" data-st-variant="lucide">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Accueil (variante B, Lucide) - SleepTrack</title>
+
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem("st-theme"); } catch (e) {}
+            if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-bs-theme", t);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="../../shared/variables.css"/>
+    <link rel="stylesheet" href="../../shared/components.css"/>
+    <link rel="stylesheet" href="../tokens-proposes.css"/>
+    <link rel="stylesheet" href="b-lucide.css"/>
+    <link rel="preload" as="image" href="img/lucide-ciel.webp"/>
+</head>
+<body>
+
+<main id="main" class="st-home st-lucide">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="st-lhero" aria-labelledby="st-lhero-title">
+        <div class="container-xxl">
+            <div class="st-lhero__panel">
+                <img class="st-lhero__img" src="img/lucide-ciel.webp" width="1920" height="1080" alt="" fetchpriority="high" data-st-hero-img/>
+                <div class="st-lhero__content">
+                    <h1 class="st-lhero__title" id="st-lhero-title" data-st-type>
+                        Ce que vos nuits vous disent, <span class="st-lhero__soft">enfin à voix claire.</span>
+                    </h1>
+                    <p class="st-lhero__lead" data-st-fade>
+                        Une minute le matin pour noter votre nuit. SleepTrack calcule votre score de sommeil,
+                        suit vos habitudes et vous montre ce qui change, semaine après semaine.
+                    </p>
+                    <div class="st-lhero__actions" data-st-fade>
+                        <a class="btn btn-st" href="/Identity/Account/Register">Commencer gratuitement</a>
+                        <a class="btn btn-st-ghost st-lhero__ghost" href="#st-nuit">Voir une nuit type</a>
+                    </div>
+                </div>
+
+                <aside class="st-lhero__note" aria-label="Exemple de résultat" data-st-fade>
+                    <p class="st-lhero__note-head">Ce matin <span class="st-sample">Exemple</span></p>
+                    <p class="st-lhero__note-score"><strong>74</strong>/100</p>
+                    <p class="st-lhero__note-text">7&nbsp;h&nbsp;05 de sommeil réel · 3 réveils</p>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== UNE NUIT EN QUATRE TEMPS ===================== -->
+    <section class="st-lsec" id="st-nuit" aria-labelledby="st-nuit-title">
+        <div class="container-xxl">
+            <div class="row g-4 align-items-end mb-4 mb-lg-5">
+                <div class="col-lg-6">
+                    <h2 class="st-lsec__title" id="st-nuit-title">Une nuit, en quatre temps.</h2>
+                </div>
+                <div class="col-lg-5 offset-lg-1">
+                    <p class="st-lsec__lead">Vous notez quatre moments. SleepTrack en déduit votre durée réelle, puis votre score de 0 à 100.</p>
+                </div>
+            </div>
+
+            <div class="st-steps" data-st-steps>
+                <div class="st-steps__stage">
+                    <div class="st-steps__panels">
+                        <article class="st-step" id="st-step-1" data-st-step>
+                            <p class="st-step__value">23&nbsp;h&nbsp;10</p>
+                            <h3 class="st-step__title">Coucher</h3>
+                            <p class="st-step__text">Vous notez l’heure à laquelle vous vous êtes couché. Une estimation honnête suffit : pas besoin d’être précis à la minute.</p>
+                        </article>
+                        <article class="st-step" id="st-step-2" data-st-step>
+                            <p class="st-step__value">25&nbsp;min</p>
+                            <h3 class="st-step__title">Endormissement</h3>
+                            <p class="st-step__text">Le temps qu’il vous a fallu pour vous endormir est retiré de votre durée réelle.</p>
+                        </article>
+                        <article class="st-step" id="st-step-3" data-st-step>
+                            <p class="st-step__value">3 × 5&nbsp;min</p>
+                            <h3 class="st-step__title">Réveils</h3>
+                            <p class="st-step__text">Chaque réveil compte pour 5 minutes. Ce sont souvent eux qui expliquent une nuit longue mais fatigante.</p>
+                        </article>
+                        <article class="st-step" id="st-step-4" data-st-step>
+                            <p class="st-step__value">6&nbsp;h&nbsp;55</p>
+                            <h3 class="st-step__title">Lever</h3>
+                            <p class="st-step__text">Au lever, vous notez la qualité ressentie et votre sensation de repos, de 1 à 10. Votre score est prêt : 74/100.</p>
+                        </article>
+                    </div>
+                    <div class="st-steps__arrows" hidden data-st-arrows>
+                        <button type="button" class="st-steps__arrow" data-st-prev aria-label="Moment précédent">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <button type="button" class="st-steps__arrow" data-st-next aria-label="Moment suivant">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="st-steps__track" hidden data-st-track>
+                    <span class="st-steps__line" aria-hidden="true"><span class="st-steps__fill" data-st-fill></span></span>
+                    <span class="st-steps__ring" aria-hidden="true" data-st-ring></span>
+                </div>
+                <p class="st-steps__sum">Durée réelle <strong>7&nbsp;h&nbsp;05</strong> · Score <strong>74/100</strong> <span class="st-sample">Exemple</span></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== GRILLE ===================== -->
+    <section class="st-lsec st-lsec--tight" aria-labelledby="st-bento-title">
+        <div class="container-xxl">
+            <h2 class="st-lsec__title mb-4 mb-lg-5" id="st-bento-title">Vos nuits, vos journées, vos tendances.</h2>
+
+            <div class="st-bento">
+                <figure class="st-tile st-tile--photo st-tile--a" data-st-tile>
+                    <img src="img/lucide-dormeur.webp" width="1000" height="1333" alt="" loading="lazy"/>
+                    <figcaption class="st-ai">
+                        <p class="st-ai__head">Résumé de votre rapport <span class="st-ai__chip">Rédigé par l’IA à partir de vos scores</span></p>
+                        <p class="st-ai__text" data-st-ai>Vos nuits sont plus courtes en semaine. Les soirs où vous vous couchez avant 23&nbsp;h, vous gagnez en moyenne 40&nbsp;minutes de sommeil réel.</p>
+                        <span class="st-sample">Exemple</span>
+                    </figcaption>
+                </figure>
+
+                <section class="st-tile st-tile--soft st-tile--b" aria-labelledby="st-t-score" data-st-tile>
+                    <h3 class="st-tile__title" id="st-t-score">Score de sommeil</h3>
+                    <p class="st-tile__big"><span data-st-count="74">74</span><small>/100</small></p>
+                    <dl class="st-mini">
+                        <div><dt>Durée</dt><dd>31/40</dd></div>
+                        <div><dt>Qualité</dt><dd>24/30</dd></div>
+                        <div><dt>Régularité</dt><dd>19/30</dd></div>
+                    </dl>
+                </section>
+
+                <section class="st-tile st-tile--blush st-tile--c" aria-labelledby="st-t-trend" data-st-tile>
+                    <h3 class="st-tile__title" id="st-t-trend">Tendances sur 7, 30 ou 90&nbsp;jours</h3>
+                    <div class="st-bars" role="img" aria-label="Score des 14 dernières nuits, de 61 à 82, en hausse" data-st-bars>
+                        <span style="--h: .64"></span><span style="--h: .61"></span><span style="--h: .70"></span><span style="--h: .66"></span>
+                        <span style="--h: .72"></span><span style="--h: .68"></span><span style="--h: .63"></span><span style="--h: .74"></span>
+                        <span style="--h: .71"></span><span style="--h: .77"></span><span style="--h: .73"></span><span style="--h: .79"></span>
+                        <span style="--h: .74"></span><span style="--h: .82"></span>
+                    </div>
+                    <p class="st-tile__text">Moyenne des 14 dernières nuits : <strong>71</strong></p>
+                </section>
+
+                <section class="st-tile st-tile--plain st-tile--d" aria-labelledby="st-t-habits" data-st-tile>
+                    <h3 class="st-tile__title" id="st-t-habits">Six habitudes, une fiche par jour</h3>
+                    <ul class="st-chips list-unstyled">
+                        <li>Caféine</li><li>Alcool</li><li>Écrans</li><li>Exercice</li><li>Stress</li><li>Sieste</li>
+                    </ul>
+                    <p class="st-tile__text">Leur score reste informatif : il ne modifie pas votre score de sommeil.</p>
+                </section>
+
+                <section class="st-tile st-tile--night st-tile--e" aria-labelledby="st-t-live" data-st-tile>
+                    <h3 class="st-tile__title" id="st-t-live">En temps réel</h3>
+                    <p class="st-tile__text">Enregistrez votre nuit : le tableau de bord ouvert affiche le nouveau score, sans recharger la page.</p>
+                    <p class="st-live"><span class="st-live__dot" aria-hidden="true"></span>Mis à jour à 07:02</p>
+                </section>
+
+                <figure class="st-tile st-tile--photo st-tile--f" data-st-tile>
+                    <img src="img/lucide-matin.webp" width="1000" height="1000" alt="" loading="lazy"/>
+                    <figcaption class="st-tile__over">
+                        <p class="st-tile__over-title">Une minute, le matin.</p>
+                        <p class="st-tile__over-text">Sans capteur ni montre : vous notez, SleepTrack calcule.</p>
+                    </figcaption>
+                </figure>
+
+                <section class="st-tile st-tile--plain st-tile--g" id="tarifs" aria-labelledby="st-t-plans" data-st-tile>
+                    <h3 class="st-tile__title" id="st-t-plans">Le suivi est gratuit. Les rapports se paient en crédits.</h3>
+                    <div class="st-plans">
+                        <div class="st-plans__col">
+                            <p class="st-plans__name">Gratuit</p>
+                            <p class="st-plans__price">0&nbsp;$</p>
+                            <p class="st-plans__text">Suivi du sommeil et des habitudes, score, tableau de bord, articles et matériel. <strong>10 crédits offerts</strong> à l’inscription.</p>
+                        </div>
+                        <div class="st-plans__col">
+                            <p class="st-plans__name">30 crédits</p>
+                            <p class="st-plans__price">10&nbsp;$&nbsp;US</p>
+                            <p class="st-plans__text">1 crédit = 1 rapport : décomposition du score, tendances, recommandations, en PDF ou par courriel. Paiement Stripe.</p>
+                        </div>
+                    </div>
+                    <a class="btn btn-st" href="/Identity/Account/Register">Créer mon compte</a>
+                </section>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== ARTICLES ET MATÉRIEL ===================== -->
+    <nav class="st-lsec st-lsec--tight" aria-label="Pour aller plus loin">
+        <div class="container-xxl">
+            <ul class="st-more list-unstyled">
+                <li>
+                    <a class="st-more__link" href="/Articles">
+                        <span class="st-more__name">Articles</span>
+                        <span class="st-more__text">Comprendre le sommeil, sans jargon : routines, lumière, caféine, régularité.</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                    </a>
+                </li>
+                <li>
+                    <a class="st-more__link" href="/Equipment">
+                        <span class="st-more__name">Matériel</span>
+                        <span class="st-more__text">Une sélection pour la chambre, avec liens affiliés clairement indiqués.</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ===================== APPEL FINAL ===================== -->
+    <section class="st-lsec st-lsec--tight" aria-labelledby="st-lend-title">
+        <div class="container-xxl">
+            <div class="st-lend">
+                <h2 class="st-lend__title" id="st-lend-title">Demain matin, notez votre première nuit.</h2>
+                <p class="st-lend__lead">Inscription gratuite, 10 crédits offerts pour vos premiers rapports.</p>
+                <a class="btn btn-st" href="/Identity/Account/Register">Commencer gratuitement</a>
+            </div>
+        </div>
+    </section>
+
+    <p class="container-xxl st-disclaimer">
+        SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical.
+        En cas de trouble du sommeil, consultez un professionnel de la santé.
+    </p>
+</main>
+
+<!-- Textes utilisés par b-lucide.js (localisables) -->
+<script type="application/json" id="st-lucide-text">
+{
+    "tablistLabel": "Moments de la nuit",
+    "tabLabel": "{name}, {value}"
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
+<script src="b-lucide.js"></script>
+</body>
+</html>

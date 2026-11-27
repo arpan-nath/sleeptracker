@@ -49,6 +49,8 @@ docker compose logs -f sqlserver
 
 Attendre la ligne `SQL Server is now ready for client connections`, puis quitter avec `Ctrl+C` (le conteneur continue de tourner). `docker compose ps` doit montrer `sleeptracker-sql` avec le statut `Up`.
 
+La même commande démarre aussi `sleeptracker-mailpit`, le serveur de courriel de test : voir [setup-courriel.md](setup-courriel.md).
+
 Les données sont gardées dans le volume Docker `sleeptracker-sql-data` : elles survivent à un arrêt ou à un redémarrage du conteneur.
 
 ## 3. Donner la chaîne de connexion à l'app (`dotnet user-secrets`)
@@ -93,6 +95,8 @@ dotnet ef migrations add NomDeLaMigration --project sleeptracker
 ```
 
 Elle est appliquée à sa propre base au lancement suivant de l'app. Les autres la reçoivent avec le code, après le merge.
+
+`dotnet ef` utilise `Data/DesignTimeDbContextFactory.cs` (chaîne lue dans les user-secrets ou les variables d'environnement) : il ne démarre pas l'app. Hors développement, les migrations passent par un bundle construit par la CI : voir [deploiement.md](deploiement.md).
 
 ## Changer de mot de passe
 

@@ -1,4 +1,8 @@
 using System.Globalization;
+using Duende.IdentityServer;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -9,6 +13,9 @@ using sleeptracker.Services;
 using sleeptracker.Services.Payments;
 using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
+using sleeptracker.Services.Email;
+using sleeptracker.Services.Background;
+using sleeptracker.Controllers.Api;
 using sleeptracker.Services.Navigation;
 using sleeptracker.Hubs;
 using sleeptracker.Services.Localization;
@@ -21,6 +28,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Localisation FR (défaut) / EN / ES : textes dans Resources/SharedResource.{fr,en,es}.resx
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 builder.Services.AddControllersWithViews()
+    .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ApiProblems.InvalidModelState)
     .AddViewLocalization()
     .AddDataAnnotationsLocalization(o =>
         o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(sleeptracker.SharedResource)));
@@ -46,11 +54,19 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        "Chaîne de connexion 'DefaultConnection' introuvable. Configurer la base locale en suivant " +
-        "documentation/setup-base-de-donnees.md (Docker + dotnet user-secrets).");
+        "Chaîne de connexion 'DefaultConnection' introuvable. En local, suivre documentation/setup-base-de-donnees.md " +
+        "(Docker + dotnet user-secrets) ; en déploiement, définir ConnectionStrings__DefaultConnection " +
+        "(documentation/deploiement.md).");
 }
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+// /health : 200 quand la base répond, 503 sinon (sonde de l'hébergeur ou de l'orchestrateur, voir documentation/deploiement.md)
+builder.Services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>("database");
+// Clés de chiffrement des cookies (session, antiforgery) : en conteneur, les garder dans un dossier persistant
+// (DataProtection__KeysDirectory), sinon chaque redémarrage déconnecte tout le monde.
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("SleepTrack");
+if (builder.Configuration["DataProtection:KeysDirectory"] is { Length: > 0 } keysDirectory)
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysDirectory));
 builder.Services
     .AddIdentity<AppUser, IdentityRole>(o =>
     {
@@ -73,6 +89,55 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LogoutPath = "/Identity/Account/Logout";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
+// Duende IdentityServer : jetons d'accès (JWT) pour /api, le hub et le futur serveur MCP. La connexion reste la page
+// Identity (/Identity/Account/Login) ; les pages Razor gardent le cookie. Voir documentation/authentification.md.
+var identityServer = builder.Configuration.GetSection(IdentityServerSettings.SectionName).Get<IdentityServerSettings>()
+                     ?? new IdentityServerSettings();
+builder.Services
+    .AddIdentityServer(o =>
+    {
+        o.UserInteraction.LoginUrl = "/Identity/Account/Login";
+        o.UserInteraction.LoginReturnUrlParameter = "ReturnUrl";
+        o.UserInteraction.LogoutUrl = "/Identity/Account/Logout";
+        o.Authentication.CheckSessionCookieSameSiteMode = SameSiteMode.Lax;
+        o.KeyManagement.KeyPath = string.IsNullOrWhiteSpace(identityServer.KeyPath)
+            ? Path.Combine(builder.Environment.ContentRootPath, "keys")
+            : identityServer.KeyPath;
+    })
+    .AddInMemoryIdentityResources(IdentityServerConfig.IdentityResources)
+    .AddInMemoryApiScopes(IdentityServerConfig.ApiScopes)
+    .AddInMemoryApiResources(IdentityServerConfig.ApiResources)
+    .AddInMemoryClients(IdentityServerConfig.Clients(identityServer).ToList())
+    .AddAspNetIdentity<AppUser>();
+// Les contrôleurs Razor lisent ClaimTypes.NameIdentifier : on le garde à côté de « sub » dans la session
+NameIdentifierClaimsFactory.Decorate(builder.Services);
+// AddAspNetIdentity passe les cookies en SameSite=None (session par iframe, non utilisée ici) : les navigateurs les
+// refusent alors sans HTTPS. On revient à Lax, comme avant IdentityServer.
+builder.Services.PostConfigure<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme,
+    o => o.Cookie.SameSite = SameSiteMode.Lax);
+// /api n'accepte que les jetons (validés localement, sans appel réseau) : un cookie seul y reçoit 401
+builder.Services.AddAuthentication()
+    .AddLocalApi(o => o.ExpectedScope = null)
+    .AddPolicyScheme(ApiAuth.Scheme, ApiAuth.Scheme,
+        o => o.ForwardDefault = IdentityServerConstants.LocalApi.AuthenticationScheme);
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy(ApiAuth.UserPolicy, p => p
+        .AddAuthenticationSchemes(ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireClaim("scope", ApiAuth.ApiScope));
+    o.AddPolicy(ApiAuth.McpPolicy, p => p
+        .AddAuthenticationSchemes(ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireClaim("scope", ApiAuth.McpScope));
+    o.AddPolicy(ApiAuth.HubPolicy, p => p
+        .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireAssertion(ctx => ctx.User.HasClaim("scope", ApiAuth.ApiScope)
+                                 || ctx.User.Identities.Any(i => i.AuthenticationType == IdentityConstants.ApplicationScheme)));
+});
+// Utilisateur SignalR : NameIdentifier (cookie) ou « sub » (jeton)
+builder.Services.AddSingleton<IUserIdProvider, UserIdProvider>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 // Services métier (EF Core, filtrés par utilisateur)
 builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
@@ -101,16 +166,38 @@ builder.Services.AddScoped<ISleepDataChangeHandler, SleepDataChangeHandler>();
 // Scores recalculés envoyés en temps réel à l'utilisateur concerné (hub /hubs/score)
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IScoreNotifier, SignalRScoreNotifier>();
+// Courriel (MailKit) : serveur SMTP de la section "Smtp" (user-secrets ou variables d'environnement Smtp__*).
+// Sans Smtp:Host, l'app démarre, journalise que l'envoi est désactivé et IEmailSender ne fait rien.
+builder.Services.AddOptions<SmtpOptions>()
+    .Bind(builder.Configuration.GetSection(SmtpOptions.SectionName), o => o.ErrorOnUnknownConfiguration = true)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddSingleton<IEmailSender, MailKitEmailSender>();
+builder.Services.AddHostedService<SmtpStatusLogger>();
+// Tâches en arrière-plan : file en mémoire, exécutée hors de la requête HTTP, une portée DI par tâche
+builder.Services.AddSingleton<BackgroundTaskQueue>();
+builder.Services.AddSingleton<IBackgroundTaskQueue>(sp => sp.GetRequiredService<BackgroundTaskQueue>());
+builder.Services.AddHostedService<QueuedTaskWorker>();
+// Web API (/api) : erreurs ProblemDetails ; document OpenAPI et Swagger UI en développement (voir documentation/api.md)
+builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     await DatabaseSeeder.SeedAsync(app.Services);
 }
+else
+{
+    // Hors développement : aucune migration au démarrage (bundle de la CI), seulement les rôles Identity manquants
+    await DatabaseSeeder.EnsureRolesAsync(app.Services, app.Logger);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
+    // Erreur imprévue sous /api : ProblemDetails 500 en JSON plutôt que la page d'erreur HTML
+    app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseExceptionHandler());
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
@@ -118,9 +205,14 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRequestLocalization();
+// /api : 401, 403, 404… sans corps reçoivent un ProblemDetails, comme les erreurs des contrôleurs
+app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseStatusCodePages());
 app.UseRouting();
 
-app.UseAuthentication();
+// Le client JavaScript de SignalR envoie le jeton dans la query string (?access_token=) pour les WebSockets
+app.Use(HubAccessToken.CopyToAuthorizationHeader);
+// UseIdentityServer inclut UseAuthentication
+app.UseIdentityServer();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -132,6 +224,20 @@ app.MapControllerRoute(
 app.MapRazorPages()
     .WithStaticAssets();
 app.MapHub<ScoreHub>(ScoreHub.Path);
+app.MapHealthChecks("/health").AllowAnonymous();
+// Document OpenAPI (/openapi/v1.json) et Swagger UI (/swagger) : développement et tests d'intégration seulement
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(o =>
+    {
+        o.SwaggerEndpoint("/openapi/v1.json", "SleepTrack API v1");
+        o.DocumentTitle = "SleepTrack API";
+    });
+}
 
 
 app.Run();
+
+// Point d'entrée visible par les tests d'intégration (WebApplicationFactory<Program>)
+public partial class Program;

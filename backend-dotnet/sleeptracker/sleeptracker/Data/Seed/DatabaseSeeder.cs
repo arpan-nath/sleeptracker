@@ -35,20 +35,40 @@ public static class DatabaseSeeder
         await DemoEquipment.SeedAsync(context);
     }
 
+    /// <summary>Rôles de l'app : « User » est donné à chaque inscription, les autres à l'administration.</summary>
+    public static IReadOnlyList<string> Roles { get; } =
+    [
+        "User",
+        "AdminUtilisateur",
+        "AdminMateriel",
+        "AdminArticle",
+        "GestionnaireAdministrateur",
+        "SuperAdmin"
+    ];
+
+    /// <summary>
+    /// Hors développement : crée les rôles manquants, sans migration ni données de démonstration (les migrations passent
+    /// par le bundle, voir documentation/deploiement.md). Une base injoignable ou pas encore migrée n'empêche pas l'app
+    /// de démarrer : l'erreur est journalisée et /health la signale.
+    /// </summary>
+    public static async Task EnsureRolesAsync(IServiceProvider services, ILogger logger)
+    {
+        try
+        {
+            using var scope = services.CreateScope();
+            await SeedRolesAsync(scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Création des rôles impossible au démarrage : base injoignable ou migrations non appliquées. " +
+                                "Les inscriptions échoueront tant que les rôles n'existent pas.");
+        }
+    }
+
     private static async Task SeedRolesAsync(
         RoleManager<IdentityRole> roleManager)
     {
-        string[] roles =
-        {
-            "User",
-            "AdminUtilisateur",
-            "AdminMateriel",
-            "AdminArticle",
-            "GestionnaireAdministrateur",
-            "SuperAdmin"
-        };
-
-        foreach (var role in roles)
+        foreach (var role in Roles)
         {
             if (!await roleManager.RoleExistsAsync(role))
             {

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<!--
+    documentation/templates/home-variantes/c-une-nuit/c-une-nuit.html
+    Variante C « Une nuit » de la page d'accueil : le haut de page EST une nuit. En défilant, le ciel passe
+    du crépuscule à la nuit puis à l'aube, une horloge avance de 22 h à 7 h et chaque moment montre ce que l'on note.
+    Inspiration des transitions : « Lucid - AI recovery ecosystems » (Dribbble). Polices actuelles de l'équipe.
+    Contenu de la page seulement (header et footer = partials _Header / _Footer dans l'app).
+    Les éléments marqués « Exemple » (classe st-sample) sont des données de démonstration.
+-->
+<html lang="fr" data-st-variant="nuit">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Accueil (variante C, Une nuit) - SleepTrack</title>
+
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem("st-theme"); } catch (e) {}
+            if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-bs-theme", t);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="../../shared/variables.css"/>
+    <link rel="stylesheet" href="../../shared/components.css"/>
+    <link rel="stylesheet" href="../tokens-proposes.css"/>
+    <link rel="stylesheet" href="c-une-nuit.css"/>
+    <link rel="preload" as="image" href="img/nuit-22h.webp"/>
+</head>
+<body>
+
+<main id="main" class="st-home st-nuit">
+
+    <!-- ===================== LA NUIT (défilement) ===================== -->
+    <section class="st-night" aria-labelledby="st-night-title" data-st-night>
+        <div class="st-night__stage" aria-hidden="true">
+            <img class="st-night__sky" src="img/nuit-22h.webp" width="1920" height="1080" alt="" fetchpriority="high" data-st-sky="dusk"/>
+            <img class="st-night__sky st-night__sky--later" src="img/nuit-03h.webp" width="1920" height="1080" alt="" data-st-sky="night"/>
+            <img class="st-night__sky st-night__sky--later" src="img/nuit-07h.webp" width="1920" height="1080" alt="" data-st-sky="dawn"/>
+            <span class="st-night__veil"></span>
+
+            <div class="st-clock">
+                <ol class="st-clock__ticks list-unstyled">
+                    <li>22&nbsp;h</li><li>23&nbsp;h</li><li>0&nbsp;h</li><li>1&nbsp;h</li><li>2&nbsp;h</li>
+                    <li>3&nbsp;h</li><li>4&nbsp;h</li><li>5&nbsp;h</li><li>6&nbsp;h</li><li>7&nbsp;h</li>
+                </ol>
+                <span class="st-clock__now" data-st-clock><span data-st-clock-text>22 h 00</span></span>
+            </div>
+        </div>
+
+        <div class="container-xxl st-night__chapters">
+            <article class="st-chap st-chap--intro" data-st-chap>
+                <h1 class="st-chap__h1" id="st-night-title">
+                    <span class="st-mask"><span>Une nuit,</span></span>
+                    <span class="st-mask"><span>de 22&nbsp;h à 7&nbsp;h.</span></span>
+                </h1>
+                <p class="st-chap__lead" data-st-intro>
+                    SleepTrack suit vos nuits sans capteur : vous notez quelques repères,
+                    il calcule un score de 0 à 100 et vous montre ce qui change.
+                </p>
+                <div class="st-chap__actions" data-st-intro>
+                    <a class="btn btn-st" href="/Identity/Account/Register">Commencer gratuitement</a>
+                    <a class="st-chap__link" href="#st-chap-soir">
+                        Traverser la nuit
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                    </a>
+                </div>
+            </article>
+
+            <article class="st-chap" id="st-chap-soir" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="22:40">22&nbsp;h&nbsp;40</time> Avant de dormir</h2>
+                <p class="st-chap__text">Votre journée pèse sur votre nuit. En quelques secondes, vous notez six habitudes.</p>
+                <dl class="st-chap__data">
+                    <div><dt>Dernière caféine</dt><dd>14:30</dd></div>
+                    <div><dt>Écrans</dt><dd>45 min</dd></div>
+                    <div><dt>Stress</dt><dd>4/10</dd></div>
+                </dl>
+                <p class="st-chap__note">Score d’habitudes 68/100, informatif <span class="st-sample">Exemple</span></p>
+            </article>
+
+            <article class="st-chap" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="23:10">23&nbsp;h&nbsp;10</time> Coucher</h2>
+                <p class="st-chap__text">Vous notez l’heure du coucher et le temps qu’il vous a fallu pour vous endormir. Une estimation honnête suffit.</p>
+                <dl class="st-chap__data">
+                    <div><dt>Coucher</dt><dd>23:10</dd></div>
+                    <div><dt>Endormissement</dt><dd>25 min</dd></div>
+                </dl>
+            </article>
+
+            <article class="st-chap" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="03:12">3&nbsp;h&nbsp;12</time> Réveils</h2>
+                <p class="st-chap__text">Chaque réveil compte pour 5 minutes. C’est souvent ce qui explique une nuit longue mais fatigante.</p>
+                <dl class="st-chap__data">
+                    <div><dt>Réveils</dt><dd>3 × 5 min</dd></div>
+                </dl>
+            </article>
+
+            <article class="st-chap" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="06:55">6&nbsp;h&nbsp;55</time> Lever</h2>
+                <p class="st-chap__text">Une minute pour dire comment vous avez dormi, et comment vous vous sentez.</p>
+                <dl class="st-chap__data">
+                    <div><dt>Lever</dt><dd>06:55</dd></div>
+                    <div><dt>Qualité ressentie</dt><dd>7/10</dd></div>
+                    <div><dt>Sensation au réveil</dt><dd>6/10</dd></div>
+                </dl>
+            </article>
+
+            <article class="st-chap st-chap--score" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="07:00">7&nbsp;h</time> Votre score</h2>
+                <p class="st-score"><span data-st-count="74">74</span><small>/100</small> <span class="st-sample">Exemple</span></p>
+                <dl class="st-score__parts">
+                    <div><dt>Durée</dt><dd>31/40</dd></div>
+                    <div><dt>Qualité</dt><dd>24/30</dd></div>
+                    <div><dt>Régularité</dt><dd>19/30</dd></div>
+                </dl>
+                <p class="st-chap__text">Durée réelle : 7&nbsp;h&nbsp;45 au lit − 25&nbsp;min − 3 × 5&nbsp;min = <strong>7&nbsp;h&nbsp;05</strong>.
+                    Votre tableau de bord affiche le nouveau score aussitôt, sans recharger la page.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- ===================== AU FIL DES SEMAINES ===================== -->
+    <section class="st-csec" aria-labelledby="st-weeks-title">
+        <div class="container-xxl">
+            <div class="st-weeks">
+                <div class="st-weeks__copy">
+                    <h2 class="st-csec__title" id="st-weeks-title">Au fil des semaines, la régularité se voit.</h2>
+                    <p class="st-csec__lead">
+                        Sur 7, 30 ou 90 jours, vos tendances montrent ce qui bouge. La régularité compte pour 30 points :
+                        elle mesure l’écart de vos heures de coucher et de lever sur 14 jours.
+                    </p>
+                </div>
+                <figure class="st-diary">
+                    <svg class="st-diary__svg" viewBox="0 0 640 300" role="img"
+                         aria-label="Journal des 14 dernières nuits : coucher entre 22 h 50 et 23 h 40, lever entre 6 h 30 et 7 h 15" data-st-diary>
+                        <g class="st-diary__grid" data-st-diary-grid></g>
+                        <g class="st-diary__rows" data-st-diary-rows></g>
+                    </svg>
+                    <figcaption class="st-diary__cap"><span class="st-sample">Données d’exemple</span> Chaque ligne est une nuit, du coucher au lever.</figcaption>
+                    <details class="st-diary__data">
+                        <summary>Afficher les données</summary>
+                        <div class="table-responsive" data-st-diary-table></div>
+                    </details>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== RAPPORTS ET CRÉDITS ===================== -->
+    <section class="st-csec st-csec--band" id="tarifs" aria-labelledby="st-plans-title">
+        <div class="container-xxl">
+            <h2 class="st-csec__title st-csec__title--center" id="st-plans-title">Le suivi est gratuit. Les rapports se paient en crédits.</h2>
+            <div class="st-plans">
+                <div class="st-plans__col">
+                    <h3 class="st-plans__name">Gratuit</h3>
+                    <p class="st-plans__price">0&nbsp;$</p>
+                    <ul class="st-plans__list">
+                        <li>Suivi du sommeil et des habitudes</li>
+                        <li>Score et tableau de bord sur 7, 30 ou 90&nbsp;jours</li>
+                        <li>Articles et matériel</li>
+                        <li><strong>10 crédits offerts</strong> à l’inscription</li>
+                    </ul>
+                </div>
+                <div class="st-plans__col">
+                    <h3 class="st-plans__name">30 crédits</h3>
+                    <p class="st-plans__price">10&nbsp;$&nbsp;US</p>
+                    <ul class="st-plans__list">
+                        <li>1 crédit = 1 rapport sur la période de votre choix</li>
+                        <li>Décomposition du score, tendances, recommandations</li>
+                        <li>En PDF ou par courriel, résumé rédigé par l’IA</li>
+                        <li>Paiement sécurisé par Stripe</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center"><a class="btn btn-st" href="/Identity/Account/Register">Créer mon compte</a></div>
+        </div>
+    </section>
+
+    <!-- ===================== ARTICLES ET MATÉRIEL ===================== -->
+    <nav class="st-csec st-csec--tight" aria-label="Pour aller plus loin">
+        <div class="container-xxl">
+            <ul class="st-more list-unstyled">
+                <li><a class="st-more__link" href="/Articles"><span class="st-more__name">Articles</span><span class="st-more__text">Comprendre le sommeil, sans jargon.</span></a></li>
+                <li><a class="st-more__link" href="/Equipment"><span class="st-more__name">Matériel</span><span class="st-more__text">Une sélection pour la chambre, liens affiliés indiqués.</span></a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ===================== APPEL FINAL (aube) ===================== -->
+    <section class="st-dawn" aria-labelledby="st-dawn-title">
+        <div class="container-xxl st-dawn__inner">
+            <h2 class="st-dawn__title" id="st-dawn-title">Ce soir, essayez. Demain matin, vous aurez votre score.</h2>
+            <a class="btn btn-st" href="/Identity/Account/Register">Commencer gratuitement</a>
+        </div>
+    </section>
+
+    <p class="container-xxl st-disclaimer">
+        SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical.
+        En cas de trouble du sommeil, consultez un professionnel de la santé.
+    </p>
+</main>
+
+<!-- Textes et données utilisés par c-une-nuit.js (localisables) -->
+<script type="application/json" id="st-nuit-text">
+{
+    "clock": "{h} h {m}",
+    "tableNight": "Nuit",
+    "tableBed": "Coucher",
+    "tableWake": "Lever",
+    "nightLabel": "N-{n}",
+    "axis": ["21 h", "0 h", "3 h", "6 h", "9 h"],
+    "nights": [["23:05", "06:50"], ["22:55", "06:40"], ["23:20", "07:05"], ["23:40", "07:15"], ["23:00", "06:45"], ["22:50", "06:30"], ["23:15", "06:55"],
+               ["23:35", "07:10"], ["23:10", "06:50"], ["22:58", "06:42"], ["23:05", "06:55"], ["23:25", "07:00"], ["23:00", "06:48"], ["23:10", "06:55"]]
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
+<script src="c-une-nuit.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+# Déploiement : image Docker, configuration et migrations
+
+L'app se déploie dans un conteneur configuré **uniquement par variables d'environnement**. Aucun secret n'est dans le dépôt ni dans l'image. Le choix de l'hébergeur reste à faire.
+
+## 1. Construire l'image
+
+Depuis la racine du dépôt :
+
+```bash
+docker build -t sleeptracker backend-dotnet/sleeptracker
+```
+
+`backend-dotnet/sleeptracker/Dockerfile` compile l'app avec le SDK .NET 10, puis la copie dans l'image `aspnet:10.0` (Ubuntu). L'app tourne sous l'utilisateur non root `app`, sur le port **8080**, avec `tini` en PID 1. Une erreur de démarrage (par exemple une configuration manquante) arrête donc le conteneur avec un code d'erreur, et `docker stop` l'arrête proprement.
+
+## 2. Appliquer les migrations (bundle)
+
+Hors développement, l'app **n'applique aucune migration au démarrage**. Les migrations passent par un *bundle* EF : un exécutable autonome, construit par la CI, qui n'a besoin ni du SDK ni du code source.
+
+| Étape | Où |
+|---|---|
+| Construction du bundle `efbundle` (linux-x64) | Job `migrations_bundle` de la CI, sur chaque MR et sur `main`. Artefact gardé 30 jours. |
+| Application à la base de déploiement | Job manuel `migrate_database` sur `main`. Il apparaît seulement si la variable CI masquée `DEPLOY_DB_CONNECTION_STRING` est définie (Settings › CI/CD › Variables, cocher « Masked » et « Protected »). |
+
+Le bundle peut aussi être lancé à la main, depuis une machine qui voit la base :
+
+```bash
+./efbundle --connection 'Server=…;Database=SleepTracker;User Id=…;Password=…;TrustServerCertificate=True;'
+```
+
+Il crée la base si elle n'existe pas, applique les migrations manquantes et affiche `No migrations were applied. The database is already up to date.` s'il n'y a rien à faire.
+
+Ordre d'un déploiement : **migrations d'abord, puis la nouvelle image.**
+
+Au démarrage hors développement, l'app crée seulement les rôles Identity manquants (`User`, rôles d'administration), sans lesquels l'inscription échoue. Si la base n'est pas joignable ou pas encore migrée, l'erreur est journalisée, l'app démarre quand même et `/health` répond 503. Il faut alors redémarrer l'app une fois les migrations appliquées. Les comptes et les données de démonstration ne sont jamais créés hors développement.
+
+## 3. Lancer le conteneur
+
+```bash
+docker run -d --name sleeptracker -p 8080:8080 \
+  -e 'ConnectionStrings__DefaultConnection=Server=…;Database=SleepTracker;User Id=…;Password=…;TrustServerCertificate=True;' \
+  -v sleeptracker-keys:/home/app/keys \
+  sleeptracker
+```
+
+En production, passer les secrets par le gestionnaire de secrets de l'hébergeur ou un fichier `--env-file` hors du dépôt, jamais en clair dans une commande partagée.
+
+### Variables d'environnement
+
+Les clés de configuration s'écrivent avec `__` à la place de `:` (`Smtp:Host` devient `Smtp__Host`).
+
+| Variable | Obligatoire | Rôle |
+|---|---|---|
+| `ConnectionStrings__DefaultConnection` | Oui | Base SQL Server. Sans elle, l'app refuse de démarrer avec un message clair. |
+| `ASPNETCORE_ENVIRONMENT` | Non | `Production` par défaut dans l'image : pas de Swagger, pas de seed, page d'erreur générique. |
+| `ASPNETCORE_HTTP_PORTS` | Non | Port d'écoute, `8080` par défaut. |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | Derrière un proxy | `true` quand un proxy (hébergeur, Nginx…) termine le HTTPS : l'app sait alors que la requête d'origine était en HTTPS (redirection, cookies sécurisés). |
+| `DataProtection__KeysDirectory` | Non | Dossier des clés qui chiffrent les cookies de session et les jetons antiforgery. `/home/app/keys` par défaut dans l'image : y monter un volume persistant, sinon chaque nouveau conteneur déconnecte tout le monde. |
+| `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__Username`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Non | Envoi de courriels. Sans `Smtp__Host`, l'envoi est désactivé (voir [setup-courriel.md](setup-courriel.md)). |
+| `IdentityServer__ReactOrigins__0`… | Si le client React est servi | Origines du client React (adresse de retour `<origine>/app/callback`). Voir [authentification.md](authentification.md). |
+| `IdentityServer__KeyPath` | Non | Clés de signature des jetons, `/home/app/keys/identityserver` par défaut dans l'image : sur le même volume persistant que les clés de chiffrement. |
+| `IdentityServer__McpClientSecret` | Non | Secret du client MCP. Sans lui, le client MCP n'existe pas. |
+| `Duende__IdentityServer__LicenseKey` | En production | Licence Duende IdentityServer. Sans elle, l'app fonctionne mais journalise une erreur de licence. |
+| `Scoring__…` | Non | Barème du Score de Sommeil. Les valeurs de `appsettings.json` s'appliquent par défaut ; une clé inconnue bloque le démarrage. |
+
+Les clés des services ajoutés plus tard (paiement, IA…) suivent la même règle : une variable d'environnement, jamais une valeur dans le dépôt.
+
+## 4. Sonde de santé
+
+`GET /health` (sans connexion) répond :
+
+| Code | Corps | Sens |
+|---|---|---|
+| 200 | `Healthy` | L'app tourne et la base répond. |
+| 503 | `Unhealthy` | La base est injoignable. |
+
+À utiliser comme sonde de disponibilité de l'hébergeur ou de l'orchestrateur. L'image ne contient pas de `HEALTHCHECK` Docker, faute de `curl` dans l'image `aspnet`.
+
+## Vérifier en local
+
+Avec le SQL Server de `docker-compose.yml` démarré (voir [setup-base-de-donnees.md](setup-base-de-donnees.md)) :
+
+```bash
+docker build -t sleeptracker backend-dotnet/sleeptracker
+docker run --rm -p 8080:8080 \
+  -e 'ConnectionStrings__DefaultConnection=Server=host.docker.internal,1433;Database=SleepTracker;User Id=sa;Password=VOTRE_MOT_DE_PASSE;TrustServerCertificate=True;' \
+  sleeptracker
+curl http://localhost:8080/health
+```
+
+`host.docker.internal` désigne le poste depuis le conteneur. Docker Desktop affiche un avertissement sur les clés non chiffrées : c'est normal en local.
+
+## Dépannage
+
+| Symptôme | Cause et solution |
+|---|---|
+| Le conteneur s'arrête aussitôt avec `Chaîne de connexion 'DefaultConnection' introuvable` | `ConnectionStrings__DefaultConnection` n'est pas définie. |
+| `/health` répond 503 | Base injoignable : vérifier la chaîne de connexion et le réseau. |
+| `Création des rôles impossible au démarrage` dans les journaux | Base injoignable ou migrations non appliquées : lancer le bundle, puis redémarrer l'app. |
+| Les utilisateurs sont déconnectés à chaque déploiement, ou les jetons du client React deviennent invalides | Aucun volume persistant monté sur `/home/app/keys` (`DataProtection__KeysDirectory` et `IdentityServer__KeyPath`). |
+| Boucle de redirection ou cookies refusés derrière un proxy HTTPS | `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` manquant. |
