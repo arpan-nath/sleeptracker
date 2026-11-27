@@ -919,4 +919,7 @@
   <data name="Complément" xml:space="preserve">
     <value>Supplement</value>
   </data>
+  <data name="The values entered are not valid." xml:space="preserve">
+    <value>The values entered are not valid.</value>
+  </data>
 </root>

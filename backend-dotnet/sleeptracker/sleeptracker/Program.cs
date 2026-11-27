@@ -10,6 +10,7 @@ using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Email;
 using sleeptracker.Services.Background;
+using sleeptracker.Controllers.Api;
 using sleeptracker.Services.Navigation;
 using sleeptracker.Hubs;
 using sleeptracker.Services.Localization;
@@ -22,6 +23,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Localisation FR (défaut) / EN / ES : textes dans Resources/SharedResource.{fr,en,es}.resx
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 builder.Services.AddControllersWithViews()
+    .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ApiProblems.InvalidModelState)
     .AddViewLocalization()
     .AddDataAnnotationsLocalization(o =>
         o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(sleeptracker.SharedResource)));
@@ -73,6 +75,15 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LoginPath = "/Identity/Account/Login";
     o.LogoutPath = "/Identity/Account/Logout";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    // /api : pas de redirection vers une page HTML, mais 401 (non connecté) ou 403 (rôle insuffisant) en ProblemDetails
+    var redirectToLogin = o.Events.OnRedirectToLogin;
+    var redirectToAccessDenied = o.Events.OnRedirectToAccessDenied;
+    o.Events.OnRedirectToLogin = ctx => ApiProblems.IsApiRequest(ctx.Request)
+        ? ApiProblems.WriteAsync(ctx.HttpContext, StatusCodes.Status401Unauthorized)
+        : redirectToLogin(ctx);
+    o.Events.OnRedirectToAccessDenied = ctx => ApiProblems.IsApiRequest(ctx.Request)
+        ? ApiProblems.WriteAsync(ctx.HttpContext, StatusCodes.Status403Forbidden)
+        : redirectToAccessDenied(ctx);
 });
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 // Services métier (EF Core, filtrés par utilisateur)
@@ -110,6 +121,9 @@ builder.Services.AddHostedService<SmtpStatusLogger>();
 builder.Services.AddSingleton<BackgroundTaskQueue>();
 builder.Services.AddSingleton<IBackgroundTaskQueue>(sp => sp.GetRequiredService<BackgroundTaskQueue>());
 builder.Services.AddHostedService<QueuedTaskWorker>();
+// Web API (/api) : erreurs ProblemDetails, document OpenAPI et Swagger UI hors production (voir documentation/api.md)
+builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -120,6 +134,8 @@ if (app.Environment.IsDevelopment())
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
+    // Erreur imprévue sous /api : ProblemDetails 500 en JSON plutôt que la page d'erreur HTML
+    app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseExceptionHandler());
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
@@ -141,6 +157,19 @@ app.MapControllerRoute(
 app.MapRazorPages()
     .WithStaticAssets();
 app.MapHub<ScoreHub>(ScoreHub.Path);
+// Document OpenAPI (/openapi/v1.json) et Swagger UI (/swagger) : développement et tests d'intégration seulement
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(o =>
+    {
+        o.SwaggerEndpoint("/openapi/v1.json", "SleepTrack API v1");
+        o.DocumentTitle = "SleepTrack API";
+    });
+}
 
 
 app.Run();
+
+// Point d'entrée visible par les tests d'intégration (WebApplicationFactory<Program>)
+public partial class Program;
