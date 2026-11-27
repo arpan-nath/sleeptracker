@@ -284,7 +284,7 @@ public sealed class SleepDataChangeTests : IDisposable
     {
         public int Calls { get; private set; }
 
-        public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
+        public Task<SleepScoreDto?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
             ++Calls == 1
                 ? throw new DbUpdateException("conflit simulé (index unique UserId, Date)")
                 : inner.ComputeAndSaveAsync(userId, date, cancellationToken);
@@ -292,7 +292,7 @@ public sealed class SleepDataChangeTests : IDisposable
         public Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default) =>
             inner.RecalculateAllAsync(userId, cancellationToken);
 
-        public Task<IReadOnlyList<SleepScore>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<SleepScoreDto>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
             inner.GetScoresAsync(userId, from, to, cancellationToken);
     }
 
@@ -318,13 +318,13 @@ public sealed class SleepDataChangeTests : IDisposable
 
     private sealed class FailingScoreService : ISleepScoreService
     {
-        public Task<SleepScore?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
+        public Task<SleepScoreDto?> ComputeAndSaveAsync(string userId, DateOnly date, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("échec simulé");
 
         public Task<int> RecalculateAllAsync(string userId, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("échec simulé");
 
-        public Task<IReadOnlyList<SleepScore>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<SleepScoreDto>> GetScoresAsync(string userId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("échec simulé");
     }
 }
