@@ -1,0 +1,24 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<sleeptracker.SharedResource> Localizer
+@{
+    Layout = "_Layout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+}
+<div class="container-xxl st-admin">
+    <div class="row g-4">
+        <aside class="col-12 col-lg-3">
+            <nav class="st-admin__nav" aria-label="@Localizer["Administration navigation"]">
+                <a class="st-admin__link" asp-controller="Admin" asp-action="Index" aria-current="page">@Localizer["Overview"]</a>
+                <a class="st-admin__link" asp-controller="Dashboard" asp-action="Index">@Localizer["Back to dashboard"]</a>
+            </nav>
+        </aside>
+        <div class="col-12 col-lg-9 st-admin__content">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

@@ -1003,4 +1003,15 @@
   <data name="The values entered are not valid." xml:space="preserve">
     <value>The values entered are not valid.</value>
   </data>
+  <data name="Administration navigation" xml:space="preserve"><value>Administration navigation</value></data>
+  <data name="Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Back to dashboard" xml:space="preserve"><value>Back to dashboard</value></data>
+  <data name="Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="An overview of SleepTrack activity across all available data." xml:space="preserve"><value>An overview of SleepTrack activity across all available data.</value></data>
+  <data name="Registered accounts" xml:space="preserve"><value>Registered accounts</value></data>
+  <data name="Accounts currently stored, including administrators." xml:space="preserve"><value>Accounts currently stored, including administrators.</value></data>
+  <data name="Generated reports" xml:space="preserve"><value>Generated reports</value></data>
+  <data name="Reports saved in SleepTrack." xml:space="preserve"><value>Reports saved in SleepTrack.</value></data>
+  <data name="Credits sold" xml:space="preserve"><value>Credits sold</value></data>
+  <data name="Confirmed purchases, excluding free credits." xml:space="preserve"><value>Confirmed purchases, excluding free credits.</value></data>
 </root>
