@@ -1347,4 +1347,127 @@
   <data name="Your account and your personal data have been deleted." xml:space="preserve">
     <value>Votre compte et vos données personnelles ont été supprimés.</value>
   </data>
+  <data name="Two-factor authentication" xml:space="preserve">
+    <value>Double authentification</value>
+  </data>
+  <data name="At login, after your password, SleepTrack asks for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 2FAS…)." xml:space="preserve">
+    <value>À la connexion, après votre mot de passe, SleepTrack demande un code à 6 chiffres donné par une application d’authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator, 2FAS…).</value>
+  </data>
+  <data name="Status:" xml:space="preserve">
+    <value>État :</value>
+  </data>
+  <data name="off" xml:space="preserve">
+    <value>désactivée</value>
+  </data>
+  <data name="on" xml:space="preserve">
+    <value>activée</value>
+  </data>
+  <data name="Turn on two-factor authentication" xml:space="preserve">
+    <value>Activer la double authentification</value>
+  </data>
+  <data name="You have no recovery codes left. Generate new ones." xml:space="preserve">
+    <value>Il ne vous reste aucun code de récupération. Générez-en de nouveaux.</value>
+  </data>
+  <data name="You have {0} recovery codes left. Generate new ones soon." xml:space="preserve">
+    <value>Il vous reste {0} codes de récupération. Générez-en de nouveaux bientôt.</value>
+  </data>
+  <data name="Recovery codes left: {0}." xml:space="preserve">
+    <value>Codes de récupération restants : {0}.</value>
+  </data>
+  <data name="Generate new recovery codes" xml:space="preserve">
+    <value>Générer de nouveaux codes de récupération</value>
+  </data>
+  <data name="Set up another app" xml:space="preserve">
+    <value>Configurer une autre application</value>
+  </data>
+  <data name="Forget this browser" xml:space="preserve">
+    <value>Oublier ce navigateur</value>
+  </data>
+  <data name="Turn off or reset" xml:space="preserve">
+    <value>Désactiver ou réinitialiser</value>
+  </data>
+  <data name="Turning it off makes your account less safe. Resetting creates a new key: your current app stops working until you set it up again." xml:space="preserve">
+    <value>La désactiver rend votre compte moins sûr. La réinitialiser crée une nouvelle clé : votre application actuelle ne fonctionne plus tant que vous ne la configurez pas de nouveau.</value>
+  </data>
+  <data name="Turn off two-factor authentication" xml:space="preserve">
+    <value>Désactiver la double authentification</value>
+  </data>
+  <data name="Reset the key" xml:space="preserve">
+    <value>Réinitialiser la clé</value>
+  </data>
+  <data name="Two-factor authentication is on." xml:space="preserve">
+    <value>La double authentification est activée.</value>
+  </data>
+  <data name="Two-factor authentication is off." xml:space="preserve">
+    <value>La double authentification est désactivée.</value>
+  </data>
+  <data name="This browser will ask for a code again at the next login." xml:space="preserve">
+    <value>Ce navigateur demandera de nouveau un code à la prochaine connexion.</value>
+  </data>
+  <data name="Enter the 6-digit code shown in your app." xml:space="preserve">
+    <value>Saisissez le code à 6 chiffres affiché dans votre application.</value>
+  </data>
+  <data name="This code is not valid. Check the time on your phone and try the new code." xml:space="preserve">
+    <value>Ce code n’est pas valide. Vérifiez l’heure de votre téléphone et essayez le nouveau code.</value>
+  </data>
+  <data name="Two-factor authentication was not turned on. Check the code below." xml:space="preserve">
+    <value>La double authentification n’a pas été activée. Vérifiez le code ci-dessous.</value>
+  </data>
+  <data name="Install an authenticator app on your phone." xml:space="preserve">
+    <value>Installez une application d’authentification sur votre téléphone.</value>
+  </data>
+  <data name="For example Google Authenticator, Microsoft Authenticator or 2FAS." xml:space="preserve">
+    <value>Par exemple Google Authenticator, Microsoft Authenticator ou 2FAS.</value>
+  </data>
+  <data name="Scan this QR code with the app." xml:space="preserve">
+    <value>Scannez ce code QR avec l’application.</value>
+  </data>
+  <data name="QR code to add SleepTrack to your authenticator app" xml:space="preserve">
+    <value>Code QR pour ajouter SleepTrack à votre application d’authentification</value>
+  </data>
+  <data name="No camera? Enter this key in the app:" xml:space="preserve">
+    <value>Pas de caméra ? Saisissez cette clé dans l’application :</value>
+  </data>
+  <data name="Enter the 6-digit code shown in the app." xml:space="preserve">
+    <value>Saisissez le code à 6 chiffres affiché dans l’application.</value>
+  </data>
+  <data name="Check the code and turn it on" xml:space="preserve">
+    <value>Vérifier le code et activer</value>
+  </data>
+  <data name="Recovery codes" xml:space="preserve">
+    <value>Codes de récupération</value>
+  </data>
+  <data name="Keep these codes in a safe place. Each one lets you log in once if you lose your phone. They will not be shown again." xml:space="preserve">
+    <value>Gardez ces codes en lieu sûr. Chacun permet de vous connecter une fois si vous perdez votre téléphone. Ils ne seront plus affichés.</value>
+  </data>
+  <data name="I have saved my codes" xml:space="preserve">
+    <value>J’ai enregistré mes codes</value>
+  </data>
+  <data name="Recovery code" xml:space="preserve">
+    <value>Code de récupération</value>
+  </data>
+  <data name="Enter one of the recovery codes you saved when you turned on two-factor authentication. Each code works only once." xml:space="preserve">
+    <value>Saisissez l’un des codes de récupération enregistrés lors de l’activation de la double authentification. Chaque code ne sert qu’une fois.</value>
+  </data>
+  <data name="Enter one of your recovery codes." xml:space="preserve">
+    <value>Saisissez l’un de vos codes de récupération.</value>
+  </data>
+  <data name="This recovery code is not valid or was already used." xml:space="preserve">
+    <value>Ce code de récupération n’est pas valide ou a déjà servi.</value>
+  </data>
+  <data name="Enter the 6-digit code shown in your authenticator app." xml:space="preserve">
+    <value>Saisissez le code à 6 chiffres affiché dans votre application d’authentification.</value>
+  </data>
+  <data name="Authentication code" xml:space="preserve">
+    <value>Code d’authentification</value>
+  </data>
+  <data name="Don’t ask again on this device" xml:space="preserve">
+    <value>Ne plus demander sur cet appareil</value>
+  </data>
+  <data name="Lost your phone?" xml:space="preserve">
+    <value>Téléphone perdu ?</value>
+  </data>
+  <data name="Use a recovery code" xml:space="preserve">
+    <value>Utiliser un code de récupération</value>
+  </data>
 </root>

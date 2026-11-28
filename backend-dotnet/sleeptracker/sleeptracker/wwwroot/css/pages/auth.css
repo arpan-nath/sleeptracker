@@ -71,6 +71,9 @@
     color: var(--bs-danger-text-emphasis);
 }
 
+/* Code à 6 chiffres de l'application d'authentification (connexion et « Mon compte ») */
+.st-auth .st-code { max-width: 12rem; font-size: 1.2rem; letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+
 /* Mot de passe + bouton œil (affiché par auth.js) */
 .st-password { position: relative; }
 .st-password.has-toggle .form-control { padding-right: calc(var(--st-touch) + 4px); }

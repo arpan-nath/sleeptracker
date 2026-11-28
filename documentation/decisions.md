@@ -27,6 +27,7 @@ Les choix qui ne se déduisent pas du code. Chaque décision renvoie à sa sourc
 | **Rapports : crédit débité à la fin** | Un rapport en cours réserve son crédit ; le débit (`Spend`, −1) se fait dans la même transaction que la fin du rapport. Un échec (IA, PDF) retire le rapport sans débit. `PdfPath` vide = en cours, sans champ ajouté au modèle. | Issue #20 ; [rapports.md](rapports.md) |
 | **PDF avec QuestPDF (licence Community)** | Suggestion du client. Polices Inter et Fraunces intégrées (licence OFL) pour garder la typographie de l'app dans le PDF. | Cahier des charges 7 ; [rapports.md](rapports.md) |
 | **Suppression du compte** | Données personnelles supprimées ; commandes, transactions et journaux d’audit gardés sans lien vers la personne. Un auteur d’articles n’est pas supprimé tant que l’équipe n’a pas décidé du sort de ses articles. | Cahier des charges 8 ; issue #32 ; [compte.md](compte.md) |
+| **2FA par application d’authentification** | TOTP avec QR code généré côté serveur (QRCoder, MIT) ; 10 codes de récupération à usage unique ; pas de SMS. | Cahier des charges 4.A ; issue #50 ; [compte.md](compte.md) |
 | **Branches vers `main`** | La branche `developpement` a été fusionnée dans `main` et supprimée le 26 novembre 2026 : les Merge Requests ciblent `main`. | Décision d’équipe du 26 novembre 2026 |
 
 ## En attente (issue #51)

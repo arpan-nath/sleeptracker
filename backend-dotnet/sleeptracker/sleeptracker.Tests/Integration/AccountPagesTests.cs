@@ -1,4 +1,5 @@
-// Pages « Mon compte » par l'app complète (issue #32) : pages Identity non proposées en 404, nouvel objectif d'heures
+// Pages « Mon compte » par l'app complète (issue #32) : pages Identity non proposées en 404 (les pages 2FA par défaut sont
+// remplacées par celles de l'issue #50), nouvel objectif d'heures
 // pris en compte par le score, nouveau fuseau pris en compte par le suivi, export, suppression confirmée par le mot de passe.
 using System.Net;
 using System.Net.Http.Json;
@@ -21,8 +22,9 @@ public sealed partial class AccountPagesTests(ApiFactory factory) : IClassFixtur
 
     [Theory]
     [InlineData("Email")]
-    [InlineData("TwoFactorAuthentication")]
-    [InlineData("EnableAuthenticator")]
+    [InlineData("Disable2fa")]
+    [InlineData("ResetAuthenticator")]
+    [InlineData("GenerateRecoveryCodes")]
     [InlineData("ExternalLogins")]
     [InlineData("DeletePersonalData")]
     [InlineData("DownloadPersonalData")]
