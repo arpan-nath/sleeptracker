@@ -1,6 +1,6 @@
 # Procédure de démonstration
 
-Parcours d’environ 15 minutes qui montre l’évolution demandée par le cahier des charges : MVC/Razor, SignalR, Web API/Swagger, React, puis IdentityServer/JWT. Il ne couvre que ce qui est fusionné dans `main`. L’envoi des rapports par courriel s’ajoutera avec l’issue #35.
+Parcours d’environ 15 minutes qui montre l’évolution demandée par le cahier des charges : MVC/Razor, SignalR, Web API/Swagger, React, puis IdentityServer/JWT. Il ne couvre que ce qui est fusionné dans `main`.
 
 ## Préparation (avant la démo)
 
@@ -20,7 +20,7 @@ Parcours d’environ 15 minutes qui montre l’évolution demandée par le cahie
 | 4 | Saisie d’une nuit et temps réel | Fenêtre A : `/Dashboard` ; fenêtre B : `/Tracking` | Enregistrer ou modifier une nuit dans B : le score de A change sans rechargement (SignalR), avec « Score mis à jour à HH:MM » |
 | 5 | Habitudes | `/Tracking/Habits` | Saisie d’une journée ; Score d’Habitudes informatif |
 | 6 | Règles de saisie | `/Tracking` | Date future, ou endormissement plus long que la nuit : messages localisés sous le champ |
-| 6b | Rapport premium | `/Reports` | Période rapide « 30 jours », « Générer le rapport » : le rapport apparaît en quelques secondes, le solde passe de 10 à 9 crédits ; décomposition, score par nuit, recommandations (texte de démonstration tant qu’aucune IA n’est choisie), PDF à télécharger |
+| 6b | Rapport premium | `/Reports` | Période rapide « 30 jours », « Générer le rapport » : le rapport apparaît en quelques secondes, le solde passe de 10 à 9 crédits ; décomposition, score par nuit, recommandations (texte de démonstration tant qu’aucune IA n’est choisie), PDF à télécharger ; « Envoyer par courriel » : le courriel arrive dans Mailpit (<http://localhost:8025>) avec le PDF, si le SMTP pointe sur Mailpit ([setup-courriel.md](setup-courriel.md)) |
 | 7 | Client React | <http://localhost:5173/app/> | Connexion par IdentityServer (authorization code + PKCE) avec retour automatique ; mêmes chiffres que `/Dashboard` ; temps réel par SignalR avec le jeton |
 | 8 | API et Swagger | <http://localhost:5175/swagger> | Endpoints `/api`, codes d’erreur documentés (400, 401, 403, 404, 409, 422) |
 | 9 | Sécurité de l’API | Terminal : `curl -i http://localhost:5175/api/dashboard` | 401 en ProblemDetails sans jeton ; le cookie seul ne suffit pas |

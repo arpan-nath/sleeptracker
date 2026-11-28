@@ -7,7 +7,7 @@ Un rapport analyse les nuits d'une période choisie et coûte 1 crédit (cahier 
 - un résumé et des recommandations ;
 - un PDF à télécharger.
 
-Page : `/Reports` (« Mes rapports »). Pour l'envoi par courriel, voir l'issue #35.
+Page : `/Reports` (« Mes rapports »). Un rapport terminé peut aussi être envoyé par courriel (issue #35, voir plus bas).
 
 ## Déroulement
 
@@ -62,6 +62,17 @@ Règles à garder :
 - **Couleurs** : celles du thème clair de `wwwroot/css/variables.css`, puisqu'un PDF n'a pas de thème sombre.
 - **Téléchargement** : `GET /Reports/Download/{id}`. Le service vérifie le propriétaire. Un rapport d'un autre utilisateur, en cours ou inexistant donne 404.
 
+## Envoi par courriel (issue #35)
+
+- Le bouton « Envoyer par courriel » apparaît seulement sur un rapport terminé, et seulement si un serveur SMTP est configuré (voir [setup-courriel.md](setup-courriel.md)). La page affiche l'adresse masquée : `a•••@exemple.com`.
+- `POST /Reports/Email/{id}` met l'envoi en file (`report-email`). Le rapport d'un autre utilisateur, ou en cours, donne 404.
+- `ReportMailer` envoie le courriel :
+  - toujours à l'adresse du compte, jamais à une adresse saisie ;
+  - avec le PDF en pièce jointe ;
+  - dans la langue de la demande.
+- Un échec d'envoi est journalisé avec l'identifiant du rapport, sans l'adresse. Le rapport reste téléchargeable.
+- Envoyer un rapport ne coûte aucun crédit.
+
 ## Configuration
 
 | Clé | Défaut | Rôle |
@@ -82,4 +93,10 @@ Règles à garder :
   - le nettoyage au démarrage.
 - `ReportScoresBuilderTests.cs` : les moyennes, la régularité et le déterminisme.
 - `DemoAiReportWriterTests.cs` : le texte de démonstration traduit et l'ordre des recommandations.
-- `Controllers/ReportsControllerTests.cs` : le 422 avec message, le 404 et l'utilisateur pris dans la session.
+- Envoi par courriel, dans `ReportServiceTests.cs` :
+  - un rapport terminé part à l'adresse du compte avec son PDF ;
+  - le rapport d'un autre utilisateur, ou en cours, est refusé ;
+  - sans SMTP, l'envoi n'est pas proposé ;
+  - un vrai courriel arrive dans Mailpit avec le bon PDF (test ignoré si Mailpit ne tourne pas).
+- `EmailMaskTests.cs` : l'adresse masquée.
+- `Controllers/ReportsControllerTests.cs` : le 422 avec message, le 404 (rapport et envoi) et l'utilisateur pris dans la session.
