@@ -28,11 +28,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     public const string UserB = "api-user-b";
 
     public const string McpSecret = "secret-mcp-de-test";
+    /// <summary>Secret synthétique des signatures de webhook Stripe de test ; aucun compte Stripe associé.</summary>
+    public const string StripeWebhookSecret = "whsec_signature_locale_integration";
 
     private const string TestScheme = "Test";
 
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
     private readonly string _keyPath = Path.Combine(Path.GetTempPath(), "sleeptracker-tests-keys", Guid.NewGuid().ToString("N"));
+    private readonly string _reportPath = Path.Combine(Path.GetTempPath(), "sleeptracker-tests-reports", Guid.NewGuid().ToString("N"));
 
     public ApiFactory()
     {
@@ -71,6 +74,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:DefaultConnection", "Server=remplace-par-sqlite");
         builder.UseSetting("IdentityServer:KeyPath", _keyPath);
         builder.UseSetting("IdentityServer:McpClientSecret", McpSecret);
+        builder.UseSetting("Stripe:WebhookSecret", StripeWebhookSecret);
+        // PDF des rapports dans un dossier temporaire, jamais dans le dossier de l'app
+        builder.UseSetting("Reports:StorageDirectory", _reportPath);
         builder.ConfigureTestServices(services =>
         {
             foreach (var descriptor in services.Where(d =>
@@ -92,7 +98,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         base.Dispose(disposing);
         if (!disposing) return;
         _connection.Dispose();
-        try { Directory.Delete(_keyPath, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        foreach (var path in new[] { _keyPath, _reportPath })
+            try { Directory.Delete(path, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
     private sealed class TestAuthHandler(
