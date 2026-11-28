@@ -99,6 +99,7 @@ Une clé inconnue dans `Scoring` ou `Smtp` bloque le démarrage : une faute de f
 | `Validation/`, `Identity/` | Règles de saisie, inscription (transaction, 10 crédits offerts) |
 | `Dashboard/`, `Articles/`, `Equipment/` | Services de lecture, filtrés par utilisateur |
 | `Api/` | App complète (`WebApplicationFactory`, SQLite en mémoire) : codes HTTP, ProblemDetails, isolation entre utilisateurs, OpenAPI, `/health`, flux PKCE, client MCP |
+| `Integration/` | Fonctions critiques par l’app complète (pages Razor, `/api`, file de tâches) : inscription et 10 crédits, isolation entre utilisateurs, recalcul du score, 1 crédit par rapport malgré un double clic, webhook Stripe signé et idempotent. Chaque test a été vérifié en retirant la règle qu’il protège. |
 | `Reports/` | Rapports : crédit réservé puis débité une fois, échec sans débit, chiffres, texte de démonstration |
 | `Email/`, `Background/`, `Hubs/` | Courriel (dont un envoi réel vers Mailpit s’il tourne), file de tâches, notifications SignalR |
 | `Architecture/` | Règles de dépendances ci-dessus |
