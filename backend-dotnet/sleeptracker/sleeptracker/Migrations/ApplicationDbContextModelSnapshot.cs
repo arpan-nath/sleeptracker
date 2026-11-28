@@ -554,6 +554,9 @@ namespace sleeptracker.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<long>("AffiliateClickCount")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("AffiliateUrl")
                         .IsRequired()
                         .HasMaxLength(1000)

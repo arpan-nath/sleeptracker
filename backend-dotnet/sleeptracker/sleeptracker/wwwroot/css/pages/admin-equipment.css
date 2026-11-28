@@ -1,0 +1,27 @@
+/* Gestion du matériel : extension du système admin, sans dépendance JavaScript. */
+.st-equipment-admin { min-width: 0; }
+.st-equipment-admin__panel { padding: var(--st-card-pad); background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); }
+.st-equipment-admin__heading { font-size: 1.2rem; font-weight: 700; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.st-equipment-admin__list { margin: 0; }
+.st-equipment-admin__row { padding-block: 1.5rem; border-bottom: 1px solid var(--st-control-border); }
+.st-equipment-admin__row:first-child { padding-top: 0; }
+.st-equipment-admin__details { min-width: 0; }
+.st-equipment-admin__slug { overflow-wrap: anywhere; color: var(--st-muted); margin-bottom: .5rem; }
+.st-equipment-admin__meta { font-size: .875rem; color: var(--st-muted); }
+.st-equipment-admin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.st-equipment-admin .btn { min-height: var(--st-touch); white-space: normal; }
+.st-equipment-admin__public { padding: .75rem .25rem; }
+.st-equipment-admin__notice { border: 1px solid var(--st-control-border); background: var(--st-soft); border-radius: var(--st-card-radius); padding: 1.25rem; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+.st-equipment-admin__help { font-size: .875rem; color: var(--st-muted); margin-block: .5rem; }
+.st-equipment-admin__error { color: var(--bs-danger-text-emphasis); display: block; font-size: .875rem; }
+.st-equipment-admin .form-control, .st-equipment-admin .form-select { border-color: var(--st-control-border); min-height: var(--st-control-h); }
+.st-equipment-admin .form-label { font-weight: 600; }
+.st-equipment-admin textarea { resize: vertical; }
+.st-equipment-admin a { color: var(--st-brand-strong); text-underline-offset: .2em; }
+[data-bs-theme="dark"] .st-equipment-admin a:not(.btn) { color: var(--bs-link-color); }
+.st-equipment-admin a.btn-st { color: var(--bs-btn-color); }
+.st-equipment-admin a.btn-st-ghost { color: var(--bs-body-color); }
+.st-equipment-admin :is(a, button, input, textarea, select):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 3px; }
+.st-equipment-admin [aria-invalid="true"] { border-color: var(--bs-danger-text-emphasis); }
+
+.st-equipment-admin__number { font-variant-numeric: tabular-nums; }

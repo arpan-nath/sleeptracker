@@ -12,7 +12,18 @@ public sealed class EquipmentService(ApplicationDbContext db, ILogger<EquipmentS
     /// enregistré par erreur n'est jamais écrit dans un href.
     /// </summary>
     public static bool IsSafeMerchantUrl(string? url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+        && !string.IsNullOrEmpty(uri.Host) && uri.UserInfo.Length == 0;
+
+    /// <summary>Incrément atomique, sans historique visiteur. Une URL modifiée entre lecture et écriture ne sera pas suivie.</summary>
+    public async Task<string?> RegisterAffiliateClickAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var url = await db.Equipment.AsNoTracking().Where(e => e.Id == id).Select(e => e.AffiliateUrl).SingleOrDefaultAsync(cancellationToken);
+        if (!IsSafeMerchantUrl(url)) return null;
+        var updated = await db.Equipment.Where(e => e.Id == id && e.AffiliateUrl == url && e.AffiliateClickCount < long.MaxValue)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(e => e.AffiliateClickCount, e => e.AffiliateClickCount + 1), cancellationToken);
+        return updated == 1 ? url : null;
+    }
 
     public async Task<EquipmentListDto> GetListAsync(int? categoryId, CancellationToken cancellationToken = default)
     {

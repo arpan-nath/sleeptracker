@@ -155,6 +155,7 @@ erDiagram
         string ImageUrl "nullable"
         string AffiliateUrl
         int DisplayOrder
+        long AffiliateClickCount "ajout validé #39"
         bool IsFeatured
         bool IsSponsored
     }

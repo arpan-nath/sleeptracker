@@ -10,6 +10,7 @@ public class Equipment
     public int CategoryId { get; set; }
     public EquipmentCategory Category { get; set; } = null!;
     public int DisplayOrder { get; set; }
+    public long AffiliateClickCount { get; set; }
     public bool IsFeatured { get; set; }
     public bool IsSponsored { get; set; }
     public ICollection<EquipmentComment> Comments { get; set; } = new List<EquipmentComment>();

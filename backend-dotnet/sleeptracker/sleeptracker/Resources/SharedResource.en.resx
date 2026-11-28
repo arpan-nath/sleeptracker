@@ -1525,4 +1525,33 @@
   <data name="Use a recovery code" xml:space="preserve">
     <value>Use a recovery code</value>
   </data>
+  <data name="Manage equipment" xml:space="preserve"><value>Manage equipment</value></data>
+  <data name="Manage the products shown on the equipment page." xml:space="preserve"><value>Manage the products shown on the equipment page.</value></data>
+  <data name="New product" xml:space="preserve"><value>New product</value></data>
+  <data name="Edit product" xml:space="preserve"><value>Edit product</value></data>
+  <data name="Delete product" xml:space="preserve"><value>Delete product</value></data>
+  <data name="Product created." xml:space="preserve"><value>Product created.</value></data>
+  <data name="Product updated." xml:space="preserve"><value>Product updated.</value></data>
+  <data name="Product deleted." xml:space="preserve"><value>Product deleted.</value></data>
+  <data name="Clicks count visits to merchant links through SleepTrack, not unique visitors or purchases." xml:space="preserve"><value>Clicks count visits to merchant links through SleepTrack, not unique visitors or purchases.</value></data>
+  <data name="No products yet" xml:space="preserve"><value>No products yet</value></data>
+  <data name="Create a product to add it to the public equipment page." xml:space="preserve"><value>Create a product to add it to the public equipment page.</value></data>
+  <data name="Display order" xml:space="preserve"><value>Display order</value></data>
+  <data name="Total clicks" xml:space="preserve"><value>Total clicks</value></data>
+  <data name="This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone." xml:space="preserve"><value>This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone.</value></data>
+  <data name="Saved changes are immediately visible on the public equipment page." xml:space="preserve"><value>Saved changes are immediately visible on the public equipment page.</value></data>
+  <data name="The product was not saved. Check the fields below." xml:space="preserve"><value>The product was not saved. Check the fields below.</value></data>
+  <data name="All fields except the image URL are required." xml:space="preserve"><value>All fields except the image URL are required.</value></data>
+  <data name="Product name" xml:space="preserve"><value>Product name</value></data>
+  <data name="Product description" xml:space="preserve"><value>Product description</value></data>
+  <data name="Product category" xml:space="preserve"><value>Product category</value></data>
+  <data name="Describe the product factually, without health claims or promises of better sleep." xml:space="preserve"><value>Describe the product factually, without health claims or promises of better sleep.</value></data>
+  <data name="Lower numbers appear first. Products with the same order are sorted by name." xml:space="preserve"><value>Lower numbers appear first. Products with the same order are sorted by name.</value></data>
+  <data name="Affiliate link" xml:space="preserve"><value>Affiliate link</value></data>
+  <data name="Use a full http:// or https:// merchant URL, without a username or password." xml:space="preserve"><value>Use a full http:// or https:// merchant URL, without a username or password.</value></data>
+  <data name="Select a category" xml:space="preserve"><value>Select a category</value></data>
+  <data name="A product name of 1 to 200 characters is required." xml:space="preserve"><value>A product name of 1 to 200 characters is required.</value></data>
+  <data name="A product description is required." xml:space="preserve"><value>A product description is required.</value></data>
+  <data name="Use an HTTP or HTTPS affiliate URL without credentials." xml:space="preserve"><value>Use an HTTP or HTTPS affiliate URL without credentials.</value></data>
+  <data name="Select an existing product category." xml:space="preserve"><value>Select an existing product category.</value></data>
 </root>
