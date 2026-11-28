@@ -116,6 +116,7 @@ Pour montrer l’application de bout en bout, suivre [documentation/demo.md](doc
 | [setup-courriel.md](documentation/setup-courriel.md) | Mailpit, configuration SMTP, `IEmailSender` |
 | [services-et-dto.md](documentation/services-et-dto.md) | Services applicatifs, DTO, tâches en arrière-plan |
 | [rapports.md](documentation/rapports.md) | Rapports premium : crédit, génération en arrière-plan, IA, PDF |
+| [compte.md](documentation/compte.md) | Mon compte : profil, mot de passe, export et suppression des données |
 | [api.md](documentation/api.md) | Endpoints `/api`, erreurs ProblemDetails, Swagger |
 | [authentification.md](documentation/authentification.md) | Cookie, Duende IdentityServer, jetons d’accès, client MCP |
 | [deploiement.md](documentation/deploiement.md) | Image Docker, variables d’environnement, bundle de migrations, `/health` |

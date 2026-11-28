@@ -1,6 +1,13 @@
 ﻿@{
     ViewData["Title"] = "Home Page";
 }
+@* Après la suppression du compte (Mon compte › Mes données) *@
+@if (TempData["AccountDeleted"] is true)
+{
+    <div class="container-xxl pt-4">
+        <p class="alert alert-success mb-0" role="status">@Localizer["Your account and your personal data have been deleted."]</p>
+    </div>
+}
 
 <div class="text-center">
     <h1 class="display-4">Welcome</h1>

@@ -1,0 +1,79 @@
+@page
+@* Areas/Identity/Pages/Account/Manage/PersonalData.cshtml — « Mes données » : export JSON et suppression du compte.
+   Remplace les pages Identity par défaut (PersonalData, DownloadPersonalData, DeletePersonalData). *@
+@model PersonalDataModel
+@{
+    ViewData["Title"] = Localizer["My data"].Value;
+    ViewData["AccountPage"] = "data";
+
+    string? Error(string field) =>
+        ViewData.ModelState.TryGetValue($"Input.{field}", out var state) && state.Errors.Count > 0
+            ? Localizer[state.Errors[0].ErrorMessage].Value
+            : null;
+    string? Invalid(string field) => Error(field) is null ? null : "true";
+    string? DescribedBy(string field, string errorId) => Error(field) is null ? null : errorId;
+    var hasDeleteErrors = !ViewData.ModelState.IsValid || Model.DeleteError is not null;
+}
+
+<section class="st-account__card" aria-labelledby="st-export-title">
+    <h2 class="st-account__card-title" id="st-export-title">@Localizer["Download my data"]</h2>
+    <p class="st-auth__text">@Localizer["Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON."]</p>
+    <ul class="st-account__list">
+        <li>@Localizer["your account, profile and preferences;"]</li>
+        <li>@Localizer["your nights, habits and Sleep Scores;"]</li>
+        <li>@Localizer["your reports, credit transactions and purchases;"]</li>
+        <li>@Localizer["your comments and likes."]</li>
+    </ul>
+    <form method="post" asp-page-handler="Download">
+        <div class="st-account__actions">
+            <button type="submit" class="btn btn-st">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>
+                </svg>
+                @Localizer["Download my data (JSON)"]
+            </button>
+        </div>
+    </form>
+</section>
+
+<section class="st-account__card st-account__card--danger" aria-labelledby="st-delete-title">
+    <h2 class="st-account__card-title" id="st-delete-title">@Localizer["Delete my account"]</h2>
+    <p class="st-auth__text">@Localizer["Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone."]</p>
+
+    @if (hasDeleteErrors)
+    {
+        <p class="st-status st-status--error" role="alert">
+            @(Model.DeleteError is { } deleteError ? Localizer[deleteError].Value : Localizer["Your account was not deleted. Check the fields marked below."].Value)
+        </p>
+    }
+
+    <form method="post" asp-page-handler="Delete" novalidate data-st-auth-form>
+        <div class="st-field">
+            <label class="form-label" asp-for="Input.Password">@Localizer["Current password"]</label>
+            <div class="st-password" data-st-password>
+                <input class="form-control" type="password" asp-for="Input.Password" autocomplete="current-password" required
+                       aria-invalid="@Invalid("Password")" aria-describedby="@DescribedBy("Password", "st-delete-password-error")"/>
+                <partial name="../_PasswordToggle"/>
+            </div>
+            @if (Error("Password") is { } passwordError)
+            {
+                <p class="st-error" id="st-delete-password-error">@passwordError</p>
+            }
+        </div>
+        <div class="st-field">
+            <div class="form-check st-check">
+                <input class="form-check-input" type="checkbox" asp-for="Input.Confirm" required
+                       aria-invalid="@Invalid("Confirm")" aria-describedby="@DescribedBy("Confirm", "st-delete-confirm-error")"/>
+                <label class="form-check-label" asp-for="Input.Confirm">@Localizer["I understand that my account and my data will be deleted for good."]</label>
+            </div>
+            @if (Error("Confirm") is { } confirmError)
+            {
+                <p class="st-error" id="st-delete-confirm-error">@confirmError</p>
+            }
+        </div>
+        <div class="st-account__actions">
+            <button type="submit" class="btn btn-st" data-st-submit>@Localizer["Delete my account"]</button>
+        </div>
+    </form>
+</section>

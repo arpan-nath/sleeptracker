@@ -1242,4 +1242,109 @@
   <data name="Sent to your account address: {0}" xml:space="preserve">
     <value>Sent to your account address: {0}</value>
   </data>
+  <data name="My account" xml:space="preserve">
+    <value>My account</value>
+  </data>
+  <data name="Your profile, your password and your personal data." xml:space="preserve">
+    <value>Your profile, your password and your personal data.</value>
+  </data>
+  <data name="Account navigation" xml:space="preserve">
+    <value>Account navigation</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="My data" xml:space="preserve">
+    <value>My data</value>
+  </data>
+  <data name="Your sleep goal is used to score the duration of your nights; your time zone sets the date of each day." xml:space="preserve">
+    <value>Your sleep goal is used to score the duration of your nights; your time zone sets the date of each day.</value>
+  </data>
+  <data name="Your profile has been saved." xml:space="preserve">
+    <value>Your profile has been saved.</value>
+  </data>
+  <data name="Your profile was not saved. Check the fields marked below." xml:space="preserve">
+    <value>Your profile was not saved. Check the fields marked below.</value>
+  </data>
+  <data name="Changing it recalculates your Sleep Scores." xml:space="preserve">
+    <value>Changing it recalculates your Sleep Scores.</value>
+  </data>
+  <data name="Preferred language" xml:space="preserve">
+    <value>Preferred language</value>
+  </data>
+  <data name="Save my profile" xml:space="preserve">
+    <value>Save my profile</value>
+  </data>
+  <data name="Change my password" xml:space="preserve">
+    <value>Change my password</value>
+  </data>
+  <data name="You stay signed in on this device after the change." xml:space="preserve">
+    <value>You stay signed in on this device after the change.</value>
+  </data>
+  <data name="Your password has been changed." xml:space="preserve">
+    <value>Your password has been changed.</value>
+  </data>
+  <data name="Your password was not changed. Check the fields marked below." xml:space="preserve">
+    <value>Your password was not changed. Check the fields marked below.</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="Confirm the new password" xml:space="preserve">
+    <value>Confirm the new password</value>
+  </data>
+  <data name="Enter your current password." xml:space="preserve">
+    <value>Enter your current password.</value>
+  </data>
+  <data name="Download my data" xml:space="preserve">
+    <value>Download my data</value>
+  </data>
+  <data name="Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON." xml:space="preserve">
+    <value>Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON.</value>
+  </data>
+  <data name="your account, profile and preferences;" xml:space="preserve">
+    <value>your account, profile and preferences;</value>
+  </data>
+  <data name="your nights, habits and Sleep Scores;" xml:space="preserve">
+    <value>your nights, habits and Sleep Scores;</value>
+  </data>
+  <data name="your reports, credit transactions and purchases;" xml:space="preserve">
+    <value>your reports, credit transactions and purchases;</value>
+  </data>
+  <data name="your comments and likes." xml:space="preserve">
+    <value>your comments and likes.</value>
+  </data>
+  <data name="Download my data (JSON)" xml:space="preserve">
+    <value>Download my data (JSON)</value>
+  </data>
+  <data name="Delete my account" xml:space="preserve">
+    <value>Delete my account</value>
+  </data>
+  <data name="Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone." xml:space="preserve">
+    <value>Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone.</value>
+  </data>
+  <data name="Your account was not deleted. Check the fields marked below." xml:space="preserve">
+    <value>Your account was not deleted. Check the fields marked below.</value>
+  </data>
+  <data name="I understand that my account and my data will be deleted for good." xml:space="preserve">
+    <value>I understand that my account and my data will be deleted for good.</value>
+  </data>
+  <data name="This password is incorrect." xml:space="preserve">
+    <value>This password is incorrect.</value>
+  </data>
+  <data name="Check this box to confirm the deletion." xml:space="preserve">
+    <value>Check this box to confirm the deletion.</value>
+  </data>
+  <data name="Your account has written articles: it cannot be deleted from this page. Contact an administrator." xml:space="preserve">
+    <value>Your account has written articles: it cannot be deleted from this page. Contact an administrator.</value>
+  </data>
+  <data name="Choose a language from the list." xml:space="preserve">
+    <value>Choose a language from the list.</value>
+  </data>
+  <data name="Your account and your personal data have been deleted." xml:space="preserve">
+    <value>Your account and your personal data have been deleted.</value>
+  </data>
 </root>

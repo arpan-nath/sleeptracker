@@ -362,7 +362,7 @@ public sealed class ReportServiceTests : IDisposable
 
         var search = await mailpit.GetFromJsonAsync<MailpitSearch>($"search?query=to:\"{address}\"");
         var summary = Assert.Single(search!.Messages);
-        Assert.StartsWith("Votre rapport de sommeil SleepTrack : Du ", summary.Subject);
+        Assert.StartsWith("Votre rapport de sommeil SleepTrack\u00a0: Du ", summary.Subject);
         var message = await mailpit.GetFromJsonAsync<MailpitMessage>($"message/{summary.Id}");
         var attachment = Assert.Single(message!.Attachments);
         Assert.Equal("application/pdf", attachment.ContentType);
