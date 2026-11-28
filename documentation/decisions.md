@@ -26,11 +26,13 @@ Les choix qui ne se déduisent pas du code. Chaque décision renvoie à sa sourc
 | **Client React sous `/app/`, même origine** | En développement, Vite relaie le reste vers l’app ASP.NET : pas de CORS. Le client réutilise les CSS et les traductions de l’app Razor. | Issue #44 ; [frontend-react/README.md](../frontend-react/README.md) |
 | **Rapports : crédit débité à la fin** | Un rapport en cours réserve son crédit ; le débit (`Spend`, −1) se fait dans la même transaction que la fin du rapport. Un échec (IA, PDF) retire le rapport sans débit. `PdfPath` vide = en cours, sans champ ajouté au modèle. | Issue #20 ; [rapports.md](rapports.md) |
 | **PDF avec QuestPDF (licence Community)** | Suggestion du client. Polices Inter et Fraunces intégrées (licence OFL) pour garder la typographie de l'app dans le PDF. | Cahier des charges 7 ; [rapports.md](rapports.md) |
+| **Suppression du compte** | Données personnelles supprimées ; commandes, transactions et journaux d’audit gardés sans lien vers la personne. Un auteur d’articles n’est pas supprimé tant que l’équipe n’a pas décidé du sort de ses articles. | Cahier des charges 8 ; issue #32 ; [compte.md](compte.md) |
 | **Branches vers `main`** | La branche `developpement` a été fusionnée dans `main` et supprimée le 26 novembre 2026 : les Merge Requests ciblent `main`. | Décision d’équipe du 26 novembre 2026 |
 
 ## En attente (issue #51)
 
 - Fournisseur d'IA des rapports (gratuit ou payant, données envoyées) : en attendant, texte de démonstration en développement et génération refusée ailleurs (voir [rapports.md](rapports.md)).
+- Articles d’un compte supprimé : réattribués, anonymisés ou supprimés (aujourd’hui, la suppression d’un auteur est refusée).
 - Rôle du serveur MCP : quels outils exposer (issue #46). Le client `sleeptrack-mcp` et sa portée existent déjà.
 - Articles des admins : publiés directement, ou confirmés comme ceux des rédacteurs.
 - Nouvelle candidature de rédacteur après un refus, et son délai.
