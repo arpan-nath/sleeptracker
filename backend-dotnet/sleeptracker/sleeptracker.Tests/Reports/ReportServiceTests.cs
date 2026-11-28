@@ -1,6 +1,9 @@
 // Rapports premium (cahier des charges 4.F) : exactement 1 crédit par rapport, double demande comprise ; aucun débit
 // avec un solde de 0, si l'IA échoue ou si sa réponse est invalide ; le PDF d'un autre utilisateur est introuvable.
+using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using MailKit.Security;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,11 +14,13 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using sleeptracker.Data;
+using sleeptracker.DTOs.Email;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Enums;
 using sleeptracker.Models;
 using sleeptracker.Services;
 using sleeptracker.Services.Background;
+using sleeptracker.Services.Email;
 using sleeptracker.Services.Reports;
 using sleeptracker.Services.Reports.Ai;
 using sleeptracker.Services.Reports.Pdf;
@@ -36,6 +41,7 @@ public sealed class ReportServiceTests : IDisposable
     private readonly Queue queue = new();
     private readonly Writer writer = new();
     private readonly Notifier notifier = new();
+    private readonly Mail mail = new();
     private readonly ListLogger<ReportGenerator> generatorLog = new();
     private readonly FileReportStorage storage;
     private readonly ReportService service;
@@ -51,7 +57,7 @@ public sealed class ReportServiceTests : IDisposable
         db.SaveChanges();
         storage = new FileReportStorage(Options.Create(new ReportOptions { StorageDirectory = storageDirectory }), new Host());
         service = new ReportService(db, new UserClock(db, new Clock(), NullLogger<UserClock>.Instance), writer, storage, queue,
-            new Clock(), NullLogger<ReportService>.Instance);
+            mail, new Clock(), NullLogger<ReportService>.Instance);
     }
 
     public void Dispose()
@@ -280,6 +286,106 @@ public sealed class ReportServiceTests : IDisposable
         Assert.Equal(10, await Balance("alice"));
     }
 
+    // ---------- Envoi par courriel (#35) ----------
+
+    [Fact]
+    public async Task Rapport_termine_est_envoye_a_l_adresse_du_compte_avec_son_PDF()
+    {
+        var id = await CompletedReportAsync();
+
+        var status = await service.SendByEmailAsync("alice", id);
+        await RunQueueAsync();
+
+        Assert.Equal(ReportEmailStatus.Queued, status);
+        var message = Assert.Single(mail.Sent);
+        Assert.Equal("alice@exemple.com", message.ToAddress);
+        var attachment = Assert.Single(message.Attachments!);
+        Assert.Equal("application/pdf", attachment.ContentType);
+        Assert.Equal((await service.GetPdfAsync("alice", id))!.Content, attachment.Content);
+        Assert.Equal($"sleeptrack-report-{Today.AddDays(-6):yyyy-MM-dd}-{Today:yyyy-MM-dd}.pdf", attachment.FileName);
+    }
+
+    [Fact]
+    public async Task Un_utilisateur_ne_peut_pas_envoyer_le_rapport_d_un_autre()
+    {
+        var id = await CompletedReportAsync();
+        mail.Sent.Clear();
+
+        Assert.Equal(ReportEmailStatus.NotFound, await service.SendByEmailAsync("bob", id));
+        await RunQueueAsync();
+
+        Assert.Empty(mail.Sent);
+    }
+
+    [Fact]
+    public async Task Un_rapport_en_cours_ne_peut_pas_etre_envoye()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        var pending = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+
+        Assert.Equal(ReportEmailStatus.NotFound, await service.SendByEmailAsync("alice", pending.ReportId!.Value));
+    }
+
+    [Fact]
+    public async Task Sans_serveur_SMTP_l_envoi_n_est_pas_propose()
+    {
+        var id = await CompletedReportAsync();
+        mail.Enabled = false;
+
+        Assert.Equal(ReportEmailStatus.Unavailable, await service.SendByEmailAsync("alice", id));
+        var page = await service.GetPageAsync("alice", null);
+        Assert.False(page.EmailAvailable);
+        Assert.Equal("a•••@exemple.com", page.MaskedEmail);
+    }
+
+    [SkippableFact]
+    public async Task Le_courriel_du_rapport_arrive_dans_Mailpit_avec_le_bon_PDF()
+    {
+        var mailpit = new HttpClient { BaseAddress = new Uri("http://localhost:8025/api/v1/"), Timeout = TimeSpan.FromSeconds(3) };
+        var running = false;
+        try { running = (await mailpit.GetAsync("info")).IsSuccessStatusCode; }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { }
+        Skip.IfNot(running, "Mailpit ne tourne pas : docker compose up -d mailpit");
+
+        // Adresse unique : retrouve ce courriel parmi ceux déjà dans la boîte Mailpit
+        var address = $"rapport-{Guid.NewGuid():N}@exemple.com";
+        var user = db.Users.Single(u => u.Id == "alice");
+        user.Email = address;
+        db.SaveChanges();
+        var id = await CompletedReportAsync();
+        var smtp = new MailKitEmailSender(Options.Create(new SmtpOptions
+            { Host = "localhost", Port = 1025, Security = SecureSocketOptions.None, TimeoutSeconds = 5 }),
+            NullLogger<MailKitEmailSender>.Instance);
+
+        await new ReportMailer(NewContext(), storage, smtp, Localizer(), NullLogger<ReportMailer>.Instance).SendAsync("alice", id, "fr");
+
+        var search = await mailpit.GetFromJsonAsync<MailpitSearch>($"search?query=to:\"{address}\"");
+        var summary = Assert.Single(search!.Messages);
+        Assert.StartsWith("Votre rapport de sommeil SleepTrack : Du ", summary.Subject);
+        var message = await mailpit.GetFromJsonAsync<MailpitMessage>($"message/{summary.Id}");
+        var attachment = Assert.Single(message!.Attachments);
+        Assert.Equal("application/pdf", attachment.ContentType);
+        Assert.Equal((await service.GetPdfAsync("alice", id))!.Content,
+            await mailpit.GetByteArrayAsync($"message/{summary.Id}/part/{attachment.PartId}"));
+        await mailpit.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "messages") { Content = JsonContent.Create(new { IDs = new[] { summary.Id } }) });
+    }
+
+    private sealed record MailpitSummary([property: JsonPropertyName("ID")] string Id, string Subject);
+    private sealed record MailpitSearch(IReadOnlyList<MailpitSummary> Messages);
+    private sealed record MailpitAttachment(string PartId, string FileName, string ContentType);
+    private sealed record MailpitMessage(IReadOnlyList<MailpitAttachment> Attachments);
+
+    private async Task<int> CompletedReportAsync()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        await RunQueueAsync();
+        queue.Work.Clear();
+        return result.ReportId!.Value;
+    }
+
     // ---------- Outils ----------
 
     private ApplicationDbContext NewContext() =>
@@ -295,7 +401,10 @@ public sealed class ReportServiceTests : IDisposable
     // Exécute les tâches mises en file, chacune avec sa propre portée (comme QueuedTaskWorker)
     private async Task RunQueueAsync()
     {
-        var services = new ServiceCollection().AddScoped<IReportGenerator>(_ => Generator()).BuildServiceProvider();
+        var services = new ServiceCollection()
+            .AddScoped<IReportGenerator>(_ => Generator())
+            .AddScoped<IReportMailer>(_ => new ReportMailer(NewContext(), storage, mail, Localizer(), NullLogger<ReportMailer>.Instance))
+            .BuildServiceProvider();
         foreach (var work in queue.Work.ToList())
         {
             await using var scope = services.CreateAsyncScope();
@@ -370,6 +479,19 @@ public sealed class ReportServiceTests : IDisposable
             Received = scores;
             if (Fail) throw new HttpRequestException("Fournisseur d'IA injoignable (simulé).");
             return Task.FromResult(Response ?? new ReportRecommendationsDto("test", "Résumé.", [new("Titre", "Texte.")]));
+        }
+    }
+
+    private sealed class Mail : IEmailSender
+    {
+        public bool Enabled { get; set; } = true;
+        public List<EmailMessage> Sent { get; } = [];
+        public bool IsEnabled => Enabled;
+
+        public Task<EmailSendStatus> SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
+        {
+            Sent.Add(message);
+            return Task.FromResult(EmailSendStatus.Sent);
         }
     }
 

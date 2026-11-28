@@ -84,12 +84,16 @@
         </div>
     </header>
 
-    <p class="st-status" role="status" data-st-report-live @(Model.Status == "queued" ? null : "hidden")>
-        @if (Model.Status == "queued")
+    @{
+        var statusText = Model.Status switch
         {
-            @Localizer["Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready."]
-        }
-    </p>
+            "queued" => Localizer["Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready."].Value,
+            "emailed" => Localizer["The report is being sent to {0}. It should arrive in a few minutes.", page.MaskedEmail ?? ""].Value,
+            "email-unavailable" => Localizer["Sending by email is not available at the moment. Download the PDF instead."].Value,
+            _ => null
+        };
+    }
+    <p class="st-status @(Model.Status == "email-unavailable" ? "st-status--error" : null)" role="status" data-st-report-live hidden="@(statusText is null)">@statusText</p>
 
     <div class="st-reports__layout">
         <div class="st-reports__side">
@@ -243,8 +247,24 @@
                             </svg>
                             @Localizer["Download the PDF"]
                         </a>
+                        @if (page.EmailAvailable)
+                        {
+                            <form method="post" asp-action="Email" asp-route-id="@report.Id" data-st-email-form>
+                                <button type="submit" class="btn btn-st-ghost" aria-describedby="st-email-to">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />
+                                    </svg>
+                                    @Localizer["Send by email"]
+                                </button>
+                            </form>
+                        }
                     </div>
                 </header>
+                @if (page.EmailAvailable)
+                {
+                    <p class="st-report__to" id="st-email-to">@Localizer["Sent to your account address: {0}", page.MaskedEmail ?? ""]</p>
+                }
 
                 <dl class="st-report__kpis">
                     <div class="st-kpi">

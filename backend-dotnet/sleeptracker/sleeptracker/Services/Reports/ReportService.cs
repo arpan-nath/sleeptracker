@@ -10,6 +10,7 @@ using sleeptracker.DTOs.Common;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Models;
 using sleeptracker.Services.Background;
+using sleeptracker.Services.Email;
 using sleeptracker.Services.Reports.Ai;
 
 namespace sleeptracker.Services.Reports;
@@ -20,17 +21,19 @@ public sealed class ReportService(
     IAiReportWriter writer,
     IReportStorage storage,
     IBackgroundTaskQueue queue,
+    IEmailSender email,
     TimeProvider time,
     ILogger<ReportService> logger) : IReportService
 {
     public const string TaskName = "report-pdf";
+    public const string EmailTaskName = "report-email";
 
     public async Task<ReportsPageDto> GetPageAsync(string userId, int? selectedId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        var timezone = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.Timezone)
+        var account = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => new { u.Timezone, u.Email })
             .SingleOrDefaultAsync(cancellationToken);
-        var zone = ReportTime.Zone(timezone);
+        var zone = ReportTime.Zone(account?.Timezone);
         var balance = await BalanceAsync(userId, cancellationToken);
 
         var rows = await db.Reports.AsNoTracking()
@@ -65,6 +68,8 @@ public sealed class ReportService(
             LastNightDate = await db.SleepEntries.AsNoTracking().Where(e => e.UserId == userId)
                 .MaxAsync(e => (DateOnly?)e.Date, cancellationToken),
             GenerationAvailable = writer.IsAvailable,
+            EmailAvailable = email.IsEnabled && !string.IsNullOrWhiteSpace(account?.Email),
+            MaskedEmail = EmailMask.Mask(account?.Email),
             Reports = reports,
             Selected = selected
         };
@@ -128,6 +133,20 @@ public sealed class ReportService(
             throw;
         }
         return created;
+    }
+
+    public async Task<ReportEmailStatus> SendByEmailAsync(string userId, int reportId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        if (!await db.Reports.AnyAsync(r => r.Id == reportId && r.UserId == userId && r.PdfPath != null, cancellationToken))
+            return ReportEmailStatus.NotFound;
+        if (!email.IsEnabled) return ReportEmailStatus.Unavailable;
+
+        var culture = CultureInfo.CurrentUICulture.Name;
+        await queue.EnqueueAsync(EmailTaskName,
+            (services, ct) => services.GetRequiredService<IReportMailer>().SendAsync(userId, reportId, culture, ct),
+            cancellationToken);
+        return ReportEmailStatus.Queued;
     }
 
     public async Task<ReportFileDto?> GetPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default)

@@ -168,6 +168,7 @@ a.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, v
 }
 .st-report__meta { margin: 6px 0 0; color: var(--st-muted); }
 .st-report__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.st-report__to { margin: 10px 0 0; font-size: .875rem; color: var(--st-subtle); text-align: right; }
 .st-report__actions .btn {
     display: inline-flex; align-items: center; gap: 8px;
     min-height: var(--st-touch); padding-inline: 16px; border-radius: var(--st-radius-control);
@@ -265,10 +266,11 @@ a.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, v
 /* ---------- Responsive ---------- */
 @media (max-width: 767.98px) {
     .st-balance { text-align: left; }
+    .st-report__to { text-align: left; }
 }
 @media (max-width: 575.98px) {
     .st-report__kpis { grid-template-columns: 1fr; }
-    .st-report__actions { width: 100%; }
+    .st-report__actions, .st-report__actions form { width: 100%; }
     .st-report__actions .btn { width: 100%; justify-content: center; }
     .st-dates { grid-template-columns: 1fr; }
 }

@@ -1218,4 +1218,28 @@
   <data name="d MMM" xml:space="preserve">
     <value>d MMM</value>
   </data>
+  <data name="Your SleepTrack sleep report: {0}" xml:space="preserve">
+    <value>Votre rapport de sommeil SleepTrack : {0}</value>
+  </data>
+  <data name="Hello," xml:space="preserve">
+    <value>Bonjour,</value>
+  </data>
+  <data name="Your sleep report ({0}) is attached as a PDF." xml:space="preserve">
+    <value>Votre rapport de sommeil ({0}) est joint en PDF.</value>
+  </data>
+  <data name="You received this email because you asked for it from the My reports page." xml:space="preserve">
+    <value>Vous recevez ce courriel parce que vous l’avez demandé depuis la page Mes rapports.</value>
+  </data>
+  <data name="The report is being sent to {0}. It should arrive in a few minutes." xml:space="preserve">
+    <value>Le rapport est en cours d’envoi à {0}. Il devrait arriver d’ici quelques minutes.</value>
+  </data>
+  <data name="Sending by email is not available at the moment. Download the PDF instead." xml:space="preserve">
+    <value>L’envoi par courriel n’est pas disponible pour le moment. Téléchargez plutôt le PDF.</value>
+  </data>
+  <data name="Send by email" xml:space="preserve">
+    <value>Envoyer par courriel</value>
+  </data>
+  <data name="Sent to your account address: {0}" xml:space="preserve">
+    <value>Envoi à l’adresse de votre compte : {0}</value>
+  </data>
 </root>
