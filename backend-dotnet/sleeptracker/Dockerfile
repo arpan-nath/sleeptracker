@@ -20,9 +20,11 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends tini \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
+# Dossiers persistants (volumes) : clés et PDF des rapports, sous le dossier personnel de l'utilisateur « app »
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DataProtection__KeysDirectory=/home/app/keys \
-    IdentityServer__KeyPath=/home/app/keys/identityserver
+    IdentityServer__KeyPath=/home/app/keys/identityserver \
+    Reports__StorageDirectory=/home/app/reports
 COPY --from=build /app/publish .
 # Utilisateur non root fourni par l'image (« app »)
 USER $APP_UID
