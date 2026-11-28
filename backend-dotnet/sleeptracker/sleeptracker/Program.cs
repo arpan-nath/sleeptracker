@@ -15,6 +15,9 @@ using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Email;
 using sleeptracker.Services.Background;
+using sleeptracker.Services.Reports;
+using sleeptracker.Services.Reports.Ai;
+using sleeptracker.Services.Reports.Pdf;
 using sleeptracker.Controllers.Api;
 using sleeptracker.Services.Navigation;
 using sleeptracker.Hubs;
@@ -180,6 +183,19 @@ builder.Services.AddHostedService<SmtpStatusLogger>();
 builder.Services.AddSingleton<BackgroundTaskQueue>();
 builder.Services.AddSingleton<IBackgroundTaskQueue>(sp => sp.GetRequiredService<BackgroundTaskQueue>());
 builder.Services.AddHostedService<QueuedTaskWorker>();
+// Rapports premium (voir documentation/rapports.md) : génération en arrière-plan, PDF hors de wwwroot (Reports:StorageDirectory).
+// Fournisseur d'IA à décider (issue #51) : texte de démonstration en développement et en tests, sinon génération refusée.
+builder.Services.Configure<ReportOptions>(builder.Configuration.GetSection(ReportOptions.SectionName));
+if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddScoped<IAiReportWriter, DemoAiReportWriter>();
+else
+    builder.Services.AddSingleton<IAiReportWriter, UnavailableAiReportWriter>();
+builder.Services.AddSingleton<IReportPdfRenderer, QuestPdfReportRenderer>();
+builder.Services.AddSingleton<IReportStorage, FileReportStorage>();
+builder.Services.AddSingleton<IReportNotifier, SignalRReportNotifier>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IReportGenerator, ReportGenerator>();
+builder.Services.AddHostedService<PendingReportCleanup>();
 // Web API (/api) : erreurs ProblemDetails ; document OpenAPI et Swagger UI en développement (voir documentation/api.md)
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);

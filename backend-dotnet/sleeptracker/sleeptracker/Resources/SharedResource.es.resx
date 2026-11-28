@@ -1014,4 +1014,202 @@
   <data name="Reports saved in SleepTrack." xml:space="preserve"><value>Informes guardados en SleepTrack.</value></data>
   <data name="Credits sold" xml:space="preserve"><value>Créditos vendidos</value></data>
   <data name="Confirmed purchases, excluding free credits." xml:space="preserve"><value>Compras confirmadas, sin créditos gratuitos.</value></data>
+  <data name="My reports" xml:space="preserve">
+    <value>Mis informes</value>
+  </data>
+  <data name="Up to 1 night will be analysed." xml:space="preserve">
+    <value>Se analizará hasta 1 noche.</value>
+  </data>
+  <data name="Up to {0} nights will be analysed." xml:space="preserve">
+    <value>Se analizarán hasta {0} noches.</value>
+  </data>
+  <data name="Choose a start date and an end date." xml:space="preserve">
+    <value>Elija una fecha de inicio y una fecha de fin.</value>
+  </data>
+  <data name="The start date must be on or before the end date." xml:space="preserve">
+    <value>La fecha de inicio debe ser anterior o igual a la fecha de fin.</value>
+  </data>
+  <data name="The end date cannot be in the future." xml:space="preserve">
+    <value>La fecha de fin no puede estar en el futuro.</value>
+  </data>
+  <data name="A report covers at most 90 days." xml:space="preserve">
+    <value>Un informe abarca como máximo 90 días.</value>
+  </data>
+  <data name="Sending your request…" xml:space="preserve">
+    <value>Enviando la solicitud…</value>
+  </data>
+  <data name="Your report is ready. Loading it…" xml:space="preserve">
+    <value>Su informe está listo. Cargando…</value>
+  </data>
+  <data name="The report could not be generated. No credit was used. Please try again." xml:space="preserve">
+    <value>No se pudo generar el informe. No se utilizó ningún crédito. Inténtelo de nuevo.</value>
+  </data>
+  <data name="Sleep reports" xml:space="preserve">
+    <value>Informes de sueño</value>
+  </data>
+  <data name="An analysis of your nights over the period of your choice, as a PDF." xml:space="preserve">
+    <value>Un análisis de sus noches durante el período que elija, en PDF.</value>
+  </data>
+  <data name="Including {0} for reports being generated" xml:space="preserve">
+    <value>Incluye {0} para los informes en curso</value>
+  </data>
+  <data name="Buy credits" xml:space="preserve">
+    <value>Comprar créditos</value>
+  </data>
+  <data name="Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready." xml:space="preserve">
+    <value>Su informe se está generando. Aparecerá aquí en unos segundos; solo se usará 1 crédito cuando esté listo.</value>
+  </data>
+  <data name="New report" xml:space="preserve">
+    <value>Nuevo informe</value>
+  </data>
+  <data name="Each report costs 1 credit. It is only used once the report is generated." xml:space="preserve">
+    <value>Cada informe cuesta 1 crédito. Solo se descuenta cuando el informe se ha generado.</value>
+  </data>
+  <data name="The report was not requested. Check the dates below." xml:space="preserve">
+    <value>El informe no se solicitó. Revise las fechas a continuación.</value>
+  </data>
+  <data name="Quick period" xml:space="preserve">
+    <value>Período rápido</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Del</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Al</value>
+  </data>
+  <data name="Generate the report" xml:space="preserve">
+    <value>Generar el informe</value>
+  </data>
+  <data name="Report generation is not available at the moment. No credit will be used." xml:space="preserve">
+    <value>La generación de informes no está disponible en este momento. No se usará ningún crédito.</value>
+  </data>
+  <data name="Your credits are reserved for the report being generated." xml:space="preserve">
+    <value>Sus créditos están reservados para el informe que se está generando.</value>
+  </data>
+  <data name="Your balance is 0 credits." xml:space="preserve">
+    <value>Su saldo es de 0 créditos.</value>
+  </data>
+  <data name="Your reports will appear here once generated." xml:space="preserve">
+    <value>Sus informes aparecerán aquí una vez generados.</value>
+  </data>
+  <data name="Being generated…" xml:space="preserve">
+    <value>Generándose…</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="generated on {0}" xml:space="preserve">
+    <value>generado el {0}</value>
+  </data>
+  <data name="Average score {0}/100" xml:space="preserve">
+    <value>Puntuación media {0}/100</value>
+  </data>
+  <data name="No score" xml:space="preserve">
+    <value>Sin puntuación</value>
+  </data>
+  <data name="Your first report" xml:space="preserve">
+    <value>Su primer informe</value>
+  </data>
+  <data name="Choose a period and generate a report. It will contain:" xml:space="preserve">
+    <value>Elija un período y genere un informe. Contendrá:</value>
+  </data>
+  <data name="your average Sleep Score, duration and quality over the period;" xml:space="preserve">
+    <value>su Puntuación de Sueño, duración y calidad medias del período;</value>
+  </data>
+  <data name="the breakdown of the score: duration, quality and routine;" xml:space="preserve">
+    <value>el desglose de la puntuación: duración, calidad y regularidad;</value>
+  </data>
+  <data name="your score night by night;" xml:space="preserve">
+    <value>su puntuación noche a noche;</value>
+  </data>
+  <data name="a summary and recommendations written from these figures;" xml:space="preserve">
+    <value>un resumen y recomendaciones redactados a partir de estas cifras;</value>
+  </data>
+  <data name="a PDF to download." xml:space="preserve">
+    <value>un PDF para descargar.</value>
+  </data>
+  <data name="Nights analysed: {0} · generated on {1}" xml:space="preserve">
+    <value>Noches analizadas: {0} · generado el {1}</value>
+  </data>
+  <data name="Download the PDF" xml:space="preserve">
+    <value>Descargar el PDF</value>
+  </data>
+  <data name="Average score" xml:space="preserve">
+    <value>Puntuación media</value>
+  </data>
+  <data name="Score breakdown" xml:space="preserve">
+    <value>Desglose de la puntuación</value>
+  </data>
+  <data name="Averages over the period. Actual sleep: time in bed, minus the time to fall asleep and 5 minutes per awakening. Regularity: standard deviation of ± {0} min at bedtime and ± {1} min at wake-up." xml:space="preserve">
+    <value>Promedios del período. Sueño real: tiempo en la cama, menos el tiempo para dormirse y 5 minutos por despertar. Regularidad: desviación estándar de ± {0} min al acostarse y ± {1} min al levantarse.</value>
+  </data>
+  <data name="Score per night" xml:space="preserve">
+    <value>Puntuación por noche</value>
+  </data>
+  <data name="Night by night" xml:space="preserve">
+    <value>Noche a noche</value>
+  </data>
+  <data name="Score" xml:space="preserve">
+    <value>Puntuación</value>
+  </data>
+  <data name="Summary and recommendations" xml:space="preserve">
+    <value>Resumen y recomendaciones</value>
+  </data>
+  <data name="No night is recorded in this period. Choose dates with recorded nights." xml:space="preserve">
+    <value>No hay ninguna noche registrada en este período. Elija fechas con noches registradas.</value>
+  </data>
+  <data name="You need at least 1 available credit to generate a report." xml:space="preserve">
+    <value>Necesita al menos 1 crédito disponible para generar un informe.</value>
+  </data>
+  <data name="A report for this period is already being generated." xml:space="preserve">
+    <value>Ya se está generando un informe para este período.</value>
+  </data>
+  <data name="Report generation is not available at the moment. No credit was used." xml:space="preserve">
+    <value>La generación de informes no está disponible en este momento. No se utilizó ningún crédito.</value>
+  </data>
+  <data name="{0}/{1}" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="SleepTrack sleep report" xml:space="preserve">
+    <value>Informe de sueño de SleepTrack</value>
+  </data>
+  <data name="From {0} to {1}" xml:space="preserve">
+    <value>Del {0} al {1}</value>
+  </data>
+  <data name="Demonstration text written from your scores (no AI provider configured)" xml:space="preserve">
+    <value>Texto de demostración redactado a partir de sus puntuaciones (sin IA configurada)</value>
+  </data>
+  <data name="Written by AI from your scores" xml:space="preserve">
+    <value>Redactado por la IA a partir de sus puntuaciones</value>
+  </data>
+  <data name="SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack." xml:space="preserve">
+    <value>SleepTrack ofrece seguimiento e información, nunca un diagnóstico médico. La puntuación la calcula SleepTrack.</value>
+  </data>
+  <data name="SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack; the AI only summarises it." xml:space="preserve">
+    <value>SleepTrack ofrece seguimiento e información, nunca un diagnóstico médico. La puntuación la calcula SleepTrack; la IA solo la resume.</value>
+  </data>
+  <data name="Over {0} nights, your average Sleep Score is {1}/100 and you slept {2} per night on average, for a goal of {3}." xml:space="preserve">
+    <value>En {0} noches, su Puntuación de Sueño media es de {1}/100 y durmió {2} por noche de media, para un objetivo de {3}.</value>
+  </data>
+  <data name="Over {0} nights, you slept {1} per night on average, for a goal of {2}." xml:space="preserve">
+    <value>En {0} noches, durmió {1} por noche de media, para un objetivo de {2}.</value>
+  </data>
+  <data name="Protect your sleep time." xml:space="preserve">
+    <value>Proteja su tiempo de sueño.</value>
+  </data>
+  <data name="Your actual sleep averages {0} for a goal of {1}. Choose a bedtime that leaves enough time in bed to reach it." xml:space="preserve">
+    <value>Su sueño real es de {0} de media para un objetivo de {1}. Elija una hora de acostarse que deje suficiente tiempo en la cama para alcanzarlo.</value>
+  </data>
+  <data name="Watch your sleep quality." xml:space="preserve">
+    <value>Vigile la calidad de su sueño.</value>
+  </data>
+  <data name="You rate your nights {0}/10 on average. Log your evening habits to spot what sets your best nights apart." xml:space="preserve">
+    <value>Califica sus noches con {0}/10 de media. Registre sus hábitos de la noche para detectar qué distingue a sus mejores noches.</value>
+  </data>
+  <data name="Keep regular hours." xml:space="preserve">
+    <value>Mantenga horarios regulares.</value>
+  </data>
+  <data name="Your bedtime varies by ± {0} min and your wake-up time by ± {1} min. Stable hours, even on weekends, help your regularity." xml:space="preserve">
+    <value>Su hora de acostarse varía ± {0} min y su hora de levantarse ± {1} min. Unos horarios estables, incluso los fines de semana, ayudan a su regularidad.</value>
+  </data>
 </root>
