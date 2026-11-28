@@ -32,6 +32,16 @@ public enum ReportRequestStatus
     Unavailable
 }
 
+public enum ReportEmailStatus
+{
+    /// <summary>Envoi mis en file, à l'adresse du compte.</summary>
+    Queued,
+    /// <summary>Rapport inexistant, en cours ou d'un autre utilisateur.</summary>
+    NotFound,
+    /// <summary>Aucun serveur SMTP configuré : rien n'est envoyé.</summary>
+    Unavailable
+}
+
 public sealed record ReportRequestResult(ReportRequestStatus Status, int? ReportId, IReadOnlyList<FieldError> Errors)
 {
     public static implicit operator ReportRequestResult(ReportRequestStatus status) => new(status, null, []);
@@ -107,6 +117,10 @@ public sealed record ReportsPageDto
     /// <summary>Date de la nuit la plus récente, pour proposer une plage qui finit sur une nuit enregistrée.</summary>
     public DateOnly? LastNightDate { get; init; }
     public bool GenerationAvailable { get; init; }
+    /// <summary>Faux sans serveur SMTP : le bouton « Envoyer par courriel » n'est pas proposé.</summary>
+    public bool EmailAvailable { get; init; }
+    /// <summary>Adresse du compte, masquée (« a•••@exemple.com »).</summary>
+    public string? MaskedEmail { get; init; }
     public IReadOnlyList<ReportListItemDto> Reports { get; init; } = [];
     public ReportDetailDto? Selected { get; init; }
 }

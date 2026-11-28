@@ -195,6 +195,7 @@ builder.Services.AddSingleton<IReportStorage, FileReportStorage>();
 builder.Services.AddSingleton<IReportNotifier, SignalRReportNotifier>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IReportGenerator, ReportGenerator>();
+builder.Services.AddScoped<IReportMailer, ReportMailer>();
 builder.Services.AddHostedService<PendingReportCleanup>();
 // Web API (/api) : erreurs ProblemDetails ; document OpenAPI et Swagger UI en développement (voir documentation/api.md)
 builder.Services.AddProblemDetails();

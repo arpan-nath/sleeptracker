@@ -1218,4 +1218,28 @@
   <data name="d MMM" xml:space="preserve">
     <value>d MMM</value>
   </data>
+  <data name="Your SleepTrack sleep report: {0}" xml:space="preserve">
+    <value>Your SleepTrack sleep report: {0}</value>
+  </data>
+  <data name="Hello," xml:space="preserve">
+    <value>Hello,</value>
+  </data>
+  <data name="Your sleep report ({0}) is attached as a PDF." xml:space="preserve">
+    <value>Your sleep report ({0}) is attached as a PDF.</value>
+  </data>
+  <data name="You received this email because you asked for it from the My reports page." xml:space="preserve">
+    <value>You received this email because you asked for it from the My reports page.</value>
+  </data>
+  <data name="The report is being sent to {0}. It should arrive in a few minutes." xml:space="preserve">
+    <value>The report is being sent to {0}. It should arrive in a few minutes.</value>
+  </data>
+  <data name="Sending by email is not available at the moment. Download the PDF instead." xml:space="preserve">
+    <value>Sending by email is not available at the moment. Download the PDF instead.</value>
+  </data>
+  <data name="Send by email" xml:space="preserve">
+    <value>Send by email</value>
+  </data>
+  <data name="Sent to your account address: {0}" xml:space="preserve">
+    <value>Sent to your account address: {0}</value>
+  </data>
 </root>

@@ -52,6 +52,14 @@ public sealed class ReportsControllerTests
             return Task.FromResult(Result);
         }
 
+        public ReportEmailStatus EmailStatus { get; set; } = ReportEmailStatus.Queued;
+
+        public Task<ReportEmailStatus> SendByEmailAsync(string userId, int reportId, CancellationToken cancellationToken = default)
+        {
+            Users.Add(userId);
+            return Task.FromResult(EmailStatus);
+        }
+
         public Task<ReportFileDto?> GetPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default)
         {
             Users.Add(userId);
@@ -77,6 +85,26 @@ public sealed class ReportsControllerTests
         Assert.IsType<NotFoundResult>(await controller.Index(42, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await controller.Download(42, CancellationToken.None));
     }
+
+    [Theory]
+    [InlineData(ReportEmailStatus.Queued, "emailed")]
+    [InlineData(ReportEmailStatus.Unavailable, "email-unavailable")]
+    public async Task Envoi_par_courriel_redirige_vers_le_rapport_avec_son_message(ReportEmailStatus status, string message)
+    {
+        var service = new Reports { EmailStatus = status };
+        var controller = Controller(service);
+
+        var redirect = Assert.IsType<RedirectToActionResult>(await controller.Email(7, CancellationToken.None));
+
+        Assert.Equal(7, redirect.RouteValues!["id"]);
+        Assert.Equal(message, controller.TempData[ReportsController.StatusKey]);
+        Assert.Equal("alice", Assert.Single(service.Users));
+    }
+
+    [Fact]
+    public async Task Envoi_du_rapport_d_un_autre_utilisateur_donne_404() =>
+        Assert.IsType<NotFoundResult>(await Controller(new Reports { EmailStatus = ReportEmailStatus.NotFound })
+            .Email(7, CancellationToken.None));
 
     [Fact]
     public async Task Demande_acceptee_redirige_avec_le_message_de_generation()

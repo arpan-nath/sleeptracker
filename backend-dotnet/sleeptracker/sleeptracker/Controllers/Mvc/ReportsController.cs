@@ -56,6 +56,16 @@ public sealed class ReportsController(IReportService reports) : Controller
         return View(nameof(Index), ReportsViewModel.From(page, form, null));
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Email(int id, CancellationToken cancellationToken)
+    {
+        var status = await reports.SendByEmailAsync(UserId, id, cancellationToken);
+        if (status == ReportEmailStatus.NotFound) return NotFound();
+        TempData[StatusKey] = status == ReportEmailStatus.Queued ? "emailed" : "email-unavailable";
+        return RedirectToAction(nameof(Index), new { id });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Download(int id, CancellationToken cancellationToken)
     {

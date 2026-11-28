@@ -67,6 +67,12 @@
         });
     }
 
+    // --- Envoi par courriel : un seul envoi par clic ---
+    document.querySelectorAll("[data-st-email-form]").forEach(emailForm => emailForm.addEventListener("submit", () => {
+        const button = emailForm.querySelector("button");
+        if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); }
+    }));
+
     // --- Graphique : score par nuit du rapport affiché ---
     const canvas = document.getElementById("st-chart-report");
     const dataBlock = document.getElementById("st-report-data");

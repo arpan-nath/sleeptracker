@@ -17,6 +17,12 @@ public interface IReportService
     /// </summary>
     Task<ReportRequestResult> RequestAsync(string userId, DateOnly? start, DateOnly? end, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Met en file l'envoi d'un rapport terminé à l'adresse du compte, avec le PDF en pièce jointe, dans la langue de
+    /// la requête. Le rapport d'un autre utilisateur, ou en cours, est « introuvable ».
+    /// </summary>
+    Task<ReportEmailStatus> SendByEmailAsync(string userId, int reportId, CancellationToken cancellationToken = default);
+
     /// <summary>PDF d'un rapport terminé de l'utilisateur ; null s'il n'existe pas, est en cours ou appartient à un autre.</summary>
     Task<ReportFileDto?> GetPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default);
 }
