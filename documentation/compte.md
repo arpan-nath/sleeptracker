@@ -6,6 +6,7 @@ Pages Identity « Manage » surchargées (cahier des charges 4.A et 8, issue #32
 |---|---|---|
 | Profil | `/Identity/Account/Manage` | Date de naissance, fuseau horaire, objectif d'heures par nuit, objectif personnel, langue préférée. L'adresse courriel est affichée, pas modifiable. |
 | Mot de passe | `/Identity/Account/Manage/ChangePassword` | Changement du mot de passe : la page Identity, stylée et traduite. |
+| Double authentification | `/Identity/Account/Manage/TwoFactorAuthentication` | État, activation par une application d'authentification, codes de récupération, désactivation (issue #50). |
 | Mes données | `/Identity/Account/Manage/PersonalData` | Export JSON et suppression du compte. |
 
 Code :
@@ -45,11 +46,27 @@ Une ligne d'audit `DeleteAccount`, sans lien vers la personne, garde la trace de
 
 **Compte auteur d'articles** : `Article.AuthorUserId` est en suppression restreinte et le cahier des charges ne dit pas quoi faire de ces articles. Le compte n'est donc pas supprimé, avec un message qui renvoie vers un administrateur. C'est une décision d'équipe à prendre avec la gestion des articles (#38 et suivantes). Le compte de démonstration est dans ce cas, puisqu'il écrit les articles de démonstration.
 
+## Double authentification (issue #50)
+
+Le cahier des charges 4.A demande la « 2FA lorsque demandé » : chaque utilisateur peut l'activer depuis « Mon compte ». Elle passe par une application d'authentification (TOTP, 6 chiffres) ; la 2FA par SMS est hors périmètre.
+
+1. **Activation** (`EnableAuthenticator`) :
+   - la page montre un QR code et la clé, groupée par quatre caractères pour une saisie à la main ;
+   - le QR code est généré côté serveur en SVG (QRCoder, licence MIT), donc sans JavaScript, et reste noir sur blanc pour être lisible par les applications ;
+   - la 2FA n'est activée qu'après la vérification d'un premier code.
+2. **Codes de récupération** :
+   - 10 codes sont créés à la première activation et affichés une seule fois (`ShowRecoveryCodes`, via TempData) ;
+   - chacun ne sert qu'une fois ;
+   - l'état indique le nombre restant et alerte à partir de 3 ;
+   - on peut en générer de nouveaux, qui remplacent les anciens.
+3. **Connexion** : après le mot de passe, `LoginWith2fa` demande le code de l'application. Une case « Ne plus demander sur cet appareil » est proposée. `LoginWithRecoveryCode` sert en cas de téléphone perdu. Les codes invalides comptent pour le verrouillage du compte, comme les mots de passe.
+4. **Désactivation et nouvelle clé** : ce sont des actions de la page `TwoFactorAuthentication`. Une nouvelle clé désactive la 2FA jusqu'à ce que l'application soit reconfigurée.
+
 ## Pages Identity non proposées
 
 Ces pages de l'UI Identity par défaut répondent 404 (`Services/Identity/HiddenAccountPages.cs`) :
 - le changement de courriel (hors périmètre de la #32) ;
-- la double authentification, qui reviendra avec l'issue #50 ;
+- les pages 2FA par défaut `Disable2fa`, `ResetAuthenticator` et `GenerateRecoveryCodes`, remplacées par les actions de la page « Double authentification » ;
 - les connexions externes et `SetPassword` ;
 - les anciennes pages d'export et de suppression, remplacées par « Mes données ».
 
@@ -66,3 +83,9 @@ Ces pages de l'UI Identity par défaut répondent 404 (`Services/Identity/Hidden
   - les erreurs traduites en 422 ;
   - l'export ;
   - la suppression confirmée par le mot de passe, puis la déconnexion et la connexion refusée.
+- `sleeptracker.Tests/Integration/TwoFactorTests.cs` couvre la 2FA avec de vrais codes TOTP (RFC 6238) :
+  - l'activation, et le refus d'un code invalide ;
+  - la connexion qui demande le code puis l'accepte ;
+  - un code de récupération qui ne sert qu'une fois ;
+  - la désactivation ;
+  - les pages de code inaccessibles sans mot de passe valide.
