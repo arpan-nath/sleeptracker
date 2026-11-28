@@ -112,7 +112,8 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                         });
                     });
 
-                    content.Item().Background(Soft).Padding(14).Column(advice =>
+                    // Résumé et recommandations : pas de titre seul en bas de page (bloc reporté s'il reste moins de 220 pt)
+                    content.Item().EnsureSpace(220).Background(Soft).Padding(14).Column(advice =>
                     {
                         advice.Spacing(8);
                         advice.Item().Text(model.AdviceTitle).FontSize(12).SemiBold();

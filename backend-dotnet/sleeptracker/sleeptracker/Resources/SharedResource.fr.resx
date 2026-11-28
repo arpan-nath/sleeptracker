@@ -1141,7 +1141,7 @@
     <value>Décomposition du score</value>
   </data>
   <data name="Averages over the period. Actual sleep: time in bed, minus the time to fall asleep and 5 minutes per awakening. Regularity: standard deviation of ± {0} min at bedtime and ± {1} min at wake-up." xml:space="preserve">
-    <value>Moyennes sur la période. Durée réelle : temps au lit, moins le temps d’endormissement et 5 minutes par réveil. Régularité : écart-type de ± {0} min au coucher et ± {1} min au lever.</value>
+    <value>Moyennes sur la période. Durée réelle : temps au lit, moins le temps d’endormissement et 5 minutes par réveil. Régularité : écart-type de ± {0} min au coucher et ± {1} min au lever.</value>
   </data>
   <data name="Score per night" xml:space="preserve">
     <value>Score par nuit</value>
@@ -1211,5 +1211,11 @@
   </data>
   <data name="Your bedtime varies by ± {0} min and your wake-up time by ± {1} min. Stable hours, even on weekends, help your regularity." xml:space="preserve">
     <value>Votre heure de coucher varie de ± {0} min et votre heure de lever de ± {1} min. Des horaires stables, même la fin de semaine, aident votre régularité.</value>
+  </data>
+  <data name="d MMMM yyyy" xml:space="preserve">
+    <value>d MMMM yyyy</value>
+  </data>
+  <data name="d MMM" xml:space="preserve">
+    <value>d MMM</value>
   </data>
 </root>

@@ -1,0 +1,356 @@
+@* Views/Reports/Index.cshtml — « Mes rapports » (cahier des charges 4.F et 4.I), d'après documentation/templates/reports/.
+   Aucun calcul ici : solde, moyennes et décomposition viennent de IReportService (ReportsPageDto, Report.ScoresJson).
+   Le graphique (Chart.js) lit ses données dans #st-report-data et a aussi son tableau de données. *@
+@using System.Globalization
+@using System.Text.Json
+@using sleeptracker.DTOs.Reports
+@using sleeptracker.Models.ViewModels.Reports
+@using sleeptracker.Models.ViewModels.Tracking
+@using sleeptracker.Services.Reports
+@using sleeptracker.Services.Scoring
+@model ReportsViewModel
+@inject sleeptracker.Services.Navigation.RouteAvailability Routes
+@{
+    ViewData["Title"] = Localizer["My reports"].Value;
+    var page = Model.Page;
+    var report = page.Selected;
+    var scores = report?.Scores;
+
+    string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string Short(DateOnly date) => date.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+    string Day(DateOnly date) => date.ToString("ddd d MMM", CultureInfo.CurrentCulture);
+    string Duration(int minutes) => DurationText.Format(Localizer, minutes);
+    string Nights(int count) => count == 1 ? Localizer["{0} night", count] : Localizer["{0} nights", count];
+    string Credits(int count) => count == 1 ? Localizer["{0} credit", count] : Localizer["{0} credits", count];
+    string Decimal(decimal? value) => value?.ToString("0.#", CultureInfo.CurrentCulture) ?? "—";
+    string Percent(decimal? value, int max) => value is { } v
+        ? Math.Clamp(v / max * 100m, 0m, 100m).ToString("0.#", CultureInfo.InvariantCulture) + "%" : "0%";
+
+    // Erreurs par champ : aria-invalid et aria-describedby vers le message (même motif que le suivi du sommeil)
+    string? Error(string field) =>
+        ViewData.ModelState.TryGetValue($"Form.{field}", out var state) && state.Errors.Count > 0
+            ? Localizer[state.Errors[0].ErrorMessage].Value
+            : null;
+    var formError = ViewData.ModelState.TryGetValue(string.Empty, out var general) && general.Errors.Count > 0
+        ? Localizer[general.Errors[0].ErrorMessage].Value : null;
+    var hasErrors = !ViewData.ModelState.IsValid;
+
+    var canGenerate = page.GenerationAvailable && page.AvailableCredits >= 1;
+    var pending = page.Reports.Count(r => r.IsPending);
+    var hasCredits = Routes.Exists("Credits");
+    var maxDate = Iso(page.Today);
+
+    var chartData = scores is null ? null : JsonSerializer.Serialize(new
+    {
+        nights = scores.NightList.Select(n => new { date = Iso(n.Date), score = n.Score })
+    });
+    var text = JsonSerializer.Serialize(new
+    {
+        locale = CultureInfo.CurrentUICulture.Name,
+        hubUrl = Url.Content("~/hubs/score"),
+        pending = page.Reports.Count(r => r.IsPending),
+        maxDays = ReportOptions.MaxRangeDays,
+        oneNight = Localizer["Up to 1 night will be analysed."].Value,
+        nights = Localizer["Up to {0} nights will be analysed."].Value,
+        required = Localizer["Choose a start date and an end date."].Value,
+        order = Localizer["The start date must be on or before the end date."].Value,
+        future = Localizer["The end date cannot be in the future."].Value,
+        tooLong = Localizer["A report covers at most 90 days."].Value,
+        submitting = Localizer["Sending your request…"].Value,
+        ready = Localizer["Your report is ready. Loading it…"].Value,
+        failed = Localizer["The report could not be generated. No credit was used. Please try again."].Value,
+        tipScore = Localizer["Score: {0}/100"].Value
+    });
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/reports.css" asp-append-version="true" />
+}
+<div class="container-xxl st-reports">
+    <header class="st-reports__head">
+        <div>
+            <h1 class="st-reports__title">@Localizer["Sleep reports"]</h1>
+            <p class="st-reports__sub">@Localizer["An analysis of your nights over the period of your choice, as a PDF."]</p>
+        </div>
+        <div class="st-balance">
+            <p class="st-balance__value">@Credits(page.CreditBalance)</p>
+            @if (pending > 0)
+            {
+                <p class="st-balance__note">@Localizer["Including {0} for reports being generated", Credits(pending)]</p>
+            }
+            @if (hasCredits)
+            {
+                <a class="st-link" asp-controller="Credits" asp-action="Index">@Localizer["Buy credits"]</a>
+            }
+        </div>
+    </header>
+
+    <p class="st-status" role="status" data-st-report-live @(Model.Status == "queued" ? null : "hidden")>
+        @if (Model.Status == "queued")
+        {
+            @Localizer["Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready."]
+        }
+    </p>
+
+    <div class="st-reports__layout">
+        <div class="st-reports__side">
+            @* ===================== NOUVEAU RAPPORT ===================== *@
+            <section class="st-card" aria-labelledby="st-new-title">
+                <h2 class="st-card__title" id="st-new-title">@Localizer["New report"]</h2>
+                <p class="st-card__intro">@Localizer["Each report costs 1 credit. It is only used once the report is generated."]</p>
+
+                @if (hasErrors)
+                {
+                    <p class="st-status st-status--error" role="alert">
+                        @(formError ?? Localizer["The report was not requested. Check the dates below."].Value)
+                    </p>
+                }
+
+                <form class="st-new" method="post" asp-controller="Reports" asp-action="Create" novalidate data-st-report-form>
+                    <fieldset class="st-presets">
+                        <legend class="st-label">@Localizer["Quick period"]</legend>
+                        <div class="st-period" role="group" aria-label="@Localizer["Quick period"]">
+                            @foreach (var days in new[] { 7, 30, 90 })
+                            {
+                                <button type="button" class="st-period__btn" data-st-preset="@days" aria-pressed="false">@Localizer["{0} days", days]</button>
+                            }
+                        </div>
+                    </fieldset>
+
+                    <div class="st-dates">
+                        <div>
+                            <label class="st-label" asp-for="Form.DateRangeStart">@Localizer["From"]</label>
+                            <input class="form-control" type="date" asp-for="Form.DateRangeStart" asp-format="{0:yyyy-MM-dd}" max="@maxDate" required
+                                   aria-invalid="@(Error("DateRangeStart") is null ? null : "true")"
+                                   aria-describedby="st-range-msg @(Error("DateRangeStart") is null ? null : "st-start-error")" />
+                            @if (Error("DateRangeStart") is { } startError)
+                            {
+                                <p class="st-error" id="st-start-error">@startError</p>
+                            }
+                        </div>
+                        <div>
+                            <label class="st-label" asp-for="Form.DateRangeEnd">@Localizer["To"]</label>
+                            <input class="form-control" type="date" asp-for="Form.DateRangeEnd" asp-format="{0:yyyy-MM-dd}" max="@maxDate" required
+                                   aria-invalid="@(Error("DateRangeEnd") is null ? null : "true")"
+                                   aria-describedby="st-range-msg @(Error("DateRangeEnd") is null ? null : "st-end-error")" />
+                            @if (Error("DateRangeEnd") is { } endError)
+                            {
+                                <p class="st-error" id="st-end-error">@endError</p>
+                            }
+                        </div>
+                    </div>
+                    <p class="st-field-msg" id="st-range-msg" data-st-range-msg aria-live="polite"></p>
+
+                    <button type="submit" class="btn btn-st st-new__submit" data-st-report-submit disabled="@(!canGenerate)"
+                            aria-describedby="@(canGenerate ? null : "st-blocked")">
+                        @Localizer["Generate the report"]
+                        <span class="st-cost">@Credits(1)</span>
+                    </button>
+
+                    @if (!page.GenerationAvailable)
+                    {
+                        <p class="st-blocked" id="st-blocked">@Localizer["Report generation is not available at the moment. No credit will be used."]</p>
+                    }
+                    else if (page.AvailableCredits < 1)
+                    {
+                        <p class="st-blocked" id="st-blocked">
+                            @(pending > 0
+                                ? Localizer["Your credits are reserved for the report being generated."]
+                                : Localizer["Your balance is 0 credits."])
+                            @if (hasCredits)
+                            {
+                                <a asp-controller="Credits" asp-action="Index">@Localizer["Buy 30 credits (US$10)"]</a>
+                            }
+                        </p>
+                    }
+                </form>
+            </section>
+
+            @* ===================== MES RAPPORTS ===================== *@
+            <section class="st-card" aria-labelledby="st-history-title">
+                <h2 class="st-card__title" id="st-history-title">@Localizer["My reports"]</h2>
+                @if (page.Reports.Count == 0)
+                {
+                    <p class="st-card__intro mb-0">@Localizer["Your reports will appear here once generated."]</p>
+                }
+                else
+                {
+                    <ul class="st-history list-unstyled">
+                        @foreach (var item in page.Reports)
+                        {
+                            var range = $"{Short(item.Start)} – {Short(item.End)}";
+                            <li>
+                                @if (item.IsPending)
+                                {
+                                    <div class="st-history__item is-pending">
+                                        <span class="st-history__range">@range</span>
+                                        <span class="st-history__meta">
+                                            @Localizer["Being generated…"]
+                                            <a class="st-link" asp-action="Index">@Localizer["Refresh"]</a>
+                                        </span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    var current = report?.Id == item.Id;
+                                    <a class="st-history__item @(current ? "is-current" : null)" asp-action="Index" asp-route-id="@item.Id"
+                                       aria-current="@(current ? "page" : null)">
+                                        <span class="st-history__range">@range</span>
+                                        <span class="st-history__meta">
+                                            @(item.Nights is { } n ? Nights(n) + " · " : null)@Localizer["generated on {0}", item.CreatedAt.ToString(Localizer["d MMM"].Value, CultureInfo.CurrentCulture)]
+                                        </span>
+                                        <span class="st-history__score" aria-label="@(item.AverageScore is { } a ? Localizer["Average score {0}/100", a] : Localizer["No score"])">
+                                            @(item.AverageScore?.ToString(CultureInfo.CurrentCulture) ?? "—")
+                                        </span>
+                                    </a>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+
+        @* ===================== RAPPORT AFFICHÉ ===================== *@
+        @if (report is null || scores is null)
+        {
+            <section class="st-card st-report st-report--empty" aria-labelledby="st-empty-title">
+                <h2 class="st-report__title" id="st-empty-title">@Localizer["Your first report"]</h2>
+                <p class="st-report__meta">@Localizer["Choose a period and generate a report. It will contain:"]</p>
+                <ul class="st-empty__list">
+                    <li>@Localizer["your average Sleep Score, duration and quality over the period;"]</li>
+                    <li>@Localizer["the breakdown of the score: duration, quality and routine;"]</li>
+                    <li>@Localizer["your score night by night;"]</li>
+                    <li>@Localizer["a summary and recommendations written from these figures;"]</li>
+                    <li>@Localizer["a PDF to download."]</li>
+                </ul>
+                <p class="st-advice__disclaimer">@Localizer["SleepTrack provides tracking and information, never a medical diagnosis."]</p>
+            </section>
+        }
+        else
+        {
+            var source = report.Recommendations.Source;
+            <article class="st-card st-report" aria-labelledby="st-report-title">
+                <header class="st-report__head">
+                    <div>
+                        <h2 class="st-report__title" id="st-report-title">@ReportText.Range(Localizer, scores.Start, scores.End)</h2>
+                        <p class="st-report__meta">@Localizer["Nights analysed: {0} · generated on {1}", scores.Nights, ReportText.LongDate(Localizer, report.CreatedAt)]</p>
+                    </div>
+                    <div class="st-report__actions">
+                        <a class="btn btn-st" asp-action="Download" asp-route-id="@report.Id">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                            </svg>
+                            @Localizer["Download the PDF"]
+                        </a>
+                    </div>
+                </header>
+
+                <dl class="st-report__kpis">
+                    <div class="st-kpi">
+                        <dt class="st-kpi__label">@Localizer["Average score"]</dt>
+                        <dd class="st-kpi__value">@(scores.AverageScore?.ToString(CultureInfo.CurrentCulture) ?? "—")<small>/100</small></dd>
+                    </div>
+                    <div class="st-kpi">
+                        <dt class="st-kpi__label">@Localizer["Average duration"]</dt>
+                        <dd class="st-kpi__value">@Duration(scores.AverageSleepMinutes)</dd>
+                    </div>
+                    <div class="st-kpi">
+                        <dt class="st-kpi__label">@Localizer["Average quality"]</dt>
+                        <dd class="st-kpi__value">@Decimal(scores.AverageQuality)<small>/10</small></dd>
+                    </div>
+                </dl>
+
+                <div class="st-report__grid">
+                    <section aria-labelledby="st-parts-title">
+                        <h3 class="st-report__h3" id="st-parts-title">@Localizer["Score breakdown"]</h3>
+                        <dl class="st-parts">
+                            <div class="st-part">
+                                <dt>@Localizer["Duration"]</dt>
+                                <dd><span class="st-part__num">@Decimal(scores.AverageDurationScore)<small>/@SleepScoreCalculator.MaxDurationPoints</small></span>
+                                    <span class="st-meter" aria-hidden="true"><span style="--st-meter: @Percent(scores.AverageDurationScore, SleepScoreCalculator.MaxDurationPoints)"></span></span></dd>
+                            </div>
+                            <div class="st-part">
+                                <dt>@Localizer["Quality"]</dt>
+                                <dd><span class="st-part__num">@Decimal(scores.AverageQualityScore)<small>/@SleepScoreCalculator.MaxQualityPoints</small></span>
+                                    <span class="st-meter" aria-hidden="true"><span style="--st-meter: @Percent(scores.AverageQualityScore, SleepScoreCalculator.MaxQualityPoints)"></span></span></dd>
+                                @if (scores.AverageSubjectivePoints is { } subjective)
+                                {
+                                    <dd class="st-part__detail">@Localizer["Perceived {0}/15 · efficiency {1}/10 · rest {2}/5", Decimal(subjective), Decimal(scores.AverageEfficiencyPoints), Decimal(scores.AverageRefreshmentPoints)]</dd>
+                                }
+                            </div>
+                            <div class="st-part">
+                                <dt>@Localizer["Routine"]</dt>
+                                <dd><span class="st-part__num">@Decimal(scores.AverageRoutineScore)<small>/@SleepScoreCalculator.MaxRoutinePoints</small></span>
+                                    <span class="st-meter" aria-hidden="true"><span style="--st-meter: @Percent(scores.AverageRoutineScore, SleepScoreCalculator.MaxRoutinePoints)"></span></span></dd>
+                            </div>
+                        </dl>
+                        <p class="st-card__note">@Localizer["Averages over the period. Actual sleep: time in bed, minus the time to fall asleep and 5 minutes per awakening. Regularity: standard deviation of ± {0} min at bedtime and ± {1} min at wake-up.", scores.BedtimeStdDevMinutes, scores.WakeTimeStdDevMinutes]</p>
+                    </section>
+
+                    <section aria-labelledby="st-trend-title">
+                        <h3 class="st-report__h3" id="st-trend-title">@Localizer["Score per night"]</h3>
+                        <div class="st-chart">
+                            <canvas id="st-chart-report" role="img" aria-label="@Localizer["Sleep Score per night, out of 100."]"></canvas>
+                        </div>
+                        <details class="st-data">
+                            <summary>@Localizer["Show the data"]</summary>
+                            <div class="table-responsive">
+                                <table class="table table-sm st-data__table">
+                                    <caption>@Localizer["Night by night"]</caption>
+                                    <thead>
+                                    <tr>
+                                        <th scope="col">@Localizer["Night"]</th>
+                                        <th scope="col" class="text-end">@Localizer["Actual sleep time"]</th>
+                                        <th scope="col" class="text-end">@Localizer["Quality"]</th>
+                                        <th scope="col" class="text-end">@Localizer["Score"]</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    @foreach (var night in scores.NightList)
+                                    {
+                                        <tr>
+                                            <th scope="row">@Day(night.Date)</th>
+                                            <td class="text-end">@Duration(night.SleepMinutes)</td>
+                                            <td class="text-end">@night.QualityRating/10</td>
+                                            <td class="text-end">@(night.Score is { } s ? $"{s}/100" : Localizer["Not calculated yet"].Value)</td>
+                                        </tr>
+                                    }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+                    </section>
+                </div>
+
+                <section class="st-advice" aria-labelledby="st-advice-title">
+                    <div class="st-advice__head">
+                        <h3 class="st-report__h3" id="st-advice-title">@Localizer["Summary and recommendations"]</h3>
+                        <span class="st-chip">@ReportText.Source(Localizer, source)</span>
+                    </div>
+                    <p class="st-advice__summary">@report.Recommendations.Summary</p>
+                    <ol class="st-advice__list">
+                        @foreach (var item in report.Recommendations.Items)
+                        {
+                            <li><strong>@item.Title</strong> @item.Text</li>
+                        }
+                    </ol>
+                    <p class="st-advice__disclaimer">@ReportText.Disclaimer(Localizer, source)</p>
+                </section>
+            </article>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script type="application/json" id="st-reports-text">@Html.Raw(text)</script>
+    @if (chartData is not null)
+    {
+        <script type="application/json" id="st-report-data">@Html.Raw(chartData)</script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    }
+    @if (pending > 0)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js" crossorigin="anonymous"></script>
+    }
+    <script src="~/js/pages/reports.js" asp-append-version="true"></script>
+}

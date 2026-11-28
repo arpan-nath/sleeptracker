@@ -9,9 +9,14 @@ public static class ReportText
 {
     /// <summary>« Du 10 au 16 octobre 2026 ».</summary>
     public static string Range(IStringLocalizer localizer, DateOnly start, DateOnly end) =>
-        localizer["From {0} to {1}",
-            start.ToString("d MMMM yyyy", CultureInfo.CurrentCulture),
-            end.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)];
+        localizer["From {0} to {1}", LongDate(localizer, start), LongDate(localizer, end)];
+
+    /// <summary>« 10 octobre 2026 », « 10 de octubre de 2026 » : le format lui-même est traduit.</summary>
+    public static string LongDate(IStringLocalizer localizer, DateTime date) =>
+        date.ToString(localizer["d MMMM yyyy"].Value, CultureInfo.CurrentCulture);
+
+    public static string LongDate(IStringLocalizer localizer, DateOnly date) =>
+        date.ToString(localizer["d MMMM yyyy"].Value, CultureInfo.CurrentCulture);
 
     /// <summary>Origine du texte : rédigé par l'IA, ou texte de démonstration (aucun fournisseur d'IA configuré).</summary>
     public static string Source(IStringLocalizer localizer, string source) =>

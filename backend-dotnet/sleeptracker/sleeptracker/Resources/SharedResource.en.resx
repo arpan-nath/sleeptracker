@@ -1212,4 +1212,10 @@
   <data name="Your bedtime varies by ± {0} min and your wake-up time by ± {1} min. Stable hours, even on weekends, help your regularity." xml:space="preserve">
     <value>Your bedtime varies by ± {0} min and your wake-up time by ± {1} min. Stable hours, even on weekends, help your regularity.</value>
   </data>
+  <data name="d MMMM yyyy" xml:space="preserve">
+    <value>d MMMM yyyy</value>
+  </data>
+  <data name="d MMM" xml:space="preserve">
+    <value>d MMM</value>
+  </data>
 </root>

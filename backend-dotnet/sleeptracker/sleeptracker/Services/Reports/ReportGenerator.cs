@@ -182,7 +182,7 @@ public sealed class ReportGenerator(
             Brand = "SleepTrack",
             Title = ReportText.Range(localizer, scores.Start, scores.End),
             Meta = localizer["Nights analysed: {0} · generated on {1}", scores.Nights,
-                created.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)],
+                ReportText.LongDate(localizer, created)],
             Kpis =
             [
                 new(localizer["Average score"], scores.AverageScore is { } s ? $"{s}/100" : "—"),
