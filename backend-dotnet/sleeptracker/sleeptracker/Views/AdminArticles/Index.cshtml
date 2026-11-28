@@ -1,0 +1,61 @@
+@model sleeptracker.Models.ViewModels.AdminArticles.AdminArticleListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Localizer["Manage articles"].Value;
+    var status = TempData["AdminArticleStatus"] as string;
+    string[] allowedStatuses = ["Article saved as a draft.", "Article updated.", "Article published.", "Article unpublished.", "Article deleted."];
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-articles.css" asp-append-version="true" /> }
+<div class="st-article-admin">
+    <header class="st-admin__head d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h1 class="st-admin__title">@Localizer["Manage articles"]</h1>
+            <p class="st-admin__intro">@Localizer["Write drafts and choose which articles appear publicly."]</p>
+        </div>
+        <a class="btn btn-st" asp-action="Create">@Localizer["New article"]</a>
+    </header>
+    @if (status is not null && allowedStatuses.Contains(status))
+    {
+        <p class="st-article-admin__notice" role="status">@Localizer[status]</p>
+    }
+    @if (Model.Articles.Count == 0)
+    {
+        <div class="st-article-admin__panel">
+            <h2 class="st-article-admin__heading">@Localizer["No articles yet"]</h2>
+            <p class="mb-0">@Localizer["Create your first draft. It will stay private until you publish it."]</p>
+        </div>
+    }
+    else
+    {
+        <ul class="list-unstyled st-article-admin__list">
+        @foreach (var article in Model.Articles)
+        {
+            var published = article.PublishedAt is { } date && date <= Model.UtcNow;
+            <li class="st-article-admin__row">
+                <div class="st-article-admin__details">
+                    <h2 class="st-article-admin__heading"><a asp-action="Edit" asp-route-id="@article.Id">@article.Title</a></h2>
+                    <p class="st-article-admin__slug">@article.Slug</p>
+                    <p class="st-article-admin__meta">
+                        <strong>@Localizer[published ? "Published" : article.PublishedAt is null ? "Draft" : "Scheduled"]</strong>
+                        @if (article.PublishedAt is { } publication)
+                        {
+                            <span> · @Localizer["Publication date (UTC)"]: <time datetime="@publication.ToString("O")">@publication.ToString("g")</time></span>
+                        }
+                    </p>
+                </div>
+                <div class="st-article-admin__actions">
+                    <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@article.Id" aria-label="@Localizer["Edit {0}", article.Title]">@Localizer["Edit"]</a>
+                    <form method="post" asp-action="@(published ? "Unpublish" : "Publish")" asp-route-id="@article.Id">
+                        <button class="btn btn-st-ghost" type="submit" aria-label="@Localizer[published ? "Unpublish {0}" : "Publish {0}", article.Title]">@Localizer[published ? "Unpublish" : "Publish"]</button>
+                    </form>
+                    <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@article.Id" aria-label="@Localizer["Delete {0}", article.Title]">@Localizer["Delete"]</a>
+                    @if (published)
+                    {
+                        <a class="st-article-admin__public" href="@Url.Action("Details", "Articles", new { slug = article.Slug })" aria-label="@Localizer["Read {0}", article.Title]">@Localizer["Read article"]</a>
+                    }
+                </div>
+            </li>
+        }
+        </ul>
+    }
+</div>

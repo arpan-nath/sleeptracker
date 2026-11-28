@@ -1,6 +1,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<sleeptracker.SharedResource> Localizer
 @{
     Layout = "_Layout";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
@@ -10,7 +11,11 @@
     <div class="row g-4">
         <aside class="col-12 col-lg-3">
             <nav class="st-admin__nav" aria-label="@Localizer["Administration navigation"]">
-                <a class="st-admin__link" asp-controller="Admin" asp-action="Index" aria-current="page">@Localizer["Overview"]</a>
+                <a class="st-admin__link" asp-controller="Admin" asp-action="Index" aria-current="@(controller == "Admin" ? "page" : null)">@Localizer["Overview"]</a>
+                @if (sleeptracker.Services.AdminArticleAccess.IsAllowed(User))
+                {
+                    <a class="st-admin__link" asp-controller="AdminArticles" asp-action="Index" aria-current="@(controller == "AdminArticles" ? "page" : null)">@Localizer["Manage articles"]</a>
+                }
                 <a class="st-admin__link" asp-controller="Dashboard" asp-action="Index">@Localizer["Back to dashboard"]</a>
             </nav>
         </aside>

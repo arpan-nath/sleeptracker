@@ -1,0 +1,82 @@
+@model sleeptracker.Models.ViewModels.AdminArticles.ArticleEditorViewModel
+@{
+    Layout = "_AdminLayout";
+    var titleKey = Model.Id is null ? "New article" : "Edit article";
+    ViewData["Title"] = Localizer[titleKey].Value;
+    string Invalid(string name) => ViewData.ModelState["Form." + name]?.Errors.Count > 0 ? "true" : "false";
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-articles.css" asp-append-version="true" /> }
+<div class="st-article-admin">
+    <header class="st-admin__head">
+        <h1 class="st-admin__title">@Localizer[titleKey]</h1>
+        <p class="st-admin__intro">@Localizer[Model.Id is null ? "New articles are saved as drafts. Publish them from the article list." : "Changes to a published article are immediately visible to readers."]</p>
+    </header>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="st-article-admin__notice" role="alert">
+            <p class="fw-semibold">@Localizer["The article was not saved. Check the fields below."]</p>
+            <ul class="mb-0">
+            @foreach (var field in ViewData.ModelState.Where(pair => pair.Value?.Errors.Count > 0))
+            {
+                foreach (var error in field.Value!.Errors)
+                {
+                    <li><a href="#@field.Key.Replace('.', '_')">@error.ErrorMessage</a></li>
+                }
+            }
+            </ul>
+        </div>
+    }
+    <form class="st-article-admin__panel" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" novalidate>
+        <p class="st-article-admin__help">@Localizer["Title, type, summary and body are required."]</p>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.Title">@Localizer["Article title"]</label>
+            <input class="form-control" asp-for="Form.Title" maxlength="200" aria-describedby="title-help title-error" aria-invalid="@Invalid("Title")" />
+            <p class="st-article-admin__help" id="title-help">@Localizer["Up to 200 characters."]</p>
+            <span class="st-article-admin__error" id="title-error" asp-validation-for="Form.Title"></span>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-xl-7">
+                <label class="form-label" asp-for="Form.Slug">@Localizer["Slug (optional)"]</label>
+                <input class="form-control" asp-for="Form.Slug" maxlength="200" aria-describedby="slug-help slug-error" aria-invalid="@Invalid("Slug")" />
+                <p class="st-article-admin__help" id="slug-help">@Localizer["Leave blank to generate from the title. Use letters a-z, digits and hyphens."]</p>
+                <span class="st-article-admin__error" id="slug-error" asp-validation-for="Form.Slug"></span>
+            </div>
+            <div class="col-12 col-xl-5">
+                <label class="form-label" asp-for="Form.TypeId">@Localizer["Article type"]</label>
+                <select class="form-select" asp-for="Form.TypeId" aria-describedby="type-error" aria-invalid="@Invalid("TypeId")">
+                    <option value="">@Localizer["Select a type"]</option>
+                    @foreach (var type in Model.Types) { <option value="@type.Id">@Localizer[type.Name]</option> }
+                </select>
+                <span class="st-article-admin__error" id="type-error" asp-validation-for="Form.TypeId"></span>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.Summary">@Localizer["Article summary"]</label>
+            <textarea class="form-control" asp-for="Form.Summary" rows="3" maxlength="1000" aria-describedby="summary-help summary-error" aria-invalid="@Invalid("Summary")"></textarea>
+            <p class="st-article-admin__help" id="summary-help">@Localizer["Up to 1000 characters, shown in the public article list."]</p>
+            <span class="st-article-admin__error" id="summary-error" asp-validation-for="Form.Summary"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.Body">@Localizer["Article body"]</label>
+            <p class="st-article-admin__help" id="body-help">@Localizer["Separate paragraphs with a blank line. Use ## for headings and - for list items. HTML is not accepted."]</p>
+            <textarea class="form-control" asp-for="Form.Body" rows="12" aria-describedby="body-help body-error" aria-invalid="@Invalid("Body")"></textarea>
+            <span class="st-article-admin__error" id="body-error" asp-validation-for="Form.Body"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.CoverImageUrl">@Localizer["Cover image URL (optional)"]</label>
+            <input class="form-control" asp-for="Form.CoverImageUrl" type="url" maxlength="1000" aria-describedby="cover-help cover-error" aria-invalid="@Invalid("CoverImageUrl")" />
+            <p class="st-article-admin__help" id="cover-help">@Localizer["Use an absolute http:// or https:// image URL."]</p>
+            <span class="st-article-admin__error" id="cover-error" asp-validation-for="Form.CoverImageUrl"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.TagsText">@Localizer["Tags (optional)"]</label>
+            <input class="form-control" asp-for="Form.TagsText" aria-describedby="tags-help tags-error" aria-invalid="@Invalid("TagsText")" />
+            <p class="st-article-admin__help" id="tags-help">@Localizer["Separate tags with commas. New tags are created when saving; 100 characters maximum per tag."]</p>
+            <span class="st-article-admin__error" id="tags-error" asp-validation-for="Form.TagsText"></span>
+        </div>
+        <div class="st-article-admin__actions">
+            <button class="btn btn-st" type="submit">@Localizer[Model.Id is null ? "Save draft" : "Save changes"]</button>
+            <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Cancel"]</a>
+        </div>
+    </form>
+</div>

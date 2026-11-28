@@ -127,6 +127,7 @@ builder.Services.AddAuthentication()
 builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy(AdminAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAccess.Roles));
+    o.AddPolicy(AdminArticleAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminArticleAccess.Roles));
     o.AddPolicy(ApiAuth.UserPolicy, p => p
         .AddAuthenticationSchemes(ApiAuth.Scheme)
         .RequireAuthenticatedUser()
@@ -150,6 +151,7 @@ builder.Services.AddScoped<IHabitService, HabitService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IUserClock, UserClock>();
 builder.Services.AddScoped<IArticleService, ArticleService>();
+builder.Services.AddScoped<IAdminArticleService, AdminArticleService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<ICreditService, CreditService>();

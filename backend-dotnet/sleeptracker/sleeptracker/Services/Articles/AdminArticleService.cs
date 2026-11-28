@@ -1,0 +1,109 @@
+using System.Linq.Expressions;
+using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using sleeptracker.Data;
+using sleeptracker.DTOs.Articles;
+using sleeptracker.DTOs.Common;
+using sleeptracker.Models;
+
+namespace sleeptracker.Services;
+
+public sealed partial class AdminArticleService(ApplicationDbContext db, TimeProvider time) : IAdminArticleService
+{
+    private static readonly Expression<Func<Article, AdminArticleDto>> Projection = a => new(
+        a.Id, a.Title, a.Slug, a.TypeId, a.Summary, a.Body, a.CoverImageUrl, a.PublishedAt,
+        a.ArticleTags.OrderBy(t => t.Tag.Name).Select(t => t.Tag.Name).ToList());
+
+    public async Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default) =>
+        await db.Articles.AsNoTracking().OrderBy(a => a.Title).ThenBy(a => a.Id).Select(Projection).ToListAsync(cancellationToken);
+
+    public Task<AdminArticleDto?> GetAsync(int id, CancellationToken cancellationToken = default) =>
+        db.Articles.AsNoTracking().Where(a => a.Id == id).Select(Projection).SingleOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<ArticleFilterOptionDto>> GetTypesAsync(CancellationToken cancellationToken = default) =>
+        await db.ArticleTypes.AsNoTracking().OrderBy(t => t.Name).Select(t => new ArticleFilterOptionDto(t.Id, t.Name)).ToListAsync(cancellationToken);
+
+    public async Task<SaveResult<ArticleSaveStatus>> SaveAsync(string authorUserId, SaveArticleCommand command, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(authorUserId);
+        ArgumentNullException.ThrowIfNull(command);
+        cancellationToken.ThrowIfCancellationRequested();
+        var title = command.Title?.Trim() ?? "";
+        var slug = string.IsNullOrWhiteSpace(command.Slug) ? ArticleSlug.FromTitle(title) : command.Slug.Trim().ToLowerInvariant();
+        var summary = command.Summary?.Trim() ?? "";
+        var body = command.Body?.Trim() ?? "";
+        var cover = string.IsNullOrWhiteSpace(command.CoverImageUrl) ? null : command.CoverImageUrl.Trim();
+        var tags = (command.Tags ?? []).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim().ToLowerInvariant()).Distinct().ToArray();
+        var errors = new List<FieldError>();
+        if (title.Length is 0 or > 200) errors.Add(new("Title", "invalid_length", "A title of 1 to 200 characters is required."));
+        if (slug.Length is 0 or > 200 || !ValidSlug().IsMatch(slug)) errors.Add(new("Slug", "invalid_slug", "Use lowercase letters, digits and single hyphens for the slug."));
+        if (summary.Length is 0 or > 1000) errors.Add(new("Summary", "invalid_length", "A summary of 1 to 1000 characters is required."));
+        if (body.Length == 0) errors.Add(new("Body", "required", "The article body is required."));
+        if (Html().IsMatch(body)) errors.Add(new("Body", "html_forbidden", "Use plain text, headings and lists, without HTML."));
+        if (cover is not null && (cover.Length > 1000 || !Uri.TryCreate(cover, UriKind.Absolute, out var uri)
+            || (uri.Scheme != "http" && uri.Scheme != "https") || string.IsNullOrEmpty(uri.Host) || uri.UserInfo.Length > 0))
+            errors.Add(new("CoverImageUrl", "invalid_url", "Use an HTTP or HTTPS image URL without credentials."));
+        if (tags.Any(t => t.Length > 100)) errors.Add(new("Tags", "too_long", "Each tag must contain at most 100 characters."));
+        if (!await db.ArticleTypes.AnyAsync(t => t.Id == command.TypeId, cancellationToken))
+            errors.Add(new("TypeId", "unknown_type", "Select an existing article type."));
+        if (errors.Count > 0) return new(ArticleSaveStatus.InvalidInput, errors);
+
+        var article = command.Id is { } id
+            ? await db.Articles.Include(a => a.ArticleTags).SingleOrDefaultAsync(a => a.Id == id, cancellationToken) : null;
+        if (command.Id is not null && article is null) return ArticleSaveStatus.NotFound;
+        if (await db.Articles.AnyAsync(a => a.Slug == slug && a.Id != (command.Id ?? 0), cancellationToken)) return DuplicateSlug();
+        if (article is null && !await db.Users.AnyAsync(u => u.Id == authorUserId, cancellationToken)) return ArticleSaveStatus.NotFound;
+
+        // Une seule sauvegarde atomique pour l'article, les nouveaux tags et leurs liaisons.
+        var knownTags = await db.Tags.Where(t => tags.Contains(t.Name.ToLower())).ToListAsync(cancellationToken);
+        if (article is null)
+        {
+            article = new Article { AuthorUserId = authorUserId };
+            db.Articles.Add(article);
+        }
+        article.Title = title; article.Slug = slug; article.TypeId = command.TypeId;
+        article.Summary = summary; article.Body = body; article.CoverImageUrl = cover;
+        var desired = tags.Select(name => knownTags.FirstOrDefault(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? new Tag { Name = name }).ToList();
+        foreach (var link in article.ArticleTags.Where(link => !desired.Any(t => t.Id != 0 && t.Id == link.TagId)).ToList())
+            db.ArticleTags.Remove(link);
+        foreach (var tag in desired.Where(t => t.Id == 0 || !article.ArticleTags.Any(link => link.TagId == t.Id)))
+            article.ArticleTags.Add(new ArticleTag { Tag = tag });
+        try { await db.SaveChangesAsync(cancellationToken); }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            // L'index unique protège également deux envois simultanés.
+            db.ChangeTracker.Clear();
+            if (await db.Articles.AnyAsync(a => a.Slug == slug && a.Id != (command.Id ?? 0), cancellationToken)) return DuplicateSlug();
+            return new(ArticleSaveStatus.Conflict, [new("Tags", "conflict", "The tags changed during saving. Please try again.")]);
+        }
+        return ArticleSaveStatus.Saved;
+    }
+
+    public async Task<bool> SetPublishedAsync(int id, bool published, CancellationToken cancellationToken = default)
+    {
+        var article = await db.Articles.SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
+        if (article is null) return false;
+        var now = time.GetUtcNow().UtcDateTime;
+        if (!published) article.PublishedAt = null;
+        else if (article.PublishedAt is null || article.PublishedAt > now) article.PublishedAt = now;
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var article = await db.Articles.SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
+        if (article is null) return false;
+        db.Articles.Remove(article);
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private static SaveResult<ArticleSaveStatus> DuplicateSlug() => new(ArticleSaveStatus.DuplicateSlug,
+        [new("Slug", "duplicate_slug", "An article already uses this slug.")]);
+    [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$", RegexOptions.CultureInvariant)]
+    private static partial Regex ValidSlug();
+    [GeneratedRegex(@"<\s*[!/?a-zA-Z][^>]*>", RegexOptions.CultureInvariant)]
+    private static partial Regex Html();
+}
