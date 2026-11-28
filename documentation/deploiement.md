@@ -55,6 +55,7 @@ Les clés de configuration s'écrivent avec `__` à la place de `:` (`Smtp:Host`
 | `ASPNETCORE_HTTP_PORTS` | Non | Port d'écoute, `8080` par défaut. |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | Derrière un proxy | `true` quand un proxy (hébergeur, Nginx…) termine le HTTPS : l'app sait alors que la requête d'origine était en HTTPS (redirection, cookies sécurisés). |
 | `DataProtection__KeysDirectory` | Non | Dossier des clés qui chiffrent les cookies de session et les jetons antiforgery. `/home/app/keys` par défaut dans l'image : y monter un volume persistant, sinon chaque nouveau conteneur déconnecte tout le monde. |
+| `Reports__StorageDirectory` | Non | Dossier des PDF des rapports, `/home/app/reports` par défaut dans l'image : y monter un volume persistant, sinon les PDF disparaissent au redéploiement (voir [rapports.md](rapports.md)). |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__Username`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Non | Envoi de courriels. Sans `Smtp__Host`, l'envoi est désactivé (voir [setup-courriel.md](setup-courriel.md)). |
 | `IdentityServer__ReactOrigins__0`… | Si le client React est servi | Origines du client React (adresse de retour `<origine>/app/callback`). Voir [authentification.md](authentification.md). |
 | `IdentityServer__KeyPath` | Non | Clés de signature des jetons, `/home/app/keys/identityserver` par défaut dans l'image : sur le même volume persistant que les clés de chiffrement. |
@@ -97,4 +98,5 @@ curl http://localhost:8080/health
 | `/health` répond 503 | Base injoignable : vérifier la chaîne de connexion et le réseau. |
 | `Création des rôles impossible au démarrage` dans les journaux | Base injoignable ou migrations non appliquées : lancer le bundle, puis redémarrer l'app. |
 | Les utilisateurs sont déconnectés à chaque déploiement, ou les jetons du client React deviennent invalides | Aucun volume persistant monté sur `/home/app/keys` (`DataProtection__KeysDirectory` et `IdentityServer__KeyPath`). |
+| « La génération de rapports n'est pas disponible » | Aucun fournisseur d'IA n'est encore branché hors développement (issue #51) : voir [rapports.md](rapports.md). |
 | Boucle de redirection ou cookies refusés derrière un proxy HTTPS | `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` manquant. |

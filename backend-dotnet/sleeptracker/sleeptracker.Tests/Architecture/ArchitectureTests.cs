@@ -49,6 +49,16 @@ public class ArchitectureTests
         Assert.True(result.IsSuccessful, Echecs(result));
     }
 
+    [Fact]
+    public void Seul_le_moteur_PDF_des_rapports_depend_de_QuestPDF()
+    {
+        // Les rapports passent par IReportPdfRenderer : changer de moteur PDF ne touche que Services/Reports/Pdf.
+        var result = Types.InAssembly(App).That().DoNotResideInNamespace("sleeptracker.Services.Reports.Pdf")
+            .ShouldNot().HaveDependencyOn("QuestPDF").GetResult();
+
+        Assert.True(result.IsSuccessful, Echecs(result));
+    }
+
     private static string Echecs(TestResult result) =>
         "Types en infraction : " + string.Join(", ", result.FailingTypeNames ?? []);
 }

@@ -1,0 +1,22 @@
+// Services/Reports/IReportService.cs — page « Mes rapports » : demande, liste et téléchargement (cahier des charges 4.F).
+// Toutes les lectures filtrent par userId : le rapport d'un autre utilisateur est « introuvable ».
+using sleeptracker.DTOs.Reports;
+
+namespace sleeptracker.Services.Reports;
+
+public interface IReportService
+{
+    /// <summary>Solde, rapports de l'utilisateur (du plus récent au plus ancien) et rapport affiché.</summary>
+    /// <param name="selectedId">Rapport à afficher ; null : le plus récent terminé.</param>
+    Task<ReportsPageDto> GetPageAsync(string userId, int? selectedId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Crée un rapport en cours et met sa génération en file. Aucun crédit n'est débité ici : le crédit est réservé
+    /// (solde moins les rapports en cours) puis débité seulement quand le PDF est prêt. Le texte est rédigé dans la
+    /// langue de la requête (CurrentUICulture).
+    /// </summary>
+    Task<ReportRequestResult> RequestAsync(string userId, DateOnly? start, DateOnly? end, CancellationToken cancellationToken = default);
+
+    /// <summary>PDF d'un rapport terminé de l'utilisateur ; null s'il n'existe pas, est en cours ou appartient à un autre.</summary>
+    Task<ReportFileDto?> GetPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default);
+}

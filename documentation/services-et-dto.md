@@ -36,6 +36,8 @@ Ces services sont déjà enregistrés dans `Program.cs`.
 | `IUserClock` | Obtenir la date du jour dans le fuseau de l’utilisateur. |
 | `IEmailSender` | Envoyer un `EmailMessage` (texte, HTML et pièces jointes optionnels) et obtenir un `EmailSendStatus`. Voir [le guide du courriel](setup-courriel.md). |
 | `IBackgroundTaskQueue` | Mettre en file un traitement long, exécuté hors de la requête HTTP. Voir « Tâches en arrière-plan » plus bas. |
+| `IReportService` | Page « Mes rapports » (`ReportsPageDto`), demande d’un rapport (`ReportRequestResult`), PDF d’un rapport terminé (`ReportFileDto`). Namespace `sleeptracker.Services.Reports`. Voir [le guide des rapports](rapports.md). |
+| `IAiReportWriter` | Rédiger le résumé et les recommandations d’un rapport à partir de `ReportScoresDto` (`ReportRecommendationsDto`). Fournisseur à décider (issue #51). Namespace `sleeptracker.Services.Reports.Ai`. |
 
 Les interfaces de suivi, de tableau de bord, d’articles, de matériel et d’horloge utilisent le namespace `sleeptracker.Services`. Les interfaces de scores, d’inscription, de courriel et de tâches en arrière-plan utilisent respectivement `sleeptracker.Services.Scoring`, `sleeptracker.Services.Identity`, `sleeptracker.Services.Email` et `sleeptracker.Services.Background`.
 
