@@ -15,4 +15,7 @@ public class ScoreHub : Hub
 
     /// <summary>Nom du message reçu par le client : liste de ScoreUpdatedMessage, triée par date.</summary>
     public const string ScoreUpdated = "ScoreUpdated";
+
+    /// <summary>Rapport premium terminé ou en échec : { reportId, status: "ready" | "failed" }.</summary>
+    public const string ReportUpdated = "ReportUpdated";
 }

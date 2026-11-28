@@ -1,0 +1,46 @@
+@page
+@* Areas/Identity/Pages/Account/Manage/EnableAuthenticator.cshtml — activer la double authentification (issue #50) *@
+@model EnableAuthenticatorModel
+@{
+    ViewData["Title"] = Localizer["Turn on two-factor authentication"].Value;
+    ViewData["AccountPage"] = "2fa";
+    var codeError = ViewData.ModelState.TryGetValue(nameof(Model.Code), out var state) && state.Errors.Count > 0
+        ? Localizer[state.Errors[0].ErrorMessage].Value : null;
+}
+
+<section class="st-account__card" aria-labelledby="st-enable-title">
+    <h2 class="st-account__card-title" id="st-enable-title">@Localizer["Turn on two-factor authentication"]</h2>
+    @if (codeError is not null)
+    {
+        <p class="st-status st-status--error" role="alert">@Localizer["Two-factor authentication was not turned on. Check the code below."]</p>
+    }
+    <ol class="st-steps">
+        <li>
+            <p class="st-steps__title">@Localizer["Install an authenticator app on your phone."]</p>
+            <p class="st-help mt-0">@Localizer["For example Google Authenticator, Microsoft Authenticator or 2FAS."]</p>
+        </li>
+        <li>
+            <p class="st-steps__title">@Localizer["Scan this QR code with the app."]</p>
+            <div class="st-qr" role="img" aria-label="@Localizer["QR code to add SleepTrack to your authenticator app"]">@Html.Raw(Model.QrSvg)</div>
+            <p class="st-help">@Localizer["No camera? Enter this key in the app:"]</p>
+            <p class="st-key"><code>@Model.SharedKey</code></p>
+        </li>
+        <li>
+            <form method="post" novalidate data-st-auth-form>
+                <div class="st-field">
+                    <label class="form-label st-steps__title" for="Code">@Localizer["Enter the 6-digit code shown in the app."]</label>
+                    <input class="form-control st-code" id="Code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                           maxlength="7" required aria-invalid="@(codeError is null ? null : "true")" aria-describedby="@(codeError is null ? null : "st-code-error")"/>
+                    @if (codeError is not null)
+                    {
+                        <p class="st-error" id="st-code-error">@codeError</p>
+                    }
+                </div>
+                <div class="st-account__actions">
+                    <button type="submit" class="btn btn-st" data-st-submit>@Localizer["Check the code and turn it on"]</button>
+                    <a class="btn btn-st-ghost" asp-page="./TwoFactorAuthentication">@Localizer["Cancel"]</a>
+                </div>
+            </form>
+        </li>
+    </ol>
+</section>

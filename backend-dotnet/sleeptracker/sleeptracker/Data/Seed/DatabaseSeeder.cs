@@ -30,7 +30,11 @@ public static class DatabaseSeeder
 
         // Articles de démonstration (développement seulement), écrits par le compte de démonstration
         if (await userManager.FindByEmailAsync(DemoEmail) is { } demo)
+        {
             await DemoArticles.SeedAsync(context, demo.Id);
+            // 10 crédits offerts, comme à une inscription : la démonstration des rapports en a besoin
+            await DemoCredits.SeedAsync(context, demo.Id);
+        }
 
         // Matériel de démonstration (développement seulement)
         await DemoEquipment.SeedAsync(context);

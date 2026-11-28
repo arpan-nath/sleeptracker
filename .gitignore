@@ -57,6 +57,8 @@ packages/
 
 # Clés de signature des jetons (Duende IdentityServer) et de chiffrement : jamais dans le dépôt
 backend-dotnet/sleeptracker/sleeptracker/keys/
+# PDF des rapports générés en local (Reports:StorageDirectory par défaut)
+backend-dotnet/sleeptracker/sleeptracker/App_Data/
 
 # Build / Publish
 **/publish/

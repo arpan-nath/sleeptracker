@@ -15,6 +15,10 @@ using sleeptracker.Services.Scoring;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Email;
 using sleeptracker.Services.Background;
+using sleeptracker.Services.Account;
+using sleeptracker.Services.Reports;
+using sleeptracker.Services.Reports.Ai;
+using sleeptracker.Services.Reports.Pdf;
 using sleeptracker.Controllers.Api;
 using sleeptracker.Services.Navigation;
 using sleeptracker.Hubs;
@@ -182,6 +186,22 @@ builder.Services.AddHostedService<SmtpStatusLogger>();
 builder.Services.AddSingleton<BackgroundTaskQueue>();
 builder.Services.AddSingleton<IBackgroundTaskQueue>(sp => sp.GetRequiredService<BackgroundTaskQueue>());
 builder.Services.AddHostedService<QueuedTaskWorker>();
+// Rapports premium (voir documentation/rapports.md) : génération en arrière-plan, PDF hors de wwwroot (Reports:StorageDirectory).
+// Fournisseur d'IA à décider (issue #51) : texte de démonstration en développement et en tests, sinon génération refusée.
+builder.Services.Configure<ReportOptions>(builder.Configuration.GetSection(ReportOptions.SectionName));
+if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddScoped<IAiReportWriter, DemoAiReportWriter>();
+else
+    builder.Services.AddSingleton<IAiReportWriter, UnavailableAiReportWriter>();
+builder.Services.AddSingleton<IReportPdfRenderer, QuestPdfReportRenderer>();
+builder.Services.AddSingleton<IReportStorage, FileReportStorage>();
+builder.Services.AddSingleton<IReportNotifier, SignalRReportNotifier>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IReportGenerator, ReportGenerator>();
+builder.Services.AddScoped<IReportMailer, ReportMailer>();
+// Profil, export et suppression du compte (pages Identity « Manage » surchargées, voir documentation/compte.md)
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddHostedService<PendingReportCleanup>();
 // Web API (/api) : erreurs ProblemDetails ; document OpenAPI et Swagger UI en développement (voir documentation/api.md)
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);
@@ -211,6 +231,12 @@ app.UseHttpsRedirection();
 app.UseRequestLocalization();
 // /api : 401, 403, 404… sans corps reçoivent un ProblemDetails, comme les erreurs des contrôleurs
 app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseStatusCodePages());
+// Pages « Manage » de l'UI Identity par défaut non proposées (courriel, 2FA…) : 404
+app.UseWhen(ctx => HiddenAccountPages.IsHidden(ctx.Request.Path), hidden => hidden.Run(ctx =>
+{
+    ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+    return Task.CompletedTask;
+}));
 app.UseRouting();
 
 // Le client JavaScript de SignalR envoie le jeton dans la query string (?access_token=) pour les WebSockets

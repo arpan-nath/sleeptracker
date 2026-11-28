@@ -15,7 +15,9 @@ Navigateur ── pages Razor (cookie Identity) ───────┐
           ├── IdentityServer    /connect/*, /.well-known/* (Duende)
           └── Services/         règles métier ── EF Core ── SQL Server
                     ├── Email   MailKit ── SMTP (Mailpit en local)
-                    └── Background  file de tâches en mémoire
+                    ├── Background  file de tâches en mémoire
+                    ├── Reports     rapports : chiffres, texte (IA), PDF (QuestPDF)
+                    └── Account     profil, export et suppression du compte
 ```
 
 **Un seul projet ASP.NET Core** (`backend-dotnet/sleeptracker/sleeptracker/`) porte les pages Razor, l’API, le hub SignalR et IdentityServer. Ils partagent les mêmes services : une règle métier n’est écrite qu’une fois, quel que soit le client.
@@ -43,7 +45,7 @@ Les trois premières sont vérifiées par des tests d’architecture (`sleeptrac
 
 1. **Les contrôleurs et les ViewModels ne dépendent jamais du `DbContext`** : ils appellent un service.
 2. **Le calcul du Score de Sommeil est pur** : `SleepScoreCalculator` ne dépend pas d’EF Core, et les mêmes entrées donnent toujours le même score.
-3. **MailKit reste derrière `IEmailSender`** : seul `Services/Email` en dépend.
+3. **MailKit reste derrière `IEmailSender`** : seul `Services/Email` en dépend. De même, QuestPDF reste derrière `IReportPdfRenderer` (`Services/Reports/Pdf`).
 4. **Aucun calcul dans les contrôleurs ni dans les vues** : moyennes, durées et scores viennent des services. Le client React ne calcule rien non plus.
 5. **Les services valident avant d’écrire** et renvoient un statut avec des erreurs par champ (code stable et clé de localisation), jamais une exception pour une saisie invalide.
 6. **L’utilisateur vient de l’identité connectée** (cookie ou jeton), jamais d’une valeur envoyée par le client. Les services filtrent chaque requête par cet identifiant.
@@ -62,6 +64,8 @@ Les trois premières sont vérifiées par des tests d’architecture (`sleeptrac
 
 Un échec du recalcul est journalisé, mais n’annule pas l’enregistrement.
 
+**Générer un rapport** : `IReportService` réserve 1 crédit et met la génération en file ; `ReportGenerator` calcule les chiffres, fait rédiger le texte par `IAiReportWriter`, produit le PDF, puis termine le rapport et débite le crédit dans une même transaction. Voir [rapports.md](rapports.md).
+
 **Traitements longs** (rapports, envois) : `IBackgroundTaskQueue.EnqueueAsync` les exécute hors de la requête, une portée DI par tâche, avec un journal de chaque échec.
 
 **Connexion** :
@@ -76,6 +80,7 @@ Un échec du recalcul est journalisé, mais n’annule pas l’enregistrement.
 | `ConnectionStrings:DefaultConnection` | Base SQL Server (obligatoire) | [setup-base-de-donnees.md](setup-base-de-donnees.md) |
 | `Scoring` | Barème du score, validé au démarrage | [scoring/hypotheses-v0.md](scoring/hypotheses-v0.md) |
 | `Smtp` | Envoi de courriels (facultatif) | [setup-courriel.md](setup-courriel.md) |
+| `Reports` | Dossier des PDF des rapports | [rapports.md](rapports.md) |
 | `IdentityServer`, `Duende:IdentityServer:LicenseKey` | Clients, clés de signature, licence | [authentification.md](authentification.md) |
 | `DataProtection:KeysDirectory` | Clés de chiffrement des cookies en conteneur | [deploiement.md](deploiement.md) |
 
@@ -95,6 +100,9 @@ Une clé inconnue dans `Scoring` ou `Smtp` bloque le démarrage : une faute de f
 | `Validation/`, `Identity/` | Règles de saisie, inscription (transaction, 10 crédits offerts) |
 | `Dashboard/`, `Articles/`, `Equipment/` | Services de lecture, filtrés par utilisateur |
 | `Api/` | App complète (`WebApplicationFactory`, SQLite en mémoire) : codes HTTP, ProblemDetails, isolation entre utilisateurs, OpenAPI, `/health`, flux PKCE, client MCP |
+| `Integration/` | Fonctions critiques par l’app complète (pages Razor, `/api`, file de tâches) : inscription et 10 crédits, isolation entre utilisateurs, recalcul du score, 1 crédit par rapport malgré un double clic, webhook Stripe signé et idempotent. Chaque test a été vérifié en retirant la règle qu’il protège. |
+| `Account/` | Profil (recalcul des scores), export limité à l’utilisateur, suppression (cascade et anonymisation) |
+| `Reports/` | Rapports : crédit réservé puis débité une fois, échec sans débit, chiffres, texte de démonstration |
 | `Email/`, `Background/`, `Hubs/` | Courriel (dont un envoi réel vers Mailpit s’il tourne), file de tâches, notifications SignalR |
 | `Architecture/` | Règles de dépendances ci-dessus |
 

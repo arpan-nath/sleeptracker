@@ -1,0 +1,128 @@
+// DTOs/Reports/ReportDtos.cs — contrats des rapports premium (cahier des charges 4.F et 4.I).
+// ReportScoresDto est enregistré tel quel dans Report.ScoresJson, ReportRecommendationsDto dans Report.RecommendationsJson.
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Unicode;
+using sleeptracker.DTOs.Common;
+
+namespace sleeptracker.DTOs.Reports;
+
+public static class ReportJson
+{
+    /// <summary>camelCase, accents gardés tels quels : même format que SleepScore.ComponentsJson.</summary>
+    public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
+    {
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+    };
+}
+
+public enum ReportRequestStatus
+{
+    /// <summary>Rapport créé (en cours) et génération mise en file.</summary>
+    Queued,
+    /// <summary>Plage invalide : voir les erreurs par champ.</summary>
+    InvalidRange,
+    /// <summary>Aucune nuit enregistrée dans la plage : rien à analyser, aucun crédit utilisé.</summary>
+    NoNights,
+    /// <summary>Solde (moins les rapports déjà en cours) inférieur à 1 crédit.</summary>
+    InsufficientCredits,
+    /// <summary>Un rapport sur la même plage est déjà en cours (double clic, second onglet).</summary>
+    AlreadyPending,
+    /// <summary>Aucun rédacteur IA n'est configuré : la génération est refusée sans débit.</summary>
+    Unavailable
+}
+
+public enum ReportEmailStatus
+{
+    /// <summary>Envoi mis en file, à l'adresse du compte.</summary>
+    Queued,
+    /// <summary>Rapport inexistant, en cours ou d'un autre utilisateur.</summary>
+    NotFound,
+    /// <summary>Aucun serveur SMTP configuré : rien n'est envoyé.</summary>
+    Unavailable
+}
+
+public sealed record ReportRequestResult(ReportRequestStatus Status, int? ReportId, IReadOnlyList<FieldError> Errors)
+{
+    public static implicit operator ReportRequestResult(ReportRequestStatus status) => new(status, null, []);
+}
+
+/// <summary>Chiffres du rapport, tous calculés par l'app (jamais par l'IA).</summary>
+public sealed record ReportScoresDto
+{
+    public int Version { get; init; } = 1;
+    public DateOnly Start { get; init; }
+    public DateOnly End { get; init; }
+    /// <summary>Nuits enregistrées dans la plage.</summary>
+    public int Nights { get; init; }
+    /// <summary>Nuits qui ont un Score de Sommeil (les moyennes de score portent sur elles seules).</summary>
+    public int ScoredNights { get; init; }
+    public int? AverageScore { get; init; }
+    public decimal? AverageDurationScore { get; init; }
+    public decimal? AverageQualityScore { get; init; }
+    public decimal? AverageRoutineScore { get; init; }
+    public decimal? AverageSubjectivePoints { get; init; }
+    public decimal? AverageEfficiencyPoints { get; init; }
+    public decimal? AverageRefreshmentPoints { get; init; }
+    public int AverageSleepMinutes { get; init; }
+    public int TargetSleepMinutes { get; init; }
+    /// <summary>Durée moyenne − objectif (négatif = sous l'objectif).</summary>
+    public int AverageGapMinutes { get; init; }
+    /// <summary>Qualité ressentie moyenne (1 à 10).</summary>
+    public decimal AverageQuality { get; init; }
+    /// <summary>Écart-type (population) des heures de coucher et de lever de la plage, en minutes.</summary>
+    public int BedtimeStdDevMinutes { get; init; }
+    public int WakeTimeStdDevMinutes { get; init; }
+    public IReadOnlyList<ReportNightDto> NightList { get; init; } = [];
+}
+
+public sealed record ReportNightDto(DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepMinutes, int QualityRating, int? Score);
+
+/// <summary>Texte rédigé à partir des chiffres : résumé et recommandations.</summary>
+public sealed record ReportRecommendationsDto(string Source, string Summary, IReadOnlyList<ReportRecommendationDto> Items)
+{
+    /// <summary>Texte de démonstration produit sans IA (aucun fournisseur choisi, issue #51).</summary>
+    public const string DemoSource = "demo";
+
+    public const int MaxSummaryLength = 1500;
+    public const int MaxItems = 5;
+    public const int MaxTitleLength = 120;
+    public const int MaxTextLength = 600;
+
+    /// <summary>Réponse exploitable : texte présent, nombre et longueurs bornés. Sinon la génération échoue sans débit.</summary>
+    public bool IsValid() =>
+        !string.IsNullOrWhiteSpace(Source)
+        && !string.IsNullOrWhiteSpace(Summary) && Summary.Length <= MaxSummaryLength
+        && Items is { Count: > 0 and <= MaxItems }
+        && Items.All(i => i is not null
+                          && !string.IsNullOrWhiteSpace(i.Title) && i.Title.Length <= MaxTitleLength
+                          && !string.IsNullOrWhiteSpace(i.Text) && i.Text.Length <= MaxTextLength);
+}
+
+public sealed record ReportRecommendationDto(string Title, string Text);
+
+/// <summary>Une ligne de « Mes rapports ». En cours tant que le PDF n'existe pas.</summary>
+public sealed record ReportListItemDto(int Id, DateOnly Start, DateOnly End, DateTime CreatedAt, bool IsPending, int? Nights, int? AverageScore);
+
+/// <summary>Rapport terminé, tel qu'affiché par la page.</summary>
+public sealed record ReportDetailDto(int Id, DateTime CreatedAt, ReportScoresDto Scores, ReportRecommendationsDto Recommendations);
+
+public sealed record ReportsPageDto
+{
+    public int CreditBalance { get; init; }
+    /// <summary>Crédits encore utilisables : solde moins les rapports en cours (réservés).</summary>
+    public int AvailableCredits { get; init; }
+    /// <summary>« Aujourd'hui » pour l'utilisateur : date maximale d'une plage.</summary>
+    public DateOnly Today { get; init; }
+    /// <summary>Date de la nuit la plus récente, pour proposer une plage qui finit sur une nuit enregistrée.</summary>
+    public DateOnly? LastNightDate { get; init; }
+    public bool GenerationAvailable { get; init; }
+    /// <summary>Faux sans serveur SMTP : le bouton « Envoyer par courriel » n'est pas proposé.</summary>
+    public bool EmailAvailable { get; init; }
+    /// <summary>Adresse du compte, masquée (« a•••@exemple.com »).</summary>
+    public string? MaskedEmail { get; init; }
+    public IReadOnlyList<ReportListItemDto> Reports { get; init; } = [];
+    public ReportDetailDto? Selected { get; init; }
+}
+
+public sealed record ReportFileDto(byte[] Content, string FileName);

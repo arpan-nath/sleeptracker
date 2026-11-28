@@ -1069,4 +1069,460 @@
   <data name="Select an existing article type." xml:space="preserve"><value>Select an existing article type.</value></data>
   <data name="The tags changed during saving. Please try again." xml:space="preserve"><value>The tags changed during saving. Please try again.</value></data>
   <data name="An article already uses this slug." xml:space="preserve"><value>An article already uses this slug.</value></data>
+  <data name="My reports" xml:space="preserve">
+    <value>My reports</value>
+  </data>
+  <data name="Up to 1 night will be analysed." xml:space="preserve">
+    <value>Up to 1 night will be analysed.</value>
+  </data>
+  <data name="Up to {0} nights will be analysed." xml:space="preserve">
+    <value>Up to {0} nights will be analysed.</value>
+  </data>
+  <data name="Choose a start date and an end date." xml:space="preserve">
+    <value>Choose a start date and an end date.</value>
+  </data>
+  <data name="The start date must be on or before the end date." xml:space="preserve">
+    <value>The start date must be on or before the end date.</value>
+  </data>
+  <data name="The end date cannot be in the future." xml:space="preserve">
+    <value>The end date cannot be in the future.</value>
+  </data>
+  <data name="A report covers at most 90 days." xml:space="preserve">
+    <value>A report covers at most 90 days.</value>
+  </data>
+  <data name="Sending your request…" xml:space="preserve">
+    <value>Sending your request…</value>
+  </data>
+  <data name="Your report is ready. Loading it…" xml:space="preserve">
+    <value>Your report is ready. Loading it…</value>
+  </data>
+  <data name="The report could not be generated. No credit was used. Please try again." xml:space="preserve">
+    <value>The report could not be generated. No credit was used. Please try again.</value>
+  </data>
+  <data name="Sleep reports" xml:space="preserve">
+    <value>Sleep reports</value>
+  </data>
+  <data name="An analysis of your nights over the period of your choice, as a PDF." xml:space="preserve">
+    <value>An analysis of your nights over the period of your choice, as a PDF.</value>
+  </data>
+  <data name="Including {0} for reports being generated" xml:space="preserve">
+    <value>Including {0} for reports being generated</value>
+  </data>
+  <data name="Buy credits" xml:space="preserve">
+    <value>Buy credits</value>
+  </data>
+  <data name="Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready." xml:space="preserve">
+    <value>Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready.</value>
+  </data>
+  <data name="New report" xml:space="preserve">
+    <value>New report</value>
+  </data>
+  <data name="Each report costs 1 credit. It is only used once the report is generated." xml:space="preserve">
+    <value>Each report costs 1 credit. It is only used once the report is generated.</value>
+  </data>
+  <data name="The report was not requested. Check the dates below." xml:space="preserve">
+    <value>The report was not requested. Check the dates below.</value>
+  </data>
+  <data name="Quick period" xml:space="preserve">
+    <value>Quick period</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Generate the report" xml:space="preserve">
+    <value>Generate the report</value>
+  </data>
+  <data name="Report generation is not available at the moment. No credit will be used." xml:space="preserve">
+    <value>Report generation is not available at the moment. No credit will be used.</value>
+  </data>
+  <data name="Your credits are reserved for the report being generated." xml:space="preserve">
+    <value>Your credits are reserved for the report being generated.</value>
+  </data>
+  <data name="Your balance is 0 credits." xml:space="preserve">
+    <value>Your balance is 0 credits.</value>
+  </data>
+  <data name="Your reports will appear here once generated." xml:space="preserve">
+    <value>Your reports will appear here once generated.</value>
+  </data>
+  <data name="Being generated…" xml:space="preserve">
+    <value>Being generated…</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="generated on {0}" xml:space="preserve">
+    <value>generated on {0}</value>
+  </data>
+  <data name="Average score {0}/100" xml:space="preserve">
+    <value>Average score {0}/100</value>
+  </data>
+  <data name="No score" xml:space="preserve">
+    <value>No score</value>
+  </data>
+  <data name="Your first report" xml:space="preserve">
+    <value>Your first report</value>
+  </data>
+  <data name="Choose a period and generate a report. It will contain:" xml:space="preserve">
+    <value>Choose a period and generate a report. It will contain:</value>
+  </data>
+  <data name="your average Sleep Score, duration and quality over the period;" xml:space="preserve">
+    <value>your average Sleep Score, duration and quality over the period;</value>
+  </data>
+  <data name="the breakdown of the score: duration, quality and routine;" xml:space="preserve">
+    <value>the breakdown of the score: duration, quality and routine;</value>
+  </data>
+  <data name="your score night by night;" xml:space="preserve">
+    <value>your score night by night;</value>
+  </data>
+  <data name="a summary and recommendations written from these figures;" xml:space="preserve">
+    <value>a summary and recommendations written from these figures;</value>
+  </data>
+  <data name="a PDF to download." xml:space="preserve">
+    <value>a PDF to download.</value>
+  </data>
+  <data name="Nights analysed: {0} · generated on {1}" xml:space="preserve">
+    <value>Nights analysed: {0} · generated on {1}</value>
+  </data>
+  <data name="Download the PDF" xml:space="preserve">
+    <value>Download the PDF</value>
+  </data>
+  <data name="Average score" xml:space="preserve">
+    <value>Average score</value>
+  </data>
+  <data name="Score breakdown" xml:space="preserve">
+    <value>Score breakdown</value>
+  </data>
+  <data name="Averages over the period. Actual sleep: time in bed, minus the time to fall asleep and 5 minutes per awakening. Regularity: standard deviation of ± {0} min at bedtime and ± {1} min at wake-up." xml:space="preserve">
+    <value>Averages over the period. Actual sleep: time in bed, minus the time to fall asleep and 5 minutes per awakening. Regularity: standard deviation of ± {0} min at bedtime and ± {1} min at wake-up.</value>
+  </data>
+  <data name="Score per night" xml:space="preserve">
+    <value>Score per night</value>
+  </data>
+  <data name="Night by night" xml:space="preserve">
+    <value>Night by night</value>
+  </data>
+  <data name="Score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="Summary and recommendations" xml:space="preserve">
+    <value>Summary and recommendations</value>
+  </data>
+  <data name="No night is recorded in this period. Choose dates with recorded nights." xml:space="preserve">
+    <value>No night is recorded in this period. Choose dates with recorded nights.</value>
+  </data>
+  <data name="You need at least 1 available credit to generate a report." xml:space="preserve">
+    <value>You need at least 1 available credit to generate a report.</value>
+  </data>
+  <data name="A report for this period is already being generated." xml:space="preserve">
+    <value>A report for this period is already being generated.</value>
+  </data>
+  <data name="Report generation is not available at the moment. No credit was used." xml:space="preserve">
+    <value>Report generation is not available at the moment. No credit was used.</value>
+  </data>
+  <data name="{0}/{1}" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="SleepTrack sleep report" xml:space="preserve">
+    <value>SleepTrack sleep report</value>
+  </data>
+  <data name="From {0} to {1}" xml:space="preserve">
+    <value>From {0} to {1}</value>
+  </data>
+  <data name="Demonstration text written from your scores (no AI provider configured)" xml:space="preserve">
+    <value>Demonstration text written from your scores (no AI provider configured)</value>
+  </data>
+  <data name="Written by AI from your scores" xml:space="preserve">
+    <value>Written by AI from your scores</value>
+  </data>
+  <data name="SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack." xml:space="preserve">
+    <value>SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack.</value>
+  </data>
+  <data name="SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack; the AI only summarises it." xml:space="preserve">
+    <value>SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack; the AI only summarises it.</value>
+  </data>
+  <data name="Over {0} nights, your average Sleep Score is {1}/100 and you slept {2} per night on average, for a goal of {3}." xml:space="preserve">
+    <value>Over {0} nights, your average Sleep Score is {1}/100 and you slept {2} per night on average, for a goal of {3}.</value>
+  </data>
+  <data name="Over {0} nights, you slept {1} per night on average, for a goal of {2}." xml:space="preserve">
+    <value>Over {0} nights, you slept {1} per night on average, for a goal of {2}.</value>
+  </data>
+  <data name="Protect your sleep time." xml:space="preserve">
+    <value>Protect your sleep time.</value>
+  </data>
+  <data name="Your actual sleep averages {0} for a goal of {1}. Choose a bedtime that leaves enough time in bed to reach it." xml:space="preserve">
+    <value>Your actual sleep averages {0} for a goal of {1}. Choose a bedtime that leaves enough time in bed to reach it.</value>
+  </data>
+  <data name="Watch your sleep quality." xml:space="preserve">
+    <value>Watch your sleep quality.</value>
+  </data>
+  <data name="You rate your nights {0}/10 on average. Log your evening habits to spot what sets your best nights apart." xml:space="preserve">
+    <value>You rate your nights {0}/10 on average. Log your evening habits to spot what sets your best nights apart.</value>
+  </data>
+  <data name="Keep regular hours." xml:space="preserve">
+    <value>Keep regular hours.</value>
+  </data>
+  <data name="Your bedtime varies by ± {0} min and your wake-up time by ± {1} min. Stable hours, even on weekends, help your regularity." xml:space="preserve">
+    <value>Your bedtime varies by ± {0} min and your wake-up time by ± {1} min. Stable hours, even on weekends, help your regularity.</value>
+  </data>
+  <data name="d MMMM yyyy" xml:space="preserve">
+    <value>d MMMM yyyy</value>
+  </data>
+  <data name="d MMM" xml:space="preserve">
+    <value>d MMM</value>
+  </data>
+  <data name="Your SleepTrack sleep report: {0}" xml:space="preserve">
+    <value>Your SleepTrack sleep report: {0}</value>
+  </data>
+  <data name="Hello," xml:space="preserve">
+    <value>Hello,</value>
+  </data>
+  <data name="Your sleep report ({0}) is attached as a PDF." xml:space="preserve">
+    <value>Your sleep report ({0}) is attached as a PDF.</value>
+  </data>
+  <data name="You received this email because you asked for it from the My reports page." xml:space="preserve">
+    <value>You received this email because you asked for it from the My reports page.</value>
+  </data>
+  <data name="The report is being sent to {0}. It should arrive in a few minutes." xml:space="preserve">
+    <value>The report is being sent to {0}. It should arrive in a few minutes.</value>
+  </data>
+  <data name="Sending by email is not available at the moment. Download the PDF instead." xml:space="preserve">
+    <value>Sending by email is not available at the moment. Download the PDF instead.</value>
+  </data>
+  <data name="Send by email" xml:space="preserve">
+    <value>Send by email</value>
+  </data>
+  <data name="Sent to your account address: {0}" xml:space="preserve">
+    <value>Sent to your account address: {0}</value>
+  </data>
+  <data name="My account" xml:space="preserve">
+    <value>My account</value>
+  </data>
+  <data name="Your profile, your password and your personal data." xml:space="preserve">
+    <value>Your profile, your password and your personal data.</value>
+  </data>
+  <data name="Account navigation" xml:space="preserve">
+    <value>Account navigation</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="My data" xml:space="preserve">
+    <value>My data</value>
+  </data>
+  <data name="Your sleep goal is used to score the duration of your nights; your time zone sets the date of each day." xml:space="preserve">
+    <value>Your sleep goal is used to score the duration of your nights; your time zone sets the date of each day.</value>
+  </data>
+  <data name="Your profile has been saved." xml:space="preserve">
+    <value>Your profile has been saved.</value>
+  </data>
+  <data name="Your profile was not saved. Check the fields marked below." xml:space="preserve">
+    <value>Your profile was not saved. Check the fields marked below.</value>
+  </data>
+  <data name="Changing it recalculates your Sleep Scores." xml:space="preserve">
+    <value>Changing it recalculates your Sleep Scores.</value>
+  </data>
+  <data name="Preferred language" xml:space="preserve">
+    <value>Preferred language</value>
+  </data>
+  <data name="Save my profile" xml:space="preserve">
+    <value>Save my profile</value>
+  </data>
+  <data name="Change my password" xml:space="preserve">
+    <value>Change my password</value>
+  </data>
+  <data name="You stay signed in on this device after the change." xml:space="preserve">
+    <value>You stay signed in on this device after the change.</value>
+  </data>
+  <data name="Your password has been changed." xml:space="preserve">
+    <value>Your password has been changed.</value>
+  </data>
+  <data name="Your password was not changed. Check the fields marked below." xml:space="preserve">
+    <value>Your password was not changed. Check the fields marked below.</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="Confirm the new password" xml:space="preserve">
+    <value>Confirm the new password</value>
+  </data>
+  <data name="Enter your current password." xml:space="preserve">
+    <value>Enter your current password.</value>
+  </data>
+  <data name="Download my data" xml:space="preserve">
+    <value>Download my data</value>
+  </data>
+  <data name="Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON." xml:space="preserve">
+    <value>Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON.</value>
+  </data>
+  <data name="your account, profile and preferences;" xml:space="preserve">
+    <value>your account, profile and preferences;</value>
+  </data>
+  <data name="your nights, habits and Sleep Scores;" xml:space="preserve">
+    <value>your nights, habits and Sleep Scores;</value>
+  </data>
+  <data name="your reports, credit transactions and purchases;" xml:space="preserve">
+    <value>your reports, credit transactions and purchases;</value>
+  </data>
+  <data name="your comments and likes." xml:space="preserve">
+    <value>your comments and likes.</value>
+  </data>
+  <data name="Download my data (JSON)" xml:space="preserve">
+    <value>Download my data (JSON)</value>
+  </data>
+  <data name="Delete my account" xml:space="preserve">
+    <value>Delete my account</value>
+  </data>
+  <data name="Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone." xml:space="preserve">
+    <value>Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone.</value>
+  </data>
+  <data name="Your account was not deleted. Check the fields marked below." xml:space="preserve">
+    <value>Your account was not deleted. Check the fields marked below.</value>
+  </data>
+  <data name="I understand that my account and my data will be deleted for good." xml:space="preserve">
+    <value>I understand that my account and my data will be deleted for good.</value>
+  </data>
+  <data name="This password is incorrect." xml:space="preserve">
+    <value>This password is incorrect.</value>
+  </data>
+  <data name="Check this box to confirm the deletion." xml:space="preserve">
+    <value>Check this box to confirm the deletion.</value>
+  </data>
+  <data name="Your account has written articles: it cannot be deleted from this page. Contact an administrator." xml:space="preserve">
+    <value>Your account has written articles: it cannot be deleted from this page. Contact an administrator.</value>
+  </data>
+  <data name="Choose a language from the list." xml:space="preserve">
+    <value>Choose a language from the list.</value>
+  </data>
+  <data name="Your account and your personal data have been deleted." xml:space="preserve">
+    <value>Your account and your personal data have been deleted.</value>
+  </data>
+  <data name="Two-factor authentication" xml:space="preserve">
+    <value>Two-factor authentication</value>
+  </data>
+  <data name="At login, after your password, SleepTrack asks for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 2FAS…)." xml:space="preserve">
+    <value>At login, after your password, SleepTrack asks for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 2FAS…).</value>
+  </data>
+  <data name="Status:" xml:space="preserve">
+    <value>Status:</value>
+  </data>
+  <data name="off" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="on" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="Turn on two-factor authentication" xml:space="preserve">
+    <value>Turn on two-factor authentication</value>
+  </data>
+  <data name="You have no recovery codes left. Generate new ones." xml:space="preserve">
+    <value>You have no recovery codes left. Generate new ones.</value>
+  </data>
+  <data name="You have {0} recovery codes left. Generate new ones soon." xml:space="preserve">
+    <value>You have {0} recovery codes left. Generate new ones soon.</value>
+  </data>
+  <data name="Recovery codes left: {0}." xml:space="preserve">
+    <value>Recovery codes left: {0}.</value>
+  </data>
+  <data name="Generate new recovery codes" xml:space="preserve">
+    <value>Generate new recovery codes</value>
+  </data>
+  <data name="Set up another app" xml:space="preserve">
+    <value>Set up another app</value>
+  </data>
+  <data name="Forget this browser" xml:space="preserve">
+    <value>Forget this browser</value>
+  </data>
+  <data name="Turn off or reset" xml:space="preserve">
+    <value>Turn off or reset</value>
+  </data>
+  <data name="Turning it off makes your account less safe. Resetting creates a new key: your current app stops working until you set it up again." xml:space="preserve">
+    <value>Turning it off makes your account less safe. Resetting creates a new key: your current app stops working until you set it up again.</value>
+  </data>
+  <data name="Turn off two-factor authentication" xml:space="preserve">
+    <value>Turn off two-factor authentication</value>
+  </data>
+  <data name="Reset the key" xml:space="preserve">
+    <value>Reset the key</value>
+  </data>
+  <data name="Two-factor authentication is on." xml:space="preserve">
+    <value>Two-factor authentication is on.</value>
+  </data>
+  <data name="Two-factor authentication is off." xml:space="preserve">
+    <value>Two-factor authentication is off.</value>
+  </data>
+  <data name="This browser will ask for a code again at the next login." xml:space="preserve">
+    <value>This browser will ask for a code again at the next login.</value>
+  </data>
+  <data name="Enter the 6-digit code shown in your app." xml:space="preserve">
+    <value>Enter the 6-digit code shown in your app.</value>
+  </data>
+  <data name="This code is not valid. Check the time on your phone and try the new code." xml:space="preserve">
+    <value>This code is not valid. Check the time on your phone and try the new code.</value>
+  </data>
+  <data name="Two-factor authentication was not turned on. Check the code below." xml:space="preserve">
+    <value>Two-factor authentication was not turned on. Check the code below.</value>
+  </data>
+  <data name="Install an authenticator app on your phone." xml:space="preserve">
+    <value>Install an authenticator app on your phone.</value>
+  </data>
+  <data name="For example Google Authenticator, Microsoft Authenticator or 2FAS." xml:space="preserve">
+    <value>For example Google Authenticator, Microsoft Authenticator or 2FAS.</value>
+  </data>
+  <data name="Scan this QR code with the app." xml:space="preserve">
+    <value>Scan this QR code with the app.</value>
+  </data>
+  <data name="QR code to add SleepTrack to your authenticator app" xml:space="preserve">
+    <value>QR code to add SleepTrack to your authenticator app</value>
+  </data>
+  <data name="No camera? Enter this key in the app:" xml:space="preserve">
+    <value>No camera? Enter this key in the app:</value>
+  </data>
+  <data name="Enter the 6-digit code shown in the app." xml:space="preserve">
+    <value>Enter the 6-digit code shown in the app.</value>
+  </data>
+  <data name="Check the code and turn it on" xml:space="preserve">
+    <value>Check the code and turn it on</value>
+  </data>
+  <data name="Recovery codes" xml:space="preserve">
+    <value>Recovery codes</value>
+  </data>
+  <data name="Keep these codes in a safe place. Each one lets you log in once if you lose your phone. They will not be shown again." xml:space="preserve">
+    <value>Keep these codes in a safe place. Each one lets you log in once if you lose your phone. They will not be shown again.</value>
+  </data>
+  <data name="I have saved my codes" xml:space="preserve">
+    <value>I have saved my codes</value>
+  </data>
+  <data name="Recovery code" xml:space="preserve">
+    <value>Recovery code</value>
+  </data>
+  <data name="Enter one of the recovery codes you saved when you turned on two-factor authentication. Each code works only once." xml:space="preserve">
+    <value>Enter one of the recovery codes you saved when you turned on two-factor authentication. Each code works only once.</value>
+  </data>
+  <data name="Enter one of your recovery codes." xml:space="preserve">
+    <value>Enter one of your recovery codes.</value>
+  </data>
+  <data name="This recovery code is not valid or was already used." xml:space="preserve">
+    <value>This recovery code is not valid or was already used.</value>
+  </data>
+  <data name="Enter the 6-digit code shown in your authenticator app." xml:space="preserve">
+    <value>Enter the 6-digit code shown in your authenticator app.</value>
+  </data>
+  <data name="Authentication code" xml:space="preserve">
+    <value>Authentication code</value>
+  </data>
+  <data name="Don’t ask again on this device" xml:space="preserve">
+    <value>Don’t ask again on this device</value>
+  </data>
+  <data name="Lost your phone?" xml:space="preserve">
+    <value>Lost your phone?</value>
+  </data>
+  <data name="Use a recovery code" xml:space="preserve">
+    <value>Use a recovery code</value>
+  </data>
 </root>

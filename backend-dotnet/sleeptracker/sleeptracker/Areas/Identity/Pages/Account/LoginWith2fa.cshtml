@@ -1,0 +1,50 @@
+@page
+@* Areas/Identity/Pages/Account/LoginWith2fa.cshtml — code de l'application d'authentification (issue #50) *@
+@model LoginWith2faModel
+@inject Microsoft.Extensions.Options.IOptions<IdentityOptions> IdentityOptions
+@{
+    ViewData["Title"] = Localizer["Two-factor authentication"].Value;
+    var lockout = (int)IdentityOptions.Value.Lockout.DefaultLockoutTimeSpan.TotalMinutes;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-auth">
+    <header class="st-auth__head">
+        <h1 class="st-auth__title">@Localizer["Two-factor authentication"]</h1>
+        <p class="st-auth__sub">@Localizer["Enter the 6-digit code shown in your authenticator app."]</p>
+    </header>
+
+    <section class="st-auth__card" aria-label="@Localizer["Two-factor authentication"]">
+        @if (Model.FormError is not null)
+        {
+            <p class="st-status st-status--error" id="st-2fa-error" role="alert">@Localizer[Model.FormError, lockout]</p>
+        }
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate data-st-auth-form>
+            <input type="hidden" asp-for="RememberMe"/>
+            <div class="st-field">
+                <label class="form-label" for="Code">@Localizer["Authentication code"]</label>
+                <input class="form-control st-code" id="Code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                       maxlength="7" required autofocus aria-invalid="@(Model.FormError is null ? null : "true")"
+                       aria-describedby="@(Model.FormError is null ? null : "st-2fa-error")"/>
+            </div>
+            <div class="st-auth__options">
+                <div class="form-check st-check">
+                    <input class="form-check-input" type="checkbox" asp-for="RememberMachine"/>
+                    <label class="form-check-label" asp-for="RememberMachine">@Localizer["Don’t ask again on this device"]</label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-st st-auth__submit" data-st-submit>@Localizer["Log in"]</button>
+        </form>
+    </section>
+
+    <p class="st-auth__switch">
+        @Localizer["Lost your phone?"]
+        <a asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">@Localizer["Use a recovery code"]</a>
+    </p>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/auth.js" asp-append-version="true"></script>
+}

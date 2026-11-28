@@ -1,0 +1,38 @@
+@page
+@* Areas/Identity/Pages/Account/LoginWithRecoveryCode.cshtml — connexion avec un code de récupération (issue #50) *@
+@model LoginWithRecoveryCodeModel
+@inject Microsoft.Extensions.Options.IOptions<IdentityOptions> IdentityOptions
+@{
+    ViewData["Title"] = Localizer["Recovery code"].Value;
+    var lockout = (int)IdentityOptions.Value.Lockout.DefaultLockoutTimeSpan.TotalMinutes;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-auth">
+    <header class="st-auth__head">
+        <h1 class="st-auth__title">@Localizer["Recovery code"]</h1>
+        <p class="st-auth__sub">@Localizer["Enter one of the recovery codes you saved when you turned on two-factor authentication. Each code works only once."]</p>
+    </header>
+
+    <section class="st-auth__card" aria-label="@Localizer["Recovery code"]">
+        @if (Model.FormError is not null)
+        {
+            <p class="st-status st-status--error" id="st-recovery-error" role="alert">@Localizer[Model.FormError, lockout]</p>
+        }
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate data-st-auth-form>
+            <div class="st-field">
+                <label class="form-label" for="RecoveryCode">@Localizer["Recovery code"]</label>
+                <input class="form-control" id="RecoveryCode" name="RecoveryCode" type="text" autocomplete="off" spellcheck="false"
+                       autocapitalize="off" required autofocus aria-invalid="@(Model.FormError is null ? null : "true")"
+                       aria-describedby="@(Model.FormError is null ? null : "st-recovery-error")"/>
+            </div>
+            <button type="submit" class="btn btn-st st-auth__submit" data-st-submit>@Localizer["Log in"]</button>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/auth.js" asp-append-version="true"></script>
+}

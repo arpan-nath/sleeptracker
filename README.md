@@ -64,8 +64,9 @@ Le projet comprend également plusieurs fonctionnalités administratives pour la
 ## Services externes
 
 - SMTP pour l’envoi de courriels (MailKit ; Mailpit en local) : en place;
-- Stripe pour les paiements : prévu (issue #36);
-- API d’intelligence artificielle et génération de PDF (QuestPDF) pour les rapports : prévus (issue #20).
+- Stripe pour les paiements (mode test) : en place;
+- génération de PDF (QuestPDF) pour les rapports : en place;
+- API d’intelligence artificielle pour les rapports : fournisseur à décider (issue #51), texte de démonstration en attendant.
 
 ---
 
@@ -114,6 +115,8 @@ Pour montrer l’application de bout en bout, suivre [documentation/demo.md](doc
 | [setup-base-de-donnees.md](documentation/setup-base-de-donnees.md) | SQL Server dans Docker, user-secrets, migrations |
 | [setup-courriel.md](documentation/setup-courriel.md) | Mailpit, configuration SMTP, `IEmailSender` |
 | [services-et-dto.md](documentation/services-et-dto.md) | Services applicatifs, DTO, tâches en arrière-plan |
+| [rapports.md](documentation/rapports.md) | Rapports premium : crédit, génération en arrière-plan, IA, PDF |
+| [compte.md](documentation/compte.md) | Mon compte : profil, mot de passe, double authentification, export et suppression des données |
 | [api.md](documentation/api.md) | Endpoints `/api`, erreurs ProblemDetails, Swagger |
 | [authentification.md](documentation/authentification.md) | Cookie, Duende IdentityServer, jetons d’accès, client MCP |
 | [deploiement.md](documentation/deploiement.md) | Image Docker, variables d’environnement, bundle de migrations, `/health` |

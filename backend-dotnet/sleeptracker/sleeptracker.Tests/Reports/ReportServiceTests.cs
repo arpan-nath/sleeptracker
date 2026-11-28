@@ -1,0 +1,508 @@
+// Rapports premium (cahier des charges 4.F) : exactement 1 crédit par rapport, double demande comprise ; aucun débit
+// avec un solde de 0, si l'IA échoue ou si sa réponse est invalide ; le PDF d'un autre utilisateur est introuvable.
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using MailKit.Security;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using sleeptracker.Data;
+using sleeptracker.DTOs.Email;
+using sleeptracker.DTOs.Reports;
+using sleeptracker.Enums;
+using sleeptracker.Models;
+using sleeptracker.Services;
+using sleeptracker.Services.Background;
+using sleeptracker.Services.Email;
+using sleeptracker.Services.Reports;
+using sleeptracker.Services.Reports.Ai;
+using sleeptracker.Services.Reports.Pdf;
+using sleeptracker.Services.Scoring;
+using sleeptracker.Tests.Scoring;
+using sleeptracker.Tests.Support;
+
+namespace sleeptracker.Tests.Reports;
+
+public sealed class ReportServiceTests : IDisposable
+{
+    private static readonly DateTime Now = new(2026, 11, 20, 15, 0, 0, DateTimeKind.Utc);
+    private static readonly DateOnly Today = new(2026, 11, 20);
+
+    private readonly SqliteConnection connection = new("DataSource=:memory:");
+    private readonly ApplicationDbContext db;
+    private readonly string storageDirectory = Path.Combine(Path.GetTempPath(), "st-reports-" + Guid.NewGuid().ToString("N"));
+    private readonly Queue queue = new();
+    private readonly Writer writer = new();
+    private readonly Notifier notifier = new();
+    private readonly Mail mail = new();
+    private readonly ListLogger<ReportGenerator> generatorLog = new();
+    private readonly FileReportStorage storage;
+    private readonly ReportService service;
+
+    public ReportServiceTests()
+    {
+        connection.Open();
+        db = NewContext();
+        db.Database.EnsureCreated();
+        db.Users.AddRange(
+            new AppUser { Id = "alice", Email = "alice@exemple.com", Timezone = "UTC", TargetSleepHours = 8, Goal = "Test", DateOfBirth = new(2000, 1, 1) },
+            new AppUser { Id = "bob", Email = "bob@exemple.com", Timezone = "UTC", TargetSleepHours = 8, Goal = "Test", DateOfBirth = new(2000, 1, 1) });
+        db.SaveChanges();
+        storage = new FileReportStorage(Options.Create(new ReportOptions { StorageDirectory = storageDirectory }), new Host());
+        service = new ReportService(db, new UserClock(db, new Clock(), NullLogger<UserClock>.Instance), writer, storage, queue,
+            mail, new Clock(), NullLogger<ReportService>.Instance);
+    }
+
+    public void Dispose()
+    {
+        db.Dispose();
+        connection.Dispose();
+        if (Directory.Exists(storageDirectory)) Directory.Delete(storageDirectory, recursive: true);
+    }
+
+    // ---------- Demande ----------
+
+    [Fact]
+    public async Task Avec_un_solde_de_0_aucun_rapport_n_est_cree_ni_debite()
+    {
+        AddNights("alice", Today.AddDays(-6), 7);
+
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+
+        Assert.Equal(ReportRequestStatus.InsufficientCredits, result.Status);
+        Assert.Empty(db.Reports);
+        Assert.Empty(queue.Work);
+        Assert.Empty(db.CreditTransactions);
+    }
+
+    [Fact]
+    public async Task Double_demande_sur_la_meme_plage_ne_cree_qu_un_rapport_et_un_debit()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+
+        var first = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        var second = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        await RunQueueAsync();
+
+        Assert.Equal(ReportRequestStatus.Queued, first.Status);
+        Assert.Equal(ReportRequestStatus.AlreadyPending, second.Status);
+        var spend = Assert.Single(db.CreditTransactions.Where(t => t.Type == CreditTransactionType.Spend));
+        Assert.Equal(-1, spend.Amount);
+        Assert.Equal(9, spend.Balance);
+        Assert.Equal($"report:{first.ReportId}", spend.ReferenceId);
+        Assert.NotNull(Assert.Single(db.Reports).PdfPath);
+    }
+
+    [Fact]
+    public async Task Un_rapport_en_cours_reserve_son_credit()
+    {
+        Grant("alice", 1);
+        AddNights("alice", Today.AddDays(-29), 30);
+
+        var first = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        var second = await service.RequestAsync("alice", Today.AddDays(-29), Today);
+
+        Assert.Equal(ReportRequestStatus.Queued, first.Status);
+        Assert.Equal(ReportRequestStatus.InsufficientCredits, second.Status);
+        Assert.Single(db.Reports);
+        Assert.Equal(0, (await service.GetPageAsync("alice", null)).AvailableCredits);
+    }
+
+    [Fact]
+    public async Task Generer_deux_fois_le_meme_rapport_ne_debite_qu_une_fois()
+    {
+        Grant("alice", 5);
+        AddNights("alice", Today.AddDays(-6), 7);
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+
+        await Generator().GenerateAsync(result.ReportId!.Value, "fr");
+        await Generator().GenerateAsync(result.ReportId!.Value, "fr");
+
+        Assert.Single(db.CreditTransactions.Where(t => t.Type == CreditTransactionType.Spend));
+        Assert.Equal(4, await Balance("alice"));
+    }
+
+    [Theory]
+    [InlineData(null, 0, "DateRangeStart", "required")]
+    [InlineData(-6, 1, "DateRangeEnd", "future")]
+    [InlineData(0, -1, "DateRangeStart", "order")]
+    [InlineData(-90, 0, "DateRangeStart", "too_long")]
+    public async Task Plage_invalide_est_refusee_avec_une_erreur_par_champ(int? startOffset, int endOffset, string field, string code)
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+
+        var result = await service.RequestAsync("alice", startOffset is { } s ? Today.AddDays(s) : null, Today.AddDays(endOffset));
+
+        Assert.Equal(ReportRequestStatus.InvalidRange, result.Status);
+        Assert.Contains(result.Errors, e => e.Field == field && e.Code == code);
+        Assert.Empty(db.Reports);
+    }
+
+    [Fact]
+    public async Task Une_plage_de_90_jours_est_acceptee()
+    {
+        Grant("alice", 1);
+        AddNights("alice", Today.AddDays(-2), 3);
+
+        var result = await service.RequestAsync("alice", Today.AddDays(-89), Today);
+
+        Assert.Equal(ReportRequestStatus.Queued, result.Status);
+    }
+
+    [Fact]
+    public async Task Sans_nuit_dans_la_plage_aucun_rapport_n_est_cree()
+    {
+        Grant("alice", 10);
+        AddNights("bob", Today.AddDays(-6), 7);
+
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+
+        Assert.Equal(ReportRequestStatus.NoNights, result.Status);
+        Assert.Empty(db.Reports);
+    }
+
+    [Fact]
+    public async Task Sans_redacteur_IA_la_demande_est_refusee_sans_rapport()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        writer.Available = false;
+
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+
+        Assert.Equal(ReportRequestStatus.Unavailable, result.Status);
+        Assert.Empty(db.Reports);
+        Assert.False((await service.GetPageAsync("alice", null)).GenerationAvailable);
+    }
+
+    // ---------- Génération ----------
+
+    [Fact]
+    public async Task Rapport_genere_contient_les_chiffres_de_l_app_et_un_PDF()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-2), 3, scores: [80, 70, 75]);
+
+        var result = await service.RequestAsync("alice", Today.AddDays(-2), Today);
+        await RunQueueAsync();
+
+        var report = Assert.Single(db.Reports);
+        var scores = JsonSerializer.Deserialize<ReportScoresDto>(report.ScoresJson, ReportJson.Options)!;
+        Assert.Equal(3, scores.Nights);
+        Assert.Equal(75, scores.AverageScore);
+        Assert.Equal(480, scores.TargetSleepMinutes);
+        Assert.Equal(scores.AverageScore, writer.Received!.AverageScore);
+
+        var file = await service.GetPdfAsync("alice", result.ReportId!.Value);
+        Assert.NotNull(file);
+        Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(file.Content, 0, 4));
+        Assert.Equal($"sleeptrack-report-{Today.AddDays(-2):yyyy-MM-dd}-{Today:yyyy-MM-dd}.pdf", file.FileName);
+        Assert.Equal((result.ReportId.Value, true), Assert.Single(notifier.Sent));
+
+        var page = await service.GetPageAsync("alice", null);
+        Assert.Equal(9, page.CreditBalance);
+        Assert.Equal(result.ReportId, page.Selected?.Id);
+        Assert.Equal(75, Assert.Single(page.Reports).AverageScore);
+    }
+
+    [Fact]
+    public async Task Si_l_IA_echoue_le_rapport_est_retire_sans_debit_et_l_erreur_est_journalisee()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        writer.Fail = true;
+
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        await RunQueueAsync();
+
+        Assert.Empty(db.Reports);
+        Assert.DoesNotContain(db.CreditTransactions, t => t.Type == CreditTransactionType.Spend);
+        Assert.Equal(10, await Balance("alice"));
+        Assert.Contains(generatorLog.Entries, e => e.Level == LogLevel.Error && e.Message.Contains($"{result.ReportId}"));
+        Assert.Equal((result.ReportId!.Value, false), Assert.Single(notifier.Sent));
+        Assert.False(Directory.Exists(storageDirectory) && Directory.EnumerateFiles(storageDirectory).Any());
+    }
+
+    [Fact]
+    public async Task Une_reponse_IA_invalide_fait_echouer_le_rapport_sans_debit()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        writer.Response = new ReportRecommendationsDto("test", " ", [new("Titre", "Texte")]);
+
+        await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        await RunQueueAsync();
+
+        Assert.Empty(db.Reports);
+        Assert.Equal(10, await Balance("alice"));
+    }
+
+    [Fact]
+    public async Task Le_PDF_d_un_autre_utilisateur_est_introuvable()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        await RunQueueAsync();
+
+        Assert.Null(await service.GetPdfAsync("bob", result.ReportId!.Value));
+        Assert.Null((await service.GetPageAsync("bob", result.ReportId)).Selected);
+        Assert.Empty((await service.GetPageAsync("bob", null)).Reports);
+    }
+
+    [Fact]
+    public async Task Un_rapport_en_cours_n_a_pas_de_PDF()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+
+        Assert.Null(await service.GetPdfAsync("alice", result.ReportId!.Value));
+        var item = Assert.Single((await service.GetPageAsync("alice", null)).Reports);
+        Assert.True(item.IsPending);
+    }
+
+    [Fact]
+    public async Task Au_demarrage_les_rapports_interrompus_sont_retires_sans_debit()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        var services = new ServiceCollection().AddScoped<ApplicationDbContext>(_ => NewContext()).BuildServiceProvider();
+
+        await new PendingReportCleanup(services.GetRequiredService<IServiceScopeFactory>(), NullLogger<PendingReportCleanup>.Instance)
+            .StartAsync(CancellationToken.None);
+
+        Assert.Empty(db.Reports.AsNoTracking());
+        Assert.Equal(10, await Balance("alice"));
+    }
+
+    // ---------- Envoi par courriel (#35) ----------
+
+    [Fact]
+    public async Task Rapport_termine_est_envoye_a_l_adresse_du_compte_avec_son_PDF()
+    {
+        var id = await CompletedReportAsync();
+
+        var status = await service.SendByEmailAsync("alice", id);
+        await RunQueueAsync();
+
+        Assert.Equal(ReportEmailStatus.Queued, status);
+        var message = Assert.Single(mail.Sent);
+        Assert.Equal("alice@exemple.com", message.ToAddress);
+        var attachment = Assert.Single(message.Attachments!);
+        Assert.Equal("application/pdf", attachment.ContentType);
+        Assert.Equal((await service.GetPdfAsync("alice", id))!.Content, attachment.Content);
+        Assert.Equal($"sleeptrack-report-{Today.AddDays(-6):yyyy-MM-dd}-{Today:yyyy-MM-dd}.pdf", attachment.FileName);
+    }
+
+    [Fact]
+    public async Task Un_utilisateur_ne_peut_pas_envoyer_le_rapport_d_un_autre()
+    {
+        var id = await CompletedReportAsync();
+        mail.Sent.Clear();
+
+        Assert.Equal(ReportEmailStatus.NotFound, await service.SendByEmailAsync("bob", id));
+        await RunQueueAsync();
+
+        Assert.Empty(mail.Sent);
+    }
+
+    [Fact]
+    public async Task Un_rapport_en_cours_ne_peut_pas_etre_envoye()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        var pending = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+
+        Assert.Equal(ReportEmailStatus.NotFound, await service.SendByEmailAsync("alice", pending.ReportId!.Value));
+    }
+
+    [Fact]
+    public async Task Sans_serveur_SMTP_l_envoi_n_est_pas_propose()
+    {
+        var id = await CompletedReportAsync();
+        mail.Enabled = false;
+
+        Assert.Equal(ReportEmailStatus.Unavailable, await service.SendByEmailAsync("alice", id));
+        var page = await service.GetPageAsync("alice", null);
+        Assert.False(page.EmailAvailable);
+        Assert.Equal("a•••@exemple.com", page.MaskedEmail);
+    }
+
+    [SkippableFact]
+    public async Task Le_courriel_du_rapport_arrive_dans_Mailpit_avec_le_bon_PDF()
+    {
+        var mailpit = new HttpClient { BaseAddress = new Uri("http://localhost:8025/api/v1/"), Timeout = TimeSpan.FromSeconds(3) };
+        var running = false;
+        try { running = (await mailpit.GetAsync("info")).IsSuccessStatusCode; }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { }
+        Skip.IfNot(running, "Mailpit ne tourne pas : docker compose up -d mailpit");
+
+        // Adresse unique : retrouve ce courriel parmi ceux déjà dans la boîte Mailpit
+        var address = $"rapport-{Guid.NewGuid():N}@exemple.com";
+        var user = db.Users.Single(u => u.Id == "alice");
+        user.Email = address;
+        db.SaveChanges();
+        var id = await CompletedReportAsync();
+        var smtp = new MailKitEmailSender(Options.Create(new SmtpOptions
+            { Host = "localhost", Port = 1025, Security = SecureSocketOptions.None, TimeoutSeconds = 5 }),
+            NullLogger<MailKitEmailSender>.Instance);
+
+        await new ReportMailer(NewContext(), storage, smtp, Localizer(), NullLogger<ReportMailer>.Instance).SendAsync("alice", id, "fr");
+
+        var search = await mailpit.GetFromJsonAsync<MailpitSearch>($"search?query=to:\"{address}\"");
+        var summary = Assert.Single(search!.Messages);
+        Assert.StartsWith("Votre rapport de sommeil SleepTrack\u00a0: Du ", summary.Subject);
+        var message = await mailpit.GetFromJsonAsync<MailpitMessage>($"message/{summary.Id}");
+        var attachment = Assert.Single(message!.Attachments);
+        Assert.Equal("application/pdf", attachment.ContentType);
+        Assert.Equal((await service.GetPdfAsync("alice", id))!.Content,
+            await mailpit.GetByteArrayAsync($"message/{summary.Id}/part/{attachment.PartId}"));
+        await mailpit.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "messages") { Content = JsonContent.Create(new { IDs = new[] { summary.Id } }) });
+    }
+
+    private sealed record MailpitSummary([property: JsonPropertyName("ID")] string Id, string Subject);
+    private sealed record MailpitSearch(IReadOnlyList<MailpitSummary> Messages);
+    private sealed record MailpitAttachment(string PartId, string FileName, string ContentType);
+    private sealed record MailpitMessage(IReadOnlyList<MailpitAttachment> Attachments);
+
+    private async Task<int> CompletedReportAsync()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-6), 7);
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        await RunQueueAsync();
+        queue.Work.Clear();
+        return result.ReportId!.Value;
+    }
+
+    // ---------- Outils ----------
+
+    private ApplicationDbContext NewContext() =>
+        new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(connection).Options);
+
+    private ReportGenerator Generator()
+    {
+        var context = NewContext();
+        return new ReportGenerator(context, writer, new QuestPdfReportRenderer(), storage, notifier,
+            Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
+    }
+
+    // Exécute les tâches mises en file, chacune avec sa propre portée (comme QueuedTaskWorker)
+    private async Task RunQueueAsync()
+    {
+        var services = new ServiceCollection()
+            .AddScoped<IReportGenerator>(_ => Generator())
+            .AddScoped<IReportMailer>(_ => new ReportMailer(NewContext(), storage, mail, Localizer(), NullLogger<ReportMailer>.Instance))
+            .BuildServiceProvider();
+        foreach (var work in queue.Work.ToList())
+        {
+            await using var scope = services.CreateAsyncScope();
+            await work(scope.ServiceProvider, CancellationToken.None);
+        }
+    }
+
+    internal static IStringLocalizer<SharedResource> Localizer() =>
+        new StringLocalizer<SharedResource>(new ResourceManagerStringLocalizerFactory(
+            Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance));
+
+    private void Grant(string userId, int credits)
+    {
+        db.CreditTransactions.Add(new CreditTransaction { UserId = userId, Type = CreditTransactionType.FreeGrant,
+            Amount = credits, Balance = credits, ReferenceId = "registration", CreatedAt = Now.AddDays(-30) });
+        db.SaveChanges();
+    }
+
+    private void AddNights(string userId, DateOnly first, int count, int[]? scores = null)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var date = first.AddDays(i);
+            db.SleepEntries.Add(new SleepEntry { UserId = userId, Date = date, Bedtime = new(23, 0), WakeTime = new(7, 0),
+                SleepOnsetMinutes = 15, Awakenings = 1, QualityRating = 7, RefreshmentRating = 7, CreatedAt = Now });
+            if (scores is not null)
+                db.SleepScores.Add(new SleepScore { UserId = userId, Date = date, TotalScore = scores[i],
+                    DurationScore = 30, QualityScore = 20, RoutineScore = scores[i] - 50, ComponentsJson = "{}" });
+        }
+        db.SaveChanges();
+    }
+
+    private async Task<int> Balance(string userId) =>
+        await db.CreditTransactions.AsNoTracking().Where(t => t.UserId == userId)
+            .OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id)
+            .Select(t => t.Balance).FirstAsync();
+
+    private sealed class Clock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(Now);
+    }
+
+    private sealed class Host : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = "Testing";
+        public string ApplicationName { get; set; } = "sleeptracker";
+        public string ContentRootPath { get; set; } = Path.GetTempPath();
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+    }
+
+    private sealed class Queue : IBackgroundTaskQueue
+    {
+        public List<BackgroundWork> Work { get; } = [];
+
+        public ValueTask<Guid> EnqueueAsync(string name, BackgroundWork work, CancellationToken cancellationToken = default)
+        {
+            Work.Add(work);
+            return ValueTask.FromResult(Guid.NewGuid());
+        }
+    }
+
+    private sealed class Writer : IAiReportWriter
+    {
+        public bool Available { get; set; } = true;
+        public bool Fail { get; set; }
+        public ReportRecommendationsDto? Response { get; set; }
+        public ReportScoresDto? Received { get; private set; }
+        public bool IsAvailable => Available;
+
+        public Task<ReportRecommendationsDto> WriteAsync(ReportScoresDto scores, CancellationToken cancellationToken = default)
+        {
+            Received = scores;
+            if (Fail) throw new HttpRequestException("Fournisseur d'IA injoignable (simulé).");
+            return Task.FromResult(Response ?? new ReportRecommendationsDto("test", "Résumé.", [new("Titre", "Texte.")]));
+        }
+    }
+
+    private sealed class Mail : IEmailSender
+    {
+        public bool Enabled { get; set; } = true;
+        public List<EmailMessage> Sent { get; } = [];
+        public bool IsEnabled => Enabled;
+
+        public Task<EmailSendStatus> SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
+        {
+            Sent.Add(message);
+            return Task.FromResult(EmailSendStatus.Sent);
+        }
+    }
+
+    private sealed class Notifier : IReportNotifier
+    {
+        public List<(int ReportId, bool Ready)> Sent { get; } = [];
+
+        public Task ReportUpdatedAsync(string userId, int reportId, bool ready, CancellationToken cancellationToken = default)
+        {
+            Sent.Add((reportId, ready));
+            return Task.CompletedTask;
+        }
+    }
+}
