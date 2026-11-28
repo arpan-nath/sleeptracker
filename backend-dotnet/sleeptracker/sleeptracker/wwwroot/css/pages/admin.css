@@ -1,0 +1,19 @@
+/* Administration : mêmes tokens et cartes que le tableau de bord. */
+.st-admin { padding-block: clamp(1.5rem, 4vw, 2.5rem) 3rem; }
+.st-admin__nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.st-admin__link { display: block; padding: .85rem 1rem; color: var(--st-brand-strong); border-radius: var(--st-card-radius); text-decoration: none; min-height: var(--st-touch); }
+.st-admin__link:hover { text-decoration: underline; }
+.st-admin__link[aria-current] { background: var(--st-soft); color: var(--bs-body-color); font-weight: 700; }
+.st-admin__content { min-width: 0; }
+.st-admin__head { margin-bottom: 2rem; }
+.st-admin__title { margin: 0; font-family: var(--st-font-brand); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 700; text-wrap: balance; }
+.st-admin__intro { color: var(--st-muted); margin: .75rem 0 0; max-width: 42rem; }
+.st-admin__metric { height: 100%; padding: var(--st-card-pad); border-radius: var(--st-card-radius); background: var(--st-card-bg); box-shadow: var(--st-card-shadow); }
+.st-admin__metric h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+.st-admin__metric .st-admin__number { color: var(--bs-body-color); font-family: var(--st-font); font-size: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin-block: .75rem; overflow-wrap: anywhere; }
+.st-admin__metric p { color: var(--st-muted); font-size: .875rem; margin: 0; }
+@media (min-width: 992px) { .st-admin__nav { flex-direction: column; } }
+
+[data-bs-theme="dark"] .st-admin__link { color: var(--bs-link-color); }
+[data-bs-theme="dark"] .st-admin__link[aria-current] { color: var(--bs-body-color); }
+.st-admin__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 3px; }

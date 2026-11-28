@@ -122,6 +122,7 @@ builder.Services.AddAuthentication()
         o => o.ForwardDefault = IdentityServerConstants.LocalApi.AuthenticationScheme);
 builder.Services.AddAuthorization(o =>
 {
+    o.AddPolicy(AdminAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAccess.Roles));
     o.AddPolicy(ApiAuth.UserPolicy, p => p
         .AddAuthenticationSchemes(ApiAuth.Scheme)
         .RequireAuthenticatedUser()
@@ -148,6 +149,7 @@ builder.Services.AddScoped<IArticleService, ArticleService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
+builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
 builder.Services.AddScoped<IStripeCheckoutGateway, StripeCheckoutGateway>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();

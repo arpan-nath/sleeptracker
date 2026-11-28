@@ -1,0 +1,33 @@
+@model sleeptracker.DTOs.Admin.AdminOverviewDto
+@inject Microsoft.Extensions.Localization.IStringLocalizer<sleeptracker.SharedResource> Localizer
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Localizer["Administration"].Value;
+}
+<header class="st-admin__head">
+    <h1 class="st-admin__title">@Localizer["Administration"]</h1>
+    <p class="st-admin__intro">@Localizer["An overview of SleepTrack activity across all available data."]</p>
+</header>
+<div class="row g-3 st-admin__metrics">
+    <div class="col-12 col-md-4">
+        <div class="st-admin__metric">
+            <h2>@Localizer["Registered accounts"]</h2>
+            <p class="st-admin__number">@Model.Registrations.ToString("N0")</p>
+            <p>@Localizer["Accounts currently stored, including administrators."]</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="st-admin__metric">
+            <h2>@Localizer["Generated reports"]</h2>
+            <p class="st-admin__number">@Model.GeneratedReports.ToString("N0")</p>
+            <p>@Localizer["Reports saved in SleepTrack."]</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="st-admin__metric">
+            <h2>@Localizer["Credits sold"]</h2>
+            <p class="st-admin__number">@Model.SoldCredits.ToString("N0")</p>
+            <p>@Localizer["Confirmed purchases, excluding free credits."]</p>
+        </div>
+    </div>
+</div>
