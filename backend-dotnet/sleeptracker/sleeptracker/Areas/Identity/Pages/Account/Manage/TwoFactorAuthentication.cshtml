@@ -1,0 +1,75 @@
+@page
+@* Areas/Identity/Pages/Account/Manage/TwoFactorAuthentication.cshtml — double authentification (issue #50) *@
+@model TwoFactorAuthenticationModel
+@{
+    ViewData["Title"] = Localizer["Two-factor authentication"].Value;
+    ViewData["AccountPage"] = "2fa";
+}
+
+<section class="st-account__card" aria-labelledby="st-2fa-title">
+    <h2 class="st-account__card-title" id="st-2fa-title">@Localizer["Two-factor authentication"]</h2>
+    <p class="st-auth__text">@Localizer["At login, after your password, SleepTrack asks for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 2FAS…)."]</p>
+
+    @if (Model.Status is { } status)
+    {
+        <p class="st-status" role="status">@Localizer[status switch
+        {
+            "2fa-enabled" => "Two-factor authentication is on.",
+            "2fa-disabled" => "Two-factor authentication is off.",
+            _ => "This browser will ask for a code again at the next login."
+        }]</p>
+    }
+
+    @if (!Model.IsEnabled)
+    {
+        <p class="st-account__state">@Localizer["Status:"] <strong>@Localizer["off"]</strong></p>
+        <div class="st-account__actions">
+            <a class="btn btn-st" asp-page="./EnableAuthenticator">@Localizer["Turn on two-factor authentication"]</a>
+        </div>
+    }
+    else
+    {
+        <p class="st-account__state">@Localizer["Status:"] <strong>@Localizer["on"]</strong></p>
+        @if (Model.RecoveryCodesLeft <= 3)
+        {
+            <p class="st-status st-status--error" role="status">
+                @(Model.RecoveryCodesLeft == 0
+                    ? Localizer["You have no recovery codes left. Generate new ones."]
+                    : Localizer["You have {0} recovery codes left. Generate new ones soon.", Model.RecoveryCodesLeft])
+            </p>
+        }
+        else
+        {
+            <p class="st-auth__text">@Localizer["Recovery codes left: {0}.", Model.RecoveryCodesLeft]</p>
+        }
+
+        <div class="st-account__actions">
+            <form method="post" asp-page-handler="RecoveryCodes">
+                <button type="submit" class="btn btn-st-ghost">@Localizer["Generate new recovery codes"]</button>
+            </form>
+            <a class="btn btn-st-ghost" asp-page="./EnableAuthenticator">@Localizer["Set up another app"]</a>
+            @if (Model.IsMachineRemembered)
+            {
+                <form method="post" asp-page-handler="ForgetBrowser">
+                    <button type="submit" class="btn btn-st-ghost">@Localizer["Forget this browser"]</button>
+                </form>
+            }
+        </div>
+    }
+</section>
+
+@if (Model.IsEnabled)
+{
+    <section class="st-account__card st-account__card--danger" aria-labelledby="st-2fa-off-title">
+        <h2 class="st-account__card-title" id="st-2fa-off-title">@Localizer["Turn off or reset"]</h2>
+        <p class="st-auth__text">@Localizer["Turning it off makes your account less safe. Resetting creates a new key: your current app stops working until you set it up again."]</p>
+        <div class="st-account__actions">
+            <form method="post" asp-page-handler="Disable">
+                <button type="submit" class="btn btn-st">@Localizer["Turn off two-factor authentication"]</button>
+            </form>
+            <form method="post" asp-page-handler="Reset">
+                <button type="submit" class="btn btn-st-ghost">@Localizer["Reset the key"]</button>
+            </form>
+        </div>
+    </section>
+}

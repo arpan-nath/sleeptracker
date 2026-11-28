@@ -1,0 +1,21 @@
+@page
+@* Areas/Identity/Pages/Account/Manage/ShowRecoveryCodes.cshtml — codes de récupération (affichés une seule fois) *@
+@model ShowRecoveryCodesModel
+@{
+    ViewData["Title"] = Localizer["Recovery codes"].Value;
+    ViewData["AccountPage"] = "2fa";
+}
+
+<section class="st-account__card" aria-labelledby="st-codes-title">
+    <h2 class="st-account__card-title" id="st-codes-title">@Localizer["Recovery codes"]</h2>
+    <p class="st-status" role="status">@Localizer["Keep these codes in a safe place. Each one lets you log in once if you lose your phone. They will not be shown again."]</p>
+    <ul class="st-codes" aria-label="@Localizer["Recovery codes"]">
+        @foreach (var code in Model.RecoveryCodes)
+        {
+            <li><code>@code</code></li>
+        }
+    </ul>
+    <div class="st-account__actions">
+        <a class="btn btn-st" asp-page="./TwoFactorAuthentication">@Localizer["I have saved my codes"]</a>
+    </div>
+</section>

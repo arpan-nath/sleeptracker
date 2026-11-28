@@ -1,6 +1,6 @@
 // Services/Identity/HiddenAccountPages.cs — pages « Manage » de l'UI Identity par défaut qui ne sont pas proposées
-// (issue #32) : changement de courriel, double authentification (réactivée avec l'issue #50), connexions externes,
-// et anciennes pages d'export et de suppression remplacées par « Mes données ». Elles répondent 404.
+// (issue #32) : changement de courriel, connexions externes, anciennes pages d'export et de suppression remplacées par
+// « Mes données », et pages 2FA remplacées par les actions de TwoFactorAuthentication (issue #50). Elles répondent 404.
 namespace sleeptracker.Services.Identity;
 
 public static class HiddenAccountPages
@@ -10,8 +10,7 @@ public static class HiddenAccountPages
     private static readonly string[] Pages =
     [
         "Email", "ExternalLogins", "SetPassword",
-        "TwoFactorAuthentication", "EnableAuthenticator", "ResetAuthenticator", "Disable2fa",
-        "GenerateRecoveryCodes", "ShowRecoveryCodes",
+        "ResetAuthenticator", "Disable2fa", "GenerateRecoveryCodes",
         "DownloadPersonalData", "DeletePersonalData"
     ];
 
