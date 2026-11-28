@@ -1,0 +1,70 @@
+@model sleeptracker.Models.ViewModels.AdminEquipment.EquipmentEditorViewModel
+@{
+    Layout = "_AdminLayout";
+    var titleKey = Model.Id is null ? "New product" : "Edit product";
+    ViewData["Title"] = Localizer[titleKey].Value;
+    string Invalid(string name) => ViewData.ModelState["Form." + name]?.Errors.Count > 0 ? "true" : "false";
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-equipment.css" asp-append-version="true" /> }
+<div class="st-equipment-admin">
+    <header class="st-admin__head"><h1 class="st-admin__title">@Localizer[titleKey]</h1>
+        <p class="st-admin__intro">@Localizer["Saved changes are immediately visible on the public equipment page."]</p>
+    </header>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="st-equipment-admin__notice" role="alert">
+            <p class="fw-semibold">@Localizer["The product was not saved. Check the fields below."]</p>
+            <ul class="mb-0">
+            @foreach (var field in ViewData.ModelState.Where(pair => pair.Value?.Errors.Count > 0))
+            {
+                foreach (var error in field.Value!.Errors) { <li><a href="#@field.Key.Replace('.', '_')">@error.ErrorMessage</a></li> }
+            }
+            </ul>
+        </div>
+    }
+    <form class="st-equipment-admin__panel" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" novalidate>
+        <p class="st-equipment-admin__help">@Localizer["All fields except the image URL are required."]</p>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.Name">@Localizer["Product name"]</label>
+            <input class="form-control" asp-for="Form.Name" maxlength="200" aria-describedby="Name-help Name-error" aria-invalid="@Invalid("Name")" />
+            <p class="st-equipment-admin__help" id="Name-help">@Localizer["Up to 200 characters."]</p>
+            <span class="st-equipment-admin__error" id="Name-error" asp-validation-for="Form.Name"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.Description">@Localizer["Product description"]</label>
+            <textarea class="form-control" asp-for="Form.Description" rows="5" aria-describedby="Description-help Description-error" aria-invalid="@Invalid("Description")"></textarea>
+            <p class="st-equipment-admin__help" id="Description-help">@Localizer["Describe the product factually, without health claims or promises of better sleep."]</p>
+            <span class="st-equipment-admin__error" id="Description-error" asp-validation-for="Form.Description"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.CategoryId">@Localizer["Product category"]</label>
+            <select class="form-select" asp-for="Form.CategoryId"  aria-describedby="CategoryId-error" aria-invalid="@Invalid("CategoryId")">
+                <option value="">@Localizer["Select a category"]</option>
+                @foreach (var category in Model.Categories) { <option value="@category.Id">@Localizer[category.Name]</option> }
+            </select>
+            <span class="st-equipment-admin__error" id="CategoryId-error" asp-validation-for="Form.CategoryId"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.DisplayOrder">@Localizer["Display order"]</label>
+            <input class="form-control" asp-for="Form.DisplayOrder" type="number" step="1" aria-describedby="DisplayOrder-help DisplayOrder-error" aria-invalid="@Invalid("DisplayOrder")" />
+            <p class="st-equipment-admin__help" id="DisplayOrder-help">@Localizer["Lower numbers appear first. Products with the same order are sorted by name."]</p>
+            <span class="st-equipment-admin__error" id="DisplayOrder-error" asp-validation-for="Form.DisplayOrder"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.AffiliateUrl">@Localizer["Affiliate link"]</label>
+            <input class="form-control" asp-for="Form.AffiliateUrl" type="url" maxlength="1000" aria-describedby="AffiliateUrl-help AffiliateUrl-error" aria-invalid="@Invalid("AffiliateUrl")" />
+            <p class="st-equipment-admin__help" id="AffiliateUrl-help">@Localizer["Use a full http:// or https:// merchant URL, without a username or password."]</p>
+            <span class="st-equipment-admin__error" id="AffiliateUrl-error" asp-validation-for="Form.AffiliateUrl"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Form.ImageUrl">@Localizer["Cover image URL (optional)"]</label>
+            <input class="form-control" asp-for="Form.ImageUrl" type="url" maxlength="1000" aria-describedby="ImageUrl-help ImageUrl-error" aria-invalid="@Invalid("ImageUrl")" />
+            <p class="st-equipment-admin__help" id="ImageUrl-help">@Localizer["Use an absolute http:// or https:// image URL."]</p>
+            <span class="st-equipment-admin__error" id="ImageUrl-error" asp-validation-for="Form.ImageUrl"></span>
+        </div>
+        <div class="st-equipment-admin__actions">
+            <button class="btn btn-st" type="submit">@Localizer["Save changes"]</button>
+            <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Cancel"]</a>
+        </div>
+    </form>
+</div>

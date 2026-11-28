@@ -127,6 +127,7 @@ builder.Services.AddAuthentication()
 builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy(AdminAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAccess.Roles));
+    o.AddPolicy(AdminEquipmentAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminEquipmentAccess.Roles));
     o.AddPolicy(AdminArticleAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminArticleAccess.Roles));
     o.AddPolicy(ApiAuth.UserPolicy, p => p
         .AddAuthenticationSchemes(ApiAuth.Scheme)
@@ -154,6 +155,7 @@ builder.Services.AddScoped<IArticleService, ArticleService>();
 builder.Services.AddScoped<IAdminArticleService, AdminArticleService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+builder.Services.AddScoped<IAdminEquipmentService, AdminEquipmentService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));

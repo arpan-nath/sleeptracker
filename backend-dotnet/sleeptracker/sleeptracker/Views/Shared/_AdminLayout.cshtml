@@ -16,6 +16,10 @@
                 {
                     <a class="st-admin__link" asp-controller="AdminArticles" asp-action="Index" aria-current="@(controller == "AdminArticles" ? "page" : null)">@Localizer["Manage articles"]</a>
                 }
+                @if (sleeptracker.Services.AdminEquipmentAccess.IsAllowed(User))
+                {
+                    <a class="st-admin__link" asp-controller="AdminEquipment" asp-action="Index" aria-current="@(controller == "AdminEquipment" ? "page" : null)">@Localizer["Manage equipment"]</a>
+                }
                 <a class="st-admin__link" asp-controller="Dashboard" asp-action="Index">@Localizer["Back to dashboard"]</a>
             </nav>
         </aside>

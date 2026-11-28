@@ -5,6 +5,8 @@ namespace sleeptracker.Services;
 
 public interface IEquipmentService
 {
+    Task<string?> RegisterAffiliateClickAsync(int id, CancellationToken cancellationToken = default);
+
     /// <summary>Produits de la catégorie <paramref name="categoryId"/> (null = toutes), triés par DisplayOrder puis par nom.</summary>
     Task<EquipmentListDto> GetListAsync(int? categoryId, CancellationToken cancellationToken = default);
 }

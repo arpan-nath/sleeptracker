@@ -1525,4 +1525,33 @@
   <data name="Use a recovery code" xml:space="preserve">
     <value>Usar un código de recuperación</value>
   </data>
+  <data name="Manage equipment" xml:space="preserve"><value>Gestionar equipamiento</value></data>
+  <data name="Manage the products shown on the equipment page." xml:space="preserve"><value>Gestiona los productos de la página de equipamiento.</value></data>
+  <data name="New product" xml:space="preserve"><value>Nuevo producto</value></data>
+  <data name="Edit product" xml:space="preserve"><value>Editar producto</value></data>
+  <data name="Delete product" xml:space="preserve"><value>Eliminar producto</value></data>
+  <data name="Product created." xml:space="preserve"><value>Producto creado.</value></data>
+  <data name="Product updated." xml:space="preserve"><value>Producto actualizado.</value></data>
+  <data name="Product deleted." xml:space="preserve"><value>Producto eliminado.</value></data>
+  <data name="Clicks count visits to merchant links through SleepTrack, not unique visitors or purchases." xml:space="preserve"><value>Los clics cuentan las visitas a enlaces comerciales desde SleepTrack, no visitantes únicos ni compras.</value></data>
+  <data name="No products yet" xml:space="preserve"><value>Todavía no hay productos</value></data>
+  <data name="Create a product to add it to the public equipment page." xml:space="preserve"><value>Crea un producto para añadirlo a la página pública de equipamiento.</value></data>
+  <data name="Display order" xml:space="preserve"><value>Orden de presentación</value></data>
+  <data name="Total clicks" xml:space="preserve"><value>Clics acumulados</value></data>
+  <data name="This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone." xml:space="preserve"><value>Esta acción elimina definitivamente el producto, sus comentarios, sus Me gusta y su total de clics. Se conserva la categoría. No se puede deshacer.</value></data>
+  <data name="Saved changes are immediately visible on the public equipment page." xml:space="preserve"><value>Los cambios guardados aparecen inmediatamente en la página pública de equipamiento.</value></data>
+  <data name="The product was not saved. Check the fields below." xml:space="preserve"><value>El producto no se ha guardado. Revisa los campos siguientes.</value></data>
+  <data name="All fields except the image URL are required." xml:space="preserve"><value>Todos los campos excepto la URL de la imagen son obligatorios.</value></data>
+  <data name="Product name" xml:space="preserve"><value>Nombre del producto</value></data>
+  <data name="Product description" xml:space="preserve"><value>Descripción del producto</value></data>
+  <data name="Product category" xml:space="preserve"><value>Categoría del producto</value></data>
+  <data name="Describe the product factually, without health claims or promises of better sleep." xml:space="preserve"><value>Describe el producto con hechos, sin afirmaciones de salud ni promesas de mejorar el sueño.</value></data>
+  <data name="Lower numbers appear first. Products with the same order are sorted by name." xml:space="preserve"><value>Los números más bajos aparecen primero. Si coinciden, los productos se ordenan por nombre.</value></data>
+  <data name="Affiliate link" xml:space="preserve"><value>Enlace de afiliación</value></data>
+  <data name="Use a full http:// or https:// merchant URL, without a username or password." xml:space="preserve"><value>Usa una URL comercial completa http:// o https://, sin usuario ni contraseña.</value></data>
+  <data name="Select a category" xml:space="preserve"><value>Selecciona una categoría</value></data>
+  <data name="A product name of 1 to 200 characters is required." xml:space="preserve"><value>El nombre del producto debe tener entre 1 y 200 caracteres.</value></data>
+  <data name="A product description is required." xml:space="preserve"><value>La descripción del producto es obligatoria.</value></data>
+  <data name="Use an HTTP or HTTPS affiliate URL without credentials." xml:space="preserve"><value>Usa una URL de afiliación HTTP o HTTPS sin credenciales.</value></data>
+  <data name="Select an existing product category." xml:space="preserve"><value>Selecciona una categoría de producto existente.</value></data>
 </root>
