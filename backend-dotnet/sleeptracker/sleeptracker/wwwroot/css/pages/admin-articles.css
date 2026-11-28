@@ -1,0 +1,25 @@
+/* Gestion des articles : extension du système admin, sans dépendance JavaScript. */
+.st-article-admin { min-width: 0; }
+.st-article-admin__panel { padding: var(--st-card-pad); background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); }
+.st-article-admin__heading { font-size: 1.2rem; font-weight: 700; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.st-article-admin__list { margin: 0; }
+.st-article-admin__row { padding-block: 1.5rem; border-bottom: 1px solid var(--st-control-border); }
+.st-article-admin__row:first-child { padding-top: 0; }
+.st-article-admin__details { min-width: 0; }
+.st-article-admin__slug { overflow-wrap: anywhere; color: var(--st-muted); margin-bottom: .5rem; }
+.st-article-admin__meta { font-size: .875rem; color: var(--st-muted); }
+.st-article-admin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.st-article-admin .btn { min-height: var(--st-touch); white-space: normal; }
+.st-article-admin__public { padding: .75rem .25rem; }
+.st-article-admin__notice { border: 1px solid var(--st-control-border); background: var(--st-soft); border-radius: var(--st-card-radius); padding: 1.25rem; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+.st-article-admin__help { font-size: .875rem; color: var(--st-muted); margin-block: .5rem; }
+.st-article-admin__error { color: var(--bs-danger-text-emphasis); display: block; font-size: .875rem; }
+.st-article-admin .form-control, .st-article-admin .form-select { border-color: var(--st-control-border); min-height: var(--st-control-h); }
+.st-article-admin .form-label { font-weight: 600; }
+.st-article-admin textarea { resize: vertical; }
+.st-article-admin a { color: var(--st-brand-strong); text-underline-offset: .2em; }
+[data-bs-theme="dark"] .st-article-admin a:not(.btn) { color: var(--bs-link-color); }
+.st-article-admin a.btn-st { color: var(--bs-btn-color); }
+.st-article-admin a.btn-st-ghost { color: var(--bs-body-color); }
+.st-article-admin :is(a, button, input, textarea, select):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 3px; }
+.st-article-admin [aria-invalid="true"] { border-color: var(--bs-danger-text-emphasis); }

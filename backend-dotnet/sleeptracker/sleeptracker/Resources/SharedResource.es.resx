@@ -1014,4 +1014,59 @@
   <data name="Reports saved in SleepTrack." xml:space="preserve"><value>Informes guardados en SleepTrack.</value></data>
   <data name="Credits sold" xml:space="preserve"><value>Créditos vendidos</value></data>
   <data name="Confirmed purchases, excluding free credits." xml:space="preserve"><value>Compras confirmadas, sin créditos gratuitos.</value></data>
+  <data name="Manage articles" xml:space="preserve"><value>Gestionar artículos</value></data>
+  <data name="Write drafts and choose which articles appear publicly." xml:space="preserve"><value>Redacta borradores y elige qué artículos se muestran al público.</value></data>
+  <data name="New article" xml:space="preserve"><value>Nuevo artículo</value></data>
+  <data name="Edit article" xml:space="preserve"><value>Editar artículo</value></data>
+  <data name="Delete article" xml:space="preserve"><value>Eliminar artículo</value></data>
+  <data name="No articles yet" xml:space="preserve"><value>Todavía no hay artículos</value></data>
+  <data name="Create your first draft. It will stay private until you publish it." xml:space="preserve"><value>Crea tu primer borrador. Seguirá privado hasta que lo publiques.</value></data>
+  <data name="Published" xml:space="preserve"><value>Publicado</value></data>
+  <data name="Draft" xml:space="preserve"><value>Borrador</value></data>
+  <data name="Scheduled" xml:space="preserve"><value>Publicación programada</value></data>
+  <data name="Publication date (UTC)" xml:space="preserve"><value>Fecha de publicación (UTC)</value></data>
+  <data name="Publish" xml:space="preserve"><value>Publicar</value></data>
+  <data name="Unpublish" xml:space="preserve"><value>Retirar de publicación</value></data>
+  <data name="Edit {0}" xml:space="preserve"><value>Editar {0}</value></data>
+  <data name="Delete {0}" xml:space="preserve"><value>Eliminar {0}</value></data>
+  <data name="Publish {0}" xml:space="preserve"><value>Publicar {0}</value></data>
+  <data name="Unpublish {0}" xml:space="preserve"><value>Retirar de publicación {0}</value></data>
+  <data name="Read {0}" xml:space="preserve"><value>Leer {0}</value></data>
+  <data name="Read article" xml:space="preserve"><value>Leer el artículo</value></data>
+  <data name="Article saved as a draft." xml:space="preserve"><value>Artículo guardado como borrador.</value></data>
+  <data name="Article updated." xml:space="preserve"><value>Artículo actualizado.</value></data>
+  <data name="Article published." xml:space="preserve"><value>Artículo publicado.</value></data>
+  <data name="Article unpublished." xml:space="preserve"><value>Artículo retirado de publicación.</value></data>
+  <data name="Article deleted." xml:space="preserve"><value>Artículo eliminado.</value></data>
+  <data name="New articles are saved as drafts. Publish them from the article list." xml:space="preserve"><value>Los artículos nuevos se guardan como borradores. Publícalos desde la lista de artículos.</value></data>
+  <data name="Changes to a published article are immediately visible to readers." xml:space="preserve"><value>Los cambios en un artículo publicado son visibles de inmediato para los lectores.</value></data>
+  <data name="The article was not saved. Check the fields below." xml:space="preserve"><value>El artículo no se ha guardado. Revisa los campos siguientes.</value></data>
+  <data name="Title, type, summary and body are required." xml:space="preserve"><value>El título, el tipo, el resumen y el cuerpo son obligatorios.</value></data>
+  <data name="Article title" xml:space="preserve"><value>Título del artículo</value></data>
+  <data name="Up to 200 characters." xml:space="preserve"><value>Hasta 200 caracteres.</value></data>
+  <data name="Slug (optional)" xml:space="preserve"><value>Slug (opcional)</value></data>
+  <data name="Leave blank to generate from the title. Use letters a-z, digits and hyphens." xml:space="preserve"><value>Déjalo vacío para generarlo desde el título. Usa letras a-z, números y guiones.</value></data>
+  <data name="Article type" xml:space="preserve"><value>Tipo de artículo</value></data>
+  <data name="Select a type" xml:space="preserve"><value>Seleccionar un tipo</value></data>
+  <data name="Article summary" xml:space="preserve"><value>Resumen del artículo</value></data>
+  <data name="Up to 1000 characters, shown in the public article list." xml:space="preserve"><value>Hasta 1000 caracteres, visibles en la lista pública de artículos.</value></data>
+  <data name="Article body" xml:space="preserve"><value>Cuerpo del artículo</value></data>
+  <data name="Separate paragraphs with a blank line. Use ## for headings and - for list items. HTML is not accepted." xml:space="preserve"><value>Separa los párrafos con una línea vacía. Usa ## para títulos y - para listas. No se acepta HTML.</value></data>
+  <data name="Cover image URL (optional)" xml:space="preserve"><value>URL de la imagen de portada (opcional)</value></data>
+  <data name="Use an absolute http:// or https:// image URL." xml:space="preserve"><value>Usa una URL completa de imagen que empiece por http:// o https://.</value></data>
+  <data name="Tags (optional)" xml:space="preserve"><value>Etiquetas (opcional)</value></data>
+  <data name="Separate tags with commas. New tags are created when saving; 100 characters maximum per tag." xml:space="preserve"><value>Separa las etiquetas con comas. Las nuevas se crean al guardar; máximo 100 caracteres por etiqueta.</value></data>
+  <data name="Save draft" xml:space="preserve"><value>Guardar borrador</value></data>
+  <data name="This permanently deletes the article, its comments and likes. Shared tags are kept. This cannot be undone." xml:space="preserve"><value>Esta acción elimina definitivamente el artículo, sus comentarios y sus Me gusta. Se conservan las etiquetas compartidas. No se puede deshacer.</value></data>
+  <data name="Confirm deletion" xml:space="preserve"><value>Confirmar eliminación</value></data>
+  <data name="A title of 1 to 200 characters is required." xml:space="preserve"><value>Se requiere un título de 1 a 200 caracteres.</value></data>
+  <data name="Use lowercase letters, digits and single hyphens for the slug." xml:space="preserve"><value>Usa letras minúsculas a-z, números y guiones simples para el slug.</value></data>
+  <data name="A summary of 1 to 1000 characters is required." xml:space="preserve"><value>Se requiere un resumen de 1 a 1000 caracteres.</value></data>
+  <data name="The article body is required." xml:space="preserve"><value>El cuerpo del artículo es obligatorio.</value></data>
+  <data name="Use plain text, headings and lists, without HTML." xml:space="preserve"><value>Usa texto sin formato, títulos y listas, sin HTML.</value></data>
+  <data name="Use an HTTP or HTTPS image URL without credentials." xml:space="preserve"><value>Usa una URL de imagen HTTP o HTTPS sin credenciales.</value></data>
+  <data name="Each tag must contain at most 100 characters." xml:space="preserve"><value>Cada etiqueta debe contener como máximo 100 caracteres.</value></data>
+  <data name="Select an existing article type." xml:space="preserve"><value>Selecciona un tipo de artículo existente.</value></data>
+  <data name="The tags changed during saving. Please try again." xml:space="preserve"><value>Las etiquetas cambiaron al guardar. Inténtalo de nuevo.</value></data>
+  <data name="An article already uses this slug." xml:space="preserve"><value>Ya hay un artículo con este slug.</value></data>
 </root>
