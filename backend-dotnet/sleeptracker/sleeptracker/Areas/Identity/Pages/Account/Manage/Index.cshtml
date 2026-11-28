@@ -1,0 +1,109 @@
+@page
+@* Areas/Identity/Pages/Account/Manage/Index.cshtml — profil. Remplace la page Identity par défaut (téléphone retiré).
+   Les champs sont ceux du modèle (AppUser, UserPreference), avec les mêmes contrôles qu'à l'inscription. *@
+@model IndexModel
+@{
+    ViewData["Title"] = Localizer["Profile"].Value;
+    ViewData["AccountPage"] = "profile";
+
+    string? Error(string field) =>
+        ViewData.ModelState.TryGetValue($"Input.{field}", out var state) && state.Errors.Count > 0
+            ? Localizer[state.Errors[0].ErrorMessage].Value
+            : null;
+    string? Invalid(string field) => Error(field) is null ? null : "true";
+    string? DescribedBy(string field, string errorId, string? helpId = null)
+    {
+        var ids = new[] { helpId, Error(field) is null ? null : errorId }.Where(id => id is not null);
+        var joined = string.Join(' ', ids);
+        return joined.Length == 0 ? null : joined;
+    }
+    var languages = new (string Code, string Label)[] { ("fr", "Français"), ("en", "English"), ("es", "Español") };
+}
+
+<section class="st-account__card" aria-labelledby="st-profile-title">
+    <h2 class="st-account__card-title" id="st-profile-title">@Localizer["Profile"]</h2>
+    <p class="st-auth__text">@Localizer["Your sleep goal is used to score the duration of your nights; your time zone sets the date of each day."]</p>
+
+    @if (Model.Status == "profile-saved")
+    {
+        <p class="st-status" role="status">@Localizer["Your profile has been saved."]</p>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <p class="st-status st-status--error" role="alert">@Localizer["Your profile was not saved. Check the fields marked below."]</p>
+    }
+
+    <form method="post" novalidate data-st-auth-form>
+        <div class="st-field">
+            <p class="form-label mb-1">@Localizer["Email address"]</p>
+            <p class="st-account__readonly">@Model.Email</p>
+        </div>
+
+        <div class="st-auth__grid">
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.DateOfBirth">@Localizer["Date of birth"]</label>
+                <input class="form-control" type="date" asp-for="Input.DateOfBirth" asp-format="{0:yyyy-MM-dd}" required
+                       aria-invalid="@Invalid("DateOfBirth")" aria-describedby="@DescribedBy("DateOfBirth", "st-birth-error")"/>
+                @if (Error("DateOfBirth") is { } birthError)
+                {
+                    <p class="st-error" id="st-birth-error">@birthError</p>
+                }
+            </div>
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.TargetSleepHours">@Localizer["Sleep goal per night"]</label>
+                <select class="form-select" asp-for="Input.TargetSleepHours" asp-items="Model.SleepHourOptions" required
+                        aria-invalid="@Invalid("TargetSleepHours")" aria-describedby="@DescribedBy("TargetSleepHours", "st-hours-error", "st-hours-help")"></select>
+                <p class="st-help" id="st-hours-help">@Localizer["Changing it recalculates your Sleep Scores."]</p>
+                @if (Error("TargetSleepHours") is { } hoursError)
+                {
+                    <p class="st-error" id="st-hours-error">@hoursError</p>
+                }
+            </div>
+        </div>
+
+        <div class="st-auth__grid">
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.Timezone">@Localizer["Time zone"]</label>
+                <select class="form-select" asp-for="Input.Timezone" required
+                        aria-invalid="@Invalid("Timezone")" aria-describedby="@DescribedBy("Timezone", "st-timezone-error")">
+                    @foreach (var zone in sleeptracker.Services.Identity.TimeZoneCatalog.All)
+                    {
+                        <option value="@zone.Id" selected="@(zone.Id == Model.Input.Timezone)">@zone.Label</option>
+                    }
+                </select>
+                @if (Error("Timezone") is { } timezoneError)
+                {
+                    <p class="st-error" id="st-timezone-error">@timezoneError</p>
+                }
+            </div>
+            <div class="st-field">
+                <label class="form-label" asp-for="Input.PreferredLanguage">@Localizer["Preferred language"]</label>
+                <select class="form-select" asp-for="Input.PreferredLanguage" required
+                        aria-invalid="@Invalid("PreferredLanguage")" aria-describedby="@DescribedBy("PreferredLanguage", "st-language-error")">
+                    @foreach (var language in languages)
+                    {
+                        <option value="@language.Code" lang="@language.Code" selected="@(language.Code == Model.Input.PreferredLanguage)">@language.Label</option>
+                    }
+                </select>
+                @if (Error("PreferredLanguage") is { } languageError)
+                {
+                    <p class="st-error" id="st-language-error">@languageError</p>
+                }
+            </div>
+        </div>
+
+        <div class="st-field">
+            <label class="form-label" asp-for="Input.Goal">@Localizer["Personal goal"]</label>
+            <textarea class="form-control" asp-for="Input.Goal" rows="3" maxlength="@sleeptracker.Services.Identity.RegistrationRules.MaxGoalLength" required
+                      aria-invalid="@Invalid("Goal")" aria-describedby="@DescribedBy("Goal", "st-goal-error")"></textarea>
+            @if (Error("Goal") is { } goalError)
+            {
+                <p class="st-error" id="st-goal-error">@goalError</p>
+            }
+        </div>
+
+        <div class="st-account__actions">
+            <button type="submit" class="btn btn-st" data-st-submit>@Localizer["Save my profile"]</button>
+        </div>
+    </form>
+</section>

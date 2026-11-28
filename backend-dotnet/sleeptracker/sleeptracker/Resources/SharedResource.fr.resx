@@ -1057,7 +1057,7 @@
     <value>Acheter des crédits</value>
   </data>
   <data name="Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready." xml:space="preserve">
-    <value>Votre rapport est en cours de génération. Il apparaîtra ici dans quelques secondes ; 1 crédit sera utilisé seulement quand il sera prêt.</value>
+    <value>Votre rapport est en cours de génération. Il apparaîtra ici dans quelques secondes ; 1 crédit sera utilisé seulement quand il sera prêt.</value>
   </data>
   <data name="New report" xml:space="preserve">
     <value>Nouveau rapport</value>
@@ -1111,25 +1111,25 @@
     <value>Votre premier rapport</value>
   </data>
   <data name="Choose a period and generate a report. It will contain:" xml:space="preserve">
-    <value>Choisissez une période et générez un rapport. Il contiendra :</value>
+    <value>Choisissez une période et générez un rapport. Il contiendra :</value>
   </data>
   <data name="your average Sleep Score, duration and quality over the period;" xml:space="preserve">
-    <value>votre Score de Sommeil, votre durée et votre qualité moyens sur la période ;</value>
+    <value>votre Score de Sommeil, votre durée et votre qualité moyens sur la période ;</value>
   </data>
   <data name="the breakdown of the score: duration, quality and routine;" xml:space="preserve">
-    <value>la décomposition du score : durée, qualité et régularité ;</value>
+    <value>la décomposition du score : durée, qualité et régularité ;</value>
   </data>
   <data name="your score night by night;" xml:space="preserve">
-    <value>votre score nuit par nuit ;</value>
+    <value>votre score nuit par nuit ;</value>
   </data>
   <data name="a summary and recommendations written from these figures;" xml:space="preserve">
-    <value>un résumé et des recommandations rédigés à partir de ces chiffres ;</value>
+    <value>un résumé et des recommandations rédigés à partir de ces chiffres ;</value>
   </data>
   <data name="a PDF to download." xml:space="preserve">
     <value>un PDF à télécharger.</value>
   </data>
   <data name="Nights analysed: {0} · generated on {1}" xml:space="preserve">
-    <value>Nuits analysées : {0} · généré le {1}</value>
+    <value>Nuits analysées : {0} · généré le {1}</value>
   </data>
   <data name="Download the PDF" xml:space="preserve">
     <value>Télécharger le PDF</value>
@@ -1186,7 +1186,7 @@
     <value>SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical. Le score est calculé par SleepTrack.</value>
   </data>
   <data name="SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack; the AI only summarises it." xml:space="preserve">
-    <value>SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical. Le score est calculé par SleepTrack ; l’IA ne fait que le résumer.</value>
+    <value>SleepTrack fournit du suivi et de l’information, jamais un diagnostic médical. Le score est calculé par SleepTrack ; l’IA ne fait que le résumer.</value>
   </data>
   <data name="Over {0} nights, your average Sleep Score is {1}/100 and you slept {2} per night on average, for a goal of {3}." xml:space="preserve">
     <value>Sur {0} nuits, votre Score de Sommeil moyen est de {1}/100 et vous avez dormi {2} par nuit en moyenne, pour un objectif de {3}.</value>
@@ -1219,7 +1219,7 @@
     <value>d MMM</value>
   </data>
   <data name="Your SleepTrack sleep report: {0}" xml:space="preserve">
-    <value>Votre rapport de sommeil SleepTrack : {0}</value>
+    <value>Votre rapport de sommeil SleepTrack : {0}</value>
   </data>
   <data name="Hello," xml:space="preserve">
     <value>Bonjour,</value>
@@ -1240,6 +1240,111 @@
     <value>Envoyer par courriel</value>
   </data>
   <data name="Sent to your account address: {0}" xml:space="preserve">
-    <value>Envoi à l’adresse de votre compte : {0}</value>
+    <value>Envoi à l’adresse de votre compte : {0}</value>
+  </data>
+  <data name="My account" xml:space="preserve">
+    <value>Mon compte</value>
+  </data>
+  <data name="Your profile, your password and your personal data." xml:space="preserve">
+    <value>Votre profil, votre mot de passe et vos données personnelles.</value>
+  </data>
+  <data name="Account navigation" xml:space="preserve">
+    <value>Navigation du compte</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="My data" xml:space="preserve">
+    <value>Mes données</value>
+  </data>
+  <data name="Your sleep goal is used to score the duration of your nights; your time zone sets the date of each day." xml:space="preserve">
+    <value>Votre objectif de sommeil sert à noter la durée de vos nuits ; votre fuseau horaire fixe la date de chaque journée.</value>
+  </data>
+  <data name="Your profile has been saved." xml:space="preserve">
+    <value>Votre profil a été enregistré.</value>
+  </data>
+  <data name="Your profile was not saved. Check the fields marked below." xml:space="preserve">
+    <value>Votre profil n’a pas été enregistré. Vérifiez les champs signalés ci-dessous.</value>
+  </data>
+  <data name="Changing it recalculates your Sleep Scores." xml:space="preserve">
+    <value>Le modifier recalcule vos Scores de Sommeil.</value>
+  </data>
+  <data name="Preferred language" xml:space="preserve">
+    <value>Langue préférée</value>
+  </data>
+  <data name="Save my profile" xml:space="preserve">
+    <value>Enregistrer mon profil</value>
+  </data>
+  <data name="Change my password" xml:space="preserve">
+    <value>Changer mon mot de passe</value>
+  </data>
+  <data name="You stay signed in on this device after the change." xml:space="preserve">
+    <value>Vous restez connecté sur cet appareil après le changement.</value>
+  </data>
+  <data name="Your password has been changed." xml:space="preserve">
+    <value>Votre mot de passe a été changé.</value>
+  </data>
+  <data name="Your password was not changed. Check the fields marked below." xml:space="preserve">
+    <value>Votre mot de passe n’a pas été changé. Vérifiez les champs signalés ci-dessous.</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>Mot de passe actuel</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>Nouveau mot de passe</value>
+  </data>
+  <data name="Confirm the new password" xml:space="preserve">
+    <value>Confirmer le nouveau mot de passe</value>
+  </data>
+  <data name="Enter your current password." xml:space="preserve">
+    <value>Saisissez votre mot de passe actuel.</value>
+  </data>
+  <data name="Download my data" xml:space="preserve">
+    <value>Télécharger mes données</value>
+  </data>
+  <data name="Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON." xml:space="preserve">
+    <value>Vos données de sommeil sont sensibles : vous pouvez obtenir une copie de tout ce que SleepTrack garde à votre sujet, en JSON.</value>
+  </data>
+  <data name="your account, profile and preferences;" xml:space="preserve">
+    <value>votre compte, votre profil et vos préférences ;</value>
+  </data>
+  <data name="your nights, habits and Sleep Scores;" xml:space="preserve">
+    <value>vos nuits, vos habitudes et vos Scores de Sommeil ;</value>
+  </data>
+  <data name="your reports, credit transactions and purchases;" xml:space="preserve">
+    <value>vos rapports, vos transactions de crédits et vos achats ;</value>
+  </data>
+  <data name="your comments and likes." xml:space="preserve">
+    <value>vos commentaires et vos mentions j’aime.</value>
+  </data>
+  <data name="Download my data (JSON)" xml:space="preserve">
+    <value>Télécharger mes données (JSON)</value>
+  </data>
+  <data name="Delete my account" xml:space="preserve">
+    <value>Supprimer mon compte</value>
+  </data>
+  <data name="Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone." xml:space="preserve">
+    <value>Votre compte et toutes vos données personnelles (nuits, habitudes, scores, rapports, commentaires) sont supprimés définitivement. Les achats et les transactions de crédits sont gardés pour la comptabilité, sans aucun lien avec vous. Cette action est irréversible.</value>
+  </data>
+  <data name="Your account was not deleted. Check the fields marked below." xml:space="preserve">
+    <value>Votre compte n’a pas été supprimé. Vérifiez les champs signalés ci-dessous.</value>
+  </data>
+  <data name="I understand that my account and my data will be deleted for good." xml:space="preserve">
+    <value>Je comprends que mon compte et mes données seront supprimés définitivement.</value>
+  </data>
+  <data name="This password is incorrect." xml:space="preserve">
+    <value>Ce mot de passe est incorrect.</value>
+  </data>
+  <data name="Check this box to confirm the deletion." xml:space="preserve">
+    <value>Cochez cette case pour confirmer la suppression.</value>
+  </data>
+  <data name="Your account has written articles: it cannot be deleted from this page. Contact an administrator." xml:space="preserve">
+    <value>Votre compte a rédigé des articles : il ne peut pas être supprimé depuis cette page. Contactez un administrateur.</value>
+  </data>
+  <data name="Choose a language from the list." xml:space="preserve">
+    <value>Choisissez une langue dans la liste.</value>
+  </data>
+  <data name="Your account and your personal data have been deleted." xml:space="preserve">
+    <value>Votre compte et vos données personnelles ont été supprimés.</value>
   </data>
 </root>

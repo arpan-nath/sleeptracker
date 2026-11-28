@@ -1,0 +1,34 @@
+@* Areas/Identity/Pages/Account/Manage/_ManageLayout.cshtml — « Mon compte » : navigation du compte à gauche (en haut
+   sur mobile), contenu de la page à droite. Champs et messages : styles de auth.css (mêmes formulaires que
+   l'inscription) ; mise en page : account.css. *@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var active = ViewData["AccountPage"] as string;
+    string? Current(string page) => page == active ? "page" : null;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/pages/account.css" asp-append-version="true"/>
+}
+<div class="container-xxl st-account">
+    <header class="st-account__head">
+        <h1 class="st-account__title">@Localizer["My account"]</h1>
+        <p class="st-account__sub">@Localizer["Your profile, your password and your personal data."]</p>
+    </header>
+    <div class="row g-4">
+        <aside class="col-12 col-lg-3">
+            <nav class="st-account__nav" aria-label="@Localizer["Account navigation"]">
+                <a class="st-account__link" asp-page="./Index" aria-current="@Current("profile")">@Localizer["Profile"]</a>
+                <a class="st-account__link" asp-page="./ChangePassword" aria-current="@Current("password")">@Localizer["Password"]</a>
+                <a class="st-account__link" asp-page="./PersonalData" aria-current="@Current("data")">@Localizer["My data"]</a>
+            </nav>
+        </aside>
+        <div class="col-12 col-lg-9 col-xl-7 st-auth st-account__panel">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/pages/auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+}
