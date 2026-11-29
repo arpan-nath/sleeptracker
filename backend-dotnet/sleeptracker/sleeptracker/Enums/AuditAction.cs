@@ -23,5 +23,6 @@ public enum AuditAction
     DownloadReport = 17,
     SendReportByEmail = 18,
     ExportUserData = 19,
-    DeleteAccount = 20
+    DeleteAccount = 20,
+    ReviewWriterApplication = 21
 }

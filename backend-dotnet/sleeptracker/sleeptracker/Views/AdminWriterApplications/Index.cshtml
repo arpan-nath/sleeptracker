@@ -1,0 +1,22 @@
+@model sleeptracker.DTOs.Writers.WriterApplicationPageDto
+@{ Layout="_AdminLayout";ViewData["Title"]=Localizer["Writer applications"].Value; }
+@section Styles { <link rel="stylesheet" href="~/css/pages/writer-applications.css" asp-append-version="true" /> }
+<div class="st-writer"><header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Writer applications"]</h1>
+<p class="st-admin__intro">@Localizer["Review motivations and private CVs. Pending applications appear first."]</p></header>
+@if(Model.Applications.Count==0) { <p class="st-writer__panel">@Localizer["No writer applications yet."]</p> }
+else
+{
+    <ul class="list-unstyled">
+    @foreach(var application in Model.Applications)
+    {
+        <li class="st-writer__row"><h2 class="st-writer__heading"><a asp-action="Details" asp-route-id="@application.Id">@application.Email</a></h2>
+        <p>@Localizer[application.Status.ToString()]</p><p class="st-writer__meta">@Localizer["Submitted on"]: <time datetime="@application.SubmittedAt.ToString("O")">@application.SubmittedAt.ToString("g") @Localizer["UTC"]</time></p>
+        <a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@application.Id" aria-label="@Localizer["Review application from {0}",application.Email]">@Localizer["Review application"]</a></li>
+    }
+    </ul>
+}
+<nav class="st-writer__actions mt-4" aria-label="@Localizer["Pagination"]">
+@if(Model.Page>1) { <a class="btn btn-st-ghost" asp-action="Index" asp-route-page="@(Model.Page-1)">@Localizer["Previous page"]</a> }
+<span>@Localizer["Page {0} of {1}",Model.Page,Model.PageCount]</span>
+@if(Model.Page<Model.PageCount) { <a class="btn btn-st-ghost" asp-action="Index" asp-route-page="@(Model.Page+1)">@Localizer["Next page"]</a> }
+</nav></div>

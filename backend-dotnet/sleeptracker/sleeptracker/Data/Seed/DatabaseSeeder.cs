@@ -44,6 +44,7 @@ public static class DatabaseSeeder
     public static IReadOnlyList<string> Roles { get; } =
     [
         "User",
+        "Redacteur",
         "AdminUtilisateur",
         "AdminMateriel",
         "AdminArticle",

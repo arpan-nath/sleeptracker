@@ -85,6 +85,9 @@ public sealed class AccountService(
                 user.CreatedAt, user.UpdatedAt, user.LastLoginAt, status = user.Status.ToString(),
                 twoFactorEnabled = user.TwoFactorEnabled
             },
+            writerApplication = await db.WriterApplications.AsNoTracking().Where(a => a.UserId == userId)
+                .Select(a => new { a.Motivation, status = a.Status.ToString(), a.SubmittedAt, a.DecidedAt, a.RejectionReason })
+                .SingleOrDefaultAsync(cancellationToken),
             preferences = user.UserPreference is { } p
                 ? new { p.PreferredLanguage, theme = p.Theme.ToString(), p.AutomaticTheme }
                 : null,
@@ -154,6 +157,10 @@ public sealed class AccountService(
                 await db.AuditLogs.Where(a => a.AffectedUserId == userId)
                     .ExecuteUpdateAsync(s => s.SetProperty(a => a.AffectedUserId, (string?)null), cancellationToken);
 
+                await db.WriterApplications.Where(a => a.ReviewedByUserId == userId)
+                    .ExecuteUpdateAsync(s => s.SetProperty(a => a.ReviewedByUserId, (string?)null), cancellationToken);
+
+                // La candidature et son CV privé sont supprimés en cascade avec le compte.
                 // Nuits, habitudes, scores, rapports, préférences, commentaires, j'aime et données Identity : en cascade
                 db.Users.Remove(user);
                 db.AuditLogs.Add(new AuditLog
