@@ -1,9 +1,10 @@
 // src/App.tsx — coque du client React : en-tête réduit (logo, écrans React, langue, thème) et l'écran courant.
-// Écrans : tableau de bord (/app/, issue #44) et suivi du sommeil (/app/tracking, issue #61) ; navigation sans
+// Écrans : tableau de bord (/app/, issue #44), suivi du sommeil (/app/tracking, issue #61) et habitudes (/app/habits, issue #62) ; navigation sans
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor.
 import { useEffect, useRef, useState } from 'react'
 import Dashboard from './dashboard/Dashboard'
 import { backendRoutes } from './dashboard/routes'
+import Habits from './habits/Habits'
 import { useI18n } from './i18n/context'
 import { languages, type Language, type MessageKey } from './i18n/messages'
 import { appRoutes, followLink, screenOf, useLocation, type Screen } from './router'
@@ -13,6 +14,7 @@ import Tracking from './tracking/Tracking'
 const screens: Array<{ screen: Screen; href: string; label: MessageKey; title: MessageKey }> = [
   { screen: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', title: 'Dashboard' },
   { screen: 'tracking', href: appRoutes.tracking, label: 'Sleep', title: 'Sleep tracking' },
+  { screen: 'habits', href: appRoutes.habits, label: 'Habits', title: 'My habits' },
 ]
 
 export default function App() {
@@ -39,7 +41,7 @@ export default function App() {
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
       <AppHeader screen={screen} />
       <main id="main" tabIndex={-1}>
-        {screen === 'tracking' ? <Tracking /> : <Dashboard />}
+        {screen === 'tracking' ? <Tracking /> : screen === 'habits' ? <Habits /> : <Dashboard />}
       </main>
     </>
   )
@@ -69,7 +71,7 @@ function AppHeader({ screen }: { screen: Screen }) {
             <span className="st-brand__name">SleepTrack</span>
           </a>
 
-          {/* Les deux écrans React ; les autres pages (habitudes, articles…) restent liées depuis chaque écran */}
+          {/* Les écrans React ; les autres pages (articles, matériel…) restent liées depuis chaque écran */}
           <ul className="navbar-nav flex-row st-app-header__nav">
             {screens.map((s) => (
               <li className="nav-item" key={s.screen}>
