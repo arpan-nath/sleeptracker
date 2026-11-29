@@ -88,6 +88,42 @@ builder.Services
     .AddDefaultUI()
     .AddErrorDescriber<LocalizedIdentityErrorDescriber>();
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
+// Mot de passe oublié (issue #64) : lien envoyé par courriel, valable LinkLifetimeMinutes, base PublicBaseUrl
+// (repli sur l'adresse de la requête en développement seulement) ; demandes limitées par adresse IP.
+builder.Services.AddOptions<PasswordResetOptions>()
+    .BindConfiguration(PasswordResetOptions.Section)
+    .Validate(o => string.IsNullOrEmpty(o.PublicBaseUrl) || PasswordResetOptions.IsValidBaseUrl(o.PublicBaseUrl),
+        "PasswordReset:PublicBaseUrl doit être une URL http(s) absolue, sans paramètres.")
+    .Validate(o => o.LinkLifetimeMinutes is >= 5 and <= 1440 && o.MaxRequestsPerWindow >= 1 && o.WindowMinutes >= 1,
+        "PasswordReset : durée du lien entre 5 et 1440 minutes, limite et fenêtre d'au moins 1.")
+    .ValidateOnStart();
+builder.Services.AddOptions<DataProtectionTokenProviderOptions>()
+    .Configure<Microsoft.Extensions.Options.IOptions<PasswordResetOptions>>((o, reset) =>
+        o.TokenLifespan = TimeSpan.FromMinutes(reset.Value.LinkLifetimeMinutes));
+builder.Services.AddScoped<IPasswordResetMailer, PasswordResetMailer>();
+builder.Services.AddRateLimiter(o =>
+{
+    o.AddPolicy(PasswordResetOptions.RateLimitPolicy, ctx =>
+    {
+        // Seuls les envois du formulaire comptent ; l'affichage de la page n'est pas limité
+        if (!HttpMethods.IsPost(ctx.Request.Method)) return System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("lecture");
+        var reset = ctx.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<PasswordResetOptions>>().Value;
+        return System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "inconnue",
+            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = reset.MaxRequestsPerWindow, Window = TimeSpan.FromMinutes(reset.WindowMinutes), QueueLimit = 0
+            });
+    });
+    // Retour au formulaire avec un message localisé, plutôt qu'une page 429 vide
+    o.OnRejected = (context, _) =>
+    {
+        var http = context.HttpContext;
+        http.Response.StatusCode = StatusCodes.Status303SeeOther;
+        http.Response.Headers.Location = http.Request.PathBase + "/Identity/Account/ForgotPassword?limited=true";
+        return ValueTask.CompletedTask;
+    };
+});
 // Avec AddIdentity, les chemins par défaut sont /Account/... (404) : on pointe vers l'area Identity
 builder.Services.ConfigureApplicationCookie(o =>
 {
@@ -244,6 +280,13 @@ app.UseHttpsRedirection();
 app.UseRequestLocalization();
 // /api : 401, 403, 404… sans corps reçoivent un ProblemDetails, comme les erreurs des contrôleurs
 app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseStatusCodePages());
+// Pages de l'app (issue #64) : une réponse d'erreur sans contenu (404, 400…) affiche une page au style de l'app, avec le
+// même code. /api garde ProblemDetails ; le hub SignalR et les points OpenID Connect gardent leurs réponses.
+app.UseWhen(ctx => !ApiProblems.IsApiRequest(ctx.Request)
+                   && !ctx.Request.Path.StartsWithSegments("/hubs")
+                   && !ctx.Request.Path.StartsWithSegments("/connect")
+                   && !ctx.Request.Path.StartsWithSegments("/.well-known"),
+    pages => pages.UseStatusCodePagesWithReExecute("/Home/StatusCode"));
 // Pages « Manage » de l'UI Identity par défaut non proposées (courriel, 2FA…) : 404
 app.UseWhen(ctx => HiddenAccountPages.IsHidden(ctx.Request.Path), hidden => hidden.Run(ctx =>
 {
@@ -252,6 +295,8 @@ app.UseWhen(ctx => HiddenAccountPages.IsHidden(ctx.Request.Path), hidden => hidd
 }));
 app.UseMiddleware<WriterUploadLimitMiddleware>();
 app.UseRouting();
+// Après UseRouting : les politiques sont lues sur la page (ex. [EnableRateLimiting] de ForgotPassword)
+app.UseRateLimiter();
 
 // Le client JavaScript de SignalR envoie le jeton dans la query string (?access_token=) pour les WebSockets
 app.Use(HubAccessToken.CopyToAuthorizationHeader);

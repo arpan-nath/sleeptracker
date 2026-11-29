@@ -30,6 +30,36 @@ dotnet_build:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main"'
 
+# Client React (frontend-react/) : lint ESLint puis build TypeScript + Vite ; une erreur fait échouer le pipeline.
+# Ne tourne que si le client, ses sources de traduction (.resx), les CSS de l'app Razor qu'il importe
+# (wwwroot/css) ou ce fichier changent. Le cache npm est partagé par version de package-lock.json.
+frontend_build:
+  stage: build
+  image: node:24-slim
+  needs: []
+  variables:
+    npm_config_cache: '$CI_PROJECT_DIR/.npm'
+  cache:
+    key:
+      files:
+        - frontend-react/package-lock.json
+    paths:
+      - .npm/
+  script:
+    - cd frontend-react
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npm run lint
+    - npm run build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: &frontend_changes
+        - frontend-react/**/*
+        - backend-dotnet/sleeptracker/sleeptracker/Resources/*.resx
+        - backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/**/*
+        - .gitlab-ci.yml
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes: *frontend_changes
+
 # Bundle de migrations EF (exécutable autonome linux-x64) : applique les migrations à une base sans SDK ni code source.
 # Construit sur les MR (vérifie que les migrations se compilent hors de l'app) et sur main (artefact à déployer).
 migrations_bundle:

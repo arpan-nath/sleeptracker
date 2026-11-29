@@ -41,6 +41,8 @@ public sealed class CreditsControllerTests
             UserId = userId;
             return Task.FromResult(new CreditOverviewDto(10, [], [new(1, "30 crédits", 30, 10)]));
         }
+        public Task<IReadOnlyList<CreditPackageDto>> GetActivePackagesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<CreditPackageDto>>([new(1, "30 crédits", 30, 10)]);
     }
     private static StripeOptions Ready => new() { SecretKey = "sk_test_factice", WebhookSecret = "whsec_factice",
         SuccessUrl = "https://localhost/Credits", CancelUrl = "https://localhost/Credits" };

@@ -16,15 +16,18 @@ public sealed class CreditService(ApplicationDbContext db) : ICreditService
             .Select(t => new CreditTransactionDto(t.Id, t.Type, t.Amount, t.Balance, t.ReferenceId, t.CreatedAt))
             .ToListAsync(cancellationToken);
 
-        var packages = await db.CreditPackages.AsNoTracking()
-            .Where(p => p.IsActive)
-            .OrderBy(p => p.Id)
-            .Select(p => new CreditPackageDto(p.Id, p.Name, p.Credits, p.PriceUsd))
-            .ToListAsync(cancellationToken);
+        var packages = await GetActivePackagesAsync(cancellationToken);
 
         // Même convention que le tableau de bord : dernier solde enregistré, départagé par Id.
         // Le solde et l'historique proviennent de la même lecture, même si un paiement arrive ensuite.
         return new CreditOverviewDto(transactions.FirstOrDefault()?.Balance ?? 0,
-            transactions.AsReadOnly(), packages.AsReadOnly());
+            transactions.AsReadOnly(), packages);
     }
+
+    public async Task<IReadOnlyList<CreditPackageDto>> GetActivePackagesAsync(CancellationToken cancellationToken = default) =>
+        (await db.CreditPackages.AsNoTracking()
+            .Where(p => p.IsActive)
+            .OrderBy(p => p.Id)
+            .Select(p => new CreditPackageDto(p.Id, p.Name, p.Credits, p.PriceUsd))
+            .ToListAsync(cancellationToken)).AsReadOnly();
 }

@@ -103,6 +103,8 @@
 .st-auth__options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 18px; }
 .st-auth__options .st-check { min-height: 0; align-items: center; }
 .st-auth__options .st-check .form-check-input { margin-top: 0; }
+/* « Mot de passe oublié ? » : lien d'action, cible tactile d'au moins 24 px */
+.st-auth__link { display: inline-block; padding-block: 4px; font-weight: 600; text-underline-offset: 3px; }
 
 /* ---------- Bouton principal et notes ---------- */
 .st-auth__submit { width: 100%; min-height: calc(var(--st-touch) + 4px); font-size: 1.05rem; }
@@ -118,6 +120,13 @@
     outline: 2px solid var(--bs-link-color); outline-offset: 3px; border-radius: 4px;
 }
 .st-auth__text { margin: 0 0 20px; color: var(--st-muted); text-wrap: pretty; }
+
+/* ---------- Pages d'erreur (404, erreur inattendue) ---------- */
+.st-auth__code {
+    margin: 0 0 6px; font-size: .875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--st-muted); font-variant-numeric: tabular-nums;
+}
+.st-auth__reference { overflow-wrap: anywhere; font-size: .875rem; }
 
 /* ---------- Messages ---------- */
 .st-status {

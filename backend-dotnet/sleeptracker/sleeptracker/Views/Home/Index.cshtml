@@ -1,6 +1,64 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@* Views/Home/Index.cshtml — page d'accueil « Une nuit » (variante C, issue #59)
+   D'après documentation/templates/home-variantes/c-une-nuit/. Le haut de page est une nuit : en défilant, le ciel passe
+   du crépuscule à l'aube, une horloge avance de 22 h à 7 h et chaque moment montre ce que l'on note.
+   Les règles citées (crédits, forfait, minutes par réveil, fenêtre de régularité) viennent du HomeViewModel.
+   Les valeurs marquées « Exemple » sont des données de démonstration, jamais des chiffres présentés comme réels. *@
+@using System.Globalization
+@using System.Text.Json
+@using sleeptracker.Services.Scoring
+@model HomeViewModel
+@{
+    ViewData["Title"] = Localizer["Home"].Value;
+    var culture = CultureInfo.CurrentCulture;
+    var french = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+
+    // Heure lisible : « 22 h 40 » en français, format court de la langue sinon (10:40 PM, 22:40).
+    // Heure pleine sur 12 h : « 10 PM » plutôt que « 10:00 PM ».
+    var twelveHour = culture.DateTimeFormat.ShortTimePattern.Contains('t');
+    string Clock(int h, int m) => french
+        ? (m == 0 ? $"{h} h" : $"{h} h {m:00}")
+        : new TimeOnly(h, m).ToString(m == 0 && twelveHour ? "h tt" : "t", culture);
+    string Value(int h, int m) => new TimeOnly(h, m).ToString("t", culture);
+    string Iso(int h, int m) => $"{h:00}:{m:00}";
+    string Price(decimal usd) => Localizer["{0} USD", usd.ToString(usd == decimal.Truncate(usd) ? "N0" : "N2", culture)];
+
+    // Nuit d'exemple : 23 h 10 → 6 h 55, 25 min d'endormissement, 3 réveils
+    const int awakenings = 3, latency = 25;
+    var inBed = new TimeSpan(7, 45, 0);
+    var actual = inBed - TimeSpan.FromMinutes(latency + awakenings * Model.MinutesPerAwakening);
+
+    // Journal d'exemple des 14 dernières nuits (coucher, lever), de la plus ancienne à la plus récente
+    (int H, int M, int WH, int WM)[] nights =
+    [
+        (23, 5, 6, 50), (22, 55, 6, 40), (23, 20, 7, 5), (23, 40, 7, 15), (23, 0, 6, 45), (22, 50, 6, 30), (23, 15, 6, 55),
+        (23, 35, 7, 10), (23, 10, 6, 50), (22, 58, 6, 42), (23, 5, 6, 55), (23, 25, 7, 0), (23, 0, 6, 48), (23, 10, 6, 55)
+    ];
+    var nightLabel = Localizer["N-{0}"].Value;
+    string Label(int i) => string.Format(culture, nightLabel, nights.Length - i);
+    var diaryLabel = Localizer["Log of the last {0} nights: bedtime between {1} and {2}, wake-up between {3} and {4}",
+        nights.Length, Clock(22, 50), Clock(23, 40), Clock(6, 30), Clock(7, 15)];
+
+    var signUp = Url.Page("/Account/Register", new { area = "Identity" });
+    var logIn = Url.Page("/Account/Login", new { area = "Identity" });
+    var dashboard = Url.Action("Index", "Dashboard");
+
+    // Textes et données lus par wwwroot/js/pages/home.js
+    var script = JsonSerializer.Serialize(new
+    {
+        lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
+        nightLabel,
+        axis = new[] { Clock(21, 0), Clock(0, 0), Clock(3, 0), Clock(6, 0), Clock(9, 0) },
+        nights = nights.Select(n => new[] { Iso(n.H, n.M), Iso(n.WH, n.WM) })
+    });
 }
+
+@section Styles {
+    @* Fraunces en graisse 500 avec l'axe optique : seule la page d'accueil l'utilise *@
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true"/>
+    <link rel="preload" as="image" href="~/img/home/nuit-22h.webp" asp-append-version="true"/>
+}
+
 @* Après la suppression du compte (Mon compte › Mes données) *@
 @if (TempData["AccountDeleted"] is true)
 {
@@ -9,7 +67,239 @@
     </div>
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="st-home">
+
+    @* ===================== LA NUIT (défilement) ===================== *@
+    <section class="st-night" aria-labelledby="st-night-title" data-st-night>
+        <div class="st-night__stage" aria-hidden="true">
+            <img class="st-night__sky" src="~/img/home/nuit-22h.webp" asp-append-version="true" width="1920" height="1080" alt="" fetchpriority="high" data-st-sky="dusk"/>
+            <img class="st-night__sky st-night__sky--later" src="~/img/home/nuit-03h.webp" asp-append-version="true" width="1920" height="1080" alt="" loading="lazy" data-st-sky="night"/>
+            <img class="st-night__sky st-night__sky--later" src="~/img/home/nuit-07h.webp" asp-append-version="true" width="1920" height="1080" alt="" loading="lazy" data-st-sky="dawn"/>
+            <span class="st-night__veil"></span>
+
+            <div class="st-clock">
+                <ol class="st-clock__ticks list-unstyled">
+                    @foreach (var h in new[] { 22, 23, 0, 1, 2, 3, 4, 5, 6, 7 })
+                    {
+                        <li>@Clock(h, 0)</li>
+                    }
+                </ol>
+                <span class="st-clock__now" data-st-clock><span data-st-clock-text>@Clock(22, 0)</span></span>
+            </div>
+        </div>
+
+        <div class="container-xxl st-night__chapters">
+            <article class="st-chap st-chap--intro" data-st-chap>
+                <h1 class="st-chap__h1" id="st-night-title">
+                    <span class="st-mask"><span>@Localizer["One night,"]</span></span>
+                    <span class="st-mask"><span>@Localizer["from {0} to {1}.", Clock(22, 0), Clock(7, 0)]</span></span>
+                </h1>
+                <p class="st-chap__lead" data-st-intro>
+                    @Localizer["SleepTrack follows your nights without a sensor: you note a few landmarks, it calculates a score from 0 to 100 and shows you what changes."]
+                </p>
+                <div class="st-chap__actions" data-st-intro>
+                    @if (Model.IsAuthenticated)
+                    {
+                        <a class="btn btn-st btn-lg" href="@dashboard">@Localizer["Open my dashboard"]</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-st btn-lg" href="@signUp">@Localizer["Start for free"]</a>
+                    }
+                    <a class="st-chap__link" href="#st-chap-evening">
+                        @Localizer["Go through the night"]
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                    </a>
+                </div>
+            </article>
+
+            <article class="st-chap" id="st-chap-evening" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="@Iso(22, 40)">@Clock(22, 40)</time> @Localizer["Before bed"]</h2>
+                <p class="st-chap__text">@Localizer["Your day weighs on your night. In a few seconds, you note six habits."]</p>
+                <dl class="st-chap__data">
+                    <div><dt>@Localizer["Last caffeine"]</dt><dd>@Value(14, 30)</dd></div>
+                    <div><dt>@Localizer["Screens before bed"]</dt><dd>@Localizer["{0} min", 45]</dd></div>
+                    <div><dt>@Localizer["Stress"]</dt><dd>4/10</dd></div>
+                </dl>
+                <p class="st-chap__note">@Localizer["Habit score {0}/100, for information only", 68] <span class="st-sample">@Localizer["Example"]</span></p>
+            </article>
+
+            <article class="st-chap" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="@Iso(23, 10)">@Clock(23, 10)</time> @Localizer["Bedtime"]</h2>
+                <p class="st-chap__text">@Localizer["You note the time you went to bed and how long it took you to fall asleep. An honest estimate is enough."]</p>
+                <dl class="st-chap__data">
+                    <div><dt>@Localizer["Bedtime"]</dt><dd>@Value(23, 10)</dd></div>
+                    <div><dt>@Localizer["Time to fall asleep"]</dt><dd>@Localizer["{0} min", latency]</dd></div>
+                </dl>
+            </article>
+
+            <article class="st-chap" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="@Iso(3, 12)">@Clock(3, 12)</time> @Localizer["Awakenings"]</h2>
+                <p class="st-chap__text">@Localizer["Each awakening counts for {0} minutes. It often explains a long but tiring night.", Model.MinutesPerAwakening]</p>
+                <dl class="st-chap__data">
+                    <div><dt>@Localizer["Awakenings"]</dt><dd>@awakenings × @Localizer["{0} min", Model.MinutesPerAwakening]</dd></div>
+                </dl>
+            </article>
+
+            <article class="st-chap" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="@Iso(6, 55)">@Clock(6, 55)</time> @Localizer["Wake-up time"]</h2>
+                <p class="st-chap__text">@Localizer["One minute to say how you slept, and how you feel."]</p>
+                <dl class="st-chap__data">
+                    <div><dt>@Localizer["Wake-up time"]</dt><dd>@Value(6, 55)</dd></div>
+                    <div><dt>@Localizer["Sleep quality"]</dt><dd>7/10</dd></div>
+                    <div><dt>@Localizer["Feeling on waking"]</dt><dd>6/10</dd></div>
+                </dl>
+            </article>
+
+            <article class="st-chap st-chap--score" data-st-chap>
+                <h2 class="st-chap__title"><time datetime="@Iso(7, 0)">@Clock(7, 0)</time> @Localizer["Your score"]</h2>
+                <p class="st-score"><span data-st-count="74">74</span><small>/@SleepScoreCalculator.MaxTotalScore</small> <span class="st-sample">@Localizer["Example"]</span></p>
+                <dl class="st-score__parts">
+                    <div><dt>@Localizer["Duration"]</dt><dd>31/@SleepScoreCalculator.MaxDurationPoints</dd></div>
+                    <div><dt>@Localizer["Quality"]</dt><dd>24/@SleepScoreCalculator.MaxQualityPoints</dd></div>
+                    <div><dt>@Localizer["Routine"]</dt><dd>19/@SleepScoreCalculator.MaxRoutinePoints</dd></div>
+                </dl>
+                <p class="st-chap__text">
+                    @Localizer["Actual duration: {0} in bed − {1} − {2} × {3} =", Localizer["{0} h {1:00}", inBed.Hours, inBed.Minutes],
+                        Localizer["{0} min", latency], awakenings, Localizer["{0} min", Model.MinutesPerAwakening]]
+                    <strong>@Localizer["{0} h {1:00}", actual.Hours, actual.Minutes]</strong>.
+                    @Localizer["Your dashboard shows the new score right away, without reloading the page."]
+                </p>
+            </article>
+        </div>
+    </section>
+
+    @* ===================== AU FIL DES SEMAINES ===================== *@
+    <section class="st-csec" aria-labelledby="st-weeks-title">
+        <div class="container-xxl">
+            <div class="st-weeks">
+                <div class="st-weeks__copy">
+                    <h2 class="st-csec__title" id="st-weeks-title">@Localizer["Over the weeks, regularity shows."]</h2>
+                    <p class="st-csec__lead">
+                        @Localizer["Over 7, 30 or 90 days, your trends show what is moving. Regularity counts for {0} points: it measures how much your bedtimes and wake-up times vary over {1} days.",
+                            SleepScoreCalculator.MaxRoutinePoints, Model.RoutineWindowDays]
+                    </p>
+                </div>
+                <figure class="st-diary">
+                    <svg class="st-diary__svg" viewBox="0 0 640 300" role="img" aria-label="@diaryLabel" data-st-diary>
+                        <g class="st-diary__grid" data-st-diary-grid></g>
+                        <g class="st-diary__rows" data-st-diary-rows></g>
+                    </svg>
+                    <figcaption class="st-diary__cap"><span class="st-sample">@Localizer["Sample data"]</span> @Localizer["Each line is a night, from bedtime to wake-up."]</figcaption>
+                    <details class="st-diary__data">
+                        <summary>@Localizer["Show the data"]</summary>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                <tr>
+                                    <th scope="col">@Localizer["Night"]</th>
+                                    <th scope="col">@Localizer["Bedtime"]</th>
+                                    <th scope="col">@Localizer["Wake-up time"]</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @for (var i = 0; i < nights.Length; i++)
+                                {
+                                    <tr>
+                                        <th scope="row">@Label(i)</th>
+                                        <td>@Value(nights[i].H, nights[i].M)</td>
+                                        <td>@Value(nights[i].WH, nights[i].WM)</td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    @* ===================== RAPPORTS ET CRÉDITS ===================== *@
+    <section class="st-csec st-csec--band" id="tarifs" aria-labelledby="st-plans-title">
+        <div class="container-xxl">
+            <h2 class="st-csec__title st-csec__title--center" id="st-plans-title">@Localizer["Tracking is free. Reports are paid with credits."]</h2>
+            <div class="st-plans">
+                <div class="st-plans__col">
+                    <h3 class="st-plans__name">@Localizer["Free"]</h3>
+                    <p class="st-plans__price">@Price(0)</p>
+                    <ul class="st-plans__list">
+                        <li>@Localizer["Sleep and habit tracking"]</li>
+                        <li>@Localizer["Score and dashboard over 7, 30 or 90 days"]</li>
+                        <li>@Localizer["Articles and equipment"]</li>
+                        <li><strong>@Localizer["{0} credits offered at sign-up", Model.FreeCredits]</strong></li>
+                    </ul>
+                </div>
+                <div class="st-plans__col">
+                    @if (Model.Package is { } package)
+                    {
+                        <h3 class="st-plans__name">@Localizer["{0} credits", package.Credits]</h3>
+                        <p class="st-plans__price">@Price(package.PriceUsd)</p>
+                    }
+                    else
+                    {
+                        <h3 class="st-plans__name">@Localizer["Premium reports"]</h3>
+                    }
+                    <ul class="st-plans__list">
+                        <li>@Localizer["1 credit = 1 report over the period of your choice"]</li>
+                        <li>@Localizer["Score breakdown, trends, recommendations"]</li>
+                        <li>@Localizer["As a PDF or by email, with a summary written by AI"]</li>
+                        <li>@Localizer["Secure payment with Stripe"]</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center">
+                @if (Model.IsAuthenticated)
+                {
+                    <a class="btn btn-st btn-lg" asp-controller="Credits" asp-action="Index">@Localizer["See my credits"]</a>
+                }
+                else
+                {
+                    <a class="btn btn-st btn-lg" href="@signUp">@Localizer["Create my account"]</a>
+                }
+            </div>
+        </div>
+    </section>
+
+    @* ===================== ARTICLES ET MATÉRIEL ===================== *@
+    <nav class="st-csec st-csec--tight" aria-label="@Localizer["To go further"]">
+        <div class="container-xxl">
+            <ul class="st-more list-unstyled">
+                <li><a class="st-more__link" asp-controller="Articles" asp-action="Index"><span class="st-more__name">@Localizer["Articles"]</span><span class="st-more__text">@Localizer["Understanding sleep, without jargon."]</span></a></li>
+                <li><a class="st-more__link" asp-controller="Equipment" asp-action="Index"><span class="st-more__name">@Localizer["Equipment"]</span><span class="st-more__text">@Localizer["A selection for the bedroom, with affiliate links clearly marked."]</span></a></li>
+            </ul>
+        </div>
+    </nav>
+
+    @* ===================== APPEL FINAL (aube) ===================== *@
+    <section class="st-dawn" aria-labelledby="st-dawn-title">
+        <div class="container-xxl st-dawn__inner">
+            @if (Model.IsAuthenticated)
+            {
+                <h2 class="st-dawn__title" id="st-dawn-title">@Localizer["Tonight, note your habits. Tomorrow morning, your score will be waiting."]</h2>
+                <div class="st-dawn__actions">
+                    <a class="btn btn-st btn-lg" asp-controller="Tracking" asp-action="Index">@Localizer["Record my night"]</a>
+                </div>
+            }
+            else
+            {
+                <h2 class="st-dawn__title" id="st-dawn-title">@Localizer["Try it tonight. Tomorrow morning, you will have your score."]</h2>
+                <div class="st-dawn__actions">
+                    <a class="btn btn-st btn-lg" href="@signUp">@Localizer["Start for free"]</a>
+                    <a class="btn btn-st-ghost btn-lg" href="@logIn">@Localizer["I already have an account"]</a>
+                </div>
+            }
+        </div>
+    </section>
+
+    <p class="container-xxl st-disclaimer">
+        @Localizer["SleepTrack provides tracking and information, never a medical diagnosis."]
+        @Localizer["If you have a sleep disorder, consult a health professional."]
+    </p>
 </div>
+
+<script type="application/json" id="st-home-text">@Html.Raw(script)</script>
+
+@section Scripts {
+    <script src="~/js/pages/home.js" asp-append-version="true"></script>
+}
