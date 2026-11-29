@@ -11,7 +11,6 @@
     } catch {
         return;
     }
-    const live = document.querySelector("[data-st-score-live]");
 
     const time = new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" });
 
@@ -35,7 +34,9 @@
     }
 
     // « Scores mis à jour. », ou « Score mis à jour à 07:42. » quand le texte attend une heure ({0})
+    // Statut relu à chaque annonce : une page qui se redessine (tableau de bord) peut l'avoir remplacé ou ajouté
     function announce(calculatedAt) {
+        const live = document.querySelector("[data-st-score-live]");
         if (!live) return;
         const date = new Date(calculatedAt);
         const message = text.updated.replace("{0}", Number.isNaN(date.getTime()) ? "" : time.format(date));

@@ -21,6 +21,7 @@
     string Nights(int count) => count == 1 ? Localizer["{0} night", count] : Localizer["{0} nights", count];
     string Number(decimal? value) => value?.ToString("0.#", CultureInfo.CurrentCulture) ?? "—";
 
+    const string ChartJsUrl = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
     var hasData = Model.TotalNights > 0;
     var hasPeriodNights = Model.Summary.Nights > 0;
     var latest = Model.LatestScore;
@@ -58,8 +59,9 @@
         tipDuration = Localizer["{0} of sleep"].Value,
         tipScore = Localizer["Score: {0}/100"].Value,
         tipRoutine = Localizer["Bedtime {0} · Wake-up {1}"].Value,
-        nightOf = Localizer["Night of {0}."].Value,
-        updatedAt = Localizer["Score updated at {0}."].Value
+        updatedAt = Localizer["Score updated at {0}."].Value,
+        // Chargé à la volée si la première nuit arrive en direct (état vide sans graphiques)
+        chartJs = ChartJsUrl
     });
 }
 
@@ -436,7 +438,7 @@
 @section Scripts {
     @if (hasPeriodNights)
     {
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+        <script src="@ChartJsUrl" crossorigin="anonymous"></script>
     }
     <script src="~/js/pages/dashboard.js" asp-append-version="true"></script>
     <partial name="_ScoreLive"/>
