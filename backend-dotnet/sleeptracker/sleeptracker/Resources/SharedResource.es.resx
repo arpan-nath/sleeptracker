@@ -448,6 +448,66 @@
   <data name="Remember me" xml:space="preserve">
     <value>Recordarme</value>
   </data>
+  <data name="Forgot your password?" xml:space="preserve">
+    <value>¿Olvidó su contraseña?</value>
+  </data>
+  <data name="No worries, we will help you choose a new one." xml:space="preserve">
+    <value>No se preocupe, le ayudamos a elegir una nueva.</value>
+  </data>
+  <data name="Enter the email address of your account. If it exists, we will send you a link to choose a new password." xml:space="preserve">
+    <value>Introduzca el correo electrónico de su cuenta. Si existe, le enviaremos un enlace para elegir una nueva contraseña.</value>
+  </data>
+  <data name="Send the link" xml:space="preserve">
+    <value>Enviar el enlace</value>
+  </data>
+  <data name="Back to log in" xml:space="preserve">
+    <value>Volver al inicio de sesión</value>
+  </data>
+  <data name="Too many requests from this connection. Try again in {0} minutes." xml:space="preserve">
+    <value>Demasiadas solicitudes desde esta conexión. Vuelva a intentarlo en {0} minutos.</value>
+  </data>
+  <data name="Check your inbox" xml:space="preserve">
+    <value>Revise su bandeja de entrada</value>
+  </data>
+  <data name="If an account uses this address, we just sent it a link to choose a new password." xml:space="preserve">
+    <value>Si una cuenta usa esta dirección, acabamos de enviarle un enlace para elegir una nueva contraseña.</value>
+  </data>
+  <data name="The link expires in {0} minutes. No email? Check your spam folder or ask for a new link." xml:space="preserve">
+    <value>El enlace caduca en {0} minutos. ¿No recibió el correo? Revise la carpeta de correo no deseado o solicite un nuevo enlace.</value>
+  </data>
+  <data name="Ask for a new link" xml:space="preserve">
+    <value>Solicitar un nuevo enlace</value>
+  </data>
+  <data name="Choose a new password" xml:space="preserve">
+    <value>Elegir una nueva contraseña</value>
+  </data>
+  <data name="Enter the email address of your account, then your new password." xml:space="preserve">
+    <value>Introduzca el correo electrónico de su cuenta y luego su nueva contraseña.</value>
+  </data>
+  <data name="Save the new password" xml:space="preserve">
+    <value>Guardar la nueva contraseña</value>
+  </data>
+  <data name="This link is invalid or has expired. Ask for a new one." xml:space="preserve">
+    <value>Este enlace no es válido o ha caducado. Solicite uno nuevo.</value>
+  </data>
+  <data name="Password changed" xml:space="preserve">
+    <value>Contraseña cambiada</value>
+  </data>
+  <data name="You can now log in with your new password." xml:space="preserve">
+    <value>Ya puede iniciar sesión con su nueva contraseña.</value>
+  </data>
+  <data name="Reset your SleepTrack password" xml:space="preserve">
+    <value>Restablezca su contraseña de SleepTrack</value>
+  </data>
+  <data name="Someone asked to reset the password of your SleepTrack account. To choose a new password, open this link:" xml:space="preserve">
+    <value>Alguien solicitó restablecer la contraseña de su cuenta de SleepTrack. Para elegir una nueva contraseña, abra este enlace:</value>
+  </data>
+  <data name="This link expires in {0} minutes and works only once." xml:space="preserve">
+    <value>Este enlace caduca en {0} minutos y solo sirve una vez.</value>
+  </data>
+  <data name="If you did not ask for this, ignore this email: your password stays the same." xml:space="preserve">
+    <value>Si no lo solicitó, ignore este correo: su contraseña no cambia.</value>
+  </data>
   <data name="No account yet?" xml:space="preserve">
     <value>¿Aún no tiene cuenta?</value>
   </data>

@@ -448,6 +448,66 @@
   <data name="Remember me" xml:space="preserve">
     <value>Remember me</value>
   </data>
+  <data name="Forgot your password?" xml:space="preserve">
+    <value>Forgot your password?</value>
+  </data>
+  <data name="No worries, we will help you choose a new one." xml:space="preserve">
+    <value>No worries, we will help you choose a new one.</value>
+  </data>
+  <data name="Enter the email address of your account. If it exists, we will send you a link to choose a new password." xml:space="preserve">
+    <value>Enter the email address of your account. If it exists, we will send you a link to choose a new password.</value>
+  </data>
+  <data name="Send the link" xml:space="preserve">
+    <value>Send the link</value>
+  </data>
+  <data name="Back to log in" xml:space="preserve">
+    <value>Back to log in</value>
+  </data>
+  <data name="Too many requests from this connection. Try again in {0} minutes." xml:space="preserve">
+    <value>Too many requests from this connection. Try again in {0} minutes.</value>
+  </data>
+  <data name="Check your inbox" xml:space="preserve">
+    <value>Check your inbox</value>
+  </data>
+  <data name="If an account uses this address, we just sent it a link to choose a new password." xml:space="preserve">
+    <value>If an account uses this address, we just sent it a link to choose a new password.</value>
+  </data>
+  <data name="The link expires in {0} minutes. No email? Check your spam folder or ask for a new link." xml:space="preserve">
+    <value>The link expires in {0} minutes. No email? Check your spam folder or ask for a new link.</value>
+  </data>
+  <data name="Ask for a new link" xml:space="preserve">
+    <value>Ask for a new link</value>
+  </data>
+  <data name="Choose a new password" xml:space="preserve">
+    <value>Choose a new password</value>
+  </data>
+  <data name="Enter the email address of your account, then your new password." xml:space="preserve">
+    <value>Enter the email address of your account, then your new password.</value>
+  </data>
+  <data name="Save the new password" xml:space="preserve">
+    <value>Save the new password</value>
+  </data>
+  <data name="This link is invalid or has expired. Ask for a new one." xml:space="preserve">
+    <value>This link is invalid or has expired. Ask for a new one.</value>
+  </data>
+  <data name="Password changed" xml:space="preserve">
+    <value>Password changed</value>
+  </data>
+  <data name="You can now log in with your new password." xml:space="preserve">
+    <value>You can now log in with your new password.</value>
+  </data>
+  <data name="Reset your SleepTrack password" xml:space="preserve">
+    <value>Reset your SleepTrack password</value>
+  </data>
+  <data name="Someone asked to reset the password of your SleepTrack account. To choose a new password, open this link:" xml:space="preserve">
+    <value>Someone asked to reset the password of your SleepTrack account. To choose a new password, open this link:</value>
+  </data>
+  <data name="This link expires in {0} minutes and works only once." xml:space="preserve">
+    <value>This link expires in {0} minutes and works only once.</value>
+  </data>
+  <data name="If you did not ask for this, ignore this email: your password stays the same." xml:space="preserve">
+    <value>If you did not ask for this, ignore this email: your password stays the same.</value>
+  </data>
   <data name="No account yet?" xml:space="preserve">
     <value>No account yet?</value>
   </data>
