@@ -1,0 +1,9 @@
+@model sleeptracker.DTOs.Admin.AdminUserDetailDto
+@{ Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Suspend account"].Value; }
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" /> }
+<div class="st-user-admin"><header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Suspend account"]</h1></header>
+<section class="st-user-admin__panel" aria-labelledby="suspend-user"><h2 class="st-user-admin__heading" id="suspend-user">@Model.User.Email</h2>
+<p>@Localizer["This account will no longer be able to sign in. Existing access will be refused on the next protected request. You can reactivate it later."]</p>
+<form method="post" asp-action="Status" asp-route-id="@Model.User.Id" class="st-user-admin__actions"><input type="hidden" name="suspended" value="true" />
+<button type="submit" class="btn btn-st">@Localizer["Confirm suspension"]</button><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@Model.User.Id">@Localizer["Cancel"]</a></form>
+</section></div>

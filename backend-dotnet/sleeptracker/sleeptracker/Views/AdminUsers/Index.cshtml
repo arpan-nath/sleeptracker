@@ -1,0 +1,35 @@
+@model sleeptracker.DTOs.Admin.AdminUserPageDto
+@{ Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Manage users"].Value; }
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" /> }
+<div class="st-user-admin">
+    <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Manage users"]</h1>
+        <p class="st-admin__intro">@Localizer["Find accounts and manage their access. Every change is recorded."]</p></header>
+    <form method="get" asp-action="Index" class="st-user-admin__panel mb-4">
+        <label class="form-label" for="user-search">@Localizer["Search by email"]</label>
+        <div class="d-flex flex-wrap gap-3"><input class="form-control flex-grow-1 w-auto" type="search" id="user-search" name="search" value="@Model.Search" maxlength="256" />
+            <button type="submit" class="btn btn-st">@Localizer["Search"]</button>
+            @if (Model.Search.Length > 0) { <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear search"]</a> }
+        </div>
+    </form>
+    <p class="st-user-admin__meta">@Localizer["{0} accounts found", Model.Total]</p>
+    @if (Model.Users.Count == 0) { <p class="st-user-admin__panel">@Localizer["No accounts match this email. Try another search."]</p> }
+    else
+    {
+        <ul class="list-unstyled st-user-admin__list">
+        @foreach (var user in Model.Users)
+        {
+            <li class="st-user-admin__row">
+                <h2 class="st-user-admin__heading"><a asp-action="Details" asp-route-id="@user.Id">@user.Email</a></h2>
+                <p class="st-user-admin__meta">@Localizer[user.Status.ToString()]</p>
+                <p>@Localizer["Roles"]: @(user.Roles.Count == 0 ? Localizer["No roles"].Value : string.Join(", ", user.Roles.Select(role => Localizer[role].Value)))</p>
+                <a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@user.Id" aria-label="@Localizer["Manage {0}", user.Email]">@Localizer["Manage account"]</a>
+            </li>
+        }
+        </ul>
+    }
+    <nav class="st-user-admin__actions mt-4" aria-label="@Localizer["Pagination"]">
+        @if (Model.Page > 1) { <a class="btn btn-st-ghost" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page-1)">@Localizer["Previous page"]</a> }
+        <span class="st-user-admin__number">@Localizer["Page {0} of {1}", Model.Page, Model.PageCount]</span>
+        @if (Model.Page < Model.PageCount) { <a class="btn btn-st-ghost" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page+1)">@Localizer["Next page"]</a> }
+    </nav>
+</div>

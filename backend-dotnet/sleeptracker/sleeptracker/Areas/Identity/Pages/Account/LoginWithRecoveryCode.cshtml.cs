@@ -27,7 +27,7 @@ public class LoginWithRecoveryCodeModel(SignInManager<AppUser> signIn, UserManag
     public async Task<IActionResult> OnPostAsync()
     {
         var user = await signIn.GetTwoFactorAuthenticationUserAsync();
-        if (user is null) return RedirectToPage("./Login");
+        if (user is null || user.Status != sleeptracker.Enums.AccountStatus.Active) return RedirectToPage("./Login");
 
         var code = (RecoveryCode ?? string.Empty).Replace(" ", string.Empty);
         if (code.Length == 0) return Invalid("Enter one of your recovery codes.");

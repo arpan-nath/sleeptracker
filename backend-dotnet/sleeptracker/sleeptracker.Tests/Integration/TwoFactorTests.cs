@@ -18,6 +18,31 @@ public sealed partial class TwoFactorTests(ApiFactory factory) : IClassFixture<A
     private const string Manage = "/Identity/Account/Manage";
 
     [Fact]
+    public async Task Suspension_entre_les_deux_facteurs_refuse_code_et_recuperation()
+    {
+        var (client, userId, email) = await SignedInAsync();
+        var (key, codes) = await EnableAsync(client);
+        using var browser = Browser();
+        await LogInAsync(browser, email);
+        var page = await browser.GetStringAsync("/Identity/Account/LoginWith2fa");
+        using (var db = factory.NewDb())
+        {
+            var user = await db.Users.SingleAsync(u => u.Id == userId);
+            user.Status = sleeptracker.Enums.AccountStatus.Suspended;
+            await db.SaveChangesAsync();
+        }
+        var result = await browser.PostAsync("/Identity/Account/LoginWith2fa", Form(page, new() { ["Code"] = Totp(key) }));
+        Assert.Equal(HttpStatusCode.Redirect, result.StatusCode);
+        Assert.Equal("/Identity/Account/Login", result.Headers.Location?.OriginalString);
+        result = await browser.PostAsync("/Identity/Account/LoginWithRecoveryCode", Form(page, new() { ["RecoveryCode"] = codes[0] }));
+        Assert.Equal("/Identity/Account/Login", result.Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.Redirect, (await browser.GetAsync("/Dashboard")).StatusCode);
+        using var scope = factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        Assert.Equal(10, await users.CountRecoveryCodesAsync((await users.FindByIdAsync(userId))!));
+    }
+
+    [Fact]
     public async Task Activer_avec_un_code_valide_affiche_les_codes_de_recuperation_une_seule_fois()
     {
         var (client, userId, _) = await SignedInAsync();

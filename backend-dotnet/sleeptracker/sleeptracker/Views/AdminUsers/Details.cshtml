@@ -1,0 +1,43 @@
+@model sleeptracker.DTOs.Admin.AdminUserDetailDto
+@{ Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Manage account"].Value;
+    var status = TempData["AdminUserStatus"] as string;
+    string[] messages = ["User updated. The change has been recorded.", "No change was needed.", "This account changed in the meantime. Check its current state and try again.", "This change is not available for this account."];
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" /> }
+<div class="st-user-admin">
+    <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Manage account"]</h1><p class="st-user-admin__slug">@Model.User.Email</p></header>
+    @if (status is not null && messages.Contains(status)) { <p class="st-user-admin__notice" role="status">@Localizer[status]</p> }
+    <section class="st-user-admin__panel mb-4" aria-labelledby="account-status">
+        <h2 id="account-status" class="st-user-admin__heading">@Localizer["Account status"]</h2>
+        <p>@Localizer[Model.User.Status.ToString()]</p>
+        @if (Model.CanChangeStatus)
+        {
+            if (Model.User.Status == sleeptracker.Enums.AccountStatus.Active) { <a class="btn btn-st-ghost" asp-action="Suspend" asp-route-id="@Model.User.Id">@Localizer["Suspend account"]</a> }
+            else { <form method="post" asp-action="Status" asp-route-id="@Model.User.Id"><input type="hidden" name="suspended" value="false" /><button class="btn btn-st" type="submit">@Localizer["Reactivate account"]</button></form> }
+        }
+        else { <p class="st-user-admin__help">@Localizer["You cannot change this account status."]</p> }
+    </section>
+    <section class="st-user-admin__panel mb-4" aria-labelledby="account-roles">
+        <h2 id="account-roles" class="st-user-admin__heading">@Localizer["Roles"]</h2>
+        <p>@(Model.User.Roles.Count == 0 ? Localizer["No roles"].Value : string.Join(", ", Model.User.Roles.Select(role => Localizer[role].Value)))</p>
+        @if (Model.EditableRoles.Count > 0)
+        {
+            <p class="st-user-admin__help">@Localizer["Role changes end existing browser sessions. The user must sign in again."]</p>
+            <ul class="list-unstyled mb-0">
+            @foreach (var role in Model.EditableRoles)
+            {
+                var assigned = Model.User.Roles.Contains(role);
+                <li class="st-user-admin__row d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <span>@Localizer[role]</span>
+                    <form method="post" asp-action="Role" asp-route-id="@Model.User.Id">
+                        <input type="hidden" name="role" value="@role" /><input type="hidden" name="assigned" value="@(!assigned ? "true" : "false")" />
+                        <button class="btn btn-st-ghost" type="submit" aria-label="@Localizer[assigned ? "Remove role {0}" : "Assign role {0}", Localizer[role].Value]">@Localizer[assigned ? "Remove role" : "Assign role"]</button>
+                    </form>
+                </li>
+            }
+            </ul>
+        }
+        else { <p class="st-user-admin__help">@Localizer["You cannot change this account's roles."]</p> }
+    </section>
+    <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Back to users"]</a>
+</div>

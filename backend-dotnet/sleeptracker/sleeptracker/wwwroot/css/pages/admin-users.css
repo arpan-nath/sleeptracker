@@ -1,0 +1,27 @@
+/* Gestion des utilisateurs : extension du système admin, sans dépendance JavaScript. */
+.st-user-admin { min-width: 0; }
+.st-user-admin__panel { padding: var(--st-card-pad); background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); }
+.st-user-admin__heading { font-size: 1.2rem; font-weight: 700; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.st-user-admin__list { margin: 0; }
+.st-user-admin__row { padding-block: 1.5rem; border-bottom: 1px solid var(--st-control-border); }
+.st-user-admin__row:first-child { padding-top: 0; }
+.st-user-admin__details { min-width: 0; }
+.st-user-admin__slug { overflow-wrap: anywhere; color: var(--st-muted); margin-bottom: .5rem; }
+.st-user-admin__meta { font-size: .875rem; color: var(--st-muted); }
+.st-user-admin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.st-user-admin .btn { min-height: var(--st-touch); white-space: normal; }
+.st-user-admin__public { padding: .75rem .25rem; }
+.st-user-admin__notice { border: 1px solid var(--st-control-border); background: var(--st-soft); border-radius: var(--st-card-radius); padding: 1.25rem; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+.st-user-admin__help { font-size: .875rem; color: var(--st-muted); margin-block: .5rem; }
+.st-user-admin__error { color: var(--bs-danger-text-emphasis); display: block; font-size: .875rem; }
+.st-user-admin .form-control, .st-user-admin .form-select { border-color: var(--st-control-border); min-height: var(--st-control-h); }
+.st-user-admin .form-label { font-weight: 600; }
+.st-user-admin textarea { resize: vertical; }
+.st-user-admin a { color: var(--st-brand-strong); text-underline-offset: .2em; }
+[data-bs-theme="dark"] .st-user-admin a:not(.btn) { color: var(--bs-link-color); }
+.st-user-admin a.btn-st { color: var(--bs-btn-color); }
+.st-user-admin a.btn-st-ghost { color: var(--bs-body-color); }
+.st-user-admin :is(a, button, input, textarea, select):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 3px; }
+.st-user-admin [aria-invalid="true"] { border-color: var(--bs-danger-text-emphasis); }
+
+.st-user-admin__number { font-variant-numeric: tabular-nums; }
