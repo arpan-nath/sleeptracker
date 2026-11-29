@@ -68,6 +68,32 @@ const toRequest = (form: FormValues): SleepEntryRequest => ({
   notes: form.notes.trim() === '' ? null : form.notes,
 })
 
+/**
+ * Champs laissés vides : signalés avant l'envoi, avec les messages de SleepEntryInputModel (vue Razor). Envoyé à l'API,
+ * un champ entier vide produit une erreur de conversion JSON technique et non traduite. Le reste (bornes, date future,
+ * durée impossible, date déjà saisie) est vérifié par le serveur.
+ */
+const requiredMessages: Record<Exclude<Field, 'notes'>, MessageKey> = {
+  date: 'Enter the date of the night.',
+  bedtime: 'Enter your bedtime.',
+  wakeTime: 'Enter your wake-up time.',
+  sleepOnsetMinutes: 'Enter how long it took you to fall asleep, between 0 and 300 minutes.',
+  awakenings: 'Enter the number of awakenings, between 0 and 20.',
+  qualityRating: 'Rate your sleep quality from 1 to 10.',
+  refreshmentRating: 'Rate how rested you felt from 1 to 10.',
+}
+
+function missingFields(form: FormValues, t: (key: MessageKey) => string): Errors | null {
+  const fields: Partial<Record<Field, string>> = {}
+  for (const field of Object.keys(requiredMessages) as Array<keyof typeof requiredMessages>) {
+    const value = form[field]
+    if (value === null || String(value).trim() === '') fields[field] = t(requiredMessages[field])
+  }
+  return Object.keys(fields).length === 0
+    ? null
+    : { fields, form: [t('The night was not saved. Check the fields marked below.')] }
+}
+
 /** Date locale du navigateur, si « aujourd'hui » de l'utilisateur (son fuseau) n'a pas pu être lu sur le serveur. */
 function browserToday(): string {
   const d = new Date()
@@ -246,6 +272,13 @@ export default function Tracking() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (saving) return
+    const missing = missingFields(form, (key) => i18n.t(key))
+    if (missing) {
+      setStatus(null)
+      setErrors(missing)
+      setFocusErrors((n) => n + 1)
+      return
+    }
     setSaving(true)
     setStatus(null)
     try {

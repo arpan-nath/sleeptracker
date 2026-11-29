@@ -32,7 +32,7 @@ export interface SleepEntryRequest {
   date: string
   bedtime: string
   wakeTime: string
-  /** null quand le champ est vide : le serveur renvoie alors une erreur sur ce champ. */
+  /** null quand le champ est vide (le formulaire le signale avant tout envoi). */
   sleepOnsetMinutes: number | null
   awakenings: number | null
   qualityRating: number | null
