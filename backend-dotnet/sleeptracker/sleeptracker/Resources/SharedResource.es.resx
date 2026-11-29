@@ -1716,6 +1716,15 @@
   <data name="Decision" xml:space="preserve"><value>Decisión</value></data>
   <data name="Accepting grants the writer role. Either decision deletes the CV and cannot be changed here." xml:space="preserve"><value>Aceptar asigna el rol de redactor. Cualquier decisión elimina el CV y no puede cambiarse aquí.</value></data>
   <data name="Accept application" xml:space="preserve"><value>Aceptar solicitud</value></data>
+  <data name="The decision has been recorded and the applicant's CV has been deleted." xml:space="preserve">
+    <value>La decisión se ha registrado y el CV del candidato se ha eliminado.</value>
+  </data>
+  <data name="This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here." xml:space="preserve">
+    <value>Esta cuenta recibirá el rol de redactor y tendrá que volver a iniciar sesión. El CV privado se eliminará. Esta decisión no se podrá cambiar aquí.</value>
+  </data>
+  <data name="Confirm acceptance" xml:space="preserve">
+    <value>Confirmar la aceptación</value>
+  </data>
   <data name="Required when rejecting, up to 2000 characters. The applicant will see this reason." xml:space="preserve"><value>Obligatorio para rechazar, hasta 2000 caracteres. El solicitante verá este motivo.</value></data>
   <data name="Reject application" xml:space="preserve"><value>Rechazar solicitud</value></data>
   <data name="Back to applications" xml:space="preserve"><value>Volver a solicitudes</value></data>

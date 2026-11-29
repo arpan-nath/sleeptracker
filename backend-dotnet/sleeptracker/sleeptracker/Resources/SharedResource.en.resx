@@ -1716,6 +1716,15 @@
   <data name="Decision" xml:space="preserve"><value>Decision</value></data>
   <data name="Accepting grants the writer role. Either decision deletes the CV and cannot be changed here." xml:space="preserve"><value>Accepting grants the writer role. Either decision deletes the CV and cannot be changed here.</value></data>
   <data name="Accept application" xml:space="preserve"><value>Accept application</value></data>
+  <data name="The decision has been recorded and the applicant's CV has been deleted." xml:space="preserve">
+    <value>The decision has been recorded and the applicant's CV has been deleted.</value>
+  </data>
+  <data name="This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here." xml:space="preserve">
+    <value>This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here.</value>
+  </data>
+  <data name="Confirm acceptance" xml:space="preserve">
+    <value>Confirm acceptance</value>
+  </data>
   <data name="Required when rejecting, up to 2000 characters. The applicant will see this reason." xml:space="preserve"><value>Required when rejecting, up to 2000 characters. The applicant will see this reason.</value></data>
   <data name="Reject application" xml:space="preserve"><value>Reject application</value></data>
   <data name="Back to applications" xml:space="preserve"><value>Back to applications</value></data>
