@@ -24,6 +24,8 @@ Ouvrir <http://localhost:5173/app/>. Le client se connecte par OpenID Connect (a
 
 Le client est servi sous `/app/`. Tout autre chemin (`/api`, `/hubs/score`, `/Identity/...`, `/Tracking`…) est relayé par Vite vers l'app ASP.NET. Le navigateur ne voit donc qu'une seule origine : la connexion, l'échange du code et l'API fonctionnent sans CORS, et les liens vers les pages Razor marchent tels quels. Pour une autre adresse de l'app : `SLEEPTRACK_BACKEND=http://localhost:5000 npm run dev`.
 
+**Depuis Visual Studio, choisir le profil de lancement `http`** (liste à côté du bouton ▶), pas `https`. Avec le profil `https`, l'app redirige `http://localhost:5175` vers `https://localhost:7073` (`UseHttpsRedirection`) : le navigateur suit la redirection vers une autre origine et les appels à `/api` échouent (« Vos nuits n'ont pas pu être chargées »).
+
 | Commande | Rôle |
 |---|---|
 | `npm run dev` | Serveur de développement avec rechargement à chaud. |
