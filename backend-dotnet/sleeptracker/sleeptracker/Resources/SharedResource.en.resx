@@ -448,6 +448,66 @@
   <data name="Remember me" xml:space="preserve">
     <value>Remember me</value>
   </data>
+  <data name="Forgot your password?" xml:space="preserve">
+    <value>Forgot your password?</value>
+  </data>
+  <data name="No worries, we will help you choose a new one." xml:space="preserve">
+    <value>No worries, we will help you choose a new one.</value>
+  </data>
+  <data name="Enter the email address of your account. If it exists, we will send you a link to choose a new password." xml:space="preserve">
+    <value>Enter the email address of your account. If it exists, we will send you a link to choose a new password.</value>
+  </data>
+  <data name="Send the link" xml:space="preserve">
+    <value>Send the link</value>
+  </data>
+  <data name="Back to log in" xml:space="preserve">
+    <value>Back to log in</value>
+  </data>
+  <data name="Too many requests from this connection. Try again in {0} minutes." xml:space="preserve">
+    <value>Too many requests from this connection. Try again in {0} minutes.</value>
+  </data>
+  <data name="Check your inbox" xml:space="preserve">
+    <value>Check your inbox</value>
+  </data>
+  <data name="If an account uses this address, we just sent it a link to choose a new password." xml:space="preserve">
+    <value>If an account uses this address, we just sent it a link to choose a new password.</value>
+  </data>
+  <data name="The link expires in {0} minutes. No email? Check your spam folder or ask for a new link." xml:space="preserve">
+    <value>The link expires in {0} minutes. No email? Check your spam folder or ask for a new link.</value>
+  </data>
+  <data name="Ask for a new link" xml:space="preserve">
+    <value>Ask for a new link</value>
+  </data>
+  <data name="Choose a new password" xml:space="preserve">
+    <value>Choose a new password</value>
+  </data>
+  <data name="Enter the email address of your account, then your new password." xml:space="preserve">
+    <value>Enter the email address of your account, then your new password.</value>
+  </data>
+  <data name="Save the new password" xml:space="preserve">
+    <value>Save the new password</value>
+  </data>
+  <data name="This link is invalid or has expired. Ask for a new one." xml:space="preserve">
+    <value>This link is invalid or has expired. Ask for a new one.</value>
+  </data>
+  <data name="Password changed" xml:space="preserve">
+    <value>Password changed</value>
+  </data>
+  <data name="You can now log in with your new password." xml:space="preserve">
+    <value>You can now log in with your new password.</value>
+  </data>
+  <data name="Reset your SleepTrack password" xml:space="preserve">
+    <value>Reset your SleepTrack password</value>
+  </data>
+  <data name="Someone asked to reset the password of your SleepTrack account. To choose a new password, open this link:" xml:space="preserve">
+    <value>Someone asked to reset the password of your SleepTrack account. To choose a new password, open this link:</value>
+  </data>
+  <data name="This link expires in {0} minutes and works only once." xml:space="preserve">
+    <value>This link expires in {0} minutes and works only once.</value>
+  </data>
+  <data name="If you did not ask for this, ignore this email: your password stays the same." xml:space="preserve">
+    <value>If you did not ask for this, ignore this email: your password stays the same.</value>
+  </data>
   <data name="No account yet?" xml:space="preserve">
     <value>No account yet?</value>
   </data>
@@ -474,6 +534,33 @@
   </data>
   <data name="Access denied" xml:space="preserve">
     <value>Access denied</value>
+  </data>
+  <data name="Page not found" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="This page could not be displayed" xml:space="preserve">
+    <value>This page could not be displayed</value>
+  </data>
+  <data name="Error {0}" xml:space="preserve">
+    <value>Error {0}</value>
+  </data>
+  <data name="This address leads nowhere. The page may have moved, or the link is incomplete." xml:space="preserve">
+    <value>This address leads nowhere. The page may have moved, or the link is incomplete.</value>
+  </data>
+  <data name="Your request could not be completed. Try again in a moment." xml:space="preserve">
+    <value>Your request could not be completed. Try again in a moment.</value>
+  </data>
+  <data name="Go to my dashboard" xml:space="preserve">
+    <value>Go to my dashboard</value>
+  </data>
+  <data name="Something went wrong" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="The page could not be displayed. Your data is safe: try again in a moment." xml:space="preserve">
+    <value>The page could not be displayed. Your data is safe: try again in a moment.</value>
+  </data>
+  <data name="If the problem continues, give this reference code to the SleepTrack team:" xml:space="preserve">
+    <value>If the problem continues, give this reference code to the SleepTrack team:</value>
   </data>
   <data name="Your account does not have access to this page." xml:space="preserve">
     <value>Your account does not have access to this page.</value>
@@ -1629,6 +1716,15 @@
   <data name="Decision" xml:space="preserve"><value>Decision</value></data>
   <data name="Accepting grants the writer role. Either decision deletes the CV and cannot be changed here." xml:space="preserve"><value>Accepting grants the writer role. Either decision deletes the CV and cannot be changed here.</value></data>
   <data name="Accept application" xml:space="preserve"><value>Accept application</value></data>
+  <data name="The decision has been recorded and the applicant's CV has been deleted." xml:space="preserve">
+    <value>The decision has been recorded and the applicant's CV has been deleted.</value>
+  </data>
+  <data name="This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here." xml:space="preserve">
+    <value>This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here.</value>
+  </data>
+  <data name="Confirm acceptance" xml:space="preserve">
+    <value>Confirm acceptance</value>
+  </data>
   <data name="Required when rejecting, up to 2000 characters. The applicant will see this reason." xml:space="preserve"><value>Required when rejecting, up to 2000 characters. The applicant will see this reason.</value></data>
   <data name="Reject application" xml:space="preserve"><value>Reject application</value></data>
   <data name="Back to applications" xml:space="preserve"><value>Back to applications</value></data>

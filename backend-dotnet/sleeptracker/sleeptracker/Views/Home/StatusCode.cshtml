@@ -1,0 +1,43 @@
+@* Views/Home/StatusCode.cshtml — page d'une erreur HTTP sans contenu (404 et autres, issue #64), au style des pages de
+   compte (wwwroot/css/pages/auth.css), comme « Accès refusé ». *@
+@model StatusCodeViewModel
+@{
+    ViewData["Title"] = Model.IsNotFound ? Localizer["Page not found"].Value : Localizer["This page could not be displayed"].Value;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-auth">
+    <header class="st-auth__head">
+        <span class="st-brand__icon st-auth__logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+        </span>
+        <p class="st-auth__code">@Localizer["Error {0}", Model.Code]</p>
+        <h1 class="st-auth__title">@ViewData["Title"]</h1>
+        <p class="st-auth__sub">
+            @(Model.IsNotFound
+                ? Localizer["This address leads nowhere. The page may have moved, or the link is incomplete."]
+                : Localizer["Your request could not be completed. Try again in a moment."])
+        </p>
+    </header>
+
+    <section class="st-auth__card">
+        <div class="st-auth__actions">
+            @if (signedIn)
+            {
+                <a class="btn btn-st" asp-area="" asp-controller="Dashboard" asp-action="Index">@Localizer["Go to my dashboard"]</a>
+            }
+            else
+            {
+                <a class="btn btn-st" asp-area="Identity" asp-page="/Account/Login">@Localizer["Log in"]</a>
+            }
+            <a class="btn btn-st-ghost" asp-area="" asp-controller="Articles" asp-action="Index">@Localizer["Read the articles"]</a>
+        </div>
+    </section>
+</div>

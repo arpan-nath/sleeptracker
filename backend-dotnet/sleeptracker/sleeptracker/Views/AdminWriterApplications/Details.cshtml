@@ -7,7 +7,7 @@
 <section class="st-writer__panel mb-4" aria-labelledby="motivation-title"><h2 class="st-writer__heading" id="motivation-title">@Localizer["Motivation"]</h2><p class="st-writer__text">@Model.Motivation</p>
 <p><strong>@Localizer[Model.Status.ToString()]</strong></p>
 @if(Model.Status==sleeptracker.Enums.WriterApplicationStatus.Pending) { <a class="btn btn-st-ghost" asp-action="Cv" asp-route-id="@Model.Id">@Localizer["Download private CV"]</a> }
-else { <p>@Localizer["The decision has been recorded and your CV has been deleted."]</p> }
+else { <p>@Localizer["The decision has been recorded and the applicant's CV has been deleted."]</p> }
 @if(Model.RejectionReason is not null) { <h3 class="st-writer__heading">@Localizer["Rejection reason"]</h3><p class="st-writer__text">@Model.RejectionReason</p> }
 </section>
 @if(Model.Status==sleeptracker.Enums.WriterApplicationStatus.Pending)
@@ -17,7 +17,7 @@ else { <p>@Localizer["The decision has been recorded and your CV has been delete
     {
         <section class="st-writer__panel mb-4" aria-labelledby="decision-title"><h2 class="st-writer__heading" id="decision-title">@Localizer["Decision"]</h2>
         <p>@Localizer["Accepting grants the writer role. Either decision deletes the CV and cannot be changed here."]</p>
-        <form method="post" asp-action="Decide" asp-route-id="@Model.Id" class="mb-4"><input type="hidden" name="accepted" value="true" /><button class="btn btn-st" type="submit">@Localizer["Accept application"]</button></form>
+        <p class="mb-4"><a class="btn btn-st" asp-action="Accept" asp-route-id="@Model.Id">@Localizer["Accept application"]</a></p>
         <form method="post" asp-action="Decide" asp-route-id="@Model.Id" novalidate><input type="hidden" name="accepted" value="false" />
         <label class="form-label" for="Reason">@Localizer["Rejection reason"]</label><textarea class="form-control" name="reason" id="Reason" rows="4" maxlength="2000" required aria-describedby="reason-help reason-error" aria-invalid="@(ViewData.ModelState["Reason"]?.Errors.Count>0 ? "true" : "false")">@ViewData["Reason"]</textarea>
         <p class="st-writer__help" id="reason-help">@Localizer["Required when rejecting, up to 2000 characters. The applicant will see this reason."]</p><span class="st-writer__error" id="reason-error">@Html.ValidationMessage("Reason")</span>

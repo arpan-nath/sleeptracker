@@ -6,7 +6,7 @@ Un membre connecté dépose sa motivation (1 à 5000 caractères) et un CV PDF d
 
 `/Admin/WriterApplications` présente les candidatures, celles en attente en premier, par pages de 20. Seuls **AdminUtilisateur** et **SuperAdmin** peuvent consulter les CV et accepter ou refuser une candidature. Les autres rôles administratifs n'ont pas ces droits. Un administrateur ne peut pas examiner sa propre candidature. L'acceptation d'un compte suspendu exige sa réactivation préalable.
 
-L'acceptation attribue `Redacteur` et invalide le cache de connexion Identity par changement du security stamp ; une nouvelle connexion permet de retrouver les nouveaux droits. Le formulaire général de gestion des rôles ne permet pas d'attribuer ce rôle sans candidature acceptée. SuperAdmin peut toujours retirer un rôle Redacteur existant. Le refus exige une raison de 1 à 2000 caractères. Chaque décision est journalisée ; une deuxième décision ne produit pas un second traitement.
+« Accepter la candidature » ouvre d'abord une page de confirmation (`/Admin/WriterApplications/{id}/accept`, issue #64), comme la suspension d'un compte : elle rappelle que la décision donne le rôle, supprime le CV et ne s'annule pas. L'acceptation attribue `Redacteur` et invalide le cache de connexion Identity par changement du security stamp ; une nouvelle connexion permet de retrouver les nouveaux droits. Le formulaire général de gestion des rôles ne permet pas d'attribuer ce rôle sans candidature acceptée. SuperAdmin peut toujours retirer un rôle Redacteur existant. Le refus exige une raison de 1 à 2000 caractères. Chaque décision est journalisée ; une deuxième décision ne produit pas un second traitement.
 
 ## CV privés et conservation
 

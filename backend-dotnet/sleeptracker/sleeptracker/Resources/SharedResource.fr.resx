@@ -448,6 +448,66 @@
   <data name="Remember me" xml:space="preserve">
     <value>Se souvenir de moi</value>
   </data>
+  <data name="Forgot your password?" xml:space="preserve">
+    <value>Mot de passe oublié ?</value>
+  </data>
+  <data name="No worries, we will help you choose a new one." xml:space="preserve">
+    <value>Pas de souci, nous vous aidons à en choisir un nouveau.</value>
+  </data>
+  <data name="Enter the email address of your account. If it exists, we will send you a link to choose a new password." xml:space="preserve">
+    <value>Entrez l’adresse courriel de votre compte. Si elle existe, nous vous enverrons un lien pour choisir un nouveau mot de passe.</value>
+  </data>
+  <data name="Send the link" xml:space="preserve">
+    <value>Envoyer le lien</value>
+  </data>
+  <data name="Back to log in" xml:space="preserve">
+    <value>Retour à la connexion</value>
+  </data>
+  <data name="Too many requests from this connection. Try again in {0} minutes." xml:space="preserve">
+    <value>Trop de demandes depuis cette connexion. Réessayez dans {0} minutes.</value>
+  </data>
+  <data name="Check your inbox" xml:space="preserve">
+    <value>Vérifiez votre boîte de réception</value>
+  </data>
+  <data name="If an account uses this address, we just sent it a link to choose a new password." xml:space="preserve">
+    <value>Si un compte utilise cette adresse, nous venons de lui envoyer un lien pour choisir un nouveau mot de passe.</value>
+  </data>
+  <data name="The link expires in {0} minutes. No email? Check your spam folder or ask for a new link." xml:space="preserve">
+    <value>Le lien expire dans {0} minutes. Pas de courriel ? Vérifiez vos courriels indésirables ou demandez un nouveau lien.</value>
+  </data>
+  <data name="Ask for a new link" xml:space="preserve">
+    <value>Demander un nouveau lien</value>
+  </data>
+  <data name="Choose a new password" xml:space="preserve">
+    <value>Choisir un nouveau mot de passe</value>
+  </data>
+  <data name="Enter the email address of your account, then your new password." xml:space="preserve">
+    <value>Entrez l’adresse courriel de votre compte, puis votre nouveau mot de passe.</value>
+  </data>
+  <data name="Save the new password" xml:space="preserve">
+    <value>Enregistrer le nouveau mot de passe</value>
+  </data>
+  <data name="This link is invalid or has expired. Ask for a new one." xml:space="preserve">
+    <value>Ce lien n’est pas valide ou a expiré. Demandez-en un nouveau.</value>
+  </data>
+  <data name="Password changed" xml:space="preserve">
+    <value>Mot de passe changé</value>
+  </data>
+  <data name="You can now log in with your new password." xml:space="preserve">
+    <value>Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</value>
+  </data>
+  <data name="Reset your SleepTrack password" xml:space="preserve">
+    <value>Réinitialisez votre mot de passe SleepTrack</value>
+  </data>
+  <data name="Someone asked to reset the password of your SleepTrack account. To choose a new password, open this link:" xml:space="preserve">
+    <value>Quelqu’un a demandé à réinitialiser le mot de passe de votre compte SleepTrack. Pour choisir un nouveau mot de passe, ouvrez ce lien :</value>
+  </data>
+  <data name="This link expires in {0} minutes and works only once." xml:space="preserve">
+    <value>Ce lien expire dans {0} minutes et ne sert qu’une seule fois.</value>
+  </data>
+  <data name="If you did not ask for this, ignore this email: your password stays the same." xml:space="preserve">
+    <value>Si vous n’avez rien demandé, ignorez ce courriel : votre mot de passe ne change pas.</value>
+  </data>
   <data name="No account yet?" xml:space="preserve">
     <value>Pas encore de compte ?</value>
   </data>
@@ -474,6 +534,33 @@
   </data>
   <data name="Access denied" xml:space="preserve">
     <value>Accès refusé</value>
+  </data>
+  <data name="Page not found" xml:space="preserve">
+    <value>Page introuvable</value>
+  </data>
+  <data name="This page could not be displayed" xml:space="preserve">
+    <value>Cette page n’a pas pu s’afficher</value>
+  </data>
+  <data name="Error {0}" xml:space="preserve">
+    <value>Erreur {0}</value>
+  </data>
+  <data name="This address leads nowhere. The page may have moved, or the link is incomplete." xml:space="preserve">
+    <value>Cette adresse ne mène nulle part. La page a peut-être changé de place, ou le lien est incomplet.</value>
+  </data>
+  <data name="Your request could not be completed. Try again in a moment." xml:space="preserve">
+    <value>Votre demande n’a pas pu aboutir. Réessayez dans un moment.</value>
+  </data>
+  <data name="Go to my dashboard" xml:space="preserve">
+    <value>Aller à mon tableau de bord</value>
+  </data>
+  <data name="Something went wrong" xml:space="preserve">
+    <value>Un problème est survenu</value>
+  </data>
+  <data name="The page could not be displayed. Your data is safe: try again in a moment." xml:space="preserve">
+    <value>La page n’a pas pu s’afficher. Vos données ne sont pas touchées : réessayez dans un moment.</value>
+  </data>
+  <data name="If the problem continues, give this reference code to the SleepTrack team:" xml:space="preserve">
+    <value>Si le problème persiste, donnez ce code de référence à l’équipe SleepTrack :</value>
   </data>
   <data name="Your account does not have access to this page." xml:space="preserve">
     <value>Votre compte n’a pas accès à cette page.</value>
@@ -1629,6 +1716,15 @@
   <data name="Decision" xml:space="preserve"><value>Décision</value></data>
   <data name="Accepting grants the writer role. Either decision deletes the CV and cannot be changed here." xml:space="preserve"><value>L’acceptation attribue le rôle de rédacteur. Chaque décision supprime le CV et ne peut pas être modifiée ici.</value></data>
   <data name="Accept application" xml:space="preserve"><value>Accepter la candidature</value></data>
+  <data name="The decision has been recorded and the applicant's CV has been deleted." xml:space="preserve">
+    <value>La décision a été enregistrée et le CV du candidat a été supprimé.</value>
+  </data>
+  <data name="This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here." xml:space="preserve">
+    <value>Ce compte recevra le rôle de rédacteur et devra se reconnecter. Le CV privé sera supprimé. Cette décision ne pourra pas être modifiée ici.</value>
+  </data>
+  <data name="Confirm acceptance" xml:space="preserve">
+    <value>Confirmer l’acceptation</value>
+  </data>
   <data name="Required when rejecting, up to 2000 characters. The applicant will see this reason." xml:space="preserve"><value>Obligatoire en cas de refus, jusqu’à 2000 caractères. Le candidat verra ce motif.</value></data>
   <data name="Reject application" xml:space="preserve"><value>Refuser la candidature</value></data>
   <data name="Back to applications" xml:space="preserve"><value>Retour aux candidatures</value></data>
