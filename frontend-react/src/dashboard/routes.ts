@@ -1,10 +1,9 @@
-// src/dashboard/routes.ts — pages de l'app Razor vers lesquelles pointe le tableau de bord React.
+// src/dashboard/routes.ts — pages de l'app Razor vers lesquelles pointe le client React
+// (les écrans React eux-mêmes sont dans src/router.ts).
 // Même origine que le client (proxy Vite en développement) : chemins relatifs à la racine.
 export const backendRoutes = {
   home: '/',
-  tracking: '/Tracking',
   habits: '/Tracking/Habits',
   articles: '/Articles',
   equipment: '/Equipment',
-  editNight: (id: number) => `/Tracking?edit=${id}`,
 } as const
