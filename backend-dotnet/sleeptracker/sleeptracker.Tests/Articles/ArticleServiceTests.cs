@@ -50,7 +50,8 @@ public sealed class ArticleServiceTests : IDisposable
         var article = new Article
         {
             AuthorUserId = "author", Slug = slug, Title = slug.ToUpperInvariant(), TypeId = type, Summary = $"Résumé {slug}",
-            Body = "Texte", PublishedAt = publishedAt?.UtcDateTime
+            Body = "Texte", PublishedAt = publishedAt?.UtcDateTime,
+            Status = publishedAt is null ? sleeptracker.Enums.ArticleStatus.Draft : sleeptracker.Enums.ArticleStatus.Published
         };
         foreach (var tag in tags)
             article.ArticleTags.Add(new ArticleTag { Tag = tag });

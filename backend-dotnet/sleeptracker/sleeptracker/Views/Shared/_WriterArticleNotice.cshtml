@@ -1,0 +1,2 @@
+@{ var notice=TempData["WriterArticleStatus"] as string; string[] allowed=["Article saved as a draft.","Article updated.","Article submitted for review.","The article changed. Reload it before trying again."]; }
+@if(notice is not null && allowed.Contains(notice)) { <p class="st-article-admin__notice" role="status">@Localizer[notice]</p> }

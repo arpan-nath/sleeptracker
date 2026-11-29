@@ -1,0 +1,36 @@
+@model sleeptracker.Models.ViewModels.AdminArticles.ArticleEditorViewModel
+@{
+    Layout = "_Layout";
+    var titleKey = Model.Id is null ? "New article" : "Edit article";
+    ViewData["Title"] = Localizer[titleKey].Value;
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" /> <link rel="stylesheet" href="~/css/pages/admin-articles.css" asp-append-version="true" /> }
+<div class="container-xxl st-admin st-article-admin">
+    <header class="st-admin__head">
+        <h1 class="st-admin__title">@Localizer[titleKey]</h1>
+        <p class="st-admin__intro">@Localizer["Save your draft, then submit it from My articles. An administrator must approve publication."]</p>
+    </header>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="st-article-admin__notice" role="alert">
+            <p class="fw-semibold">@Localizer["The article was not saved. Check the fields below."]</p>
+            <ul class="mb-0">
+            @foreach (var field in ViewData.ModelState.Where(pair => pair.Value?.Errors.Count > 0))
+            {
+                foreach (var error in field.Value!.Errors)
+                {
+                    @if(string.IsNullOrEmpty(field.Key)) { <li>@error.ErrorMessage</li> }
+                    else { <li><a href="#@field.Key.Replace('.', '_')">@error.ErrorMessage</a></li> }
+                }
+            }
+            </ul>
+        </div>
+    }
+    <form class="st-article-admin__panel" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" novalidate>
+        <partial name="_ArticleFields" model="Model" />
+        <div class="st-article-admin__actions">
+            <button class="btn btn-st" type="submit">@Localizer[Model.Id is null ? "Save draft" : "Save changes"]</button>
+            <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Cancel"]</a>
+        </div>
+    </form>
+</div>

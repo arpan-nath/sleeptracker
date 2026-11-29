@@ -1,0 +1,23 @@
+@model IReadOnlyList<sleeptracker.DTOs.Articles.AdminArticleDto>
+@{ ViewData["Title"]=Localizer["My articles"].Value; }
+@section Styles {
+<link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/pages/admin-articles.css" asp-append-version="true" />
+}
+<div class="container-xxl st-admin st-article-admin">
+<header class="st-admin__head d-flex flex-wrap justify-content-between gap-3"><div><h1 class="st-admin__title">@Localizer["My articles"]</h1>
+<p class="st-admin__intro">@Localizer["Save your draft, then submit it from My articles. An administrator must approve publication."]</p></div>
+<a class="btn btn-st" asp-action="Create">@Localizer["New article"]</a></header>
+<partial name="_WriterArticleNotice" />
+@if(Model.Count==0) { <div class="st-article-admin__panel"><h2 class="st-article-admin__heading">@Localizer["No articles yet"]</h2><p>@Localizer["Create your first draft. It will stay private until approved."]</p></div> }
+else {
+<ul class="list-unstyled st-article-admin__list">
+@foreach(var a in Model) {
+<li class="st-article-admin__row"><div class="st-article-admin__details"><h2 class="st-article-admin__heading"><a asp-action="Details" asp-route-id="@a.Id">@a.Title</a></h2><p>@Localizer[a.Status == sleeptracker.Enums.ArticleStatus.Rejected ? "Rejected article status" : a.Status.ToString()]</p></div>
+<div class="st-article-admin__actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@a.Id">@Localizer["View article"]</a>
+@if(a.Status is sleeptracker.Enums.ArticleStatus.Draft or sleeptracker.Enums.ArticleStatus.Rejected) { <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@a.Id">@Localizer["Edit"]</a> }
+</div></li>
+}
+</ul>
+}
+</div>

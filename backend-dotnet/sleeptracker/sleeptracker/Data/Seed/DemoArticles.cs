@@ -30,7 +30,8 @@ public static class DemoArticles
             var article = new Article
             {
                 AuthorUserId = authorUserId, Slug = slug, Title = title, TypeId = type, Summary = summary,
-                Body = body, CoverImageUrl = cover, PublishedAt = publishedAt
+                Body = body, CoverImageUrl = cover, PublishedAt = publishedAt,
+                Status = publishedAt is null ? sleeptracker.Enums.ArticleStatus.Draft : sleeptracker.Enums.ArticleStatus.Published
             };
             foreach (var name in tagNames)
                 article.ArticleTags.Add(new ArticleTag { Tag = tags[name] });
