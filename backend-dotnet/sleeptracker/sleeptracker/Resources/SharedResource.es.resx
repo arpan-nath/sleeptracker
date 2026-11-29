@@ -1595,4 +1595,44 @@
   <data name="AdminMateriel" xml:space="preserve"><value>Administrador de equipamiento</value></data>
   <data name="User" xml:space="preserve"><value>Usuario</value></data>
   <data name="Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Become a writer" xml:space="preserve"><value>Ser redactor</value></data>
+  <data name="Writer applications" xml:space="preserve"><value>Solicitudes de redactores</value></data>
+  <data name="Tell us why you would like to contribute and send your PDF CV for review." xml:space="preserve"><value>Cuéntanos por qué quieres colaborar y envía tu CV en PDF para su revisión.</value></data>
+  <data name="Your application" xml:space="preserve"><value>Tu solicitud</value></data>
+  <data name="Submitted on" xml:space="preserve"><value>Enviada el</value></data>
+  <data name="UTC" xml:space="preserve"><value>UTC</value></data>
+  <data name="Pending" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="Accepted" xml:space="preserve"><value>Aceptada</value></data>
+  <data name="Rejected" xml:space="preserve"><value>Rechazada</value></data>
+  <data name="Your application is awaiting review. Your CV is private." xml:space="preserve"><value>Tu solicitud está pendiente de revisión. Tu CV es privado.</value></data>
+  <data name="The decision has been recorded and your CV has been deleted." xml:space="preserve"><value>La decisión se ha registrado y el CV se ha eliminado.</value></data>
+  <data name="Your writer role has been granted. Sign in again to refresh your access." xml:space="preserve"><value>Se te ha asignado el rol de redactor. Vuelve a iniciar sesión para actualizar tu acceso.</value></data>
+  <data name="Rejection reason" xml:space="preserve"><value>Motivo del rechazo</value></data>
+  <data name="Submitting another application is not available yet." xml:space="preserve"><value>Todavía no se puede enviar otra solicitud.</value></data>
+  <data name="You already have the writer role." xml:space="preserve"><value>Ya tienes el rol de redactor.</value></data>
+  <data name="Your application was not sent. Check the fields and select your PDF again." xml:space="preserve"><value>Tu solicitud no se ha enviado. Revisa los campos y vuelve a seleccionar tu PDF.</value></data>
+  <data name="Motivation" xml:space="preserve"><value>Motivación</value></data>
+  <data name="Explain your interest and relevant experience. Maximum 5000 characters." xml:space="preserve"><value>Explica tu interés y experiencia relevante. Máximo 5000 caracteres.</value></data>
+  <data name="CV in PDF" xml:space="preserve"><value>CV en PDF</value></data>
+  <data name="PDF only, without a password. Maximum {0} MB." xml:space="preserve"><value>Solo PDF, sin contraseña. Máximo {0} MB.</value></data>
+  <data name="Only user administrators and super administrators can access your CV. It is deleted after the decision." xml:space="preserve"><value>Solo los administradores de usuarios y superadministradores pueden acceder a tu CV. Se elimina después de la decisión.</value></data>
+  <data name="Submit application" xml:space="preserve"><value>Enviar solicitud</value></data>
+  <data name="Review motivations and private CVs. Pending applications appear first." xml:space="preserve"><value>Revisa las motivaciones y los CV privados. Las solicitudes pendientes aparecen primero.</value></data>
+  <data name="No writer applications yet." xml:space="preserve"><value>Todavía no hay solicitudes.</value></data>
+  <data name="Review application from {0}" xml:space="preserve"><value>Revisar la solicitud de {0}</value></data>
+  <data name="Review application" xml:space="preserve"><value>Revisar solicitud</value></data>
+  <data name="Download private CV" xml:space="preserve"><value>Descargar CV privado</value></data>
+  <data name="Another administrator must review your application." xml:space="preserve"><value>Otro administrador debe revisar tu solicitud.</value></data>
+  <data name="Decision" xml:space="preserve"><value>Decisión</value></data>
+  <data name="Accepting grants the writer role. Either decision deletes the CV and cannot be changed here." xml:space="preserve"><value>Aceptar asigna el rol de redactor. Cualquier decisión elimina el CV y no puede cambiarse aquí.</value></data>
+  <data name="Accept application" xml:space="preserve"><value>Aceptar solicitud</value></data>
+  <data name="Required when rejecting, up to 2000 characters. The applicant will see this reason." xml:space="preserve"><value>Obligatorio para rechazar, hasta 2000 caracteres. El solicitante verá este motivo.</value></data>
+  <data name="Reject application" xml:space="preserve"><value>Rechazar solicitud</value></data>
+  <data name="Back to applications" xml:space="preserve"><value>Volver a solicitudes</value></data>
+  <data name="Write a motivation of 1 to 5000 characters." xml:space="preserve"><value>Escribe una motivación de 1 a 5000 caracteres.</value></data>
+  <data name="Choose a valid, unencrypted PDF CV." xml:space="preserve"><value>Selecciona un CV PDF válido y sin cifrar.</value></data>
+  <data name="The CV exceeds the allowed size." xml:space="preserve"><value>El CV supera el tamaño permitido.</value></data>
+  <data name="Give a rejection reason of 1 to 2000 characters." xml:space="preserve"><value>Indica un motivo de rechazo de 1 a 2000 caracteres.</value></data>
+  <data name="Reactivate this account before accepting its application." xml:space="preserve"><value>Reactiva esta cuenta antes de aceptar su solicitud.</value></data>
+  <data name="Redacteur" xml:space="preserve"><value>Redactor</value></data>
 </root>

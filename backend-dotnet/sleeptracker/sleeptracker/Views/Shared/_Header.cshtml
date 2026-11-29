@@ -104,6 +104,7 @@
                         <ul class="dropdown-menu dropdown-menu-end st-dropdown">
                             @* Rappel du nom : il est masqué dans la barre quand la place manque *@
                             <li><span class="dropdown-header text-truncate">@displayName</span></li>
+                            <li><a class="dropdown-item" asp-area="" asp-controller="WriterApplications" asp-action="Index">@L["Become a writer"]</a></li>
                             <li><a class="dropdown-item" href="~/Identity/Account/Manage">@L["My profile"]</a></li>
                             <li><hr class="dropdown-divider" /></li>
                             <li>

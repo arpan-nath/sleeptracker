@@ -38,7 +38,7 @@ public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time)
         var known = await db.Roles.OrderBy(r => r.Name).Select(r => r.Name!).ToListAsync(ct);
         return new(new(user.Id, user.Email ?? user.UserName ?? user.Id, user.Status, target.Order().ToList()),
             allowed && actorId != targetId && user.Status != AccountStatus.Deactivated,
-            allowed ? known.Where(role => AdminUserAccess.CanChangeRole(actor, role) && !(actorId == targetId && role == "SuperAdmin")).ToList() : []);
+            allowed ? known.Where(role => (role != "Redacteur" || target.Contains(role)) && AdminUserAccess.CanChangeRole(actor, role) && !(actorId == targetId && role == "SuperAdmin")).ToList() : []);
     }
     public Task<AdminUserChangeStatus> ChangeStatusAsync(string actorId, string targetId, bool suspended, CancellationToken ct = default) =>
         ChangeAsync(actorId, targetId, null, suspended, ct);
@@ -71,7 +71,7 @@ public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time)
             }
             else
             {
-                if (!AdminUserAccess.CanChangeRole(actor, roleName) || (actorId == targetId && roleName == "SuperAdmin")) return AdminUserChangeStatus.Forbidden;
+                if ((roleName == "Redacteur" && value) || !AdminUserAccess.CanChangeRole(actor, roleName) || (actorId == targetId && roleName == "SuperAdmin")) return AdminUserChangeStatus.Forbidden;
                 var role = await db.Roles.SingleOrDefaultAsync(r => r.Name == roleName, ct);
                 if (role is null) return AdminUserChangeStatus.InvalidInput;
                 var link = await db.UserRoles.SingleOrDefaultAsync(r => r.UserId == targetId && r.RoleId == role.Id, ct);

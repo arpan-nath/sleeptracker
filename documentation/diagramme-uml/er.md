@@ -1,6 +1,6 @@
 # Diagramme entité-relation (ER)
 
-Modèle de données de SleepTrack tel qu'il est dans le code (`Data/ApplicationDbContext.cs` et migrations EF Core), après la migration `ModeleEvolutif` (#26).
+Modèle de données de SleepTrack tel qu'il est dans le code (`Data/ApplicationDbContext.cs` et migrations EF Core), incluant la migration `CandidaturesRedacteurs` (#41).
 
 Le diagramme d'origine (`export/er_diagrame/sleeptracker_er_diagramme.png`) montre le modèle avant ces ajouts. Ce fichier, en Mermaid, s'affiche directement dans GitLab et se met à jour avec le code.
 
@@ -8,6 +8,19 @@ Tables d'Identity non détaillées : `AspNetRoleClaims`, `AspNetUserClaims`, `As
 
 ```mermaid
 erDiagram
+    WriterApplication {
+        int Id PK
+        string UserId FK "unique"
+        string Motivation "max 5000"
+        binary CvContent "nullable, privé, supprimé après décision"
+        string Status "Pending, Accepted, Rejected"
+        datetime SubmittedAt
+        datetime DecidedAt "nullable"
+        string ReviewedByUserId FK "nullable"
+        string RejectionReason "nullable, max 2000"
+    }
+    AppUser ||--o| WriterApplication : "dépose"
+    AppUser |o--o{ WriterApplication : "examine"
     AppUser {
         string Id PK
         date DateOfBirth
@@ -234,6 +247,8 @@ Autres changements de schéma :
 | `Order`, `CreditTransaction` | Gardées, `UserId` mis à null (anonymisées) | `SET NULL` |
 | `AuditLog.AffectedUserId` | Gardé, mis à null | `SET NULL` |
 | `AuditLog.PerformedByUserId` | Gardé, mis à null **par le code** avant la suppression | `NO ACTION` : SQL Server refuse deux actions automatiques de `AuditLogs` vers `AspNetUsers` |
+| `WriterApplication.UserId` | Candidature et CV supprimés avec le candidat | `CASCADE` |
+| `WriterApplication.ReviewedByUserId` | Mis à null par le code avant suppression de l’examinateur | `NO ACTION` |
 | `Article.AuthorUserId` | Suppression bloquée tant que l'admin a des articles (les réattribuer d'abord) | `NO ACTION` |
 
 Les tables de référence (`ArticleType`, `EquipmentCategory`, `CreditPackage`) ne peuvent pas être supprimées tant qu'une ligne les utilise. Un forfait retiré de la vente passe à `IsActive = false`.

@@ -100,3 +100,7 @@ curl http://localhost:8080/health
 | Les utilisateurs sont déconnectés à chaque déploiement, ou les jetons du client React deviennent invalides | Aucun volume persistant monté sur `/home/app/keys` (`DataProtection__KeysDirectory` et `IdentityServer__KeyPath`). |
 | « La génération de rapports n'est pas disponible » | Aucun fournisseur d'IA n'est encore branché hors développement (issue #51) : voir [rapports.md](rapports.md). |
 | Boucle de redirection ou cookies refusés derrière un proxy HTTPS | `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` manquant. |
+
+## Candidatures et CV privés (#41)
+
+Appliquer la migration `20261129042631_CandidaturesRedacteurs` avant de lancer cette version. Les CV en attente occupent de l'espace dans SQL Server et ses sauvegardes ; aucun répertoire public de fichiers n'est nécessaire. `WriterApplications__MaxCvSizeMb` configure leur taille maximale (5 Mio par défaut, de 1 à 100). Prévoir côté proxy la limite plus 128 Kio pour le multipart. La décision efface le PDF de la base active ; les sauvegardes suivent leur propre politique de rétention. Voir [candidatures-redacteurs.md](candidatures-redacteurs.md).
