@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import { ApiError } from '../api/apiFetch'
 import { defaultPeriod, getDashboard, periods, type Dashboard as DashboardData } from '../api/dashboard'
 import { useI18n } from '../i18n/context'
+import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css?inline'
+import { appRoutes, followLink } from '../router'
+import { usePageStyles } from '../usePageStyles'
 import { buildCharts } from './charts'
 import { backendRoutes } from './routes'
 import { useScoreLive } from './useScoreLive'
@@ -27,6 +30,7 @@ const PlusIcon = () => (
 )
 
 export default function Dashboard() {
+  usePageStyles(dashboardCss)
   const i18n = useI18n()
   const { t } = i18n
   const [period, setPeriod] = useState(periodFromUrl)
@@ -131,7 +135,7 @@ function Header({ data, period, onPeriod }: {
               ))}
             </nav>
             {/* Masqué à l'état vide : le seul appel à l'action y est « Enregistrer ma première nuit » */}
-            <a className="btn btn-st st-dash__cta" href={backendRoutes.tracking}>
+            <a className="btn btn-st st-dash__cta" href={appRoutes.tracking} onClick={(e) => followLink(e, appRoutes.tracking)}>
               <PlusIcon />
               {t('Record a night')}
             </a>
@@ -151,7 +155,7 @@ function Empty() {
         <p className="st-empty__text">
           {t('Record your first night: your Sleep Score out of 100 (duration, quality and routine) will appear here, with your trends over 7, 30 and 90 days.')}
         </p>
-        <a className="btn btn-st st-dash__cta" href={backendRoutes.tracking}>
+        <a className="btn btn-st st-dash__cta" href={appRoutes.tracking} onClick={(e) => followLink(e, appRoutes.tracking)}>
           <PlusIcon />
           {t('Record my first night')}
         </a>
@@ -393,12 +397,15 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
         <section className="st-card" aria-labelledby="st-history-title">
           <div className="st-card__head">
             <h2 className="st-card__title" id="st-history-title">{t('Recent nights')}</h2>
-            <a className="st-link" href={backendRoutes.tracking}>{t('See the full history')}</a>
+            <a className="st-link" href={appRoutes.tracking} onClick={(e) => followLink(e, appRoutes.tracking)}>
+              {t('See the full history')}
+            </a>
           </div>
           <ul className="st-nights list-unstyled">
             {data.recentNights.map((night) => (
               <li className="st-night" key={night.id}>
-                <a href={backendRoutes.editNight(night.id)} aria-label={t('Edit the night of {0}', dayLong(night.date))}>
+                <a href={appRoutes.editNight(night.id)} onClick={(e) => followLink(e, appRoutes.editNight(night.id))}
+                   aria-label={t('Edit the night of {0}', dayLong(night.date))}>
                   <span className="st-night__date">{dayShort(night.date)}</span>
                   <span className="st-night__time">{clock(night.bedtime)} → {clock(night.wakeTime)}</span>
                   <span className="st-night__dur">{duration(night.actualSleepMinutes)}</span>

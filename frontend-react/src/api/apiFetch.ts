@@ -70,6 +70,11 @@ async function readProblem(response: Response): Promise<Partial<ProblemBody>> {
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
+  // Langue des messages d'erreur de l'API : celle du client (posée sur <html lang> par I18nProvider).
+  // Le cookie de culture de l'app Razor, s'il existe, reste prioritaire côté serveur.
+  if (!headers.has('Accept-Language') && document.documentElement.lang) {
+    headers.set('Accept-Language', document.documentElement.lang)
+  }
   if (init.body !== undefined && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   const token = await getAccessToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
