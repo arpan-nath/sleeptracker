@@ -1885,4 +1885,82 @@
   <data name="Another administrator must review your article." xml:space="preserve"><value>Another administrator must review your article.</value></data>
   <data name="Rejected article status" xml:space="preserve"><value>Rejected</value></data>
   <data name="Review {0}" xml:space="preserve"><value>Review {0}</value></data>
+  <!-- Politique de confidentialité (issue #60) -->
+  <data name="Privacy policy" xml:space="preserve"><value>Privacy policy</value></data>
+  <data name="Your sleep data is personal. Here is what SleepTrack stores, why, and what you can do with it." xml:space="preserve"><value>Your sleep data is personal. Here is what SleepTrack stores, why, and what you can do with it.</value></data>
+  <data name="This page is informative: SleepTrack is a school project and this text is not legal advice." xml:space="preserve"><value>This page is informative: SleepTrack is a school project and this text is not legal advice.</value></data>
+  <data name="On this page" xml:space="preserve"><value>On this page</value></data>
+  <data name="What we store" xml:space="preserve"><value>What we store</value></data>
+  <data name="What it is used for" xml:space="preserve"><value>What it is used for</value></data>
+  <data name="What goes to third parties" xml:space="preserve"><value>What goes to third parties</value></data>
+  <data name="Cookies and local storage" xml:space="preserve"><value>Cookies and local storage</value></data>
+  <data name="When you delete your account" xml:space="preserve"><value>When you delete your account</value></data>
+  <data name="Your rights" xml:space="preserve"><value>Your rights</value></data>
+  <data name="Only what the features need, linked to your account. Visitors without an account leave no data, apart from the cookies below." xml:space="preserve"><value>Only what the features need, linked to your account. Visitors without an account leave no data, apart from the cookies below.</value></data>
+  <data name="Data stored for each account" xml:space="preserve"><value>Data stored for each account</value></data>
+  <data name="Data" xml:space="preserve"><value>Data</value></data>
+  <data name="What is stored" xml:space="preserve"><value>What is stored</value></data>
+  <data name="Used for" xml:space="preserve"><value>Used for</value></data>
+  <data name="Account and profile" xml:space="preserve"><value>Account and profile</value></data>
+  <data name="Email address, password (stored hashed), date of birth, time zone, nightly sleep goal and personal goal." xml:space="preserve"><value>Email address, password (stored hashed), date of birth, time zone, nightly sleep goal and personal goal.</value></data>
+  <data name="Signing you in, setting “today” in your time zone and scoring your nights against your goal." xml:space="preserve"><value>Signing you in, setting “today” in your time zone and scoring your nights against your goal.</value></data>
+  <data name="Preferences" xml:space="preserve"><value>Preferences</value></data>
+  <data name="Preferred language and theme." xml:space="preserve"><value>Preferred language and theme.</value></data>
+  <data name="Showing the app the way you chose." xml:space="preserve"><value>Showing the app the way you chose.</value></data>
+  <data name="Authenticator key and recovery codes, only if you turn it on." xml:space="preserve"><value>Authenticator key and recovery codes, only if you turn it on.</value></data>
+  <data name="Protecting your sign-in." xml:space="preserve"><value>Protecting your sign-in.</value></data>
+  <data name="Nights" xml:space="preserve"><value>Nights</value></data>
+  <data name="Bedtime, wake time, time to fall asleep, awakenings, quality, how rested you feel, and your notes." xml:space="preserve"><value>Bedtime, wake time, time to fall asleep, awakenings, quality, how rested you feel, and your notes.</value></data>
+  <data name="Calculating your Sleep Score and showing your trends." xml:space="preserve"><value>Calculating your Sleep Score and showing your trends.</value></data>
+  <data name="Caffeine, alcohol, screen time, exercise, stress, naps, and your notes." xml:space="preserve"><value>Caffeine, alcohol, screen time, exercise, stress, naps, and your notes.</value></data>
+  <data name="Relating your habits to your sleep." xml:space="preserve"><value>Relating your habits to your sleep.</value></data>
+  <data name="Scores" xml:space="preserve"><value>Scores</value></data>
+  <data name="Sleep Score of each night and its detail." xml:space="preserve"><value>Sleep Score of each night and its detail.</value></data>
+  <data name="Your dashboard and your reports." xml:space="preserve"><value>Your dashboard and your reports.</value></data>
+  <data name="Period, scores, recommendations and PDF file." xml:space="preserve"><value>Period, scores, recommendations and PDF file.</value></data>
+  <data name="The reports you generate, and sending one by email when you ask." xml:space="preserve"><value>The reports you generate, and sending one by email when you ask.</value></data>
+  <data name="Credits and orders" xml:space="preserve"><value>Credits and orders</value></data>
+  <data name="Credit transactions, package bought, amount and payment status." xml:space="preserve"><value>Credit transactions, package bought, amount and payment status.</value></data>
+  <data name="Your credit balance and purchase history." xml:space="preserve"><value>Your credit balance and purchase history.</value></data>
+  <data name="Comments and likes" xml:space="preserve"><value>Comments and likes</value></data>
+  <data name="Your comments and “likes” on articles and equipment." xml:space="preserve"><value>Your comments and “likes” on articles and equipment.</value></data>
+  <data name="Showing your contributions." xml:space="preserve"><value>Showing your contributions.</value></data>
+  <data name="Writer application" xml:space="preserve"><value>Writer application</value></data>
+  <data name="Motivation and CV, only if you apply. The CV is deleted once an administrator decides. As a writer, the articles you write." xml:space="preserve"><value>Motivation and CV, only if you apply. The CV is deleted once an administrator decides. As a writer, the articles you write.</value></data>
+  <data name="Reviewing your application, then publishing your articles." xml:space="preserve"><value>Reviewing your application, then publishing your articles.</value></data>
+  <data name="Activity log" xml:space="preserve"><value>Activity log</value></data>
+  <data name="Profile changes, data exports and account deletions, and the actions of an administrator on your account." xml:space="preserve"><value>Profile changes, data exports and account deletions, and the actions of an administrator on your account.</value></data>
+  <data name="Security and traceability." xml:space="preserve"><value>Security and traceability.</value></data>
+  <data name="Generating the reports you request with your credits." xml:space="preserve"><value>Generating the reports you request with your credits.</value></data>
+  <data name="Sending the emails you ask for: password reset and a report sent by email." xml:space="preserve"><value>Sending the emails you ask for: password reset and a report sent by email.</value></data>
+  <data name="Keeping your account secure." xml:space="preserve"><value>Keeping your account secure.</value></data>
+  <data name="The Sleep Score is a tracking tool. It is never a medical diagnosis." xml:space="preserve"><value>The Sleep Score is a tracking tool. It is never a medical diagnosis.</value></data>
+  <data name="Three services receive data, each only what its task needs." xml:space="preserve"><value>Three services receive data, each only what its task needs.</value></data>
+  <data name="Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="When you buy credits, Stripe receives the package and its amount. You enter your card on Stripe's page: SleepTrack never sees or stores it. In this project, payments run in Stripe test mode." xml:space="preserve"><value>When you buy credits, Stripe receives the package and its amount. You enter your card on Stripe's page: SleepTrack never sees or stores it. In this project, payments run in Stripe test mode.</value></data>
+  <data name="Email server" xml:space="preserve"><value>Email server</value></data>
+  <data name="Emails" xml:space="preserve"><value>Emails</value></data>
+  <data name="Receives your email address and the message, only for the emails you ask for." xml:space="preserve"><value>Receives your email address and the message, only for the emails you ask for.</value></data>
+  <data name="AI provider" xml:space="preserve"><value>AI provider</value></data>
+  <data name="To write a report's text, it receives only the report's aggregated figures: averages, dates, times, durations and scores. Never your name, your email, your notes or your identifier. No provider has been chosen yet." xml:space="preserve"><value>To write a report's text, it receives only the report's aggregated figures: averages, dates, times, durations and scores. Never your name, your email, your notes or your identifier. No provider has been chosen yet.</value></data>
+  <data name="Session" xml:space="preserve"><value>Session</value></data>
+  <data name="Keeps you signed in." xml:space="preserve"><value>Keeps you signed in.</value></data>
+  <data name="Trusted device" xml:space="preserve"><value>Trusted device</value></data>
+  <data name="Skips the two-factor code, only if you check “Don’t ask again on this device” when signing in." xml:space="preserve"><value>Skips the two-factor code, only if you check “Don’t ask again on this device” when signing in.</value></data>
+  <data name="Remembers the language you chose." xml:space="preserve"><value>Remembers the language you chose.</value></data>
+  <data name="Form protection" xml:space="preserve"><value>Form protection</value></data>
+  <data name="Blocks forged requests." xml:space="preserve"><value>Blocks forged requests.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Remembers light or dark mode, in your browser's local storage." xml:space="preserve"><value>Remembers light or dark mode, in your browser's local storage.</value></data>
+  <data name="SleepTrack uses no advertising or analytics cookies." xml:space="preserve"><value>SleepTrack uses no advertising or analytics cookies.</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Deleted</value></data>
+  <data name="Account, preferences, nights, habits, scores, reports and their PDF files, comments, likes and writer application." xml:space="preserve"><value>Account, preferences, nights, habits, scores, reports and their PDF files, comments, likes and writer application.</value></data>
+  <data name="Kept, with no link to you" xml:space="preserve"><value>Kept, with no link to you</value></data>
+  <data name="Orders and credit transactions, for accounting, and the activity log." xml:space="preserve"><value>Orders and credit transactions, for accounting, and the activity log.</value></data>
+  <data name="If you have written articles, your account cannot be deleted from the app yet: an administrator will help you." xml:space="preserve"><value>If you have written articles, your account cannot be deleted from the app yet: an administrator will help you.</value></data>
+  <data name="From “My data”, you can download all your data as a JSON file at any time, or delete your account. Your password is asked before deletion." xml:space="preserve"><value>From “My data”, you can download all your data as a JSON file at any time, or delete your account. Your password is asked before deletion.</value></data>
+  <data name="Open My data" xml:space="preserve"><value>Open My data</value></data>
+  <data name="Sign in to manage my data" xml:space="preserve"><value>Sign in to manage my data</value></data>
+  <data name="Read the privacy policy" xml:space="preserve"><value>Read the privacy policy</value></data>
+  <data name="opens in a new tab" xml:space="preserve"><value>opens in a new tab</value></data>
 </root>

@@ -1,6 +1,187 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
-}
-<h1>@ViewData["Title"]</h1>
+﻿@* Views/Home/Privacy.cshtml — politique de confidentialité (issue #60, cahier des charges 8).
+   Page publique. Chaque donnée stockée est décrite d'après les modèles (Models/) et documentation/compte.md,
+   les tiers d'après documentation/rapports.md et Services/Payments. Texte informatif, pas un avis juridique. *@
+@{
+    ViewData["Title"] = Localizer["Privacy policy"].Value;
+    var signedIn = User.Identity?.IsAuthenticated == true;
 
-<p>Use this page to detail your site's privacy policy.</p>
+    var sections = new List<(string Id, string Title)>
+    {
+        ("st-privacy-data", Localizer["What we store"].Value),
+        ("st-privacy-use", Localizer["What it is used for"].Value),
+        ("st-privacy-third", Localizer["What goes to third parties"].Value),
+        ("st-privacy-cookies", Localizer["Cookies and local storage"].Value),
+        ("st-privacy-delete", Localizer["When you delete your account"].Value),
+        ("st-privacy-rights", Localizer["Your rights"].Value)
+    };
+
+    // Donnée, ce qui est stocké, à quoi elle sert : une ligne par entité du modèle liée au compte
+    var data = new List<(string Name, string Stored, string Use)>
+    {
+        (Localizer["Account and profile"].Value,
+         Localizer["Email address, password (stored hashed), date of birth, time zone, nightly sleep goal and personal goal."].Value,
+         Localizer["Signing you in, setting “today” in your time zone and scoring your nights against your goal."].Value),
+        (Localizer["Preferences"].Value,
+         Localizer["Preferred language and theme."].Value,
+         Localizer["Showing the app the way you chose."].Value),
+        (Localizer["Two-factor authentication"].Value,
+         Localizer["Authenticator key and recovery codes, only if you turn it on."].Value,
+         Localizer["Protecting your sign-in."].Value),
+        (Localizer["Nights"].Value,
+         Localizer["Bedtime, wake time, time to fall asleep, awakenings, quality, how rested you feel, and your notes."].Value,
+         Localizer["Calculating your Sleep Score and showing your trends."].Value),
+        (Localizer["Habits"].Value,
+         Localizer["Caffeine, alcohol, screen time, exercise, stress, naps, and your notes."].Value,
+         Localizer["Relating your habits to your sleep."].Value),
+        (Localizer["Scores"].Value,
+         Localizer["Sleep Score of each night and its detail."].Value,
+         Localizer["Your dashboard and your reports."].Value),
+        (Localizer["Reports"].Value,
+         Localizer["Period, scores, recommendations and PDF file."].Value,
+         Localizer["The reports you generate, and sending one by email when you ask."].Value),
+        (Localizer["Credits and orders"].Value,
+         Localizer["Credit transactions, package bought, amount and payment status."].Value,
+         Localizer["Your credit balance and purchase history."].Value),
+        (Localizer["Comments and likes"].Value,
+         Localizer["Your comments and “likes” on articles and equipment."].Value,
+         Localizer["Showing your contributions."].Value),
+        (Localizer["Writer application"].Value,
+         Localizer["Motivation and CV, only if you apply. The CV is deleted once an administrator decides. As a writer, the articles you write."].Value,
+         Localizer["Reviewing your application, then publishing your articles."].Value),
+        (Localizer["Activity log"].Value,
+         Localizer["Profile changes, data exports and account deletions, and the actions of an administrator on your account."].Value,
+         Localizer["Security and traceability."].Value)
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/privacy.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-privacy">
+    <header class="st-privacy__head">
+        <h1 class="st-privacy__title">@ViewData["Title"]</h1>
+        <p class="st-privacy__lead">@Localizer["Your sleep data is personal. Here is what SleepTrack stores, why, and what you can do with it."]</p>
+        <p class="st-privacy__note">@Localizer["This page is informative: SleepTrack is a school project and this text is not legal advice."]</p>
+    </header>
+
+    <div class="row g-4 g-lg-5">
+        <nav class="col-12 col-lg-3" aria-labelledby="st-privacy-toc">
+            <div class="st-privacy__toc">
+                <h2 class="st-privacy__toc-title" id="st-privacy-toc">@Localizer["On this page"]</h2>
+                <ul class="list-unstyled mb-0">
+                    @foreach (var s in sections)
+                    {
+                        <li><a href="#@s.Id">@s.Title</a></li>
+                    }
+                </ul>
+            </div>
+        </nav>
+
+        <div class="col-12 col-lg-9 st-privacy__body">
+
+            <section aria-labelledby="st-privacy-data">
+                <h2 class="st-privacy__h2" id="st-privacy-data">@sections[0].Title</h2>
+                <p>@Localizer["Only what the features need, linked to your account. Visitors without an account leave no data, apart from the cookies below."]</p>
+
+                <div class="st-privacy__card">
+                    <table class="st-privacy__table">
+                        <caption class="visually-hidden">@Localizer["Data stored for each account"]</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col">@Localizer["Data"]</th>
+                            <th scope="col">@Localizer["What is stored"]</th>
+                            <th scope="col">@Localizer["Used for"]</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var d in data)
+                        {
+                            <tr>
+                                <th scope="row">@d.Name</th>
+                                <td><span class="st-privacy__cell-label" aria-hidden="true">@Localizer["What is stored"]</span>@d.Stored</td>
+                                <td><span class="st-privacy__cell-label" aria-hidden="true">@Localizer["Used for"]</span>@d.Use</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section aria-labelledby="st-privacy-use">
+                <h2 class="st-privacy__h2" id="st-privacy-use">@sections[1].Title</h2>
+                <ul class="st-privacy__list">
+                    <li>@Localizer["Calculating your Sleep Score and showing your trends."]</li>
+                    <li>@Localizer["Generating the reports you request with your credits."]</li>
+                    <li>@Localizer["Sending the emails you ask for: password reset and a report sent by email."]</li>
+                    <li>@Localizer["Keeping your account secure."]</li>
+                </ul>
+                <p class="st-privacy__callout">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>
+                    </svg>
+                    <span>@Localizer["The Sleep Score is a tracking tool. It is never a medical diagnosis."]</span>
+                </p>
+            </section>
+
+            <section aria-labelledby="st-privacy-third">
+                <h2 class="st-privacy__h2" id="st-privacy-third">@sections[2].Title</h2>
+                <p>@Localizer["Three services receive data, each only what its task needs."]</p>
+                <dl class="st-privacy__card st-privacy__defs">
+                    <div>
+                        <dt>Stripe <span class="st-privacy__role">@Localizer["Payment"]</span></dt>
+                        <dd>@Localizer["When you buy credits, Stripe receives the package and its amount. You enter your card on Stripe's page: SleepTrack never sees or stores it. In this project, payments run in Stripe test mode."]</dd>
+                    </div>
+                    <div>
+                        <dt>@Localizer["Email server"] <span class="st-privacy__role">@Localizer["Emails"]</span></dt>
+                        <dd>@Localizer["Receives your email address and the message, only for the emails you ask for."]</dd>
+                    </div>
+                    <div>
+                        <dt>@Localizer["AI provider"] <span class="st-privacy__role">@Localizer["Reports"]</span></dt>
+                        <dd>@Localizer["To write a report's text, it receives only the report's aggregated figures: averages, dates, times, durations and scores. Never your name, your email, your notes or your identifier. No provider has been chosen yet."]</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section aria-labelledby="st-privacy-cookies">
+                <h2 class="st-privacy__h2" id="st-privacy-cookies">@sections[3].Title</h2>
+                <dl class="st-privacy__card st-privacy__defs st-privacy__defs--compact">
+                    <div><dt>@Localizer["Session"]</dt><dd>@Localizer["Keeps you signed in."]</dd></div>
+                    <div><dt>@Localizer["Trusted device"]</dt><dd>@Localizer["Skips the two-factor code, only if you check “Don’t ask again on this device” when signing in."]</dd></div>
+                    <div><dt>@Localizer["Language"]</dt><dd>@Localizer["Remembers the language you chose."]</dd></div>
+                    <div><dt>@Localizer["Form protection"]</dt><dd>@Localizer["Blocks forged requests."]</dd></div>
+                    <div><dt>@Localizer["Theme"]</dt><dd>@Localizer["Remembers light or dark mode, in your browser's local storage."]</dd></div>
+                </dl>
+                <p>@Localizer["SleepTrack uses no advertising or analytics cookies."]</p>
+            </section>
+
+            <section aria-labelledby="st-privacy-delete">
+                <h2 class="st-privacy__h2" id="st-privacy-delete">@sections[4].Title</h2>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <div class="st-privacy__card h-100">
+                            <h3 class="st-privacy__h3">@Localizer["Deleted"]</h3>
+                            <p class="mb-0">@Localizer["Account, preferences, nights, habits, scores, reports and their PDF files, comments, likes and writer application."]</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="st-privacy__card h-100">
+                            <h3 class="st-privacy__h3">@Localizer["Kept, with no link to you"]</h3>
+                            <p class="mb-0">@Localizer["Orders and credit transactions, for accounting, and the activity log."]</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="st-privacy__aside">@Localizer["If you have written articles, your account cannot be deleted from the app yet: an administrator will help you."]</p>
+            </section>
+
+            <section aria-labelledby="st-privacy-rights">
+                <h2 class="st-privacy__h2" id="st-privacy-rights">@sections[5].Title</h2>
+                <p>@Localizer["From “My data”, you can download all your data as a JSON file at any time, or delete your account. Your password is asked before deletion."]</p>
+                <a class="btn btn-st st-privacy__cta" href="~/Identity/Account/Manage/PersonalData">
+                    @(signedIn ? Localizer["Open My data"] : Localizer["Sign in to manage my data"])
+                </a>
+            </section>
+        </div>
+    </div>
+</div>
