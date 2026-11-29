@@ -535,6 +535,33 @@
   <data name="Access denied" xml:space="preserve">
     <value>Accès refusé</value>
   </data>
+  <data name="Page not found" xml:space="preserve">
+    <value>Page introuvable</value>
+  </data>
+  <data name="This page could not be displayed" xml:space="preserve">
+    <value>Cette page n’a pas pu s’afficher</value>
+  </data>
+  <data name="Error {0}" xml:space="preserve">
+    <value>Erreur {0}</value>
+  </data>
+  <data name="This address leads nowhere. The page may have moved, or the link is incomplete." xml:space="preserve">
+    <value>Cette adresse ne mène nulle part. La page a peut-être changé de place, ou le lien est incomplet.</value>
+  </data>
+  <data name="Your request could not be completed. Try again in a moment." xml:space="preserve">
+    <value>Votre demande n’a pas pu aboutir. Réessayez dans un moment.</value>
+  </data>
+  <data name="Go to my dashboard" xml:space="preserve">
+    <value>Aller à mon tableau de bord</value>
+  </data>
+  <data name="Something went wrong" xml:space="preserve">
+    <value>Un problème est survenu</value>
+  </data>
+  <data name="The page could not be displayed. Your data is safe: try again in a moment." xml:space="preserve">
+    <value>La page n’a pas pu s’afficher. Vos données ne sont pas touchées : réessayez dans un moment.</value>
+  </data>
+  <data name="If the problem continues, give this reference code to the SleepTrack team:" xml:space="preserve">
+    <value>Si le problème persiste, donnez ce code de référence à l’équipe SleepTrack :</value>
+  </data>
   <data name="Your account does not have access to this page." xml:space="preserve">
     <value>Votre compte n’a pas accès à cette page.</value>
   </data>

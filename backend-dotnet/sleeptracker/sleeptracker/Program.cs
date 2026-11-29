@@ -283,6 +283,13 @@ app.UseHttpsRedirection();
 app.UseRequestLocalization();
 // /api : 401, 403, 404… sans corps reçoivent un ProblemDetails, comme les erreurs des contrôleurs
 app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseStatusCodePages());
+// Pages de l'app (issue #64) : une réponse d'erreur sans contenu (404, 400…) affiche une page au style de l'app, avec le
+// même code. /api garde ProblemDetails ; le hub SignalR et les points OpenID Connect gardent leurs réponses.
+app.UseWhen(ctx => !ApiProblems.IsApiRequest(ctx.Request)
+                   && !ctx.Request.Path.StartsWithSegments("/hubs")
+                   && !ctx.Request.Path.StartsWithSegments("/connect")
+                   && !ctx.Request.Path.StartsWithSegments("/.well-known"),
+    pages => pages.UseStatusCodePagesWithReExecute("/Home/StatusCode"));
 // Pages « Manage » de l'UI Identity par défaut non proposées (courriel, 2FA…) : 404
 app.UseWhen(ctx => HiddenAccountPages.IsHidden(ctx.Request.Path), hidden => hidden.Run(ctx =>
 {

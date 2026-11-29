@@ -121,6 +121,13 @@
 }
 .st-auth__text { margin: 0 0 20px; color: var(--st-muted); text-wrap: pretty; }
 
+/* ---------- Pages d'erreur (404, erreur inattendue) ---------- */
+.st-auth__code {
+    margin: 0 0 6px; font-size: .875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--st-muted); font-variant-numeric: tabular-nums;
+}
+.st-auth__reference { overflow-wrap: anywhere; font-size: .875rem; }
+
 /* ---------- Messages ---------- */
 .st-status {
     margin: 0 0 20px; padding: 10px 14px; border-radius: 10px;
