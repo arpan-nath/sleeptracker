@@ -234,26 +234,38 @@
     // ---------- Mise à jour en direct ----------
     const FOCUSABLE = "a[href], button, summary, input, select, textarea, [tabindex]";
 
-    // Repère l'élément qui a le focus pour le retrouver dans la nouvelle version (même rang, même nature)
+    // Repère l'élément qui a le focus pour le retrouver dans la nouvelle version. Les nuits changent de rang quand une
+    // nuit est ajoutée : un lien se retrouve par son adresse, un autre élément par son identifiant, sinon par son rang
+    // dans la même carte (ex. « Afficher les données » de la carte « Évolution du score »).
     function focusMarker(root) {
         const active = document.activeElement;
         if (!active || active === document.body || !root.contains(active)) return null;
-        if (active.id) return { id: active.id };
-        const list = [...root.querySelectorAll(FOCUSABLE)];
-        return { index: list.indexOf(active), tag: active.tagName, href: active.getAttribute("href") };
+        const card = active.closest("[aria-labelledby]");
+        const scope = card || root;
+        return {
+            id: active.id || null,
+            href: active.getAttribute("href"),
+            tag: active.tagName,
+            card: card ? card.getAttribute("aria-labelledby") : null,
+            index: [...scope.querySelectorAll(FOCUSABLE)].indexOf(active)
+        };
+    }
+
+    function findFocusTarget(root, marker) {
+        if (marker.id) return root.querySelector("#" + CSS.escape(marker.id));
+        if (marker.href !== null) {
+            return [...root.querySelectorAll(marker.tag + "[href]")].find((el) => el.getAttribute("href") === marker.href) || null;
+        }
+        const scope = marker.card ? root.querySelector(`[aria-labelledby="${CSS.escape(marker.card)}"]`) : root;
+        const candidate = scope ? [...scope.querySelectorAll(FOCUSABLE)][marker.index] : null;
+        return candidate && candidate.tagName === marker.tag ? candidate : null;
     }
 
     function restoreFocus(root, marker) {
         if (!marker) return;
-        let target = null;
-        if (marker.id) {
-            target = root.querySelector("#" + CSS.escape(marker.id));
-        } else {
-            const candidate = [...root.querySelectorAll(FOCUSABLE)][marker.index];
-            if (candidate && candidate.tagName === marker.tag && candidate.getAttribute("href") === marker.href) target = candidate;
-        }
+        let target = findFocusTarget(root, marker);
         if (!target) {
-            // L'élément n'existe plus (ex. état vide remplacé) : le focus revient au titre plutôt que sur <body>
+            // L'élément n'existe plus (ex. état vide remplacé, nuit supprimée) : le focus revient au titre plutôt que sur <body>
             target = root.querySelector("h1");
             if (target) target.setAttribute("tabindex", "-1");
         }
@@ -274,21 +286,26 @@
         });
     }
 
-    // Statut « Score mis à jour à HH:MM » : le même nœud est gardé, pour ne pas annoncer deux fois le même message.
-    // Si la page n'en avait pas (état vide), le message est écrit dans le nouveau.
-    function carryStatus(oldRoot, newRoot, calculatedAt) {
+    // Statut « Score mis à jour à HH:MM », écrit seulement après le remplacement réussi du contenu (score-live.js
+    // n'annonce rien quand la page se redessine elle-même). Le nœud existant est gardé quand il y en a un : une région
+    // role="status" déjà présente est annoncée de façon plus fiable qu'une région tout juste insérée.
+    function announce(oldRoot, newRoot, calculatedAt) {
+        let status = newRoot.querySelector("[data-st-score-live]");
+        if (!status) return;
         const previous = oldRoot.querySelector("[data-st-score-live]");
-        const next = newRoot.querySelector("[data-st-score-live]");
-        if (!next) return;
         if (previous) {
-            next.replaceWith(previous);
-            return;
+            status.replaceWith(previous);
+            status = previous;
         }
         const text = readJson(newRoot, "st-dash-text");
         const date = new Date(calculatedAt);
-        if (!text || Number.isNaN(date.getTime())) return;
-        const time = new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" }).format(date);
-        window.setTimeout(() => { next.textContent = text.updatedAt.replace("{0}", time); }, 50);
+        if (!text) return;
+        const time = Number.isNaN(date.getTime())
+            ? ""
+            : new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" }).format(date);
+        // Vider puis remplir : un même texte répété est annoncé à nouveau
+        status.textContent = "";
+        window.setTimeout(() => { status.textContent = text.updatedAt.replace("{0}", time); }, 50);
     }
 
     let loading = false;
@@ -301,7 +318,7 @@
         try {
             const url = window.location.href.split("#")[0];
             const response = await fetch(url, { credentials: "same-origin", cache: "no-store", headers: { Accept: "text/html" } });
-            // Session expirée ou erreur : on garde ce qui est affiché ; le prochain chargement sera à jour
+            // Session expirée ou erreur : rien n'est modifié ni annoncé, les valeurs affichées restent cohérentes entre elles
             if (!response.ok || new URL(response.url).pathname !== window.location.pathname) return;
             const page = new DOMParser().parseFromString(await response.text(), "text/html");
             const next = page.querySelector(".st-dash");
@@ -310,12 +327,13 @@
             const marker = focusMarker(dash);
             const opened = openDetails(dash);
             destroyCharts();
-            carryStatus(dash, next, calculatedAt);
+            const previous = dash;
             dash.replaceWith(next);
             dash = next;
             reopenDetails(dash, opened);
             init(dash, false);
             restoreFocus(dash, marker);
+            announce(previous, dash, calculatedAt);
         } catch {
             /* réseau indisponible : la page garde les valeurs affichées */
         } finally {
@@ -330,7 +348,7 @@
 
     document.addEventListener("st:score-updated", (event) => {
         if (!Array.isArray(event.detail) || event.detail.length === 0) return;
-        // La page se met à jour elle-même : score-live.js annonce alors le message de statut
+        // La page se met à jour elle-même : score-live.js ne modifie alors rien et n'annonce rien
         event.preventDefault();
         const calculatedAt = event.detail[event.detail.length - 1].calculatedAt;
         // Plusieurs messages rapprochés (ex. modification d'une nuit puis de ses habitudes) : une seule relecture

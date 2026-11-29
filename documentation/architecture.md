@@ -61,8 +61,8 @@ Les trois premières sont vérifiées par des tests d’architecture (`sleeptrac
 2. Le service valide la commande, puis enregistre la nuit.
 3. Il appelle `ISleepDataChangeHandler`, qui recalcule les scores concernés (`ISleepScoreService`) puis notifie l’utilisateur par SignalR (`ScoreUpdated`).
 4. Les pages ouvertes (Razor ou React) se mettent à jour sans rechargement.
-   - `score-live.js` met à jour les scores affichés (`[data-st-score][data-st-date]`) et annonce « Score mis à jour à HH:MM ».
-   - Le tableau de bord Razor (`dashboard.js`) relit alors sa page pour la période affichée et remplace tout son contenu : indicateurs, dernier score, graphiques, tableaux de données, historique et état vide restent cohérents (issue #66). Aucun calcul dans le navigateur ; le focus, les tableaux de données ouverts et le statut sont conservés. Chart.js est chargé à la volée si la première nuit arrive pendant que l’état vide est affiché.
+   - `score-live.js` met à jour les scores affichés (`[data-st-score][data-st-date]`) et annonce « Score mis à jour à HH:MM », sauf si la page se redessine elle-même (`preventDefault()` sur `st:score-updated`).
+   - Le tableau de bord Razor (`dashboard.js`) relit alors sa page pour la période affichée et remplace tout son contenu : indicateurs, dernier score, graphiques, tableaux de données, historique et état vide restent cohérents (issue #66). Aucun calcul dans le navigateur. Le tableau de bord applique les valeurs et annonce « Score mis à jour » seulement après le remplacement réussi ; si la relecture échoue, rien n'est modifié. Le focus (lien retrouvé par son adresse), les tableaux de données ouverts et le statut sont conservés. Chart.js est chargé à la volée si la première nuit arrive pendant que l’état vide est affiché.
 
 Un échec du recalcul est journalisé, mais n’annule pas l’enregistrement.
 

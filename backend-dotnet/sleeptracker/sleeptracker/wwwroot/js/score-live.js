@@ -47,6 +47,12 @@
 
     function apply(scores) {
         if (!Array.isArray(scores)) return;
+        // Une page peut se redessiner elle-même (ex. tableau de bord) : elle le signale par preventDefault() et se charge
+        // alors d'appliquer les valeurs et d'annoncer la mise à jour, une fois son contenu remplacé. Rien n'est donc
+        // modifié ni annoncé ici : si sa relecture échoue, la page garde des valeurs cohérentes entre elles.
+        const event = new CustomEvent("st:score-updated", { detail: scores, cancelable: true });
+        if (!document.dispatchEvent(event)) return;
+
         let changed = false;
         for (const score of scores) {
             const elements = document.querySelectorAll(`[data-st-score][data-st-date="${CSS.escape(String(score.date))}"]`);
@@ -57,10 +63,7 @@
                 changed = true;
             }
         }
-        // La page peut traiter elle-même une nouvelle nuit (ex. tableau de bord) : elle le signale par preventDefault()
-        const event = new CustomEvent("st:score-updated", { detail: scores, cancelable: true });
-        const handledByPage = !document.dispatchEvent(event);
-        if ((changed || handledByPage) && scores.length > 0) announce(scores[scores.length - 1].calculatedAt);
+        if (changed && scores.length > 0) announce(scores[scores.length - 1].calculatedAt);
     }
 
     const connection = new window.signalR.HubConnectionBuilder()
