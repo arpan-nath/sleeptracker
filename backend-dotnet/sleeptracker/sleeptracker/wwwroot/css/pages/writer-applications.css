@@ -1,0 +1,30 @@
+.st-writer { font-variant-numeric: tabular-nums; }
+/* Candidatures des rédacteurs : extension du système admin, sans dépendance JavaScript. */
+.st-writer { min-width: 0; }
+.st-writer__panel { padding: var(--st-card-pad); background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); }
+.st-writer__heading { font-size: 1.2rem; font-weight: 700; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.st-writer__list { margin: 0; }
+.st-writer__row { padding-block: 1.5rem; border-bottom: 1px solid var(--st-control-border); }
+.st-writer__row:first-child { padding-top: 0; }
+.st-writer__details { min-width: 0; }
+.st-writer__slug { overflow-wrap: anywhere; color: var(--st-muted); margin-bottom: .5rem; }
+.st-writer__meta { font-size: .875rem; color: var(--st-muted); }
+.st-writer__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.st-writer .btn { min-height: var(--st-touch); white-space: normal; }
+.st-writer__public { padding: .75rem .25rem; }
+.st-writer__notice { border: 1px solid var(--st-control-border); background: var(--st-soft); border-radius: var(--st-card-radius); padding: 1.25rem; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+.st-writer__help { font-size: .875rem; color: var(--st-muted); margin-block: .5rem; }
+.st-writer__error { color: var(--bs-danger-text-emphasis); display: block; font-size: .875rem; }
+.st-writer .form-control, .st-writer .form-select { border-color: var(--st-control-border); min-height: var(--st-control-h); }
+.st-writer .form-label { font-weight: 600; }
+.st-writer textarea { resize: vertical; }
+.st-writer a { color: var(--st-brand-strong); text-underline-offset: .2em; }
+[data-bs-theme="dark"] .st-writer a:not(.btn) { color: var(--bs-link-color); }
+.st-writer a.btn-st { color: var(--bs-btn-color); }
+.st-writer a.btn-st-ghost { color: var(--bs-body-color); }
+.st-writer :is(a, button, input, textarea, select):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 3px; }
+.st-writer [aria-invalid="true"] { border-color: var(--bs-danger-text-emphasis); }
+
+.st-writer__number { font-variant-numeric: tabular-nums; }
+
+.st-writer__text { white-space: pre-wrap; overflow-wrap: anywhere; }

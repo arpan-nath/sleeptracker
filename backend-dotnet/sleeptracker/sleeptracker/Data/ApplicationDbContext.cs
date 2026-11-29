@@ -36,6 +36,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     public DbSet<EquipmentComment> EquipmentComments => Set<EquipmentComment>();
     public DbSet<EquipmentLike> EquipmentLikes => Set<EquipmentLike>();
 
+    public DbSet<WriterApplication> WriterApplications => Set<WriterApplication>();
+
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -67,6 +69,13 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         ConfigureEquipmentLike(modelBuilder);
 
         ConfigureAuditLog(modelBuilder);
+        var application = modelBuilder.Entity<WriterApplication>();
+        application.HasIndex(x => x.UserId).IsUnique();
+        application.Property(x => x.Motivation).HasMaxLength(5000).IsRequired();
+        application.Property(x => x.RejectionReason).HasMaxLength(2000);
+        application.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+        application.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        application.HasOne(x => x.ReviewedByUser).WithMany().HasForeignKey(x => x.ReviewedByUserId).OnDelete(DeleteBehavior.NoAction);
 
         ReferenceData.Seed(modelBuilder);
     }

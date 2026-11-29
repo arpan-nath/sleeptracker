@@ -1,4 +1,5 @@
 using System.Globalization;
+using sleeptracker.Services.Writers;
 using Duende.IdentityServer;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -128,6 +129,7 @@ builder.Services.AddAuthentication()
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, ActiveAccountHandler>();
 builder.Services.AddAuthorization(o =>
 {
+    o.AddPolicy(WriterReviewAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(WriterReviewAccess.Roles));
     o.AddPolicy(AdminUserAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminUserAccess.Roles));
     o.AddPolicy(AdminAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAccess.Roles));
     o.AddPolicy(AdminEquipmentAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminEquipmentAccess.Roles));
@@ -163,6 +165,9 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<IAdminEquipmentService, AdminEquipmentService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+builder.Services.AddOptions<WriterApplicationOptions>().BindConfiguration(WriterApplicationOptions.Section)
+    .Validate(o => o.MaxCvSizeMb is >= 1 and <= 100, "WriterApplications:MaxCvSizeMb doit être compris entre 1 et 100.").ValidateOnStart();
+builder.Services.AddScoped<IWriterApplicationService, WriterApplicationService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
@@ -246,6 +251,7 @@ app.UseWhen(ctx => HiddenAccountPages.IsHidden(ctx.Request.Path), hidden => hidd
     ctx.Response.StatusCode = StatusCodes.Status404NotFound;
     return Task.CompletedTask;
 }));
+app.UseMiddleware<WriterUploadLimitMiddleware>();
 app.UseRouting();
 
 // Le client JavaScript de SignalR envoie le jeton dans la query string (?access_token=) pour les WebSockets
