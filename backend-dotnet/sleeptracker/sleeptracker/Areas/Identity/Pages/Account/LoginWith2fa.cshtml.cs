@@ -35,7 +35,7 @@ public class LoginWith2faModel(SignInManager<AppUser> signIn, UserManager<AppUse
     public async Task<IActionResult> OnPostAsync()
     {
         var user = await signIn.GetTwoFactorAuthenticationUserAsync();
-        if (user is null) return RedirectToPage("./Login");
+        if (user is null || user.Status != sleeptracker.Enums.AccountStatus.Active) return RedirectToPage("./Login");
 
         var code = (Code ?? string.Empty).Replace(" ", string.Empty).Replace("-", string.Empty);
         if (code.Length != 6 || !code.All(char.IsAsciiDigit))

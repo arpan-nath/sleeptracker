@@ -86,6 +86,7 @@ builder.Services
     .AddDefaultTokenProviders()
     .AddDefaultUI()
     .AddErrorDescriber<LocalizedIdentityErrorDescriber>();
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
 // Avec AddIdentity, les chemins par défaut sont /Account/... (404) : on pointe vers l'area Identity
 builder.Services.ConfigureApplicationCookie(o =>
 {
@@ -124,20 +125,25 @@ builder.Services.AddAuthentication()
     .AddLocalApi(o => o.ExpectedScope = null)
     .AddPolicyScheme(ApiAuth.Scheme, ApiAuth.Scheme,
         o => o.ForwardDefault = IdentityServerConstants.LocalApi.AuthenticationScheme);
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, ActiveAccountHandler>();
 builder.Services.AddAuthorization(o =>
 {
+    o.AddPolicy(AdminUserAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminUserAccess.Roles));
     o.AddPolicy(AdminAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAccess.Roles));
     o.AddPolicy(AdminEquipmentAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminEquipmentAccess.Roles));
     o.AddPolicy(AdminArticleAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminArticleAccess.Roles));
     o.AddPolicy(ApiAuth.UserPolicy, p => p
+        .AddRequirements(new ActiveAccountRequirement())
         .AddAuthenticationSchemes(ApiAuth.Scheme)
         .RequireAuthenticatedUser()
         .RequireClaim("scope", ApiAuth.ApiScope));
     o.AddPolicy(ApiAuth.McpPolicy, p => p
+        .AddRequirements(new ActiveAccountRequirement())
         .AddAuthenticationSchemes(ApiAuth.Scheme)
         .RequireAuthenticatedUser()
         .RequireClaim("scope", ApiAuth.McpScope));
     o.AddPolicy(ApiAuth.HubPolicy, p => p
+        .AddRequirements(new ActiveAccountRequirement())
         .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ApiAuth.Scheme)
         .RequireAuthenticatedUser()
         .RequireAssertion(ctx => ctx.User.HasClaim("scope", ApiAuth.ApiScope)
@@ -156,6 +162,7 @@ builder.Services.AddScoped<IAdminArticleService, AdminArticleService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<IAdminEquipmentService, AdminEquipmentService>();
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
@@ -245,6 +252,7 @@ app.UseRouting();
 app.Use(HubAccessToken.CopyToAuthorizationHeader);
 // UseIdentityServer inclut UseAuthentication
 app.UseIdentityServer();
+app.UseMiddleware<ActiveAccountMiddleware>();
 app.UseAuthorization();
 
 app.MapStaticAssets();

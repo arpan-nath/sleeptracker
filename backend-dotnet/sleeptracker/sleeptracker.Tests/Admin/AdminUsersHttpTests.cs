@@ -1,0 +1,98 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using sleeptracker.Models;
+using sleeptracker.Enums;
+using sleeptracker.Services;
+using sleeptracker.Tests.Api;
+namespace sleeptracker.Tests.Admin;
+public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    private static string Token(string html) => Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+    private async Task<HttpClient> Login(string role, string culture = "fr")
+    {
+        _ = factory.Server;
+        var email = $"{Guid.NewGuid():N}@users.test";
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            if (!await roles.RoleExistsAsync(role)) Assert.True((await roles.CreateAsync(new(role))).Succeeded);
+            var user = new AppUser { UserName=email, Email=email, DateOfBirth=new(2000,1,1), Timezone="UTC",TargetSleepHours=8,Goal="Test" };
+            Assert.True((await users.CreateAsync(user,"MotDePasse123!")).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user,role)).Succeeded);
+        }
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect=false });
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(culture);
+        var page = await client.GetStringAsync("/Identity/Account/Login");
+        var login = await client.PostAsync("/Identity/Account/Login",new FormUrlEncodedContent(new Dictionary<string,string>
+        { ["Input.Email"]=email, ["Input.Password"]="MotDePasse123!", ["__RequestVerificationToken"]=Token(page) }));
+        Assert.Equal(HttpStatusCode.Redirect,login.StatusCode);
+        return client;
+    }
+
+    [Fact]
+    public async Task Retrait_de_role_revoque_la_session_administrative_existante()
+    {
+        using var admin=await Login("SuperAdmin");using var articleAdmin=await Login("AdminArticle");
+        string id;
+        using(var db=factory.NewDb()) id=await db.Users.Where(u=>u.Email!.EndsWith("@users.test") && db.UserRoles.Any(ur=>ur.UserId==u.Id && db.Roles.Any(r=>r.Id==ur.RoleId && r.Name=="AdminArticle")))
+            .OrderByDescending(u=>u.LastLoginAt).Select(u=>u.Id).FirstAsync();
+        Assert.Equal(HttpStatusCode.OK,(await articleAdmin.GetAsync("/Admin/Articles")).StatusCode);
+        var page=await admin.GetStringAsync($"/Admin/Users/{id}");
+        var response=await admin.PostAsync($"/Admin/Users/{id}/role",new FormUrlEncodedContent(new Dictionary<string,string>
+        {{"role","AdminArticle"},{"assigned","false"},{"__RequestVerificationToken",Token(page)}}));
+        Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);
+        response=await articleAdmin.GetAsync("/Admin/Articles");
+        Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);Assert.Contains("/Identity/Account/Login",response.Headers.Location!.ToString());
+        using(var db=factory.NewDb()) Assert.True(await db.AuditLogs.AnyAsync(a=>a.AffectedUserId==id && a.Action==AuditAction.ChangeAdminRole));
+    }
+
+    [Fact]
+    public async Task Anonyme_ne_peut_pas_lire_les_comptes()
+    {
+        using var client=factory.ClientFor(null);var response=await client.GetAsync("/Admin/Users");
+        Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);Assert.Contains("/Identity/Account/Login",response.Headers.Location!.ToString());
+    }
+
+    [Theory]
+    [InlineData("SuperAdmin",true)]
+    [InlineData("GestionnaireAdministrateur",true)]
+    [InlineData("AdminUtilisateur",true)]
+    [InlineData("AdminArticle",false)]
+    [InlineData("AdminMateriel",false)]
+    [InlineData("User",false)]
+    public async Task Acces_menu_et_antiforgery(string role,bool allowed)
+    {
+        using var client=await Login(role);
+        Assert.Equal(allowed?HttpStatusCode.OK:HttpStatusCode.Redirect,(await client.GetAsync("/Admin/Users")).StatusCode);
+        if(role!="User") Assert.Equal(allowed,(await client.GetStringAsync("/Admin")).Contains("href=\"/Admin/Users\""));
+        Assert.Equal(allowed?HttpStatusCode.BadRequest:HttpStatusCode.Redirect,(await client.PostAsync("/Admin/Users/x/status",new FormUrlEncodedContent(new Dictionary<string,string>{{"suspended","true"}}))).StatusCode);
+    }
+    [Fact]
+    public async Task Suspension_bloque_cookie_et_api_existants_puis_reactivation_autorise_connexion()
+    {
+        using var admin=await Login("SuperAdmin");using var user=await Login("User");
+        string id,email;
+        using(var db=factory.NewDb())
+        {
+            var target=await db.Users.OrderByDescending(u=>u.LastLoginAt).FirstAsync(u=>u.Email!.EndsWith("@users.test") && !db.UserRoles.Any(ur=>ur.UserId==u.Id && db.Roles.Any(r=>r.Id==ur.RoleId && r.Name=="SuperAdmin")));
+            id=target.Id;email=target.Email!;
+        }
+        var page=await admin.GetStringAsync($"/Admin/Users/{id}/suspend");
+        var response=await admin.PostAsync($"/Admin/Users/{id}/status",new FormUrlEncodedContent(new Dictionary<string,string>{{"suspended","true"},{"__RequestVerificationToken",Token(page)}}));
+        Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect,(await user.GetAsync("/Dashboard")).StatusCode);
+        using var api=factory.ClientFor(id);
+        Assert.Equal(HttpStatusCode.Forbidden,(await api.GetAsync("/api/sleep-entries")).StatusCode);
+        using(var db=factory.NewDb()) Assert.True(await db.AuditLogs.AnyAsync(a=>a.AffectedUserId==id && a.Action==AuditAction.ChangeUserStatus));
+        page=await admin.GetStringAsync($"/Admin/Users/{id}");
+        Assert.Equal(HttpStatusCode.Redirect,(await admin.PostAsync($"/Admin/Users/{id}/status",new FormUrlEncodedContent(new Dictionary<string,string>{{"suspended","false"},{"__RequestVerificationToken",Token(page)}}))).StatusCode);
+        page=await user.GetStringAsync("/Identity/Account/Login");
+        Assert.Equal(HttpStatusCode.Redirect,(await user.PostAsync("/Identity/Account/Login",new FormUrlEncodedContent(new Dictionary<string,string>{{"Input.Email",email},{"Input.Password","MotDePasse123!"},{"__RequestVerificationToken",Token(page)}}))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await user.GetAsync("/Dashboard")).StatusCode);
+    }
+}
