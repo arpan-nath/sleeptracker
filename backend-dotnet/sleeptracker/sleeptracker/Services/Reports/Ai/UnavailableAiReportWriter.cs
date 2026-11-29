@@ -9,5 +9,5 @@ public sealed class UnavailableAiReportWriter : IAiReportWriter
     public bool IsAvailable => false;
 
     public Task<ReportRecommendationsDto> WriteAsync(ReportScoresDto scores, CancellationToken cancellationToken = default) =>
-        throw new InvalidOperationException("Aucun fournisseur d'IA n'est configuré pour les rapports (voir issue #51).");
+        throw new InvalidOperationException("Aucun fournisseur d'IA n'est configuré pour les rapports (voir documentation/rapports.md).");
 }

@@ -38,7 +38,7 @@ Ces services sont déjà enregistrés dans `Program.cs`.
 | `IBackgroundTaskQueue` | Mettre en file un traitement long, exécuté hors de la requête HTTP. Voir « Tâches en arrière-plan » plus bas. |
 | `IReportService` | Page « Mes rapports » (`ReportsPageDto`), demande d’un rapport (`ReportRequestResult`), envoi par courriel (`ReportEmailStatus`), PDF d’un rapport terminé (`ReportFileDto`). Namespace `sleeptracker.Services.Reports`. Voir [le guide des rapports](rapports.md). |
 | `IAccountService` | Profil (`ProfileDto`, `UpdateProfileCommand`), export JSON des données personnelles (`PersonalDataFileDto`), suppression du compte (`AccountDeletionStatus`). Namespace `sleeptracker.Services.Account`. Voir [le guide du compte](compte.md). |
-| `IAiReportWriter` | Rédiger le résumé et les recommandations d’un rapport à partir de `ReportScoresDto` (`ReportRecommendationsDto`). Fournisseur à décider (issue #51). Namespace `sleeptracker.Services.Reports.Ai`. |
+| `IAiReportWriter` | Rédiger le résumé et les recommandations d’un rapport à partir de `ReportScoresDto` (`ReportRecommendationsDto`). Fournisseur Ollama local configurable (#46), projection des statistiques agrégées uniquement ; démonstration selon l’environnement sans activation explicite. Namespace `sleeptracker.Services.Reports.Ai`. |
 
 Les interfaces de suivi, de tableau de bord, d’articles, de matériel et d’horloge utilisent le namespace `sleeptracker.Services`. Les interfaces de scores, d’inscription, de courriel et de tâches en arrière-plan utilisent respectivement `sleeptracker.Services.Scoring`, `sleeptracker.Services.Identity`, `sleeptracker.Services.Email` et `sleeptracker.Services.Background`.
 
