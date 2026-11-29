@@ -1,0 +1,142 @@
+/* wwwroot/css/pages/privacy.css — politique de confidentialité (Views/Home/Privacy.cshtml, issue #60).
+   Page de lecture : colonne de 70 caractères au plus, sommaire collant dès 992 px.
+   Cartes identiques au tableau de bord. Tokens seulement : aucun :root, aucune couleur en dur. */
+
+.st-privacy { padding-block: clamp(24px, 4vw, 48px) 64px; }
+
+/* ---------- En-tête ---------- */
+.st-privacy__head { max-width: 42rem; margin-bottom: clamp(24px, 3vw, 40px); }
+.st-privacy__title {
+    margin: 0;
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.6rem);
+    letter-spacing: -.015em; line-height: 1.12;
+    text-wrap: balance;
+}
+.st-privacy__lead { margin: 12px 0 0; font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; }
+.st-privacy__note { margin: 10px 0 0; color: var(--st-muted); font-size: .9375rem; }
+
+/* ---------- Sommaire ---------- */
+.st-privacy__toc {
+    padding: 16px 18px;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+}
+.st-privacy__toc-title {
+    margin: 0 0 8px;
+    font-size: .875rem; font-weight: 600; color: var(--st-muted);
+}
+.st-privacy__toc a {
+    display: flex; align-items: center;
+    min-height: var(--st-touch);
+    color: var(--bs-link-color); font-weight: 500; text-decoration: none;
+    line-height: 1.3;
+}
+.st-privacy__toc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 992px) {
+    .st-privacy__toc { position: sticky; top: 96px; padding: 0; background: none; border: 0; }
+    .st-privacy__toc a { min-height: 36px; }
+}
+
+/* ---------- Corps ---------- */
+.st-privacy__body { max-width: 52rem; line-height: 1.65; text-wrap: pretty; }
+.st-privacy__body > section + section { margin-top: clamp(40px, 5vw, 64px); }
+.st-privacy__body p { max-width: 65ch; }
+/* Le titre visé par le sommaire ne passe pas sous le header collant (sticky-top, 73 px) */
+.st-privacy__h2 { scroll-margin-top: 96px; }
+.st-privacy__h2 {
+    margin: 0 0 12px;
+    font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); font-weight: 700;
+    letter-spacing: -.01em; line-height: 1.25;
+    text-wrap: balance;
+}
+.st-privacy__h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; }
+
+.st-privacy__card {
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+    padding: var(--st-card-pad);
+}
+
+.st-privacy__list { margin: 0 0 16px; padding-left: 1.2rem; max-width: 65ch; }
+.st-privacy__list > li + li { margin-top: 6px; }
+.st-privacy__aside { margin: 16px 0 0; color: var(--st-muted); font-size: .9375rem; }
+
+/* Rappel « pas un diagnostic » : fond doux et icône, sans barre latérale */
+.st-privacy__callout {
+    display: flex; gap: 12px; align-items: flex-start;
+    margin: 0; padding: 14px 16px;
+    background: var(--st-soft);
+    border-radius: var(--st-radius-control);
+    font-weight: 500;
+}
+.st-privacy__callout svg { flex: none; margin-top: 2px; color: var(--st-brand-strong); }
+[data-bs-theme="dark"] .st-privacy__callout svg { color: var(--st-brand); }
+
+/* ---------- Tableau des données ----------
+   Trois colonnes dès 768 px ; en dessous, chaque ligne devient un bloc avec ses étiquettes. */
+.st-privacy__card:has(> .st-privacy__table) { padding: 0; overflow: hidden; }
+.st-privacy__table { width: 100%; border-collapse: collapse; }
+.st-privacy__table thead th {
+    padding: 14px 18px;
+    background: var(--st-soft);
+    font-size: .875rem; font-weight: 600; color: var(--st-muted);
+    text-align: start;
+}
+.st-privacy__table tbody th,
+.st-privacy__table td {
+    padding: 14px 18px;
+    border-top: 1px solid var(--bs-border-color);
+    vertical-align: top; text-align: start;
+}
+.st-privacy__table tbody th { font-weight: 600; width: 22%; }
+.st-privacy__table td:last-child { color: var(--st-muted); }
+.st-privacy__cell-label { display: none; }
+
+@media (max-width: 767.98px) {
+    .st-privacy__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .st-privacy__table tr { display: block; padding: 16px 18px; border-top: 1px solid var(--bs-border-color); }
+    .st-privacy__table tbody tr:first-child { border-top: 0; }
+    .st-privacy__table tbody th,
+    .st-privacy__table td { display: block; width: auto; padding: 0; border: 0; }
+    .st-privacy__table tbody th { margin-bottom: 6px; font-size: 1.05rem; }
+    .st-privacy__table td + td { margin-top: 8px; }
+    .st-privacy__cell-label {
+        display: block;
+        font-size: .8125rem; font-weight: 600; color: var(--st-subtle);
+    }
+}
+
+/* ---------- Listes de définitions (tiers, témoins) ---------- */
+.st-privacy__defs { margin: 0; padding-block: 0; }
+.st-privacy__defs > div { padding-block: 18px; }
+.st-privacy__defs > div + div { border-top: 1px solid var(--bs-border-color); }
+.st-privacy__defs dt {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin-bottom: 4px; font-weight: 700;
+}
+.st-privacy__defs dd { margin: 0; max-width: 60ch; }
+.st-privacy__defs--compact > div { padding-block: 14px; }
+@media (min-width: 768px) {
+    .st-privacy__defs--compact > div { display: grid; grid-template-columns: 12rem 1fr; gap: 16px; }
+    .st-privacy__defs--compact dt { margin-bottom: 0; }
+}
+.st-privacy__role {
+    padding: 2px 10px;
+    background: var(--st-soft);
+    border-radius: 999px;
+    font-size: .8125rem; font-weight: 600; color: var(--st-muted);
+}
+
+/* ---------- Action ---------- */
+.st-privacy__cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--st-touch); padding-inline: 20px;
+}
+@media (max-width: 575.98px) { .st-privacy__cta { width: 100%; } }
+
+/* Texte qui suit une carte : même respiration qu'entre paragraphes */
+.st-privacy__card + p { margin: 16px 0 0; }

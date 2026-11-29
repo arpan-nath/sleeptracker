@@ -160,11 +160,15 @@
                 <div class="form-check st-check">
                     <input class="form-check-input" type="checkbox" asp-for="Input.AcceptSleepDataProcessing" required
                            aria-invalid="@Invalid("AcceptSleepDataProcessing")"
-                           aria-describedby="@DescribedBy("AcceptSleepDataProcessing", "st-consent-error")"/>
+                           aria-describedby="@DescribedBy("AcceptSleepDataProcessing", "st-consent-error", "st-consent-help")"/>
                     <label class="form-check-label" asp-for="Input.AcceptSleepDataProcessing">
                         @Localizer["I agree that my sleep data is processed for tracking, never for a medical diagnosis."]
                     </label>
                 </div>
+                @* Nouvel onglet : le formulaire déjà rempli n'est pas perdu (issue #60) *@
+                <p class="st-help" id="st-consent-help">
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener">@Localizer["Read the privacy policy"]<span class="visually-hidden"> (@Localizer["opens in a new tab"])</span></a>
+                </p>
                 @if (Error("AcceptSleepDataProcessing") is { } consentError)
                 {
                     <p class="st-error" id="st-consent-error">@consentError</p>
