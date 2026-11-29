@@ -1,14 +1,24 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using sleeptracker.Models;
+using sleeptracker.Services;
+using sleeptracker.Services.Identity;
+using sleeptracker.Services.Scoring;
 
 namespace sleeptracker.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ICreditService credits, IOptions<ScoringOptions> scoring) : Controller
 {
-    public IActionResult Index()
+    /// <summary>
+    /// Page d'accueil « Une nuit » (variante C, issue #59). Le forfait affiché est le premier forfait actif :
+    /// sans forfait, la page ne montre pas de prix.
+    /// </summary>
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        return View();
+        var packages = await credits.GetActivePackagesAsync(cancellationToken);
+        return View(new HomeViewModel(User.Identity?.IsAuthenticated == true, RegistrationRules.FreeCredits,
+            packages.FirstOrDefault(), scoring.Value.MinutesPerAwakening, scoring.Value.Routine.WindowDays));
     }
 
     public IActionResult Privacy()

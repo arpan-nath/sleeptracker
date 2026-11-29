@@ -49,6 +49,19 @@
     --st-on-brand: #fff;
     --st-radius-control: 12px;
     --st-touch: 44px;
+    /* Nuit (page d'accueil, issue #59) : sections qui restent sombres dans les deux thèmes.
+       Mêmes valeurs en clair et en sombre. --st-night-muted : 9,6:1 sur --st-night ; --st-night-accent : 6,6:1. */
+    --st-night: #12141c;
+    --st-night-raised: #1a1d28;
+    --st-night-line: rgba(243, 244, 246, .14);
+    --st-night-text: #f3f4f6;
+    --st-night-muted: #b4bccb;
+    --st-night-accent: #e8805e;
+    --st-night-data: #9d86f2;
+    /* Ciel de la page d'accueil : crépuscule, nuit, aube */
+    --st-sky-dusk: #f3b49a;
+    --st-sky-night: #12141c;
+    --st-sky-dawn: #fde9dd;
 }
 
 :root[data-bs-theme="dark"] {
@@ -85,6 +98,19 @@
     --st-on-brand: #fff;
     --st-radius-control: 12px;
     --st-touch: 44px;
+    /* Nuit (page d'accueil, issue #59) : sections qui restent sombres dans les deux thèmes.
+       Mêmes valeurs en clair et en sombre. --st-night-muted : 9,6:1 sur --st-night ; --st-night-accent : 6,6:1. */
+    --st-night: #12141c;
+    --st-night-raised: #1a1d28;
+    --st-night-line: rgba(243, 244, 246, .14);
+    --st-night-text: #f3f4f6;
+    --st-night-muted: #b4bccb;
+    --st-night-accent: #e8805e;
+    --st-night-data: #9d86f2;
+    /* Ciel de la page d'accueil : crépuscule, nuit, aube */
+    --st-sky-dusk: #f3b49a;
+    --st-sky-night: #12141c;
+    --st-sky-dawn: #fde9dd;
 }
 
 ::selection {
