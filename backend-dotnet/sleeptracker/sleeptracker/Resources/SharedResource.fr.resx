@@ -448,6 +448,66 @@
   <data name="Remember me" xml:space="preserve">
     <value>Se souvenir de moi</value>
   </data>
+  <data name="Forgot your password?" xml:space="preserve">
+    <value>Mot de passe oublié ?</value>
+  </data>
+  <data name="No worries, we will help you choose a new one." xml:space="preserve">
+    <value>Pas de souci, nous vous aidons à en choisir un nouveau.</value>
+  </data>
+  <data name="Enter the email address of your account. If it exists, we will send you a link to choose a new password." xml:space="preserve">
+    <value>Entrez l’adresse courriel de votre compte. Si elle existe, nous vous enverrons un lien pour choisir un nouveau mot de passe.</value>
+  </data>
+  <data name="Send the link" xml:space="preserve">
+    <value>Envoyer le lien</value>
+  </data>
+  <data name="Back to log in" xml:space="preserve">
+    <value>Retour à la connexion</value>
+  </data>
+  <data name="Too many requests from this connection. Try again in {0} minutes." xml:space="preserve">
+    <value>Trop de demandes depuis cette connexion. Réessayez dans {0} minutes.</value>
+  </data>
+  <data name="Check your inbox" xml:space="preserve">
+    <value>Vérifiez votre boîte de réception</value>
+  </data>
+  <data name="If an account uses this address, we just sent it a link to choose a new password." xml:space="preserve">
+    <value>Si un compte utilise cette adresse, nous venons de lui envoyer un lien pour choisir un nouveau mot de passe.</value>
+  </data>
+  <data name="The link expires in {0} minutes. No email? Check your spam folder or ask for a new link." xml:space="preserve">
+    <value>Le lien expire dans {0} minutes. Pas de courriel ? Vérifiez vos courriels indésirables ou demandez un nouveau lien.</value>
+  </data>
+  <data name="Ask for a new link" xml:space="preserve">
+    <value>Demander un nouveau lien</value>
+  </data>
+  <data name="Choose a new password" xml:space="preserve">
+    <value>Choisir un nouveau mot de passe</value>
+  </data>
+  <data name="Enter the email address of your account, then your new password." xml:space="preserve">
+    <value>Entrez l’adresse courriel de votre compte, puis votre nouveau mot de passe.</value>
+  </data>
+  <data name="Save the new password" xml:space="preserve">
+    <value>Enregistrer le nouveau mot de passe</value>
+  </data>
+  <data name="This link is invalid or has expired. Ask for a new one." xml:space="preserve">
+    <value>Ce lien n’est pas valide ou a expiré. Demandez-en un nouveau.</value>
+  </data>
+  <data name="Password changed" xml:space="preserve">
+    <value>Mot de passe changé</value>
+  </data>
+  <data name="You can now log in with your new password." xml:space="preserve">
+    <value>Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</value>
+  </data>
+  <data name="Reset your SleepTrack password" xml:space="preserve">
+    <value>Réinitialisez votre mot de passe SleepTrack</value>
+  </data>
+  <data name="Someone asked to reset the password of your SleepTrack account. To choose a new password, open this link:" xml:space="preserve">
+    <value>Quelqu’un a demandé à réinitialiser le mot de passe de votre compte SleepTrack. Pour choisir un nouveau mot de passe, ouvrez ce lien :</value>
+  </data>
+  <data name="This link expires in {0} minutes and works only once." xml:space="preserve">
+    <value>Ce lien expire dans {0} minutes et ne sert qu’une seule fois.</value>
+  </data>
+  <data name="If you did not ask for this, ignore this email: your password stays the same." xml:space="preserve">
+    <value>Si vous n’avez rien demandé, ignorez ce courriel : votre mot de passe ne change pas.</value>
+  </data>
   <data name="No account yet?" xml:space="preserve">
     <value>Pas encore de compte ?</value>
   </data>
@@ -474,6 +534,33 @@
   </data>
   <data name="Access denied" xml:space="preserve">
     <value>Accès refusé</value>
+  </data>
+  <data name="Page not found" xml:space="preserve">
+    <value>Page introuvable</value>
+  </data>
+  <data name="This page could not be displayed" xml:space="preserve">
+    <value>Cette page n’a pas pu s’afficher</value>
+  </data>
+  <data name="Error {0}" xml:space="preserve">
+    <value>Erreur {0}</value>
+  </data>
+  <data name="This address leads nowhere. The page may have moved, or the link is incomplete." xml:space="preserve">
+    <value>Cette adresse ne mène nulle part. La page a peut-être changé de place, ou le lien est incomplet.</value>
+  </data>
+  <data name="Your request could not be completed. Try again in a moment." xml:space="preserve">
+    <value>Votre demande n’a pas pu aboutir. Réessayez dans un moment.</value>
+  </data>
+  <data name="Go to my dashboard" xml:space="preserve">
+    <value>Aller à mon tableau de bord</value>
+  </data>
+  <data name="Something went wrong" xml:space="preserve">
+    <value>Un problème est survenu</value>
+  </data>
+  <data name="The page could not be displayed. Your data is safe: try again in a moment." xml:space="preserve">
+    <value>La page n’a pas pu s’afficher. Vos données ne sont pas touchées : réessayez dans un moment.</value>
+  </data>
+  <data name="If the problem continues, give this reference code to the SleepTrack team:" xml:space="preserve">
+    <value>Si le problème persiste, donnez ce code de référence à l’équipe SleepTrack :</value>
   </data>
   <data name="Your account does not have access to this page." xml:space="preserve">
     <value>Votre compte n’a pas accès à cette page.</value>
@@ -1405,6 +1492,138 @@
   <data name="Your account and your personal data have been deleted." xml:space="preserve">
     <value>Votre compte et vos données personnelles ont été supprimés.</value>
   </data>
+  <data name="Home" xml:space="preserve">
+    <value>Accueil</value>
+  </data>
+  <data name="One night," xml:space="preserve">
+    <value>Une nuit,</value>
+  </data>
+  <data name="from {0} to {1}." xml:space="preserve">
+    <value>de {0} à {1}.</value>
+  </data>
+  <data name="SleepTrack follows your nights without a sensor: you note a few landmarks, it calculates a score from 0 to 100 and shows you what changes." xml:space="preserve">
+    <value>SleepTrack suit vos nuits sans capteur : vous notez quelques repères, il calcule un score de 0 à 100 et vous montre ce qui change.</value>
+  </data>
+  <data name="Open my dashboard" xml:space="preserve">
+    <value>Ouvrir mon tableau de bord</value>
+  </data>
+  <data name="Start for free" xml:space="preserve">
+    <value>Commencer gratuitement</value>
+  </data>
+  <data name="Go through the night" xml:space="preserve">
+    <value>Traverser la nuit</value>
+  </data>
+  <data name="Before bed" xml:space="preserve">
+    <value>Avant de dormir</value>
+  </data>
+  <data name="Your day weighs on your night. In a few seconds, you note six habits." xml:space="preserve">
+    <value>Votre journée pèse sur votre nuit. En quelques secondes, vous notez six habitudes.</value>
+  </data>
+  <data name="Habit score {0}/100, for information only" xml:space="preserve">
+    <value>Score d’habitudes {0}/100, à titre informatif</value>
+  </data>
+  <data name="Example" xml:space="preserve">
+    <value>Exemple</value>
+  </data>
+  <data name="You note the time you went to bed and how long it took you to fall asleep. An honest estimate is enough." xml:space="preserve">
+    <value>Vous notez l’heure du coucher et le temps qu’il vous a fallu pour vous endormir. Une estimation honnête suffit.</value>
+  </data>
+  <data name="Time to fall asleep" xml:space="preserve">
+    <value>Endormissement</value>
+  </data>
+  <data name="Each awakening counts for {0} minutes. It often explains a long but tiring night." xml:space="preserve">
+    <value>Chaque réveil compte pour {0} minutes. C’est souvent ce qui explique une nuit longue mais fatigante.</value>
+  </data>
+  <data name="One minute to say how you slept, and how you feel." xml:space="preserve">
+    <value>Une minute pour dire comment vous avez dormi, et comment vous vous sentez.</value>
+  </data>
+  <data name="Your score" xml:space="preserve">
+    <value>Votre score</value>
+  </data>
+  <data name="Actual duration: {0} in bed − {1} − {2} × {3} =" xml:space="preserve">
+    <value>Durée réelle : {0} au lit − {1} − {2} × {3} =</value>
+  </data>
+  <data name="Your dashboard shows the new score right away, without reloading the page." xml:space="preserve">
+    <value>Votre tableau de bord affiche le nouveau score aussitôt, sans recharger la page.</value>
+  </data>
+  <data name="Over the weeks, regularity shows." xml:space="preserve">
+    <value>Au fil des semaines, la régularité se voit.</value>
+  </data>
+  <data name="Over 7, 30 or 90 days, your trends show what is moving. Regularity counts for {0} points: it measures how much your bedtimes and wake-up times vary over {1} days." xml:space="preserve">
+    <value>Sur 7, 30 ou 90 jours, vos tendances montrent ce qui bouge. La régularité compte pour {0} points : elle mesure l’écart de vos heures de coucher et de lever sur {1} jours.</value>
+  </data>
+  <data name="Log of the last {0} nights: bedtime between {1} and {2}, wake-up between {3} and {4}" xml:space="preserve">
+    <value>Journal des {0} dernières nuits : coucher entre {1} et {2}, lever entre {3} et {4}</value>
+  </data>
+  <data name="N-{0}" xml:space="preserve">
+    <value>N-{0}</value>
+  </data>
+  <data name="Sample data" xml:space="preserve">
+    <value>Données d’exemple</value>
+  </data>
+  <data name="Each line is a night, from bedtime to wake-up." xml:space="preserve">
+    <value>Chaque ligne est une nuit, du coucher au lever.</value>
+  </data>
+  <data name="Tracking is free. Reports are paid with credits." xml:space="preserve">
+    <value>Le suivi est gratuit. Les rapports se paient en crédits.</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Gratuit</value>
+  </data>
+  <data name="Sleep and habit tracking" xml:space="preserve">
+    <value>Suivi du sommeil et des habitudes</value>
+  </data>
+  <data name="Score and dashboard over 7, 30 or 90 days" xml:space="preserve">
+    <value>Score et tableau de bord sur 7, 30 ou 90 jours</value>
+  </data>
+  <data name="Articles and equipment" xml:space="preserve">
+    <value>Articles et matériel</value>
+  </data>
+  <data name="{0} credits offered at sign-up" xml:space="preserve">
+    <value>{0} crédits offerts à l’inscription</value>
+  </data>
+  <data name="Premium reports" xml:space="preserve">
+    <value>Rapports premium</value>
+  </data>
+  <data name="1 credit = 1 report over the period of your choice" xml:space="preserve">
+    <value>1 crédit = 1 rapport sur la période de votre choix</value>
+  </data>
+  <data name="Score breakdown, trends, recommendations" xml:space="preserve">
+    <value>Décomposition du score, tendances, recommandations</value>
+  </data>
+  <data name="As a PDF or by email, with a summary written by AI" xml:space="preserve">
+    <value>En PDF ou par courriel, avec un résumé rédigé par l’IA</value>
+  </data>
+  <data name="Secure payment with Stripe" xml:space="preserve">
+    <value>Paiement sécurisé par Stripe</value>
+  </data>
+  <data name="See my credits" xml:space="preserve">
+    <value>Voir mes crédits</value>
+  </data>
+  <data name="To go further" xml:space="preserve">
+    <value>Pour aller plus loin</value>
+  </data>
+  <data name="Understanding sleep, without jargon." xml:space="preserve">
+    <value>Comprendre le sommeil, sans jargon.</value>
+  </data>
+  <data name="A selection for the bedroom, with affiliate links clearly marked." xml:space="preserve">
+    <value>Une sélection pour la chambre, liens affiliés indiqués.</value>
+  </data>
+  <data name="Tonight, note your habits. Tomorrow morning, your score will be waiting." xml:space="preserve">
+    <value>Ce soir, notez vos habitudes. Demain matin, votre score vous attend.</value>
+  </data>
+  <data name="Record my night" xml:space="preserve">
+    <value>Noter ma nuit</value>
+  </data>
+  <data name="Try it tonight. Tomorrow morning, you will have your score." xml:space="preserve">
+    <value>Ce soir, essayez. Demain matin, vous aurez votre score.</value>
+  </data>
+  <data name="I already have an account" xml:space="preserve">
+    <value>J’ai déjà un compte</value>
+  </data>
+  <data name="If you have a sleep disorder, consult a health professional." xml:space="preserve">
+    <value>En cas de trouble du sommeil, consultez un professionnel de la santé.</value>
+  </data>
   <data name="Two-factor authentication" xml:space="preserve">
     <value>Double authentification</value>
   </data>
@@ -1629,6 +1848,15 @@
   <data name="Decision" xml:space="preserve"><value>Décision</value></data>
   <data name="Accepting grants the writer role. Either decision deletes the CV and cannot be changed here." xml:space="preserve"><value>L’acceptation attribue le rôle de rédacteur. Chaque décision supprime le CV et ne peut pas être modifiée ici.</value></data>
   <data name="Accept application" xml:space="preserve"><value>Accepter la candidature</value></data>
+  <data name="The decision has been recorded and the applicant's CV has been deleted." xml:space="preserve">
+    <value>La décision a été enregistrée et le CV du candidat a été supprimé.</value>
+  </data>
+  <data name="This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here." xml:space="preserve">
+    <value>Ce compte recevra le rôle de rédacteur et devra se reconnecter. Le CV privé sera supprimé. Cette décision ne pourra pas être modifiée ici.</value>
+  </data>
+  <data name="Confirm acceptance" xml:space="preserve">
+    <value>Confirmer l’acceptation</value>
+  </data>
   <data name="Required when rejecting, up to 2000 characters. The applicant will see this reason." xml:space="preserve"><value>Obligatoire en cas de refus, jusqu’à 2000 caractères. Le candidat verra ce motif.</value></data>
   <data name="Reject application" xml:space="preserve"><value>Refuser la candidature</value></data>
   <data name="Back to applications" xml:space="preserve"><value>Retour aux candidatures</value></data>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using sleeptracker.DTOs.Writers;
+using sleeptracker.Enums;
 using sleeptracker.Services.Writers;
 namespace sleeptracker.Controllers;
 
@@ -19,6 +20,15 @@ public sealed class AdminWriterApplicationsController(IWriterApplicationService 
     {
         var application=await applications.GetAsync(id,ct);
         return application is null ? NotFound() : View(application);
+    }
+    /// <summary>Confirmation avant d'accepter (issue #64) : la décision donne un rôle, supprime le CV et ne s'annule pas.</summary>
+    [HttpGet("{id:int}/accept")]
+    public async Task<IActionResult> Accept(int id,CancellationToken ct)
+    {
+        var application=await applications.GetAsync(id,ct);
+        if(application is null) return NotFound();
+        if(application.Status!=WriterApplicationStatus.Pending || application.UserId==ActorId) return RedirectToAction(nameof(Details),new {id});
+        return View(application);
     }
     [HttpGet("{id:int}/cv")]
     public async Task<IActionResult> Cv(int id,CancellationToken ct)

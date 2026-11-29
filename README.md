@@ -81,7 +81,7 @@ project_sleeptracker/
 ├── frontend-react/                    client React du tableau de bord (Vite, servi sous /app/)
 ├── documentation/                     cahier des charges, UML, maquettes, templates HTML et guides
 ├── docker-compose.yml                 SQL Server et Mailpit pour le développement
-├── .gitlab-ci.yml                     build, tests, SAST, détection de secrets, bundle de migrations
+├── .gitlab-ci.yml                     build et tests .NET, lint et build React, SAST, secrets, bundle de migrations
 ├── CLAUDE.md / AGENTS.md              règles communes de l'équipe (code, UI, Git)
 └── README.md
 ```
@@ -132,6 +132,6 @@ Les références fonctionnelles restent le [cahier des charges](documentation/ca
 
 - Une issue GitLab = une branche et une Merge Request, créées depuis l’issue, vers `main`. La branche `developpement` n’existe plus depuis le 26 novembre 2026.
 - Commits en français : `type : description (#numéro)`, avec les types `feature`, `fix`, `documentation`, `ci` et `chore`.
-- Le pipeline (build Release et tests .NET, SAST, détection de secrets, bundle de migrations) doit être vert avant la fusion.
+- Le pipeline (build Release et tests .NET, lint et build du client React, SAST, détection de secrets, bundle de migrations) doit être vert avant la fusion. Le job React (`frontend_build`) ne tourne que si `frontend-react/`, les `.resx`, `wwwroot/css` ou `.gitlab-ci.yml` changent.
 - Aucun secret dans le dépôt : user-secrets en local, variables d’environnement en déploiement.
 - Les règles d’interface (tokens, accessibilité, thème, skill impeccable) sont dans `CLAUDE.md` et `AGENTS.md`.

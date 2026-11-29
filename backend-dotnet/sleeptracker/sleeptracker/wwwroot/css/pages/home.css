@@ -1,0 +1,507 @@
+/* wwwroot/css/pages/home.css — page d'accueil « Une nuit » (variante C, issue #59)
+   D'après documentation/templates/home-variantes/c-une-nuit/c-une-nuit.css.
+   Uniquement var(--st-*) et var(--bs-*) : les tokens nuit et ciel sont dans variables.css.
+   Titres : Fraunces (--st-font-brand) en graisse 500 et en tailles modestes ; chiffres et texte : Inter. */
+
+.st-home {
+    --st-c-section-y: clamp(4rem, 8vw, 7rem);
+    /* Hauteur du header collant, mise à jour par home.js : la scène de la nuit se colle juste dessous */
+    --st-header-h: 72px;
+    --st-stage-h: calc(100vh - var(--st-header-h));
+}
+@supports (height: 100dvh) {
+    .st-home { --st-stage-h: calc(100dvh - var(--st-header-h)); }
+}
+
+.st-home [data-st-count],
+.st-chap__data dd, .st-score, .st-score__parts dd, .st-clock, .st-plans__price, .st-chap__title time, .st-diary__data table {
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Pastille des données de démonstration */
+.st-sample {
+    display: inline-block;
+    padding: 1px 9px;
+    border: 1px dashed currentColor;
+    border-radius: 999px;
+    font-family: var(--st-font);
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--st-subtle);
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* =============================== LA NUIT =============================== */
+.st-night {
+    position: relative;
+    background: var(--st-night);
+    color: var(--st-night-text);
+}
+.st-night .st-sample { color: var(--st-night-muted); }
+
+.st-night__stage {
+    position: sticky;
+    top: var(--st-header-h);
+    z-index: 0;
+    height: var(--st-stage-h);
+    overflow: hidden;
+}
+.st-night__sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+}
+.st-night__sky--later { opacity: 0; }
+.st-night__veil {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--st-night) 72%, transparent) 0%, color-mix(in srgb, var(--st-night) 45%, transparent) 42%, transparent 72%),
+        /* Bande sombre à droite : les heures de l'horloge restent lisibles sur l'horizon clair */
+        linear-gradient(270deg, color-mix(in srgb, var(--st-night) 78%, transparent) 0%, color-mix(in srgb, var(--st-night) 60%, transparent) 9rem, transparent 16rem),
+        linear-gradient(0deg, color-mix(in srgb, var(--st-night) 35%, transparent) 0%, transparent 25%);
+}
+
+/* Mobile : le texte couvre toute la largeur, voile plus uniforme */
+@media (max-width: 991.98px) {
+    .st-night__veil {
+        background: linear-gradient(180deg,
+            color-mix(in srgb, var(--st-night) 60%, transparent) 0%,
+            color-mix(in srgb, var(--st-night) 52%, transparent) 55%,
+            color-mix(in srgb, var(--st-night) 70%, transparent) 100%);
+    }
+}
+
+/* Horloge 22 h -> 7 h */
+.st-clock {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: .8125rem;
+    color: var(--st-night-muted);
+}
+.st-clock__ticks { display: none; }
+.st-clock__now {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--st-night) 70%, transparent);
+    border: 1px solid var(--st-night-line);
+    color: var(--st-night-text);
+    font-weight: 500;
+}
+.st-clock__now::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--st-night-accent);
+}
+
+@media (min-width: 992px) {
+    .st-clock {
+        top: 12%;
+        bottom: 12%;
+        right: clamp(24px, 4vw, 56px);
+        width: 6.5rem;
+        container-type: size;
+    }
+    .st-clock__ticks {
+        position: absolute;
+        inset: 0 auto 0 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin: 0;
+        padding-left: 16px;
+        border-left: 1px solid var(--st-night-line);
+    }
+    .st-clock__ticks li { position: relative; line-height: 1; white-space: nowrap; }
+    .st-clock__ticks li::before {
+        content: "";
+        position: absolute;
+        left: -16px;
+        top: 50%;
+        width: 8px;
+        height: 1px;
+        background: var(--st-night-line);
+    }
+    /* Le repère « maintenant » glisse à gauche de la règle, les heures restent lisibles à droite */
+    .st-clock__now {
+        position: absolute;
+        right: calc(100% - 4px);
+        top: -.6rem;
+        flex-direction: row-reverse;
+        gap: 10px;
+        padding: 0;
+        background: none;
+        border: 0;
+        white-space: nowrap;
+        transform: translateY(calc(var(--p, 0) * (100cqh - .2rem)));
+    }
+    .st-clock__now > span {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--st-night) 80%, transparent);
+        border: 1px solid var(--st-night-line);
+    }
+}
+
+/* Chapitres posés sur la scène */
+.st-night__chapters {
+    position: relative;
+    z-index: 1;
+    margin-top: calc(-1 * var(--st-stage-h));
+}
+.st-chap {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 31rem;
+}
+.st-chap--intro {
+    min-height: var(--st-stage-h);
+    max-width: 36rem;
+    padding-block: 10vh;
+}
+.st-chap:not(.st-chap--intro) > * { width: 100%; }
+
+.st-chap__h1 {
+    margin: 0;
+    font-family: var(--st-font-brand);
+    font-weight: 500;
+    font-variation-settings: "opsz" 72;
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -.02em;
+}
+.st-mask { display: block; overflow: hidden; padding-bottom: .08em; }
+.st-mask > span { display: inline-block; }
+.st-chap__lead {
+    margin: 0;
+    max-width: 30rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--st-night-text);
+    text-wrap: pretty;
+}
+.st-chap__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+    margin-top: 8px;
+}
+.st-chap__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--st-touch);
+    color: var(--st-night-text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--st-night-accent);
+    text-underline-offset: .3em;
+    text-decoration-thickness: 1.5px;
+}
+.st-chap__link:hover { color: var(--st-night-accent); }
+
+/* Les chapitres suivants sont des cartes translucides posées sur le ciel */
+.st-chap:not(.st-chap--intro) {
+    margin-block: 34vh;
+    padding: 24px 26px;
+    border-radius: 18px;
+    /* 72 % : texte secondaire >= 4,5:1 même sur l'aube */
+    background: color-mix(in srgb, var(--st-night) 72%, transparent);
+    border: 1px solid var(--st-night-line);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    scroll-margin-top: calc(var(--st-header-h) + 34vh);
+}
+.st-chap:last-child { margin-bottom: 30vh; }
+
+.st-chap__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin: 0;
+    font-family: var(--st-font-brand);
+    font-weight: 500;
+    font-variation-settings: "opsz" 48;
+    font-size: clamp(1.45rem, 1.2rem + .8vw, 1.85rem);
+    line-height: 1.15;
+    letter-spacing: -.015em;
+}
+.st-chap__title time {
+    font-size: .62em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--st-night-accent);
+}
+.st-chap__text { margin: 0; line-height: 1.6; color: var(--st-night-text); text-wrap: pretty; }
+.st-chap__text strong { font-weight: 600; }
+.st-chap__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0;
+    font-size: .9375rem;
+    color: var(--st-night-muted);
+}
+
+.st-chap__data {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 12px;
+    margin: 4px 0 0;
+}
+.st-chap__data > div {
+    /* Libellé sur deux lignes (« Écrans avant le coucher ») : les valeurs restent alignées en bas */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--st-night-line);
+}
+.st-chap__data dt { font-size: .8125rem; font-weight: 400; color: var(--st-night-muted); }
+.st-chap__data dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 500; }
+
+.st-score {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 1rem;
+    color: var(--st-night-muted);
+}
+.st-score > span:first-child {
+    font-size: 3.5rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--st-night-text);
+}
+.st-score__parts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+.st-score__parts > div { padding-top: 10px; border-top: 2px solid var(--st-night-data); }
+.st-score__parts dt { font-size: .8125rem; font-weight: 400; color: var(--st-night-muted); overflow-wrap: anywhere; }
+.st-score__parts dd { margin: 2px 0 0; font-size: 1.125rem; font-weight: 500; }
+
+/* =============================== SECTIONS =============================== */
+.st-csec { padding-block: var(--st-c-section-y); }
+.st-csec--tight { padding-block: calc(var(--st-c-section-y) * .5); }
+.st-csec--band {
+    background: var(--bs-secondary-bg);
+    border-block: 1px solid var(--bs-border-color);
+}
+.st-csec__title {
+    margin: 0 0 1rem;
+    font-family: var(--st-font-brand);
+    font-weight: 500;
+    font-variation-settings: "opsz" 48;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+    line-height: 1.15;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+}
+.st-csec__title--center {
+    max-width: 34rem;
+    margin: 0 auto clamp(2rem, 4vw, 3rem);
+    text-align: center;
+}
+.st-csec__lead {
+    margin: 0;
+    max-width: 32rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--st-muted);
+    text-wrap: pretty;
+}
+
+/* ---------- Journal des nuits ---------- */
+.st-weeks { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 992px) {
+    .st-weeks { grid-template-columns: 4fr 7fr; gap: 64px; }
+}
+.st-diary { margin: 0; }
+.st-diary__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.st-diary__grid line { stroke: var(--st-chart-grid); }
+.st-diary__grid text { fill: var(--st-subtle); font-size: 12px; font-family: var(--st-font); }
+.st-diary__rows rect { fill: var(--st-data); }
+.st-diary__rows text {
+    fill: var(--st-subtle);
+    font-size: 11px;
+    font-family: var(--st-font);
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 575.98px) {
+    /* Le SVG est réduit de moitié : on grossit les libellés pour garder environ 10 px à l'écran */
+    .st-diary__grid text { font-size: 20px; }
+    .st-diary__rows text { font-size: 17px; }
+}
+.st-diary__cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 14px;
+    font-size: .9375rem;
+    color: var(--st-muted);
+}
+.st-diary__data { margin-top: 10px; font-size: .9375rem; }
+.st-diary__data summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--st-touch);
+    cursor: pointer;
+    color: var(--bs-link-color);
+    font-weight: 500;
+}
+.st-diary__data table { margin-top: 10px; }
+
+/* ---------- Tarifs ---------- */
+.st-plans {
+    display: grid;
+    gap: 0;
+    max-width: 52rem;
+    margin: 0 auto 2rem;
+}
+.st-plans__col { padding: 24px 0; border-top: 1px solid var(--bs-border-color); }
+.st-plans__col:last-child { border-bottom: 1px solid var(--bs-border-color); }
+@media (min-width: 768px) {
+    .st-plans { grid-template-columns: 1fr 1fr; }
+    .st-plans__col,
+    .st-plans__col:last-child { padding: 8px clamp(20px, 4vw, 48px); border: 0; }
+    .st-plans__col + .st-plans__col { border-left: 1px solid var(--bs-border-color); }
+}
+.st-plans__name {
+    margin: 0;
+    font-family: var(--st-font);
+    font-size: .9375rem;
+    font-weight: 600;
+    color: var(--bs-link-color);
+}
+.st-plans__price {
+    margin: 6px 0 16px;
+    font-size: 2.25rem;
+    font-weight: 300;
+    letter-spacing: -.03em;
+    line-height: 1;
+}
+.st-plans__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.st-plans__list li { position: relative; padding-left: 1.6rem; line-height: 1.55; color: var(--st-muted); }
+.st-plans__list li strong { color: var(--bs-body-color); }
+.st-plans__list li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: .4em;
+    width: .85rem;
+    height: .45rem;
+    border-left: 2px solid var(--bs-link-color);
+    border-bottom: 2px solid var(--bs-link-color);
+    transform: rotate(-45deg);
+}
+
+/* ---------- Articles / Matériel ---------- */
+.st-more { display: grid; gap: 0; margin: 0; }
+@media (min-width: 768px) {
+    .st-more { grid-template-columns: 1fr 1fr; gap: 32px; }
+}
+.st-more__link {
+    display: grid;
+    gap: 4px;
+    padding-block: 18px;
+    border-top: 1px solid var(--bs-border-color);
+    color: inherit;
+    text-decoration: none;
+}
+.st-more__name { font-family: var(--st-font-brand); font-weight: 500; font-size: 1.375rem; }
+.st-more__text { color: var(--st-muted); }
+.st-more__link:hover .st-more__name { color: var(--bs-link-color); }
+
+/* ---------- Appel final : l'aube (claire dans les deux thèmes) ---------- */
+.st-dawn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(5rem, 12vw, 9rem);
+    background: var(--st-sky-dawn) url("../../img/home/nuit-07h.webp") 50% 62% / cover no-repeat;
+    color: var(--st-night);
+    text-align: center;
+}
+.st-dawn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--st-sky-dawn) 45%, transparent);
+}
+.st-dawn__inner { display: grid; justify-items: center; gap: 22px; }
+.st-dawn__title {
+    max-width: 30rem;
+    margin: 0;
+    font-family: var(--st-font-brand);
+    font-weight: 500;
+    font-variation-settings: "opsz" 48;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+    line-height: 1.15;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+}
+.st-dawn__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+/* L'aube reste claire en mode sombre : le bouton secondaire garde le texte nuit */
+.st-dawn .btn-st-ghost {
+    --bs-btn-color: var(--st-night);
+    --bs-btn-border-color: color-mix(in srgb, var(--st-night) 40%, transparent);
+    --bs-btn-hover-color: var(--st-night);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--st-sky-dawn) 70%, transparent);
+    --bs-btn-hover-border-color: var(--st-night);
+    --bs-btn-active-color: var(--st-night);
+    --bs-btn-active-bg: color-mix(in srgb, var(--st-sky-dawn) 85%, transparent);
+    --bs-btn-active-border-color: var(--st-night);
+    background-color: color-mix(in srgb, var(--st-sky-dawn) 55%, transparent);
+}
+.st-dawn .btn-st-ghost:hover { background-color: var(--bs-btn-hover-bg); }
+
+.st-disclaimer {
+    margin-block: clamp(1.5rem, 3vw, 2.25rem);
+    font-size: .875rem;
+    line-height: 1.6;
+    text-align: center;
+    text-wrap: pretty;
+    color: var(--st-subtle);
+}
+
+/* Focus clavier : couleur de marque, accent clair sur la nuit, nuit sur l'aube */
+.st-home a:not(.btn):focus-visible,
+.st-home summary:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+.st-night a:not(.btn):focus-visible { outline-color: var(--st-night-accent); }
+.st-night .btn:focus-visible { box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--st-night-accent) 60%, transparent); }
+.st-dawn .btn:focus-visible { box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--st-night) 45%, transparent); }

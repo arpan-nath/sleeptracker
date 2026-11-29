@@ -102,8 +102,8 @@ Une clé inconnue dans `Scoring` ou `Smtp` bloque le démarrage : une faute de f
 | `Api/` | App complète (`WebApplicationFactory`, SQLite en mémoire) : codes HTTP, ProblemDetails, isolation entre utilisateurs, OpenAPI, `/health`, flux PKCE, client MCP |
 | `Integration/` | Fonctions critiques par l’app complète (pages Razor, `/api`, file de tâches) : inscription et 10 crédits, isolation entre utilisateurs, recalcul du score, 1 crédit par rapport malgré un double clic, webhook Stripe signé et idempotent. Chaque test a été vérifié en retirant la règle qu’il protège. |
 | `Account/` | Profil (recalcul des scores), export limité à l’utilisateur, suppression (cascade et anonymisation) |
-| `Reports/` | Rapports : crédit réservé puis débité une fois, échec sans débit, chiffres, texte de démonstration |
+| `Reports/` | Rapports : crédit réservé puis débité une fois, échec sans débit, chiffres, texte de démonstration, adaptateur HTTP Ollama et essais locaux facultatifs FR/EN/ES |
 | `Email/`, `Background/`, `Hubs/` | Courriel (dont un envoi réel vers Mailpit s’il tourne), file de tâches, notifications SignalR |
 | `Architecture/` | Règles de dépendances ci-dessus |
 
-La CI (`.gitlab-ci.yml`) compile en Release et lance tous les tests sur chaque Merge Request et sur `main`.
+La CI (`.gitlab-ci.yml`) compile en Release et lance tous les tests sur chaque Merge Request et sur `main`. Le job `frontend_build` y vérifie aussi le client React (`npm ci`, `npm run lint`, `npm run build`, image Node 24, cache npm par `package-lock.json`) quand `frontend-react/`, les `.resx` (source des traductions), `wwwroot/css` (feuilles importées par le client) ou `.gitlab-ci.yml` changent : une erreur ESLint ou TypeScript fait échouer la Merge Request.

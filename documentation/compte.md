@@ -62,6 +62,24 @@ Le cahier des charges 4.A demande la « 2FA lorsque demandé » : chaque utilisa
 3. **Connexion** : après le mot de passe, `LoginWith2fa` demande le code de l'application. Une case « Ne plus demander sur cet appareil » est proposée. `LoginWithRecoveryCode` sert en cas de téléphone perdu. Les codes invalides comptent pour le verrouillage du compte, comme les mots de passe.
 4. **Désactivation et nouvelle clé** : ce sont des actions de la page `TwoFactorAuthentication`. Une nouvelle clé désactive la 2FA jusqu'à ce que l'application soit reconfigurée.
 
+## Mot de passe oublié (issue #64)
+
+1. **Demande** : le lien « Mot de passe oublié ? » de la connexion mène à `ForgotPassword`. La page répond toujours « Vérifiez votre boîte de réception », que l'adresse corresponde à un compte ou non. L'envoi se fait en arrière-plan (`IBackgroundTaskQueue`), donc le délai de réponse ne trahit pas non plus l'existence du compte.
+2. **Courriel** : `PasswordResetMailer` (`Services/Identity/PasswordReset.cs`) envoie le lien par MailKit, dans la langue de la demande. Seul un compte **actif** reçoit un courriel : rien n'est envoyé à un compte suspendu, désactivé ou inexistant.
+3. **Lien** : `/Identity/Account/ResetPassword?code=…`. Il est construit à partir de `PasswordReset:PublicBaseUrl`, jamais à partir de l'en-tête `Host` de la requête, qu'un attaquant pourrait choisir pour détourner le lien. En développement seulement, sans cette clé, l'adresse de la requête sert de repli. Hors développement, sans cette clé, aucun lien n'est envoyé et un avertissement est journalisé.
+4. **Nouveau mot de passe** : la page demande l'adresse du compte et le nouveau mot de passe, avec les règles de l'inscription. Un lien absent, illisible, expiré ou déjà utilisé donne un seul message, « Ce lien n'est pas valide ou a expiré », avec un bouton pour en demander un nouveau. Après le changement, le jeton de sécurité est renouvelé, ce qui ferme les sessions ouvertes et rend le lien inutilisable, et un verrouillage dû à trop d'essais est levé.
+5. **Limite** : par adresse IP, `MaxRequestsPerWindow` demandes par `WindowMinutes` (5 par 15 minutes par défaut). Au-delà, retour au formulaire avec « Trop de demandes depuis cette connexion » (code 429).
+
+| Clé (`PasswordReset:…`) | Défaut | Rôle |
+|---|---|---|
+| `PublicBaseUrl` | *(vide)* | Adresse publique de l'app, base du lien (ex. `https://sleeptrack.example`). Obligatoire hors développement. |
+| `LinkLifetimeMinutes` | `120` | Validité du lien (`DataProtectionTokenProviderOptions.TokenLifespan`). |
+| `MaxRequestsPerWindow` / `WindowMinutes` | `5` / `15` | Limite des demandes par adresse IP. |
+
+## Pages d'erreur (issue #64)
+
+Une réponse d'erreur sans contenu d'une page de l'app (404, 400 de l'antiforgery…) est réexécutée vers `/Home/StatusCode` (`UseStatusCodePagesWithReExecute`). La page garde le code d'origine (lu dans `IStatusCodeReExecuteFeature`, jamais dans la requête) et reprend le style des pages de compte. `/api` garde ses réponses ProblemDetails ; le hub (`/hubs`) et les points OpenID Connect (`/connect`, `/.well-known`) gardent leurs propres réponses. Hors développement, une exception affiche `Views/Shared/Error.cshtml` : un message pour l'utilisateur et un code de référence, sans aucun détail technique.
+
 ## Pages Identity non proposées
 
 Ces pages de l'UI Identity par défaut répondent 404 (`Services/Identity/HiddenAccountPages.cs`) :
@@ -89,3 +107,10 @@ Ces pages de l'UI Identity par défaut répondent 404 (`Services/Identity/Hidden
   - un code de récupération qui ne sert qu'une fois ;
   - la désactivation ;
   - les pages de code inaccessibles sans mot de passe valide.
+- `sleeptracker.Tests/Integration/PasswordResetTests.cs` couvre le mot de passe oublié, avec un expéditeur de test qui garde les courriels :
+  - le parcours complet : demande, courriel, lien, nouveau mot de passe, connexion avec le nouveau et refus de l'ancien ;
+  - un lien déjà utilisé, illisible ou associé à une autre adresse, et une page sans lien ;
+  - la même réponse, sans courriel, pour une adresse inconnue ou un compte suspendu ;
+  - un lien qui ne reprend jamais l'en-tête `Host` de la requête ;
+  - la limite de demandes par adresse IP.
+- `sleeptracker.Tests/Integration/StatusPagesTests.cs` couvre les pages 404 de l'app (adresse inconnue, page Identity masquée), les réponses ProblemDetails gardées sur `/api` et la page d'erreur sans texte de développement.

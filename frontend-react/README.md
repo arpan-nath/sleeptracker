@@ -32,6 +32,8 @@ Le client est servi sous `/app/`. Tout autre chemin (`/api`, `/hubs/score`, `/Id
 | `npm run build` | Vérification TypeScript, puis compilation dans `dist/` (servie sous `/app/`). |
 | `npm run lint` | ESLint. |
 
+La CI GitLab lance `npm ci`, `npm run lint` et `npm run build` (job `frontend_build`) sur chaque Merge Request qui touche `frontend-react/`, les `.resx`, `wwwroot/css` ou `.gitlab-ci.yml`, et sur `main` : une erreur de lint ou de compilation bloque la fusion. Lancer les deux commandes avant de pousser.
+
 ## Organisation
 
 | Fichier | Rôle |

@@ -386,6 +386,64 @@ public sealed class ReportServiceTests : IDisposable
         return result.ReportId!.Value;
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Echec_HTTP_ou_JSON_Ollama_ne_debite_pas_le_credit(bool invalidJson)
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-2), 3);
+        var request = await service.RequestAsync("alice", Today.AddDays(-2), Today);
+        using var client = new HttpClient(new LocalAiReportWriterTests.Handler((_, _) => Task.FromResult(
+            invalidJson ? LocalAiReportWriterTests.Envelope("invalide")
+                : new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable))));
+        using var context = NewContext();
+        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions())),
+            new QuestPdfReportRenderer(), storage, notifier, Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
+        await generator.GenerateAsync(request.ReportId!.Value, "fr");
+        Assert.Empty(db.Reports);
+        Assert.Equal(10, await Balance("alice"));
+        Assert.Equal((request.ReportId.Value, false), Assert.Single(notifier.Sent));
+    }
+
+    [SkippableTheory]
+    [InlineData("fr")]
+    [InlineData("en")]
+    [InlineData("es")]
+    public async Task Ollama_local_produit_un_vrai_PDF_et_un_seul_debit(string culture)
+    {
+        Skip.If(Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_OLLAMA") != "1",
+            "Essai manuel : SLEEPTRACK_TEST_OLLAMA=1 et Ollama local avec qwen3:8b requis.");
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-2), 3, scores: [80, 70, 75]);
+        var request = await service.RequestAsync("alice", Today.AddDays(-2), Today);
+        using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        using var context = NewContext();
+        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions())),
+            new QuestPdfReportRenderer(), storage, notifier, Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        await generator.GenerateAsync(request.ReportId!.Value, culture);
+        var report = Assert.Single(db.Reports);
+        var text = JsonSerializer.Deserialize<ReportRecommendationsDto>(report.RecommendationsJson, ReportJson.Options)!;
+        Assert.True(text.IsValid());
+        Assert.Equal("ollama:qwen3:8b", text.Source);
+        var file = await service.GetPdfAsync("alice", request.ReportId.Value);
+        Assert.NotNull(file);
+        Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(file.Content, 0, 4));
+        await generator.GenerateAsync(request.ReportId.Value, culture);
+        Assert.Equal(9, await Balance("alice"));
+        Assert.Single(db.CreditTransactions.Where(t => t.Type == CreditTransactionType.Spend));
+        // Export facultatif de données synthétiques pour la revue humaine, jamais de données utilisateur réelles.
+        var export = Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_OLLAMA_OUTPUT");
+        if (!string.IsNullOrWhiteSpace(export))
+        {
+            Directory.CreateDirectory(export);
+            await File.WriteAllBytesAsync(Path.Combine(export, $"rapport-{culture}.pdf"), file.Content);
+            await File.WriteAllTextAsync(Path.Combine(export, $"rapport-{culture}.json"),
+                JsonSerializer.Serialize(new { culture, seconds = started.Elapsed.TotalSeconds, text }, ReportJson.Options));
+        }
+    }
+
     // ---------- Outils ----------
 
     private ApplicationDbContext NewContext() =>

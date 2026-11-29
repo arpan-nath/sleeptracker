@@ -1,8 +1,8 @@
 // Services/Reports/Ai/IAiReportWriter.cs — rédaction du résumé et des recommandations d'un rapport (cahier des
 // charges 4.I). Le rédacteur reçoit seulement des chiffres déjà calculés par l'app : jamais le nom, le courriel ni
 // les notes de l'utilisateur, et il ne calcule jamais le Score de Sommeil.
-// Le fournisseur d'IA reste à choisir (issue #51) : en attendant, DemoAiReportWriter (développement et tests) ou
-// UnavailableAiReportWriter (ailleurs). Un vrai fournisseur ajoutera sa propre implémentation de cette interface.
+// LocalAiReportWriter appelle Ollama (#46). Sans activation explicite, démonstration en développement/tests,
+// ou UnavailableAiReportWriter ailleurs.
 using sleeptracker.DTOs.Reports;
 
 namespace sleeptracker.Services.Reports.Ai;
