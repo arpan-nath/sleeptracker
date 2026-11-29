@@ -38,17 +38,19 @@ export default function Dashboard() {
   const [reload, setReload] = useState(0)
   const [liveMessage, setLiveMessage] = useState('')
 
-  // Chargement (et rechargement après un score recalculé) ; les chiffres affichés restent pendant le rechargement
+  // Chargement (et rechargement après un score recalculé) ; les chiffres affichés restent pendant le rechargement.
+  // Une requête remplacée (autre période, nouveau score, double montage de StrictMode) n'est pas annulée : sa réponse
+  // est ignorée. Annulée, elle lèverait une TaskCanceledException côté serveur qui arrête le débogueur.
   useEffect(() => {
-    const controller = new AbortController()
-    getDashboard(period, controller.signal)
-      .then((data) => setState({ status: 'ready', data }))
+    let isCurrent = true
+    getDashboard(period)
+      .then((data) => { if (isCurrent) setState({ status: 'ready', data }) })
       .catch((error: unknown) => {
-        if (controller.signal.aborted) return
+        if (!isCurrent) return
         console.warn('Tableau de bord indisponible', error instanceof ApiError ? error.status : error)
         setState((current) => (current.status === 'ready' ? current : { status: 'error' }))
       })
-    return () => controller.abort()
+    return () => { isCurrent = false }
   }, [period, reload])
 
   // Retour arrière du navigateur entre les périodes
@@ -162,7 +164,7 @@ function Empty() {
       </div>
       <ul className="st-empty__next list-unstyled">
         <li className="st-card">
-          <h3 className="st-empty__h3"><a href={backendRoutes.habits}>{t('Note my habits')}</a></h3>
+          <h3 className="st-empty__h3"><a href={appRoutes.habits} onClick={(e) => followLink(e, appRoutes.habits)}>{t('Note my habits')}</a></h3>
           <p className="mb-0">{t('Caffeine, alcohol, screens, exercise, stress and naps: the basis of your habit score.')}</p>
         </li>
         <li className="st-card">
@@ -274,7 +276,7 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
             : <p className="st-kpi__value">—</p>}
           <p className="st-kpi__sub">
             <span className="st-chip">{t('Informational')}</span>{' '}
-            <a className="st-link" href={backendRoutes.habits}>{t('My habits')}</a>
+            <a className="st-link" href={appRoutes.habits} onClick={(e) => followLink(e, appRoutes.habits)}>{t('My habits')}</a>
           </p>
         </div>
       </section>
