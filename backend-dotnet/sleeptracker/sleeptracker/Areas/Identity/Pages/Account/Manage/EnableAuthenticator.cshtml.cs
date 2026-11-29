@@ -8,7 +8,7 @@ using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Areas.Identity.Pages.Account.Manage;
 
-public class EnableAuthenticatorModel(UserManager<AppUser> users, ILogger<EnableAuthenticatorModel> logger) : PageModel
+public class EnableAuthenticatorModel(UserManager<AppUser> users, SignInManager<AppUser> signIn, ILogger<EnableAuthenticatorModel> logger) : PageModel
 {
     public string SharedKey { get; private set; } = string.Empty;
     public string QrSvg { get; private set; } = string.Empty;
@@ -47,6 +47,7 @@ public class EnableAuthenticatorModel(UserManager<AppUser> users, ILogger<Enable
         }
 
         await users.SetTwoFactorEnabledAsync(user, true);
+        await signIn.RefreshSignInAsync(user);
         logger.LogInformation("Double authentification activée.");
         Status = "2fa-enabled";
         // Premiers codes de récupération seulement s'il n'en reste aucun (réactivation : les anciens restent valides)
@@ -65,6 +66,8 @@ public class EnableAuthenticatorModel(UserManager<AppUser> users, ILogger<Enable
         if (string.IsNullOrEmpty(key))
         {
             await users.ResetAuthenticatorKeyAsync(user);
+            // La nouvelle clé change le SecurityStamp : conserver la session qui configure la 2FA.
+            await signIn.RefreshSignInAsync(user);
             key = await users.GetAuthenticatorKeyAsync(user) ?? string.Empty;
         }
         SharedKey = AuthenticatorSetup.FormatKey(key);

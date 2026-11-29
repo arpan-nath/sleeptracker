@@ -1554,4 +1554,45 @@
   <data name="A product description is required." xml:space="preserve"><value>La descripción del producto es obligatoria.</value></data>
   <data name="Use an HTTP or HTTPS affiliate URL without credentials." xml:space="preserve"><value>Usa una URL de afiliación HTTP o HTTPS sin credenciales.</value></data>
   <data name="Select an existing product category." xml:space="preserve"><value>Selecciona una categoría de producto existente.</value></data>
+  <data name="Manage users" xml:space="preserve"><value>Gestionar usuarios</value></data>
+  <data name="Find accounts and manage their access. Every change is recorded." xml:space="preserve"><value>Busca cuentas y gestiona sus accesos. Cada cambio queda registrado.</value></data>
+  <data name="Search by email" xml:space="preserve"><value>Buscar por correo</value></data>
+  <data name="Clear search" xml:space="preserve"><value>Borrar búsqueda</value></data>
+  <data name="{0} accounts found" xml:space="preserve"><value>{0} cuentas encontradas</value></data>
+  <data name="No accounts match this email. Try another search." xml:space="preserve"><value>Ninguna cuenta coincide con este correo. Prueba otra búsqueda.</value></data>
+  <data name="Roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="No roles" xml:space="preserve"><value>Sin roles</value></data>
+  <data name="Manage {0}" xml:space="preserve"><value>Gestionar {0}</value></data>
+  <data name="Manage account" xml:space="preserve"><value>Gestionar cuenta</value></data>
+  <data name="Pagination" xml:space="preserve"><value>Paginación</value></data>
+  <data name="Previous page" xml:space="preserve"><value>Página anterior</value></data>
+  <data name="Next page" xml:space="preserve"><value>Página siguiente</value></data>
+  <data name="Page {0} of {1}" xml:space="preserve"><value>Página {0} de {1}</value></data>
+  <data name="Account status" xml:space="preserve"><value>Estado de la cuenta</value></data>
+  <data name="Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Suspended" xml:space="preserve"><value>Suspendido</value></data>
+  <data name="Deactivated" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="Suspend account" xml:space="preserve"><value>Suspender cuenta</value></data>
+  <data name="Reactivate account" xml:space="preserve"><value>Reactivar cuenta</value></data>
+  <data name="You cannot change this account status." xml:space="preserve"><value>No puedes cambiar el estado de esta cuenta.</value></data>
+  <data name="Role changes end existing browser sessions. The user must sign in again." xml:space="preserve"><value>Los cambios de roles cierran las sesiones del navegador. El usuario debe volver a iniciar sesión.</value></data>
+  <data name="Remove role {0}" xml:space="preserve"><value>Quitar el rol {0}</value></data>
+  <data name="Assign role {0}" xml:space="preserve"><value>Asignar el rol {0}</value></data>
+  <data name="Remove role" xml:space="preserve"><value>Quitar rol</value></data>
+  <data name="Assign role" xml:space="preserve"><value>Asignar rol</value></data>
+  <data name="You cannot change this account's roles." xml:space="preserve"><value>No puedes cambiar los roles de esta cuenta.</value></data>
+  <data name="Back to users" xml:space="preserve"><value>Volver a usuarios</value></data>
+  <data name="This account will no longer be able to sign in. Existing access will be refused on the next protected request. You can reactivate it later." xml:space="preserve"><value>Esta cuenta no podrá iniciar sesión. El acceso existente se rechazará en la próxima solicitud protegida. Puedes reactivarla más adelante.</value></data>
+  <data name="Confirm suspension" xml:space="preserve"><value>Confirmar suspensión</value></data>
+  <data name="User updated. The change has been recorded." xml:space="preserve"><value>Cuenta actualizada. El cambio ha quedado registrado.</value></data>
+  <data name="No change was needed." xml:space="preserve"><value>No era necesario ningún cambio.</value></data>
+  <data name="This account changed in the meantime. Check its current state and try again." xml:space="preserve"><value>Esta cuenta ha cambiado mientras tanto. Revisa su estado actual e inténtalo de nuevo.</value></data>
+  <data name="This change is not available for this account." xml:space="preserve"><value>Este cambio no está disponible para esta cuenta.</value></data>
+  <data name="SuperAdmin" xml:space="preserve"><value>Superadministrador</value></data>
+  <data name="GestionnaireAdministrateur" xml:space="preserve"><value>Gestor de administradores</value></data>
+  <data name="AdminUtilisateur" xml:space="preserve"><value>Administrador de usuarios</value></data>
+  <data name="AdminArticle" xml:space="preserve"><value>Administrador de artículos</value></data>
+  <data name="AdminMateriel" xml:space="preserve"><value>Administrador de equipamiento</value></data>
+  <data name="User" xml:space="preserve"><value>Usuario</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar</value></data>
 </root>
