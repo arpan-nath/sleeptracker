@@ -149,16 +149,18 @@ export default function Tracking() {
   }, [i18n])
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
+  // Requête non annulée au démontage (réponse ignorée) : voir le chargement des nuits plus bas
   useEffect(() => {
-    const controller = new AbortController()
-    getDashboard(7, controller.signal)
+    let current = true
+    getDashboard(7)
       .then((data) => {
+        if (!current) return
         todayRef.current = data.today
         setToday(data.today)
         setForm((f) => (f.id === null && f.date === browserToday() ? { ...f, date: data.today } : f))
       })
       .catch(() => { /* date du navigateur ; le serveur refuse de toute façon une date future (422) */ })
-    return () => controller.abort()
+    return () => { current = false }
   }, [])
 
   /**
@@ -184,21 +186,25 @@ export default function Tracking() {
     navigate(appRoutes.tracking, { replace: true })
   }, [announce])
 
-  // Nuits de l'utilisateur ; rechargées après chaque enregistrement et à chaque score recalculé
+  // Nuits de l'utilisateur ; rechargées après chaque enregistrement et à chaque score recalculé.
+  // Un rechargement qui en remplace un autre (enregistrement suivi du message ScoreUpdated, double montage de
+  // StrictMode) n'annule pas la requête en cours : sa réponse est simplement ignorée. Annulée, elle lèverait une
+  // TaskCanceledException côté serveur, sans effet mais qui arrête le débogueur de Visual Studio.
   useEffect(() => {
-    const controller = new AbortController()
-    getSleepEntries(controller.signal)
+    let current = true
+    getSleepEntries()
       .then((list) => {
+        if (!current) return
         entriesRef.current = list
         setEntries({ status: 'ready', list })
         loadEditFromUrl(list)
       })
       .catch((error: unknown) => {
-        if (controller.signal.aborted) return
+        if (!current) return
         console.warn('Nuits indisponibles', error instanceof ApiError ? error.status : error)
-        setEntries((current) => (current.status === 'ready' ? current : { status: 'error' }))
+        setEntries((state) => (state.status === 'ready' ? state : { status: 'error' }))
       })
-    return () => controller.abort()
+    return () => { current = false }
     // Pas de rechargement des nuits quand loadEditFromUrl change (langue) : seule l'adresse compte
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reload])
