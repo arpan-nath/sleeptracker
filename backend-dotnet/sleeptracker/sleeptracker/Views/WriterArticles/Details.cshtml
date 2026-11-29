@@ -1,0 +1,17 @@
+@model sleeptracker.DTOs.Articles.AdminArticleDto
+@{ ViewData["Title"]=Model.Title; }
+@section Styles {
+<link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/pages/admin-articles.css" asp-append-version="true" />
+}
+<div class="container-xxl st-admin st-article-admin">
+<header class="st-admin__head"><h1 class="st-admin__title">@Model.Title</h1></header>
+<partial name="_WriterArticleNotice" />
+<partial name="_ArticleReviewContent" model="Model" />
+<div class="st-article-admin__actions mt-4">
+@if(Model.Status is sleeptracker.Enums.ArticleStatus.Draft or sleeptracker.Enums.ArticleStatus.Rejected) {
+<a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@Model.Id">@Localizer["Edit"]</a>
+<form method="post" asp-action="Submit" asp-route-id="@Model.Id"><button class="btn btn-st" type="submit">@Localizer["Submit for review"]</button></form>
+} else { <p>@Localizer["Submitted and published articles cannot be edited by their author."]</p> }
+<a class="btn btn-st-ghost" asp-action="Index">@Localizer["My articles"]</a>
+</div></div>

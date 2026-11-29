@@ -1,0 +1,11 @@
+@model sleeptracker.DTOs.Articles.AdminArticleDto
+<div class="st-article-admin__panel">
+<p><strong>@Localizer[Model.Status == sleeptracker.Enums.ArticleStatus.Rejected ? "Rejected article status" : Model.Status.ToString()]</strong></p>
+@if(Model.RejectionReason is {Length:>0} reason) { <h2 class="st-article-admin__heading">@Localizer["Rejection reason"]</h2><p class="st-article-admin__text">@reason</p> }
+<h2 class="st-article-admin__heading">@Localizer["Article summary"]</h2><p class="st-article-admin__text">@Model.Summary</p>
+<h2 class="st-article-admin__heading">@Localizer["Article body"]</h2><div class="st-article-admin__text">@Model.Body</div>
+<dl class="mt-4"><dt>@Localizer["Slug (optional)"]</dt><dd class="st-article-admin__text">@Model.Slug</dd>
+<dt>@Localizer["Tags (optional)"]</dt><dd class="st-article-admin__text">@string.Join(", ",Model.Tags)</dd>
+@if(Model.CoverImageUrl is { } cover) { <dt>@Localizer["Cover image URL (optional)"]</dt><dd class="st-article-admin__text">@cover</dd> }
+</dl>
+</div>

@@ -1638,4 +1638,23 @@
   <data name="Give a rejection reason of 1 to 2000 characters." xml:space="preserve"><value>Indiquez un motif de refus de 1 à 2000 caractères.</value></data>
   <data name="Reactivate this account before accepting its application." xml:space="preserve"><value>Réactivez ce compte avant d’accepter sa candidature.</value></data>
   <data name="Redacteur" xml:space="preserve"><value>Rédacteur</value></data>
+  <data name="My articles" xml:space="preserve"><value>Mes articles</value></data>
+  <data name="View article" xml:space="preserve"><value>Consulter l’article</value></data>
+  <data name="Submitted" xml:space="preserve"><value>Soumis</value></data>
+  <data name="Save your draft, then submit it from My articles. An administrator must approve publication." xml:space="preserve"><value>Enregistrez votre brouillon, puis soumettez-le depuis Mes articles. Un administrateur doit approuver sa publication.</value></data>
+  <data name="Create your first draft. It will stay private until approved." xml:space="preserve"><value>Créez votre premier brouillon. Il restera privé jusqu’à son approbation.</value></data>
+  <data name="Article submitted for review." xml:space="preserve"><value>Article soumis pour examen.</value></data>
+  <data name="The article changed. Reload it before trying again." xml:space="preserve"><value>L’article a changé. Rechargez-le avant de réessayer.</value></data>
+  <data name="Submit for review" xml:space="preserve"><value>Soumettre pour examen</value></data>
+  <data name="Submitted and published articles cannot be edited by their author." xml:space="preserve"><value>Les articles soumis ou publiés ne peuvent pas être modifiés par leur auteur.</value></data>
+  <data name="Review article" xml:space="preserve"><value>Examiner l’article</value></data>
+  <data name="Review the submitted article before publishing or giving a rejection reason." xml:space="preserve"><value>Examinez l’article soumis avant de le publier ou de motiver son refus.</value></data>
+  <data name="Approve and publish" xml:space="preserve"><value>Approuver et publier</value></data>
+  <data name="Reject article" xml:space="preserve"><value>Refuser l’article</value></data>
+  <data name="Article rejected." xml:space="preserve"><value>Article refusé.</value></data>
+  <data name="Choose whether to publish or reject the article." xml:space="preserve"><value>Choisissez de publier ou de refuser l’article.</value></data>
+  <data name="The article changed or you cannot review your own article." xml:space="preserve"><value>L’article a changé ou vous tentez d’examiner votre propre article.</value></data>
+  <data name="Another administrator must review your article." xml:space="preserve"><value>Un autre administrateur doit examiner votre article.</value></data>
+  <data name="Rejected article status" xml:space="preserve"><value>Refusé</value></data>
+  <data name="Review {0}" xml:space="preserve"><value>Examiner {0}</value></data>
 </root>

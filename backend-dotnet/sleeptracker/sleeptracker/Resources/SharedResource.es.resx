@@ -1638,4 +1638,23 @@
   <data name="Give a rejection reason of 1 to 2000 characters." xml:space="preserve"><value>Indica un motivo de rechazo de 1 a 2000 caracteres.</value></data>
   <data name="Reactivate this account before accepting its application." xml:space="preserve"><value>Reactiva esta cuenta antes de aceptar su solicitud.</value></data>
   <data name="Redacteur" xml:space="preserve"><value>Redactor</value></data>
+  <data name="My articles" xml:space="preserve"><value>Mis artículos</value></data>
+  <data name="View article" xml:space="preserve"><value>Ver artículo</value></data>
+  <data name="Submitted" xml:space="preserve"><value>Enviado</value></data>
+  <data name="Save your draft, then submit it from My articles. An administrator must approve publication." xml:space="preserve"><value>Guarda tu borrador y envíalo desde Mis artículos. Un administrador debe aprobar su publicación.</value></data>
+  <data name="Create your first draft. It will stay private until approved." xml:space="preserve"><value>Crea tu primer borrador. Será privado hasta su aprobación.</value></data>
+  <data name="Article submitted for review." xml:space="preserve"><value>Artículo enviado para revisión.</value></data>
+  <data name="The article changed. Reload it before trying again." xml:space="preserve"><value>El artículo ha cambiado. Recárgalo antes de volver a intentarlo.</value></data>
+  <data name="Submit for review" xml:space="preserve"><value>Enviar para revisión</value></data>
+  <data name="Submitted and published articles cannot be edited by their author." xml:space="preserve"><value>El autor no puede modificar los artículos enviados o publicados.</value></data>
+  <data name="Review article" xml:space="preserve"><value>Revisar el artículo</value></data>
+  <data name="Review the submitted article before publishing or giving a rejection reason." xml:space="preserve"><value>Revisa el artículo enviado antes de publicarlo o indicar el motivo del rechazo.</value></data>
+  <data name="Approve and publish" xml:space="preserve"><value>Aprobar y publicar</value></data>
+  <data name="Reject article" xml:space="preserve"><value>Rechazar el artículo</value></data>
+  <data name="Article rejected." xml:space="preserve"><value>Artículo rechazado.</value></data>
+  <data name="Choose whether to publish or reject the article." xml:space="preserve"><value>Elige si deseas publicar o rechazar el artículo.</value></data>
+  <data name="The article changed or you cannot review your own article." xml:space="preserve"><value>El artículo ha cambiado o estás intentando revisar tu propio artículo.</value></data>
+  <data name="Another administrator must review your article." xml:space="preserve"><value>Otro administrador debe revisar tu artículo.</value></data>
+  <data name="Rejected article status" xml:space="preserve"><value>Rechazado</value></data>
+  <data name="Review {0}" xml:space="preserve"><value>Revisar {0}</value></data>
 </root>

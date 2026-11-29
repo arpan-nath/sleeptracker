@@ -10,7 +10,8 @@ namespace sleeptracker.Controllers;
 
 [Authorize(Policy = AdminArticleAccess.Policy)]
 [Route("Admin/Articles")]
-public sealed class AdminArticlesController(IAdminArticleService articles, TimeProvider time,
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class AdminArticlesController(IAdminArticleService articles, IWriterArticleService workflow, TimeProvider time,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     [HttpGet("")]
@@ -26,6 +27,7 @@ public sealed class AdminArticlesController(IAdminArticleService articles, TimeP
     {
         var article = await articles.GetAsync(id, ct);
         if (article is null) return NotFound();
+        if (article.RequiresReview) return RedirectToAction(nameof(Review), new { id });
         return View(await EditorAsync(id, new ArticleInputModel
         {
             Title = article.Title, Slug = article.Slug, TypeId = article.TypeId, Summary = article.Summary,
@@ -47,6 +49,7 @@ public sealed class AdminArticlesController(IAdminArticleService articles, TimeP
         if (ModelState.IsValid)
         {
             var result = await articles.SaveAsync(userId, form.ToCommand(id), ct);
+            if (result.Status == ArticleSaveStatus.Forbidden) return Forbid();
             if (result.Status == ArticleSaveStatus.NotFound) return NotFound();
             if (result.Status == ArticleSaveStatus.Saved)
             {
@@ -90,6 +93,38 @@ public sealed class AdminArticlesController(IAdminArticleService articles, TimeP
         if (!await articles.DeleteAsync(id, ct)) return NotFound();
         TempData["AdminArticleStatus"] = "Article deleted.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet("{id:int}/review")]
+    public async Task<IActionResult> Review(int id, CancellationToken ct)
+    {
+        var article=await articles.GetAsync(id,ct);
+        return article is null || !article.RequiresReview ? NotFound() : View(article);
+    }
+
+    [HttpPost("{id:int}/review"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> Review(int id, bool? accepted, string? reason, string? submissionToken, CancellationToken ct)
+    {
+        if(User.FindFirstValue(ClaimTypes.NameIdentifier) is not {Length:>0} userId) return Forbid();
+        var article=await articles.GetAsync(id,ct);
+        if(article is null || !article.RequiresReview) return NotFound();
+        if(accepted is null) ModelState.AddModelError("",localizer["Choose whether to publish or reject the article."]);
+        if(ModelState.IsValid)
+        {
+            var result=await workflow.ReviewAsync(userId,id,accepted!.Value,reason,submissionToken,ct);
+            if(result.Status==ArticleSaveStatus.Forbidden) return Forbid();
+            if(result.Status==ArticleSaveStatus.Saved)
+            {
+                TempData["AdminArticleStatus"]=accepted.Value ? "Article published." : "Article rejected.";
+                return RedirectToAction(nameof(Index));
+            }
+            foreach(var error in result.Errors) ModelState.AddModelError(error.Field,localizer[error.MessageKey]);
+            if(result.Status==ArticleSaveStatus.Conflict) ModelState.AddModelError("",localizer["The article changed or you cannot review your own article."]);
+            Response.StatusCode=result.Status==ArticleSaveStatus.Conflict?409:400;
+        }
+        else Response.StatusCode=400;
+        ViewData["Reason"]=reason;
+        return View(await articles.GetAsync(id,ct));
     }
 
     private async Task<ArticleEditorViewModel> EditorAsync(int? id, ArticleInputModel form, CancellationToken ct) =>

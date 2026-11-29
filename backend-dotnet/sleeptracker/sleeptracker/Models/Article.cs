@@ -12,6 +12,11 @@ public class Article
     public string Summary { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
     public string? CoverImageUrl { get; set; }
+    public sleeptracker.Enums.ArticleStatus Status { get; set; }
+    // Fixé à la création via l'espace rédacteur, même si les rôles de l'auteur changent ensuite.
+    public bool RequiresReview { get; set; }
+    public string? SubmissionToken { get; set; }
+    public string? RejectionReason { get; set; }
     public DateTime? PublishedAt { get; set; }
     public bool IsFeatured { get; set; }
     public ICollection<ArticleComment> Comments { get; set; } = new List<ArticleComment>();

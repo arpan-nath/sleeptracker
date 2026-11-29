@@ -14,7 +14,7 @@ public sealed class ArticleService(ApplicationDbContext db, TimeProvider time) :
     private IQueryable<Article> Published()
     {
         var now = time.GetUtcNow().UtcDateTime;
-        return db.Articles.AsNoTracking().Where(a => a.PublishedAt != null && a.PublishedAt <= now);
+        return db.Articles.AsNoTracking().Where(a => a.Status == sleeptracker.Enums.ArticleStatus.Published && a.PublishedAt != null && a.PublishedAt <= now);
     }
 
     public async Task<ArticleListDto> GetListAsync(int? typeId, int? tagId, CancellationToken cancellationToken = default)

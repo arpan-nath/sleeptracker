@@ -6,14 +6,15 @@ using sleeptracker.Data;
 using sleeptracker.DTOs.Articles;
 using sleeptracker.DTOs.Common;
 using sleeptracker.Models;
+using sleeptracker.Enums;
 
 namespace sleeptracker.Services;
 
-public sealed partial class AdminArticleService(ApplicationDbContext db, TimeProvider time) : IAdminArticleService
+public sealed partial class AdminArticleService(ApplicationDbContext db, TimeProvider time) : IAdminArticleService, IWriterArticleService
 {
     private static readonly Expression<Func<Article, AdminArticleDto>> Projection = a => new(
         a.Id, a.Title, a.Slug, a.TypeId, a.Summary, a.Body, a.CoverImageUrl, a.PublishedAt,
-        a.ArticleTags.OrderBy(t => t.Tag.Name).Select(t => t.Tag.Name).ToList());
+        a.ArticleTags.OrderBy(t => t.Tag.Name).Select(t => t.Tag.Name).ToList(), a.Status, a.RequiresReview, a.RejectionReason, a.AuthorUserId, a.SubmissionToken);
 
     public async Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default) =>
         await db.Articles.AsNoTracking().OrderBy(a => a.Title).ThenBy(a => a.Id).Select(Projection).ToListAsync(cancellationToken);
@@ -25,6 +26,9 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         await db.ArticleTypes.AsNoTracking().OrderBy(t => t.Name).Select(t => new ArticleFilterOptionDto(t.Id, t.Name)).ToListAsync(cancellationToken);
 
     public async Task<SaveResult<ArticleSaveStatus>> SaveAsync(string authorUserId, SaveArticleCommand command, CancellationToken cancellationToken = default)
+        => await SaveCoreAsync(authorUserId, command, false, cancellationToken);
+
+    private async Task<SaveResult<ArticleSaveStatus>> SaveCoreAsync(string authorUserId, SaveArticleCommand command, bool writer, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(authorUserId);
         ArgumentNullException.ThrowIfNull(command);
@@ -52,6 +56,9 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         var article = command.Id is { } id
             ? await db.Articles.Include(a => a.ArticleTags).SingleOrDefaultAsync(a => a.Id == id, cancellationToken) : null;
         if (command.Id is not null && article is null) return ArticleSaveStatus.NotFound;
+        if (article is not null && (writer
+            ? article.AuthorUserId != authorUserId || !article.RequiresReview || article.Status is ArticleStatus.Submitted or ArticleStatus.Published
+            : article.RequiresReview)) return ArticleSaveStatus.Forbidden;
         if (await db.Articles.AnyAsync(a => a.Slug == slug && a.Id != (command.Id ?? 0), cancellationToken)) return DuplicateSlug();
         if (article is null && !await db.Users.AnyAsync(u => u.Id == authorUserId, cancellationToken)) return ArticleSaveStatus.NotFound;
 
@@ -59,7 +66,7 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         var knownTags = await db.Tags.Where(t => tags.Contains(t.Name.ToLower())).ToListAsync(cancellationToken);
         if (article is null)
         {
-            article = new Article { AuthorUserId = authorUserId };
+            article = new Article { AuthorUserId = authorUserId, RequiresReview = writer, Status = ArticleStatus.Draft };
             db.Articles.Add(article);
         }
         article.Title = title; article.Slug = slug; article.TypeId = command.TypeId;
@@ -70,6 +77,11 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         foreach (var tag in desired.Where(t => t.Id == 0 || !article.ArticleTags.Any(link => link.TagId == t.Id)))
             article.ArticleTags.Add(new ArticleTag { Tag = tag });
         try { await db.SaveChangesAsync(cancellationToken); }
+        catch (DbUpdateConcurrencyException)
+        {
+            db.ChangeTracker.Clear();
+            return ArticleSaveStatus.Conflict;
+        }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
             // L'index unique protège également deux envois simultanés.
@@ -84,6 +96,10 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
     {
         var article = await db.Articles.SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
         if (article is null) return false;
+        // Une publication de rédacteur passe exclusivement par l'examen explicite.
+        if (article.RequiresReview && (published || article.Status != ArticleStatus.Published)) return false;
+        article.Status = published ? ArticleStatus.Published : ArticleStatus.Draft;
+        article.RejectionReason = null;
         var now = time.GetUtcNow().UtcDateTime;
         if (!published) article.PublishedAt = null;
         else if (article.PublishedAt is null || article.PublishedAt > now) article.PublishedAt = now;

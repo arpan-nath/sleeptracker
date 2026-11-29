@@ -368,6 +368,9 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     private static void ConfigureArticle(ModelBuilder modelBuilder)
     {
         var entity = modelBuilder.Entity<Article>();
+        entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
+        entity.Property(x => x.RejectionReason).HasMaxLength(2000);
+        entity.Property(x => x.SubmissionToken).HasMaxLength(32);
 
         entity.HasIndex(x => x.Slug)
             .IsUnique();

@@ -134,6 +134,10 @@ erDiagram
         string CoverImageUrl "nullable"
         datetime PublishedAt "nullable"
         bool IsFeatured
+        string Status "Draft, Submitted, Published, Rejected"
+        bool RequiresReview "fixé à la création"
+        string RejectionReason "nullable, max 2000"
+        string SubmissionToken "nullable, version de soumission"
     }
     Tag {
         int Id PK
