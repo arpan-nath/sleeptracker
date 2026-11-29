@@ -1,0 +1,688 @@
+// src/tracking/Tracking.tsx — suivi du sommeil en React (issue #61) : mêmes contenus, classes et textes que /Tracking
+// (Views/Tracking/Index.cshtml et _Duration.cshtml), à partir de /api/sleep-entries. Aucun calcul : durées et scores
+// viennent du serveur. Différence avec Razor : la modification et la suppression se font sans recharger la page.
+import trackingCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/tracking.css?inline'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { ApiError } from '../api/apiFetch'
+import { getDashboard } from '../api/dashboard'
+import {
+  createSleepEntry, deleteSleepEntry, getSleepDuration, getSleepEntries, sleepLimits, updateSleepEntry,
+  type SleepDuration, type SleepEntry, type SleepEntryRequest,
+} from '../api/sleepEntries'
+import { backendRoutes } from '../dashboard/routes'
+import { useScoreLive } from '../dashboard/useScoreLive'
+import { useI18n } from '../i18n/context'
+import type { MessageKey } from '../i18n/messages'
+import { appRoutes, followLink, navigate, navigationEvent } from '../router'
+import { usePageStyles } from '../usePageStyles'
+
+// ---------- Formulaire ----------
+
+/** Champs du formulaire, nommés comme le JSON de l'API (les erreurs 400 et 422 arrivent avec ces noms). */
+type Field = 'date' | 'bedtime' | 'wakeTime' | 'sleepOnsetMinutes' | 'awakenings' | 'qualityRating' | 'refreshmentRating' | 'notes'
+const fieldOrder: Field[] = ['date', 'bedtime', 'wakeTime', 'sleepOnsetMinutes', 'awakenings', 'qualityRating', 'refreshmentRating', 'notes']
+
+interface FormValues {
+  id: number | null
+  date: string
+  /** « 23:00 » (valeur d'un input type="time") */
+  bedtime: string
+  wakeTime: string
+  /** Texte saisi : un champ vide reste vide (le serveur le signale), il ne devient pas 0. */
+  sleepOnsetMinutes: string
+  awakenings: string
+  qualityRating: number | null
+  refreshmentRating: number | null
+  notes: string
+}
+
+/** Nouvelle nuit : mêmes valeurs par défaut que TrackingController.Index (réveil aujourd'hui, 23:00 → 07:00). */
+const emptyForm = (today: string): FormValues => ({
+  id: null, date: today, bedtime: '23:00', wakeTime: '07:00',
+  sleepOnsetMinutes: '', awakenings: '', qualityRating: null, refreshmentRating: null, notes: '',
+})
+
+const formOf = (entry: SleepEntry): FormValues => ({
+  id: entry.id,
+  date: entry.date,
+  bedtime: entry.bedtime.slice(0, 5),
+  wakeTime: entry.wakeTime.slice(0, 5),
+  sleepOnsetMinutes: String(entry.sleepOnsetMinutes),
+  awakenings: String(entry.awakenings),
+  qualityRating: entry.qualityRating,
+  refreshmentRating: entry.refreshmentRating,
+  notes: entry.notes ?? '',
+})
+
+const toNumber = (text: string): number | null => (text.trim() === '' ? null : Number(text))
+const withSeconds = (time: string) => (/^\d{2}:\d{2}$/.test(time) ? `${time}:00` : time)
+
+const toRequest = (form: FormValues): SleepEntryRequest => ({
+  date: form.date,
+  bedtime: withSeconds(form.bedtime),
+  wakeTime: withSeconds(form.wakeTime),
+  sleepOnsetMinutes: toNumber(form.sleepOnsetMinutes),
+  awakenings: toNumber(form.awakenings),
+  qualityRating: form.qualityRating,
+  refreshmentRating: form.refreshmentRating,
+  notes: form.notes.trim() === '' ? null : form.notes,
+})
+
+/** Date locale du navigateur, si « aujourd'hui » de l'utilisateur (son fuseau) n'a pas pu être lu sur le serveur. */
+function browserToday(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function editIdFrom(search: string): number | null {
+  const value = Number(new URLSearchParams(search).get('edit'))
+  return Number.isInteger(value) && value > 0 ? value : null
+}
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+type Entries = { status: 'loading' } | { status: 'error' } | { status: 'ready'; list: SleepEntry[] }
+type Preview = null | { duration: SleepDuration; estimate: boolean }
+interface Errors { fields: Partial<Record<Field, string>>; form: string[] }
+const noErrors: Errors = { fields: {}, form: [] }
+
+// ---------- Icônes (SVG en ligne, 20 px, comme dans la vue Razor) ----------
+
+const icon = (children: ReactNode) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+)
+const CalendarIcon = () => icon(<><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>)
+const ChartIcon = () => icon(<><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></>)
+const EditIcon = () => icon(<><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></>)
+const TrashIcon = () => icon(<><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></>)
+
+// ---------- Page ----------
+
+export default function Tracking() {
+  usePageStyles(trackingCss)
+  const i18n = useI18n()
+  const { t, dayLong } = i18n
+
+  const [entries, setEntries] = useState<Entries>({ status: 'loading' })
+  const [reload, setReload] = useState(0)
+  const [today, setToday] = useState<string | null>(null)
+  const [form, setForm] = useState<FormValues>(() => emptyForm(browserToday()))
+  const [errors, setErrors] = useState<Errors>(noErrors)
+  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState<{ text: string; error: boolean } | null>(null)
+  const [preview, setPreview] = useState<Preview>(null)
+  const [previewLoading, setPreviewLoading] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState<SleepEntry | null>(null)
+  const [focusErrors, setFocusErrors] = useState(0)
+
+  const formCard = useRef<HTMLElement>(null)
+  const formEl = useRef<HTMLFormElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const deleteReturnId = useRef<number | null>(null)
+  const loadedEditId = useRef<number | null>(null)
+  const todayRef = useRef<string | null>(null)
+  const entriesRef = useRef<SleepEntry[] | null>(null)
+
+  /** Confirmation annoncée par les lecteurs d'écran : vider puis remplir, pour qu'un même texte soit relu. */
+  const announce = useCallback((key: MessageKey, error = false) => {
+    setStatus(null)
+    window.setTimeout(() => setStatus({ text: i18n.t(key), error }), 50)
+  }, [i18n])
+
+  // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
+  useEffect(() => {
+    const controller = new AbortController()
+    getDashboard(7, controller.signal)
+      .then((data) => {
+        todayRef.current = data.today
+        setToday(data.today)
+        setForm((f) => (f.id === null && f.date === browserToday() ? { ...f, date: data.today } : f))
+      })
+      .catch(() => { /* date du navigateur ; le serveur refuse de toute façon une date future (422) */ })
+    return () => controller.abort()
+  }, [])
+
+  /**
+   * ?edit=<id> (lien « Modifier », tableau de bord, précédent / suivant) : la nuit est chargée dans le formulaire ;
+   * sans ?edit, retour à une nouvelle entrée. Appelé au chargement des nuits et à chaque changement d'adresse.
+   */
+  const loadEditFromUrl = useCallback((list: SleepEntry[]) => {
+    const id = editIdFrom(window.location.search)
+    if (id === loadedEditId.current) return
+    loadedEditId.current = id
+    setErrors(noErrors)
+    if (id === null) {
+      setForm(emptyForm(todayRef.current ?? browserToday()))
+      return
+    }
+    const entry = list.find((e) => e.id === id)
+    if (entry) {
+      setForm(formOf(entry))
+      return
+    }
+    loadedEditId.current = null
+    announce('This night no longer exists.')
+    navigate(appRoutes.tracking, { replace: true })
+  }, [announce])
+
+  // Nuits de l'utilisateur ; rechargées après chaque enregistrement et à chaque score recalculé
+  useEffect(() => {
+    const controller = new AbortController()
+    getSleepEntries(controller.signal)
+      .then((list) => {
+        entriesRef.current = list
+        setEntries({ status: 'ready', list })
+        loadEditFromUrl(list)
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        console.warn('Nuits indisponibles', error instanceof ApiError ? error.status : error)
+        setEntries((current) => (current.status === 'ready' ? current : { status: 'error' }))
+      })
+    return () => controller.abort()
+    // Pas de rechargement des nuits quand loadEditFromUrl change (langue) : seule l'adresse compte
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reload])
+
+  useEffect(() => {
+    const onChange = () => { if (entriesRef.current) loadEditFromUrl(entriesRef.current) }
+    window.addEventListener('popstate', onChange)
+    window.addEventListener(navigationEvent, onChange)
+    return () => {
+      window.removeEventListener('popstate', onChange)
+      window.removeEventListener(navigationEvent, onChange)
+    }
+  }, [loadEditFromUrl])
+
+  useScoreLive(useCallback(() => setReload((n) => n + 1), []))
+
+  // Aperçu « Durée réelle » recalculé par le serveur pendant la saisie (300 ms après la dernière frappe)
+  const { bedtime, wakeTime, sleepOnsetMinutes, awakenings } = form
+  const hasPreview = useRef(false)
+  useEffect(() => {
+    if (!bedtime || !wakeTime) return // aperçu « à compléter », sans appel au serveur
+    // Champs vides ou hors bornes pendant la saisie : l'aperçu reste dans les bornes (comme TrackingController.Duration)
+    const clamp = (text: string, max: number) => Math.min(Math.max(Math.trunc(toNumber(text) ?? 0) || 0, 0), max)
+    const estimate = sleepOnsetMinutes.trim() === '' || awakenings.trim() === ''
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      setPreviewLoading(true)
+      getSleepDuration({
+        bedtime, wakeTime,
+        sleepOnsetMinutes: clamp(sleepOnsetMinutes, sleepLimits.maxSleepOnsetMinutes),
+        awakenings: clamp(awakenings, sleepLimits.maxAwakenings),
+      }, controller.signal)
+        .then((duration) => {
+          hasPreview.current = true
+          setPreview({ duration, estimate })
+        })
+        .catch(() => { /* hors ligne ou requête remplacée : on garde le dernier aperçu */ })
+        .finally(() => { if (!controller.signal.aborted) setPreviewLoading(false) })
+    }, hasPreview.current ? 300 : 0)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [bedtime, wakeTime, sleepOnsetMinutes, awakenings])
+
+  // Après un enregistrement refusé : focus sur le premier champ en erreur
+  useEffect(() => {
+    if (focusErrors === 0 || !formEl.current) return
+    const invalid = formEl.current.querySelector<HTMLElement>('[aria-invalid="true"]')
+    const target = invalid?.matches('[role="radiogroup"]') ? invalid.querySelector<HTMLElement>('input') : invalid
+    ;(target ?? formEl.current.querySelector<HTMLElement>('[data-st-form-error]'))?.focus()
+  }, [focusErrors])
+
+  const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => setForm((f) => ({ ...f, [key]: value }))
+
+  /** « Modifier » : l'adresse passe à ?edit=<id> (le lien s'en charge), puis le formulaire vient à l'écran. */
+  const showForm = () => {
+    setStatus(null)
+    formCard.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+    formEl.current?.querySelector<HTMLInputElement>('input[name="date"]')?.focus({ preventScroll: true })
+  }
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (saving) return
+    setSaving(true)
+    setStatus(null)
+    try {
+      const request = toRequest(form)
+      if (form.id === null) await createSleepEntry(request)
+      else await updateSleepEntry(form.id, request)
+      const updated = form.id !== null
+      setErrors(noErrors)
+      setForm(emptyForm(today ?? browserToday()))
+      if (updated) navigate(appRoutes.tracking, { replace: true })
+      setReload((n) => n + 1)
+      announce(updated ? 'Night updated.' : 'Night saved.')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        // Nuit supprimée entre-temps (autre onglet, page Razor)
+        setErrors(noErrors)
+        navigate(appRoutes.tracking, { replace: true })
+        setReload((n) => n + 1)
+        announce('This night no longer exists.')
+      } else {
+        setErrors(errorsFrom(error, (key) => i18n.t(key)))
+        setFocusErrors((n) => n + 1)
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // ---------- Suppression ----------
+
+  const askDelete = (entry: SleepEntry) => {
+    deleteReturnId.current = entry.id
+    setPendingDelete(entry)
+    dialog.current?.showModal()
+  }
+
+  const onDialogClose = () => {
+    setPendingDelete(null)
+    // Fermeture (Annuler, Échap) : le focus revient au bouton « Supprimer » de la nuit, si elle existe encore
+    const id = deleteReturnId.current
+    deleteReturnId.current = null
+    const button = id === null ? null : document.querySelector<HTMLButtonElement>(`[data-st-delete="${id}"]`)
+    ;(button ?? document.getElementById('st-history-title'))?.focus()
+  }
+
+  const confirmDelete = async () => {
+    const entry = pendingDelete
+    if (!entry) return
+    try {
+      await deleteSleepEntry(entry.id)
+      announce('Night deleted.')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) announce('This night no longer exists.')
+      else {
+        dialog.current?.close()
+        announce('The server could not be reached. Check your connection, then try again.', true)
+        return
+      }
+    }
+    deleteReturnId.current = null
+    dialog.current?.close()
+    if (form.id === entry.id) navigate(appRoutes.tracking, { replace: true })
+    setReload((n) => n + 1)
+  }
+
+  // ---------- Rendu ----------
+
+  const isEditing = form.id !== null
+  const list = entries.status === 'ready' ? entries.list : []
+  const latest = list.find((e) => e.totalScore !== null) ?? null
+  const editedDate = isEditing && form.date ? dayLong(form.date) : null
+  const hasErrors = errors.form.length > 0 || Object.keys(errors.fields).length > 0
+
+  // Aide et message d'erreur reliés au champ (aria-describedby), comme la vue Razor
+  const err = (field: Field) => errors.fields[field]
+  const invalid = (field: Field) => (err(field) ? true : undefined)
+  const describedBy = (field: Field, errorId: string, helpId?: string) =>
+    [helpId, err(field) ? errorId : null].filter(Boolean).join(' ') || undefined
+  const errorText = (field: Field, id: string) => err(field) && <p className="st-error" id={id}>{err(field)}</p>
+
+  return (
+    <div className="container-xxl st-track">
+
+      <header className="st-track__head">
+        <div>
+          <h1 className="st-track__title">{t('Sleep tracking')}</h1>
+          <p className="st-track__sub">{t('One entry per night: your bedtime, your wake-up time and how you slept.')}</p>
+        </div>
+        <nav className="st-track__links" aria-label={t('Related pages')}>
+          <a className="btn btn-st-ghost" href={backendRoutes.habits}>
+            <CalendarIcon />
+            {t('Habits')}
+          </a>
+          <a className="btn btn-st-ghost" href={appRoutes.dashboard} onClick={(e) => followLink(e, appRoutes.dashboard)}>
+            <ChartIcon />
+            {t('Dashboard')}
+          </a>
+        </nav>
+      </header>
+
+      {/* Toujours présent (vide au repos) : les confirmations y sont annoncées */}
+      <p className={status ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
+        {status?.text}
+      </p>
+
+      <div className="st-track__layout">
+
+        {/* ===================== FORMULAIRE (saisie et modification) ===================== */}
+        <section ref={formCard} className={`st-card st-sleep-form${isEditing ? ' is-editing' : ''}`} id="st-form-card"
+                 aria-labelledby="st-form-title">
+          <h2 className="st-card__title" id="st-form-title">
+            {editedDate === null ? t('New entry') : t('Edit the night of {0}', editedDate)}
+          </h2>
+
+          {hasErrors && (
+            <div className="st-status st-status--error" role="alert" tabIndex={-1} data-st-form-error>
+              {errors.form.map((message) => <p className="m-0" key={message}>{message}</p>)}
+            </div>
+          )}
+
+          <form ref={formEl} noValidate onSubmit={(e) => void submit(e)}>
+            <div className="st-field">
+              <label className="form-label" htmlFor="st-date">{t('Date')}</label>
+              <input className="form-control" type="date" id="st-date" name="date" required
+                     value={form.date} max={today ?? undefined} onChange={(e) => set('date', e.target.value)}
+                     aria-invalid={invalid('date')} aria-describedby={describedBy('date', 'st-date-error')} />
+              {errorText('date', 'st-date-error')}
+            </div>
+
+            <div className="st-fields">
+              <div className="st-field">
+                <label className="form-label" htmlFor="st-bedtime">{t('Bedtime')}</label>
+                <input className="form-control" type="time" id="st-bedtime" name="bedtime" required
+                       value={form.bedtime} onChange={(e) => set('bedtime', e.target.value)}
+                       aria-invalid={invalid('bedtime')} aria-describedby={describedBy('bedtime', 'st-bedtime-error')} />
+                {errorText('bedtime', 'st-bedtime-error')}
+              </div>
+              <div className="st-field">
+                <label className="form-label" htmlFor="st-waketime">{t('Wake-up time')}</label>
+                <input className="form-control" type="time" id="st-waketime" name="wakeTime" required
+                       value={form.wakeTime} onChange={(e) => set('wakeTime', e.target.value)}
+                       aria-invalid={invalid('wakeTime')} aria-describedby={describedBy('wakeTime', 'st-waketime-error')} />
+                {errorText('wakeTime', 'st-waketime-error')}
+              </div>
+              <div className="st-field">
+                <label className="form-label" htmlFor="st-onset">{t('Time to fall asleep (min)')}</label>
+                <input className="form-control" type="number" id="st-onset" name="sleepOnsetMinutes" required
+                       min={0} max={sleepLimits.maxSleepOnsetMinutes} step={1} inputMode="numeric"
+                       value={form.sleepOnsetMinutes} onChange={(e) => set('sleepOnsetMinutes', e.target.value)}
+                       aria-invalid={invalid('sleepOnsetMinutes')} aria-describedby={describedBy('sleepOnsetMinutes', 'st-onset-error')} />
+                {errorText('sleepOnsetMinutes', 'st-onset-error')}
+              </div>
+              <div className="st-field">
+                <label className="form-label" htmlFor="st-awakenings">{t('Number of awakenings')}</label>
+                <input className="form-control" type="number" id="st-awakenings" name="awakenings" required
+                       min={0} max={sleepLimits.maxAwakenings} step={1} inputMode="numeric"
+                       value={form.awakenings} onChange={(e) => set('awakenings', e.target.value)}
+                       aria-invalid={invalid('awakenings')} aria-describedby={describedBy('awakenings', 'st-awakenings-error')} />
+                {errorText('awakenings', 'st-awakenings-error')}
+              </div>
+            </div>
+
+            {/* Aperçu calculé par le serveur (/api/sleep-entries/duration) */}
+            <div className={`st-duration${previewLoading ? ' is-loading' : ''}`} aria-live="polite" aria-atomic="true">
+              <DurationPreview preview={bedtime && wakeTime ? preview : null} />
+            </div>
+
+            <Rating name="qualityRating" legend={t('Sleep quality')} value={form.qualityRating}
+                    onChange={(v) => set('qualityRating', v)} low={t('1 · very poor')} high={t('10 · excellent')}
+                    error={err('qualityRating')} />
+            <Rating name="refreshmentRating" legend={t('Feeling on waking')} value={form.refreshmentRating}
+                    onChange={(v) => set('refreshmentRating', v)} low={t('1 · not rested at all')} high={t('10 · very rested')}
+                    error={err('refreshmentRating')} />
+
+            <div className="st-field">
+              <label className="form-label" htmlFor="st-notes">
+                {t('Notes')} <span className="st-optional">{t('(optional)')}</span>
+              </label>
+              <textarea className="form-control" id="st-notes" name="notes" rows={3} maxLength={sleepLimits.maxNotesLength}
+                        value={form.notes} onChange={(e) => set('notes', e.target.value)}
+                        aria-invalid={invalid('notes')} aria-describedby={describedBy('notes', 'st-notes-error')} />
+              {errorText('notes', 'st-notes-error')}
+            </div>
+
+            <div className="st-form-actions">
+              <button type="submit" className="btn btn-st" disabled={saving} aria-disabled={saving || undefined}>
+                {saving ? t('Saving…') : isEditing ? t('Save changes') : t('Save this night')}
+              </button>
+              {isEditing && (
+                <a className="btn btn-st-ghost" href={appRoutes.tracking}
+                   onClick={(e) => followLink(e, appRoutes.tracking)}>
+                  {t('Cancel')}
+                </a>
+              )}
+            </div>
+          </form>
+        </section>
+
+        <div className="st-track__side">
+
+          {/* ===================== DERNIER SCORE ===================== */}
+          {latest && (
+            <section className="st-card st-last-score" aria-labelledby="st-score-title">
+              <h2 className="st-card__title" id="st-score-title">{t('Latest score')}</h2>
+              <div className="st-last-score__body">
+                <p className="st-last-score__value">{latest.totalScore}<small>/100</small></p>
+                <div className="st-last-score__text">
+                  <p className="st-card__note">
+                    {t('Night of {0}.', dayLong(latest.date))} {t('Informational score, not a medical diagnosis.')}
+                  </p>
+                  <a className="st-link" href={appRoutes.dashboard} onClick={(e) => followLink(e, appRoutes.dashboard)}>
+                    {t('View my trends')}
+                  </a>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* ===================== HISTORIQUE ===================== */}
+          <section className="st-card st-history" aria-labelledby="st-history-title">
+            <div className="st-card__head">
+              <h2 className="st-card__title" id="st-history-title" tabIndex={-1}>{t('History')}</h2>
+              {list.length > 0 && (
+                <span className="st-chip">{list.length === 1 ? t('{0} night', 1) : t('{0} nights', list.length)}</span>
+              )}
+            </div>
+
+            {entries.status === 'loading' && <p className="st-track__state" role="status">{t('Loading your nights…')}</p>}
+            {entries.status === 'error' && (
+              <div className="st-track__state st-track__state--error" role="alert">
+                <p>{t('Your nights could not be loaded. Check your connection, then try again.')}</p>
+                <button type="button" className="btn btn-st-ghost"
+                        onClick={() => { setEntries({ status: 'loading' }); setReload((n) => n + 1) }}>
+                  {t('Try again')}
+                </button>
+              </div>
+            )}
+            {entries.status === 'ready' && list.length === 0 && (
+              <div className="st-empty">
+                <span className="st-empty__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                       strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+                </span>
+                <p className="st-empty__title">{t('Log your first night')}</p>
+                <p className="st-empty__text">
+                  {t('Fill in the form to record last night. Your history and your Sleep Score will then appear here.')}
+                </p>
+              </div>
+            )}
+            {list.length > 0 && (
+              <ol className="st-entries list-unstyled">
+                {list.map((entry) => (
+                  <Entry key={entry.id} entry={entry} editing={entry.id === form.id}
+                         onEdit={showForm} onDelete={() => askDelete(entry)} />
+                ))}
+              </ol>
+            )}
+          </section>
+        </div>
+      </div>
+
+      <p className="st-disclaimer">{t('SleepTrack provides tracking and information, never a medical diagnosis.')}</p>
+
+      {/* Confirmation de suppression */}
+      <dialog ref={dialog} className="st-dialog" aria-labelledby="st-delete-title" aria-describedby="st-delete-text"
+              onClose={onDialogClose}>
+        <h2 className="st-dialog__title" id="st-delete-title">{t('Delete this night?')}</h2>
+        <p className="st-dialog__text" id="st-delete-text">
+          {pendingDelete && t('The night of {0} will be permanently deleted.', dayLong(pendingDelete.date))}
+        </p>
+        <div className="st-dialog__actions">
+          <button type="button" className="btn btn-st-ghost" onClick={() => dialog.current?.close()}>
+            {t('Cancel')}
+          </button>
+          <button type="button" className="btn btn-danger" onClick={() => void confirmDelete()}>{t('Delete')}</button>
+        </div>
+      </dialog>
+    </div>
+  )
+}
+
+/**
+ * Erreurs de l'API sous chaque champ : 400 (valeur illisible ou absente) et 422 (règles métier) avec leurs messages
+ * localisés par le serveur ; 409 (date déjà saisie) sous la date. Une erreur globale (champ « ») va en tête du formulaire.
+ */
+function errorsFrom(error: unknown, t: (key: MessageKey) => string): Errors {
+  if (!(error instanceof ApiError)) {
+    return { fields: {}, form: [t('The server could not be reached. Check your connection, then try again.')] }
+  }
+  const fields: Partial<Record<Field, string>> = {}
+  const form = [t('The night was not saved. Check the fields marked below.')]
+  if (error.status === 409) {
+    fields.date = error.title ?? t('The night was not saved. Check the fields marked below.')
+    return { fields, form }
+  }
+  for (const [name, messages] of Object.entries(error.fieldErrors)) {
+    const message = messages[0]
+    if (!message) continue
+    if ((fieldOrder as string[]).includes(name)) fields[name as Field] ??= message
+    else form.push(message)
+  }
+  if (error.status !== 400 && error.status !== 422) {
+    form.splice(0, form.length, t('The server could not be reached. Check your connection, then try again.'))
+  }
+  return { fields, form }
+}
+
+/** Aperçu « Durée réelle » (Views/Tracking/_Duration.cshtml). */
+function DurationPreview({ preview }: { preview: Preview }) {
+  const { t, duration } = useI18n()
+  const label = preview && preview.duration.actualSleepMinutes > 0 && preview.estimate
+    ? t('Estimated sleep time')
+    : t('Actual sleep time')
+  if (!preview) {
+    return (
+      <>
+        <p className="st-duration__label">{label}</p>
+        <p className="st-duration__hint">{t('Enter your bedtime and wake-up time to see your actual sleep time.')}</p>
+      </>
+    )
+  }
+  const d = preview.duration
+  if (d.actualSleepMinutes <= 0) {
+    return (
+      <>
+        <p className="st-duration__label">{label}</p>
+        <p className="st-duration__hint">
+          {t('These values leave no sleep time. Check your bedtime, wake-up time, time to fall asleep and awakenings.')}
+        </p>
+      </>
+    )
+  }
+  const target = duration(d.targetMinutes)
+  return (
+    <>
+      <p className="st-duration__label">{label}</p>
+      <p className="st-duration__value">{duration(d.actualSleepMinutes)}</p>
+      <p className="st-duration__detail">
+        {t('{0} in bed − {1} min to fall asleep − awakenings: {2} × {3} min',
+          duration(d.timeInBedMinutes), d.sleepOnsetMinutes, d.awakenings, d.minutesPerAwakening)}
+      </p>
+      <p className="st-duration__gap">
+        {d.gapMinutes < 0
+          ? t('{0} below your goal of {1}', duration(d.gapMinutes), target)
+          : d.gapMinutes > 0
+            ? t('{0} above your goal of {1}', duration(d.gapMinutes), target)
+            : t('Right on your goal of {0}', target)}
+      </p>
+    </>
+  )
+}
+
+/** Notation de 1 à 10 : boutons radio natifs (flèches du clavier), repères écrits aux extrémités. */
+function Rating({ name, legend, value, onChange, low, high, error }: {
+  name: 'qualityRating' | 'refreshmentRating'
+  legend: string
+  value: number | null
+  onChange: (value: number) => void
+  low: string
+  high: string
+  error: string | undefined
+}) {
+  const { t } = useI18n()
+  const id = name === 'qualityRating' ? 'quality' : 'refresh'
+  const describedBy = [`st-${id}-ends`, error ? `st-${id}-error` : null].filter(Boolean).join(' ')
+  return (
+    <fieldset className="st-rating">
+      <legend className="form-label" id={`st-${id}-legend`}>{legend} <span>{t('(1 to 10)')}</span></legend>
+      <div className="st-rating__scale" role="radiogroup" aria-labelledby={`st-${id}-legend`} aria-required="true"
+           aria-invalid={error ? true : undefined} aria-describedby={describedBy}>
+        {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+          <Fragment key={n}>
+            <input type="radio" name={name} value={n} id={`st-${id}-${n}`} checked={value === n} onChange={() => onChange(n)} />
+            <label htmlFor={`st-${id}-${n}`}>{n}</label>
+          </Fragment>
+        ))}
+      </div>
+      <p className="st-rating__ends" id={`st-${id}-ends`}>
+        <span>{low}</span>
+        <span>{high}</span>
+      </p>
+      {error && <p className="st-error" id={`st-${id}-error`}>{error}</p>}
+    </fieldset>
+  )
+}
+
+/** Une nuit de l'historique. */
+function Entry({ entry, editing, onEdit, onDelete }: {
+  entry: SleepEntry
+  editing: boolean
+  onEdit: () => void
+  onDelete: () => void
+}) {
+  const { t, lang, duration, dayLong } = useI18n()
+  const night = dayLong(entry.date)
+  // Heure courte de la langue, comme ToString("t") dans la vue Razor (fr « 07:05 », en « 7:05 AM », es « 7:05 »)
+  const time = useMemo(() => new Intl.DateTimeFormat(lang, { hour: lang === 'fr' ? '2-digit' : 'numeric', minute: '2-digit' }), [lang])
+  const clock = (value: string) => {
+    const [h, m] = value.split(':').map(Number)
+    return time.format(new Date(2000, 0, 1, h, m))
+  }
+  const editUrl = appRoutes.editNight(entry.id)
+  return (
+    <li className={`st-entry${editing ? ' is-editing' : ''}`}>
+      <div className="st-entry__head">
+        <div>
+          <h3 className="st-entry__date">{night}</h3>
+          <p className="st-entry__times">{t('Bedtime {0} · Wake-up {1}', clock(entry.bedtime), clock(entry.wakeTime))}</p>
+        </div>
+        <div className="st-entry__actions">
+          <a className="btn st-entry__btn" href={editUrl} aria-label={t('Edit the night of {0}', night)}
+             onClick={(e) => { followLink(e, editUrl); if (e.defaultPrevented) onEdit() }}>
+            <EditIcon />
+            {t('Edit')}
+          </a>
+          <button type="button" className="btn st-entry__btn st-entry__btn--danger" data-st-delete={entry.id}
+                  aria-label={t('Delete the night of {0}', night)} onClick={onDelete}>
+            <TrashIcon />
+            {t('Delete')}
+          </button>
+        </div>
+      </div>
+      <dl className="st-entry__stats">
+        <div>
+          <dt>{t('Night score')}</dt>
+          <dd>
+            {entry.totalScore !== null
+              ? <>{entry.totalScore}<small>/100</small></>
+              : <span className="st-entry__pending">{t('Not calculated yet')}</span>}
+          </dd>
+        </div>
+        <div><dt>{t('Actual sleep time')}</dt><dd>{duration(entry.actualSleepMinutes)}</dd></div>
+        <div><dt>{t('Quality')}</dt><dd>{entry.qualityRating}<small>/10</small></dd></div>
+        <div><dt>{t('Feeling on waking')}</dt><dd>{entry.refreshmentRating}<small>/10</small></dd></div>
+        <div><dt>{t('Awakenings')}</dt><dd>{entry.awakenings === 0 ? t('None') : entry.awakenings}</dd></div>
+      </dl>
+      {entry.notes && <p className="st-entry__notes">{entry.notes}</p>}
+    </li>
+  )
+}

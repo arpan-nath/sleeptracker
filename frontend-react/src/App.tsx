@@ -1,31 +1,51 @@
-// src/App.tsx — coque du client React : en-tête réduit (logo, langue, thème) et tableau de bord.
-// Les autres pages restent dans l'app Razor (hors périmètre de l'issue #44).
-import { useEffect, useState } from 'react'
+// src/App.tsx — coque du client React : en-tête réduit (logo, écrans React, langue, thème) et l'écran courant.
+// Écrans : tableau de bord (/app/, issue #44) et suivi du sommeil (/app/tracking, issue #61) ; navigation sans
+// rechargement (src/router.ts). Les autres pages restent dans l'app Razor.
+import { useEffect, useRef, useState } from 'react'
 import Dashboard from './dashboard/Dashboard'
 import { backendRoutes } from './dashboard/routes'
 import { useI18n } from './i18n/context'
-import { languages, type Language } from './i18n/messages'
+import { languages, type Language, type MessageKey } from './i18n/messages'
+import { appRoutes, followLink, screenOf, useLocation, type Screen } from './router'
 import { currentTheme, setTheme, type Theme } from './theme'
+import Tracking from './tracking/Tracking'
+
+const screens: Array<{ screen: Screen; href: string; label: MessageKey; title: MessageKey }> = [
+  { screen: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', title: 'Dashboard' },
+  { screen: 'tracking', href: appRoutes.tracking, label: 'Sleep', title: 'Sleep tracking' },
+]
 
 export default function App() {
   const { t } = useI18n()
+  const { pathname } = useLocation()
+  const screen = screenOf(pathname)
+  const current = screens.find((s) => s.screen === screen)!
 
   useEffect(() => {
-    document.title = `${t('Dashboard')} - SleepTrack`
-  }, [t])
+    document.title = `${t(current.title)} - SleepTrack`
+  }, [t, current])
+
+  // Changement d'écran : retour en haut de page et focus sur le contenu, comme après un chargement de page
+  const previous = useRef(screen)
+  useEffect(() => {
+    if (previous.current === screen) return
+    previous.current = screen
+    window.scrollTo(0, 0)
+    document.getElementById('main')?.focus({ preventScroll: true })
+  }, [screen])
 
   return (
     <>
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
-      <AppHeader />
+      <AppHeader screen={screen} />
       <main id="main" tabIndex={-1}>
-        <Dashboard />
+        {screen === 'tracking' ? <Tracking /> : <Dashboard />}
       </main>
     </>
   )
 }
 
-function AppHeader() {
+function AppHeader({ screen }: { screen: Screen }) {
   const { t, lang, setLang } = useI18n()
   const [theme, setThemeState] = useState<Theme>(currentTheme)
 
@@ -38,7 +58,7 @@ function AppHeader() {
   return (
     <header className="st-header sticky-top">
       <nav className="navbar" aria-label={t('Main navigation')}>
-        <div className="container-xxl">
+        <div className="container-xxl st-app-header">
           <a className="navbar-brand st-brand" href={backendRoutes.home}>
             <span className="st-brand__icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
@@ -48,6 +68,18 @@ function AppHeader() {
             </span>
             <span className="st-brand__name">SleepTrack</span>
           </a>
+
+          {/* Les deux écrans React ; les autres pages (habitudes, articles…) restent liées depuis chaque écran */}
+          <ul className="navbar-nav flex-row st-app-header__nav">
+            {screens.map((s) => (
+              <li className="nav-item" key={s.screen}>
+                <a className={`nav-link${s.screen === screen ? ' active' : ''}`} href={s.href}
+                   aria-current={s.screen === screen ? 'page' : undefined} onClick={(e) => followLink(e, s.href)}>
+                  {t(s.label)}
+                </a>
+              </li>
+            ))}
+          </ul>
 
           <div className="st-header__actions d-flex align-items-center gap-2 ms-auto">
             <div className="st-lang">

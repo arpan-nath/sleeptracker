@@ -1,10 +1,9 @@
-// src/main.tsx — point d'entrée du client React : connexion (OpenID Connect), puis le tableau de bord.
-// Styles dans l'ordre du CLAUDE.md : Bootstrap (index.html), tokens, composants, en-tête, page.
-// Ce sont les fichiers de l'app Razor eux-mêmes : une seule source pour les tokens et le tableau de bord.
+// src/main.tsx — point d'entrée du client React : connexion (OpenID Connect), puis l'écran demandé.
+// Styles dans l'ordre du CLAUDE.md : Bootstrap (index.html), tokens, composants, en-tête, puis la feuille de l'écran
+// affiché (usePageStyles : dashboard.css ou tracking.css). Ce sont les fichiers de l'app Razor eux-mêmes.
 import '../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/variables.css'
 import '../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/components.css'
 import '../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/layout.css'
-import '../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css'
 import './styles/app.css'
 
 import { StrictMode, type ReactNode } from 'react'
@@ -22,7 +21,7 @@ const render = (content: ReactNode) =>
     </StrictMode>,
   )
 
-// Connexion d'abord (jeton d'accès en mémoire), puis le tableau de bord
+// Connexion d'abord (jeton d'accès en mémoire), puis l'écran demandé
 ensureSignedIn()
   .then((signedIn) => {
     if (signedIn) render(<App />)
