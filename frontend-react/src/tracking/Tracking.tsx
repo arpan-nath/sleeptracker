@@ -94,6 +94,22 @@ function missingFields(form: FormValues, t: (key: MessageKey) => string): Errors
     : { fields, form: [t('The night was not saved. Check the fields marked below.')] }
 }
 
+/**
+ * Temps d'endormissement et réveils hors bornes (ou non entiers), signalés pendant la saisie sous le champ, avec les
+ * messages du serveur. L'aperçu de la durée n'est pas calculé tant qu'une valeur est hors bornes : il ne doit jamais
+ * montrer un calcul fait avec une autre valeur que celle saisie.
+ */
+function rangeErrors(form: FormValues, t: (key: MessageKey) => string): Partial<Record<Field, string>> {
+  const out: Partial<Record<Field, string>> = {}
+  const check = (field: 'sleepOnsetMinutes' | 'awakenings', max: number) => {
+    const n = toNumber(form[field])
+    if (n !== null && (!Number.isInteger(n) || n < 0 || n > max)) out[field] = t(requiredMessages[field])
+  }
+  check('sleepOnsetMinutes', sleepLimits.maxSleepOnsetMinutes)
+  check('awakenings', sleepLimits.maxAwakenings)
+  return out
+}
+
 /** Date locale du navigateur, si « aujourd'hui » de l'utilisateur (son fuseau) n'a pas pu être lu sur le serveur. */
 function browserToday(): string {
   const d = new Date()
@@ -228,16 +244,20 @@ export default function Tracking() {
   const hasPreview = useRef(false)
   useEffect(() => {
     if (!bedtime || !wakeTime) return // aperçu « à compléter », sans appel au serveur
-    // Champs vides ou hors bornes pendant la saisie : l'aperçu reste dans les bornes (comme TrackingController.Duration)
-    const clamp = (text: string, max: number) => Math.min(Math.max(Math.trunc(toNumber(text) ?? 0) || 0, 0), max)
+    const onset = toNumber(sleepOnsetMinutes) ?? 0
+    const count = toNumber(awakenings) ?? 0
+    // Valeur hors bornes : pas d'aperçu (le champ affiche déjà l'erreur), jamais un calcul avec une valeur ramenée aux bornes
+    if (!Number.isInteger(onset) || onset < 0 || onset > sleepLimits.maxSleepOnsetMinutes) return
+    if (!Number.isInteger(count) || count < 0 || count > sleepLimits.maxAwakenings) return
+    // Champ vide : compté comme 0, et l'aperçu s'intitule « Durée estimée »
     const estimate = sleepOnsetMinutes.trim() === '' || awakenings.trim() === ''
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
       setPreviewLoading(true)
       getSleepDuration({
         bedtime, wakeTime,
-        sleepOnsetMinutes: clamp(sleepOnsetMinutes, sleepLimits.maxSleepOnsetMinutes),
-        awakenings: clamp(awakenings, sleepLimits.maxAwakenings),
+        sleepOnsetMinutes: onset,
+        awakenings: count,
       }, controller.signal)
         .then((duration) => {
           hasPreview.current = true
@@ -353,7 +373,9 @@ export default function Tracking() {
   const hasErrors = errors.form.length > 0 || Object.keys(errors.fields).length > 0
 
   // Aide et message d'erreur reliés au champ (aria-describedby), comme la vue Razor
-  const err = (field: Field) => errors.fields[field]
+  const live = rangeErrors(form, t)
+  const err = (field: Field) => errors.fields[field] ?? live[field]
+  const previewBlocked = live.sleepOnsetMinutes ?? live.awakenings
   const invalid = (field: Field) => (err(field) ? true : undefined)
   const describedBy = (field: Field, errorId: string, helpId?: string) =>
     [helpId, err(field) ? errorId : null].filter(Boolean).join(' ') || undefined
@@ -443,7 +465,7 @@ export default function Tracking() {
 
             {/* Aperçu calculé par le serveur (/api/sleep-entries/duration) */}
             <div className={`st-duration${previewLoading ? ' is-loading' : ''}`} aria-live="polite" aria-atomic="true">
-              <DurationPreview preview={bedtime && wakeTime ? preview : null} />
+              <DurationPreview preview={bedtime && wakeTime && !previewBlocked ? preview : null} blocked={previewBlocked} />
             </div>
 
             <Rating name="qualityRating" legend={t('Sleep quality')} value={form.qualityRating}
@@ -587,7 +609,7 @@ function errorsFrom(error: unknown, t: (key: MessageKey) => string): Errors {
 }
 
 /** Aperçu « Durée réelle » (Views/Tracking/_Duration.cshtml). */
-function DurationPreview({ preview }: { preview: Preview }) {
+function DurationPreview({ preview, blocked }: { preview: Preview; blocked?: string }) {
   const { t, duration } = useI18n()
   const label = preview && preview.duration.actualSleepMinutes > 0 && preview.estimate
     ? t('Estimated sleep time')
@@ -596,7 +618,7 @@ function DurationPreview({ preview }: { preview: Preview }) {
     return (
       <>
         <p className="st-duration__label">{label}</p>
-        <p className="st-duration__hint">{t('Enter your bedtime and wake-up time to see your actual sleep time.')}</p>
+        <p className="st-duration__hint">{blocked ?? t('Enter your bedtime and wake-up time to see your actual sleep time.')}</p>
       </>
     )
   }
