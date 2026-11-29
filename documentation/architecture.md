@@ -106,4 +106,4 @@ Une clé inconnue dans `Scoring` ou `Smtp` bloque le démarrage : une faute de f
 | `Email/`, `Background/`, `Hubs/` | Courriel (dont un envoi réel vers Mailpit s’il tourne), file de tâches, notifications SignalR |
 | `Architecture/` | Règles de dépendances ci-dessus |
 
-La CI (`.gitlab-ci.yml`) compile en Release et lance tous les tests sur chaque Merge Request et sur `main`.
+La CI (`.gitlab-ci.yml`) compile en Release et lance tous les tests sur chaque Merge Request et sur `main`. Le job `frontend_build` y vérifie aussi le client React (`npm ci`, `npm run lint`, `npm run build`, image Node 24, cache npm par `package-lock.json`) quand `frontend-react/`, les `.resx` (source des traductions), `wwwroot/css` (feuilles importées par le client) ou `.gitlab-ci.yml` changent : une erreur ESLint ou TypeScript fait échouer la Merge Request.
