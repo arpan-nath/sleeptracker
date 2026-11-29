@@ -1,5 +1,5 @@
 // src/router.ts — navigation du client React entre ses écrans, sans rechargement (history.pushState).
-// Écrans : tableau de bord (/app/) et suivi du sommeil (/app/tracking). Les autres pages restent dans l'app Razor.
+// Écrans : tableau de bord (/app/), suivi du sommeil (/app/tracking) et habitudes (/app/habits). Les autres pages restent dans l'app Razor.
 import { useEffect, useState, type MouseEvent } from 'react'
 
 const base = import.meta.env.BASE_URL // « /app/ »
@@ -8,12 +8,17 @@ export const appRoutes = {
   dashboard: base,
   tracking: `${base}tracking`,
   editNight: (id: number) => `${base}tracking?edit=${id}`,
+  habits: `${base}habits`,
+  editDay: (id: number) => `${base}habits?edit=${id}`,
 } as const
 
-export type Screen = 'dashboard' | 'tracking'
+export type Screen = 'dashboard' | 'tracking' | 'habits'
 
 export function screenOf(pathname: string): Screen {
-  return pathname.replace(/\/+$/, '') === appRoutes.tracking ? 'tracking' : 'dashboard'
+  const path = pathname.replace(/\/+$/, '')
+  if (path === appRoutes.tracking) return 'tracking'
+  if (path === appRoutes.habits) return 'habits'
+  return 'dashboard'
 }
 
 /** Événement émis sur window par navigate() (history.pushState n'en émet aucun). */

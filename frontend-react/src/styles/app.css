@@ -1,5 +1,5 @@
 /* src/styles/app.css — seuls ajouts du client React aux styles de l'app Razor (wwwroot/css) :
-   états de chargement et d'erreur du tableau de bord et du suivi du sommeil. Tokens seulement, aucune couleur en dur. */
+   états de chargement et d'erreur du tableau de bord, du suivi du sommeil et des habitudes. Tokens seulement, aucune couleur en dur. */
 
 .st-dash__state {
     margin: var(--st-gap) 0;
@@ -12,18 +12,18 @@
 }
 .st-card.st-dash__state p { margin: 0; max-width: 60ch; }
 
-/* Suivi du sommeil : chargement et erreur de l'historique, dans la carte « Historique » */
-.st-track__state { margin: 0; color: var(--st-muted); }
-.st-track__state--error {
+/* Suivi du sommeil et habitudes : chargement et erreur de l'historique, dans la carte « Historique » */
+.st-track__state, .st-habits__state { margin: 0; color: var(--st-muted); }
+.st-track__state--error, .st-habits__state--error {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 12px 20px;
     color: var(--bs-body-color);
 }
-.st-track__state--error p { margin: 0; max-width: 60ch; }
+.st-track__state--error p, .st-habits__state--error p { margin: 0; max-width: 60ch; }
 /* Titre rendu focalisable (retour de focus après une suppression) : pas de contour au clic */
 .st-history .st-card__title:focus:not(:focus-visible) { outline: none; }
 
-/* En-tête du client React : liens « Tableau de bord » et « Sommeil » à côté du logo ; sur téléphone, sur
+/* En-tête du client React : liens « Tableau de bord », « Sommeil » et « Habitudes » à côté du logo ; sur téléphone, sur
    une seconde ligne pour laisser la place à la langue et au thème (textes EN / ES plus longs). */
 .st-app-header__nav { gap: 4px; }
 @media (max-width: 575.98px) {

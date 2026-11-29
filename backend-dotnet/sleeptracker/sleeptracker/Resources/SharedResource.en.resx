@@ -505,6 +505,9 @@
   <data name="Alcoholic drinks" xml:space="preserve">
     <value>Alcoholic drinks</value>
   </data>
+  <data name="Number of drinks (beer, glass of wine, shot), from 0 to 20." xml:space="preserve">
+    <value>Number of drinks (beer, glass of wine, shot), from 0 to 20.</value>
+  </data>
   <data name="Screens before bed (min)" xml:space="preserve">
     <value>Screens before bed (min)</value>
   </data>

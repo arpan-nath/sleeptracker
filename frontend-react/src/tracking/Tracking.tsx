@@ -2,15 +2,19 @@
 // (Views/Tracking/Index.cshtml et _Duration.cshtml), à partir de /api/sleep-entries. Aucun calcul : durées et scores
 // viennent du serveur. Différence avec Razor : la modification et la suppression se font sans recharger la page.
 import trackingCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/tracking.css?inline'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { getDashboard } from '../api/dashboard'
 import {
   createSleepEntry, deleteSleepEntry, getSleepDuration, getSleepEntries, sleepLimits, updateSleepEntry,
   type SleepDuration, type SleepEntry, type SleepEntryRequest,
 } from '../api/sleepEntries'
-import { backendRoutes } from '../dashboard/routes'
 import { useScoreLive } from '../dashboard/useScoreLive'
+import {
+  browserToday, editIdFrom, errorsFrom, noErrors, prefersReducedMotion, toNumber, withSeconds, type Errors as FormErrors,
+} from '../forms/formUtils'
+import { CalendarIcon, ChartIcon, EditIcon, TrashIcon } from '../forms/icons'
+import Rating from '../forms/Rating'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
@@ -53,9 +57,6 @@ const formOf = (entry: SleepEntry): FormValues => ({
   refreshmentRating: entry.refreshmentRating,
   notes: entry.notes ?? '',
 })
-
-const toNumber = (text: string): number | null => (text.trim() === '' ? null : Number(text))
-const withSeconds = (time: string) => (/^\d{2}:\d{2}$/.test(time) ? `${time}:00` : time)
 
 const toRequest = (form: FormValues): SleepEntryRequest => ({
   date: form.date,
@@ -110,34 +111,9 @@ function rangeErrors(form: FormValues, t: (key: MessageKey) => string): Partial<
   return out
 }
 
-/** Date locale du navigateur, si « aujourd'hui » de l'utilisateur (son fuseau) n'a pas pu être lu sur le serveur. */
-function browserToday(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-function editIdFrom(search: string): number | null {
-  const value = Number(new URLSearchParams(search).get('edit'))
-  return Number.isInteger(value) && value > 0 ? value : null
-}
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 type Entries = { status: 'loading' } | { status: 'error' } | { status: 'ready'; list: SleepEntry[] }
 type Preview = null | { duration: SleepDuration; estimate: boolean }
-interface Errors { fields: Partial<Record<Field, string>>; form: string[] }
-const noErrors: Errors = { fields: {}, form: [] }
-
-// ---------- Icônes (SVG en ligne, 20 px, comme dans la vue Razor) ----------
-
-const icon = (children: ReactNode) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
-)
-const CalendarIcon = () => icon(<><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>)
-const ChartIcon = () => icon(<><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></>)
-const EditIcon = () => icon(<><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></>)
-const TrashIcon = () => icon(<><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></>)
+type Errors = FormErrors<Field>
 
 // ---------- Page ----------
 
@@ -173,16 +149,18 @@ export default function Tracking() {
   }, [i18n])
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
+  // Requête non annulée au démontage (réponse ignorée) : voir le chargement des nuits plus bas
   useEffect(() => {
-    const controller = new AbortController()
-    getDashboard(7, controller.signal)
+    let current = true
+    getDashboard(7)
       .then((data) => {
+        if (!current) return
         todayRef.current = data.today
         setToday(data.today)
         setForm((f) => (f.id === null && f.date === browserToday() ? { ...f, date: data.today } : f))
       })
       .catch(() => { /* date du navigateur ; le serveur refuse de toute façon une date future (422) */ })
-    return () => controller.abort()
+    return () => { current = false }
   }, [])
 
   /**
@@ -208,21 +186,25 @@ export default function Tracking() {
     navigate(appRoutes.tracking, { replace: true })
   }, [announce])
 
-  // Nuits de l'utilisateur ; rechargées après chaque enregistrement et à chaque score recalculé
+  // Nuits de l'utilisateur ; rechargées après chaque enregistrement et à chaque score recalculé.
+  // Un rechargement qui en remplace un autre (enregistrement suivi du message ScoreUpdated, double montage de
+  // StrictMode) n'annule pas la requête en cours : sa réponse est simplement ignorée. Annulée, elle lèverait une
+  // TaskCanceledException côté serveur, sans effet mais qui arrête le débogueur de Visual Studio.
   useEffect(() => {
-    const controller = new AbortController()
-    getSleepEntries(controller.signal)
+    let current = true
+    getSleepEntries()
       .then((list) => {
+        if (!current) return
         entriesRef.current = list
         setEntries({ status: 'ready', list })
         loadEditFromUrl(list)
       })
       .catch((error: unknown) => {
-        if (controller.signal.aborted) return
+        if (!current) return
         console.warn('Nuits indisponibles', error instanceof ApiError ? error.status : error)
-        setEntries((current) => (current.status === 'ready' ? current : { status: 'error' }))
+        setEntries((state) => (state.status === 'ready' ? state : { status: 'error' }))
       })
-    return () => controller.abort()
+    return () => { current = false }
     // Pas de rechargement des nuits quand loadEditFromUrl change (langue) : seule l'adresse compte
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reload])
@@ -319,7 +301,7 @@ export default function Tracking() {
         setReload((n) => n + 1)
         announce('This night no longer exists.')
       } else {
-        setErrors(errorsFrom(error, (key) => i18n.t(key)))
+        setErrors(errorsFrom(error, fieldOrder, 'The night was not saved. Check the fields marked below.', (key) => i18n.t(key)))
         setFocusErrors((n) => n + 1)
       }
     } finally {
@@ -390,7 +372,7 @@ export default function Tracking() {
           <p className="st-track__sub">{t('One entry per night: your bedtime, your wake-up time and how you slept.')}</p>
         </div>
         <nav className="st-track__links" aria-label={t('Related pages')}>
-          <a className="btn btn-st-ghost" href={backendRoutes.habits}>
+          <a className="btn btn-st-ghost" href={appRoutes.habits} onClick={(e) => followLink(e, appRoutes.habits)}>
             <CalendarIcon />
             {t('Habits')}
           </a>
@@ -468,10 +450,10 @@ export default function Tracking() {
               <DurationPreview preview={bedtime && wakeTime && !previewBlocked ? preview : null} blocked={previewBlocked} />
             </div>
 
-            <Rating name="qualityRating" legend={t('Sleep quality')} value={form.qualityRating}
+            <Rating id="quality" name="qualityRating" legend={t('Sleep quality')} value={form.qualityRating}
                     onChange={(v) => set('qualityRating', v)} low={t('1 · very poor')} high={t('10 · excellent')}
                     error={err('qualityRating')} />
-            <Rating name="refreshmentRating" legend={t('Feeling on waking')} value={form.refreshmentRating}
+            <Rating id="refresh" name="refreshmentRating" legend={t('Feeling on waking')} value={form.refreshmentRating}
                     onChange={(v) => set('refreshmentRating', v)} low={t('1 · not rested at all')} high={t('10 · very rested')}
                     error={err('refreshmentRating')} />
 
@@ -582,32 +564,6 @@ export default function Tracking() {
   )
 }
 
-/**
- * Erreurs de l'API sous chaque champ : 400 (valeur illisible ou absente) et 422 (règles métier) avec leurs messages
- * localisés par le serveur ; 409 (date déjà saisie) sous la date. Une erreur globale (champ « ») va en tête du formulaire.
- */
-function errorsFrom(error: unknown, t: (key: MessageKey) => string): Errors {
-  if (!(error instanceof ApiError)) {
-    return { fields: {}, form: [t('The server could not be reached. Check your connection, then try again.')] }
-  }
-  const fields: Partial<Record<Field, string>> = {}
-  const form = [t('The night was not saved. Check the fields marked below.')]
-  if (error.status === 409) {
-    fields.date = error.title ?? t('The night was not saved. Check the fields marked below.')
-    return { fields, form }
-  }
-  for (const [name, messages] of Object.entries(error.fieldErrors)) {
-    const message = messages[0]
-    if (!message) continue
-    if ((fieldOrder as string[]).includes(name)) fields[name as Field] ??= message
-    else form.push(message)
-  }
-  if (error.status !== 400 && error.status !== 422) {
-    form.splice(0, form.length, t('The server could not be reached. Check your connection, then try again.'))
-  }
-  return { fields, form }
-}
-
 /** Aperçu « Durée réelle » (Views/Tracking/_Duration.cshtml). */
 function DurationPreview({ preview, blocked }: { preview: Preview; blocked?: string }) {
   const { t, duration } = useI18n()
@@ -650,40 +606,6 @@ function DurationPreview({ preview, blocked }: { preview: Preview; blocked?: str
             : t('Right on your goal of {0}', target)}
       </p>
     </>
-  )
-}
-
-/** Notation de 1 à 10 : boutons radio natifs (flèches du clavier), repères écrits aux extrémités. */
-function Rating({ name, legend, value, onChange, low, high, error }: {
-  name: 'qualityRating' | 'refreshmentRating'
-  legend: string
-  value: number | null
-  onChange: (value: number) => void
-  low: string
-  high: string
-  error: string | undefined
-}) {
-  const { t } = useI18n()
-  const id = name === 'qualityRating' ? 'quality' : 'refresh'
-  const describedBy = [`st-${id}-ends`, error ? `st-${id}-error` : null].filter(Boolean).join(' ')
-  return (
-    <fieldset className="st-rating">
-      <legend className="form-label" id={`st-${id}-legend`}>{legend} <span>{t('(1 to 10)')}</span></legend>
-      <div className="st-rating__scale" role="radiogroup" aria-labelledby={`st-${id}-legend`} aria-required="true"
-           aria-invalid={error ? true : undefined} aria-describedby={describedBy}>
-        {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-          <Fragment key={n}>
-            <input type="radio" name={name} value={n} id={`st-${id}-${n}`} checked={value === n} onChange={() => onChange(n)} />
-            <label htmlFor={`st-${id}-${n}`}>{n}</label>
-          </Fragment>
-        ))}
-      </div>
-      <p className="st-rating__ends" id={`st-${id}-ends`}>
-        <span>{low}</span>
-        <span>{high}</span>
-      </p>
-      {error && <p className="st-error" id={`st-${id}-error`}>{error}</p>}
-    </fieldset>
   )
 }
 
