@@ -1885,4 +1885,82 @@
   <data name="Another administrator must review your article." xml:space="preserve"><value>Un autre administrateur doit examiner votre article.</value></data>
   <data name="Rejected article status" xml:space="preserve"><value>Refusé</value></data>
   <data name="Review {0}" xml:space="preserve"><value>Examiner {0}</value></data>
+  <!-- Politique de confidentialité (issue #60) -->
+  <data name="Privacy policy" xml:space="preserve"><value>Politique de confidentialité</value></data>
+  <data name="Your sleep data is personal. Here is what SleepTrack stores, why, and what you can do with it." xml:space="preserve"><value>Vos données de sommeil sont personnelles. Voici ce que SleepTrack conserve, pourquoi, et ce que vous pouvez en faire.</value></data>
+  <data name="This page is informative: SleepTrack is a school project and this text is not legal advice." xml:space="preserve"><value>Cette page est informative : SleepTrack est un projet scolaire et ce texte n’est pas un avis juridique.</value></data>
+  <data name="On this page" xml:space="preserve"><value>Sur cette page</value></data>
+  <data name="What we store" xml:space="preserve"><value>Ce que nous conservons</value></data>
+  <data name="What it is used for" xml:space="preserve"><value>À quoi elles servent</value></data>
+  <data name="What goes to third parties" xml:space="preserve"><value>Ce qui est transmis à des tiers</value></data>
+  <data name="Cookies and local storage" xml:space="preserve"><value>Témoins et stockage local</value></data>
+  <data name="When you delete your account" xml:space="preserve"><value>Quand vous supprimez votre compte</value></data>
+  <data name="Your rights" xml:space="preserve"><value>Vos droits</value></data>
+  <data name="Only what the features need, linked to your account. Visitors without an account leave no data, apart from the cookies below." xml:space="preserve"><value>Seulement ce dont les fonctionnalités ont besoin, lié à votre compte. Un visiteur sans compte ne laisse aucune donnée, à part les témoins décrits plus bas.</value></data>
+  <data name="Data stored for each account" xml:space="preserve"><value>Données conservées pour chaque compte</value></data>
+  <data name="Data" xml:space="preserve"><value>Donnée</value></data>
+  <data name="What is stored" xml:space="preserve"><value>Ce qui est conservé</value></data>
+  <data name="Used for" xml:space="preserve"><value>Sert à</value></data>
+  <data name="Account and profile" xml:space="preserve"><value>Compte et profil</value></data>
+  <data name="Email address, password (stored hashed), date of birth, time zone, nightly sleep goal and personal goal." xml:space="preserve"><value>Adresse courriel, mot de passe (conservé haché), date de naissance, fuseau horaire, objectif d’heures par nuit et objectif personnel.</value></data>
+  <data name="Signing you in, setting “today” in your time zone and scoring your nights against your goal." xml:space="preserve"><value>Vous connecter, fixer « aujourd’hui » dans votre fuseau horaire et noter vos nuits par rapport à votre objectif.</value></data>
+  <data name="Preferences" xml:space="preserve"><value>Préférences</value></data>
+  <data name="Preferred language and theme." xml:space="preserve"><value>Langue préférée et thème.</value></data>
+  <data name="Showing the app the way you chose." xml:space="preserve"><value>Afficher l’application comme vous l’avez choisi.</value></data>
+  <data name="Authenticator key and recovery codes, only if you turn it on." xml:space="preserve"><value>Clé d’authentification et codes de récupération, seulement si vous l’activez.</value></data>
+  <data name="Protecting your sign-in." xml:space="preserve"><value>Protéger votre connexion.</value></data>
+  <data name="Nights" xml:space="preserve"><value>Nuits</value></data>
+  <data name="Bedtime, wake time, time to fall asleep, awakenings, quality, how rested you feel, and your notes." xml:space="preserve"><value>Heure du coucher, heure du réveil, temps d’endormissement, réveils, qualité, sensation de repos, et vos notes.</value></data>
+  <data name="Calculating your Sleep Score and showing your trends." xml:space="preserve"><value>Calculer votre score de sommeil et montrer vos tendances.</value></data>
+  <data name="Caffeine, alcohol, screen time, exercise, stress, naps, and your notes." xml:space="preserve"><value>Caféine, alcool, temps d’écran, exercice, stress, siestes, et vos notes.</value></data>
+  <data name="Relating your habits to your sleep." xml:space="preserve"><value>Relier vos habitudes à votre sommeil.</value></data>
+  <data name="Scores" xml:space="preserve"><value>Scores</value></data>
+  <data name="Sleep Score of each night and its detail." xml:space="preserve"><value>Score de sommeil de chaque nuit et son détail.</value></data>
+  <data name="Your dashboard and your reports." xml:space="preserve"><value>Votre tableau de bord et vos rapports.</value></data>
+  <data name="Period, scores, recommendations and PDF file." xml:space="preserve"><value>Période, scores, recommandations et fichier PDF.</value></data>
+  <data name="The reports you generate, and sending one by email when you ask." xml:space="preserve"><value>Les rapports que vous générez, et leur envoi par courriel quand vous le demandez.</value></data>
+  <data name="Credits and orders" xml:space="preserve"><value>Crédits et commandes</value></data>
+  <data name="Credit transactions, package bought, amount and payment status." xml:space="preserve"><value>Transactions de crédits, forfait acheté, montant et état du paiement.</value></data>
+  <data name="Your credit balance and purchase history." xml:space="preserve"><value>Votre solde de crédits et l’historique de vos achats.</value></data>
+  <data name="Comments and likes" xml:space="preserve"><value>Commentaires et « j’aime »</value></data>
+  <data name="Your comments and “likes” on articles and equipment." xml:space="preserve"><value>Vos commentaires et vos « j’aime » sur les articles et le matériel.</value></data>
+  <data name="Showing your contributions." xml:space="preserve"><value>Afficher vos contributions.</value></data>
+  <data name="Writer application" xml:space="preserve"><value>Candidature de rédacteur</value></data>
+  <data name="Motivation and CV, only if you apply. The CV is deleted once an administrator decides. As a writer, the articles you write." xml:space="preserve"><value>Motivation et CV, seulement si vous posez votre candidature. Le CV est supprimé dès qu’un administrateur a décidé. Comme rédacteur, les articles que vous écrivez.</value></data>
+  <data name="Reviewing your application, then publishing your articles." xml:space="preserve"><value>Examiner votre candidature, puis publier vos articles.</value></data>
+  <data name="Activity log" xml:space="preserve"><value>Journal d’activité</value></data>
+  <data name="Profile changes, data exports and account deletions, and the actions of an administrator on your account." xml:space="preserve"><value>Modifications du profil, exports de données et suppressions de compte, ainsi que les actions d’un administrateur sur votre compte.</value></data>
+  <data name="Security and traceability." xml:space="preserve"><value>Sécurité et traçabilité.</value></data>
+  <data name="Generating the reports you request with your credits." xml:space="preserve"><value>Générer les rapports que vous demandez avec vos crédits.</value></data>
+  <data name="Sending the emails you ask for: password reset and a report sent by email." xml:space="preserve"><value>Envoyer les courriels que vous demandez : réinitialisation du mot de passe et envoi d’un rapport.</value></data>
+  <data name="Keeping your account secure." xml:space="preserve"><value>Protéger votre compte.</value></data>
+  <data name="The Sleep Score is a tracking tool. It is never a medical diagnosis." xml:space="preserve"><value>Le score de sommeil est un outil de suivi. Ce n’est jamais un diagnostic médical.</value></data>
+  <data name="Three services receive data, each only what its task needs." xml:space="preserve"><value>Trois services reçoivent des données, chacun seulement ce dont sa tâche a besoin.</value></data>
+  <data name="Payment" xml:space="preserve"><value>Paiement</value></data>
+  <data name="When you buy credits, Stripe receives the package and its amount. You enter your card on Stripe's page: SleepTrack never sees or stores it. In this project, payments run in Stripe test mode." xml:space="preserve"><value>Quand vous achetez des crédits, Stripe reçoit le forfait et son montant. Vous saisissez votre carte sur la page de Stripe : SleepTrack ne la voit ni ne la conserve jamais. Dans ce projet, les paiements passent par le mode test de Stripe.</value></data>
+  <data name="Email server" xml:space="preserve"><value>Serveur de courriel</value></data>
+  <data name="Emails" xml:space="preserve"><value>Courriels</value></data>
+  <data name="Receives your email address and the message, only for the emails you ask for." xml:space="preserve"><value>Reçoit votre adresse courriel et le message, seulement pour les courriels que vous demandez.</value></data>
+  <data name="AI provider" xml:space="preserve"><value>Fournisseur d’IA</value></data>
+  <data name="To write a report's text, it receives only the report's aggregated figures: averages, dates, times, durations and scores. Never your name, your email, your notes or your identifier. No provider has been chosen yet." xml:space="preserve"><value>Pour rédiger le texte d’un rapport, il reçoit seulement les chiffres agrégés du rapport : moyennes, dates, heures, durées et scores. Jamais votre nom, votre courriel, vos notes ni votre identifiant. Aucun fournisseur n’est encore choisi.</value></data>
+  <data name="Session" xml:space="preserve"><value>Session</value></data>
+  <data name="Keeps you signed in." xml:space="preserve"><value>Vous garde connecté.</value></data>
+  <data name="Trusted device" xml:space="preserve"><value>Appareil de confiance</value></data>
+  <data name="Skips the two-factor code, only if you check “Don’t ask again on this device” when signing in." xml:space="preserve"><value>Évite le code de double authentification, seulement si vous cochez « Ne plus demander sur cet appareil » à la connexion.</value></data>
+  <data name="Remembers the language you chose." xml:space="preserve"><value>Retient la langue que vous avez choisie.</value></data>
+  <data name="Form protection" xml:space="preserve"><value>Protection des formulaires</value></data>
+  <data name="Blocks forged requests." xml:space="preserve"><value>Bloque les requêtes falsifiées.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Thème</value></data>
+  <data name="Remembers light or dark mode, in your browser's local storage." xml:space="preserve"><value>Retient le mode clair ou sombre, dans le stockage local de votre navigateur.</value></data>
+  <data name="SleepTrack uses no advertising or analytics cookies." xml:space="preserve"><value>SleepTrack n’utilise aucun témoin publicitaire ni de mesure d’audience.</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Supprimé</value></data>
+  <data name="Account, preferences, nights, habits, scores, reports and their PDF files, comments, likes and writer application." xml:space="preserve"><value>Compte, préférences, nuits, habitudes, scores, rapports et leurs PDF, commentaires, « j’aime » et candidature de rédacteur.</value></data>
+  <data name="Kept, with no link to you" xml:space="preserve"><value>Conservé, sans lien avec vous</value></data>
+  <data name="Orders and credit transactions, for accounting, and the activity log." xml:space="preserve"><value>Les commandes et les transactions de crédits, pour la comptabilité, et le journal d’activité.</value></data>
+  <data name="If you have written articles, your account cannot be deleted from the app yet: an administrator will help you." xml:space="preserve"><value>Si vous avez écrit des articles, votre compte ne peut pas encore être supprimé depuis l’application : un administrateur vous aidera.</value></data>
+  <data name="From “My data”, you can download all your data as a JSON file at any time, or delete your account. Your password is asked before deletion." xml:space="preserve"><value>Depuis « Mes données », vous pouvez télécharger toutes vos données dans un fichier JSON à tout moment, ou supprimer votre compte. Votre mot de passe est demandé avant la suppression.</value></data>
+  <data name="Open My data" xml:space="preserve"><value>Ouvrir Mes données</value></data>
+  <data name="Sign in to manage my data" xml:space="preserve"><value>Me connecter pour gérer mes données</value></data>
+  <data name="Read the privacy policy" xml:space="preserve"><value>Lire la politique de confidentialité</value></data>
+  <data name="opens in a new tab" xml:space="preserve"><value>s’ouvre dans un nouvel onglet</value></data>
 </root>
