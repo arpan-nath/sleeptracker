@@ -115,7 +115,8 @@
                         <label class="form-label" asp-for="Form.AlcoholDrinks">@Localizer["Alcoholic drinks"]</label>
                         <input class="form-control" type="number" asp-for="Form.AlcoholDrinks" required
                                min="0" max="@HabitEntryInputModel.MaxAlcoholDrinks" step="1" inputmode="numeric"
-                               aria-invalid="@Invalid("AlcoholDrinks")" aria-describedby="@DescribedBy("AlcoholDrinks", "st-alcohol-error")"/>
+                               aria-invalid="@Invalid("AlcoholDrinks")" aria-describedby="@DescribedBy("AlcoholDrinks", "st-alcohol-error", "st-alcohol-help")"/>
+                        <p class="st-help" id="st-alcohol-help">@Localizer["Number of drinks (beer, glass of wine, shot), from 0 to 20."]</p>
                         @if (Error("AlcoholDrinks") is { } alcoholError)
                         {
                             <p class="st-error" id="st-alcohol-error">@alcoholError</p>

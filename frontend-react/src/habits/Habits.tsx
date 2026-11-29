@@ -313,13 +313,15 @@ export default function Habits() {
     [helpId, err(field) ? errorId : null].filter(Boolean).join(' ') || undefined
   const errorText = (field: Field, id: string) => err(field) && <p className="st-error" id={id}>{err(field)}</p>
 
-  const counter = (field: Counter, id: string, label: MessageKey, max: number) => (
+  const counter = (field: Counter, id: string, label: MessageKey, max: number, help?: MessageKey) => (
     <div className="st-field">
       <label className="form-label" htmlFor={`st-${id}`}>{t(label)}</label>
       <input className="form-control" type="number" id={`st-${id}`} name={field} required
              min={0} max={max} step={1} inputMode="numeric"
              value={form[field]} onChange={(e) => set(field, e.target.value)}
-             aria-invalid={invalid(field)} aria-describedby={describedBy(field, `st-${id}-error`)} />
+             aria-invalid={invalid(field)}
+             aria-describedby={describedBy(field, `st-${id}-error`, help && `st-${id}-help`)} />
+      {help && <p className="st-help" id={`st-${id}-help`}>{t(help)}</p>}
       {errorText(field, `st-${id}-error`)}
     </div>
   )
@@ -382,7 +384,8 @@ export default function Habits() {
                 <p className="st-help" id="st-caffeine-help">{t('Leave empty if you had no caffeine.')}</p>
                 {errorText('caffeineLastTime', 'st-caffeine-error')}
               </div>
-              {counter('alcoholDrinks', 'alcohol', 'Alcoholic drinks', habitLimits.maxAlcoholDrinks)}
+              {counter('alcoholDrinks', 'alcohol', 'Alcoholic drinks', habitLimits.maxAlcoholDrinks,
+                'Number of drinks (beer, glass of wine, shot), from 0 to 20.')}
               {counter('screenMinutesBeforeBed', 'screen', 'Screens before bed (min)', habitLimits.maxScreenMinutes)}
               {counter('exerciseMinutes', 'exercise', 'Exercise (min)', habitLimits.maxExerciseMinutes)}
               {counter('napMinutes', 'nap', 'Naps (min)', habitLimits.maxNapMinutes)}
