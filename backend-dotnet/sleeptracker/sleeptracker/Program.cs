@@ -203,12 +203,9 @@ builder.Services.AddSingleton<BackgroundTaskQueue>();
 builder.Services.AddSingleton<IBackgroundTaskQueue>(sp => sp.GetRequiredService<BackgroundTaskQueue>());
 builder.Services.AddHostedService<QueuedTaskWorker>();
 // Rapports premium (voir documentation/rapports.md) : génération en arrière-plan, PDF hors de wwwroot (Reports:StorageDirectory).
-// Fournisseur d'IA à décider (issue #51) : texte de démonstration en développement et en tests, sinon génération refusée.
+// IA locale configurable ; Auto conserve la démonstration en développement/tests.
 builder.Services.Configure<ReportOptions>(builder.Configuration.GetSection(ReportOptions.SectionName));
-if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
-    builder.Services.AddScoped<IAiReportWriter, DemoAiReportWriter>();
-else
-    builder.Services.AddSingleton<IAiReportWriter, UnavailableAiReportWriter>();
+builder.Services.AddReportAi(builder.Configuration, builder.Environment);
 builder.Services.AddSingleton<IReportPdfRenderer, QuestPdfReportRenderer>();
 builder.Services.AddSingleton<IReportStorage, FileReportStorage>();
 builder.Services.AddSingleton<IReportNotifier, SignalRReportNotifier>();

@@ -34,25 +34,100 @@ Au démarrage, `PendingReportCleanup` retire les rapports restés en cours, puis
 
 Le modèle `Report` du cahier des charges n'a pas changé : un `PdfPath` vide sert d'état « en cours ».
 
-## IA : fournisseur à décider (issue #51)
+## IA locale via Ollama (issue #46)
 
-Aucun fournisseur d'IA n'est encore choisi (critère : gratuit ou non, et données envoyées). En attendant :
+Le backend appelle directement `POST /api/chat` avec `LocalAiReportWriter` : pas de MCP, de n8n,
+ni de nouvel endpoint public. Le modèle de départ est `qwen3:8b`, hébergé sur le Mac de développement.
+La génération utilise `stream: false`, `think: false`, une température de 0 et un schéma JSON explicite.
+Le modèle est interchangeable par configuration, sous réserve de supporter ce contrat.
 
-| Environnement | Rédacteur | Effet |
+| `Reports:Ai:Provider` | Effet |
+|---|---|
+| `Auto` (défaut) | Démonstration en Development/Testing ; génération indisponible ailleurs. |
+| `Ollama` | Vraie rédaction via l'API configurée, y compris en développement. |
+| `Disabled` | Génération indisponible dans tous les environnements. |
+
+Une panne d'Ollama ne provoque jamais un remplacement silencieux par le texte de démonstration.
+`IsAvailable` indique qu'un fournisseur est configuré, pas que le serveur répond actuellement.
+La panne est détectée lors de la génération ; le rapport échoue sans débit et la réservation est libérée.
+
+### Installation et activation locale
+
+1. Installer l'application depuis [Ollama pour macOS](https://ollama.com/download/mac) et la lancer.
+2. Télécharger le modèle : `ollama pull qwen3:8b` (environ 5,2 Go ; la mémoire d'exécution est supérieure).
+3. Depuis `backend-dotnet/sleeptracker/sleeptracker/`, activer le fournisseur sur son poste :
+
+```bash
+dotnet user-secrets set "Reports:Ai:Provider" "Ollama"
+dotnet run
+```
+
+Aucun compte cloud ni clé API n'est nécessaire. Le modèle téléchargé est stocké par défaut dans
+`~/.ollama/models`. Garder l'application à son emplacement d'installation pour ne pas casser
+le lien de la commande `ollama` ni les chemins du processus déjà lancé.
+
+| Configuration | Défaut | Rôle |
 |---|---|---|
-| Development, Testing | `DemoAiReportWriter` | Texte déterministe rédigé à partir des chiffres, sans IA. Le rapport l'indique : « Texte de démonstration… (aucune IA configurée) ». |
-| Autres (Production…) | `UnavailableAiReportWriter` | La génération est refusée avant toute réservation : bouton désactivé, message, aucun crédit utilisé. |
+| `Reports:Ai:Provider` | `Auto` | `Auto`, `Ollama` ou `Disabled` |
+| `Reports:Ai:BaseUrl` | `http://127.0.0.1:11434/` | Origine HTTP(S), sans chemin, identifiants, paramètres ni fragment |
+| `Reports:Ai:Model` | `qwen3:8b` | Nom du modèle local téléchargé ; modèles cloud refusés |
+| `Reports:Ai:TimeoutSeconds` | `120` | Délai de toute la requête, corps compris ; de 1 à 600 secondes |
 
-Pour brancher un fournisseur :
-1. Écrire une classe qui implémente `IAiReportWriter`, dans `Services/Reports/Ai`.
-2. L'enregistrer dans `Program.cs`, avec sa clé hors du dépôt (user-secrets ou variable d'environnement).
-3. Lui donner une `Source` autre que `demo`, pour que le rapport affiche « Rédigé par l'IA à partir de vos scores ».
+Les variables d'environnement utilisent `__`, par exemple `Reports__Ai__Provider=Ollama`.
+Pour revenir au comportement initial : `dotnet user-secrets remove "Reports:Ai:Provider"`.
+Une configuration invalide empêche le démarrage avec une erreur de validation.
 
-Règles à garder :
-- **Données envoyées** : seulement `ReportScoresDto`, c'est-à-dire des moyennes, des dates, des heures, des durées et des scores. Jamais le nom, le courriel, les notes ni l'identifiant de l'utilisateur.
-- **Réponse** : un JSON (`summary`, `items[]` avec `title` et `text`), validé par `ReportRecommendationsDto.IsValid()`. Une réponse invalide fait échouer le rapport, sans débit.
-- **Score** : l'IA ne calcule jamais le score. Le texte est présenté comme du suivi, jamais comme un diagnostic médical.
-- **Langue** : le texte est rédigé dans la langue de la demande (FR, EN ou ES) et n'est pas retraduit si l'utilisateur change ensuite de langue.
+Si le backend tourne dans Docker Desktop sur le Mac, utiliser `http://host.docker.internal:11434/`
+comme origine et vérifier que le serveur accepte cette connexion. `127.0.0.1` dans un conteneur
+ne désigne pas le Mac. Si une écoute réseau est nécessaire, la restreindre au réseau prévu :
+l'API Ollama locale ne doit pas être exposée publiquement sans contrôle d'accès. En dehors du Mac,
+il faut prévoir un serveur de modèle joignable ; un Mac arrêté ou en veille ne peut pas servir les rapports.
+Ce ticket ne met pas en place un hébergement permanent en production.
+
+### Données et validation
+
+- **Données envoyées** : projection explicite des dates de début/fin, nombre de nuits et de nuits notées,
+  moyennes des scores et de leurs composantes, durée moyenne, objectif, écart moyen, qualité moyenne,
+  écarts-types des horaires. `NightList` n'est pas transmis. Jamais de nom, courriel, notes ou identifiant utilisateur.
+- **Données conservées** : `ScoresJson` contient toujours les chiffres internes et les nuits détaillées nécessaires
+  au PDF ; `RecommendationsJson` conserve la réponse validée et sa source `ollama:<modèle>`.
+- **Réponse** : JSON `summary`, `items[]` avec `title` et `text` ; 1 à 5 conseils, résumé de 1500 caractères maximum,
+  titres de 120 et textes de 600. Propriétés supplémentaires refusées dans le contenu narratif.
+  Réponse HTTP limitée à 64 Kio, y compris sans Content-Length ; réponse interrompue/tronquée refusée.
+- **Erreurs** : délai, annulation, HTTP en échec, JSON ou texte invalide font échouer le rapport sans débit.
+  Les corps de réponses et les exceptions externes ne sont pas repris dans les messages d'erreur journalisés.
+- **Score et contenu** : l'IA ne calcule jamais le score. Les consignes interdisent les faits inventés,
+  diagnostics et prescriptions. La validation automatique contrôle le format, pas la vérité médicale ni la
+  fidélité sémantique : une revue humaine d'échantillons reste nécessaire lors d'un changement de modèle.
+- **Langue** : FR / EN / ES selon la demande ; le texte stocké n'est pas retraduit lors d'un changement de langue ultérieur.
+- **Exécution** : la file existante traite les tâches une à une. Une génération lente retarde les autres tâches ;
+  le délai est borné et aucune relance automatique n'est ajoutée.
+
+### Vérification
+
+Les tests HTTP simulés ne nécessitent pas Ollama. Ils couvrent le contrat, les données autorisées,
+les langues transmises, les erreurs, les limites et la sélection du fournisseur.
+Un test d'intégration facultatif utilise des données synthétiques en SQLite, le vrai modèle,
+QuestPDF et le service de téléchargement, puis vérifie le débit unique :
+
+```bash
+# Depuis backend-dotnet/sleeptracker/
+SLEEPTRACK_TEST_OLLAMA=1 dotnet test --configuration Release --filter 'FullyQualifiedName~Ollama_local_produit'
+```
+
+Ajouter `SLEEPTRACK_TEST_OLLAMA_OUTPUT=/tmp/sleeptrack-46-pdf` pour exporter les PDF et les réponses
+synthétiques avec leur durée, à des fins de revue. Sans activation, ces trois cas sont ignorés en CI.
+Ce test couvre les services jusqu'au PDF, pas les interactions dans le navigateur.
+
+Essai du 29 novembre 2026 : Ollama 0.40.19, `qwen3:8b`, Mac M4 Pro 24 Go, trois nuits synthétiques.
+Après clarification des consignes (qualité ressentie distincte des composantes et conseils limités à des pistes
+prudentes), les trois parcours sont réussis : FR 9,9 s, EN 8,9 s, ES 11,6 s, génération et stockage PDF inclus.
+PDF inspectés visuellement, sans texte coupé ; FR/EN sur une page et ES sur deux (mention finale sur la seconde).
+Les chiffres cités ont été vérifiés sur ces échantillons. Le style reste perfectible et les consignes ne garantissent
+pas à elles seules la fidélité de toutes les générations. Ces durées ne sont pas un benchmark de charge.
+
+Références : [API chat](https://docs.ollama.com/api/chat),
+[sorties structurées](https://docs.ollama.com/capabilities/structured-outputs).
 
 ## PDF
 
