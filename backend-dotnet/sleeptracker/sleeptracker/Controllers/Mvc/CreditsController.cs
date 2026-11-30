@@ -8,7 +8,7 @@ using sleeptracker.Services.Payments;
 
 namespace sleeptracker.Controllers;
 
-[Authorize]
+[Authorize(Policy = "UserSpace")]
 public sealed class CreditsController(ICreditService credits, IOptions<StripeOptions> stripe) : Controller
 {
     public const string ErrorKey = "CreditsError";

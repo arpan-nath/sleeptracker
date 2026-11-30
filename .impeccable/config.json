@@ -11,6 +11,18 @@
         ],
         "createdAt": "2026-11-27T21:48:43.414Z",
         "reason": "AGENTS.md impose Inter pour le texte ; conserver la typographie du système partagé."
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-11-29T22:02:15.881Z",
+        "reason": "Règle du projet dans AGENTS.md : Fraunces est la police obligatoire des titres de marque ; les recommandations impeccable ne doivent pas la remplacer."
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-29T22:21:10.193Z",
+        "reason": "AGENTS.md impose explicitement Inter pour le corps et les chiffres ; conserver le système de design du projet."
       }
     ]
   },

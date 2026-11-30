@@ -85,6 +85,13 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     void unauthorizedHandler()
     return new Promise<T>(() => {})
   }
+  // Ces API appartiennent exclusivement à l'espace usager. Un compte administratif
+  // (y compris après un changement de rôles) doit quitter le client React. Le serveur
+  // marque ce refus d'un en-tête : les autres 403 (ex. compte suspendu) restent des ApiError.
+  if (response.status === 403 && response.headers.get('X-SleepTrack-Space') === 'admin') {
+    window.location.replace('/Admin')
+    return new Promise<T>(() => {})
+  }
   if (!response.ok) throw new ApiError(response.status, await readProblem(response))
   if (response.status === 204) return undefined as T
   return (await response.json()) as T

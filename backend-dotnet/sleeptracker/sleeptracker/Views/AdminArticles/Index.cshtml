@@ -51,10 +51,6 @@
                     </form>
                     }
                     <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@article.Id" aria-label="@Localizer["Delete {0}", article.Title]">@Localizer["Delete"]</a>
-                    @if (published)
-                    {
-                        <a class="st-article-admin__public" href="@Url.Action("Details", "Articles", new { slug = article.Slug })" aria-label="@Localizer["Read {0}", article.Title]">@Localizer["Read article"]</a>
-                    }
                 </div>
             </li>
         }

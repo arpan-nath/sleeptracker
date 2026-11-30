@@ -29,3 +29,17 @@ Le seed crée `admin@sleeptracker.local` avec le rôle `SuperAdmin`. Sans secret
 Les tests couvrent les totaux vides, achats anonymisés, exclusion des dons et dépenses, annulation, accès des cinq rôles via une vraie connexion Identity, redirection des visiteurs et refus des utilisateurs ordinaires, visibilité du lien Admin, ainsi que le seed limité au développement et son idempotence.
 
 Validation locale du 27 novembre 2026 : connexion du compte de démonstration via Identity sur SQL Server, puis comparaison indépendante des trois agrégats SQL avec l’écran `/Admin` (2 comptes, 0 rapport, 30 crédits achetés dans cette base de développement). Ces valeurs sont un constat de test, jamais des valeurs affichées en dur.
+
+## Séparation des espaces — issue #70
+
+Tout compte portant au moins un rôle de `AdminAccess.Roles` appartient à l’espace administratif. Cette règle prime même si le compte cumule `User` ou `Redacteur`. Un rédacteur sans rôle administratif conserve le suivi du sommeil, les habitudes, les crédits, les rapports et la rédaction.
+
+- Connexion, 2FA et code de récupération : arrivée des admins sur `/Admin`, même avec un retour demandé vers une page usager. Le retour local OIDC des usagers reste conservé.
+- Navigation : header/footer administratifs, aucun retour au dashboard usager. Les menus de gestion restent filtrés selon les permissions spécialisées existantes.
+- Une navigation GET vers les pages usager ou publiques de contenu redirige un admin vers `/Admin`. Les mutations correspondantes sont refusées avec HTTP 403. Les visiteurs non connectés conservent les pages publiques.
+- Les API usager et le hub des scores refusent les admins avec HTTP 403. La politique consulte les rôles en base, y compris lorsque le jeton ne contient aucun rôle ou précède une attribution administrative. Quand un rôle administratif est confirmé, ce refus porte l’en-tête `X-SleepTrack-Space: admin` (jamais pour un jeton machine sans utilisateur) ; React quitte son interface pour `/Admin` seulement dans ce cas, les autres 403 (ex. compte suspendu) restant des erreurs ordinaires.
+- Les admins conservent la déconnexion, le changement de langue/thème, la confidentialité (sans la section « Vos droits » ni le bouton « Mes données », réservés aux usagers) et la sécurité de leur compte (mot de passe, 2FA et codes de récupération). Le profil de sommeil et les données personnelles usager ne sont pas proposés. Aucun compte ni historique existant n’est supprimé ou migré.
+- Pages d’erreur (404, 500) : un admin y trouve un retour vers l’administration, sans lien vers le tableau de bord ni les articles. La liste admin des articles ne propose plus « Lire l’article » (fiche publique inaccessible aux admins) ; le contenu reste consultable depuis « Modifier ».
+- Aucun élargissement des droits entre `SuperAdmin`, `GestionnaireAdministrateur`, `AdminUtilisateur`, `AdminMateriel` et `AdminArticle`. Le webhook Stripe conserve sa validation indépendante par signature.
+
+Validation : tests HTTP avec vraie connexion Identity pour les cinq rôles admin cumulés avec User/Redacteur, usager et rédacteur ; navigation, mutations, API sans claims de rôle et négociation SignalR. Contrôle visuel local sur base de test séparée à 375/1280 px en clair/sombre, et maintien de la sécurité du compte.

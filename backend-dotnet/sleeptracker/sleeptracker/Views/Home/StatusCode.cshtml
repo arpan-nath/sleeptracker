@@ -4,6 +4,8 @@
 @{
     ViewData["Title"] = Model.IsNotFound ? Localizer["Page not found"].Value : Localizer["This page could not be displayed"].Value;
     var signedIn = User.Identity?.IsAuthenticated == true;
+    // Les comptes administratifs n'ont ni tableau de bord ni articles publics (#70).
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
 }
 
 @section Styles {
@@ -29,7 +31,11 @@
 
     <section class="st-auth__card">
         <div class="st-auth__actions">
-            @if (signedIn)
+            @if (isAdmin)
+            {
+                <a class="btn btn-st" href="~/Admin">@Localizer["Administration"]</a>
+            }
+            else if (signedIn)
             {
                 <a class="btn btn-st" asp-area="" asp-controller="Dashboard" asp-action="Index">@Localizer["Go to my dashboard"]</a>
             }
@@ -37,7 +43,10 @@
             {
                 <a class="btn btn-st" asp-area="Identity" asp-page="/Account/Login">@Localizer["Log in"]</a>
             }
-            <a class="btn btn-st-ghost" asp-area="" asp-controller="Articles" asp-action="Index">@Localizer["Read the articles"]</a>
+            @if (!isAdmin)
+            {
+                <a class="btn btn-st-ghost" asp-area="" asp-controller="Articles" asp-action="Index">@Localizer["Read the articles"]</a>
+            }
         </div>
     </section>
 </div>

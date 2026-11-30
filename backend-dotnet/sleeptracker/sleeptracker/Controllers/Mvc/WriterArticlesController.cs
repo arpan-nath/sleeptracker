@@ -8,7 +8,7 @@ using sleeptracker.Models.ViewModels.AdminArticles;
 using sleeptracker.Services;
 namespace sleeptracker.Controllers;
 
-[Authorize(Roles = "Redacteur")]
+[Authorize(Roles = "Redacteur", Policy = "UserSpace")]
 [Route("Writer/Articles")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class WriterArticlesController(IWriterArticleService writers, IAdminArticleService articles,

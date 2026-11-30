@@ -47,7 +47,7 @@ public class LoginWith2faModel(SignInManager<AppUser> signIn, UserManager<AppUse
             user.LastLoginAt = DateTime.UtcNow;
             await users.UpdateAsync(user);
             logger.LogInformation("Connexion réussie avec la double authentification.");
-            return LocalRedirect(AccountRedirect.LocalOrHome(Url, ReturnUrl));
+            return LocalRedirect(AccountRedirect.LocalOrHome(Url, ReturnUrl, await signIn.CreateUserPrincipalAsync(user)));
         }
         if (result.IsLockedOut)
         {

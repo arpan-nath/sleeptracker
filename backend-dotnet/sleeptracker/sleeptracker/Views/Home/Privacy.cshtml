@@ -4,6 +4,8 @@
 @{
     ViewData["Title"] = Localizer["Privacy policy"].Value;
     var signedIn = User.Identity?.IsAuthenticated == true;
+    // « Mes données » appartient à l'espace usager (#70) : un admin y serait renvoyé vers /Admin.
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
 
     var sections = new List<(string Id, string Title)>
     {
@@ -14,6 +16,8 @@
         ("st-privacy-delete", Localizer["When you delete your account"].Value),
         ("st-privacy-rights", Localizer["Your rights"].Value)
     };
+    // Ces droits s'exercent depuis « Mes données », hors de l'espace administratif.
+    if (isAdmin) sections.RemoveAt(sections.Count - 1);
 
     // Donnée, ce qui est stocké, à quoi elle sert : une ligne par entité du modèle liée au compte
     var data = new List<(string Name, string Stored, string Use)>
@@ -175,6 +179,8 @@
                 <p class="st-privacy__aside">@Localizer["If you have written articles, your account cannot be deleted from the app yet: an administrator will help you."]</p>
             </section>
 
+            @if (!isAdmin)
+            {
             <section aria-labelledby="st-privacy-rights">
                 <h2 class="st-privacy__h2" id="st-privacy-rights">@sections[5].Title</h2>
                 <p>@Localizer["From “My data”, you can download all your data as a JSON file at any time, or delete your account. Your password is asked before deletion."]</p>
@@ -182,6 +188,7 @@
                     @(signedIn ? Localizer["Open My data"] : Localizer["Sign in to manage my data"])
                 </a>
             </section>
+            }
         </div>
     </div>
 </div>

@@ -10,13 +10,13 @@ using sleeptracker.Services;
 namespace sleeptracker.Controllers;
 
 // Réservé aux utilisateurs connectés : sans connexion, redirection vers /Identity/Account/Login.
-[Authorize]
+[Authorize(Policy = "UserSpace")]
 public class TrackingController(ISleepTrackingService sleepTracking, IUserClock userClock) : Controller
 {
     private const string StatusKey = "TrackingStatus";
     private const string FormPrefix = nameof(SleepTrackingViewModel.Form);
 
-    // Utilisateur connecté (garanti par [Authorize]). Sans identifiant, on s'arrête net plutôt que
+    // Utilisateur connecté (garanti par [Authorize(Policy = "UserSpace")]). Sans identifiant, on s'arrête net plutôt que
     // de lire ou d'écrire des nuits sans propriétaire.
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } id
         ? id

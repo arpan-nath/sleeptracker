@@ -49,7 +49,7 @@ public class LoginModel(
     public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
     {
         if (signInManager.IsSignedIn(User))
-            return LocalRedirect(AccountRedirect.LocalOrHome(Url, returnUrl));
+            return LocalRedirect(AccountRedirect.LocalOrHome(Url, returnUrl, User));
 
         // Repart d'un état propre si une connexion externe était en cours
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
@@ -80,7 +80,7 @@ public class LoginModel(
             user.LastLoginAt = DateTime.UtcNow;
             await userManager.UpdateAsync(user);
             logger.LogInformation("Connexion réussie.");
-            return LocalRedirect(AccountRedirect.LocalOrHome(Url, returnUrl));
+            return LocalRedirect(AccountRedirect.LocalOrHome(Url, returnUrl, await signInManager.CreateUserPrincipalAsync(user)));
         }
 
         if (result.RequiresTwoFactor)

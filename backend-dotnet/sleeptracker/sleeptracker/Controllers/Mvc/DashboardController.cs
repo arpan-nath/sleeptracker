@@ -7,7 +7,7 @@ using sleeptracker.Services;
 
 namespace sleeptracker.Controllers;
 
-[Authorize]
+[Authorize(Policy = "UserSpace")]
 public class DashboardController(IDashboardService dashboard, IUserClock userClock) : Controller
 {
     public const int DefaultPeriod = DashboardPeriods.Default;

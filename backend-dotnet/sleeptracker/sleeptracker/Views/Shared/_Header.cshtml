@@ -10,15 +10,18 @@
     // Chemins écrits tels quels (asp-controller produirait un href vide pour un contrôleur absent).
     // Un lien n'apparaît que si son contrôleur existe : pas de 404 vers une page pas encore construite.
     var navLinks = new List<(string Controller, string Path, string Label)>();
-    if (isAuthenticated)
+    if (isAuthenticated && !isAdmin)
     {
         navLinks.Add(("Dashboard", "/Dashboard", L["Dashboard"]));
         navLinks.Add(("Tracking", "/Tracking", L["Sleep"]));
         navLinks.Add(("Habits", "/Tracking/Habits", L["Habits"]));
         navLinks.Add(("Reports", "/Reports", L["Reports"]));
     }
-    navLinks.Add(("Articles", "/Articles", L["Articles"]));
-    navLinks.Add(("Equipment", "/Equipment", L["Equipment"]));
+    if (!isAdmin)
+    {
+        navLinks.Add(("Articles", "/Articles", L["Articles"]));
+        navLinks.Add(("Equipment", "/Equipment", L["Equipment"]));
+    }
     if (isAdmin)
     {
         navLinks.Add(("Admin", "/Admin", L["Admin"]));
@@ -76,7 +79,7 @@
     <nav class="navbar navbar-expand-xl" aria-label="@L["Main navigation"]">
         <div class="container-xxl">
 
-            <a class="navbar-brand st-brand" href="~/">
+            <a class="navbar-brand st-brand" href="@(isAdmin ? Url.Content("~/Admin") : Url.Content("~/"))">
                 <span class="st-brand__icon" data-st-logo aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -104,9 +107,19 @@
                         <ul class="dropdown-menu dropdown-menu-end st-dropdown">
                             @* Rappel du nom : il est masqué dans la barre quand la place manque *@
                             <li><span class="dropdown-header text-truncate">@displayName</span></li>
-                            <li><a class="dropdown-item" asp-area="" asp-controller="WriterApplications" asp-action="Index">@L["Become a writer"]</a></li>
-                    @if(User.IsInRole("Redacteur")) { <li><a class="dropdown-item" asp-area="" asp-controller="WriterArticles" asp-action="Index">@L["My articles"]</a></li> }
-                            <li><a class="dropdown-item" href="~/Identity/Account/Manage">@L["My profile"]</a></li>
+                            @if (!isAdmin)
+                            {
+                                <li><a class="dropdown-item" asp-area="" asp-controller="WriterApplications" asp-action="Index">@L["Become a writer"]</a></li>
+                                @if (User.IsInRole("Redacteur"))
+                                {
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="WriterArticles" asp-action="Index">@L["My articles"]</a></li>
+                                }
+                                <li><a class="dropdown-item" href="~/Identity/Account/Manage">@L["My profile"]</a></li>
+                            }
+                            else
+                            {
+                                <li><a class="dropdown-item" href="~/Identity/Account/Manage/ChangePassword">@L["Account security"]</a></li>
+                            }
                             <li><hr class="dropdown-divider" /></li>
                             <li>
                                 <form method="post" action="~/Identity/Account/Logout?returnUrl=%2F" asp-antiforgery="true">

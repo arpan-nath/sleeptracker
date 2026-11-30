@@ -163,6 +163,8 @@ builder.Services.AddAuthentication()
     .AddPolicyScheme(ApiAuth.Scheme, ApiAuth.Scheme,
         o => o.ForwardDefault = IdentityServerConstants.LocalApi.AuthenticationScheme);
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, ActiveAccountHandler>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, UserSpaceHandler>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, UserSpaceDeniedResultHandler>();
 builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy(WriterReviewAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(WriterReviewAccess.Roles));
@@ -170,7 +172,9 @@ builder.Services.AddAuthorization(o =>
     o.AddPolicy(AdminAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAccess.Roles));
     o.AddPolicy(AdminEquipmentAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminEquipmentAccess.Roles));
     o.AddPolicy(AdminArticleAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminArticleAccess.Roles));
+    o.AddPolicy("UserSpace", p => p.RequireAuthenticatedUser().AddRequirements(new UserSpaceRequirement()));
     o.AddPolicy(ApiAuth.UserPolicy, p => p
+        .AddRequirements(new UserSpaceRequirement())
         .AddRequirements(new ActiveAccountRequirement())
         .AddAuthenticationSchemes(ApiAuth.Scheme)
         .RequireAuthenticatedUser()
@@ -181,6 +185,7 @@ builder.Services.AddAuthorization(o =>
         .RequireAuthenticatedUser()
         .RequireClaim("scope", ApiAuth.McpScope));
     o.AddPolicy(ApiAuth.HubPolicy, p => p
+        .AddRequirements(new UserSpaceRequirement())
         .AddRequirements(new ActiveAccountRequirement())
         .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ApiAuth.Scheme)
         .RequireAuthenticatedUser()
@@ -293,7 +298,6 @@ app.UseWhen(ctx => HiddenAccountPages.IsHidden(ctx.Request.Path), hidden => hidd
     ctx.Response.StatusCode = StatusCodes.Status404NotFound;
     return Task.CompletedTask;
 }));
-app.UseMiddleware<WriterUploadLimitMiddleware>();
 app.UseRouting();
 // Après UseRouting : les politiques sont lues sur la page (ex. [EnableRateLimiting] de ForgotPassword)
 app.UseRateLimiter();
@@ -303,6 +307,9 @@ app.Use(HubAccessToken.CopyToAuthorizationHeader);
 // UseIdentityServer inclut UseAuthentication
 app.UseIdentityServer();
 app.UseMiddleware<ActiveAccountMiddleware>();
+app.UseMiddleware<AdminSpaceMiddleware>();
+// Après la séparation admin (403 pour un admin), mais avant que MVC ne lise le formulaire multipart
+app.UseMiddleware<WriterUploadLimitMiddleware>();
 app.UseAuthorization();
 
 app.MapStaticAssets();
