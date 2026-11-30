@@ -61,7 +61,7 @@ stripe listen --events checkout.session.completed,checkout.session.async_payment
 
 `--skip-verify` sert uniquement au certificat HTTPS local de développement. Copier le secret de signature affiché par cette commande dans `Stripe:WebhookSecret`, puis redémarrer l’application.
 
-Version d’API des événements transmis : par défaut, `stripe listen` utilise la version par défaut du compte Stripe, pas celle d’une destination configurée dans le Dashboard. Si elle n’appartient pas à la série `.endive` du SDK, l’application refuse chaque événement (400) même bien signé. Avant l’achat de test, ajouter `--print-json` à la commande et vérifier le champ `api_version` d’un premier événement. S’il n’est pas `.endive`, relancer avec `--latest`, seulement si la dernière version de Stripe appartient bien à cette série. Sinon, ne pas compter sur `stripe listen` : créer par l’API Stripe une destination webhook de test avec `api_version=2026-11-18.endive`, pointant vers une URL HTTPS de l’application (tunnel), et mettre son propre secret `whsec_` dans `Stripe:WebhookSecret`.
+Version d’API des événements transmis : par défaut, `stripe listen` utilise la version par défaut du compte Stripe, pas celle d’une destination configurée dans le Dashboard. Si elle n’appartient pas à la série `.endive` du SDK, l’application refuse chaque événement (400) même bien signé. Avant l’achat de test, ajouter `--print-json` à la commande et vérifier le champ `api_version` d’un premier événement. S’il n’est pas `.endive`, relancer avec `--latest`, seulement si la dernière version de Stripe appartient bien à cette série. Sinon, ne pas compter sur `stripe listen` : créer par l’API Stripe une destination webhook de test avec `api_version=2026-11-18.endive` et `enabled_events` = `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, pointant vers une URL HTTPS de l’application (tunnel), et mettre son propre secret `whsec_` dans `Stripe:WebhookSecret`.
 
 Effectuer un achat depuis une session Checkout créée par l’application. Utiliser la carte de test `4242 4242 4242 4242`, une date d’expiration future et un CVC de test. Vérifier :
 
@@ -109,7 +109,9 @@ Pas encore fait, faute de clé `sk_test_` et de CLI Stripe sur le poste. À suiv
 - [ ] Achat avec `4242 4242 4242 4242` : webhook 200, commande `Completed`, `Purchase` +30, solde +30, historique.
 - [ ] Carte refusée `4000 0000 0000 0002` : erreur affichée par Stripe, aucun crédit, commande `Pending`.
 - [ ] Abandon (retour `CancelUrl`) : aucun crédit ; à l’expiration, commande `Canceled`.
-- [ ] Relivraison de l’événement (`stripe events resend <evt_…>`, sans `--webhook-endpoint` : la CLI la transmet à la session `stripe listen` en cours) : vérifier dans `stripe listen` que la seconde livraison arrive avec un 200, puis qu’aucun crédit n’est ajouté.
+- [ ] Relivraison de l’événement, puis vérifier que la seconde livraison reçoit un 200 et qu’aucun crédit n’est ajouté :
+  - avec `stripe listen` : `stripe events resend <evt_…>` sans `--webhook-endpoint` (la CLI la transmet à la session en cours), statut visible dans `stripe listen` ;
+  - avec la destination de repli : `stripe events resend <evt_…> --webhook-endpoint <we_…>`, statut visible dans l’historique des livraisons de la destination.
 - [ ] Cause du formulaire de paiement absent lors de l’audit : non établie. La page Checkout est hébergée par Stripe ; ni la CSP ni le code de l’application ne s’y appliquent. Hypothèse principale : navigateur automatisé bloqué par Stripe. À confirmer dans un navigateur ordinaire ; si le formulaire manque aussi, ouvrir un ticket de bogue.
 
 Références : [exécution après paiement](https://docs.stripe.com/checkout/fulfillment.md?ui=full-page), [signatures et relivraisons](https://docs.stripe.com/events/manage-webhook-endpoints), [version d’API du SDK](https://github.com/stripe/stripe-dotnet/blob/v53.2.0/src/Stripe.net/Constants/ApiVersion.cs).
