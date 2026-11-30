@@ -28,7 +28,7 @@
             @* Nouvelle candidature après un refus (#65) : délai, puis formulaire ; ou limite atteinte *@
             if(blocker==sleeptracker.DTOs.Writers.WriterApplicationResult.LimitReached)
             {
-                <p>@Localizer["You have submitted {0} applications, the maximum for this account. You cannot submit a new one.", eligibility!.Count]</p>
+                <p>@Localizer["You have submitted {0} applications. The limit for this account is {1}, so you cannot submit a new one.", eligibility!.Count, eligibility.Max]</p>
             }
             else if(blocker==sleeptracker.DTOs.Writers.WriterApplicationResult.ReapplyTooSoon && eligibility!.ReapplyAt is { } reapplyAt)
             {
@@ -44,7 +44,7 @@
 @if(Model.IsWriter && Model.Application is null) { <p class="st-writer__panel">@Localizer["You already have the writer role."]</p> }
 else if(blocker==sleeptracker.DTOs.Writers.WriterApplicationResult.LimitReached && Model.Application?.Status!=sleeptracker.Enums.WriterApplicationStatus.Rejected)
 {
-    <p class="st-writer__panel">@Localizer["You have submitted {0} applications, the maximum for this account. You cannot submit a new one.", eligibility!.Count]</p>
+    <p class="st-writer__panel">@Localizer["You have submitted {0} applications. The limit for this account is {1}, so you cannot submit a new one.", eligibility!.Count, eligibility.Max]</p>
 }
 else if(blocker is null)
 {

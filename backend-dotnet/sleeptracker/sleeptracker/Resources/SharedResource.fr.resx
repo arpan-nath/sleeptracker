@@ -1963,7 +1963,7 @@
   <data name="Read the privacy policy" xml:space="preserve"><value>Lire la politique de confidentialité</value></data>
   <data name="opens in a new tab" xml:space="preserve"><value>s’ouvre dans un nouvel onglet</value></data>
   <data name="Account security" xml:space="preserve"><value>Sécurité du compte</value></data>
-  <data name="You have submitted {0} applications, the maximum for this account. You cannot submit a new one." xml:space="preserve"><value>Vous avez déposé {0} candidatures, le maximum pour ce compte. Vous ne pouvez plus en déposer de nouvelle.</value></data>
+  <data name="You have submitted {0} applications. The limit for this account is {1}, so you cannot submit a new one." xml:space="preserve"><value>Vous avez déposé {0} candidatures. La limite pour ce compte est de {1} : vous ne pouvez plus en déposer de nouvelle.</value></data>
   <data name="You can submit a new application from {0} UTC." xml:space="preserve"><value>Vous pourrez déposer une nouvelle candidature à partir du {0} UTC.</value></data>
   <data name="You can submit a new application below." xml:space="preserve"><value>Vous pouvez déposer une nouvelle candidature ci-dessous.</value></data>
   <data name="Applications remaining for this account: {0}." xml:space="preserve"><value>Candidatures restantes pour ce compte : {0}.</value></data>

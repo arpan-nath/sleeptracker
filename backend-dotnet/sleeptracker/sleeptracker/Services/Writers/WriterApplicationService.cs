@@ -42,7 +42,7 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
             : count>=options.Value.MaxApplications ? WriterApplicationResult.LimitReached
             : reapplyAt>time.GetUtcNow().UtcDateTime ? WriterApplicationResult.ReapplyTooSoon
             : null;
-        return new(count,remaining,reapplyAt,blocker);
+        return new(count,remaining,reapplyAt,blocker,options.Value.MaxApplications);
     }
     public Task<WriterApplicationDto?> GetAsync(int id, CancellationToken ct = default) => db.WriterApplications.AsNoTracking().Where(a=>a.Id==id).Select(Projection).SingleOrDefaultAsync(ct);
     public Task<bool> IsWriterAsync(string userId, CancellationToken ct = default) => db.UserRoles.AnyAsync(ur=>ur.UserId==userId && db.Roles.Any(r=>r.Id==ur.RoleId && r.Name=="Redacteur"),ct);

@@ -69,9 +69,9 @@ public sealed class WriterReapplyHttpTests(ApiFactory factory) : IClassFixture<A
     }
 
     [Theory]
-    [InlineData("fr", "le maximum pour ce compte")]
-    [InlineData("en", "the maximum for this account")]
-    [InlineData("es", "el máximo para esta cuenta")]
+    [InlineData("fr", "La limite pour ce compte est de 5")]
+    [InlineData("en", "The limit for this account is 5")]
+    [InlineData("es", "El límite para esta cuenta es 5")]
     public async Task Limite_atteinte_sans_formulaire(string culture, string text)
     {
         var (client, id) = await Login("User", culture);
