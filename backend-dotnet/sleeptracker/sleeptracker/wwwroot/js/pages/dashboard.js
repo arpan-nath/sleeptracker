@@ -313,25 +313,20 @@
         reveal(title);
     }
 
-    // Les tableaux « Afficher les données » ouverts restent ouverts (repérés par le titre de leur carte)
-    function openDetails(root) {
-        return [...root.querySelectorAll("details[open]")]
-            .map((d) => d.closest("[aria-labelledby]")?.getAttribute("aria-labelledby"))
-            .filter(Boolean);
-    }
-
-    function reopenDetails(root, keys) {
-        keys.forEach((key) => {
-            const details = root.querySelector(`[aria-labelledby="${CSS.escape(key)}"] details`);
-            if (details) details.open = true;
+    // Tableaux « Afficher les données » ouverts (repérés par le titre de leur carte) : s'ils n'ont pas changé, le nœud
+    // affiché est gardé tel quel dans la nouvelle version (position de lecture, sélection) ; sinon le nouveau tableau
+    // est ouvert à sa place.
+    function keepOpenTables(oldRoot, newRoot) {
+        oldRoot.querySelectorAll("details[open]").forEach((old) => {
+            const key = sectionOf(old)?.getAttribute("aria-labelledby");
+            if (!key) return;
+            const fresh = newRoot.querySelector(`[aria-labelledby="${CSS.escape(key)}"] details`);
+            if (!fresh) return;
+            if (fresh.innerHTML === old.innerHTML) fresh.replaceWith(old);
+            else fresh.open = true;
         });
     }
 
-    // « Score mis à jour à HH:MM », écrit seulement après le remplacement réussi du contenu (score-live.js n'annonce
-    // rien quand la page se redessine elle-même) :
-    // - texte visible dans la carte du dernier score ([data-st-score-updated], dans le contenu remplacé) ;
-    // - annonce dans la région role="status" masquée de _ScoreLive ([data-st-score-live]), placée hors de [data-st-dash] :
-    //   elle reste connectée et accessible pendant le remplacement, dans les deux états (avec nuits ou vide).
     // Heure du message : celle du dernier score reçu au moment où la réponse est traitée. Un événement arrivé pendant
     // la requête (dont le changement est peut-être déjà dans la réponse) donne donc son heure au message.
     function messageFor(root) {
@@ -356,6 +351,10 @@
 
     // Au-delà de ce délai, une relecture bloquée est abandonnée : la mise à jour en attente peut alors passer
     const REFRESH_TIMEOUT_MS = 10000;
+    // Erreur passagère (réseau, délai dépassé, 408, 429, 5xx) : nouvelles tentatives espacées, en nombre limité
+    const RETRY_DELAYS_MS = [2000, 5000, 15000];
+    let attempts = 0;
+    let retryTimer = 0;
     let loading = false;
     let pending = false;
     let timer = 0;
@@ -364,6 +363,8 @@
     async function refresh() {
         if (loading) { pending = true; return; }
         loading = true;
+        window.clearTimeout(retryTimer);
+        let transient = false;
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
         try {
@@ -372,8 +373,13 @@
             const response = await fetch(url, {
                 credentials: "same-origin", cache: "no-store", headers: { Accept: "text/html" }, signal: controller.signal
             });
-            // Session expirée ou erreur : rien n'est modifié ni annoncé, les valeurs affichées restent cohérentes entre elles
-            if (!response.ok || new URL(response.url).pathname !== window.location.pathname) return;
+            // Erreur ou session expirée : rien n'est modifié ni annoncé, les valeurs affichées restent cohérentes entre elles.
+            // Seules les erreurs passagères sont retentées.
+            if (!response.ok) {
+                transient = response.status >= 500 || response.status === 408 || response.status === 429;
+                return;
+            }
+            if (new URL(response.url).pathname !== window.location.pathname) return;
             const page = new DOMParser().parseFromString(await response.text(), "text/html");
             const next = page.querySelector("[data-st-dash]");
             if (!next || !next.querySelector("#st-dash-text")) return;
@@ -389,24 +395,29 @@
             renderedHtml = next.innerHTML;
 
             const marker = focusMarker(dash);
-            const opened = openDetails(dash);
+            keepOpenTables(dash, next);
             destroyCharts();
             dash.replaceWith(next);
             dash = next;
-            reopenDetails(dash, opened);
             init(dash, false);
             const message = messageFor(dash);
             if (message) showMessage(dash, message);
             restoreFocus(dash, marker);
             if (message) announceLive(message);
         } catch {
-            /* réseau indisponible : la page garde les valeurs affichées */
+            // Réseau indisponible ou délai dépassé : la page garde les valeurs affichées et retente plus tard
+            transient = true;
         } finally {
             window.clearTimeout(timeout);
             loading = false;
             if (pending) {
                 pending = false;
+                attempts = 0;
                 refresh();
+            } else if (transient && attempts < RETRY_DELAYS_MS.length) {
+                retryTimer = window.setTimeout(refresh, RETRY_DELAYS_MS[attempts++]);
+            } else {
+                attempts = 0;
             }
         }
     }
@@ -419,6 +430,7 @@
         if (!Number.isNaN(at.getTime()) && (latestAt === null || at > latestAt)) latestAt = at;
         // Plusieurs messages rapprochés (ex. modification d'une nuit puis de ses habitudes) : une seule relecture
         window.clearTimeout(timer);
+        attempts = 0;
         timer = window.setTimeout(refresh, 150);
     });
 

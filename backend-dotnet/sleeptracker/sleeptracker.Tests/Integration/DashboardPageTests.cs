@@ -51,7 +51,8 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
         Assert.Single(LiveStatus().Matches(html));
         // Texte visible « Score mis à jour à HH:MM » dans la carte, distinct de la région annoncée
         Assert.Contains("data-st-score-updated", html);
-        Assert.Contains("aria-current=\"page\"", html);
+        // La période demandée est celle marquée active dans le sélecteur (le lien du header est aussi aria-current)
+        Assert.Matches(ActivePeriod30(), html);
     }
 
     private async Task AddNightAsync(string email)
@@ -94,6 +95,9 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex AntiforgeryToken();
+
+    [GeneratedRegex("<a class=\"st-period__link\" href=\"/Dashboard\\?period=30\"\\s+aria-current=\"page\">")]
+    private static partial Regex ActivePeriod30();
 
     [GeneratedRegex("data-st-score-live")]
     private static partial Regex LiveStatus();
