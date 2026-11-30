@@ -8,9 +8,13 @@
 <div class="row justify-content-center"><div class="col-12 col-lg-9">
 <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Become a writer"]</h1>
 <p class="st-admin__intro">@Localizer["Tell us why you would like to contribute and send your PDF CV for review."]</p></header>
+@{
+    var eligibility = Model.Eligibility;
+    var blocker = eligibility?.Blocker;
+}
 @if(Model.Application is { } application)
 {
-    <section class="st-writer__panel" aria-labelledby="application-status"><h2 class="st-writer__heading" id="application-status">@Localizer["Your application"]</h2>
+    <section class="st-writer__panel mb-4" aria-labelledby="application-status"><h2 class="st-writer__heading" id="application-status">@Localizer["Your application"]</h2>
     <p><strong>@Localizer[application.Status.ToString()]</strong></p>
     <p>@Localizer["Submitted on"]: <time datetime="@application.SubmittedAt.ToString("O")">@application.SubmittedAt.ToString("g") @Localizer["UTC"]</time></p>
     @if(application.Status==sleeptracker.Enums.WriterApplicationStatus.Pending) { <p>@Localizer["Your application is awaiting review. Your CV is private."]</p> }
@@ -18,12 +22,29 @@
     {
         <p>@Localizer["The decision has been recorded and your CV has been deleted."]</p>
         if(application.Status==sleeptracker.Enums.WriterApplicationStatus.Accepted) { <p>@Localizer["Your writer role has been granted. Sign in again to refresh your access."]</p> }
-        else { <h3 class="st-writer__heading">@Localizer["Rejection reason"]</h3><p class="st-writer__text">@application.RejectionReason</p><p>@Localizer["Submitting another application is not available yet."]</p> }
+        else
+        {
+            <h3 class="st-writer__heading">@Localizer["Rejection reason"]</h3><p class="st-writer__text">@application.RejectionReason</p>
+            @* Nouvelle candidature après un refus (#65) : délai, puis formulaire ; ou limite atteinte *@
+            if(blocker==sleeptracker.DTOs.Writers.WriterApplicationResult.LimitReached)
+            {
+                <p>@Localizer["You have submitted {0} applications, the maximum for this account. You cannot submit a new one.", eligibility!.Count]</p>
+            }
+            else if(blocker==sleeptracker.DTOs.Writers.WriterApplicationResult.ReapplyTooSoon && eligibility!.ReapplyAt is { } reapplyAt)
+            {
+                <p>@Localizer["You can submit a new application from {0} UTC.", reapplyAt.ToString("g")]</p>
+            }
+            else if(blocker is null) { <p>@Localizer["You can submit a new application below."]</p> }
+        }
     }
     </section>
 }
-else if(Model.IsWriter) { <p class="st-writer__panel">@Localizer["You already have the writer role."]</p> }
-else
+@if(Model.IsWriter && Model.Application is null) { <p class="st-writer__panel">@Localizer["You already have the writer role."]</p> }
+else if(blocker==sleeptracker.DTOs.Writers.WriterApplicationResult.LimitReached && Model.Application?.Status!=sleeptracker.Enums.WriterApplicationStatus.Rejected)
+{
+    <p class="st-writer__panel">@Localizer["You have submitted {0} applications, the maximum for this account. You cannot submit a new one.", eligibility!.Count]</p>
+}
+else if(blocker is null)
 {
     @if(!ViewData.ModelState.IsValid)
     {
@@ -39,6 +60,10 @@ else
         <p class="st-writer__help" id="cv-help">@Localizer["PDF only, without a password. Maximum {0} MB.",Model.MaxCvSizeMb]</p>
         <span class="st-writer__error" id="cv-error">@Html.ValidationMessage("Cv")</span></div>
         <p class="st-writer__help">@Localizer["Only user administrators and super administrators can access your CV. It is deleted after the decision."]</p>
+        @if(eligibility is { Count: > 0 } history)
+        {
+            <p class="st-writer__help">@Localizer["Applications remaining for this account: {0}.", history.Remaining]</p>
+        }
         <button class="btn btn-st" type="submit">@Localizer["Submit application"]</button>
     </form>
 }

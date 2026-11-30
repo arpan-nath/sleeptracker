@@ -34,12 +34,15 @@ public sealed class WriterApplicationsController(IWriterApplicationService appli
             await using var stream=cv!.OpenReadStream();
             var result=await applications.SubmitAsync(UserId,motivation,cv.FileName,stream,ct);
             if(result.Status==WriterApplicationResult.Forbidden) return Forbid();
-            if(result.Status is WriterApplicationResult.Saved or WriterApplicationResult.AlreadySubmitted or WriterApplicationResult.AlreadyWriter) return RedirectToAction(nameof(Index));
+            // Refus métier (#65) : la page explique la situation (attente, délai après refus, limite atteinte)
+            if(result.Status is WriterApplicationResult.Saved or WriterApplicationResult.AlreadySubmitted or WriterApplicationResult.AlreadyWriter
+                or WriterApplicationResult.ReapplyTooSoon or WriterApplicationResult.LimitReached) return RedirectToAction(nameof(Index));
             foreach(var error in result.Errors) ModelState.AddModelError(error.Field,localizer[error.MessageKey]);
         }
         Response.StatusCode=400;
         return View("Index",await ModelAsync(motivation ?? "",ct));
     }
     private async Task<WriterApplicationViewModel> ModelAsync(string motivation,CancellationToken ct) =>
-        new(await applications.GetMineAsync(UserId,ct),await applications.IsWriterAsync(UserId,ct),options.Value.MaxCvSizeMb,motivation);
+        new(await applications.GetMineAsync(UserId,ct),await applications.IsWriterAsync(UserId,ct),options.Value.MaxCvSizeMb,motivation,
+            await applications.GetEligibilityAsync(UserId,ct));
 }

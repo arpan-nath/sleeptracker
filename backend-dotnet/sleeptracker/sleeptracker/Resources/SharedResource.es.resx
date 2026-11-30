@@ -1830,7 +1830,6 @@
   <data name="The decision has been recorded and your CV has been deleted." xml:space="preserve"><value>La decisión se ha registrado y el CV se ha eliminado.</value></data>
   <data name="Your writer role has been granted. Sign in again to refresh your access." xml:space="preserve"><value>Se te ha asignado el rol de redactor. Vuelve a iniciar sesión para actualizar tu acceso.</value></data>
   <data name="Rejection reason" xml:space="preserve"><value>Motivo del rechazo</value></data>
-  <data name="Submitting another application is not available yet." xml:space="preserve"><value>Todavía no se puede enviar otra solicitud.</value></data>
   <data name="You already have the writer role." xml:space="preserve"><value>Ya tienes el rol de redactor.</value></data>
   <data name="Your application was not sent. Check the fields and select your PDF again." xml:space="preserve"><value>Tu solicitud no se ha enviado. Revisa los campos y vuelve a seleccionar tu PDF.</value></data>
   <data name="Motivation" xml:space="preserve"><value>Motivación</value></data>
@@ -1964,4 +1963,9 @@
   <data name="Read the privacy policy" xml:space="preserve"><value>Leer la política de privacidad</value></data>
   <data name="opens in a new tab" xml:space="preserve"><value>se abre en una pestaña nueva</value></data>
   <data name="Account security" xml:space="preserve"><value>Seguridad de la cuenta</value></data>
+  <data name="You have submitted {0} applications, the maximum for this account. You cannot submit a new one." xml:space="preserve"><value>Ha enviado {0} solicitudes, el máximo para esta cuenta. Ya no puede enviar una nueva.</value></data>
+  <data name="You can submit a new application from {0} UTC." xml:space="preserve"><value>Podrá enviar una nueva solicitud a partir del {0} UTC.</value></data>
+  <data name="You can submit a new application below." xml:space="preserve"><value>Puede enviar una nueva solicitud a continuación.</value></data>
+  <data name="Applications remaining for this account: {0}." xml:space="preserve"><value>Solicitudes restantes para esta cuenta: {0}.</value></data>
+  <data name="Application no. {0} from this account" xml:space="preserve"><value>Solicitud n.º {0} de esta cuenta</value></data>
 </root>
