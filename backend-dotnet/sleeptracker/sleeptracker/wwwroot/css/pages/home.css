@@ -503,5 +503,7 @@
     border-radius: 6px;
 }
 .st-night a:not(.btn):focus-visible { outline-color: var(--st-night-accent); }
-.st-night .btn:focus-visible { box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--st-night-accent) 60%, transparent); }
-.st-dawn .btn:focus-visible { box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--st-night) 45%, transparent); }
+/* Boutons : même contour que components.css, recoloré pour rester au-dessus de 3:1 (#72) :
+   accent sur la nuit (6,7:1), nuit sur l'aube (15,7:1 sur --st-sky-dawn) */
+.st-night .btn:focus-visible { outline-color: var(--st-night-accent); }
+.st-dawn .btn:focus-visible { outline-color: var(--st-night); }

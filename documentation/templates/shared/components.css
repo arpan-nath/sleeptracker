@@ -12,7 +12,6 @@
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: var(--st-brand-strong-hover);
     --bs-btn-active-border-color: var(--st-brand-strong-hover);
-    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
     font-weight: 600;
 }
 
@@ -26,8 +25,21 @@
     --bs-btn-active-color: var(--bs-link-color);
     --bs-btn-active-bg: var(--st-soft);
     --bs-btn-active-border-color: var(--bs-link-color);
-    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
     font-weight: 600;
+}
+
+/* Focus clavier des deux boutons : contour plein aux couleurs de la marque, décalé du bouton,
+   comme pour les liens. L'ombre Bootstrap à 50 % restait sous 3:1 contre le fond, et se confondait
+   avec le fond de .btn-st (#72). --bs-link-color plein : au moins 4,5:1 sur les cartes et la page,
+   en clair comme en sombre. */
+.btn-st,
+.btn-st-ghost {
+    --bs-btn-focus-box-shadow: none;
+}
+.btn-st:focus-visible,
+.btn-st-ghost:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
 }
 
 /* ---------- Logo ---------- */
