@@ -39,8 +39,9 @@
                     var active = user.Status == sleeptracker.Enums.AccountStatus.Active;
                     <tr>
                         <td><span class="st-admin__name">@user.Email</span></td>
-                        <td><span class="st-chip @(active ? "st-chip--ok" : "st-chip--danger")"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[user.Status.ToString()]</span></td>
+                        <td><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @(active ? "st-chip--ok" : "st-chip--danger")"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[user.Status.ToString()]</span></td>
                         <td>
+                            <span class="visually-hidden">@Localizer["Roles"]: </span>
                             @if (user.Roles.Count == 0) { <span class="st-admin__sub">@Localizer["No roles"]</span> }
                             @foreach (var role in user.Roles) { <span class="st-chip st-chip--outline">@Localizer[role]</span> }
                         </td>

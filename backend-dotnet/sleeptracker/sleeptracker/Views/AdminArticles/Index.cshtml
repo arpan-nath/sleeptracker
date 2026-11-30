@@ -46,7 +46,7 @@
                         : article.RequiresReview || statusKey == "Scheduled" ? "st-chip--pending" : "";
                     <tr>
                         <td><span class="st-admin__name">@article.Title</span><span class="st-admin__sub">@article.Slug</span></td>
-                        <td><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[statusKey]</span></td>
+                        <td><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[statusKey]</span></td>
                         <td>
                             @if (article.PublishedAt is { } publication)
                             {

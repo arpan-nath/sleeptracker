@@ -27,8 +27,8 @@
 .st-admin__content { min-width: 0; }
 .st-admin__head { margin-bottom: 1.5rem; }
 .st-admin__title { margin: 0; font-family: var(--st-font-brand); font-size: clamp(1.5rem, 1.25rem + .8vw, 1.85rem); font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
-.st-admin__intro { color: var(--st-muted); margin: .5rem 0 0; max-width: 42rem; }
-.st-admin__back { display: inline-flex; align-items: center; gap: .35rem; min-height: var(--st-touch); margin-bottom: .25rem; color: var(--st-muted); text-decoration: none; }
+.st-admin__intro { color: var(--st-muted); margin: .5rem 0 0; max-width: 42rem; overflow-wrap: anywhere; }
+.st-admin__back { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; min-height: var(--st-touch); margin-bottom: .25rem; color: var(--st-muted); text-decoration: none; overflow-wrap: anywhere; }
 .st-admin__back:hover { color: var(--bs-body-color); text-decoration: underline; text-underline-offset: .2em; }
 .st-admin__back:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 
@@ -39,10 +39,11 @@
 .st-admin__metric p { color: var(--st-muted); font-size: .875rem; margin: 0; }
 
 /* ---------- Liste : carte, barre d'outils, tableau dense, pagination ---------- */
-.st-admin__card { background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); overflow: hidden; }
+.st-admin__card { background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); overflow-x: auto; }
 .st-admin__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--st-control-border); }
 .st-admin__toolbar .form-control { border-color: var(--st-control-border); min-height: var(--st-control-h); }
-.st-admin__search { flex: 1 1 16rem; display: flex; gap: .5rem; }
+.st-admin__search { flex: 1 1 16rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.st-admin__search .form-control { flex: 1 1 10rem; min-width: 0; }
 .st-admin__count, .st-admin__hint { color: var(--st-muted); font-size: .875rem; margin: 0; font-variant-numeric: tabular-nums; }
 
 .st-admin__table { width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -119,6 +120,9 @@
 /* Ordinateur : boutons de ligne plus compacts (36 px, cible ≥ 24 px WCAG 2.5.8) pour voir plus de lignes ; 44 px au toucher */
 @media (min-width: 768px) {
     .st-admin__card .st-admin__table .btn { min-height: 2.25rem; padding-block: .25rem; }
+}
+/* Actions et dates sur une ligne seulement quand la colonne de contenu est assez large (ES : « Retirar de publicación ») */
+@media (min-width: 1200px) {
     .st-admin__row-actions { flex-wrap: nowrap; }
     .st-admin__table time { white-space: nowrap; }
 }

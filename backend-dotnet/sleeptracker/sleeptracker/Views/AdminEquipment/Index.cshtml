@@ -35,7 +35,7 @@
                 {
                     <tr>
                         <td><span class="st-admin__name">@product.Name</span></td>
-                        <td>@Localizer[product.CategoryName]</td>
+                        <td><span class="visually-hidden">@Localizer["Category"]: </span>@Localizer[product.CategoryName]</td>
                         <td class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Display order"]: </span>@product.DisplayOrder</td>
                         <td class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Total clicks"]: </span>@product.AffiliateClickCount.ToString("N0")</td>
                         <td class="st-admin__cell-actions">
