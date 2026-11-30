@@ -50,6 +50,7 @@ La CI GitLab lance `npm ci`, `npm run lint` et `npm run build` (job `frontend_bu
 | `src/dashboard/useScoreLive.ts` | Hub SignalR `/hubs/score` (jeton dans `?access_token=`) : à chaque `ScoreUpdated`, la page relit ses chiffres auprès du serveur et annonce « Score mis à jour à HH:MM ». |
 | `src/i18n/` | Langue (FR par défaut, EN, ES ; choix gardé dans `localStorage["st-lang"]`), formats (« 7 h 25 », « samedi 21 novembre ») et textes. |
 | `src/App.tsx`, `src/theme.ts` | En-tête réduit (logo, liens « Tableau de bord » et « Sommeil », langue, thème clair / sombre via `data-bs-theme` et `localStorage["st-theme"]`). |
+| `src/App.tsx`, `src/ScreenLoadError.tsx` | Chaque écran est chargé à la demande (`React.lazy`, issue #69) : le premier chargement ne contient que la coque, Chart.js n'arrive qu'avec le tableau de bord. Si le fichier d'un écran ne se télécharge pas, un message propose de recharger la page. |
 
 ## Règles suivies
 
