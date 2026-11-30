@@ -168,9 +168,10 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
 
         var confirm = await admin.GetStringAsync($"/Admin/Users/{id}/role/{role}");
         Assert.Contains("Il n’aura plus accès à l’espace usager", WebUtility.HtmlDecode(confirm));
-        Assert.Contains("name=\"confirmed\" value=\"true\"", confirm);
+        var confirmation = WebUtility.HtmlDecode(Regex.Match(confirm, "name=\"confirmation\" value=\"([^\"]+)\"").Groups[1].Value);
+        Assert.NotEmpty(confirmation);
         var done = await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(new Dictionary<string,string>
-            {{"role",role},{"assigned","true"},{"confirmed","true"},{"__RequestVerificationToken",Token(confirm)}}));
+            {{"role",role},{"assigned","true"},{"confirmation",confirmation},{"__RequestVerificationToken",Token(confirm)}}));
         Assert.Equal(HttpStatusCode.Redirect, done.StatusCode);
         Assert.Equal($"/Admin/Users/{id}", done.Headers.Location!.ToString());
         Assert.True(await HasRole(id, role));
@@ -203,5 +204,55 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Contains("<table class=\"st-admin__table\"", html);
         Assert.Contains("<th role=\"columnheader\" scope=\"col\">Courriel</th>", html);
         Assert.Contains("st-chip st-chip--ok", html);
+    }
+
+    [Fact]
+    public async Task Confirmation_ne_se_contourne_ni_par_la_casse_ni_par_un_autre_jeton()
+    {
+        using var admin = await Login("SuperAdmin");
+        var id = await NewUser();
+        var details = await admin.GetStringAsync($"/Admin/Users/{id}");
+        async Task<HttpResponseMessage> Post(string role, string? confirmation)
+        {
+            var form = new Dictionary<string,string> {{"role",role},{"assigned","true"},{"__RequestVerificationToken",Token(details)}};
+            if (confirmation is not null) form["confirmation"] = confirmation;
+            return await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(form));
+        }
+        // Casse différente : même confirmation exigée, nom canonique dans la redirection.
+        var lower = await Post("superadmin", null);
+        Assert.Equal($"/Admin/Users/{id}/role/SuperAdmin", lower.Headers.Location!.ToString());
+        Assert.Equal($"/Admin/Users/{id}/role/SuperAdmin", (await Post("SuperAdmin", "faux-jeton")).Headers.Location!.ToString());
+        // Jeton émis pour un autre rôle : refusé.
+        var other = await admin.GetStringAsync($"/Admin/Users/{id}/role/GestionnaireAdministrateur");
+        var otherToken = WebUtility.HtmlDecode(Regex.Match(other, "name=\"confirmation\" value=\"([^\"]+)\"").Groups[1].Value);
+        Assert.Equal($"/Admin/Users/{id}/role/SuperAdmin", (await Post("SuperAdmin", otherToken)).Headers.Location!.ToString());
+        Assert.False(await HasRole(id, "SuperAdmin"));
+    }
+
+    [Fact]
+    public async Task Gardes_du_service_appliquees_au_nom_canonique_du_role()
+    {
+        using var admin = await Login("SuperAdmin");
+        string selfId; using (var db = factory.NewDb())
+            selfId = await db.Users.Where(u => u.Email!.EndsWith("@users.test") && db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && r.Name == "SuperAdmin")))
+                .OrderByDescending(u => u.LastLoginAt).Select(u => u.Id).FirstAsync();
+        var page = await admin.GetStringAsync($"/Admin/Users/{selfId}");
+        // Un SuperAdmin ne retire pas son propre rôle, même écrit « superadmin ».
+        var self = await admin.PostAsync($"/Admin/Users/{selfId}/role", new FormUrlEncodedContent(new Dictionary<string,string>
+            {{"role","superadmin"},{"assigned","false"},{"__RequestVerificationToken",Token(page)}}));
+        Assert.Contains("AccessDenied", self.Headers.Location!.ToString()); // Forbid() avec le cookie Identity
+        Assert.True(await HasRole(selfId, "SuperAdmin"));
+        // Redacteur ne s'attribue pas à la main, même écrit « redacteur ».
+        var id = await NewUser();
+        page = await admin.GetStringAsync($"/Admin/Users/{id}");
+        using (var scope = factory.Services.CreateScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            if (!await roles.RoleExistsAsync("Redacteur")) Assert.True((await roles.CreateAsync(new("Redacteur"))).Succeeded);
+        }
+        var writer = await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(new Dictionary<string,string>
+            {{"role","redacteur"},{"assigned","true"},{"__RequestVerificationToken",Token(page)}}));
+        Assert.Contains("AccessDenied", writer.Headers.Location!.ToString()); // Forbid() avec le cookie Identity
+        Assert.False(await HasRole(id, "Redacteur"));
     }
 }

@@ -21,7 +21,7 @@
             <li>@Localizer["The change is recorded."]</li>
         </ul>
         <form method="post" asp-action="Role" asp-route-id="@Model.User.Id" class="d-flex flex-wrap gap-2">
-            <input type="hidden" name="role" value="@role" /><input type="hidden" name="assigned" value="true" /><input type="hidden" name="confirmed" value="true" />
+            <input type="hidden" name="role" value="@role" /><input type="hidden" name="assigned" value="true" /><input type="hidden" name="confirmation" value="@ViewData["Confirmation"]" />
             <button type="submit" class="btn btn-st">@Localizer["Assign {0}", roleName]</button>
             <a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@Model.User.Id">@Localizer["Cancel"]</a>
         </form>

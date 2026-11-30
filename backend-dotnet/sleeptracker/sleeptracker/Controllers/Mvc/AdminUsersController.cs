@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using sleeptracker.DTOs.Admin;
 using sleeptracker.Services;
@@ -7,8 +8,20 @@ namespace sleeptracker.Controllers;
 
 [Authorize(Policy = AdminUserAccess.Policy)]
 [Route("Admin/Users")]
-public sealed class AdminUsersController(IAdminUserService users) : Controller
+public sealed class AdminUsersController(IAdminUserService users, IDataProtectionProvider protection) : Controller
 {
+    // Jeton de confirmation (#74) : émis par la page de confirmation, lié à l'admin, au compte et au rôle, valable 15 minutes.
+    private ITimeLimitedDataProtector Confirmations => protection.CreateProtector("AdminUsers.ConfirmRole").ToTimeLimitedDataProtector();
+    private static readonly TimeSpan ConfirmationLifetime = TimeSpan.FromMinutes(15);
+    private static string? Privileged(string? role) =>
+        AdminUserAccess.PrivilegedRoles.FirstOrDefault(r => string.Equals(r, role, StringComparison.OrdinalIgnoreCase));
+    private string ConfirmationPayload(string id, string role) => $"{ActorId}\n{id}\n{role}";
+    private bool IsConfirmed(string id, string role, string? confirmation)
+    {
+        if (string.IsNullOrEmpty(confirmation)) return false;
+        try { return Confirmations.Unprotect(confirmation) == ConfirmationPayload(id, role); }
+        catch (System.Security.Cryptography.CryptographicException) { return false; }
+    }
     private string ActorId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     [HttpGet("")]
     public async Task<IActionResult> Index(string? search, int page = 1, CancellationToken ct = default) => View(await users.SearchAsync(search, page, ct));
@@ -31,9 +44,11 @@ public sealed class AdminUsersController(IAdminUserService users) : Controller
     {
         var detail = await users.GetAsync(ActorId, id, ct);
         if (detail is null) return NotFound();
-        if (!AdminUserAccess.PrivilegedRoles.Contains(role) || !detail.EditableRoles.Contains(role) || detail.User.Roles.Contains(role))
+        var privileged = Privileged(role);
+        if (privileged is null || !detail.EditableRoles.Contains(privileged) || detail.User.Roles.Contains(privileged))
             return RedirectToAction(nameof(Details), new { id });
-        ViewData["Role"] = role;
+        ViewData["Role"] = privileged;
+        ViewData["Confirmation"] = Confirmations.Protect(ConfirmationPayload(id, privileged), ConfirmationLifetime);
         return View(detail);
     }
     [HttpPost("{id}/status"), ValidateAntiForgeryToken]
@@ -43,12 +58,12 @@ public sealed class AdminUsersController(IAdminUserService users) : Controller
         return Result(await users.ChangeStatusAsync(ActorId,id,suspended.Value,ct),id);
     }
     [HttpPost("{id}/role"), ValidateAntiForgeryToken]
-    public async Task<IActionResult> Role(string id, string? role, bool? assigned, bool confirmed = false, CancellationToken ct = default)
+    public async Task<IActionResult> Role(string id, string? role, bool? assigned, string? confirmation, CancellationToken ct = default)
     {
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(role) || assigned is null) return BadRequest();
-        // Un rôle privilégié ne s'attribue qu'après la page de confirmation (#74), même par une requête directe.
-        if (assigned.Value && !confirmed && AdminUserAccess.PrivilegedRoles.Contains(role))
-            return RedirectToAction(nameof(ConfirmRole), new { id, role });
+        // Un rôle privilégié ne s'attribue qu'avec le jeton émis par sa page de confirmation (#74), quelle que soit la casse envoyée.
+        if (assigned.Value && Privileged(role) is { } privileged && !IsConfirmed(id, privileged, confirmation))
+            return RedirectToAction(nameof(ConfirmRole), new { id, role = privileged });
         return Result(await users.ChangeRoleAsync(ActorId,id,role,assigned.Value,ct),id);
     }
     private IActionResult Result(AdminUserChangeStatus result, string id)

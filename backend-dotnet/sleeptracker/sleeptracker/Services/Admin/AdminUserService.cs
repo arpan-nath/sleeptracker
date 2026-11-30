@@ -71,14 +71,18 @@ public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time)
             }
             else
             {
-                if ((roleName == "Redacteur" && value) || !AdminUserAccess.CanChangeRole(actor, roleName) || (actorId == targetId && roleName == "SuperAdmin")) return AdminUserChangeStatus.Forbidden;
-                var role = await db.Roles.SingleOrDefaultAsync(r => r.Name == roleName, ct);
+                // Rôle retrouvé par son nom normalisé, puis nom canonique pour toutes les gardes :
+                // « superadmin » ne doit pas contourner les règles écrites pour « SuperAdmin » (collation insensible à la casse).
+                var normalized = roleName.ToUpperInvariant();
+                var role = await db.Roles.SingleOrDefaultAsync(r => r.NormalizedName == normalized, ct);
                 if (role is null) return AdminUserChangeStatus.InvalidInput;
+                var canonical = role.Name!;
+                if ((canonical == "Redacteur" && value) || !AdminUserAccess.CanChangeRole(actor, canonical) || (actorId == targetId && canonical == "SuperAdmin")) return AdminUserChangeStatus.Forbidden;
                 var link = await db.UserRoles.SingleOrDefaultAsync(r => r.UserId == targetId && r.RoleId == role.Id, ct);
                 if ((link is not null) == value) return AdminUserChangeStatus.Unchanged;
                 if (value) db.UserRoles.Add(new IdentityUserRole<string> { UserId=targetId, RoleId=role.Id });
                 else db.UserRoles.Remove(link!);
-                detail = new { Role = roleName, Assigned = value }; action = value ? AuditAction.AssignAdminRole : AuditAction.ChangeAdminRole;
+                detail = new { Role = canonical, Assigned = value }; action = value ? AuditAction.AssignAdminRole : AuditAction.ChangeAdminRole;
             }
             targetUser.SecurityStamp = Guid.NewGuid().ToString();
             targetUser.ConcurrencyStamp = Guid.NewGuid().ToString();
