@@ -305,6 +305,8 @@
         return box.bottom > visibleTop() && box.top < window.innerHeight;
     }
 
+    // Tous les défilements de ce fichier sont instantanés : avec scroll-behavior: smooth (Bootstrap), des défilements
+    // successifs se chevaucheraient et la seconde mesure serait faite avant la fin du premier.
     // Le focus restauré doit rester visible : ni hors de l'écran, ni sous le header collant
     function reveal(el) {
         const top = visibleTop();
@@ -314,11 +316,11 @@
         // la position de lecture est gardée ; sinon son haut est ramené sous le header
         if (box.height > window.innerHeight - top - 2 * margin) {
             if (box.bottom > top && box.top < window.innerHeight) return;
-            window.scrollBy({ top: box.top - top - margin });
+            window.scrollBy({ top: box.top - top - margin, behavior: "instant" });
             return;
         }
-        if (box.top < top + margin) window.scrollBy({ top: box.top - top - margin });
-        else if (box.bottom > window.innerHeight - margin) window.scrollBy({ top: box.bottom - window.innerHeight + margin });
+        if (box.top < top + margin) window.scrollBy({ top: box.top - top - margin, behavior: "instant" });
+        else if (box.bottom > window.innerHeight - margin) window.scrollBy({ top: box.bottom - window.innerHeight + margin, behavior: "instant" });
     }
 
     function restoreFocus(root, marker) {
@@ -337,7 +339,7 @@
             // de l'écran (ex. lecture plus bas) ne fait pas défiler la page.
             if (found.exact && marker.visible) {
                 const delta = found.el.getBoundingClientRect().top - marker.top;
-                if (Math.abs(delta) >= 1) window.scrollBy({ top: delta });
+                if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
             }
             if (marker.visible || !found.exact) reveal(found.el);
             return;
@@ -398,7 +400,7 @@
         const card = root.querySelector(`[aria-labelledby="${CSS.escape(anchor.key)}"]`);
         if (!card) return;
         const delta = card.getBoundingClientRect().top - anchor.top;
-        if (Math.abs(delta) >= 1) window.scrollBy({ top: delta });
+        if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
     }
 
     // Sélection de texte (ex. cellules à copier) : un tableau gardé est déplacé d'un conteneur à l'autre, ce qui fait
@@ -514,6 +516,8 @@
             if (pending) {
                 pending = false;
                 attempts = 0;
+                // La relecture en attente part maintenant : le délai de regroupement encore armé n'a plus d'objet
+                window.clearTimeout(timer);
                 refresh();
             } else if (transient && attempts < RETRY_DELAYS_MS.length) {
                 retryTimer = window.setTimeout(refresh, RETRY_DELAYS_MS[attempts++]);
