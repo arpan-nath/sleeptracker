@@ -56,13 +56,18 @@ public sealed partial class PrivacyPageTests(ApiFactory factory) : IClassFixture
         Assert.DoesNotContain(outdated, html);
     }
 
-    // Issue #67 : une gouttière plus large que le padding de container-xxl faisait défiler la page à 1280 px
+    // Issue #67 : une gouttière horizontale de niveau 5 (3 rem, marges de −24 px) dépasse le padding de 12 px de
+    // container-xxl et faisait défiler la page à 1280 px. Ces tests HTTP n'ont pas de navigateur : la largeur rendue
+    // se vérifie à la main (375 et 1280 px) ; ici, aucune grille du contenu de la page ne doit utiliser g-5 ou gx-5.
     [Fact]
     public async Task Grille_sans_gouttiere_plus_large_que_le_conteneur()
     {
         var html = await factory.ClientFor(null).GetStringAsync("/Home/Privacy");
+        var start = html.IndexOf("st-privacy\"", StringComparison.Ordinal);
+        var end = html.IndexOf("</main>", start, StringComparison.Ordinal);
 
-        Assert.DoesNotContain("g-lg-5", html);
+        Assert.True(start >= 0 && end > start);
+        Assert.DoesNotMatch(WideGutter(), html[start..end]);
     }
 
     [Fact]
@@ -85,4 +90,7 @@ public sealed partial class PrivacyPageTests(ApiFactory factory) : IClassFixture
 
     [GeneratedRegex("<h1[\\s>]")]
     private static partial Regex H1();
+
+    [GeneratedRegex("class=\"[^\"]*\\bgx?-(?:(?:sm|md|lg|xl|xxl)-)?5\\b")]
+    private static partial Regex WideGutter();
 }
