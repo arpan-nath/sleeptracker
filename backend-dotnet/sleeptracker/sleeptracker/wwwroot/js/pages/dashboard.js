@@ -241,6 +241,8 @@
     // nuit est ajoutée, et plusieurs liens peuvent mener à la même adresse (« Enregistrer une nuit » et « Voir tout
     // l'historique » vers /Tracking) : on cherche donc d'abord dans la même section (carte, ou haut de page hors carte),
     // par identifiant, puis par adresse et rang parmi les liens de même adresse, sinon par rang dans la section.
+    // Un élément qui change de section selon l'état (« Enregistrer une nuit » : en-tête avec nuits, état vide sinon)
+    // porte un crochet data-st-focus commun, cherché en premier dans toute la page.
     const sectionOf = (el) => el.closest("[aria-labelledby]");
 
     function inSection(root, key) {
@@ -257,10 +259,17 @@
         const list = inSection(root, key);
         const href = active.getAttribute("href");
         const sameHref = list.filter((el) => el.tagName === active.tagName && el.getAttribute("href") === href);
-        return { id: active.id || null, href, tag: active.tagName, key, index: list.indexOf(active), hrefRank: sameHref.indexOf(active) };
+        return {
+            hook: active.dataset.stFocus || null, id: active.id || null, href, tag: active.tagName, key,
+            index: list.indexOf(active), hrefRank: sameHref.indexOf(active)
+        };
     }
 
     function findFocusTarget(root, marker) {
+        if (marker.hook) {
+            const byHook = root.querySelector(`[data-st-focus="${CSS.escape(marker.hook)}"]`);
+            if (byHook) return byHook;
+        }
         if (marker.id) {
             const byId = root.querySelector("#" + CSS.escape(marker.id));
             if (byId) return byId;
@@ -323,17 +332,23 @@
     // - texte visible dans la carte du dernier score ([data-st-score-updated], dans le contenu remplacé) ;
     // - annonce dans la région role="status" masquée de _ScoreLive ([data-st-score-live]), placée hors de [data-st-dash] :
     //   elle reste connectée et accessible pendant le remplacement, dans les deux états (avec nuits ou vide).
-    function announce(root, calculatedAt) {
+    // Heure du message : celle du dernier score reçu avant le traitement de la réponse. Une relecture lancée pour un
+    // premier événement peut déjà contenir le changement suivant : c'est alors l'heure du suivant qui est affichée.
+    function messageFor(root) {
         const text = readJson(root, "st-dash-text");
-        if (!text) return;
-        const date = new Date(calculatedAt);
-        const time = Number.isNaN(date.getTime())
-            ? ""
-            : new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" }).format(date);
-        const message = text.updatedAt.replace("{0}", time);
+        if (!text || latestAt === null) return null;
+        const time = new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" }).format(latestAt);
+        return text.updatedAt.replace("{0}", time);
+    }
+
+    // Texte visible, écrit avant de restaurer le focus : il ajoute une ligne au-dessus des cartes suivantes
+    function showMessage(root, message) {
         root.querySelectorAll("[data-st-score-updated]").forEach((el) => { el.textContent = message; });
+    }
+
+    function announceLive(message) {
         const live = document.querySelector("[data-st-score-live]");
-        if (!live || root.contains(live)) return;
+        if (!live || dash.contains(live)) return;
         // Vider puis remplir : un même texte répété est annoncé à nouveau
         live.textContent = "";
         window.setTimeout(() => { live.textContent = message; }, 50);
@@ -342,11 +357,13 @@
     // Au-delà de ce délai, une relecture bloquée est abandonnée : la mise à jour en attente peut alors passer
     const REFRESH_TIMEOUT_MS = 10000;
     let loading = false;
-    let pending = null;
+    let pending = false;
     let timer = 0;
+    let latestAt = null;      // heure du dernier score reçu (Date)
+    let shownMessage = null;  // dernier message affiché et annoncé depuis le chargement
 
-    async function refresh(calculatedAt) {
-        if (loading) { pending = calculatedAt; return; }
+    async function refresh() {
+        if (loading) { pending = true; return; }
         loading = true;
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
@@ -368,7 +385,17 @@
             // (contenu dans la nouvelle, en-tête, pied de page et html[lang] dans l'ancienne). La page reste telle quelle
             // et sera cohérente au prochain chargement.
             if (page.documentElement.lang !== document.documentElement.lang) return;
-            if (next.innerHTML === renderedHtml) return;
+            if (next.innerHTML === renderedHtml) {
+                // Contenu inchangé. Si une relecture précédente a déjà affiché ce changement avec l'heure d'un événement
+                // plus ancien, l'heure est corrigée ; sinon (ex. habitudes notées sans nuit), rien n'est annoncé.
+                const corrected = messageFor(dash);
+                if (shownMessage !== null && corrected && corrected !== shownMessage) {
+                    shownMessage = corrected;
+                    showMessage(dash, corrected);
+                    announceLive(corrected);
+                }
+                return;
+            }
             renderedHtml = next.innerHTML;
 
             const marker = focusMarker(dash);
@@ -378,17 +405,21 @@
             dash = next;
             reopenDetails(dash, opened);
             init(dash, false);
+            const message = messageFor(dash);
+            if (message) showMessage(dash, message);
             restoreFocus(dash, marker);
-            announce(dash, calculatedAt);
+            if (message) {
+                shownMessage = message;
+                announceLive(message);
+            }
         } catch {
             /* réseau indisponible : la page garde les valeurs affichées */
         } finally {
             window.clearTimeout(timeout);
             loading = false;
-            if (pending !== null) {
-                const again = pending;
-                pending = null;
-                refresh(again);
+            if (pending) {
+                pending = false;
+                refresh();
             }
         }
     }
@@ -397,10 +428,11 @@
         if (!Array.isArray(event.detail) || event.detail.length === 0) return;
         // La page se met à jour elle-même : score-live.js ne modifie alors rien et n'annonce rien
         event.preventDefault();
-        const calculatedAt = event.detail[event.detail.length - 1].calculatedAt;
+        const at = new Date(event.detail[event.detail.length - 1].calculatedAt);
+        if (!Number.isNaN(at.getTime()) && (latestAt === null || at > latestAt)) latestAt = at;
         // Plusieurs messages rapprochés (ex. modification d'une nuit puis de ses habitudes) : une seule relecture
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => refresh(calculatedAt), 150);
+        timer = window.setTimeout(refresh, 150);
     });
 
     init(dash, true);

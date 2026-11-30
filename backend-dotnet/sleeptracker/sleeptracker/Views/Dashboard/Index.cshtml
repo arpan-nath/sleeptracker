@@ -93,7 +93,9 @@
                     }
                 </nav>
                 @* Masqué à l’état vide : le seul appel à l’action y est « Enregistrer ma première nuit » *@
-                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index">
+                @* data-st-focus : même action que « Enregistrer ma première nuit » de l'état vide ; le focus passe de l'un à
+                   l'autre quand une mise à jour en direct change d'état *@
+                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index" data-st-focus="record-night">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     @Localizer["Record a night"]
@@ -109,7 +111,7 @@
             <div class="st-card st-empty__intro">
                 <h2 class="st-empty__title" id="st-empty-title">@Localizer["Welcome to SleepTrack"]</h2>
                 <p class="st-empty__text">@Localizer["Record your first night: your Sleep Score out of 100 (duration, quality and routine) will appear here, with your trends over 7, 30 and 90 days."]</p>
-                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index">
+                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index" data-st-focus="record-night">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     @Localizer["Record my first night"]
