@@ -87,6 +87,15 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
             Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsync("/api/sleep-entries", new StringContent("{}", System.Text.Encoding.UTF8, "application/json"))).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await api.DeleteAsync("/api/sleep-entries/1")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsync("/hubs/score/negotiate?negotiateVersion=1", null)).StatusCode);
+            // Le refus d'espace est marqué : c'est le seul 403 que le client React transforme en retour vers /Admin.
+            var apiDenied = await api.GetAsync("/api/dashboard");
+            Assert.Equal("admin", Assert.Single(apiDenied.Headers.GetValues("X-SleepTrack-Space")));
+            // Un envoi trop volumineux reste une mutation refusée (403), pas un retour au formulaire usager.
+            var limit = factory.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<sleeptracker.Services.Writers.WriterApplicationOptions>>().Value.MaxCvBytes + 128 * 1024;
+            var oversized = await client.PostAsync("/WriterApplications", new ByteArrayContent(new byte[limit + 1]));
+            Assert.Equal(HttpStatusCode.Forbidden, oversized.StatusCode);
+            // La page publique de confidentialité ne propose pas « Mes données », réservé à l'espace usager.
+            Assert.DoesNotContain("href=\"/Identity/Account/Manage/PersonalData\"", await client.GetStringAsync("/Home/Privacy"));
         }
         else
         {
@@ -98,6 +107,7 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
             if (role == "Redacteur") Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Writer/Articles")).StatusCode);
             using var api = factory.ClientFor(userId);
             Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/dashboard")).StatusCode);
+            Assert.Contains("href=\"/Identity/Account/Manage/PersonalData\"", await client.GetStringAsync("/Home/Privacy"));
         }
     }
 }

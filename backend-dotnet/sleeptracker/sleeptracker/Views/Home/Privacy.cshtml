@@ -4,6 +4,8 @@
 @{
     ViewData["Title"] = Localizer["Privacy policy"].Value;
     var signedIn = User.Identity?.IsAuthenticated == true;
+    // « Mes données » appartient à l'espace usager (#70) : un admin y serait renvoyé vers /Admin.
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
 
     var sections = new List<(string Id, string Title)>
     {
@@ -178,9 +180,12 @@
             <section aria-labelledby="st-privacy-rights">
                 <h2 class="st-privacy__h2" id="st-privacy-rights">@sections[5].Title</h2>
                 <p>@Localizer["From “My data”, you can download all your data as a JSON file at any time, or delete your account. Your password is asked before deletion."]</p>
-                <a class="btn btn-st st-privacy__cta" href="~/Identity/Account/Manage/PersonalData">
-                    @(signedIn ? Localizer["Open My data"] : Localizer["Sign in to manage my data"])
-                </a>
+                @if (!isAdmin)
+                {
+                    <a class="btn btn-st st-privacy__cta" href="~/Identity/Account/Manage/PersonalData">
+                        @(signedIn ? Localizer["Open My data"] : Localizer["Sign in to manage my data"])
+                    </a>
+                }
             </section>
         </div>
     </div>

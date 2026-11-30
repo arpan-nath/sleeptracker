@@ -87,7 +87,10 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect,(await user.GetAsync("/Dashboard")).StatusCode);
         using var api=factory.ClientFor(id);
-        Assert.Equal(HttpStatusCode.Forbidden,(await api.GetAsync("/api/sleep-entries")).StatusCode);
+        var suspended=await api.GetAsync("/api/sleep-entries");
+        Assert.Equal(HttpStatusCode.Forbidden,suspended.StatusCode);
+        // Usager suspendu, pas admin : le client React ne doit pas l'envoyer vers /Admin (#70).
+        Assert.False(suspended.Headers.Contains("X-SleepTrack-Space"));
         using(var db=factory.NewDb()) Assert.True(await db.AuditLogs.AnyAsync(a=>a.AffectedUserId==id && a.Action==AuditAction.ChangeUserStatus));
         page=await admin.GetStringAsync($"/Admin/Users/{id}");
         Assert.Equal(HttpStatusCode.Redirect,(await admin.PostAsync($"/Admin/Users/{id}/status",new FormUrlEncodedContent(new Dictionary<string,string>{{"suspended","false"},{"__RequestVerificationToken",Token(page)}}))).StatusCode);
