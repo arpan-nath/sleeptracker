@@ -25,6 +25,17 @@ public sealed class AdminUsersController(IAdminUserService users) : Controller
         if (detail is null) return NotFound();
         return detail.CanChangeStatus ? View(detail) : Forbid();
     }
+    /// <summary>Confirmation avant d'attribuer un rôle privilégié (#74) ; sinon retour à la fiche.</summary>
+    [HttpGet("{id}/role/{role}")]
+    public async Task<IActionResult> ConfirmRole(string id, string role, CancellationToken ct)
+    {
+        var detail = await users.GetAsync(ActorId, id, ct);
+        if (detail is null) return NotFound();
+        if (!AdminUserAccess.PrivilegedRoles.Contains(role) || !detail.EditableRoles.Contains(role) || detail.User.Roles.Contains(role))
+            return RedirectToAction(nameof(Details), new { id });
+        ViewData["Role"] = role;
+        return View(detail);
+    }
     [HttpPost("{id}/status"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Status(string id, bool? suspended, CancellationToken ct)
     {
@@ -32,9 +43,12 @@ public sealed class AdminUsersController(IAdminUserService users) : Controller
         return Result(await users.ChangeStatusAsync(ActorId,id,suspended.Value,ct),id);
     }
     [HttpPost("{id}/role"), ValidateAntiForgeryToken]
-    public async Task<IActionResult> Role(string id, string? role, bool? assigned, CancellationToken ct)
+    public async Task<IActionResult> Role(string id, string? role, bool? assigned, bool confirmed = false, CancellationToken ct = default)
     {
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(role) || assigned is null) return BadRequest();
+        // Un rôle privilégié ne s'attribue qu'après la page de confirmation (#74), même par une requête directe.
+        if (assigned.Value && !confirmed && AdminUserAccess.PrivilegedRoles.Contains(role))
+            return RedirectToAction(nameof(ConfirmRole), new { id, role });
         return Result(await users.ChangeRoleAsync(ActorId,id,role,assigned.Value,ct),id);
     }
     private IActionResult Result(AdminUserChangeStatus result, string id)

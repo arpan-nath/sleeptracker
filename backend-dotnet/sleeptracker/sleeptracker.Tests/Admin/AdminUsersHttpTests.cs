@@ -130,4 +130,78 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Contains($"page20@{domain}", html);
         Assert.Equal($"/Admin/Users?search={domain}&page=1", Assert.Single(PageLinks(html)));
     }
+
+    private async Task<string> NewUser()
+    {
+        using var scope = factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var email = $"{Guid.NewGuid():N}@cible.test";
+        var user = new AppUser { UserName=email, Email=email, DateOfBirth=new(2000,1,1), Timezone="UTC", TargetSleepHours=8, Goal="Test" };
+        Assert.True((await users.CreateAsync(user, "MotDePasse123!")).Succeeded);
+        return user.Id;
+    }
+    private async Task<bool> HasRole(string id, string role)
+    {
+        using var db = factory.NewDb();
+        return await db.UserRoles.AnyAsync(ur => ur.UserId == id && db.Roles.Any(r => r.Id == ur.RoleId && r.Name == role));
+    }
+
+    [Theory]
+    [InlineData("SuperAdmin")]
+    [InlineData("GestionnaireAdministrateur")]
+    public async Task Role_privilegie_exige_une_page_de_confirmation(string role)
+    {
+        using var admin = await Login("SuperAdmin");
+        var id = await NewUser();
+        var details = await admin.GetStringAsync($"/Admin/Users/{id}");
+        // La fiche propose un lien vers la confirmation, pas un POST direct (#74).
+        Assert.Contains($"href=\"/Admin/Users/{id}/role/{role}\"", details);
+        Assert.Contains("Confirmation requise", details);
+        Assert.DoesNotContain($"name=\"role\" value=\"{role}\"", details);
+
+        // Une requête directe sans confirmation n'attribue rien et renvoie vers la confirmation.
+        var direct = await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(new Dictionary<string,string>
+            {{"role",role},{"assigned","true"},{"__RequestVerificationToken",Token(details)}}));
+        Assert.Equal(HttpStatusCode.Redirect, direct.StatusCode);
+        Assert.Equal($"/Admin/Users/{id}/role/{role}", direct.Headers.Location!.ToString());
+        Assert.False(await HasRole(id, role));
+
+        var confirm = await admin.GetStringAsync($"/Admin/Users/{id}/role/{role}");
+        Assert.Contains("Il n’aura plus accès à l’espace usager", WebUtility.HtmlDecode(confirm));
+        Assert.Contains("name=\"confirmed\" value=\"true\"", confirm);
+        var done = await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(new Dictionary<string,string>
+            {{"role",role},{"assigned","true"},{"confirmed","true"},{"__RequestVerificationToken",Token(confirm)}}));
+        Assert.Equal(HttpStatusCode.Redirect, done.StatusCode);
+        Assert.Equal($"/Admin/Users/{id}", done.Headers.Location!.ToString());
+        Assert.True(await HasRole(id, role));
+        // Rôle déjà attribué : la confirmation n'a plus lieu d'être.
+        Assert.Equal(HttpStatusCode.Redirect, (await admin.GetAsync($"/Admin/Users/{id}/role/{role}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Role_specialise_reste_immediat_et_gestionnaire_ne_peut_pas_confirmer_superadmin()
+    {
+        using var manager = await Login("GestionnaireAdministrateur");
+        var id = await NewUser();
+        var details = await manager.GetStringAsync($"/Admin/Users/{id}");
+        Assert.DoesNotContain("/role/SuperAdmin", details);
+        var response = await manager.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(new Dictionary<string,string>
+            {{"role","AdminArticle"},{"assigned","true"},{"__RequestVerificationToken",Token(details)}}));
+        Assert.Equal($"/Admin/Users/{id}", response.Headers.Location!.ToString());
+        Assert.True(await HasRole(id, "AdminArticle"));
+        var forced = await manager.GetAsync($"/Admin/Users/{id}/role/SuperAdmin");
+        Assert.Equal(HttpStatusCode.Redirect, forced.StatusCode);
+        Assert.Equal($"/Admin/Users/{id}", forced.Headers.Location!.ToString());
+        Assert.False(await HasRole(id, "SuperAdmin"));
+    }
+
+    [Fact]
+    public async Task Liste_dense_en_tableau_avec_pastilles()
+    {
+        using var admin = await Login("AdminUtilisateur");
+        var html = await admin.GetStringAsync("/Admin/Users");
+        Assert.Contains("<table class=\"st-admin__table\"", html);
+        Assert.Contains("<th scope=\"col\">Courriel</th>", html);
+        Assert.Contains("st-chip st-chip--ok", html);
+    }
 }
