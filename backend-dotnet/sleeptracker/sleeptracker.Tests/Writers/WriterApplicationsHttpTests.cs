@@ -81,4 +81,32 @@ public sealed class WriterApplicationsHttpTests(ApiFactory factory) : IClassFixt
         Assert.Contains("5 Mo",errorHtml);
         Assert.Contains("enctype=\"multipart/form-data\"",errorHtml);
     }
+
+    [Fact]
+    public async Task Pagination_des_candidatures_mene_a_la_page_suivante_et_precedente()
+    {
+        using var admin=await Login("AdminUtilisateur");
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var ids = new List<string>();
+            for (var i = 0; i < 21; i++)
+            {
+                var email = $"{Guid.NewGuid():N}@pagination.test";
+                var user = new AppUser { UserName=email, Email=email, DateOfBirth=new(2000,1,1), Timezone="UTC",TargetSleepHours=8,Goal="Test" };
+                Assert.True((await users.CreateAsync(user,"MotDePasse123!")).Succeeded);
+                ids.Add(user.Id);
+            }
+            using var db = factory.NewDb();
+            db.WriterApplications.AddRange(ids.Select(id => new WriterApplication { UserId=id, Motivation="Pagination", Status=sleeptracker.Enums.WriterApplicationStatus.Pending, SubmittedAt=DateTime.UtcNow }));
+            await db.SaveChangesAsync();
+        }
+        static string[] Links(string html) => Regex.Matches(html,"href=\"([^\"]*page=[^\"]*)\"").Select(m=>System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)).ToArray();
+        // #75 : le lien menait à /AdminWriterApplications?page=2, en 404.
+        var next=Assert.Single(Links(await admin.GetStringAsync("/Admin/WriterApplications")));
+        Assert.Equal("/Admin/WriterApplications?page=2",next);
+        var page2=await admin.GetAsync(next);
+        Assert.Equal(HttpStatusCode.OK,page2.StatusCode);
+        Assert.Contains("/Admin/WriterApplications?page=1",Links(await page2.Content.ReadAsStringAsync()));
+    }
 }

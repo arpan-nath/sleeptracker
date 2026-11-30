@@ -98,4 +98,36 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(HttpStatusCode.Redirect,(await user.PostAsync("/Identity/Account/Login",new FormUrlEncodedContent(new Dictionary<string,string>{{"Input.Email",email},{"Input.Password","MotDePasse123!"},{"__RequestVerificationToken",Token(page)}}))).StatusCode);
         Assert.Equal(HttpStatusCode.OK,(await user.GetAsync("/Dashboard")).StatusCode);
     }
+
+    private static string[] PageLinks(string html) =>
+        Regex.Matches(html, "href=\"([^\"]*page=[^\"]*)\"").Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)).ToArray();
+
+    [Fact]
+    public async Task Pagination_mene_aux_pages_suivante_et_precedente_avec_la_recherche()
+    {
+        using var admin = await Login("AdminUtilisateur");
+        var domain = $"p{Guid.NewGuid():N}.test";
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            for (var i = 0; i < 21; i++)
+            {
+                var email = $"page{i:00}@{domain}";
+                Assert.True((await users.CreateAsync(new AppUser { UserName=email, Email=email, DateOfBirth=new(2000,1,1), Timezone="UTC", TargetSleepHours=8, Goal="Test" }, "MotDePasse123!")).Succeeded);
+            }
+        }
+        // Sans recherche : au moins 21 comptes, donc une page 2 (#75 : le lien menait à /AdminUsers?page=2, en 404).
+        var next = Assert.Single(PageLinks(await admin.GetStringAsync("/Admin/Users")));
+        Assert.Equal("/Admin/Users?page=2", next);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(next)).StatusCode);
+        // Avec recherche : 21 comptes du domaine, 2 pages, la recherche est conservée dans les deux sens.
+        next = Assert.Single(PageLinks(await admin.GetStringAsync($"/Admin/Users?search={domain}")));
+        Assert.Equal($"/Admin/Users?search={domain}&page=2", next);
+        var page2 = await admin.GetAsync(next);
+        Assert.Equal(HttpStatusCode.OK, page2.StatusCode);
+        var html = await page2.Content.ReadAsStringAsync();
+        Assert.Contains("Page 2 sur 2", html);
+        Assert.Contains($"page20@{domain}", html);
+        Assert.Equal($"/Admin/Users?search={domain}&page=1", Assert.Single(PageLinks(html)));
+    }
 }
