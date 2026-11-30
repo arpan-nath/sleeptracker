@@ -293,7 +293,7 @@
                                 <tbody>
                                     @foreach (var night in Model.Nights)
                                     {
-                                        <tr><th scope="row">@DayLong(night.Date)</th><td>@Duration(night.ActualSleepMinutes)</td></tr>
+                                        <tr data-st-row="@IsoDate(night.Date)"><th scope="row">@DayLong(night.Date)</th><td>@Duration(night.ActualSleepMinutes)</td></tr>
                                     }
                                 </tbody>
                             </table>
@@ -331,7 +331,7 @@
                                 <tbody>
                                     @foreach (var night in Model.Nights)
                                     {
-                                        <tr>
+                                        <tr data-st-row="@IsoDate(night.Date)">
                                             <th scope="row">@DayLong(night.Date)</th>
                                             <td>@(night.TotalScore is { } score ? $"{score}/100" : Localizer["Not calculated yet"].Value)</td>
                                         </tr>
@@ -362,7 +362,7 @@
                                 <tbody>
                                     @foreach (var night in Model.Nights)
                                     {
-                                        <tr><th scope="row">@DayLong(night.Date)</th><td>@Clock(night.Bedtime)</td><td>@Clock(night.WakeTime)</td></tr>
+                                        <tr data-st-row="@IsoDate(night.Date)"><th scope="row">@DayLong(night.Date)</th><td>@Clock(night.Bedtime)</td><td>@Clock(night.WakeTime)</td></tr>
                                     }
                                 </tbody>
                             </table>

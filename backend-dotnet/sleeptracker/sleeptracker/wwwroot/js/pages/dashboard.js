@@ -385,8 +385,23 @@
         ? `[data-st-anchor="${CSS.escape(card.dataset.stAnchor)}"]`
         : `[aria-labelledby="${CSS.escape(card.getAttribute("aria-labelledby"))}"]`;
 
+    // Ligne de tableau de données (data-st-row = date ISO de la nuit) : repère plus précis que sa carte quand une nuit
+    // plus ancienne est ajoutée ou supprimée au-dessus de la ligne lue
     function readingAnchor(root) {
-        const anchorOf = (card) => ({ key: anchorKey(card), top: card.getBoundingClientRect().top });
+        const anchorOf = (card) => {
+            const anchor = { key: anchorKey(card), top: card.getBoundingClientRect().top, row: null };
+            // Première ligne visible d'un tableau ouvert de cette carte (sous le header), si elle est à l'écran
+            const top = visibleTop();
+            const row = [...card.querySelectorAll("details[open] tr[data-st-row]")].find((r) => {
+                const box = r.getBoundingClientRect();
+                return box.bottom > top && box.top < window.innerHeight;
+            });
+            if (row) {
+                anchor.row = row.dataset.stRow;
+                anchor.rowTop = row.getBoundingClientRect().top;
+            }
+            return anchor;
+        };
         // Focus visible dans le tableau de bord : c'est lui qui sert de repère (voir restoreFocus)
         const active = document.activeElement;
         if (active && root.contains(active) && isVisible(active)) return null;
@@ -401,10 +416,37 @@
         return null;
     }
 
+    // Même date, sinon la date restante la plus proche dans le même tableau (ligne supprimée)
+    function matchingRow(card, date) {
+        const rows = [...card.querySelectorAll("tr[data-st-row]")];
+        const exact = rows.find((r) => r.dataset.stRow === date);
+        if (exact || rows.length === 0) return exact || null;
+        const target = Date.parse(date);
+        return rows.reduce((best, r) =>
+            Math.abs(Date.parse(r.dataset.stRow) - target) < Math.abs(Date.parse(best.dataset.stRow) - target) ? r : best);
+    }
+
     function keepAnchor(root, anchor) {
         if (!anchor) return;
         const card = root.querySelector(anchor.key);
         if (!card) return;
+        const row = anchor.row ? matchingRow(card, anchor.row) : null;
+        if (row) {
+            const delta = row.getBoundingClientRect().top - anchor.rowTop;
+            if (Math.abs(delta) < 1) return;
+            // Tableau qui déborde en hauteur dans son propre conteneur : il défile d'abord ; la page prend le reste (conteneur
+            // qui ne défile pas verticalement, ou arrivé en butée)
+            let rest = delta;
+            const box = row.closest("[data-st-scroll]");
+            if (box && box.scrollHeight > box.clientHeight + 1) {
+                const before = box.scrollTop;
+                box.scrollTop += delta;
+                rest = delta - (box.scrollTop - before);
+            }
+            if (Math.abs(rest) >= 1) window.scrollBy({ top: rest, behavior: "instant" });
+            return;
+        }
+        // Pas de ligne repère (ou tableau vide) : la carte garde sa place
         const delta = card.getBoundingClientRect().top - anchor.top;
         if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
     }
@@ -448,36 +490,57 @@
         window.setTimeout(() => { live.textContent = message; }, 50);
     }
 
-    // Geste en cours (bouton, doigt ou touche d'activation appuyés) : le remplacement attend sa fin, sinon le clic serait perdu (l'élément où
-    // il a commencé n'existerait plus au relâchement)
+    // Geste en cours (bouton, doigt ou touche d'activation appuyés) : le remplacement attend sa fin, sinon le clic serait
+    // perdu (l'élément où il a commencé n'existerait plus au relâchement)
     // L'attente est bornée : un relâchement jamais reçu (fenêtre quittée pendant l'appui) ne bloque pas les mises à jour.
     const GESTURE_WAIT_MS = 5000;
-    let pointerDown = false;
-    let releaseWaiters = [];
+    // Chaque geste est suivi séparément (plusieurs doigts, souris et touche ensemble) : la mise à jour attend le dernier
+    const activePointers = new Set();
+    const activeKeys = new Set();
+    const ACTIVATION_KEYS = ["Space", "Enter", "NumpadEnter"];
+    const gestureActive = () => activePointers.size > 0 || activeKeys.size > 0;
+    let waiters = [];
 
-    function releasePointer() {
-        pointerDown = false;
-        const waiters = releaseWaiters;
-        releaseWaiters = [];
-        // Après le relâchement, le clic est encore à distribuer : on le laisse passer
-        waiters.forEach((resolve) => window.setTimeout(resolve, 0));
+    function settle() {
+        if (gestureActive()) return;
+        const done = waiters;
+        waiters = [];
+        // Après le dernier relâchement, le clic est encore à distribuer : on le laisse passer avant de remplacer le DOM
+        done.forEach((w) => { window.clearTimeout(w.timer); window.setTimeout(w.resolve, 0); });
     }
 
-    document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
-    ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, releasePointer, true));
-    // Activation au clavier (Espace ou Entrée sur un contrôle) : même attente jusqu'au relâchement de la touche
-    const ACTIVATION_KEYS = [" ", "Enter"];
-    document.addEventListener("keydown", (e) => { if (ACTIVATION_KEYS.includes(e.key)) pointerDown = true; }, true);
-    document.addEventListener("keyup", (e) => { if (ACTIVATION_KEYS.includes(e.key)) releasePointer(); }, true);
-    // Fenêtre ou onglet quitté pendant l'appui : le relâchement ne sera peut-être jamais reçu
-    window.addEventListener("blur", releasePointer);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) releasePointer(); });
+    function clearGestures() {
+        activePointers.clear();
+        activeKeys.clear();
+        settle();
+    }
+
+    document.addEventListener("pointerdown", (e) => activePointers.add(e.pointerId), true);
+    ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, (e) => {
+        activePointers.delete(e.pointerId);
+        settle();
+    }, true));
+    // Activation au clavier (Espace, Entrée, Entrée du pavé numérique) : même attente jusqu'au relâchement de la touche
+    document.addEventListener("keydown", (e) => { if (ACTIVATION_KEYS.includes(e.code)) activeKeys.add(e.code); }, true);
+    document.addEventListener("keyup", (e) => {
+        if (!ACTIVATION_KEYS.includes(e.code)) return;
+        activeKeys.delete(e.code);
+        settle();
+    }, true);
+    // Fenêtre ou onglet quitté pendant l'appui : les relâchements ne seront peut-être jamais reçus
+    window.addEventListener("blur", clearGestures);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) clearGestures(); });
 
     function pointerIdle() {
-        if (!pointerDown) return Promise.resolve();
+        if (!gestureActive()) return Promise.resolve();
         return new Promise((resolve) => {
-            releaseWaiters.push(resolve);
-            window.setTimeout(resolve, GESTURE_WAIT_MS);
+            const waiter = { resolve };
+            // Délai dépassé : l'attente est retirée de la liste et la mise à jour passe
+            waiter.timer = window.setTimeout(() => {
+                waiters = waiters.filter((w) => w !== waiter);
+                resolve();
+            }, GESTURE_WAIT_MS);
+            waiters.push(waiter);
         });
     }
 
