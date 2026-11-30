@@ -2,42 +2,77 @@
 @{ Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Manage account"].Value;
     var status = TempData["AdminUserStatus"] as string;
     string[] messages = ["User updated. The change has been recorded.", "No change was needed.", "This account changed in the meantime. Check its current state and try again.", "This change is not available for this account."];
+    var active = Model.User.Status == sleeptracker.Enums.AccountStatus.Active;
+    // Rôles détenus d'abord, pour lire l'état du compte d'un coup d'œil (#74)
+    var roles = Model.EditableRoles.OrderBy(role => Model.User.Roles.Contains(role) ? 0 : 1).ToList();
+    var fixedRoles = Model.User.Roles.Where(role => !Model.EditableRoles.Contains(role)).ToList();
 }
 @section Styles { <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" /> }
 <div class="st-user-admin">
-    <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Manage account"]</h1><p class="st-user-admin__slug">@Model.User.Email</p></header>
+    <a class="st-admin__back" asp-action="Index">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>@Localizer["Back to users"]
+    </a>
+    <header class="st-admin__head"><h1 class="st-admin__title">@Model.User.Email</h1></header>
     @if (status is not null && messages.Contains(status)) { <p class="st-user-admin__notice" role="status">@Localizer[status]</p> }
-    <section class="st-user-admin__panel mb-4" aria-labelledby="account-status">
-        <h2 id="account-status" class="st-user-admin__heading">@Localizer["Account status"]</h2>
-        <p>@Localizer[Model.User.Status.ToString()]</p>
-        @if (Model.CanChangeStatus)
-        {
-            if (Model.User.Status == sleeptracker.Enums.AccountStatus.Active) { <a class="btn btn-st-ghost" asp-action="Suspend" asp-route-id="@Model.User.Id">@Localizer["Suspend account"]</a> }
-            else { <form method="post" asp-action="Status" asp-route-id="@Model.User.Id"><input type="hidden" name="suspended" value="false" /><button class="btn btn-st" type="submit">@Localizer["Reactivate account"]</button></form> }
-        }
-        else { <p class="st-user-admin__help">@Localizer["You cannot change this account status."]</p> }
-    </section>
-    <section class="st-user-admin__panel mb-4" aria-labelledby="account-roles">
-        <h2 id="account-roles" class="st-user-admin__heading">@Localizer["Roles"]</h2>
-        <p>@(Model.User.Roles.Count == 0 ? Localizer["No roles"].Value : string.Join(", ", Model.User.Roles.Select(role => Localizer[role].Value)))</p>
-        @if (Model.EditableRoles.Count > 0)
-        {
-            <p class="st-user-admin__help">@Localizer["Role changes end existing browser sessions. The user must sign in again."]</p>
-            <ul class="list-unstyled mb-0">
-            @foreach (var role in Model.EditableRoles)
+    <section class="st-admin__card">
+        <div class="st-admin__section" aria-labelledby="account-status">
+            <h2 id="account-status" class="st-admin__h2">@Localizer["Account status"]</h2>
+            <div class="st-admin__statusrow">
+                <span class="st-chip @(active ? "st-chip--ok" : "st-chip--danger")"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[Model.User.Status.ToString()]</span>
+                @if (Model.CanChangeStatus)
+                {
+                    if (active) { <a class="btn btn-st-ghost" asp-action="Suspend" asp-route-id="@Model.User.Id">@Localizer["Suspend account"]</a> }
+                    else { <form method="post" asp-action="Status" asp-route-id="@Model.User.Id"><input type="hidden" name="suspended" value="false" /><button class="btn btn-st" type="submit">@Localizer["Reactivate account"]</button></form> }
+                }
+            </div>
+            @if (!Model.CanChangeStatus) { <p class="st-admin__note">@Localizer["You cannot change this account status."]</p> }
+        </div>
+        <div class="st-admin__section" aria-labelledby="account-roles">
+            <h2 id="account-roles" class="st-admin__h2">@Localizer["Roles"]</h2>
+            @if (roles.Count > 0)
             {
-                var assigned = Model.User.Roles.Contains(role);
-                <li class="st-user-admin__row d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <span>@Localizer[role]</span>
-                    <form method="post" asp-action="Role" asp-route-id="@Model.User.Id">
-                        <input type="hidden" name="role" value="@role" /><input type="hidden" name="assigned" value="@(!assigned ? "true" : "false")" />
-                        <button class="btn btn-st-ghost" type="submit" aria-label="@Localizer[assigned ? "Remove role {0}" : "Assign role {0}", Localizer[role].Value]">@Localizer[assigned ? "Remove role" : "Assign role"]</button>
-                    </form>
-                </li>
+                <p class="st-admin__note">@Localizer["Role changes end existing browser sessions. The user must sign in again."]</p>
+                <ul class="st-admin__roles">
+                @* Rôles détenus non modifiables (ex. son propre SuperAdmin) en tête, avec les autres rôles détenus *@
+                @foreach (var role in fixedRoles)
+                {
+                    <li class="st-admin__role"><span class="st-admin__role-name">@Localizer[role] <span class="st-chip st-chip--pending"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer["Assigned"]</span></span></li>
+                }
+                @foreach (var role in roles)
+                {
+                    var assigned = Model.User.Roles.Contains(role);
+                    var privileged = !assigned && sleeptracker.Services.AdminUserAccess.PrivilegedRoles.Contains(role);
+                    <li class="st-admin__role">
+                        <span class="st-admin__role-name">@Localizer[role]
+                            @if (assigned) { <span class="st-chip st-chip--pending"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer["Assigned"]</span> }
+                            @if (privileged)
+                            {
+                                <span class="st-admin__lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>@Localizer["Confirmation required"]</span>
+                            }
+                        </span>
+                        @if (privileged)
+                        {
+                            <a class="btn btn-st-ghost" asp-action="ConfirmRole" asp-route-id="@Model.User.Id" asp-route-role="@role" aria-label="@Localizer["Assign role {0}", Localizer[role].Value]">@Localizer["Assign"]…</a>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="Role" asp-route-id="@Model.User.Id">
+                                <input type="hidden" name="role" value="@role" /><input type="hidden" name="assigned" value="@(!assigned ? "true" : "false")" />
+                                <button class="btn btn-st-ghost" type="submit" aria-label="@Localizer[assigned ? "Remove role {0}" : "Assign role {0}", Localizer[role].Value]">@Localizer[assigned ? "Remove" : "Assign"]</button>
+                            </form>
+                        }
+                    </li>
+                }
+                </ul>
             }
-            </ul>
-        }
-        else { <p class="st-user-admin__help">@Localizer["You cannot change this account's roles."]</p> }
+            else
+            {
+                <div class="st-admin__statusrow">
+                    @if (Model.User.Roles.Count == 0) { <span class="st-admin__sub">@Localizer["No roles"]</span> }
+                    @foreach (var role in Model.User.Roles) { <span class="st-chip st-chip--outline">@Localizer[role]</span> }
+                </div>
+                <p class="st-admin__note">@Localizer["You cannot change this account's roles."]</p>
+            }
+        </div>
     </section>
-    <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Back to users"]</a>
 </div>
