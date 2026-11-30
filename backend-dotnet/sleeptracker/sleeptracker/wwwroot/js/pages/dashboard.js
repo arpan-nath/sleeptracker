@@ -402,6 +402,8 @@
             if (row) {
                 anchor.row = row.dataset.stRow;
                 anchor.rowTop = row.getBoundingClientRect().top;
+                const box = row.closest("[data-st-scroll]");
+                anchor.boxTop = box ? box.getBoundingClientRect().top : null;
             }
             return anchor;
         };
@@ -442,14 +444,20 @@
         if (row) {
             const delta = row.getBoundingClientRect().top - anchor.rowTop;
             if (Math.abs(delta) < 1) return;
-            // Tableau qui déborde en hauteur dans son propre conteneur : il défile d'abord ; la page prend le reste (conteneur
-            // qui ne défile pas verticalement, ou arrivé en butée)
-            let rest = delta;
+            // 1. Le conteneur du tableau a pu bouger avec la page (contenu au-dessus de la carte) : la page compense.
             const box = row.closest("[data-st-scroll]");
+            if (box && anchor.boxTop !== null) {
+                const boxDelta = box.getBoundingClientRect().top - anchor.boxTop;
+                if (Math.abs(boxDelta) >= 1) window.scrollBy({ top: boxDelta, behavior: "instant" });
+            }
+            // 2. La ligne a pu bouger dans le tableau (nuits ajoutées ou supprimées au-dessus) : le conteneur défile s'il
+            //    déborde en hauteur, la page prend le reste (conteneur qui ne défile pas verticalement, ou en butée).
+            let rest = row.getBoundingClientRect().top - anchor.rowTop;
+            if (Math.abs(rest) < 1) return;
             if (box && box.scrollHeight > box.clientHeight + 1) {
                 const before = box.scrollTop;
-                box.scrollTop += delta;
-                rest = delta - (box.scrollTop - before);
+                box.scrollTop += rest;
+                rest -= box.scrollTop - before;
             }
             if (Math.abs(rest) >= 1) window.scrollBy({ top: rest, behavior: "instant" });
             return;

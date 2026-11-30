@@ -76,7 +76,7 @@
 
     <header class="st-dash__head">
         <div>
-            <h1 class="st-dash__title">@Localizer["My dashboard"]</h1>
+            <h1 class="st-dash__title" id="st-dash-title">@Localizer["My dashboard"]</h1>
             @if (hasData && Model.LastNightDate is { } last)
             {
                 <p class="st-dash__sub">@Localizer["{0} recorded · last night on {1}", Nights(Model.TotalNights), DayLong(last)]</p>
