@@ -261,29 +261,33 @@
         const sameHref = list.filter((el) => el.tagName === active.tagName && el.getAttribute("href") === href);
         return {
             hook: active.dataset.stFocus || null, id: active.id || null, href, tag: active.tagName, key,
-            index: list.indexOf(active), hrefRank: sameHref.indexOf(active), node: active, visible: isVisible(active)
+            index: list.indexOf(active), hrefRank: sameHref.indexOf(active), visible: isVisible(active)
         };
     }
 
+    // Renvoie { el, exact } : exact quand c'est le même contrôle (même crochet dans la même section, même identifiant,
+    // même adresse au même rang, même rang dans la section) ; sinon un contrôle de remplacement.
     function findFocusTarget(root, marker) {
+        const keyOf = (el) => sectionOf(el)?.getAttribute("aria-labelledby") || null;
         if (marker.hook) {
             const byHook = root.querySelector(`[data-st-focus="${CSS.escape(marker.hook)}"]`);
-            if (byHook) return byHook;
+            if (byHook) return { el: byHook, exact: keyOf(byHook) === marker.key };
         }
         if (marker.id) {
             const byId = root.querySelector("#" + CSS.escape(marker.id));
-            if (byId) return byId;
+            if (byId) return { el: byId, exact: true };
         }
         const list = inSection(root, marker.key);
         if (marker.href !== null) {
             const sameHref = list.filter((el) => el.tagName === marker.tag && el.getAttribute("href") === marker.href);
-            if (sameHref.length > 0) return sameHref[Math.min(marker.hrefRank, sameHref.length - 1)];
+            if (sameHref.length > marker.hrefRank) return { el: sameHref[marker.hrefRank], exact: true };
+            if (sameHref.length > 0) return { el: sameHref[sameHref.length - 1], exact: false };
         } else {
             const candidate = list[marker.index];
-            if (candidate && candidate.tagName === marker.tag) return candidate;
+            if (candidate && candidate.tagName === marker.tag) return { el: candidate, exact: true };
         }
         // L'élément a disparu (ex. nuit supprimée dans un autre onglet) : son voisin dans la même section, au même rang
-        return list.length > 0 ? list[Math.min(marker.index, list.length - 1)] : null;
+        return list.length > 0 ? { el: list[Math.min(marker.index, list.length - 1)], exact: false } : null;
     }
 
     // Zone réellement visible : sous le header collant, au-dessus du bas de la fenêtre
@@ -308,13 +312,13 @@
 
     function restoreFocus(root, marker) {
         if (!marker) return;
-        const target = findFocusTarget(root, marker);
-        if (target) {
-            target.focus({ preventScroll: true });
-            // Le contenu au-dessus a pu grandir ou rétrécir (graphiques ajoutés, ligne retirée d'un tableau) : l'élément
-            // revient à l'écran s'il y était, ou s'il en remplace un autre. Un élément que la personne avait laissé hors
-            // de l'écran (ex. lecture d'un tableau plus bas) ne fait pas défiler la page.
-            if (marker.visible || target !== marker.node) reveal(target);
+        const found = findFocusTarget(root, marker);
+        if (found) {
+            found.el.focus({ preventScroll: true });
+            // Le contenu au-dessus a pu grandir ou rétrécir (graphiques ajoutés, ligne retirée d'un tableau) : le même
+            // contrôle revient à l'écran s'il y était ; un contrôle de remplacement est toujours montré. Un contrôle que
+            // la personne avait laissé hors de l'écran (ex. lecture plus bas) ne fait pas défiler la page.
+            if (marker.visible || !found.exact) reveal(found.el);
             return;
         }
         // Section disparue (ex. retour à l'état vide) : le focus revient au titre, rendu visible, plutôt que sur <body>
