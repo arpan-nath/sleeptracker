@@ -13,14 +13,20 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
     // Jeton de confirmation (#74) : émis par la page de confirmation, lié à l'admin, au compte et au rôle, valable 15 minutes.
     private ITimeLimitedDataProtector Confirmations => protection.CreateProtector("AdminUsers.ConfirmRole").ToTimeLimitedDataProtector();
     private static readonly TimeSpan ConfirmationLifetime = TimeSpan.FromMinutes(15);
-    private static string? Privileged(string? role) =>
-        AdminUserAccess.PrivilegedRoles.FirstOrDefault(r => string.Equals(r, role, StringComparison.OrdinalIgnoreCase));
-    private string ConfirmationPayload(string id, string role) => $"{ActorId}\n{id}\n{role}";
-    private bool IsConfirmed(string id, string role, string? confirmation)
+    // Même normalisation que le service (ToUpperInvariant, égalité ordinale) : aucune écriture du nom n'échappe à la confirmation.
+    private static string? Privileged(string? role) => role is null ? null :
+        AdminUserAccess.PrivilegedRoles.FirstOrDefault(r => string.Equals(r.ToUpperInvariant(), role.ToUpperInvariant(), StringComparison.Ordinal));
+    private string ConfirmationPayload(string id, string role, string version) => $"{ActorId}\n{id}\n{role}\n{version}";
+    /// <summary>Version du compte confirmée par le jeton, ou null si le jeton est absent, expiré ou émis pour autre chose.</summary>
+    private string? ConfirmedVersion(string id, string role, string? confirmation)
     {
-        if (string.IsNullOrEmpty(confirmation)) return false;
-        try { return Confirmations.Unprotect(confirmation) == ConfirmationPayload(id, role); }
-        catch (System.Security.Cryptography.CryptographicException) { return false; }
+        if (string.IsNullOrEmpty(confirmation)) return null;
+        try
+        {
+            var parts = Confirmations.Unprotect(confirmation).Split('\n');
+            return parts.Length == 4 && parts[0] == ActorId && parts[1] == id && parts[2] == role ? parts[3] : null;
+        }
+        catch (System.Security.Cryptography.CryptographicException) { return null; }
     }
     private string ActorId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     [HttpGet("")]
@@ -48,7 +54,7 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
         if (privileged is null || !detail.EditableRoles.Contains(privileged) || detail.User.Roles.Contains(privileged))
             return RedirectToAction(nameof(Details), new { id });
         ViewData["Role"] = privileged;
-        ViewData["Confirmation"] = Confirmations.Protect(ConfirmationPayload(id, privileged), ConfirmationLifetime);
+        ViewData["Confirmation"] = Confirmations.Protect(ConfirmationPayload(id, privileged, detail.Version), ConfirmationLifetime);
         return View(detail);
     }
     [HttpPost("{id}/status"), ValidateAntiForgeryToken]
@@ -62,8 +68,12 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
     {
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(role) || assigned is null) return BadRequest();
         // Un rôle privilégié ne s'attribue qu'avec le jeton émis par sa page de confirmation (#74), quelle que soit la casse envoyée.
-        if (assigned.Value && Privileged(role) is { } privileged && !IsConfirmed(id, privileged, confirmation))
-            return RedirectToAction(nameof(ConfirmRole), new { id, role = privileged });
+        if (assigned.Value && Privileged(role) is { } privileged)
+        {
+            // Version du compte vue à la confirmation, revérifiée par le service dans sa transaction
+            if (ConfirmedVersion(id, privileged, confirmation) is not { } version) return RedirectToAction(nameof(ConfirmRole), new { id, role = privileged });
+            return Result(await users.ChangeRoleAsync(ActorId, id, privileged, true, ct, version), id);
+        }
         return Result(await users.ChangeRoleAsync(ActorId,id,role,assigned.Value,ct),id);
     }
     private IActionResult Result(AdminUserChangeStatus result, string id)

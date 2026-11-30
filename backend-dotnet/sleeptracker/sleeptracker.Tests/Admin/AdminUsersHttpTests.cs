@@ -255,4 +255,37 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Contains("AccessDenied", writer.Headers.Location!.ToString()); // Forbid() avec le cookie Identity
         Assert.False(await HasRole(id, "Redacteur"));
     }
+
+    [Fact]
+    public async Task Jeton_de_confirmation_perime_des_que_le_compte_change()
+    {
+        using var admin = await Login("SuperAdmin");
+        var id = await NewUser();
+        static string TokenOf(string html) => WebUtility.HtmlDecode(Regex.Match(html, "name=\"confirmation\" value=\"([^\"]+)\"").Groups[1].Value);
+        var confirm = await admin.GetStringAsync($"/Admin/Users/{id}/role/SuperAdmin");
+        var form = new Dictionary<string,string> {{"role","SuperAdmin"},{"assigned","true"},{"confirmation",TokenOf(confirm)},{"__RequestVerificationToken",Token(confirm)}};
+        Assert.Equal($"/Admin/Users/{id}", (await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(form))).Headers.Location!.ToString());
+        Assert.True(await HasRole(id, "SuperAdmin"));
+        var details = await admin.GetStringAsync($"/Admin/Users/{id}");
+        await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(new Dictionary<string,string>
+            {{"role","SuperAdmin"},{"assigned","false"},{"__RequestVerificationToken",Token(details)}}));
+        Assert.False(await HasRole(id, "SuperAdmin"));
+        // Rejouer le formulaire initial : le compte a changé depuis la confirmation, rien n'est rétabli.
+        await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(form));
+        Assert.False(await HasRole(id, "SuperAdmin"));
+    }
+
+    [Theory]
+    [InlineData("ſuperadmin")]   // s long : ToUpperInvariant donne SUPERADMIN
+    [InlineData("ＳｕｐｅｒＡｄｍｉｎ")] // pleine chasse : égal pour une collation insensible à la largeur
+    public async Task Variantes_unicode_du_nom_ne_contournent_pas_la_confirmation(string role)
+    {
+        using var admin = await Login("SuperAdmin");
+        var id = await NewUser();
+        var details = await admin.GetStringAsync($"/Admin/Users/{id}");
+        var response = await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(new Dictionary<string,string>
+            {{"role",role},{"assigned","true"},{"__RequestVerificationToken",Token(details)}}));
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.False(await HasRole(id, "SuperAdmin"));
+    }
 }
