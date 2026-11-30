@@ -40,7 +40,7 @@
 
 /* ---------- Liste : carte, barre d'outils, tableau dense, pagination ---------- */
 .st-admin__card { background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); overflow: hidden; }
-.st-admin__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--st-control-border); }
+.st-admin__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--st-control-border); }
 .st-admin__toolbar .form-control { border-color: var(--st-control-border); min-height: var(--st-control-h); }
 .st-admin__search { flex: 1 1 16rem; display: flex; gap: .5rem; }
 .st-admin__count, .st-admin__hint { color: var(--st-muted); font-size: .875rem; margin: 0; font-variant-numeric: tabular-nums; }
@@ -50,7 +50,7 @@
     padding: .6rem 1.25rem; text-align: start; background: var(--st-soft);
     color: var(--st-muted); font-size: .8rem; font-weight: 600;
 }
-.st-admin__table td { padding: .6rem 1.25rem; border-top: 1px solid var(--st-control-border); vertical-align: middle; }
+.st-admin__table td { padding: .35rem 1.25rem; border-top: 1px solid var(--st-control-border); vertical-align: middle; }
 .st-admin__table tbody tr:first-child td { border-top: 0; }
 .st-admin__table tbody tr:hover { background: var(--st-soft); }
 .st-admin__table .st-admin__num { text-align: end; }
@@ -115,3 +115,10 @@
 .st-admin__consequences { margin: 1rem 0 1.25rem; padding-inline-start: 1.2rem; }
 .st-admin__consequences li + li { margin-top: .35rem; }
 .st-admin__who { padding: .05rem .4rem; border-radius: var(--st-radius-control); background: var(--st-soft); font-weight: 600; overflow-wrap: anywhere; }
+
+/* Ordinateur : boutons de ligne plus compacts (36 px, cible ≥ 24 px WCAG 2.5.8) pour voir plus de lignes ; 44 px au toucher */
+@media (min-width: 768px) {
+    .st-admin__card .st-admin__table .btn { min-height: 2.25rem; padding-block: .25rem; }
+    .st-admin__row-actions { flex-wrap: nowrap; }
+    .st-admin__table time { white-space: nowrap; }
+}
