@@ -27,7 +27,7 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("st-empty", html);
-        // Région de statut présente aussi à l'état vide : le retour à cet état est annoncé
+        // Une seule région de statut (celle de _ScoreLive, hors du bloc remplacé) : le retour à l'état vide est annoncé
         Assert.Single(LiveStatus().Matches(html));
         Assert.Contains("id=\"st-dash-text\"", html);
         Assert.Contains("id=\"st-dash-data\"", html);
@@ -49,6 +49,8 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
         Assert.Contains($"<script src=\"{ChartJs}\"", html);
         Assert.Contains("id=\"st-chart-score\"", html);
         Assert.Single(LiveStatus().Matches(html));
+        // Texte visible « Score mis à jour à HH:MM » dans la carte, distinct de la région annoncée
+        Assert.Contains("data-st-score-updated", html);
         Assert.Contains("aria-current=\"page\"", html);
     }
 

@@ -265,21 +265,28 @@
         const list = inSection(root, marker.key);
         if (marker.href !== null) {
             const sameHref = list.filter((el) => el.tagName === marker.tag && el.getAttribute("href") === marker.href);
-            return sameHref[Math.min(marker.hrefRank, sameHref.length - 1)] || null;
+            if (sameHref.length > 0) return sameHref[Math.min(marker.hrefRank, sameHref.length - 1)];
+        } else {
+            const candidate = list[marker.index];
+            if (candidate && candidate.tagName === marker.tag) return candidate;
         }
-        const candidate = list[marker.index];
-        return candidate && candidate.tagName === marker.tag ? candidate : null;
+        // L'élément a disparu (ex. nuit supprimée dans un autre onglet) : son voisin dans la même section, au même rang
+        return list.length > 0 ? list[Math.min(marker.index, list.length - 1)] : null;
     }
 
     function restoreFocus(root, marker) {
         if (!marker) return;
-        let target = findFocusTarget(root, marker);
-        if (!target) {
-            // L'élément n'existe plus (ex. état vide remplacé, nuit supprimée) : le focus revient au titre plutôt que sur <body>
-            target = root.querySelector("h1");
-            if (target) target.setAttribute("tabindex", "-1");
+        const target = findFocusTarget(root, marker);
+        if (target) {
+            target.focus({ preventScroll: true });
+            return;
         }
-        if (target) target.focus({ preventScroll: true });
+        // Section disparue (ex. retour à l'état vide) : le focus revient au titre, rendu visible, plutôt que sur <body>
+        const title = root.querySelector("h1");
+        if (!title) return;
+        title.setAttribute("tabindex", "-1");
+        title.focus();
+        title.scrollIntoView({ block: "nearest" });
     }
 
     // Les tableaux « Afficher les données » ouverts restent ouverts (repérés par le titre de leur carte)
@@ -296,29 +303,25 @@
         });
     }
 
-    // Statut « Score mis à jour à HH:MM », écrit seulement après le remplacement réussi du contenu (score-live.js
-    // n'annonce rien quand la page se redessine elle-même). Le nœud existant est gardé quand il y en a un : une région
-    // role="status" déjà présente est annoncée de façon plus fiable qu'une région tout juste insérée.
-    function announce(oldRoot, newRoot, calculatedAt) {
-        let status = newRoot.querySelector("[data-st-score-live]");
-        if (!status) return;
-        const previous = oldRoot.querySelector("[data-st-score-live]");
-        if (previous) {
-            // Le nœud garde son identité mais prend l'apparence de son nouvel emplacement (visible dans la carte du
-            // dernier score, masqué visuellement à l'état vide)
-            previous.className = status.className;
-            status.replaceWith(previous);
-            status = previous;
-        }
-        const text = readJson(newRoot, "st-dash-text");
-        const date = new Date(calculatedAt);
+    // « Score mis à jour à HH:MM », écrit seulement après le remplacement réussi du contenu (score-live.js n'annonce
+    // rien quand la page se redessine elle-même) :
+    // - texte visible dans la carte du dernier score ([data-st-score-updated], dans le contenu remplacé) ;
+    // - annonce dans la région role="status" masquée de _ScoreLive ([data-st-score-live]), placée hors de .st-dash :
+    //   elle reste connectée et accessible pendant le remplacement, dans les deux états (avec nuits ou vide).
+    function announce(root, calculatedAt) {
+        const text = readJson(root, "st-dash-text");
         if (!text) return;
+        const date = new Date(calculatedAt);
         const time = Number.isNaN(date.getTime())
             ? ""
             : new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" }).format(date);
+        const message = text.updatedAt.replace("{0}", time);
+        root.querySelectorAll("[data-st-score-updated]").forEach((el) => { el.textContent = message; });
+        const live = document.querySelector("[data-st-score-live]");
+        if (!live || root.contains(live)) return;
         // Vider puis remplir : un même texte répété est annoncé à nouveau
-        status.textContent = "";
-        window.setTimeout(() => { status.textContent = text.updatedAt.replace("{0}", time); }, 50);
+        live.textContent = "";
+        window.setTimeout(() => { live.textContent = message; }, 50);
     }
 
     let loading = false;
@@ -336,17 +339,20 @@
             const page = new DOMParser().parseFromString(await response.text(), "text/html");
             const next = page.querySelector(".st-dash");
             if (!next || !next.querySelector("#st-dash-text")) return;
+            // Langue changée dans un autre onglet (cookie de culture) : un remplacement partiel mélangerait deux langues
+            // (contenu dans la nouvelle, en-tête, pied de page et html[lang] dans l'ancienne). La page reste telle quelle
+            // et sera cohérente au prochain chargement.
+            if (page.documentElement.lang !== document.documentElement.lang) return;
 
             const marker = focusMarker(dash);
             const opened = openDetails(dash);
             destroyCharts();
-            const previous = dash;
             dash.replaceWith(next);
             dash = next;
             reopenDetails(dash, opened);
             init(dash, false);
             restoreFocus(dash, marker);
-            announce(previous, dash, calculatedAt);
+            announce(dash, calculatedAt);
         } catch {
             /* réseau indisponible : la page garde les valeurs affichées */
         } finally {

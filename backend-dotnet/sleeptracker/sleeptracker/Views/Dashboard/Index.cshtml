@@ -10,8 +10,8 @@
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
     ViewData["Title"] = Localizer["Dashboard"].Value;
-    // Le statut « Score mis à jour à HH:MM » est visible sur cette page : pas de second statut caché
-    ViewData["ScoreLiveInline"] = true;
+    // Statut des lecteurs d'écran : la région role="status" masquée de _ScoreLive, hors de .st-dash, reste en place
+    // quand dashboard.js remplace le tableau de bord. Le texte visible « Score mis à jour à HH:MM » est dans la carte.
 
     string DayLong(DateOnly date) => date.ToString("dddd d MMMM", CultureInfo.CurrentCulture);
     string DayShort(DateOnly date) => date.ToString("ddd d MMM", CultureInfo.CurrentCulture);
@@ -112,8 +112,6 @@
                     @Localizer["Record my first night"]
                 </a>
             </div>
-            @* Statut « Score mis à jour à HH:MM » aussi à l'état vide : un retour à cet état (dernière nuit supprimée) est annoncé *@
-            <p class="visually-hidden" role="status" data-st-score-live></p>
             <ul class="st-empty__next list-unstyled">
                 @if (hasHabits)
                 {
@@ -264,7 +262,7 @@
                     </p>
                     <p class="st-card__note st-score__disclaimer">@Localizer["Informational score, not a medical diagnosis."]</p>
                 }
-                <p class="st-score__updated" role="status" data-st-score-live></p>
+                <p class="st-score__updated" data-st-score-updated></p>
             </section>
 
             @* ===================== DURÉE ===================== *@
