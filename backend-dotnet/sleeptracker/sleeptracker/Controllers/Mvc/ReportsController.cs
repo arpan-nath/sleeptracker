@@ -9,7 +9,7 @@ using sleeptracker.Services.Reports;
 
 namespace sleeptracker.Controllers;
 
-[Authorize]
+[Authorize(Policy = "UserSpace")]
 public sealed class ReportsController(IReportService reports) : Controller
 {
     public const string StatusKey = "ReportsStatus";

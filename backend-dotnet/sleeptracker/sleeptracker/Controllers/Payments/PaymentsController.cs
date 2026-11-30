@@ -8,7 +8,7 @@ namespace sleeptracker.Controllers;
 
 public sealed class PaymentsController(IPaymentService payments, ILogger<PaymentsController> logger) : Controller
 {
-    [Authorize]
+    [Authorize(Policy = "UserSpace")]
     [HttpPost("Credits/Checkout")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Checkout(int packageId, CancellationToken cancellationToken)

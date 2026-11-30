@@ -101,7 +101,7 @@ public class RegisterModel(
     public IActionResult OnGet()
     {
         if (signInManager.IsSignedIn(User))
-            return LocalRedirect(AccountRedirect.Home(Url));
+            return LocalRedirect(AccountRedirect.Home(Url, User));
         return Page();
     }
 

@@ -22,6 +22,7 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
 
     [Theory]
     [InlineData("User", false)]
+    [InlineData("Redacteur", false)]
     [InlineData("SuperAdmin", true)]
     [InlineData("GestionnaireAdministrateur", true)]
     [InlineData("AdminUtilisateur", true)]
@@ -31,6 +32,7 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
     {
         _ = factory.Server;
         var email = $"{role.ToLowerInvariant()}@admin.test";
+        string userId;
         using (var scope = factory.Services.CreateScope())
         {
             var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
@@ -40,14 +42,23 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
                 DateOfBirth = new(2000, 1, 1), TargetSleepHours = 8, Goal = "Test" };
             Assert.True((await users.CreateAsync(user, "MotDePasse123!")).Succeeded);
             Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
+            userId = user.Id;
+            // Même un compte cumulant User + Redacteur + admin reste exclusivement administratif.
+            if (allowed)
+                foreach (var extra in new[] { "User", "Redacteur" })
+                {
+                    if (!await roles.RoleExistsAsync(extra)) Assert.True((await roles.CreateAsync(new(extra))).Succeeded);
+                    Assert.True((await users.AddToRoleAsync(user, extra)).Succeeded);
+                }
         }
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var page = await client.GetStringAsync("/Identity/Account/Login");
         var token = Regex.Match(page, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
         Assert.NotEmpty(token);
-        var login = await client.PostAsync("/Identity/Account/Login", new FormUrlEncodedContent(new Dictionary<string,string>
+        var login = await client.PostAsync("/Identity/Account/Login?returnUrl=%2FTracking", new FormUrlEncodedContent(new Dictionary<string,string>
         { ["Input.Email"] = email, ["Input.Password"] = "MotDePasse123!", ["__RequestVerificationToken"] = token }));
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        Assert.Equal(allowed ? "/Admin" : "/Tracking", login.Headers.Location!.ToString());
         var response = await client.GetAsync("/Admin");
         if (allowed)
         {
@@ -56,12 +67,37 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
             Assert.Contains("st-admin__number", html);
             Assert.Contains("href=\"/Admin\"", html);
             Assert.Single(Regex.Matches(html, "<main[ >]"));
+            foreach (var href in new[] { "/Dashboard", "/Tracking", "/Reports", "/Articles", "/Equipment", "/WriterApplications", "/Writer/Articles" })
+                Assert.DoesNotContain($"href=\"{href}\"", html);
+            foreach (var path in new[] { "/", "/Dashboard", "/Tracking", "/Tracking/Habits", "/Reports", "/Credits", "/Articles", "/Equipment", "/WriterApplications", "/Writer/Articles", "/Identity/Account/Manage", "/Identity/Account/Manage/PersonalData", "/Identity/Account/Register", "/app/" })
+            {
+                var denied = await client.GetAsync(path);
+                Assert.Equal(HttpStatusCode.Redirect, denied.StatusCode);
+                Assert.Equal("/Admin", denied.Headers.Location!.ToString());
+            }
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync("/Identity/Account/Register", new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode);
+            var deniedWrite = await client.PostAsync("/Credits/Checkout", new FormUrlEncodedContent(new Dictionary<string, string> { ["packageId"] = "1" }));
+            Assert.Equal(HttpStatusCode.Forbidden, deniedWrite.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Identity/Account/Manage/ChangePassword")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Identity/Account/Manage/TwoFactorAuthentication")).StatusCode);
+            // Le schéma de test ne fournit aucun rôle : la base doit tout de même bloquer l'API.
+            using var api = factory.ClientFor(userId);
+            foreach (var path in new[] { "/api/dashboard", "/api/sleep-entries", "/api/habit-entries" })
+                Assert.Equal(HttpStatusCode.Forbidden, (await api.GetAsync(path)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsync("/api/sleep-entries", new StringContent("{}", System.Text.Encoding.UTF8, "application/json"))).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await api.DeleteAsync("/api/sleep-entries/1")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsync("/hubs/score/negotiate?negotiateVersion=1", null)).StatusCode);
         }
         else
         {
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
             Assert.Contains("AccessDenied", response.Headers.Location!.ToString());
             Assert.DoesNotContain("href=\"/Admin\"", await client.GetStringAsync("/"));
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Dashboard")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Tracking")).StatusCode);
+            if (role == "Redacteur") Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Writer/Articles")).StatusCode);
+            using var api = factory.ClientFor(userId);
+            Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/dashboard")).StatusCode);
         }
     }
 }

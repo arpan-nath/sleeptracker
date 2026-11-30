@@ -9,14 +9,14 @@ using sleeptracker.Services;
 
 namespace sleeptracker.Controllers;
 
-[Authorize]
+[Authorize(Policy = "UserSpace")]
 [Route("Tracking/Habits")]
 public class HabitsController(IHabitService habits, IUserClock userClock) : Controller
 {
     private const string StatusKey = "HabitsStatus";
     private const string FormPrefix = nameof(HabitsViewModel.Form);
 
-    // Utilisateur connecté (garanti par [Authorize]). Sans identifiant, on s'arrête net plutôt que
+    // Utilisateur connecté (garanti par [Authorize(Policy = "UserSpace")]). Sans identifiant, on s'arrête net plutôt que
     // de lire ou d'écrire des habitudes sans propriétaire.
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } id
         ? id

@@ -85,6 +85,12 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     void unauthorizedHandler()
     return new Promise<T>(() => {})
   }
+  // Ces API appartiennent exclusivement à l'espace usager. Un compte administratif
+  // (y compris après un changement de rôles) doit quitter le client React.
+  if (response.status === 403) {
+    window.location.replace('/Admin')
+    return new Promise<T>(() => {})
+  }
   if (!response.ok) throw new ApiError(response.status, await readProblem(response))
   if (response.status === 204) return undefined as T
   return (await response.json()) as T

@@ -38,7 +38,7 @@ public class LoginWithRecoveryCodeModel(SignInManager<AppUser> signIn, UserManag
             user.LastLoginAt = DateTime.UtcNow;
             await users.UpdateAsync(user);
             logger.LogInformation("Connexion avec un code de récupération.");
-            return LocalRedirect(AccountRedirect.LocalOrHome(Url, ReturnUrl));
+            return LocalRedirect(AccountRedirect.LocalOrHome(Url, ReturnUrl, await signIn.CreateUserPrincipalAsync(user)));
         }
         if (result.IsLockedOut)
         {

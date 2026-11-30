@@ -8,7 +8,7 @@ using sleeptracker.Models.ViewModels.Writers;
 using sleeptracker.Services.Writers;
 namespace sleeptracker.Controllers;
 
-[Authorize]
+[Authorize(Policy = "UserSpace")]
 [Route("WriterApplications")]
 [ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public sealed class WriterApplicationsController(IWriterApplicationService applications,IOptions<WriterApplicationOptions> options,IStringLocalizer<SharedResource> localizer) : Controller
