@@ -2,6 +2,7 @@
    Aucun calcul ici : moyennes, régularité et scores viennent de IDashboardService (DashboardDto).
    Les graphiques (Chart.js) lisent les données dans #st-dash-data ; chaque graphique a aussi son tableau de données. *@
 @using System.Globalization
+@using System.Security.Claims
 @using System.Text.Json
 @using sleeptracker.Controllers
 @using sleeptracker.DTOs.Dashboard
@@ -10,7 +11,7 @@
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
     ViewData["Title"] = Localizer["Dashboard"].Value;
-    // Statut des lecteurs d'écran : la région role="status" masquée de _ScoreLive, hors de .st-dash, reste en place
+    // Statut des lecteurs d'écran : la région role="status" masquée de _ScoreLive, hors de [data-st-dash], reste en place
     // quand dashboard.js remplace le tableau de bord. Le texte visible « Score mis à jour à HH:MM » est dans la carte.
 
     string DayLong(DateOnly date) => date.ToString("dddd d MMMM", CultureInfo.CurrentCulture);
@@ -69,7 +70,9 @@
     <link rel="stylesheet" href="~/css/pages/dashboard.css" asp-append-version="true"/>
 }
 
-<div class="container-xxl st-dash">
+@* data-st-dash : crochet de dashboard.js. data-st-dash-user : le script refuse une relecture faite avec la session
+   d'un autre compte (connexion changée dans un autre onglet). *@
+<div class="container-xxl st-dash" data-st-dash data-st-dash-user="@(User.FindFirstValue(ClaimTypes.NameIdentifier))">
 
     <header class="st-dash__head">
         <div>

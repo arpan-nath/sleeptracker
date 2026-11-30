@@ -5,8 +5,11 @@
 // historique et état vide restent cohérents entre eux, sans rechargement.
 // Tout est optionnel : sans Chart.js, les tableaux « Afficher les données » restent ; sans SignalR, la page reste telle quelle.
 (function () {
-    let dash = document.querySelector(".st-dash");
+    let dash = document.querySelector("[data-st-dash]");
     if (!dash || !document.getElementById("st-dash-text")) return;
+    // Rendu serveur du contenu affiché, relevé avant toute modification (graphiques, animations) : une relecture
+    // identique (ex. habitudes notées sans nuit) ne remplace rien et n'annonce rien
+    let renderedHtml = dash.innerHTML;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const asDate = (iso) => new Date(iso + "T00:00:00");
@@ -279,6 +282,9 @@
         const target = findFocusTarget(root, marker);
         if (target) {
             target.focus({ preventScroll: true });
+            // Le contenu au-dessus a pu grandir (ex. graphiques ajoutés) : l'élément revient à l'écran s'il en est sorti
+            const box = target.getBoundingClientRect();
+            if (box.bottom < 0 || box.top > window.innerHeight) target.scrollIntoView({ block: "nearest" });
             return;
         }
         // Section disparue (ex. retour à l'état vide) : le focus revient au titre, rendu visible, plutôt que sur <body>
@@ -306,7 +312,7 @@
     // « Score mis à jour à HH:MM », écrit seulement après le remplacement réussi du contenu (score-live.js n'annonce
     // rien quand la page se redessine elle-même) :
     // - texte visible dans la carte du dernier score ([data-st-score-updated], dans le contenu remplacé) ;
-    // - annonce dans la région role="status" masquée de _ScoreLive ([data-st-score-live]), placée hors de .st-dash :
+    // - annonce dans la région role="status" masquée de _ScoreLive ([data-st-score-live]), placée hors de [data-st-dash] :
     //   elle reste connectée et accessible pendant le remplacement, dans les deux états (avec nuits ou vide).
     function announce(root, calculatedAt) {
         const text = readJson(root, "st-dash-text");
@@ -337,12 +343,17 @@
             // Session expirée ou erreur : rien n'est modifié ni annoncé, les valeurs affichées restent cohérentes entre elles
             if (!response.ok || new URL(response.url).pathname !== window.location.pathname) return;
             const page = new DOMParser().parseFromString(await response.text(), "text/html");
-            const next = page.querySelector(".st-dash");
+            const next = page.querySelector("[data-st-dash]");
             if (!next || !next.querySelector("#st-dash-text")) return;
+            // Autre compte connecté entre-temps dans un autre onglet (même cookie) : ses données ne s'affichent pas sous
+            // l'en-tête du compte affiché
+            if (next.dataset.stDashUser !== dash.dataset.stDashUser) return;
             // Langue changée dans un autre onglet (cookie de culture) : un remplacement partiel mélangerait deux langues
             // (contenu dans la nouvelle, en-tête, pied de page et html[lang] dans l'ancienne). La page reste telle quelle
             // et sera cohérente au prochain chargement.
             if (page.documentElement.lang !== document.documentElement.lang) return;
+            if (next.innerHTML === renderedHtml) return;
+            renderedHtml = next.innerHTML;
 
             const marker = focusMarker(dash);
             const opened = openDetails(dash);
