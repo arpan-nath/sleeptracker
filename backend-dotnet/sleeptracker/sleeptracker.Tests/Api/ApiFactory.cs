@@ -1,4 +1,4 @@
-// Hôte de test de l'app complète (WebApplicationFactory) : SQLite en mémoire à la place de SQL Server, environnement
+// Hôte de test de l'app complète (WebApplicationFactory) : SQLite (fichier temporaire) à la place de SQL Server, environnement
 // « Testing » (pas de seed), clés de signature des jetons dans un dossier temporaire, et un schéma d'authentification
 // de test. Avec l'en-tête X-Test-User, une requête /api est authentifiée pour cet utilisateur (portée « sleeptrack.api ») ;
 // sans lui, ce sont les vrais mécanismes qui répondent : jeton d'accès sur /api, cookie Identity sur les pages Razor.
@@ -33,15 +33,23 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     private const string TestScheme = "Test";
 
-    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    // Base SQLite fichier, une connexion par DbContext : requêtes, travail en arrière-plan (rapports) et test
+    // accèdent à la base en parallèle. Une seule connexion en mémoire partagée entre fils n'est pas sûre
+    // (« database is locked », « unable to delete/modify user-function due to active statements »).
+    private readonly string _dbDirectory = Path.Combine(Path.GetTempPath(), "sleeptracker-tests-db", Guid.NewGuid().ToString("N"));
+    private readonly string _connectionString;
     private readonly string _keyPath = Path.Combine(Path.GetTempPath(), "sleeptracker-tests-keys", Guid.NewGuid().ToString("N"));
     private readonly string _reportPath = Path.Combine(Path.GetTempPath(), "sleeptracker-tests-reports", Guid.NewGuid().ToString("N"));
 
     public ApiFactory()
     {
-        _connection.Open();
+        Directory.CreateDirectory(_dbDirectory);
+        _connectionString = new SqliteConnectionStringBuilder { DataSource = Path.Combine(_dbDirectory, "tests.db"), Pooling = false }.ToString();
         using var db = NewDb();
         db.Database.EnsureCreated();
+        // WAL : les lectures ne bloquent pas l'écriture du travail en arrière-plan ; le délai d'attente
+        // de Microsoft.Data.Sqlite (30 s) absorbe les écritures concurrentes.
+        db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
         foreach (var id in new[] { UserA, UserB })
         {
             db.Users.Add(new AppUser
@@ -55,7 +63,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     }
 
     public ApplicationDbContext NewDb() =>
-        new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(_connection).Options);
+        new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(_connectionString).Options);
 
     /// <summary>Client authentifié pour <paramref name="userId"/>, ou anonyme si null.</summary>
     public HttpClient ClientFor(string? userId, string culture = "fr")
@@ -97,8 +105,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         base.Dispose(disposing);
         if (!disposing) return;
-        _connection.Dispose();
-        foreach (var path in new[] { _keyPath, _reportPath })
+        foreach (var path in new[] { _keyPath, _reportPath, _dbDirectory })
             try { Directory.Delete(path, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
