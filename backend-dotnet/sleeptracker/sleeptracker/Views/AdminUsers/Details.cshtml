@@ -33,6 +33,11 @@
             {
                 <p class="st-admin__note">@Localizer["Role changes end existing browser sessions. The user must sign in again."]</p>
                 <ul class="st-admin__roles">
+                @* Rôles détenus non modifiables (ex. son propre SuperAdmin) en tête, avec les autres rôles détenus *@
+                @foreach (var role in fixedRoles)
+                {
+                    <li class="st-admin__role"><span class="st-admin__role-name">@Localizer[role] <span class="st-chip st-chip--pending"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer["Assigned"]</span></span></li>
+                }
                 @foreach (var role in roles)
                 {
                     var assigned = Model.User.Roles.Contains(role);
@@ -57,10 +62,6 @@
                             </form>
                         }
                     </li>
-                }
-                @foreach (var role in fixedRoles)
-                {
-                    <li class="st-admin__role"><span class="st-admin__role-name">@Localizer[role] <span class="st-chip st-chip--pending"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer["Assigned"]</span></span></li>
                 }
                 </ul>
             }
