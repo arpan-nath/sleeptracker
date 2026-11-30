@@ -4,6 +4,8 @@
 @{
     ViewData["Title"] = Localizer["Something went wrong"].Value;
     var signedIn = User.Identity?.IsAuthenticated == true;
+    // Les comptes administratifs n'ont ni tableau de bord ni articles publics (#70).
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
 }
 
 @section Styles {
@@ -28,7 +30,11 @@
             <p class="st-auth__text">@Localizer["If the problem continues, give this reference code to the SleepTrack team:"] <code class="st-auth__reference">@Model.RequestId</code></p>
         }
         <div class="st-auth__actions">
-            @if (signedIn)
+            @if (isAdmin)
+            {
+                <a class="btn btn-st" href="~/Admin">@Localizer["Administration"]</a>
+            }
+            else if (signedIn)
             {
                 <a class="btn btn-st" asp-area="" asp-controller="Dashboard" asp-action="Index">@Localizer["Go to my dashboard"]</a>
             }
@@ -36,7 +42,10 @@
             {
                 <a class="btn btn-st" asp-area="Identity" asp-page="/Account/Login">@Localizer["Log in"]</a>
             }
-            <a class="btn btn-st-ghost" asp-area="" asp-controller="Articles" asp-action="Index">@Localizer["Read the articles"]</a>
+            @if (!isAdmin)
+            {
+                <a class="btn btn-st-ghost" asp-area="" asp-controller="Articles" asp-action="Index">@Localizer["Read the articles"]</a>
+            }
         </div>
     </section>
 </div>

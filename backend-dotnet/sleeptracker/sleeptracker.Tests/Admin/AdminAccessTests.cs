@@ -95,7 +95,16 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
             var oversized = await client.PostAsync("/WriterApplications", new ByteArrayContent(new byte[limit + 1]));
             Assert.Equal(HttpStatusCode.Forbidden, oversized.StatusCode);
             // La page publique de confidentialité ne propose pas « Mes données », réservé à l'espace usager.
-            Assert.DoesNotContain("href=\"/Identity/Account/Manage/PersonalData\"", await client.GetStringAsync("/Home/Privacy"));
+            var privacy = await client.GetStringAsync("/Home/Privacy");
+            Assert.DoesNotContain("href=\"/Identity/Account/Manage/PersonalData\"", privacy);
+            Assert.DoesNotContain("st-privacy-rights", privacy);
+            // Page 404 : retour vers l'administration, pas vers des pages usager.
+            var notFound = await client.GetAsync("/page-qui-n-existe-pas");
+            Assert.Equal(HttpStatusCode.NotFound, notFound.StatusCode);
+            var notFoundHtml = await notFound.Content.ReadAsStringAsync();
+            Assert.Contains("class=\"btn btn-st\" href=\"/Admin\"", notFoundHtml);
+            Assert.DoesNotContain("href=\"/Dashboard\"", notFoundHtml);
+            Assert.DoesNotContain("href=\"/Articles\"", notFoundHtml);
         }
         else
         {
@@ -108,6 +117,9 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
             using var api = factory.ClientFor(userId);
             Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/dashboard")).StatusCode);
             Assert.Contains("href=\"/Identity/Account/Manage/PersonalData\"", await client.GetStringAsync("/Home/Privacy"));
+            var notFoundHtml = await (await client.GetAsync("/page-qui-n-existe-pas")).Content.ReadAsStringAsync();
+            Assert.Contains("href=\"/Dashboard\"", notFoundHtml);
+            Assert.DoesNotContain("href=\"/Admin\"", notFoundHtml);
         }
     }
 }

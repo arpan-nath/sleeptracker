@@ -140,7 +140,10 @@ public sealed partial class AuthTests(ApiFactory factory) : IClassFixture<ApiFac
         var token = JsonDocument.Parse(await tokenResponse.Content.ReadAsStringAsync()).RootElement
             .GetProperty("access_token").GetString()!;
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await Anonymous().SendAsync(Get("/api/dashboard", token))).StatusCode);
+        var dashboard = await Anonymous().SendAsync(Get("/api/dashboard", token));
+        Assert.Equal(HttpStatusCode.Forbidden, dashboard.StatusCode);
+        // Jeton machine, pas un compte administratif : aucun signal d'espace admin (#70).
+        Assert.False(dashboard.Headers.Contains("X-SleepTrack-Space"));
         Assert.Equal(HttpStatusCode.Forbidden, (await Anonymous().SendAsync(Get("/api/sleep-entries", token))).StatusCode);
     }
 
