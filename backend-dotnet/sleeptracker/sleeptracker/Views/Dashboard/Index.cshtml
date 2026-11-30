@@ -145,8 +145,9 @@
     else
     {
         @* ===================== INDICATEURS ===================== *@
+        @* data-st-anchor : repère des cartes sans titre lié, pour garder la position de lecture pendant une mise à jour en direct *@
         <section class="st-kpis" aria-label="@Localizer["Key figures"]">
-            <div class="st-card st-kpi">
+            <div class="st-card st-kpi" data-st-anchor="kpi-score">
                 <h2 class="st-kpi__label">@Localizer["Sleep Score"]</h2>
                 @if (latest is not null)
                 {
@@ -159,7 +160,7 @@
                     <p class="st-kpi__sub">@Localizer["Not calculated yet"]</p>
                 }
             </div>
-            <div class="st-card st-kpi">
+            <div class="st-card st-kpi" data-st-anchor="kpi-duration">
                 <h2 class="st-kpi__label">@Localizer["Average duration"]</h2>
                 @if (hasPeriodNights)
                 {
@@ -178,7 +179,7 @@
                     <p class="st-kpi__sub">@Localizer["No night in the last {0} days.", Model.Period]</p>
                 }
             </div>
-            <div class="st-card st-kpi">
+            <div class="st-card st-kpi" data-st-anchor="kpi-quality">
                 <h2 class="st-kpi__label">@Localizer["Average quality"]</h2>
                 @if (hasPeriodNights)
                 {
@@ -191,7 +192,7 @@
                     <p class="st-kpi__sub">@Localizer["No night in the last {0} days.", Model.Period]</p>
                 }
             </div>
-            <div class="st-card st-kpi">
+            <div class="st-card st-kpi" data-st-anchor="kpi-habit">
                 <h2 class="st-kpi__label">@Localizer["Habit score"]</h2>
                 @if (Model.LatestHabitScore is { } habit)
                 {

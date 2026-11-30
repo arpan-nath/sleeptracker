@@ -379,8 +379,14 @@
     // Position de lecture : la carte en haut de la zone visible garde sa place à l'écran après le remplacement, même si
     // du contenu au-dessus change de hauteur (message « Score mis à jour », graphiques ajoutés). Le navigateur ne peut
     // pas le faire seul : le nœud qui lui servait de repère est remplacé.
+    // Cartes repères : sections titrées (aria-labelledby) et cartes d'indicateurs (data-st-anchor), la plus proche gagne
+    const ANCHOR = "[data-st-anchor], [aria-labelledby]";
+    const anchorKey = (card) => card.dataset.stAnchor
+        ? `[data-st-anchor="${CSS.escape(card.dataset.stAnchor)}"]`
+        : `[aria-labelledby="${CSS.escape(card.getAttribute("aria-labelledby"))}"]`;
+
     function readingAnchor(root) {
-        const anchorOf = (card) => ({ key: card.getAttribute("aria-labelledby"), top: card.getBoundingClientRect().top });
+        const anchorOf = (card) => ({ key: anchorKey(card), top: card.getBoundingClientRect().top });
         // Focus visible dans le tableau de bord : c'est lui qui sert de repère (voir restoreFocus)
         const active = document.activeElement;
         if (active && root.contains(active) && isVisible(active)) return null;
@@ -388,7 +394,7 @@
         for (let y = Math.ceil(visibleTop()) + 1; y < window.innerHeight; y += 16) {
             for (const fraction of [0.5, 0.25, 0.75]) {
                 const hit = document.elementFromPoint(Math.round(window.innerWidth * fraction), y);
-                const card = hit && root.contains(hit) ? sectionOf(hit) : null;
+                const card = hit && root.contains(hit) ? hit.closest(ANCHOR) : null;
                 if (card) return anchorOf(card);
             }
         }
@@ -397,7 +403,7 @@
 
     function keepAnchor(root, anchor) {
         if (!anchor) return;
-        const card = root.querySelector(`[aria-labelledby="${CSS.escape(anchor.key)}"]`);
+        const card = root.querySelector(anchor.key);
         if (!card) return;
         const delta = card.getBoundingClientRect().top - anchor.top;
         if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
@@ -442,7 +448,7 @@
         window.setTimeout(() => { live.textContent = message; }, 50);
     }
 
-    // Geste en cours (bouton ou doigt appuyé) : le remplacement attend sa fin, sinon le clic serait perdu (l'élément où
+    // Geste en cours (bouton, doigt ou touche d'activation appuyés) : le remplacement attend sa fin, sinon le clic serait perdu (l'élément où
     // il a commencé n'existerait plus au relâchement)
     // L'attente est bornée : un relâchement jamais reçu (fenêtre quittée pendant l'appui) ne bloque pas les mises à jour.
     const GESTURE_WAIT_MS = 5000;
@@ -459,6 +465,10 @@
 
     document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
     ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, releasePointer, true));
+    // Activation au clavier (Espace ou Entrée sur un contrôle) : même attente jusqu'au relâchement de la touche
+    const ACTIVATION_KEYS = [" ", "Enter"];
+    document.addEventListener("keydown", (e) => { if (ACTIVATION_KEYS.includes(e.key)) pointerDown = true; }, true);
+    document.addEventListener("keyup", (e) => { if (ACTIVATION_KEYS.includes(e.key)) releasePointer(); }, true);
     // Fenêtre ou onglet quitté pendant l'appui : le relâchement ne sera peut-être jamais reçu
     window.addEventListener("blur", releasePointer);
     document.addEventListener("visibilitychange", () => { if (document.hidden) releasePointer(); });
