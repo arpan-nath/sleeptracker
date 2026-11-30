@@ -6,7 +6,7 @@ import { backendRoutes } from './dashboard/routes'
 import { useI18n } from './i18n/context'
 import { languages, type Language, type MessageKey } from './i18n/messages'
 import { appRoutes, followLink, screenOf, useLocation, type Screen } from './router'
-import ScreenLoadError, { ScreenLoading } from './ScreenLoadError'
+import ScreenLoadError, { appStatusId, ScreenLoading } from './ScreenLoadError'
 import { currentTheme, setTheme, type Theme } from './theme'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
@@ -45,6 +45,8 @@ export default function App() {
     <>
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
       <AppHeader screen={screen} />
+      {/* Annonce « Chargement… » d'un écran chargé à la demande (remplie par ScreenLoading) */}
+      <p id={appStatusId} className="visually-hidden" role="status" />
       <main id="main" tabIndex={-1}>
         {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
         <ScreenLoadError key={screen} heading={current.heading}>
