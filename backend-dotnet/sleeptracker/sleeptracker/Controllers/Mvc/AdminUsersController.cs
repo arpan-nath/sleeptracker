@@ -54,7 +54,7 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
         if (privileged is null || !detail.EditableRoles.Contains(privileged) || detail.User.Roles.Contains(privileged))
             return RedirectToAction(nameof(Details), new { id });
         ViewData["Role"] = privileged;
-        ViewData["Confirmation"] = Confirmations.Protect(ConfirmationPayload(id, privileged, detail.Version), ConfirmationLifetime);
+        ViewData["Confirmation"] = Confirmations.Protect(ConfirmationPayload(detail.User.Id, privileged, detail.Version), ConfirmationLifetime);
         return View(detail);
     }
     [HttpPost("{id}/status"), ValidateAntiForgeryToken]
@@ -74,7 +74,7 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
             if (ConfirmedVersion(id, privileged, confirmation) is not { } version)
             {
                 // Jeton fourni mais refusé (expiré, autre compte ou autre rôle) : l'expliquer sur la nouvelle confirmation
-                if (!string.IsNullOrEmpty(confirmation)) TempData["AdminRoleConfirmation"] = "expired";
+                if (!string.IsNullOrEmpty(confirmation)) TempData["AdminRoleConfirmation"] = $"{id}\n{privileged}";
                 return RedirectToAction(nameof(ConfirmRole), new { id, role = privileged });
             }
             return Result(await users.ChangeRoleAsync(ActorId, id, privileged, true, ct, version), id);
