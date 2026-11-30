@@ -1987,4 +1987,68 @@
   <data name="Its open sessions will end and it must sign in again." xml:space="preserve"><value>Sus sesiones abiertas se cerrarán y deberá iniciar sesión de nuevo.</value></data>
   <data name="The change is recorded." xml:space="preserve"><value>El cambio queda registrado.</value></data>
   <data name="Assign {0}" xml:space="preserve"><value>Asignar {0}</value></data>
+  <data name="Audit log" xml:space="preserve"><value>Registro de auditoría</value></data>
+  <data name="Review user and administration activity recorded across SleepTrack." xml:space="preserve"><value>Consulte la actividad de cuentas y administración registrada en SleepTrack.</value></data>
+  <data name="Review user account activity recorded across SleepTrack." xml:space="preserve"><value>Consulte la actividad de las cuentas de usuario registrada en SleepTrack.</value></data>
+  <data name="All categories" xml:space="preserve"><value>Todas las categorías</value></data>
+  <data name="Action" xml:space="preserve"><value>Acción</value></data>
+  <data name="All actions" xml:space="preserve"><value>Todas las acciones</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filtrar</value></data>
+  <data name="{0} events found" xml:space="preserve"><value>{0} eventos encontrados</value></data>
+  <data name="No audit events match these filters." xml:space="preserve"><value>Ningún evento de auditoría coincide con estos filtros.</value></data>
+  <data name="No audit events recorded yet." xml:space="preserve"><value>Aún no hay eventos de auditoría registrados.</value></data>
+  <data name="Performed by" xml:space="preserve"><value>Realizado por</value></data>
+  <data name="Affected user" xml:space="preserve"><value>Cuenta afectada</value></data>
+  <data name="Details" xml:space="preserve"><value>Detalles</value></data>
+  <data name="Deleted account" xml:space="preserve"><value>Cuenta eliminada</value></data>
+  <data name="System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Removed" xml:space="preserve"><value>Retirado</value></data>
+  <data name="Operational queues" xml:space="preserve"><value>Colas operativas</value></data>
+  <data name="Suspended accounts" xml:space="preserve"><value>Cuentas suspendidas</value></data>
+  <data name="Manage accounts and access" xml:space="preserve"><value>Gestionar cuentas y accesos</value></data>
+  <data name="Articles pending review" xml:space="preserve"><value>Artículos pendientes de revisión</value></data>
+  <data name="{0} published articles" xml:space="preserve"><value>{0} artículos publicados</value></data>
+  <data name="Pending writer applications" xml:space="preserve"><value>Solicitudes de redactor pendientes</value></data>
+  <data name="Review writer applications" xml:space="preserve"><value>Revisar solicitudes de redactor</value></data>
+  <data name="Equipment catalog" xml:space="preserve"><value>Catálogo de equipamiento</value></data>
+  <data name="Manage listed products" xml:space="preserve"><value>Gestionar productos publicados</value></data>
+  <data name="Recent audit activity" xml:space="preserve"><value>Actividad de auditoría reciente</value></data>
+  <data name="View full audit log" xml:space="preserve"><value>Ver registro de auditoría completo</value></data>
+  <data name="Credits" xml:space="preserve"><value>Créditos</value></data>
+  <data name="No credit transactions recorded for this account." xml:space="preserve"><value>No hay transacciones de créditos registradas para esta cuenta.</value></data>
+  <data name="No reports generated for this account." xml:space="preserve"><value>No se han generado informes para esta cuenta.</value></data>
+  <data name="Period covered" xml:space="preserve"><value>Período cubierto</value></data>
+  <data name="Generated on (UTC)" xml:space="preserve"><value>Generado el (UTC)</value></data>
+  <data name="Audit history" xml:space="preserve"><value>Historial de auditoría</value></data>
+  <data name="View all in audit log" xml:space="preserve"><value>Ver todo en el registro de auditoría</value></data>
+  <data name="No audit events recorded for this account." xml:space="preserve"><value>No hay eventos de auditoría registrados para esta cuenta.</value></data>
+  <data name="AuditCategory.Authentication" xml:space="preserve"><value>Autenticación</value></data>
+  <data name="AuditCategory.UserManagement" xml:space="preserve"><value>Gestión de usuarios</value></data>
+  <data name="AuditCategory.AdminManagement" xml:space="preserve"><value>Administración</value></data>
+  <data name="AuditCategory.Article" xml:space="preserve"><value>Artículo</value></data>
+  <data name="AuditCategory.Equipment" xml:space="preserve"><value>Equipamiento</value></data>
+  <data name="AuditCategory.Credit" xml:space="preserve"><value>Créditos</value></data>
+  <data name="AuditCategory.Report" xml:space="preserve"><value>Informes</value></data>
+  <data name="AuditAction.Login" xml:space="preserve"><value>Inicio de sesión</value></data>
+  <data name="AuditAction.Logout" xml:space="preserve"><value>Cierre de sesión</value></data>
+  <data name="AuditAction.UpdateProfile" xml:space="preserve"><value>Actualización de perfil</value></data>
+  <data name="AuditAction.ChangeUserStatus" xml:space="preserve"><value>Cambio de estado de cuenta</value></data>
+  <data name="AuditAction.CreateAdmin" xml:space="preserve"><value>Creación de administrador</value></data>
+  <data name="AuditAction.DisableAdmin" xml:space="preserve"><value>Desactivación de administrador</value></data>
+  <data name="AuditAction.AssignAdminRole" xml:space="preserve"><value>Asignación de rol de administración</value></data>
+  <data name="AuditAction.ChangeAdminRole" xml:space="preserve"><value>Cambio de rol de administración</value></data>
+  <data name="AuditAction.CreateArticle" xml:space="preserve"><value>Creación de artículo</value></data>
+  <data name="AuditAction.UpdateArticle" xml:space="preserve"><value>Actualización de artículo</value></data>
+  <data name="AuditAction.DeleteArticle" xml:space="preserve"><value>Eliminación de artículo</value></data>
+  <data name="AuditAction.ModerateComment" xml:space="preserve"><value>Moderación de comentario</value></data>
+  <data name="AuditAction.CreateEquipment" xml:space="preserve"><value>Creación de producto</value></data>
+  <data name="AuditAction.UpdateEquipment" xml:space="preserve"><value>Actualización de producto</value></data>
+  <data name="AuditAction.DeleteEquipment" xml:space="preserve"><value>Eliminación de producto</value></data>
+  <data name="AuditAction.PurchaseCredits" xml:space="preserve"><value>Compra de créditos</value></data>
+  <data name="AuditAction.GenerateReport" xml:space="preserve"><value>Generación de informe</value></data>
+  <data name="AuditAction.DownloadReport" xml:space="preserve"><value>Descarga de informe</value></data>
+  <data name="AuditAction.SendReportByEmail" xml:space="preserve"><value>Envío de informe por correo</value></data>
+  <data name="AuditAction.ExportUserData" xml:space="preserve"><value>Exportación de datos personales</value></data>
+  <data name="AuditAction.DeleteAccount" xml:space="preserve"><value>Eliminación de cuenta</value></data>
+  <data name="AuditAction.ReviewWriterApplication" xml:space="preserve"><value>Revisión de solicitud de redactor</value></data>
 </root>

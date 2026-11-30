@@ -169,6 +169,7 @@ builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy(WriterReviewAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(WriterReviewAccess.Roles));
     o.AddPolicy(AdminUserAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminUserAccess.Roles));
+    o.AddPolicy(AdminAuditAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAuditAccess.Roles));
     o.AddPolicy(AdminAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAccess.Roles));
     o.AddPolicy(AdminEquipmentAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminEquipmentAccess.Roles));
     o.AddPolicy(AdminArticleAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminArticleAccess.Roles));
@@ -208,6 +209,7 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<IAdminEquipmentService, AdminEquipmentService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+builder.Services.AddScoped<IAdminAuditService, AdminAuditService>();
 builder.Services.AddOptions<WriterApplicationOptions>().BindConfiguration(WriterApplicationOptions.Section)
     .Validate(o => o.MaxCvSizeMb is >= 1 and <= 100, "WriterApplications:MaxCvSizeMb doit être compris entre 1 et 100.")
     .Validate(o => o.ReapplyDelayDays is >= 0 and <= 365, "WriterApplications:ReapplyDelayDays doit être compris entre 0 et 365.")

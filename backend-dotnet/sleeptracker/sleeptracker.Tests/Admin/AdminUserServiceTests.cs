@@ -85,4 +85,51 @@ public sealed class AdminUserServiceTests : IDisposable
         Assert.Null(await service.GetAsync("SuperAdmin","absent"));
         Assert.Equal(AdminUserChangeStatus.NotFound,await service.ChangeStatusAsync("SuperAdmin","absent",true));
     }
+
+    [Fact]
+    public async Task Fiche_utilisateur_retourne_credits_rapports_et_audit_filtre_par_role()
+    {
+        var baseTime = new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc);
+        for (var i = 1; i <= 12; i++)
+        {
+            db.CreditTransactions.Add(new CreditTransaction
+            {
+                UserId = "User",
+                Type = i == 1 ? CreditTransactionType.FreeGrant : CreditTransactionType.Purchase,
+                Amount = 10,
+                Balance = i * 10,
+                ReferenceId = "ref-" + i,
+                CreatedAt = baseTime.AddHours(i)
+            });
+            db.Reports.Add(new Report
+            {
+                UserId = "User",
+                DateRangeStart = new DateOnly(2026, 10, i),
+                DateRangeEnd = new DateOnly(2026, 10, i + 6),
+                ScoresJson = "{}",
+                RecommendationsJson = "{}",
+                CreatedAt = baseTime.AddHours(i)
+            });
+        }
+        db.AuditLogs.AddRange(
+            new AuditLog { PerformedByUserId = "AdminUtilisateur", AffectedUserId = "User", Action = AuditAction.ChangeUserStatus, Category = AuditCategory.UserManagement, Details = "{\"PreviousStatus\":\"Active\",\"Status\":\"Suspended\"}", CreatedAt = baseTime.AddDays(1) },
+            new AuditLog { PerformedByUserId = "SuperAdmin", AffectedUserId = "User", Action = AuditAction.AssignAdminRole, Category = AuditCategory.AdminManagement, Details = "{\"Role\":\"AdminArticle\",\"Assigned\":true}", CreatedAt = baseTime.AddDays(2) });
+        await db.SaveChangesAsync();
+
+        var superDetail = await service.GetAsync("SuperAdmin", "User");
+        Assert.NotNull(superDetail);
+        Assert.Equal(120, superDetail.CreditBalance);
+        Assert.Equal(10, superDetail.RecentCreditTransactions!.Count);
+        Assert.Equal(120, superDetail.RecentCreditTransactions[0].Balance);
+        Assert.Equal(12, superDetail.ReportCount);
+        Assert.Equal(10, superDetail.RecentReports!.Count);
+        Assert.Equal(2, superDetail.RecentAuditLogs!.Count);
+
+        var userAdminDetail = await service.GetAsync("AdminUtilisateur", "User");
+        Assert.NotNull(userAdminDetail);
+        Assert.Equal(120, userAdminDetail.CreditBalance);
+        Assert.Equal(12, userAdminDetail.ReportCount);
+        var onlyUserAudit = Assert.Single(userAdminDetail.RecentAuditLogs!);
+        Assert.Equal(AuditCategory.UserManagement, onlyUserAudit.Category);
+    }
 }

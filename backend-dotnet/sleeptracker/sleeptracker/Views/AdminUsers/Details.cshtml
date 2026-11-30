@@ -1,13 +1,36 @@
+@using System.Globalization
+@using sleeptracker.Enums
+@using sleeptracker.Services
 @model sleeptracker.DTOs.Admin.AdminUserDetailDto
 @{ Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Manage account"].Value;
     var status = TempData["AdminUserStatus"] as string;
     string[] messages = ["User updated. The change has been recorded.", "No change was needed.", "This account changed in the meantime. Check its current state and try again.", "This change is not available for this account."];
-    var active = Model.User.Status == sleeptracker.Enums.AccountStatus.Active;
+    var active = Model.User.Status == AccountStatus.Active;
     // Rôles détenus d'abord, pour lire l'état du compte d'un coup d'œil (#74)
     var roles = Model.EditableRoles.OrderBy(role => Model.User.Roles.Contains(role) ? 0 : 1).ToList();
     var fixedRoles = Model.User.Roles.Where(role => !Model.EditableRoles.Contains(role)).ToList();
+    var transactions = Model.RecentCreditTransactions ?? [];
+    var reports = Model.RecentReports ?? [];
+    var auditLogs = Model.RecentAuditLogs ?? [];
+    var auditUrl = Url.Action("Index", "AdminAudit") + Microsoft.AspNetCore.Http.QueryString.Create("search", Model.User.Email);
+    string CreditTypeLabel(CreditTransactionType type) => Localizer[type switch
+    {
+        CreditTransactionType.FreeGrant => "Welcome credits",
+        CreditTransactionType.Purchase => "Purchase",
+        CreditTransactionType.Spend => "Report",
+        _ => "Other transaction"
+    }].Value;
+    static string CategoryChip(AuditCategory category) => category switch
+    {
+        AuditCategory.UserManagement => "st-chip--ok",
+        AuditCategory.AdminManagement => "st-chip--pending",
+        _ => "st-chip--outline"
+    };
 }
-@section Styles { <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" /> }
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-audit.css" asp-append-version="true" />
+}
 <div class="st-user-admin">
     <a class="st-admin__back" asp-action="Index">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>@Localizer["Back to users"]
@@ -41,7 +64,7 @@
                 @foreach (var role in roles)
                 {
                     var assigned = Model.User.Roles.Contains(role);
-                    var privileged = !assigned && sleeptracker.Services.AdminUserAccess.PrivilegedRoles.Contains(role);
+                    var privileged = !assigned && AdminUserAccess.PrivilegedRoles.Contains(role);
                     <li class="st-admin__role">
                         <span class="st-admin__role-name">@Localizer[role]
                             @if (assigned) { <span class="st-chip st-chip--pending"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer["Assigned"]</span> }
@@ -75,4 +98,132 @@
             }
         </div>
     </section>
+
+    <section class="st-admin__section-block" aria-labelledby="account-credits">
+        <div class="st-admin__card">
+            <div class="st-admin__section">
+                <div class="st-admin__section-head">
+                    <h2 id="account-credits" class="st-admin__h2">@Localizer["Credits"]</h2>
+                    <div class="st-admin__kv">
+                        <span>@Localizer["Current balance"]</span>
+                        <strong class="st-user-admin__number">@Model.CreditBalance.ToString("N0", CultureInfo.CurrentCulture)</strong>
+                    </div>
+                </div>
+            </div>
+            @if (transactions.Count == 0)
+            {
+                <p class="st-admin__section mb-0 st-admin__note">@Localizer["No credit transactions recorded for this account."]</p>
+            }
+            else
+            {
+                <table class="st-admin__table" role="table">
+                    <thead role="rowgroup"><tr role="row">
+                        <th role="columnheader" scope="col">@Localizer["Date (UTC)"]</th>
+                        <th role="columnheader" scope="col">@Localizer["Type"]</th>
+                        <th role="columnheader" scope="col" class="st-admin__num">@Localizer["Change"]</th>
+                        <th role="columnheader" scope="col" class="st-admin__num">@Localizer["Balance"]</th>
+                    </tr></thead>
+                    <tbody role="rowgroup">
+                    @foreach (var tx in transactions)
+                    {
+                        <tr role="row">
+                            <td role="cell"><span class="st-admin__mlabel">@Localizer["Date (UTC)"]: </span><time datetime="@tx.CreatedAt.ToString("O")">@tx.CreatedAt.ToString("g") @Localizer["UTC"]</time></td>
+                            <td role="cell"><span class="st-admin__mlabel">@Localizer["Type"]: </span>@CreditTypeLabel(tx.Type)</td>
+                            <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Change"]: </span>@(tx.Amount > 0 ? "+" : "")@tx.Amount.ToString("N0", CultureInfo.CurrentCulture)</td>
+                            <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Balance"]: </span><strong>@tx.Balance.ToString("N0", CultureInfo.CurrentCulture)</strong></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </section>
+
+    <section class="st-admin__section-block" aria-labelledby="account-reports">
+        <div class="st-admin__card">
+            <div class="st-admin__section">
+                <div class="st-admin__section-head">
+                    <h2 id="account-reports" class="st-admin__h2">@Localizer["Reports"]</h2>
+                    <div class="st-admin__kv">
+                        <span>@Localizer["Generated reports"]</span>
+                        <strong class="st-user-admin__number">@Model.ReportCount.ToString("N0", CultureInfo.CurrentCulture)</strong>
+                    </div>
+                </div>
+            </div>
+            @if (reports.Count == 0)
+            {
+                <p class="st-admin__section mb-0 st-admin__note">@Localizer["No reports generated for this account."]</p>
+            }
+            else
+            {
+                <table class="st-admin__table" role="table">
+                    <thead role="rowgroup"><tr role="row">
+                        <th role="columnheader" scope="col">@Localizer["Period covered"]</th>
+                        <th role="columnheader" scope="col">@Localizer["Generated on (UTC)"]</th>
+                    </tr></thead>
+                    <tbody role="rowgroup">
+                    @foreach (var report in reports)
+                    {
+                        <tr role="row">
+                            <td role="cell"><span class="st-admin__mlabel">@Localizer["Period covered"]: </span><span class="st-user-admin__number">@report.DateRangeStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) — @report.DateRangeEnd.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span></td>
+                            <td role="cell"><span class="st-admin__mlabel">@Localizer["Generated on (UTC)"]: </span><time datetime="@report.CreatedAt.ToString("O")">@report.CreatedAt.ToString("g") @Localizer["UTC"]</time></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </section>
+
+    @if (AdminAuditAccess.IsAllowed(User))
+    {
+        <section class="st-admin__section-block" aria-labelledby="account-audit">
+            <div class="st-admin__card">
+                <div class="st-admin__section">
+                    <div class="st-admin__section-head">
+                        <h2 id="account-audit" class="st-admin__h2">@Localizer["Audit history"]</h2>
+                        <a class="btn btn-st-ghost" href="@auditUrl">@Localizer["View all in audit log"]</a>
+                    </div>
+                </div>
+                @if (auditLogs.Count == 0)
+                {
+                    <p class="st-admin__section mb-0 st-admin__note">@Localizer["No audit events recorded for this account."]</p>
+                }
+                else
+                {
+                    <table class="st-admin__table" role="table">
+                        <thead role="rowgroup"><tr role="row">
+                            <th role="columnheader" scope="col">@Localizer["Date (UTC)"]</th>
+                            <th role="columnheader" scope="col">@Localizer["Action"]</th>
+                            <th role="columnheader" scope="col">@Localizer["Category"]</th>
+                            <th role="columnheader" scope="col">@Localizer["Performed by"]</th>
+                            <th role="columnheader" scope="col">@Localizer["Details"]</th>
+                        </tr></thead>
+                        <tbody role="rowgroup">
+                        @foreach (var entry in auditLogs)
+                        {
+                            <tr role="row">
+                                <td role="cell"><span class="st-admin__mlabel">@Localizer["Date (UTC)"]: </span><time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("g") @Localizer["UTC"]</time></td>
+                                <td role="cell"><span class="st-admin__name">@Localizer[AdminAuditFormatter.ActionKey(entry.Action)]</span></td>
+                                <td role="cell"><span class="visually-hidden">@Localizer["Category"]: </span><span class="st-chip @CategoryChip(entry.Category)"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[AdminAuditFormatter.CategoryKey(entry.Category)]</span></td>
+                                <td role="cell">
+                                    <span class="st-admin__mlabel">@Localizer["Performed by"]: </span>
+                                    @if (entry.PerformedByUserId is not null && entry.PerformedByEmail is not null)
+                                    {
+                                        <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.PerformedByUserId">@entry.PerformedByEmail</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="st-admin__sub">@Localizer[entry.Action == AuditAction.DeleteAccount ? "Deleted account" : "System"]</span>
+                                    }
+                                </td>
+                                <td role="cell"><span class="st-admin__mlabel">@Localizer["Details"]: </span><span class="st-audit__details">@AdminAuditFormatter.FormatDetails(entry.Details, Localizer)</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </section>
+    }
 </div>

@@ -1,0 +1,133 @@
+@using sleeptracker.Enums
+@using sleeptracker.Services
+@model sleeptracker.DTOs.Admin.AdminAuditPageDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Localizer["Audit log"].Value;
+    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue;
+    // Pas de asp-route-page : « page » est réservé par Razor Pages (#75).
+    string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
+        new Dictionary<string, string?>
+        {
+            ["search"] = Model.Search.Length > 0 ? Model.Search : null,
+            ["category"] = Model.Category?.ToString(),
+            ["action"] = Model.Action?.ToString(),
+            ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        }.Where(p => p.Value is not null));
+    static string CategoryChip(AuditCategory category) => category switch
+    {
+        AuditCategory.UserManagement => "st-chip--ok",
+        AuditCategory.AdminManagement => "st-chip--pending",
+        _ => "st-chip--outline"
+    };
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-audit.css" asp-append-version="true" /> }
+<div class="st-audit">
+    <header class="st-admin__head">
+        <h1 class="st-admin__title">@Localizer["Audit log"]</h1>
+        <p class="st-admin__intro">@Localizer[Model.CanViewAllCategories
+            ? "Review user and administration activity recorded across SleepTrack."
+            : "Review user account activity recorded across SleepTrack."]</p>
+    </header>
+    <section class="st-admin__card" aria-label="@Localizer["Audit log"]">
+        <form method="get" asp-action="Index" class="st-admin__toolbar" role="search">
+            <label class="visually-hidden" for="audit-search">@Localizer["Search by email"]</label>
+            <div class="st-admin__search">
+                <input class="form-control" type="search" id="audit-search" name="search" value="@Model.Search" maxlength="256" placeholder="@Localizer["Search by email"]" />
+            </div>
+            <div class="st-admin__filters">
+                @if (Model.CanViewAllCategories)
+                {
+                    <label class="visually-hidden" for="audit-category">@Localizer["Category"]</label>
+                    <select class="form-select" id="audit-category" name="category">
+                        <option value="">@Localizer["All categories"]</option>
+                        @foreach (var cat in Enum.GetValues<AuditCategory>())
+                        {
+                            <option value="@cat" selected="@(Model.Category == cat)">@Localizer[AdminAuditFormatter.CategoryKey(cat)]</option>
+                        }
+                    </select>
+                }
+                <label class="visually-hidden" for="audit-action">@Localizer["Action"]</label>
+                <select class="form-select" id="audit-action" name="action">
+                    <option value="">@Localizer["All actions"]</option>
+                    @foreach (var act in Enum.GetValues<AuditAction>())
+                    {
+                        <option value="@act" selected="@(Model.Action == act)">@Localizer[AdminAuditFormatter.ActionKey(act)]</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-st">@Localizer["Filter"]</button>
+                @if (hasFilters)
+                {
+                    <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear filters"]</a>
+                }
+            </div>
+            <p class="st-admin__count">@Localizer["{0} events found", Model.Total]</p>
+        </form>
+        @if (Model.Entries.Count == 0)
+        {
+            <p class="st-admin__section mb-0">@Localizer[hasFilters
+                ? "No audit events match these filters."
+                : "No audit events recorded yet."]</p>
+        }
+        else
+        {
+            <table class="st-admin__table" role="table">
+                <thead role="rowgroup"><tr role="row">
+                    <th role="columnheader" scope="col">@Localizer["Date (UTC)"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Action"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Category"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Performed by"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Affected user"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Details"]</th>
+                </tr></thead>
+                <tbody role="rowgroup">
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr role="row">
+                        <td role="cell"><span class="st-admin__mlabel">@Localizer["Date (UTC)"]: </span><time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("g") @Localizer["UTC"]</time></td>
+                        <td role="cell"><span class="st-admin__name">@Localizer[AdminAuditFormatter.ActionKey(entry.Action)]</span></td>
+                        <td role="cell">
+                            <span class="visually-hidden">@Localizer["Category"]: </span>
+                            <span class="st-chip @CategoryChip(entry.Category)"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[AdminAuditFormatter.CategoryKey(entry.Category)]</span>
+                        </td>
+                        <td role="cell">
+                            <span class="st-admin__mlabel">@Localizer["Performed by"]: </span>
+                            @if (entry.PerformedByUserId is not null && entry.PerformedByEmail is not null)
+                            {
+                                <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.PerformedByUserId">@entry.PerformedByEmail</a>
+                            }
+                            else
+                            {
+                                <span class="st-admin__sub">@Localizer[entry.Action == AuditAction.DeleteAccount ? "Deleted account" : "System"]</span>
+                            }
+                        </td>
+                        <td role="cell">
+                            <span class="st-admin__mlabel">@Localizer["Affected user"]: </span>
+                            @if (entry.AffectedUserId is not null && entry.AffectedUserEmail is not null)
+                            {
+                                <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.AffectedUserId">@entry.AffectedUserEmail</a>
+                            }
+                            else if (entry.Action == AuditAction.DeleteAccount)
+                            {
+                                <span class="st-admin__sub">@Localizer["Deleted account"]</span>
+                            }
+                            else
+                            {
+                                <span class="st-admin__sub">—</span>
+                            }
+                        </td>
+                        <td role="cell"><span class="st-admin__mlabel">@Localizer["Details"]: </span><span class="st-audit__details">@AdminAuditFormatter.FormatDetails(entry.Details, Localizer)</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        <nav class="st-admin__pager" aria-label="@Localizer["Pagination"]">
+            <span class="st-admin__count">@Localizer["Page {0} of {1}", Model.Page, Model.PageCount]</span>
+            <div class="st-admin__pager-links">
+                @if (Model.Page > 1) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
+                @if (Model.Page < Model.PageCount) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
+            </div>
+        </nav>
+    </section>
+</div>
