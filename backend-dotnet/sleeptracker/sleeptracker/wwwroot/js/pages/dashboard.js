@@ -235,7 +235,8 @@
     }
 
     // ---------- Mise à jour en direct ----------
-    const FOCUSABLE = "a[href], button, summary, input, select, textarea, [tabindex]";
+    // [data-st-scroll] : conteneurs défilants des tableaux de données, que certains navigateurs rendent focalisables
+    const FOCUSABLE = "a[href], button, summary, input, select, textarea, [tabindex], [data-st-scroll]";
 
     // Repère l'élément qui a le focus pour le retrouver dans la nouvelle version. Les nuits changent de rang quand une
     // nuit est ajoutée, et plusieurs liens peuvent mener à la même adresse (« Enregistrer une nuit » et « Voir tout
@@ -286,8 +287,10 @@
             const candidate = list[marker.index];
             if (candidate && candidate.tagName === marker.tag) return { el: candidate, exact: true };
         }
-        // L'élément a disparu (ex. nuit supprimée dans un autre onglet) : son voisin dans la même section, au même rang
-        return list.length > 0 ? { el: list[Math.min(marker.index, list.length - 1)], exact: false } : null;
+        // L'élément a disparu (ex. nuit supprimée dans un autre onglet) : son voisin dans la même section, au même rang.
+        // Un élément focalisé non repéré (rang inconnu) se rabat sur le titre.
+        if (marker.index < 0 || list.length === 0) return null;
+        return { el: list[Math.min(marker.index, list.length - 1)], exact: false };
     }
 
     // Zone réellement visible : sous le header collant, au-dessus du bas de la fenêtre
@@ -315,6 +318,11 @@
         const found = findFocusTarget(root, marker);
         if (found) {
             found.el.focus({ preventScroll: true });
+            // Conteneur défilant que ce navigateur ne rend pas focalisable : il le devient pour garder le focus
+            if (document.activeElement !== found.el) {
+                found.el.setAttribute("tabindex", "-1");
+                found.el.focus({ preventScroll: true });
+            }
             // Le contenu au-dessus a pu grandir ou rétrécir (graphiques ajoutés, ligne retirée d'un tableau) : le même
             // contrôle revient à l'écran s'il y était ; un contrôle de remplacement est toujours montré. Un contrôle que
             // la personne avait laissé hors de l'écran (ex. lecture plus bas) ne fait pas défiler la page.
@@ -332,15 +340,25 @@
     // Tableaux « Afficher les données » ouverts (repérés par le titre de leur carte) : s'ils n'ont pas changé, le nœud
     // affiché est gardé tel quel dans la nouvelle version (position de lecture, sélection) ; sinon le nouveau tableau
     // est ouvert à sa place.
+    // Renvoie une fonction à appeler une fois le nouveau contenu dans la page : elle rétablit le défilement horizontal
+    // des tableaux remplacés (lecture d'une colonne éloignée sur un écran étroit ou zoomé).
     function keepOpenTables(oldRoot, newRoot) {
+        const scrolls = [];
         oldRoot.querySelectorAll("details[open]").forEach((old) => {
             const key = sectionOf(old)?.getAttribute("aria-labelledby");
             if (!key) return;
             const fresh = newRoot.querySelector(`[aria-labelledby="${CSS.escape(key)}"] details`);
             if (!fresh) return;
-            if (fresh.innerHTML === old.innerHTML) fresh.replaceWith(old);
-            else fresh.open = true;
+            if (fresh.innerHTML === old.innerHTML) {
+                fresh.replaceWith(old);
+                return;
+            }
+            fresh.open = true;
+            const before = old.querySelector("[data-st-scroll]");
+            const after = fresh.querySelector("[data-st-scroll]");
+            if (before && after && before.scrollLeft > 0) scrolls.push([after, before.scrollLeft]);
         });
+        return () => scrolls.forEach(([el, left]) => { el.scrollLeft = left; });
     }
 
     // Sélection de texte (ex. cellules à copier) : un tableau gardé est déplacé d'un conteneur à l'autre, ce qui fait
@@ -429,10 +447,11 @@
 
             const marker = focusMarker(dash);
             const selection = saveSelection();
-            keepOpenTables(dash, next);
+            const restoreScroll = keepOpenTables(dash, next);
             destroyCharts();
             dash.replaceWith(next);
             dash = next;
+            restoreScroll();
             init(dash, false);
             const message = messageFor(dash);
             if (message) showMessage(dash, message);

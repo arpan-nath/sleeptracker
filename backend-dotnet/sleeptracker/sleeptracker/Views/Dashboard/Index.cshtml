@@ -285,7 +285,7 @@
                     <p class="st-card__note">@Localizer["Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening."]</p>
                     <details class="st-data">
                         <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive">
+                        <div class="table-responsive" data-st-scroll>
                             <table class="table table-sm st-data__table">
                                 <caption>@Localizer["Actual sleep time, last {0} days", Model.Period]</caption>
                                 <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Actual sleep time"]</th></tr></thead>
@@ -323,7 +323,7 @@
                     </div>
                     <details class="st-data">
                         <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive">
+                        <div class="table-responsive" data-st-scroll>
                             <table class="table table-sm st-data__table">
                                 <caption>@Localizer["Sleep Score, last {0} days", Model.Period]</caption>
                                 <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Night score"]</th></tr></thead>
@@ -354,7 +354,7 @@
                     <p class="st-card__note">@Localizer["Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine."]</p>
                     <details class="st-data">
                         <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive">
+                        <div class="table-responsive" data-st-scroll>
                             <table class="table table-sm st-data__table">
                                 <caption>@Localizer["Bedtime and wake-up times, last {0} days", Model.Period]</caption>
                                 <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Bedtime"]</th><th scope="col">@Localizer["Wake-up time"]</th></tr></thead>
