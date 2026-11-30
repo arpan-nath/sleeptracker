@@ -1,5 +1,6 @@
 // Page de confidentialité (issue #60) : publique, plus le texte par défaut d'ASP.NET, trois langues sans clé manquante,
 // lien vers « Mes données », et lien depuis la case de consentement de l'inscription.
+// Issue #67 : texte du fournisseur IA et grille sans défilement horizontal.
 using System.Net;
 using System.Text.RegularExpressions;
 using sleeptracker.Tests.Api;
@@ -40,6 +41,28 @@ public sealed partial class PrivacyPageTests(ApiFactory factory) : IClassFixture
             Assert.DoesNotContain("Keeps you signed in.", html);
             Assert.DoesNotContain("Sign in to manage my data", html);
         }
+    }
+
+    // Issue #67 : le fournisseur IA des rapports est configurable (Ollama, issue #46), plus « aucun fournisseur choisi »
+    [Theory]
+    [InlineData("fr", "par exemple un modèle servi par Ollama", "Aucun fournisseur n’est encore choisi")]
+    [InlineData("en", "for example a model served by Ollama", "No provider has been chosen yet")]
+    [InlineData("es", "por ejemplo un modelo servido por Ollama", "Aún no se ha elegido ningún proveedor")]
+    public async Task Fournisseur_ia_decrit_tel_qu_il_fonctionne(string culture, string configured, string outdated)
+    {
+        var html = WebUtility.HtmlDecode(await factory.ClientFor(null, culture).GetStringAsync("/Home/Privacy"));
+
+        Assert.Contains(configured, html);
+        Assert.DoesNotContain(outdated, html);
+    }
+
+    // Issue #67 : une gouttière plus large que le padding de container-xxl faisait défiler la page à 1280 px
+    [Fact]
+    public async Task Grille_sans_gouttiere_plus_large_que_le_conteneur()
+    {
+        var html = await factory.ClientFor(null).GetStringAsync("/Home/Privacy");
+
+        Assert.DoesNotContain("g-lg-5", html);
     }
 
     [Fact]
