@@ -6,6 +6,17 @@
     var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
     var active = ViewData["AccountPage"] as string;
     string? Current(string page) => page == active ? "page" : null;
+    // Icônes de la navigation : SVG inline 20 px, trait currentColor, décoratives (même poids visuel que _AdminLayout)
+    var icons = new Dictionary<string, string>
+    {
+        ["profile"] = "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M5 20a7 7 0 0 1 14 0\"/>",
+        ["password"] = "<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>",
+        ["2fa"] = "<path d=\"M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7z\"/><path d=\"m9 12 2 2 4-4\"/>",
+        ["data"] = "<ellipse cx=\"12\" cy=\"5\" rx=\"8\" ry=\"3\"/><path d=\"M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6\"/>",
+        ["admin"] = "<path d=\"M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z\"/>"
+    };
+    Microsoft.AspNetCore.Html.IHtmlContent Icon(string key) => Html.Raw(
+        $"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">{icons[key]}</svg>");
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
@@ -17,21 +28,21 @@
         <p class="st-account__sub">@(isAdmin ? Localizer["Account security"] : Localizer["Your profile, your password and your personal data."])</p>
     </header>
     <div class="row g-4">
-        <aside class="col-12 col-lg-3">
-            <nav class="st-account__nav" aria-label="@Localizer["Account navigation"]">
+        <aside class="col-12 col-lg-3 st-account__aside">
+            <nav class="st-account__nav" data-st-account-nav aria-label="@Localizer["Account navigation"]">
                 @if (!isAdmin)
                 {
-                <a class="st-account__link" asp-page="./Index" aria-current="@Current("profile")">@Localizer["Profile"]</a>
+                    <a class="st-account__link" asp-page="./Index" aria-current="@Current("profile")">@Icon("profile")<span>@Localizer["Profile"]</span></a>
                 }
-                <a class="st-account__link" asp-page="./ChangePassword" aria-current="@Current("password")">@Localizer["Password"]</a>
-                <a class="st-account__link" asp-page="./TwoFactorAuthentication" aria-current="@Current("2fa")">@Localizer["Two-factor authentication"]</a>
+                <a class="st-account__link" asp-page="./ChangePassword" aria-current="@Current("password")">@Icon("password")<span>@Localizer["Password"]</span></a>
+                <a class="st-account__link" asp-page="./TwoFactorAuthentication" aria-current="@Current("2fa")">@Icon("2fa")<span>@Localizer["Two-factor authentication"]</span></a>
                 @if (!isAdmin)
                 {
-                <a class="st-account__link" asp-page="./PersonalData" aria-current="@Current("data")">@Localizer["My data"]</a>
+                    <a class="st-account__link" asp-page="./PersonalData" aria-current="@Current("data")">@Icon("data")<span>@Localizer["My data"]</span></a>
                 }
                 else
                 {
-                    <a class="st-account__link" href="~/Admin">@Localizer["Administration"]</a>
+                    <a class="st-account__link" href="~/Admin">@Icon("admin")<span>@Localizer["Administration"]</span></a>
                 }
             </nav>
         </aside>
@@ -41,6 +52,14 @@
     </div>
 </div>
 @section Scripts {
+    <script>
+        // Barre d'onglets défilante (téléphone) : garder l'onglet courant visible sans déplacer le focus
+        (function () {
+            var nav = document.querySelector("[data-st-account-nav]");
+            var current = nav && nav.querySelector("[aria-current]");
+            if (nav && current && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = current.offsetLeft - nav.offsetLeft - 8;
+        })();
+    </script>
     <script src="~/js/pages/auth.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 }

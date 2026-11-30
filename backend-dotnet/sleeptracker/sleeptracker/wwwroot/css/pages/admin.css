@@ -3,45 +3,173 @@
    dans une carte, pastilles de statut. Composants partagés par toutes les listes admin. */
 .st-admin { padding-block: clamp(1rem, 3vw, 2rem) 3rem; }
 
-/* ---------- Navigation ---------- */
-.st-admin__nav { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: thin; margin-inline: -.25rem; padding: .25rem; }
+/* ---------- Navigation (barre latérale carte, unifiée avec « Mon compte ») ---------- */
+.st-admin__nav {
+    display: flex;
+    gap: .375rem;
+    padding: .5rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+}
 .st-admin__link {
-    display: inline-flex; align-items: center; gap: .6rem; flex: 0 0 auto;
-    min-height: var(--st-touch); padding: .55rem .85rem;
-    border-radius: var(--st-radius-control); color: var(--st-muted);
-    font-weight: 500; text-decoration: none; white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    flex: 0 0 auto;
+    min-height: var(--st-touch);
+    padding: .6rem .9rem;
+    border-radius: var(--st-radius-control);
+    color: var(--st-muted);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease;
 }
 .st-admin__link svg { flex: 0 0 20px; }
 .st-admin__link:hover { background: var(--st-soft); color: var(--bs-body-color); }
-.st-admin__link[aria-current] { background: var(--st-card-bg); color: var(--bs-body-color); font-weight: 600; box-shadow: var(--st-card-shadow); }
-.st-admin__link[aria-current] svg { color: var(--st-brand-strong); }
-[data-bs-theme="dark"] .st-admin__link[aria-current] svg { color: var(--bs-link-color); }
+.st-admin__link[aria-current] {
+    background: var(--st-brand-strong);
+    color: var(--st-on-brand);
+    font-weight: 600;
+}
+.st-admin__link[aria-current]:hover {
+    background: var(--st-brand-strong-hover);
+    color: var(--st-on-brand);
+}
 .st-admin__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 @media (min-width: 992px) {
     .st-admin__aside { position: sticky; top: 5.5rem; align-self: flex-start; }
-    .st-admin__nav { flex-direction: column; overflow: visible; margin: 0; padding: 0; }
-    .st-admin__link { white-space: normal; }
+    .st-admin__nav { flex-direction: column; gap: .25rem; padding: .625rem; overflow: visible; }
+    .st-admin__link { width: 100%; white-space: normal; }
 }
 
 /* ---------- En-tête de page ---------- */
 .st-admin__content { min-width: 0; }
 .st-admin__head { margin-bottom: 1.5rem; }
 .st-admin__title { margin: 0; font-family: var(--st-font-brand); font-size: clamp(1.5rem, 1.25rem + .8vw, 1.85rem); font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
-.st-admin__intro { color: var(--st-muted); margin: .5rem 0 0; max-width: 42rem; overflow-wrap: anywhere; }
+.st-admin__intro { color: var(--st-muted); margin: .5rem 0 0; max-width: 56rem; overflow-wrap: anywhere; }
 .st-admin__back { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; min-height: var(--st-touch); margin-bottom: .25rem; color: var(--st-muted); text-decoration: none; overflow-wrap: anywhere; }
 .st-admin__back:hover { color: var(--bs-body-color); text-decoration: underline; text-underline-offset: .2em; }
 .st-admin__back:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 
-/* ---------- Vue d'ensemble ---------- */
-.st-admin__metric { height: 100%; padding: var(--st-card-pad); border-radius: var(--st-card-radius); background: var(--st-card-bg); box-shadow: var(--st-card-shadow); }
+/* ---------- Vue d'ensemble, files d'attente et activité ---------- */
+.st-admin__metric {
+    height: 100%;
+    padding: var(--st-card-pad);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    background: var(--st-card-bg);
+    box-shadow: var(--st-card-shadow);
+}
 .st-admin__metric h2 { font-size: 1rem; font-weight: 600; margin: 0; }
 .st-admin__metric .st-admin__number { color: var(--bs-body-color); font-family: var(--st-font); font-size: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin-block: .75rem; overflow-wrap: anywhere; }
 .st-admin__metric p { color: var(--st-muted); font-size: .875rem; margin: 0; }
 
+.st-admin__section-block { margin-top: var(--st-gap); }
+.st-admin__section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin-bottom: .85rem;
+}
+.st-admin__section-head a { font-weight: 600; font-size: .925rem; text-decoration: none; }
+.st-admin__section-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.st-admin__section-head a:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; border-radius: 6px; }
+
+.st-admin__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 1rem;
+}
+.st-admin__panel {
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+    padding: var(--st-card-pad);
+}
+.st-admin__quick {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    height: 100%;
+    padding: 1.15rem 1.25rem;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+    color: var(--bs-body-color);
+    text-decoration: none;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+.st-admin__quick:hover {
+    background: var(--st-soft);
+    border-color: var(--bs-link-color);
+    color: var(--bs-body-color);
+}
+.st-admin__quick:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+.st-admin__quick-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    font-weight: 600;
+}
+.st-admin__quick-count {
+    font-family: var(--st-font);
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    color: var(--bs-body-color);
+}
+.st-admin__quick-meta { margin: 0; font-size: .875rem; color: var(--st-muted); }
+
+.st-admin__feed { list-style: none; margin: 0; padding: 0; }
+.st-admin__feed-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .35rem 1rem;
+    padding: .75rem 0;
+    border-top: 1px solid var(--bs-border-color);
+    font-variant-numeric: tabular-nums;
+}
+.st-admin__feed-item:first-child { border-top: 0; padding-top: 0; }
+.st-admin__feed-item:last-child { padding-bottom: 0; }
+
+.st-admin__kv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.75rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+}
+.st-admin__kv > div { display: flex; flex-direction: column; gap: .15rem; }
+.st-admin__kv dt { font-size: .825rem; font-weight: 600; color: var(--st-muted); }
+.st-admin__kv dd { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--bs-body-color); }
+
 /* ---------- Liste : carte, barre d'outils, tableau dense, pagination ---------- */
-.st-admin__card { background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); overflow-x: auto; }
+.st-admin__card {
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+    overflow-x: auto;
+}
 .st-admin__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--st-control-border); }
-.st-admin__toolbar .form-control { border-color: var(--st-control-border); min-height: var(--st-control-h); }
+.st-admin__toolbar .form-control,
+.st-admin__toolbar .form-select { border-color: var(--st-control-border); min-height: var(--st-control-h); }
+.st-admin__filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.st-admin__filters .form-select { width: auto; min-width: 10rem; max-width: 100%; }
 .st-admin__search { flex: 1 1 16rem; display: flex; flex-wrap: wrap; gap: .5rem; }
 .st-admin__search .form-control { flex: 1 1 10rem; min-width: 0; }
 .st-admin__count, .st-admin__hint { color: var(--st-muted); font-size: .875rem; margin: 0; font-variant-numeric: tabular-nums; }
@@ -129,4 +257,8 @@
 @media (min-width: 1200px) {
     .st-admin__row-actions { flex-wrap: nowrap; }
     .st-admin__table time { white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .st-admin__link,
+    .st-admin__quick { transition: none; }
 }
