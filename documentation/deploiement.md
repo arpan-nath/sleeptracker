@@ -105,3 +105,7 @@ curl http://localhost:8080/health
 ## Candidatures et CV privés (#41)
 
 Appliquer la migration `20261129042631_CandidaturesRedacteurs` avant de lancer cette version. Les CV en attente occupent de l'espace dans SQL Server et ses sauvegardes ; aucun répertoire public de fichiers n'est nécessaire. `WriterApplications__MaxCvSizeMb` configure leur taille maximale (5 Mio par défaut, de 1 à 100). Prévoir côté proxy la limite plus 128 Kio pour le multipart. La décision efface le PDF de la base active ; les sauvegardes suivent leur propre politique de rétention. Voir [candidatures-redacteurs.md](candidatures-redacteurs.md).
+
+## Nouvelle candidature après un refus (#65)
+
+Appliquer le bundle de migrations à jour, qui contient `20261130211102_CandidaturesRedacteurApresRefus`, **avant** de déployer cette version : elle remplace l'index unique sur `WriterApplications.UserId` par un index simple et un index unique filtré sur les candidatures en attente. Sans elle, une deuxième candidature après un refus est rejetée par l'ancien index (erreur 500). `WriterApplications__ReapplyDelayDays` (14 jours par défaut, de 0 à 365) et `WriterApplications__MaxApplications` (5 par défaut, de 1 à 20) se configurent comme les autres options ; une valeur hors bornes bloque le démarrage.

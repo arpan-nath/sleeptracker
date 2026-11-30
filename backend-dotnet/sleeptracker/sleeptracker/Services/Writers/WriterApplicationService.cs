@@ -17,10 +17,19 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
         db.WriterApplications.Count(o=>o.UserId==a.UserId && (o.SubmittedAt<a.SubmittedAt || (o.SubmittedAt==a.SubmittedAt && o.Id<=a.Id))));
     public Task<WriterApplicationDto?> GetMineAsync(string userId, CancellationToken ct = default) =>
         db.WriterApplications.AsNoTracking().Where(a=>a.UserId==userId).OrderByDescending(a=>a.SubmittedAt).ThenByDescending(a=>a.Id).Select(Projection).FirstOrDefaultAsync(ct);
-    /// <summary>Règles de #65 dans l'ordre : compte actif, déjà rédacteur, candidature en attente, limite, délai après refus.</summary>
-    public async Task<WriterApplicationEligibilityDto> GetEligibilityAsync(string userId, CancellationToken ct = default)
+    public async Task<WriterApplicationEligibilityDto> GetEligibilityAsync(string userId, CancellationToken ct = default) =>
+        await EligibilityAsync(userId,await HistoryAsync(userId,ct),ct);
+    /// <summary>Dernière candidature et admissibilité tirées de la même lecture de l'historique : la page ne mélange pas deux états.</summary>
+    public async Task<(WriterApplicationDto? Latest, WriterApplicationEligibilityDto Eligibility)> GetMineWithEligibilityAsync(string userId, CancellationToken ct = default)
     {
-        var history=await db.WriterApplications.AsNoTracking().Where(a=>a.UserId==userId).OrderBy(a=>a.SubmittedAt).ThenBy(a=>a.Id).Select(a=>new{a.Status,a.DecidedAt}).ToListAsync(ct);
+        var history=await HistoryAsync(userId,ct);
+        return (history.Count>0 ? history[^1] : null, await EligibilityAsync(userId,history,ct));
+    }
+    private Task<List<WriterApplicationDto>> HistoryAsync(string userId,CancellationToken ct) =>
+        db.WriterApplications.AsNoTracking().Where(a=>a.UserId==userId).OrderBy(a=>a.SubmittedAt).ThenBy(a=>a.Id).Select(Projection).ToListAsync(ct);
+    /// <summary>Règles de #65 dans l'ordre : compte actif, déjà rédacteur, candidature en attente, limite, délai après refus.</summary>
+    private async Task<WriterApplicationEligibilityDto> EligibilityAsync(string userId,IReadOnlyList<WriterApplicationDto> history,CancellationToken ct)
+    {
         var count=history.Count;var remaining=Math.Max(0,options.Value.MaxApplications-count);
         var lastRejection=history.Where(a=>a.Status==WriterApplicationStatus.Rejected && a.DecidedAt is not null).Max(a=>a.DecidedAt);
         DateTime? reapplyAt=lastRejection is { } decided ? DateTime.SpecifyKind(decided,DateTimeKind.Utc).AddDays(options.Value.ReapplyDelayDays) : null;
@@ -73,6 +82,9 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
         { return Error("Cv","Choose a valid, unencrypted PDF CV."); }
         // Admissibilité relue et insertion dans la même transaction sérialisable : une décision prise pendant
         // la lecture du PDF (refus, acceptation) ne peut pas faire passer une candidature hors délai ou hors limite.
+        // Deux envois simultanés peuvent s'interbloquer sous Serializable (SQL Server, erreur 1205) : la transaction
+        // perdante est rejouée et voit alors la candidature gagnante (AlreadySubmitted).
+        for(var attempt=1;;attempt++)
         try
         {
             return await db.Database.CreateExecutionStrategy().ExecuteAsync<SaveResult<WriterApplicationResult>>(async()=>
@@ -85,6 +97,7 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
                 return WriterApplicationResult.Saved;
             });
         }
+        catch(Exception ex) when(attempt<3 && IsDeadlock(ex)) { db.ChangeTracker.Clear(); }
         catch(DbUpdateException)
         {
             db.ChangeTracker.Clear();
@@ -127,4 +140,10 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
         });
     }
     private static SaveResult<WriterApplicationResult> Error(string field,string message) => new(WriterApplicationResult.InvalidInput,[new(field,"invalid",message)]);
+    /// <summary>Victime d'interblocage SQL Server (1205), où qu'elle apparaisse dans la chaîne d'exceptions.</summary>
+    internal static bool IsDeadlock(Exception? ex)
+    {
+        for(var e=ex;e is not null;e=e.InnerException) if(e is Microsoft.Data.SqlClient.SqlException { Number: 1205 }) return true;
+        return false;
+    }
 }

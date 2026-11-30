@@ -42,7 +42,10 @@ public sealed class WriterApplicationsController(IWriterApplicationService appli
         Response.StatusCode=400;
         return View("Index",await ModelAsync(motivation ?? "",ct));
     }
-    private async Task<WriterApplicationViewModel> ModelAsync(string motivation,CancellationToken ct) =>
-        new(await applications.GetMineAsync(UserId,ct),await applications.IsWriterAsync(UserId,ct),options.Value.MaxCvSizeMb,motivation,
-            await applications.GetEligibilityAsync(UserId,ct));
+    private async Task<WriterApplicationViewModel> ModelAsync(string motivation,CancellationToken ct)
+    {
+        // Statut affiché et admissibilité issus de la même lecture (#65)
+        var (latest,eligibility)=await applications.GetMineWithEligibilityAsync(UserId,ct);
+        return new(latest,await applications.IsWriterAsync(UserId,ct),options.Value.MaxCvSizeMb,motivation,eligibility);
+    }
 }
