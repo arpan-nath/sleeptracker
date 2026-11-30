@@ -22,23 +22,23 @@
     {
         <section class="st-admin__card" aria-label="@Localizer["Manage equipment"]">
             <div class="st-admin__toolbar"><p class="st-admin__hint" id="clicks-help">@Localizer["Clicks count visits to merchant links through SleepTrack, not unique visitors or purchases."]</p></div>
-            <table class="st-admin__table" aria-describedby="clicks-help">
-                <thead><tr>
-                    <th scope="col">@Localizer["Product"]</th>
-                    <th scope="col">@Localizer["Category"]</th>
-                    <th scope="col" class="st-admin__num">@Localizer["Display order"]</th>
-                    <th scope="col" class="st-admin__num">@Localizer["Total clicks"]</th>
-                    <th scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
+            <table class="st-admin__table" role="table" aria-describedby="clicks-help">
+                <thead role="rowgroup"><tr role="row">
+                    <th role="columnheader" scope="col">@Localizer["Product"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Category"]</th>
+                    <th role="columnheader" scope="col" class="st-admin__num">@Localizer["Display order"]</th>
+                    <th role="columnheader" scope="col" class="st-admin__num">@Localizer["Total clicks"]</th>
+                    <th role="columnheader" scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
                 </tr></thead>
-                <tbody>
+                <tbody role="rowgroup">
                 @foreach (var product in Model)
                 {
-                    <tr>
-                        <td><span class="st-admin__name">@product.Name</span></td>
-                        <td><span class="visually-hidden">@Localizer["Category"]: </span>@Localizer[product.CategoryName]</td>
-                        <td class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Display order"]: </span>@product.DisplayOrder</td>
-                        <td class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Total clicks"]: </span>@product.AffiliateClickCount.ToString("N0")</td>
-                        <td class="st-admin__cell-actions">
+                    <tr role="row">
+                        <td role="cell"><span class="st-admin__name">@product.Name</span></td>
+                        <td role="cell"><span class="visually-hidden">@Localizer["Category"]: </span>@Localizer[product.CategoryName]</td>
+                        <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Display order"]: </span>@product.DisplayOrder</td>
+                        <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Total clicks"]: </span>@product.AffiliateClickCount.ToString("N0")</td>
+                        <td role="cell" class="st-admin__cell-actions">
                             <div class="st-admin__row-actions">
                                 <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@product.Id" aria-label="@Localizer["Edit {0}", product.Name]">@Localizer["Edit"]</a>
                                 <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@product.Id" aria-label="@Localizer["Delete {0}", product.Name]">@Localizer["Delete"]</a>

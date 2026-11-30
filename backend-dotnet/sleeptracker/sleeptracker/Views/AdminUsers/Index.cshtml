@@ -26,26 +26,26 @@
         }
         else
         {
-            <table class="st-admin__table">
-                <thead><tr>
-                    <th scope="col">@Localizer["Email"]</th>
-                    <th scope="col">@Localizer["Status"]</th>
-                    <th scope="col">@Localizer["Roles"]</th>
-                    <th scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
+            <table class="st-admin__table" role="table">
+                <thead role="rowgroup"><tr role="row">
+                    <th role="columnheader" scope="col">@Localizer["Email"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Status"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Roles"]</th>
+                    <th role="columnheader" scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
                 </tr></thead>
-                <tbody>
+                <tbody role="rowgroup">
                 @foreach (var user in Model.Users)
                 {
                     var active = user.Status == sleeptracker.Enums.AccountStatus.Active;
-                    <tr>
-                        <td><span class="st-admin__name">@user.Email</span></td>
-                        <td><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @(active ? "st-chip--ok" : "st-chip--danger")"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[user.Status.ToString()]</span></td>
-                        <td>
+                    <tr role="row">
+                        <td role="cell"><span class="st-admin__name">@user.Email</span></td>
+                        <td role="cell"><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @(active ? "st-chip--ok" : "st-chip--danger")"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[user.Status.ToString()]</span></td>
+                        <td role="cell">
                             <span class="visually-hidden">@Localizer["Roles"]: </span>
                             @if (user.Roles.Count == 0) { <span class="st-admin__sub">@Localizer["No roles"]</span> }
                             @foreach (var role in user.Roles) { <span class="st-chip st-chip--outline">@Localizer[role]</span> }
                         </td>
-                        <td class="st-admin__cell-actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@user.Id" aria-label="@Localizer["Manage {0}", user.Email]">@Localizer["Manage"]</a></td>
+                        <td role="cell" class="st-admin__cell-actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@user.Id" aria-label="@Localizer["Manage {0}", user.Email]">@Localizer["Manage"]</a></td>
                     </tr>
                 }
                 </tbody>

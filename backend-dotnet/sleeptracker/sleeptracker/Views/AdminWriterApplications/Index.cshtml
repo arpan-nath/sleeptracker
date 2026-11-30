@@ -16,14 +16,14 @@
     else
     {
         <section class="st-admin__card" aria-label="@Localizer["Writer applications"]">
-            <table class="st-admin__table">
-                <thead><tr>
-                    <th scope="col">@Localizer["Email"]</th>
-                    <th scope="col">@Localizer["Status"]</th>
-                    <th scope="col">@Localizer["Submitted on"]</th>
-                    <th scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
+            <table class="st-admin__table" role="table">
+                <thead role="rowgroup"><tr role="row">
+                    <th role="columnheader" scope="col">@Localizer["Email"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Status"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Submitted on"]</th>
+                    <th role="columnheader" scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
                 </tr></thead>
-                <tbody>
+                <tbody role="rowgroup">
                 @foreach (var application in Model.Applications)
                 {
                     var chip = application.Status switch
@@ -32,11 +32,11 @@
                         sleeptracker.Enums.WriterApplicationStatus.Accepted => "st-chip--ok",
                         _ => "st-chip--danger"
                     };
-                    <tr>
-                        <td><span class="st-admin__name">@application.Email</span></td>
-                        <td><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[application.Status.ToString()]</span></td>
-                        <td><span class="st-admin__mlabel">@Localizer["Submitted on"]: </span><time datetime="@application.SubmittedAt.ToString("O")">@application.SubmittedAt.ToString("g") @Localizer["UTC"]</time></td>
-                        <td class="st-admin__cell-actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@application.Id" aria-label="@Localizer["Review application from {0}",application.Email]">@Localizer["Review application"]</a></td>
+                    <tr role="row">
+                        <td role="cell"><span class="st-admin__name">@application.Email</span></td>
+                        <td role="cell"><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[application.Status.ToString()]</span></td>
+                        <td role="cell"><span class="st-admin__mlabel">@Localizer["Submitted on"]: </span><time datetime="@application.SubmittedAt.ToString("O")">@application.SubmittedAt.ToString("g") @Localizer["UTC"]</time></td>
+                        <td role="cell" class="st-admin__cell-actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@application.Id" aria-label="@Localizer["Review application from {0}",application.Email]">@Localizer["Review application"]</a></td>
                     </tr>
                 }
                 </tbody>

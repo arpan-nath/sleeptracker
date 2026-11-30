@@ -201,7 +201,7 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         using var admin = await Login("AdminUtilisateur");
         var html = await admin.GetStringAsync("/Admin/Users");
         Assert.Contains("<table class=\"st-admin__table\"", html);
-        Assert.Contains("<th scope=\"col\">Courriel</th>", html);
+        Assert.Contains("<th role=\"columnheader\" scope=\"col\">Courriel</th>", html);
         Assert.Contains("st-chip st-chip--ok", html);
     }
 }

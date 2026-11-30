@@ -21,7 +21,7 @@
 <div class="container-xxl st-admin">
     <div class="row g-4">
         <aside class="col-12 col-lg-3 st-admin__aside">
-            <nav class="st-admin__nav" aria-label="@Localizer["Administration navigation"]">
+            <nav class="st-admin__nav" data-st-admin-nav aria-label="@Localizer["Administration navigation"]">
                 <a class="st-admin__link" asp-controller="Admin" asp-action="Index" aria-current="@(controller == "Admin" ? "page" : null)">@Icon("Admin")<span>@Localizer["Overview"]</span></a>
                 @if (sleeptracker.Services.AdminArticleAccess.IsAllowed(User))
                 {
@@ -47,5 +47,13 @@
     </div>
 </div>
 @section Scripts {
+    <script>
+        // Barre d'onglets défilante (téléphone) : garder l'onglet courant visible, sans toucher au focus ni au défilement vertical
+        (function () {
+            var nav = document.querySelector("[data-st-admin-nav]");
+            var current = nav && nav.querySelector("[aria-current]");
+            if (nav && current && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = current.offsetLeft - nav.offsetLeft - 8;
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 }

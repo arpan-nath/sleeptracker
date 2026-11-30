@@ -28,14 +28,14 @@
     else
     {
         <section class="st-admin__card" aria-label="@Localizer["Manage articles"]">
-            <table class="st-admin__table">
-                <thead><tr>
-                    <th scope="col">@Localizer["Title"]</th>
-                    <th scope="col">@Localizer["Status"]</th>
-                    <th scope="col">@Localizer["Publication date (UTC)"]</th>
-                    <th scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
+            <table class="st-admin__table" role="table">
+                <thead role="rowgroup"><tr role="row">
+                    <th role="columnheader" scope="col">@Localizer["Title"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Status"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Publication date (UTC)"]</th>
+                    <th role="columnheader" scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
                 </tr></thead>
-                <tbody>
+                <tbody role="rowgroup">
                 @foreach (var article in Model.Articles)
                 {
                     var published = article.Status == sleeptracker.Enums.ArticleStatus.Published && article.PublishedAt is { } date && date <= Model.UtcNow;
@@ -44,16 +44,16 @@
                     var chip = published ? "st-chip--ok"
                         : article.Status == sleeptracker.Enums.ArticleStatus.Rejected ? "st-chip--danger"
                         : article.RequiresReview || statusKey == "Scheduled" ? "st-chip--pending" : "";
-                    <tr>
-                        <td><span class="st-admin__name">@article.Title</span><span class="st-admin__sub">@article.Slug</span></td>
-                        <td><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[statusKey]</span></td>
-                        <td>
+                    <tr role="row">
+                        <td role="cell"><span class="st-admin__name">@article.Title</span><span class="st-admin__sub">@article.Slug</span></td>
+                        <td role="cell"><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[statusKey]</span></td>
+                        <td role="cell">
                             @if (article.PublishedAt is { } publication)
                             {
                                 <span class="st-admin__mlabel">@Localizer["Publication date (UTC)"]: </span><time datetime="@publication.ToString("O")">@publication.ToString("g")</time>
                             }
                         </td>
-                        <td class="st-admin__cell-actions">
+                        <td role="cell" class="st-admin__cell-actions">
                             <div class="st-admin__row-actions">
                                 <a class="btn btn-st-ghost" asp-action="@(article.RequiresReview ? "Review" : "Edit")" asp-route-id="@article.Id" aria-label="@Localizer[article.RequiresReview ? "Review {0}" : "Edit {0}", article.Title]">@Localizer[article.RequiresReview ? "Review article" : "Edit"]</a>
                                 @if (!article.RequiresReview || published)
