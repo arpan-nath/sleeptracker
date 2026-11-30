@@ -74,4 +74,39 @@ Un événement créé isolément avec `stripe trigger checkout.session.completed
 
 Les tests automatisés utilisent SQLite et des appels Stripe simulés. Ils vérifient aussi de vraies signatures HMAC via le SDK, le corps brut transmis par le contrôleur, les refus HTTP, le rejeu et le rollback du crédit. Ils ne remplacent pas le parcours réel avec Stripe et la vérification de concurrence sur SQL Server.
 
+## Validation de l’issue #68 (2026-11-29)
+
+Environnement : SDK `Stripe.net` 53.2.0, API `2026-11-18.endive`, application en `Development` sur la base SQL Server Docker, compte de démonstration du seeder.
+
+### Vérifié sans compte Stripe
+
+Webhook envoyé à l’application lancée (`POST /payments/stripe/webhook`), avec un secret `whsec_` de test passé en variable d’environnement `Stripe__WebhookSecret` pour cette seule exécution, et des signatures HMAC calculées localement :
+
+| Cas | Réponse |
+| --- | --- |
+| Sans en-tête `Stripe-Signature` | 400 |
+| Signature calculée avec un autre secret | 400 |
+| Horodatage de plus de 5 minutes | 400 |
+| Corps modifié après la signature | 400 |
+| Version d’API différente de celle du SDK | 400 |
+| Événement `livemode=true` | 400 |
+| Événement d’un autre type (`payment_intent.created`) | 200, sans effet |
+| `checkout.session.completed` non payé | 200, sans effet |
+| `checkout.session.completed` payé, session inconnue | 503 (relivraison) |
+| Corps de plus de 1 Mio | 413 |
+
+Page `/Credits` sans configuration Stripe : message « achats temporairement indisponibles », bouton d’achat désactivé, solde et historique affichés. Retour `?payment=canceled` : message de retour, solde inchangé. La suite automatisée (`PaymentServiceTests`, `PaymentsControllerTests`, `StripeCheckoutGatewayTests`) couvre aussi le crédit unique, le rejeu, l’expiration, le paiement incohérent et l’annulation de la transaction.
+
+La version d’API compte : `EventUtility.ConstructEvent` refuse un événement dont `api_version` diffère de celle du SDK, même bien signé. La destination webhook (ou `stripe listen`) doit donc utiliser `2026-11-18.endive`.
+
+### Reste à faire avec les clés de test
+
+Pas encore fait, faute de clé `sk_test_` et de CLI Stripe sur le poste. À suivre dans un navigateur ordinaire, selon « Vérification avec Stripe » ci-dessus :
+
+- [ ] Achat avec `4242 4242 4242 4242` : webhook 200, commande `Completed`, `Purchase` +30, solde +30, historique.
+- [ ] Carte refusée `4000 0000 0000 0002` : erreur affichée par Stripe, aucun crédit, commande `Pending`.
+- [ ] Abandon (retour `CancelUrl`) : aucun crédit ; à l’expiration, commande `Canceled`.
+- [ ] Relivraison de l’événement depuis Stripe (`stripe events resend <evt_…>`) : aucun crédit supplémentaire.
+- [ ] Cause du formulaire de paiement absent lors de l’audit : non établie. La page Checkout est hébergée par Stripe ; ni la CSP ni le code de l’application ne s’y appliquent. Hypothèse principale : navigateur automatisé bloqué par Stripe. À confirmer dans un navigateur ordinaire ; si le formulaire manque aussi, ouvrir un ticket de bogue.
+
 Références : [exécution après paiement](https://docs.stripe.com/checkout/fulfillment.md?ui=full-page), [signatures et relivraisons](https://docs.stripe.com/events/manage-webhook-endpoints), [version d’API du SDK](https://github.com/stripe/stripe-dotnet/blob/v53.2.0/src/Stripe.net/Constants/ApiVersion.cs).
