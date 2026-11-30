@@ -1964,4 +1964,22 @@
   <data name="Read the privacy policy" xml:space="preserve"><value>Lire la politique de confidentialité</value></data>
   <data name="opens in a new tab" xml:space="preserve"><value>s’ouvre dans un nouvel onglet</value></data>
   <data name="Account security" xml:space="preserve"><value>Sécurité du compte</value></data>
+  <data name="Email" xml:space="preserve"><value>Courriel</value></data>
+  <data name="Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Title" xml:space="preserve"><value>Titre</value></data>
+  <data name="Product" xml:space="preserve"><value>Produit</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Manage" xml:space="preserve"><value>Gérer</value></data>
+  <data name="Assigned" xml:space="preserve"><value>Attribué</value></data>
+  <data name="Assign" xml:space="preserve"><value>Attribuer</value></data>
+  <data name="Remove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="Confirmation required" xml:space="preserve"><value>Confirmation requise</value></data>
+  <data name="Assign the {0} role?" xml:space="preserve"><value>Attribuer le rôle {0} ?</value></data>
+  <data name="The account {0} will receive this administrator role." xml:space="preserve"><value>Le compte {0} recevra ce rôle d’administration.</value></data>
+  <data name="It will be able to manage every administration area and every role, including Super administrator." xml:space="preserve"><value>Il pourra gérer toutes les sections de l’administration et tous les rôles, y compris Super administrateur.</value></data>
+  <data name="It will be able to manage accounts and assign or remove the specialized administrator roles." xml:space="preserve"><value>Il pourra gérer les comptes et attribuer ou retirer les rôles d’administration spécialisés.</value></data>
+  <data name="It will no longer have access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Il n’aura plus accès à l’espace usager (suivi du sommeil, rapports, crédits).</value></data>
+  <data name="Its open sessions will end and it must sign in again." xml:space="preserve"><value>Ses sessions ouvertes seront fermées et il devra se reconnecter.</value></data>
+  <data name="The change is recorded." xml:space="preserve"><value>Le changement est journalisé.</value></data>
+  <data name="Assign {0}" xml:space="preserve"><value>Attribuer {0}</value></data>
 </root>

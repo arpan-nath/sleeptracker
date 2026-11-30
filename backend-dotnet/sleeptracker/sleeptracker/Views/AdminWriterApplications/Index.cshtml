@@ -6,22 +6,48 @@
     string PageUrl(int page) => Url.Action("Index") + "?page=" + page.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 @section Styles { <link rel="stylesheet" href="~/css/pages/writer-applications.css" asp-append-version="true" /> }
-<div class="st-writer"><header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Writer applications"]</h1>
-<p class="st-admin__intro">@Localizer["Review motivations and private CVs. Pending applications appear first."]</p></header>
-@if(Model.Applications.Count==0) { <p class="st-writer__panel">@Localizer["No writer applications yet."]</p> }
-else
-{
-    <ul class="list-unstyled">
-    @foreach(var application in Model.Applications)
+<div class="st-writer">
+    <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Writer applications"]</h1>
+        <p class="st-admin__intro">@Localizer["Review motivations and private CVs. Pending applications appear first."]</p></header>
+    @if (Model.Applications.Count == 0)
     {
-        <li class="st-writer__row"><h2 class="st-writer__heading"><a asp-action="Details" asp-route-id="@application.Id">@application.Email</a></h2>
-        <p>@Localizer[application.Status.ToString()]</p><p class="st-writer__meta">@Localizer["Submitted on"]: <time datetime="@application.SubmittedAt.ToString("O")">@application.SubmittedAt.ToString("g") @Localizer["UTC"]</time></p>
-        <a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@application.Id" aria-label="@Localizer["Review application from {0}",application.Email]">@Localizer["Review application"]</a></li>
+        <p class="st-writer__panel">@Localizer["No writer applications yet."]</p>
     }
-    </ul>
-}
-<nav class="st-writer__actions mt-4" aria-label="@Localizer["Pagination"]">
-@if(Model.Page>1) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
-<span>@Localizer["Page {0} of {1}",Model.Page,Model.PageCount]</span>
-@if(Model.Page<Model.PageCount) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
-</nav></div>
+    else
+    {
+        <section class="st-admin__card" aria-label="@Localizer["Writer applications"]">
+            <table class="st-admin__table">
+                <thead><tr>
+                    <th scope="col">@Localizer["Email"]</th>
+                    <th scope="col">@Localizer["Status"]</th>
+                    <th scope="col">@Localizer["Submitted on"]</th>
+                    <th scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
+                </tr></thead>
+                <tbody>
+                @foreach (var application in Model.Applications)
+                {
+                    var chip = application.Status switch
+                    {
+                        sleeptracker.Enums.WriterApplicationStatus.Pending => "st-chip--pending",
+                        sleeptracker.Enums.WriterApplicationStatus.Accepted => "st-chip--ok",
+                        _ => "st-chip--danger"
+                    };
+                    <tr>
+                        <td><span class="st-admin__name">@application.Email</span></td>
+                        <td><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[application.Status.ToString()]</span></td>
+                        <td><span class="st-admin__mlabel">@Localizer["Submitted on"]: </span><time datetime="@application.SubmittedAt.ToString("O")">@application.SubmittedAt.ToString("g") @Localizer["UTC"]</time></td>
+                        <td class="st-admin__cell-actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@application.Id" aria-label="@Localizer["Review application from {0}",application.Email]">@Localizer["Review application"]</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            <nav class="st-admin__pager" aria-label="@Localizer["Pagination"]">
+                <span class="st-admin__count">@Localizer["Page {0} of {1}",Model.Page,Model.PageCount]</span>
+                <div class="st-admin__pager-links">
+                    @if(Model.Page>1) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
+                    @if(Model.Page<Model.PageCount) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
+                </div>
+            </nav>
+        </section>
+    }
+</div>

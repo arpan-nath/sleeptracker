@@ -1,19 +1,117 @@
-/* Administration : mêmes tokens et cartes que le tableau de bord. */
-.st-admin { padding-block: clamp(1.5rem, 4vw, 2.5rem) 3rem; }
-.st-admin__nav { display: flex; flex-wrap: wrap; gap: .5rem; }
-.st-admin__link { display: block; padding: .85rem 1rem; color: var(--st-brand-strong); border-radius: var(--st-card-radius); text-decoration: none; min-height: var(--st-touch); }
-.st-admin__link:hover { text-decoration: underline; }
-.st-admin__link[aria-current] { background: var(--st-soft); color: var(--bs-body-color); font-weight: 700; }
+/* Administration : mêmes tokens et cartes que le tableau de bord.
+   #74 : navigation avec icônes (collante sur ordinateur, défilante sur téléphone), listes denses en tableau
+   dans une carte, pastilles de statut. Composants partagés par toutes les listes admin. */
+.st-admin { padding-block: clamp(1rem, 3vw, 2rem) 3rem; }
+
+/* ---------- Navigation ---------- */
+.st-admin__nav { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: thin; margin-inline: -.25rem; padding: .25rem; }
+.st-admin__link {
+    display: inline-flex; align-items: center; gap: .6rem; flex: 0 0 auto;
+    min-height: var(--st-touch); padding: .55rem .85rem;
+    border-radius: var(--st-radius-control); color: var(--st-muted);
+    font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.st-admin__link svg { flex: 0 0 20px; }
+.st-admin__link:hover { background: var(--st-soft); color: var(--bs-body-color); }
+.st-admin__link[aria-current] { background: var(--st-card-bg); color: var(--bs-body-color); font-weight: 600; box-shadow: var(--st-card-shadow); }
+.st-admin__link[aria-current] svg { color: var(--st-brand-strong); }
+[data-bs-theme="dark"] .st-admin__link[aria-current] svg { color: var(--bs-link-color); }
+.st-admin__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+@media (min-width: 992px) {
+    .st-admin__aside { position: sticky; top: 5.5rem; align-self: flex-start; }
+    .st-admin__nav { flex-direction: column; overflow: visible; margin: 0; padding: 0; }
+    .st-admin__link { white-space: normal; }
+}
+
+/* ---------- En-tête de page ---------- */
 .st-admin__content { min-width: 0; }
-.st-admin__head { margin-bottom: 2rem; }
-.st-admin__title { margin: 0; font-family: var(--st-font-brand); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 700; text-wrap: balance; }
-.st-admin__intro { color: var(--st-muted); margin: .75rem 0 0; max-width: 42rem; }
+.st-admin__head { margin-bottom: 1.5rem; }
+.st-admin__title { margin: 0; font-family: var(--st-font-brand); font-size: clamp(1.5rem, 1.25rem + .8vw, 1.85rem); font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
+.st-admin__intro { color: var(--st-muted); margin: .5rem 0 0; max-width: 42rem; }
+.st-admin__back { display: inline-flex; align-items: center; gap: .35rem; min-height: var(--st-touch); margin-bottom: .25rem; color: var(--st-muted); text-decoration: none; }
+.st-admin__back:hover { color: var(--bs-body-color); text-decoration: underline; text-underline-offset: .2em; }
+.st-admin__back:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+
+/* ---------- Vue d'ensemble ---------- */
 .st-admin__metric { height: 100%; padding: var(--st-card-pad); border-radius: var(--st-card-radius); background: var(--st-card-bg); box-shadow: var(--st-card-shadow); }
 .st-admin__metric h2 { font-size: 1rem; font-weight: 600; margin: 0; }
 .st-admin__metric .st-admin__number { color: var(--bs-body-color); font-family: var(--st-font); font-size: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin-block: .75rem; overflow-wrap: anywhere; }
 .st-admin__metric p { color: var(--st-muted); font-size: .875rem; margin: 0; }
-@media (min-width: 992px) { .st-admin__nav { flex-direction: column; } }
 
-[data-bs-theme="dark"] .st-admin__link { color: var(--bs-link-color); }
-[data-bs-theme="dark"] .st-admin__link[aria-current] { color: var(--bs-body-color); }
-.st-admin__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 3px; }
+/* ---------- Liste : carte, barre d'outils, tableau dense, pagination ---------- */
+.st-admin__card { background: var(--st-card-bg); border-radius: var(--st-card-radius); box-shadow: var(--st-card-shadow); overflow: hidden; }
+.st-admin__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--st-control-border); }
+.st-admin__toolbar .form-control { border-color: var(--st-control-border); min-height: var(--st-control-h); }
+.st-admin__search { flex: 1 1 16rem; display: flex; gap: .5rem; }
+.st-admin__count, .st-admin__hint { color: var(--st-muted); font-size: .875rem; margin: 0; font-variant-numeric: tabular-nums; }
+
+.st-admin__table { width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.st-admin__table th {
+    padding: .6rem 1.25rem; text-align: start; background: var(--st-soft);
+    color: var(--st-muted); font-size: .8rem; font-weight: 600;
+}
+.st-admin__table td { padding: .6rem 1.25rem; border-top: 1px solid var(--st-control-border); vertical-align: middle; }
+.st-admin__table tbody tr:first-child td { border-top: 0; }
+.st-admin__table tbody tr:hover { background: var(--st-soft); }
+.st-admin__table .st-admin__num { text-align: end; }
+.st-admin__name { font-weight: 600; overflow-wrap: anywhere; }
+.st-admin__sub { display: block; color: var(--st-muted); font-size: .825rem; overflow-wrap: anywhere; }
+.st-admin__cell-actions { width: 1%; white-space: nowrap; text-align: end; }
+.st-admin__row-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
+.st-admin__row-actions form { margin: 0; }
+.st-admin__table .btn, .st-admin__pager .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    min-height: var(--st-touch); padding-block: .35rem; white-space: nowrap;
+}
+.st-admin__table a.btn-st-ghost, .st-admin__pager a.btn-st-ghost { color: var(--bs-body-color); }
+.st-admin__table :is(a, button):focus-visible, .st-admin__pager a:focus-visible, .st-admin__toolbar :is(input, button, a):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+
+@media (max-width: 767.98px) {
+    /* Téléphone : chaque ligne devient un bloc compact (nom + actions, puis informations). */
+    .st-admin__table thead { display: none; }
+    .st-admin__table tr { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: .85rem 1rem; border-top: 1px solid var(--st-control-border); }
+    .st-admin__table tbody tr:first-child { border-top: 0; }
+    .st-admin__table td { padding: 0; border: 0; }
+    .st-admin__table td:first-child { flex: 1 1 0; min-width: 0; }
+    .st-admin__table td.st-admin__cell-actions { order: 2; width: auto; }
+    .st-admin__table tr::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
+    .st-admin__table td:not(:first-child):not(.st-admin__cell-actions) { order: 3; color: var(--st-muted); font-size: .875rem; }
+    .st-admin__table .st-admin__num { text-align: start; }
+}
+/* Étiquette de colonne visible seulement quand le tableau est empilé (téléphone) */
+@media (min-width: 768px) { .st-admin__mlabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+.st-admin__pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1.25rem; border-top: 1px solid var(--st-control-border); }
+.st-admin__pager-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ---------- Pastilles de statut (base .st-chip dans components.css) ---------- */
+.st-admin .st-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .65rem; font-size: .8rem; line-height: 1.5; white-space: nowrap; }
+.st-admin .st-chip + .st-chip { margin-inline-start: .25rem; }
+.st-chip__dot { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.st-chip--ok, .st-chip--pending { color: var(--bs-body-color); }
+.st-chip--ok .st-chip__dot { background: var(--st-data); }
+.st-chip--pending .st-chip__dot { background: var(--st-brand-strong); }
+[data-bs-theme="dark"] .st-chip--pending .st-chip__dot { background: var(--bs-link-color); }
+.st-chip--danger { color: var(--bs-danger-text-emphasis); }
+.st-chip--outline { background: transparent; border: 1px solid var(--st-control-border); color: var(--bs-body-color); font-weight: 500; }
+
+/* ---------- Fiche utilisateur : rôles et confirmation ---------- */
+.st-admin__section { padding: 1.25rem; }
+.st-admin__section + .st-admin__section { border-top: 1px solid var(--st-control-border); }
+.st-admin__h2 { font-size: 1.05rem; font-weight: 700; margin: 0; }
+.st-admin__note { color: var(--st-muted); font-size: .875rem; margin: .35rem 0 0; }
+.st-admin__statusrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .75rem; }
+.st-admin__roles { list-style: none; margin: .75rem 0 0; padding: 0; }
+.st-admin__role { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem 0; border-top: 1px solid var(--st-control-border); }
+.st-admin__role:first-child { border-top: 0; }
+.st-admin__role-name { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-weight: 500; }
+.st-admin__lock { display: inline-flex; align-items: center; gap: .3rem; color: var(--st-muted); font-size: .825rem; }
+.st-admin__role form { margin: 0; }
+.st-admin__card .btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: var(--st-touch); }
+.st-admin__card a.btn-st-ghost { color: var(--bs-body-color); }
+.st-admin__card a.btn-st { color: var(--bs-btn-color); }
+.st-admin__card :is(a, button):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+.st-admin__confirm { max-width: 42rem; padding: 1.5rem; }
+.st-admin__consequences { margin: 1rem 0 1.25rem; padding-inline-start: 1.2rem; }
+.st-admin__consequences li + li { margin-top: .35rem; }
+.st-admin__who { padding: .05rem .4rem; border-radius: var(--st-radius-control); background: var(--st-soft); font-weight: 600; overflow-wrap: anywhere; }

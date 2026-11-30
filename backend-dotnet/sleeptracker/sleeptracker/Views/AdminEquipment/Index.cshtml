@@ -7,13 +7,12 @@
 }
 @section Styles { <link rel="stylesheet" href="~/css/pages/admin-equipment.css" asp-append-version="true" /> }
 <div class="st-equipment-admin">
-    <header class="st-admin__head d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <header class="st-admin__head d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div><h1 class="st-admin__title">@Localizer["Manage equipment"]</h1>
         <p class="st-admin__intro">@Localizer["Manage the products shown on the equipment page."]</p></div>
         <a class="btn btn-st" asp-action="Create">@Localizer["New product"]</a>
     </header>
     @if (status is not null && allowedStatuses.Contains(status)) { <p class="st-equipment-admin__notice" role="status">@Localizer[status]</p> }
-    <p class="st-equipment-admin__help">@Localizer["Clicks count visits to merchant links through SleepTrack, not unique visitors or purchases."]</p>
     @if (Model.Count == 0)
     {
         <div class="st-equipment-admin__panel"><h2 class="st-equipment-admin__heading">@Localizer["No products yet"]</h2>
@@ -21,19 +20,34 @@
     }
     else
     {
-        <ul class="list-unstyled st-equipment-admin__list">
-        @foreach (var product in Model)
-        {
-            <li class="st-equipment-admin__row">
-                <h2 class="st-equipment-admin__heading"><a asp-action="Edit" asp-route-id="@product.Id">@product.Name</a></h2>
-                <p class="st-equipment-admin__meta">@Localizer[product.CategoryName] · @Localizer["Display order"]: <span class="st-equipment-admin__number">@product.DisplayOrder</span></p>
-                <p>@Localizer["Total clicks"]: <strong class="st-equipment-admin__number">@product.AffiliateClickCount.ToString("N0")</strong></p>
-                <div class="st-equipment-admin__actions">
-                    <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@product.Id" aria-label="@Localizer["Edit {0}", product.Name]">@Localizer["Edit"]</a>
-                    <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@product.Id" aria-label="@Localizer["Delete {0}", product.Name]">@Localizer["Delete"]</a>
-                </div>
-            </li>
-        }
-        </ul>
+        <section class="st-admin__card" aria-label="@Localizer["Manage equipment"]">
+            <div class="st-admin__toolbar"><p class="st-admin__hint" id="clicks-help">@Localizer["Clicks count visits to merchant links through SleepTrack, not unique visitors or purchases."]</p></div>
+            <table class="st-admin__table" aria-describedby="clicks-help">
+                <thead><tr>
+                    <th scope="col">@Localizer["Product"]</th>
+                    <th scope="col">@Localizer["Category"]</th>
+                    <th scope="col" class="st-admin__num">@Localizer["Display order"]</th>
+                    <th scope="col" class="st-admin__num">@Localizer["Total clicks"]</th>
+                    <th scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
+                </tr></thead>
+                <tbody>
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td><span class="st-admin__name">@product.Name</span></td>
+                        <td>@Localizer[product.CategoryName]</td>
+                        <td class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Display order"]: </span>@product.DisplayOrder</td>
+                        <td class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Total clicks"]: </span>@product.AffiliateClickCount.ToString("N0")</td>
+                        <td class="st-admin__cell-actions">
+                            <div class="st-admin__row-actions">
+                                <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@product.Id" aria-label="@Localizer["Edit {0}", product.Name]">@Localizer["Edit"]</a>
+                                <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@product.Id" aria-label="@Localizer["Delete {0}", product.Name]">@Localizer["Delete"]</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </section>
     }
 </div>
