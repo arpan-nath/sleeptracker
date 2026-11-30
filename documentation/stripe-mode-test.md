@@ -61,6 +61,8 @@ stripe listen --events checkout.session.completed,checkout.session.async_payment
 
 `--skip-verify` sert uniquement au certificat HTTPS local de développement. Copier le secret de signature affiché par cette commande dans `Stripe:WebhookSecret`, puis redémarrer l’application.
 
+Version d’API des événements transmis : par défaut, `stripe listen` utilise la version par défaut du compte Stripe, pas celle d’une destination configurée dans le Dashboard. Si elle n’appartient pas à la série `.endive` du SDK, l’application refuse chaque événement (400) même bien signé. Avant l’achat de test, ajouter `--print-json` à la commande et vérifier le champ `api_version` d’un premier événement. S’il n’est pas `.endive`, relancer avec `--latest`, seulement si la dernière version de Stripe appartient bien à cette série ; sinon, changer la version par défaut du compte de test.
+
 Effectuer un achat depuis une session Checkout créée par l’application. Utiliser la carte de test `4242 4242 4242 4242`, une date d’expiration future et un CVC de test. Vérifier :
 
 1. Avant le paiement : commande `Pending`, aucun achat dans l’historique.
