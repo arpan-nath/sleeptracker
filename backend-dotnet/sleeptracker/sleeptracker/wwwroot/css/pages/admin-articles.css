@@ -28,3 +28,6 @@
 .st-article-admin__text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .st-article-admin .st-admin__title { overflow-wrap: anywhere; }
+.st-article-admin .st-admin__head > div { min-width: 0; }
+.st-article-admin .st-admin__head .btn { display: inline-flex; align-items: center; flex: 0 0 auto; }
+.st-article-admin .st-admin__intro { max-width: none; }

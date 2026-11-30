@@ -25,7 +25,10 @@ public sealed class EquipmentService(ApplicationDbContext db, ILogger<EquipmentS
         return updated == 1 ? url : null;
     }
 
-    public async Task<EquipmentListDto> GetListAsync(int? categoryId, CancellationToken cancellationToken = default)
+    public Task<EquipmentListDto> GetListAsync(int? categoryId, CancellationToken cancellationToken = default) =>
+        GetListByCategoriesAsync(categoryId is { } id ? [id] : null, cancellationToken);
+
+    public async Task<EquipmentListDto> GetListByCategoriesAsync(IEnumerable<int>? categoryIds, CancellationToken cancellationToken = default)
     {
         var categories = await db.EquipmentCategories.AsNoTracking()
             .Where(c => c.Equipment.Any())
@@ -33,12 +36,16 @@ public sealed class EquipmentService(ApplicationDbContext db, ILogger<EquipmentS
             .Select(c => new EquipmentCategoryDto(c.Id, c.Name))
             .ToListAsync(cancellationToken);
 
-        // Un Id inconnu (lien modifié à la main) est ignoré plutôt que d'afficher une liste vide trompeuse
-        categoryId = categories.Any(c => c.Id == categoryId) ? categoryId : null;
+        // Les identifiants inconnus ou sans produit (lien modifié à la main) sont ignorés plutôt que d'afficher une liste vide trompeuse
+        var validIds = categories.Select(c => c.Id).ToHashSet();
+        var selected = (categoryIds ?? [])
+            .Where(validIds.Contains)
+            .Distinct()
+            .ToList();
 
         var query = db.Equipment.AsNoTracking();
-        if (categoryId is { } id)
-            query = query.Where(e => e.CategoryId == id);
+        if (selected.Count > 0)
+            query = query.Where(e => selected.Contains(e.CategoryId));
 
         var items = await query
             .OrderBy(e => e.DisplayOrder).ThenBy(e => e.Name)
@@ -51,6 +58,6 @@ public sealed class EquipmentService(ApplicationDbContext db, ILogger<EquipmentS
             logger.LogWarning("Produit {Id} masqué : lien marchand absent ou non http(s).", invalid.Id);
         items = items.Where(i => IsSafeMerchantUrl(i.AffiliateUrl)).ToList();
 
-        return new EquipmentListDto { Items = items, Categories = categories, CategoryId = categoryId };
+        return new EquipmentListDto { Items = items, Categories = categories, SelectedCategoryIds = selected };
     }
 }

@@ -9,4 +9,7 @@ public interface IEquipmentService
 
     /// <summary>Produits de la catégorie <paramref name="categoryId"/> (null = toutes), triés par DisplayOrder puis par nom.</summary>
     Task<EquipmentListDto> GetListAsync(int? categoryId, CancellationToken cancellationToken = default);
+
+    /// <summary>Produits appartenant à l'une des catégories <paramref name="categoryIds"/> (vide ou null = toutes), triés par DisplayOrder puis par nom.</summary>
+    Task<EquipmentListDto> GetListByCategoriesAsync(IEnumerable<int>? categoryIds, CancellationToken cancellationToken = default);
 }

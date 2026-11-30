@@ -5,9 +5,9 @@
 <link rel="stylesheet" href="~/css/pages/admin-articles.css" asp-append-version="true" />
 }
 <div class="container-xxl st-admin st-article-admin">
-<header class="st-admin__head d-flex flex-wrap justify-content-between gap-3"><div><h1 class="st-admin__title">@Localizer["My articles"]</h1>
+<header class="st-admin__head d-flex flex-wrap align-items-center justify-content-between gap-3"><div><h1 class="st-admin__title">@Localizer["My articles"]</h1>
 <p class="st-admin__intro">@Localizer["Save your draft, then submit it from My articles. An administrator must approve publication."]</p></div>
-<a class="btn btn-st" asp-action="Create">@Localizer["New article"]</a></header>
+<a class="btn btn-st d-inline-flex align-items-center" asp-action="Create">@Localizer["New article"]</a></header>
 <partial name="_WriterArticleNotice" />
 @if(Model.Count==0) { <div class="st-article-admin__panel"><h2 class="st-article-admin__heading">@Localizer["No articles yet"]</h2><p>@Localizer["Create your first draft. It will stay private until approved."]</p></div> }
 else {

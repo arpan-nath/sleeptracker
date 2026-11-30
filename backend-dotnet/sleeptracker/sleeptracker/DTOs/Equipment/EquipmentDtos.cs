@@ -16,6 +16,8 @@ public sealed record EquipmentListDto
     public IReadOnlyList<EquipmentItemDto> Items { get; init; } = [];
     /// <summary>Catégories qui ont au moins un produit (aucun filtre qui ne mène à rien).</summary>
     public IReadOnlyList<EquipmentCategoryDto> Categories { get; init; } = [];
-    /// <summary>Filtre appliqué ; null = toutes. Un Id inconnu est ignoré (null).</summary>
-    public int? CategoryId { get; init; }
+    /// <summary>Catégories filtrées (vide = toutes). Les identifiants inconnus ou sans produit sont ignorés.</summary>
+    public IReadOnlyList<int> SelectedCategoryIds { get; init; } = [];
+    /// <summary>Filtre unique appliqué (compatibilité ascendante) ; null si aucune ou plusieurs catégories.</summary>
+    public int? CategoryId => SelectedCategoryIds.Count == 1 ? SelectedCategoryIds[0] : null;
 }

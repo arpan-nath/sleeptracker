@@ -47,6 +47,12 @@ public sealed class EquipmentServiceTests : IDisposable
         return await new EquipmentService(db, NullLogger<EquipmentService>.Instance).GetListAsync(categoryId);
     }
 
+    private async Task<sleeptracker.DTOs.Equipment.EquipmentListDto> GetByCategoriesAsync(IEnumerable<int>? categoryIds)
+    {
+        await using var db = NewDb();
+        return await new EquipmentService(db, NullLogger<EquipmentService>.Instance).GetListByCategoriesAsync(categoryIds);
+    }
+
     [Fact]
     public async Task Produits_tries_par_ordre_d_affichage_puis_par_nom()
     {
@@ -94,6 +100,49 @@ public sealed class EquipmentServiceTests : IDisposable
         var list = await GetAsync(categoryId);
 
         Assert.Null(list.CategoryId);
+        Assert.Empty(list.SelectedCategoryIds);
         Assert.Equal(4, list.Items.Count);
+    }
+
+    [Fact]
+    public async Task Filtre_par_plusieurs_categories_combine_les_produits_dans_l_ordre()
+    {
+        await using (var db = NewDb())
+        {
+            db.Equipment.Add(Item("E", category: 3, order: 5));
+            await db.SaveChangesAsync();
+        }
+
+        var list = await GetByCategoriesAsync([1, 2]);
+
+        Assert.Null(list.CategoryId);
+        Assert.Equal([1, 2], list.SelectedCategoryIds);
+        Assert.Equal(["B", "A", "C", "D"], list.Items.Select(i => i.Name));
+        Assert.DoesNotContain(list.Items, i => i.Category.Id == 3);
+    }
+
+    [Fact]
+    public async Task Filtre_multi_categories_ignore_les_doublons_et_les_identifiants_inconnus()
+    {
+        var list = await GetByCategoriesAsync([2, 2, 999, 6]);
+
+        Assert.Equal([2], list.SelectedCategoryIds);
+        Assert.Equal(2, list.CategoryId);
+        Assert.Equal(["C", "D"], list.Items.Select(i => i.Name));
+    }
+
+    [Fact]
+    public async Task Filtre_multi_categories_vide_ou_uniquement_inconnu_renvoie_tous_les_produits()
+    {
+        var empty = await GetByCategoriesAsync([]);
+        var unknown = await GetByCategoriesAsync([6, 999]);
+
+        Assert.Empty(empty.SelectedCategoryIds);
+        Assert.Null(empty.CategoryId);
+        Assert.Equal(4, empty.Items.Count);
+
+        Assert.Empty(unknown.SelectedCategoryIds);
+        Assert.Null(unknown.CategoryId);
+        Assert.Equal(4, unknown.Items.Count);
     }
 }
