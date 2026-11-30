@@ -28,6 +28,7 @@ using Stripe;
 
 namespace sleeptracker.Tests.Integration;
 
+[Collection(SequentialCollection.Name)]
 public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Password = "MotDePasse123!";
