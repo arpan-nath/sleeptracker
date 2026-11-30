@@ -262,7 +262,8 @@
         const sameHref = list.filter((el) => el.tagName === active.tagName && el.getAttribute("href") === href);
         return {
             hook: active.dataset.stFocus || null, id: active.id || null, href, tag: active.tagName, key,
-            index: list.indexOf(active), hrefRank: sameHref.indexOf(active), visible: isVisible(active)
+            index: list.indexOf(active), hrefRank: sameHref.indexOf(active), visible: isVisible(active),
+            top: active.getBoundingClientRect().top
         };
     }
 
@@ -309,6 +310,13 @@
         const top = visibleTop();
         const margin = 16;
         const box = el.getBoundingClientRect();
+        // Élément plus haut que la zone visible (ex. tableau de 90 jours focalisé) : tant qu'une partie reste à l'écran,
+        // la position de lecture est gardée ; sinon son haut est ramené sous le header
+        if (box.height > window.innerHeight - top - 2 * margin) {
+            if (box.bottom > top && box.top < window.innerHeight) return;
+            window.scrollBy({ top: box.top - top - margin });
+            return;
+        }
         if (box.top < top + margin) window.scrollBy({ top: box.top - top - margin });
         else if (box.bottom > window.innerHeight - margin) window.scrollBy({ top: box.bottom - window.innerHeight + margin });
     }
@@ -324,8 +332,13 @@
                 found.el.focus({ preventScroll: true });
             }
             // Le contenu au-dessus a pu grandir ou rétrécir (graphiques ajoutés, ligne retirée d'un tableau) : le même
-            // contrôle revient à l'écran s'il y était ; un contrôle de remplacement est toujours montré. Un contrôle que
-            // la personne avait laissé hors de l'écran (ex. lecture plus bas) ne fait pas défiler la page.
+            // contrôle, s'il était à l'écran, reprend sa place à l'écran (position de lecture), puis reste dégagé du
+            // header ; un contrôle de remplacement est toujours montré. Un contrôle que la personne avait laissé hors
+            // de l'écran (ex. lecture plus bas) ne fait pas défiler la page.
+            if (found.exact && marker.visible) {
+                const delta = found.el.getBoundingClientRect().top - marker.top;
+                if (Math.abs(delta) >= 1) window.scrollBy({ top: delta });
+            }
             if (marker.visible || !found.exact) reveal(found.el);
             return;
         }
@@ -361,6 +374,33 @@
         return () => scrolls.forEach(([el, left]) => { el.scrollLeft = left; });
     }
 
+    // Position de lecture : la carte en haut de la zone visible garde sa place à l'écran après le remplacement, même si
+    // du contenu au-dessus change de hauteur (message « Score mis à jour », graphiques ajoutés). Le navigateur ne peut
+    // pas le faire seul : le nœud qui lui servait de repère est remplacé.
+    function readingAnchor(root) {
+        const anchorOf = (card) => ({ key: card.getAttribute("aria-labelledby"), top: card.getBoundingClientRect().top });
+        // Focus visible dans le tableau de bord : c'est lui qui sert de repère (voir restoreFocus)
+        const active = document.activeElement;
+        if (active && root.contains(active) && isVisible(active)) return null;
+        // Sinon, la première carte rencontrée en haut de la zone visible (espaces entre cartes et colonnes sautés)
+        for (let y = Math.ceil(visibleTop()) + 1; y < window.innerHeight; y += 16) {
+            for (const fraction of [0.5, 0.25, 0.75]) {
+                const hit = document.elementFromPoint(Math.round(window.innerWidth * fraction), y);
+                const card = hit && root.contains(hit) ? sectionOf(hit) : null;
+                if (card) return anchorOf(card);
+            }
+        }
+        return null;
+    }
+
+    function keepAnchor(root, anchor) {
+        if (!anchor) return;
+        const card = root.querySelector(`[aria-labelledby="${CSS.escape(anchor.key)}"]`);
+        if (!card) return;
+        const delta = card.getBoundingClientRect().top - anchor.top;
+        if (Math.abs(delta) >= 1) window.scrollBy({ top: delta });
+    }
+
     // Sélection de texte (ex. cellules à copier) : un tableau gardé est déplacé d'un conteneur à l'autre, ce qui fait
     // perdre la sélection au navigateur. Ses bornes sont relevées avant et rétablies après, si leurs nœuds sont restés.
     function saveSelection() {
@@ -378,12 +418,12 @@
         }
     }
 
-    // Heure du message : celle du dernier score reçu au moment où la réponse est traitée. Un événement arrivé pendant
-    // la requête (dont le changement est peut-être déjà dans la réponse) donne donc son heure au message.
-    function messageFor(root) {
+    // Heure du message : celle du dernier score reçu au départ de la requête. Une réponse dépassée par une notification
+    // plus récente n'est jamais affichée (voir refresh), l'heure correspond donc aux données montrées.
+    function messageFor(root, at) {
         const text = readJson(root, "st-dash-text");
-        if (!text || latestAt === null) return null;
-        const time = new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" }).format(latestAt);
+        if (!text || at === null) return null;
+        const time = new Intl.DateTimeFormat(text.locale, { hour: "2-digit", minute: "2-digit" }).format(at);
         return text.updatedAt.replace("{0}", time);
     }
 
@@ -416,6 +456,7 @@
         loading = true;
         window.clearTimeout(retryTimer);
         let transient = false;
+        const requestAt = latestAt;
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
         try {
@@ -431,7 +472,11 @@
                 return;
             }
             if (new URL(response.url).pathname !== window.location.pathname) return;
-            const page = new DOMParser().parseFromString(await response.text(), "text/html");
+            const html = await response.text();
+            // Notification plus récente arrivée pendant la requête : cette réponse est peut-être déjà dépassée. Elle est
+            // écartée et la relecture en attente (finally) affichera l'état le plus récent avec la bonne heure.
+            if (pending) return;
+            const page = new DOMParser().parseFromString(html, "text/html");
             const next = page.querySelector("[data-st-dash]");
             if (!next || !next.querySelector("#st-dash-text")) return;
             // Autre compte connecté entre-temps dans un autre onglet (même cookie) : ses données ne s'affichent pas sous
@@ -446,6 +491,7 @@
             renderedHtml = next.innerHTML;
 
             const marker = focusMarker(dash);
+            const anchor = readingAnchor(dash);
             const selection = saveSelection();
             const restoreScroll = keepOpenTables(dash, next);
             destroyCharts();
@@ -453,8 +499,9 @@
             dash = next;
             restoreScroll();
             init(dash, false);
-            const message = messageFor(dash);
+            const message = messageFor(dash, requestAt);
             if (message) showMessage(dash, message);
+            keepAnchor(dash, anchor);
             restoreFocus(dash, marker);
             restoreSelection(selection);
             if (message) announceLive(message);
@@ -482,6 +529,8 @@
         event.preventDefault();
         const at = new Date(event.detail[event.detail.length - 1].calculatedAt);
         if (!Number.isNaN(at.getTime()) && (latestAt === null || at > latestAt)) latestAt = at;
+        // Requête déjà en cours : sa réponse est marquée dépassée dès maintenant, sans attendre le délai ci-dessous
+        if (loading) pending = true;
         // Plusieurs messages rapprochés (ex. modification d'une nuit puis de ses habitudes) : une seule relecture
         window.clearTimeout(timer);
         attempts = 0;
