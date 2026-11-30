@@ -277,22 +277,31 @@
         return list.length > 0 ? list[Math.min(marker.index, list.length - 1)] : null;
     }
 
+    // Le focus restauré doit rester visible : ni hors de l'écran, ni sous le header collant
+    function reveal(el) {
+        const header = document.querySelector("[data-st-header]");
+        const top = header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0;
+        const margin = 16;
+        const box = el.getBoundingClientRect();
+        if (box.top < top + margin) window.scrollBy({ top: box.top - top - margin });
+        else if (box.bottom > window.innerHeight - margin) window.scrollBy({ top: box.bottom - window.innerHeight + margin });
+    }
+
     function restoreFocus(root, marker) {
         if (!marker) return;
         const target = findFocusTarget(root, marker);
         if (target) {
             target.focus({ preventScroll: true });
-            // Le contenu au-dessus a pu grandir (ex. graphiques ajoutés) : l'élément revient à l'écran s'il en est sorti
-            const box = target.getBoundingClientRect();
-            if (box.bottom < 0 || box.top > window.innerHeight) target.scrollIntoView({ block: "nearest" });
+            // Le contenu au-dessus a pu grandir ou rétrécir (graphiques ajoutés, ligne retirée d'un tableau)
+            reveal(target);
             return;
         }
         // Section disparue (ex. retour à l'état vide) : le focus revient au titre, rendu visible, plutôt que sur <body>
         const title = root.querySelector("h1");
         if (!title) return;
         title.setAttribute("tabindex", "-1");
-        title.focus();
-        title.scrollIntoView({ block: "nearest" });
+        title.focus({ preventScroll: true });
+        reveal(title);
     }
 
     // Les tableaux « Afficher les données » ouverts restent ouverts (repérés par le titre de leur carte)
@@ -330,6 +339,8 @@
         window.setTimeout(() => { live.textContent = message; }, 50);
     }
 
+    // Au-delà de ce délai, une relecture bloquée est abandonnée : la mise à jour en attente peut alors passer
+    const REFRESH_TIMEOUT_MS = 10000;
     let loading = false;
     let pending = null;
     let timer = 0;
@@ -337,9 +348,14 @@
     async function refresh(calculatedAt) {
         if (loading) { pending = calculatedAt; return; }
         loading = true;
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
         try {
             const url = window.location.href.split("#")[0];
-            const response = await fetch(url, { credentials: "same-origin", cache: "no-store", headers: { Accept: "text/html" } });
+            // Le délai couvre la requête et la lecture du corps (même signal)
+            const response = await fetch(url, {
+                credentials: "same-origin", cache: "no-store", headers: { Accept: "text/html" }, signal: controller.signal
+            });
             // Session expirée ou erreur : rien n'est modifié ni annoncé, les valeurs affichées restent cohérentes entre elles
             if (!response.ok || new URL(response.url).pathname !== window.location.pathname) return;
             const page = new DOMParser().parseFromString(await response.text(), "text/html");
@@ -367,6 +383,7 @@
         } catch {
             /* réseau indisponible : la page garde les valeurs affichées */
         } finally {
+            window.clearTimeout(timeout);
             loading = false;
             if (pending !== null) {
                 const again = pending;
