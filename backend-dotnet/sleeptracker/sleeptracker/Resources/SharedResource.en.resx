@@ -1968,4 +1968,23 @@
   <data name="You can submit a new application below." xml:space="preserve"><value>You can submit a new application below.</value></data>
   <data name="Applications remaining for this account: {0}." xml:space="preserve"><value>Applications remaining for this account: {0}.</value></data>
   <data name="Application no. {0} from this account" xml:space="preserve"><value>Application no. {0} from this account</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Product" xml:space="preserve"><value>Product</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Manage" xml:space="preserve"><value>Manage</value></data>
+  <data name="Assigned" xml:space="preserve"><value>Assigned</value></data>
+  <data name="Assign" xml:space="preserve"><value>Assign</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Confirmation required" xml:space="preserve"><value>Confirmation required</value></data>
+  <data name="Assign the {0} role?" xml:space="preserve"><value>Assign the {0} role?</value></data>
+  <data name="The account {0} will receive this administrator role." xml:space="preserve"><value>The account {0} will receive this administrator role.</value></data>
+  <data name="It will be able to manage every administration area and every administrator role, including Super administrator." xml:space="preserve"><value>It will be able to manage every administration area and every administrator role, including Super administrator.</value></data>
+  <data name="This confirmation has expired or no longer matches the account. Check the details and confirm again." xml:space="preserve"><value>This confirmation has expired or no longer matches the account. Check the details and confirm again.</value></data>
+  <data name="It will be able to manage accounts and assign or remove the specialized administrator roles." xml:space="preserve"><value>It will be able to manage accounts and assign or remove the specialized administrator roles.</value></data>
+  <data name="It will no longer have access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>It will no longer have access to the user space (sleep tracking, reports, credits).</value></data>
+  <data name="Its open sessions will end and it must sign in again." xml:space="preserve"><value>Its open sessions will end and it must sign in again.</value></data>
+  <data name="The change is recorded." xml:space="preserve"><value>The change is recorded.</value></data>
+  <data name="Assign {0}" xml:space="preserve"><value>Assign {0}</value></data>
 </root>

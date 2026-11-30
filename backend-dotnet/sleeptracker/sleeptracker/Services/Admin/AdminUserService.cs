@@ -38,14 +38,15 @@ public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time)
         var known = await db.Roles.OrderBy(r => r.Name).Select(r => r.Name!).ToListAsync(ct);
         return new(new(user.Id, user.Email ?? user.UserName ?? user.Id, user.Status, target.Order().ToList()),
             allowed && actorId != targetId && user.Status != AccountStatus.Deactivated,
-            allowed ? known.Where(role => (role != "Redacteur" || target.Contains(role)) && AdminUserAccess.CanChangeRole(actor, role) && !(actorId == targetId && role == "SuperAdmin")).ToList() : []);
+            allowed ? known.Where(role => (role != "Redacteur" || target.Contains(role)) && AdminUserAccess.CanChangeRole(actor, role) && !(actorId == targetId && role == "SuperAdmin")).ToList() : [],
+            user.ConcurrencyStamp ?? "");
     }
     public Task<AdminUserChangeStatus> ChangeStatusAsync(string actorId, string targetId, bool suspended, CancellationToken ct = default) =>
-        ChangeAsync(actorId, targetId, null, suspended, ct);
-    public Task<AdminUserChangeStatus> ChangeRoleAsync(string actorId, string targetId, string role, bool assigned, CancellationToken ct = default) =>
-        ChangeAsync(actorId, targetId, role, assigned, ct);
+        ChangeAsync(actorId, targetId, null, suspended, null, ct);
+    public Task<AdminUserChangeStatus> ChangeRoleAsync(string actorId, string targetId, string role, bool assigned, CancellationToken ct = default, string? expectedVersion = null) =>
+        ChangeAsync(actorId, targetId, role, assigned, expectedVersion, ct);
 
-    private async Task<AdminUserChangeStatus> ChangeAsync(string actorId, string targetId, string? roleName, bool value, CancellationToken ct)
+    private async Task<AdminUserChangeStatus> ChangeAsync(string actorId, string targetId, string? roleName, bool value, string? expectedVersion, CancellationToken ct)
     {
         // Lecture des permissions et écriture de l'audit dans la même transaction : pas de droits issus du formulaire.
         var strategy = db.Database.CreateExecutionStrategy();
@@ -57,6 +58,8 @@ public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time)
             var targetUser = await db.Users.SingleOrDefaultAsync(u => u.Id == targetId, ct);
             if (targetUser is null) return AdminUserChangeStatus.NotFound;
             if (actorUser?.Status != AccountStatus.Active) return AdminUserChangeStatus.Forbidden;
+            // Confirmation émise pour un état précis du compte : s'il a changé depuis, elle ne vaut plus (#74).
+            if (expectedVersion is not null && targetUser.ConcurrencyStamp != expectedVersion) return AdminUserChangeStatus.Conflict;
             var actor = await RolesAsync(actorId, ct); var target = await RolesAsync(targetId, ct);
             if (!AdminUserAccess.CanManage(actor, target)) return AdminUserChangeStatus.Forbidden;
             object detail; AuditAction action;
@@ -71,14 +74,19 @@ public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time)
             }
             else
             {
-                if ((roleName == "Redacteur" && value) || !AdminUserAccess.CanChangeRole(actor, roleName) || (actorId == targetId && roleName == "SuperAdmin")) return AdminUserChangeStatus.Forbidden;
-                var role = await db.Roles.SingleOrDefaultAsync(r => r.Name == roleName, ct);
-                if (role is null) return AdminUserChangeStatus.InvalidInput;
+                // Rôle retrouvé par son nom normalisé, puis nom canonique pour toutes les gardes :
+                // « superadmin » ne doit pas contourner les règles écrites pour « SuperAdmin » (collation insensible à la casse).
+                var normalized = roleName.ToUpperInvariant();
+                var role = await db.Roles.SingleOrDefaultAsync(r => r.NormalizedName == normalized, ct);
+                // La base peut ignorer casse et largeur (collation) : seule une égalité exacte du nom normalisé est acceptée.
+                if (role is null || !string.Equals(role.NormalizedName, normalized, StringComparison.Ordinal)) return AdminUserChangeStatus.InvalidInput;
+                var canonical = role.Name!;
+                if ((canonical == "Redacteur" && value) || !AdminUserAccess.CanChangeRole(actor, canonical) || (actorId == targetId && canonical == "SuperAdmin")) return AdminUserChangeStatus.Forbidden;
                 var link = await db.UserRoles.SingleOrDefaultAsync(r => r.UserId == targetId && r.RoleId == role.Id, ct);
                 if ((link is not null) == value) return AdminUserChangeStatus.Unchanged;
                 if (value) db.UserRoles.Add(new IdentityUserRole<string> { UserId=targetId, RoleId=role.Id });
                 else db.UserRoles.Remove(link!);
-                detail = new { Role = roleName, Assigned = value }; action = value ? AuditAction.AssignAdminRole : AuditAction.ChangeAdminRole;
+                detail = new { Role = canonical, Assigned = value }; action = value ? AuditAction.AssignAdminRole : AuditAction.ChangeAdminRole;
             }
             targetUser.SecurityStamp = Guid.NewGuid().ToString();
             targetUser.ConcurrencyStamp = Guid.NewGuid().ToString();
