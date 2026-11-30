@@ -391,36 +391,51 @@
     // Ligne de tableau de données (data-st-row = date ISO de la nuit) : repère plus précis que sa carte quand une nuit
     // plus ancienne est ajoutée ou supprimée au-dessus de la ligne lue
     function readingAnchor(root) {
-        const anchorOf = (card) => {
-            const anchor = { key: anchorKey(card), top: card.getBoundingClientRect().top, row: null };
-            // Première ligne visible d'un tableau ouvert de cette carte (sous le header), si elle est à l'écran
-            const top = visibleTop();
-            const row = [...card.querySelectorAll("details[open] tr[data-st-row]")].find((r) => {
-                const box = r.getBoundingClientRect();
-                return box.bottom > top && box.top < window.innerHeight;
-            });
-            if (row) {
-                anchor.row = row.dataset.stRow;
-                anchor.rowTop = row.getBoundingClientRect().top;
-                const box = row.closest("[data-st-scroll]");
-                anchor.boxTop = box ? box.getBoundingClientRect().top : null;
+        const top = visibleTop();
+        const bottom = window.innerHeight;
+
+        function firstVisibleRow(scope) {
+            let first = null;
+            let firstTop = bottom;
+            for (const row of scope.querySelectorAll("details[open] tr[data-st-row]")) {
+                const rect = row.getBoundingClientRect();
+                const box = row.closest("[data-st-scroll]")?.getBoundingClientRect();
+                const rowTop = Math.max(rect.top, top, box?.top ?? top);
+                const rowBottom = Math.min(rect.bottom, bottom, box?.bottom ?? bottom);
+                if (rowTop < rowBottom && rowTop < firstTop) {
+                    first = row;
+                    firstTop = rowTop;
+                }
             }
-            return anchor;
-        };
-        // Focus visible dans le tableau de bord : c'est lui qui sert de repère (voir restoreFocus), sauf un conteneur de
-        // tableau focalisé : la ligne lue y est un repère plus précis que le haut du conteneur
+            return first;
+        }
+
+        const anchorOf = (card, row = null) => ({
+            key: anchorKey(card),
+            top: card.getBoundingClientRect().top,
+            row: row?.dataset.stRow ?? null,
+            rowTop: row?.getBoundingClientRect().top ?? null,
+            boxTop: row?.closest("[data-st-scroll]")?.getBoundingClientRect().top ?? null
+        });
+
+        // Un contrôle visible garde la priorité. Si c'est le conteneur d'un tableau, sa ligne visible sert de repère.
         const active = document.activeElement;
         if (active && root.contains(active) && isVisible(active)) {
             const card = active.matches("[data-st-scroll]") ? active.closest(ANCHOR) : null;
-            const anchor = card ? anchorOf(card) : null;
-            return anchor && anchor.row ? anchor : null;
+            const row = card ? firstVisibleRow(active) : null;
+            return row ? anchorOf(card, row) : null;
         }
-        // Sinon, la première carte rencontrée en haut de la zone visible (espaces entre cartes et colonnes sautés)
-        for (let y = Math.ceil(visibleTop()) + 1; y < window.innerHeight; y += 16) {
+
+        // Chercher une ligne dans toutes les cartes avant de choisir une carte : deux tableaux peuvent être côte à côte.
+        const row = firstVisibleRow(root);
+        const card = row?.closest(ANCHOR);
+        if (card) return anchorOf(card, row);
+
+        for (let y = Math.ceil(top) + 1; y < bottom; y += 16) {
             for (const fraction of [0.5, 0.25, 0.75]) {
                 const hit = document.elementFromPoint(Math.round(window.innerWidth * fraction), y);
-                const card = hit && root.contains(hit) ? hit.closest(ANCHOR) : null;
-                if (card) return anchorOf(card);
+                const hitCard = hit && root.contains(hit) ? hit.closest(ANCHOR) : null;
+                if (hitCard) return anchorOf(hitCard);
             }
         }
         return null;
@@ -659,6 +674,8 @@
         if (!Number.isNaN(at.getTime()) && (latestAt === null || at > latestAt)) latestAt = at;
         // Requête déjà en cours : sa réponse est marquée dépassée dès maintenant, sans attendre le délai ci-dessous
         if (loading) pending = true;
+        // Le nouveau score déclenche sa propre relecture : une relance déjà planifiée ne doit pas la devancer.
+        window.clearTimeout(retryTimer);
         // Plusieurs messages rapprochés (ex. modification d'une nuit puis de ses habitudes) : une seule relecture
         window.clearTimeout(timer);
         attempts = 0;
