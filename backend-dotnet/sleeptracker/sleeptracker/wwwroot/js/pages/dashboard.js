@@ -323,7 +323,9 @@
         else if (box.bottom > window.innerHeight - margin) window.scrollBy({ top: box.bottom - window.innerHeight + margin, behavior: "instant" });
     }
 
-    function restoreFocus(root, marker) {
+    // keepPosition : la position de lecture a déjà été rétablie sur une ligne de tableau (conteneur focalisé) ; le
+    // focus est alors seulement remis, sans recaler la page sur le haut du conteneur.
+    function restoreFocus(root, marker, keepPosition) {
         if (!marker) return;
         const found = findFocusTarget(root, marker);
         if (found) {
@@ -337,6 +339,7 @@
             // contrôle, s'il était à l'écran, reprend sa place à l'écran (position de lecture), puis reste dégagé du
             // header ; un contrôle de remplacement est toujours montré. Un contrôle que la personne avait laissé hors
             // de l'écran (ex. lecture plus bas) ne fait pas défiler la page.
+            if (keepPosition && found.exact) return;
             if (found.exact && marker.visible) {
                 const delta = found.el.getBoundingClientRect().top - marker.top;
                 if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
@@ -402,9 +405,14 @@
             }
             return anchor;
         };
-        // Focus visible dans le tableau de bord : c'est lui qui sert de repère (voir restoreFocus)
+        // Focus visible dans le tableau de bord : c'est lui qui sert de repère (voir restoreFocus), sauf un conteneur de
+        // tableau focalisé : la ligne lue y est un repère plus précis que le haut du conteneur
         const active = document.activeElement;
-        if (active && root.contains(active) && isVisible(active)) return null;
+        if (active && root.contains(active) && isVisible(active)) {
+            const card = active.matches("[data-st-scroll]") ? active.closest(ANCHOR) : null;
+            const anchor = card ? anchorOf(card) : null;
+            return anchor && anchor.row ? anchor : null;
+        }
         // Sinon, la première carte rencontrée en haut de la zone visible (espaces entre cartes et colonnes sautés)
         for (let y = Math.ceil(visibleTop()) + 1; y < window.innerHeight; y += 16) {
             for (const fraction of [0.5, 0.25, 0.75]) {
@@ -531,7 +539,7 @@
     window.addEventListener("blur", clearGestures);
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearGestures(); });
 
-    function pointerIdle() {
+    function pointerIdle(limit = GESTURE_WAIT_MS) {
         if (!gestureActive()) return Promise.resolve();
         return new Promise((resolve) => {
             const waiter = { resolve };
@@ -539,7 +547,7 @@
             waiter.timer = window.setTimeout(() => {
                 waiters = waiters.filter((w) => w !== waiter);
                 resolve();
-            }, GESTURE_WAIT_MS);
+            }, Math.max(0, limit));
             waiters.push(waiter);
         });
     }
@@ -592,7 +600,10 @@
             if (page.documentElement.lang !== document.documentElement.lang) return;
             // Contenu inchangé (ex. habitudes notées un jour sans nuit) : rien n'est remplacé, ni l'heure ni l'annonce
             if (next.innerHTML === renderedHtml) return;
-            await pointerIdle();
+            // Un nouveau geste peut commencer entre le dernier relâchement et la reprise : on revérifie, dans la limite
+            // du même délai global
+            const gestureDeadline = Date.now() + GESTURE_WAIT_MS;
+            while (gestureActive() && Date.now() < gestureDeadline) await pointerIdle(gestureDeadline - Date.now());
             // Pendant l'attente, une notification plus récente a pu arriver : la relecture suivante prend le relais
             if (pending) return;
             renderedHtml = next.innerHTML;
@@ -609,7 +620,7 @@
             const message = messageFor(dash, requestAt);
             if (message) showMessage(dash, message);
             keepAnchor(dash, anchor);
-            restoreFocus(dash, marker);
+            restoreFocus(dash, marker, Boolean(anchor && anchor.row));
             restoreSelection(selection);
             if (message) announceLive(message);
         } catch {
