@@ -1,15 +1,19 @@
 // src/App.tsx — coque du client React : en-tête réduit (logo, écrans React, langue, thème) et l'écran courant.
 // Écrans : tableau de bord (/app/, issue #44), suivi du sommeil (/app/tracking, issue #61) et habitudes (/app/habits, issue #62) ; navigation sans
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor.
-import { useEffect, useRef, useState } from 'react'
-import Dashboard from './dashboard/Dashboard'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { backendRoutes } from './dashboard/routes'
-import Habits from './habits/Habits'
 import { useI18n } from './i18n/context'
 import { languages, type Language, type MessageKey } from './i18n/messages'
 import { appRoutes, followLink, screenOf, useLocation, type Screen } from './router'
+import ScreenLoadError from './ScreenLoadError'
 import { currentTheme, setTheme, type Theme } from './theme'
-import Tracking from './tracking/Tracking'
+
+// Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
+// le tableau de bord, SignalR qu'avec un écran qui l'utilise, et le premier chargement ne contient que la coque.
+const Dashboard = lazy(() => import('./dashboard/Dashboard'))
+const Tracking = lazy(() => import('./tracking/Tracking'))
+const Habits = lazy(() => import('./habits/Habits'))
 
 const screens: Array<{ screen: Screen; href: string; label: MessageKey; title: MessageKey }> = [
   { screen: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', title: 'Dashboard' },
@@ -41,7 +45,12 @@ export default function App() {
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
       <AppHeader screen={screen} />
       <main id="main" tabIndex={-1}>
-        {screen === 'tracking' ? <Tracking /> : screen === 'habits' ? <Habits /> : <Dashboard />}
+        {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
+        <ScreenLoadError key={screen}>
+          <Suspense fallback={<div className="container-xxl py-4"><p className="st-app-state" role="status">{t('Loading…')}</p></div>}>
+            {screen === 'tracking' ? <Tracking /> : screen === 'habits' ? <Habits /> : <Dashboard />}
+          </Suspense>
+        </ScreenLoadError>
       </main>
     </>
   )

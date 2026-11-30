@@ -1,5 +1,5 @@
 /* src/styles/app.css — seuls ajouts du client React aux styles de l'app Razor (wwwroot/css) :
-   états de chargement et d'erreur du tableau de bord, du suivi du sommeil et des habitudes. Tokens seulement, aucune couleur en dur. */
+   états de chargement et d'erreur des écrans (coque, tableau de bord, suivi du sommeil, habitudes). Tokens seulement, aucune couleur en dur. */
 
 .st-dash__state {
     margin: var(--st-gap) 0;
@@ -29,3 +29,18 @@
 @media (max-width: 575.98px) {
     .st-app-header__nav { order: 3; width: 100%; padding-top: 4px; }
 }
+
+/* Chargement à la demande des écrans (issue #69) : chargement et échec d'un écran, affichés par la coque avant que la
+   feuille propre à l'écran (dashboard.css, tracking.css…) soit chargée. La carte reprend les tokens de .st-card. */
+.st-app-state { margin: 0; color: var(--st-muted); }
+.st-app-state--error {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px 20px;
+    padding: var(--st-card-pad);
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+    color: var(--bs-body-color);
+}
+.st-app-state--error p { margin: 0; max-width: 60ch; }
