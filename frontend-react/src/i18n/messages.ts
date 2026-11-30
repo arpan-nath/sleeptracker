@@ -195,7 +195,11 @@ const fr = {
   "The server could not be reached. Check your connection, then try again.": "Le serveur est injoignable. Vérifiez votre connexion, puis réessayez.",
   "Saving…": "Enregistrement…",
   "Loading your days…": "Chargement de vos journées…",
-  "Your days could not be loaded. Check your connection, then try again.": "Vos journées n’ont pas pu être chargées. Vérifiez votre connexion, puis réessayez."
+  "Your days could not be loaded. Check your connection, then try again.": "Vos journées n’ont pas pu être chargées. Vérifiez votre connexion, puis réessayez.",
+  // Chargement à la demande des écrans (issue #69)
+  "Loading…": "Chargement…",
+  "This page could not be loaded. Check your connection, then reload the page.": "Cette page n’a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",
+  "Reload the page": "Recharger la page"
 } as const
 
 export type MessageKey = keyof typeof fr
@@ -390,7 +394,11 @@ const en: Record<MessageKey, string> = {
   "The server could not be reached. Check your connection, then try again.": "The server could not be reached. Check your connection, then try again.",
   "Saving…": "Saving…",
   "Loading your days…": "Loading your days…",
-  "Your days could not be loaded. Check your connection, then try again.": "Your days could not be loaded. Check your connection, then try again."
+  "Your days could not be loaded. Check your connection, then try again.": "Your days could not be loaded. Check your connection, then try again.",
+  // Chargement à la demande des écrans (issue #69)
+  "Loading…": "Loading…",
+  "This page could not be loaded. Check your connection, then reload the page.": "This page could not be loaded. Check your connection, then reload the page.",
+  "Reload the page": "Reload the page"
 }
 
 const es: Record<MessageKey, string> = {
@@ -583,7 +591,11 @@ const es: Record<MessageKey, string> = {
   "The server could not be reached. Check your connection, then try again.": "No se pudo contactar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
   "Saving…": "Guardando…",
   "Loading your days…": "Cargando tus días…",
-  "Your days could not be loaded. Check your connection, then try again.": "No se pudieron cargar tus días. Comprueba tu conexión e inténtalo de nuevo."
+  "Your days could not be loaded. Check your connection, then try again.": "No se pudieron cargar tus días. Comprueba tu conexión e inténtalo de nuevo.",
+  // Chargement à la demande des écrans (issue #69)
+  "Loading…": "Cargando…",
+  "This page could not be loaded. Check your connection, then reload the page.": "No se pudo cargar esta página. Comprueba tu conexión y vuelve a cargar la página.",
+  "Reload the page": "Volver a cargar la página"
 }
 
 export const messages: Record<Language, Record<MessageKey, string>> = { fr, en, es }

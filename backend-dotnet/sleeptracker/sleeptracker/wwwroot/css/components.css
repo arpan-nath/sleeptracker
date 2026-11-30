@@ -14,7 +14,6 @@
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: var(--st-brand-strong-hover);
     --bs-btn-active-border-color: var(--st-brand-strong-hover);
-    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
     font-weight: 600;
 }
 
@@ -22,14 +21,30 @@
 .btn-st-ghost {
     --bs-btn-color: var(--bs-body-color);
     --bs-btn-border-color: var(--st-control-border);
-    --bs-btn-hover-color: var(--bs-link-color);
+    /* Survol, focus clavier (:focus-visible) et actif : texte sur --st-soft.
+       --bs-link-hover-color garde 4,5:1 dans les deux thèmes (6,6:1 en clair, 5,4:1 en sombre) ;
+       --bs-link-color tombait à 4:1 en sombre (#71). */
+    --bs-btn-hover-color: var(--bs-link-hover-color);
     --bs-btn-hover-bg: var(--st-soft);
     --bs-btn-hover-border-color: var(--st-control-border);
-    --bs-btn-active-color: var(--bs-link-color);
+    --bs-btn-active-color: var(--bs-link-hover-color);
     --bs-btn-active-bg: var(--st-soft);
     --bs-btn-active-border-color: var(--bs-link-color);
-    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
     font-weight: 600;
+}
+
+/* Focus clavier des deux boutons : contour plein aux couleurs de la marque, décalé du bouton,
+   comme pour les liens. L'ombre Bootstrap à 50 % restait sous 3:1 contre le fond, et se confondait
+   avec le fond de .btn-st (#72). --bs-link-color plein : au moins 4,5:1 sur les cartes et la page,
+   en clair comme en sombre. */
+.btn-st,
+.btn-st-ghost {
+    --bs-btn-focus-box-shadow: none;
+}
+.btn-st:focus-visible,
+.btn-st-ghost:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
 }
 
 /* ---------- Logo ---------- */
@@ -67,9 +82,13 @@
     outline-offset: 3px;
     border-radius: 6px;
 }
+/* Liens du menu : même contour plein que les boutons (#73). L'anneau --bs-focus-ring-color
+   (40 % en clair, 50 % en sombre) restait sous 3:1. */
 .st-header .nav-link:focus-visible {
-    outline: 0;
-    box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
+    border-radius: 6px;
+    box-shadow: none;
 }
 
 /* ---------- Transition clair ↔ sombre ----------

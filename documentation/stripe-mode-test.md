@@ -53,13 +53,15 @@ Le forfait peut être modifié ou retiré après le lancement de Checkout : le w
 
 ## Vérification avec Stripe
 
-Installer la CLI Stripe, se connecter au compte de test, puis démarrer le transfert local :
+Installer la CLI Stripe, se connecter au compte de test, sélectionner le sandbox de `Stripe:SecretKey` (`stripe switch`, ou `stripe switch context` sur les anciennes versions de la CLI), en vérifiant qu’aucune variable `STRIPE_API_KEY` d’un autre sandbox n’est définie dans le terminal (elle passe avant ce choix), puis démarrer le transfert local. Après tout changement de sandbox, relancer l’écouteur et reprendre le secret affiché :
 
 ```bash
 stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.expired --forward-to https://localhost:7073/payments/stripe/webhook --skip-verify
 ```
 
 `--skip-verify` sert uniquement au certificat HTTPS local de développement. Copier le secret de signature affiché par cette commande dans `Stripe:WebhookSecret`, puis redémarrer l’application.
+
+Version d’API des événements transmis : par défaut, `stripe listen` utilise la version par défaut du compte Stripe, pas celle d’une destination configurée dans le Dashboard. Si elle n’appartient pas à la série `.endive` du SDK, l’application refuse chaque événement (400) même bien signé. Avant l’achat de test, lire la version annoncée au démarrage de `stripe listen`, ou lancer `stripe trigger checkout.session.completed` dans un second terminal avec `--print-json` sur l’écouteur et lire le champ `api_version` (cet événement n’est pas le test d’achat ; conclure d’après `api_version`, pas d’après le statut HTTP, qui dépend aussi du secret chargé). S’il n’est pas `.endive`, relancer avec `--latest`, seulement si la dernière version de Stripe appartient bien à cette série. Sinon, ne pas compter sur `stripe listen` : créer une destination de test avec `POST /v1/webhook_endpoints` (identifiant `we_…`), authentifié avec une clé du même sandbox que `Stripe:SecretKey` (la CLI doit viser ce même sandbox pour la relivraison), `api_version=2026-11-18.endive` et `enabled_events` = `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, pointant vers `https://<tunnel>/payments/stripe/webhook`, mettre son propre secret `whsec_` dans `Stripe:WebhookSecret`, puis redémarrer l’application (le secret est lu au démarrage). Lancer l’application avec `dotnet run --project sleeptracker --launch-profile https` ; le tunnel doit viser `https://localhost:7073` (le port HTTP renvoie un 307, que Stripe traite comme un échec) en acceptant le certificat de développement, et ne transmettre que `POST /payments/stripe/webhook` : le serveur de développement et son compte de démonstration ne doivent pas devenir publics. Pour la relivraison sur ce parcours : `stripe events resend <evt_…> --webhook-endpoint=<we_…>` (sans ce paramètre, la CLI vise `stripe listen`), puis confirmer la seconde réponse 200 dans l’historique des livraisons de la destination avant de vérifier le solde. Supprimer la destination et fermer le tunnel après le test.
 
 Effectuer un achat depuis une session Checkout créée par l’application. Utiliser la carte de test `4242 4242 4242 4242`, une date d’expiration future et un CVC de test. Vérifier :
 
@@ -73,5 +75,46 @@ Effectuer un achat depuis une session Checkout créée par l’application. Util
 Un événement créé isolément avec `stripe trigger checkout.session.completed` n’est pas rattaché à une commande de l’application et retourne 503. Il ne remplace pas un achat depuis une session créée par `/Credits/Checkout`.
 
 Les tests automatisés utilisent SQLite et des appels Stripe simulés. Ils vérifient aussi de vraies signatures HMAC via le SDK, le corps brut transmis par le contrôleur, les refus HTTP, le rejeu et le rollback du crédit. Ils ne remplacent pas le parcours réel avec Stripe et la vérification de concurrence sur SQL Server.
+
+## Validation de l’issue #68 (2026-11-29)
+
+Environnement : SDK `Stripe.net` 53.2.0, API `2026-11-18.endive`, application en `Development` sur la base SQL Server Docker, compte de démonstration du seeder.
+
+### Vérifié sans compte Stripe
+
+Webhook envoyé à l’application lancée (`POST /payments/stripe/webhook`), avec un secret `whsec_` de test passé en variable d’environnement `Stripe__WebhookSecret` pour cette seule exécution, et des signatures HMAC calculées localement :
+
+| Cas | Réponse |
+| --- | --- |
+| Sans en-tête `Stripe-Signature` | 400 |
+| Signature calculée avec un autre secret | 400 |
+| Horodatage de plus de 5 minutes | 400 |
+| Corps modifié après la signature | 400 |
+| Version d’API d’une autre série (`2025-01-27.acacia`, `2024-06-20`) | 400 |
+| Autre date de la même série (`2026-10-01.endive`) | acceptée (503 : session inconnue) |
+| Événement `livemode=true` | 400 |
+| Événement d’un autre type (`payment_intent.created`) | 200, sans effet |
+| `checkout.session.completed` non payé | 200, sans effet |
+| `checkout.session.completed` payé, session inconnue | 503 (relivraison) |
+| Corps de plus de 1 Mio | 413 |
+
+Page `/Credits` sans configuration Stripe : message « achats temporairement indisponibles », bouton d’achat désactivé, solde et historique affichés. Retour `?payment=canceled` : message de retour, solde inchangé. La suite automatisée (`PaymentServiceTests`, `PaymentsControllerTests`, `StripeCheckoutGatewayTests`) couvre aussi le crédit unique, le rejeu, l’expiration, le paiement incohérent et l’annulation de la transaction.
+
+La série de version compte : `EventUtility.ConstructEvent` refuse un événement bien signé dont l’`api_version` appartient à une autre série que celle du SDK (`.endive`), mais accepte une autre date de la même série. Configurer quand même la destination webhook avec la version exacte du SDK, `2026-11-18.endive`, pour recevoir les objets dans le format attendu.
+
+### Parcours réel avec Stripe (2026-11-30)
+
+Sandbox de test du projet, CLI Stripe 1.55.15, `stripe listen` vers `https://localhost:7073/payments/stripe/webhook`, application lancée en HTTPS sur 7073, compte de démonstration (solde de départ : 7 crédits). `stripe listen` annonce l’API `2026-11-18.endive`, identique à celle du SDK.
+
+| Cas | Résultat |
+| --- | --- |
+| Achat avec `4242 4242 4242 4242` | `checkout.session.completed` (payé, `amount_total=1000` en cents, soit 10 USD) → webhook 200 ; commande `Completed` ; une transaction `Purchase` +30 liée à la session ; solde 7 → 37 ; « Achat +30 » dans l’historique ; retour sur `/Credits?payment=returned`. |
+| Relivraison du même événement (`stripe events resend`) | Seconde livraison reçue, 200 ; toujours une seule transaction pour la session ; solde 37. |
+| Carte refusée `4000 0000 0000 0002` | Stripe affiche « Your card was declined » ; aucun webhook ; commande `Pending` ; solde inchangé. |
+| Abandon (lien de retour de Checkout) | Retour sur `/Credits?payment=canceled` avec son message ; commande `Pending` ; solde inchangé. |
+| Expiration de la session abandonnée (`stripe checkout sessions expire`) | `checkout.session.expired` → webhook 200 ; commande `Canceled` ; aucun crédit. |
+| Expiration d’une session créée hors de l’application | 503 (commande inconnue), comme prévu. |
+
+**Formulaire de paiement absent lors de l’audit : pas un défaut de l’application.** Dans le navigateur intégré à l’outil d’automatisation, la page Checkout reste entièrement blanche 10 à 20 secondes avant d’afficher le formulaire. Dans Chrome, le squelette de chargement apparaît aussitôt et le formulaire est prêt en moins de 3 secondes. La capture de l’audit a été prise pendant ce délai. Pour un test automatisé, attendre l’apparition du formulaire avant de conclure.
 
 Références : [exécution après paiement](https://docs.stripe.com/checkout/fulfillment.md?ui=full-page), [signatures et relivraisons](https://docs.stripe.com/events/manage-webhook-endpoints), [version d’API du SDK](https://github.com/stripe/stripe-dotnet/blob/v53.2.0/src/Stripe.net/Constants/ApiVersion.cs).
