@@ -442,6 +442,26 @@
         window.setTimeout(() => { live.textContent = message; }, 50);
     }
 
+    // Geste en cours (bouton ou doigt appuyé) : le remplacement attend sa fin, sinon le clic serait perdu (l'élément où
+    // il a commencé n'existerait plus au relâchement)
+    let pointerDown = false;
+    document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
+    ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, () => { pointerDown = false; }, true));
+
+    function pointerIdle() {
+        if (!pointerDown) return Promise.resolve();
+        return new Promise((resolve) => {
+            const done = () => {
+                document.removeEventListener("pointerup", done, true);
+                document.removeEventListener("pointercancel", done, true);
+                // Après le relâchement, le clic est encore à distribuer : on le laisse passer
+                window.setTimeout(resolve, 0);
+            };
+            document.addEventListener("pointerup", done, true);
+            document.addEventListener("pointercancel", done, true);
+        });
+    }
+
     // Au-delà de ce délai, une relecture bloquée est abandonnée : la mise à jour en attente peut alors passer
     const REFRESH_TIMEOUT_MS = 10000;
     // Erreur passagère (réseau, délai dépassé, 408, 429, 5xx) : nouvelles tentatives espacées, en nombre limité
@@ -490,6 +510,9 @@
             if (page.documentElement.lang !== document.documentElement.lang) return;
             // Contenu inchangé (ex. habitudes notées un jour sans nuit) : rien n'est remplacé, ni l'heure ni l'annonce
             if (next.innerHTML === renderedHtml) return;
+            await pointerIdle();
+            // Pendant l'attente, une notification plus récente a pu arriver : la relecture suivante prend le relais
+            if (pending) return;
             renderedHtml = next.innerHTML;
 
             const marker = focusMarker(dash);
