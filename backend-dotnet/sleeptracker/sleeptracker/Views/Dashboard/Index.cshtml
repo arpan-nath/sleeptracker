@@ -112,6 +112,8 @@
                     @Localizer["Record my first night"]
                 </a>
             </div>
+            @* Statut « Score mis à jour à HH:MM » aussi à l'état vide : un retour à cet état (dernière nuit supprimée) est annoncé *@
+            <p class="visually-hidden" role="status" data-st-score-live></p>
             <ul class="st-empty__next list-unstyled">
                 @if (hasHabits)
                 {

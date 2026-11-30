@@ -235,29 +235,39 @@
     const FOCUSABLE = "a[href], button, summary, input, select, textarea, [tabindex]";
 
     // Repère l'élément qui a le focus pour le retrouver dans la nouvelle version. Les nuits changent de rang quand une
-    // nuit est ajoutée : un lien se retrouve par son adresse, un autre élément par son identifiant, sinon par son rang
-    // dans la même carte (ex. « Afficher les données » de la carte « Évolution du score »).
+    // nuit est ajoutée, et plusieurs liens peuvent mener à la même adresse (« Enregistrer une nuit » et « Voir tout
+    // l'historique » vers /Tracking) : on cherche donc d'abord dans la même section (carte, ou haut de page hors carte),
+    // par identifiant, puis par adresse et rang parmi les liens de même adresse, sinon par rang dans la section.
+    const sectionOf = (el) => el.closest("[aria-labelledby]");
+
+    function inSection(root, key) {
+        const all = [...root.querySelectorAll(FOCUSABLE)];
+        return key
+            ? all.filter((el) => sectionOf(el)?.getAttribute("aria-labelledby") === key)
+            : all.filter((el) => !sectionOf(el) || !root.contains(sectionOf(el)));
+    }
+
     function focusMarker(root) {
         const active = document.activeElement;
         if (!active || active === document.body || !root.contains(active)) return null;
-        const card = active.closest("[aria-labelledby]");
-        const scope = card || root;
-        return {
-            id: active.id || null,
-            href: active.getAttribute("href"),
-            tag: active.tagName,
-            card: card ? card.getAttribute("aria-labelledby") : null,
-            index: [...scope.querySelectorAll(FOCUSABLE)].indexOf(active)
-        };
+        const key = sectionOf(active)?.getAttribute("aria-labelledby") || null;
+        const list = inSection(root, key);
+        const href = active.getAttribute("href");
+        const sameHref = list.filter((el) => el.tagName === active.tagName && el.getAttribute("href") === href);
+        return { id: active.id || null, href, tag: active.tagName, key, index: list.indexOf(active), hrefRank: sameHref.indexOf(active) };
     }
 
     function findFocusTarget(root, marker) {
-        if (marker.id) return root.querySelector("#" + CSS.escape(marker.id));
-        if (marker.href !== null) {
-            return [...root.querySelectorAll(marker.tag + "[href]")].find((el) => el.getAttribute("href") === marker.href) || null;
+        if (marker.id) {
+            const byId = root.querySelector("#" + CSS.escape(marker.id));
+            if (byId) return byId;
         }
-        const scope = marker.card ? root.querySelector(`[aria-labelledby="${CSS.escape(marker.card)}"]`) : root;
-        const candidate = scope ? [...scope.querySelectorAll(FOCUSABLE)][marker.index] : null;
+        const list = inSection(root, marker.key);
+        if (marker.href !== null) {
+            const sameHref = list.filter((el) => el.tagName === marker.tag && el.getAttribute("href") === marker.href);
+            return sameHref[Math.min(marker.hrefRank, sameHref.length - 1)] || null;
+        }
+        const candidate = list[marker.index];
         return candidate && candidate.tagName === marker.tag ? candidate : null;
     }
 
@@ -294,6 +304,9 @@
         if (!status) return;
         const previous = oldRoot.querySelector("[data-st-score-live]");
         if (previous) {
+            // Le nœud garde son identité mais prend l'apparence de son nouvel emplacement (visible dans la carte du
+            // dernier score, masqué visuellement à l'état vide)
+            previous.className = status.className;
             status.replaceWith(previous);
             status = previous;
         }

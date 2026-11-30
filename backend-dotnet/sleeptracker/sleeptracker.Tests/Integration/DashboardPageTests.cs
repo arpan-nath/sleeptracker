@@ -27,6 +27,8 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("st-empty", html);
+        // Région de statut présente aussi à l'état vide : le retour à cet état est annoncé
+        Assert.Single(LiveStatus().Matches(html));
         Assert.Contains("id=\"st-dash-text\"", html);
         Assert.Contains("id=\"st-dash-data\"", html);
         // Pas de graphique à l'état vide : Chart.js n'est pas chargé, mais son adresse est fournie au script
