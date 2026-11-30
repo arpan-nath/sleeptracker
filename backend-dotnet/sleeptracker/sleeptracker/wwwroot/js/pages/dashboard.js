@@ -444,21 +444,30 @@
 
     // Geste en cours (bouton ou doigt appuyé) : le remplacement attend sa fin, sinon le clic serait perdu (l'élément où
     // il a commencé n'existerait plus au relâchement)
+    // L'attente est bornée : un relâchement jamais reçu (fenêtre quittée pendant l'appui) ne bloque pas les mises à jour.
+    const GESTURE_WAIT_MS = 5000;
     let pointerDown = false;
+    let releaseWaiters = [];
+
+    function releasePointer() {
+        pointerDown = false;
+        const waiters = releaseWaiters;
+        releaseWaiters = [];
+        // Après le relâchement, le clic est encore à distribuer : on le laisse passer
+        waiters.forEach((resolve) => window.setTimeout(resolve, 0));
+    }
+
     document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
-    ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, () => { pointerDown = false; }, true));
+    ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, releasePointer, true));
+    // Fenêtre ou onglet quitté pendant l'appui : le relâchement ne sera peut-être jamais reçu
+    window.addEventListener("blur", releasePointer);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) releasePointer(); });
 
     function pointerIdle() {
         if (!pointerDown) return Promise.resolve();
         return new Promise((resolve) => {
-            const done = () => {
-                document.removeEventListener("pointerup", done, true);
-                document.removeEventListener("pointercancel", done, true);
-                // Après le relâchement, le clic est encore à distribuer : on le laisse passer
-                window.setTimeout(resolve, 0);
-            };
-            document.addEventListener("pointerup", done, true);
-            document.addEventListener("pointercancel", done, true);
+            releaseWaiters.push(resolve);
+            window.setTimeout(resolve, GESTURE_WAIT_MS);
         });
     }
 
