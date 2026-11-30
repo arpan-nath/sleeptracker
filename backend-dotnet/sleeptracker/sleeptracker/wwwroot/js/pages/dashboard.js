@@ -332,8 +332,8 @@
     // - texte visible dans la carte du dernier score ([data-st-score-updated], dans le contenu remplacé) ;
     // - annonce dans la région role="status" masquée de _ScoreLive ([data-st-score-live]), placée hors de [data-st-dash] :
     //   elle reste connectée et accessible pendant le remplacement, dans les deux états (avec nuits ou vide).
-    // Heure du message : celle du dernier score reçu avant le traitement de la réponse. Une relecture lancée pour un
-    // premier événement peut déjà contenir le changement suivant : c'est alors l'heure du suivant qui est affichée.
+    // Heure du message : celle du dernier score reçu au moment où la réponse est traitée. Un événement arrivé pendant
+    // la requête (dont le changement est peut-être déjà dans la réponse) donne donc son heure au message.
     function messageFor(root) {
         const text = readJson(root, "st-dash-text");
         if (!text || latestAt === null) return null;
@@ -360,7 +360,6 @@
     let pending = false;
     let timer = 0;
     let latestAt = null;      // heure du dernier score reçu (Date)
-    let shownMessage = null;  // dernier message affiché et annoncé depuis le chargement
 
     async function refresh() {
         if (loading) { pending = true; return; }
@@ -385,17 +384,8 @@
             // (contenu dans la nouvelle, en-tête, pied de page et html[lang] dans l'ancienne). La page reste telle quelle
             // et sera cohérente au prochain chargement.
             if (page.documentElement.lang !== document.documentElement.lang) return;
-            if (next.innerHTML === renderedHtml) {
-                // Contenu inchangé. Si une relecture précédente a déjà affiché ce changement avec l'heure d'un événement
-                // plus ancien, l'heure est corrigée ; sinon (ex. habitudes notées sans nuit), rien n'est annoncé.
-                const corrected = messageFor(dash);
-                if (shownMessage !== null && corrected && corrected !== shownMessage) {
-                    shownMessage = corrected;
-                    showMessage(dash, corrected);
-                    announceLive(corrected);
-                }
-                return;
-            }
+            // Contenu inchangé (ex. habitudes notées un jour sans nuit) : rien n'est remplacé, ni l'heure ni l'annonce
+            if (next.innerHTML === renderedHtml) return;
             renderedHtml = next.innerHTML;
 
             const marker = focusMarker(dash);
@@ -408,10 +398,7 @@
             const message = messageFor(dash);
             if (message) showMessage(dash, message);
             restoreFocus(dash, marker);
-            if (message) {
-                shownMessage = message;
-                announceLive(message);
-            }
+            if (message) announceLive(message);
         } catch {
             /* réseau indisponible : la page garde les valeurs affichées */
         } finally {
