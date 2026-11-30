@@ -9,6 +9,7 @@ Les choix qui ne se déduisent pas du code. Chaque décision renvoie à sa sourc
 | **Barème v0 du Score de Sommeil** | Les maximums viennent du cahier des charges (Durée 40, Qualité 30, Régularité 30). Les seuils, pentes et pénalités sont des décisions d’équipe, en attendant le barème du client, et se règlent dans la section `Scoring` sans toucher au code. Le Score d’Habitudes reste informatif. | [scoring/hypotheses-v0.md](scoring/hypotheses-v0.md) |
 | **Date d’une nuit = date du réveil** | Une seule nuit et une seule journée d’habitudes par utilisateur et par date. | [services-et-dto.md](services-et-dto.md) |
 | **Rédacteurs vérifiés** | Un utilisateur devient rédacteur après validation, par un admin, de sa candidature (motivation et CV en PDF). Ses articles ne sont publiés qu’après confirmation par un admin. | Décision du client, issues #41 et #42 |
+| **Nouvelle candidature après un refus** | Possible 14 jours après la décision de refus, 5 candidatures au maximum par compte (refusées comprises), une seule en attente à la fois. Délai et limite configurables. | Décision du 29 novembre 2026, issue #51 ; mise en œuvre #65 ; [candidatures-redacteurs.md](candidatures-redacteurs.md) |
 | **IA pour les rapports seulement** | L’IA rédige les recommandations des rapports premium à partir de chiffres déjà calculés par l’app. Elle ne calcule jamais le score et n’écrit plus d’articles (abandonné). | Cahier des charges 4.I ; issues #20 et #46 |
 | **Jamais un diagnostic médical** | Le score et les rapports sont présentés comme du suivi et de l’information. | Cahier des charges 8 |
 | **Crédits** | 10 crédits offerts à l’inscription ; un rapport coûte 1 crédit ; achat de 30 crédits pour 10 $ US (Stripe). | Cahier des charges 4.F ; issues #20 et #36 |
@@ -35,6 +36,5 @@ Les choix qui ne se déduisent pas du code. Chaque décision renvoie à sa sourc
 
 - Articles d’un compte supprimé : réattribués, anonymisés ou supprimés (aujourd’hui, la suppression d’un auteur est refusée).
 - Articles des admins : publiés directement, ou confirmés comme ceux des rédacteurs.
-- Nouvelle candidature de rédacteur après un refus, et son délai.
 - Date de remise et format de la démonstration.
 - Licence Duende IdentityServer pour la production (édition Community ou autre) : voir [authentification.md](authentification.md).
