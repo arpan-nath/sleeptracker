@@ -133,6 +133,22 @@ public sealed class AccountServiceTests : IDisposable
         Assert.True(await db.AuditLogs.AnyAsync(a => a.Action == AuditAction.ExportUserData && a.PerformedByUserId == "alice"));
     }
 
+    [Fact]
+    public async Task Export_contient_toutes_les_candidatures_de_redacteur()
+    {
+        // #65 : plusieurs candidatures par compte (refus puis nouvelle candidature) ; l'export ne doit pas échouer
+        db.WriterApplications.Add(new WriterApplication { UserId = "alice", Motivation = "premiere", Status = WriterApplicationStatus.Rejected,
+            SubmittedAt = Now.AddDays(-30), DecidedAt = Now.AddDays(-20), RejectionReason = "motif" });
+        db.WriterApplications.Add(new WriterApplication { UserId = "alice", Motivation = "deuxieme", Status = WriterApplicationStatus.Pending, SubmittedAt = Now.AddDays(-1) });
+        await db.SaveChangesAsync();
+
+        var json = JsonDocument.Parse((await service.ExportAsync("alice"))!.Content).RootElement.GetProperty("writerApplications");
+
+        Assert.Equal(2, json.GetArrayLength());
+        Assert.Equal("premiere", json[0].GetProperty("motivation").GetString());
+        Assert.Equal("Pending", json[1].GetProperty("status").GetString());
+    }
+
     // ---------- Profil ----------
 
     [Fact]

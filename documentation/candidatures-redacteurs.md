@@ -2,7 +2,17 @@
 
 ## Parcours et autorisations
 
-Un membre connecté dépose sa motivation (1 à 5000 caractères) et un CV PDF depuis `/WriterApplications`, accessible dans le menu du compte. Il retrouve ensuite le statut de sa candidature et le motif éventuel de refus. Une seule candidature par compte : le renouvellement après refus reste hors périmètre (#51).
+Un membre connecté dépose sa motivation (1 à 5000 caractères) et un CV PDF depuis `/WriterApplications`, accessible dans le menu du compte. Il retrouve ensuite le statut de sa dernière candidature et le motif éventuel de refus.
+
+## Nouvelle candidature après un refus (#65)
+
+Décision #51 du 29 novembre 2026 : après un refus, un membre peut déposer une nouvelle candidature **14 jours** après la décision (`DecidedAt`, en UTC), dans la limite de **5 candidatures par compte**, refusées comprises, et **une seule en attente** à la fois. Les deux valeurs se règlent dans la section `WriterApplications` (`ReapplyDelayDays` de 0 à 365, `MaxApplications` de 1 à 20) ; une valeur hors bornes bloque le démarrage.
+
+Une candidature est refusée, chaque cas avec son propre code de résultat, si le compte n'est pas actif (`Forbidden`), s'il est déjà rédacteur (`AlreadyWriter`), s'il a une candidature en attente (`AlreadySubmitted`), s'il a atteint la limite (`LimitReached`, quel que soit le délai) ou si le dernier refus date de moins de 14 jours (`ReapplyTooSoon`). La base garantit une seule candidature en attente par compte, même pour deux envois simultanés, par un index unique filtré (`IX_WriterApplications_UserId_Pending`, `Status = 'Pending'`) ; l'historique reste indexé sur `UserId`.
+
+La page `/WriterApplications` affiche la dernière candidature, le motif du dernier refus, puis la date (UTC) à partir de laquelle une nouvelle candidature est possible, le formulaire une fois le délai écoulé (avec le nombre de candidatures restantes), ou un message sans formulaire si la limite est atteinte. Côté admin, la fiche indique le rang de la candidature (« Candidature n° 2 de ce compte ») pour situer les refus précédents ; les droits d'examen ne changent pas.
+
+Les refus précédents sont conservés sans CV. L'export « Mes données » contient toutes les candidatures (`writerApplications`, de la plus ancienne à la plus récente), et la suppression du compte les supprime toutes. Retour arrière de la migration : il n'est possible que si chaque compte n'a plus qu'une candidature, puisque l'ancien index unique est recréé.
 
 `/Admin/WriterApplications` présente les candidatures, celles en attente en premier, par pages de 20. Seuls **AdminUtilisateur** et **SuperAdmin** peuvent consulter les CV et accepter ou refuser une candidature. Les autres rôles administratifs n'ont pas ces droits. Un administrateur ne peut pas examiner sa propre candidature. L'acceptation d'un compte suspendu exige sa réactivation préalable.
 

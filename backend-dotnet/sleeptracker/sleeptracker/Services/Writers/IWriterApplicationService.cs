@@ -3,7 +3,10 @@ using sleeptracker.DTOs.Writers;
 namespace sleeptracker.Services.Writers;
 public interface IWriterApplicationService
 {
+    /// <summary>Candidature la plus récente du compte (il peut y en avoir plusieurs, #65).</summary>
     Task<WriterApplicationDto?> GetMineAsync(string userId, CancellationToken ct = default);
+    Task<WriterApplicationEligibilityDto> GetEligibilityAsync(string userId, CancellationToken ct = default);
+    Task<(WriterApplicationDto? Latest, WriterApplicationEligibilityDto Eligibility)> GetMineWithEligibilityAsync(string userId, CancellationToken ct = default);
     Task<bool> IsWriterAsync(string userId, CancellationToken ct = default);
     Task<SaveResult<WriterApplicationResult>> SubmitAsync(string userId, string? motivation, string? fileName, Stream cv, CancellationToken ct = default);
     Task<WriterApplicationPageDto> GetListAsync(int page, CancellationToken ct = default);

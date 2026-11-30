@@ -1077,8 +1077,11 @@ namespace sleeptracker.Migrations
 
                     b.HasIndex("ReviewedByUserId");
 
-                    b.HasIndex("UserId")
-                        .IsUnique();
+                    b.HasIndex("UserId");
+
+                    b.HasIndex(new[] { "UserId" }, "IX_WriterApplications_UserId_Pending")
+                        .IsUnique()
+                        .HasFilter("[Status] = 'Pending'");
 
                     b.ToTable("WriterApplications");
                 });

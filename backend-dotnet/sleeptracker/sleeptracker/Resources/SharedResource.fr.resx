@@ -1830,7 +1830,6 @@
   <data name="The decision has been recorded and your CV has been deleted." xml:space="preserve"><value>La décision a été enregistrée et le CV a été supprimé.</value></data>
   <data name="Your writer role has been granted. Sign in again to refresh your access." xml:space="preserve"><value>Le rôle de rédacteur vous a été attribué. Reconnectez-vous pour actualiser vos accès.</value></data>
   <data name="Rejection reason" xml:space="preserve"><value>Motif du refus</value></data>
-  <data name="Submitting another application is not available yet." xml:space="preserve"><value>Le dépôt d’une nouvelle candidature n’est pas encore disponible.</value></data>
   <data name="You already have the writer role." xml:space="preserve"><value>Vous avez déjà le rôle de rédacteur.</value></data>
   <data name="Your application was not sent. Check the fields and select your PDF again." xml:space="preserve"><value>Votre candidature n’a pas été envoyée. Vérifiez les champs et sélectionnez de nouveau votre PDF.</value></data>
   <data name="Motivation" xml:space="preserve"><value>Motivation</value></data>
@@ -1964,6 +1963,11 @@
   <data name="Read the privacy policy" xml:space="preserve"><value>Lire la politique de confidentialité</value></data>
   <data name="opens in a new tab" xml:space="preserve"><value>s’ouvre dans un nouvel onglet</value></data>
   <data name="Account security" xml:space="preserve"><value>Sécurité du compte</value></data>
+  <data name="You have submitted {0} applications. The limit for this account is {1}, so you cannot submit a new one." xml:space="preserve"><value>Vous avez déposé {0} candidatures. La limite pour ce compte est de {1} : vous ne pouvez plus en déposer de nouvelle.</value></data>
+  <data name="You can submit a new application from {0} UTC." xml:space="preserve"><value>Vous pourrez déposer une nouvelle candidature à partir du {0} UTC.</value></data>
+  <data name="You can submit a new application below." xml:space="preserve"><value>Vous pouvez déposer une nouvelle candidature ci-dessous.</value></data>
+  <data name="Applications remaining for this account: {0}." xml:space="preserve"><value>Candidatures restantes pour ce compte : {0}.</value></data>
+  <data name="Application no. {0} from this account" xml:space="preserve"><value>Candidature n° {0} de ce compte</value></data>
   <data name="Email" xml:space="preserve"><value>Courriel</value></data>
   <data name="Status" xml:space="preserve"><value>Statut</value></data>
   <data name="Title" xml:space="preserve"><value>Titre</value></data>

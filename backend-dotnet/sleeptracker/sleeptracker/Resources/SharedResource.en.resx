@@ -1830,7 +1830,6 @@
   <data name="The decision has been recorded and your CV has been deleted." xml:space="preserve"><value>The decision has been recorded and your CV has been deleted.</value></data>
   <data name="Your writer role has been granted. Sign in again to refresh your access." xml:space="preserve"><value>Your writer role has been granted. Sign in again to refresh your access.</value></data>
   <data name="Rejection reason" xml:space="preserve"><value>Rejection reason</value></data>
-  <data name="Submitting another application is not available yet." xml:space="preserve"><value>Submitting another application is not available yet.</value></data>
   <data name="You already have the writer role." xml:space="preserve"><value>You already have the writer role.</value></data>
   <data name="Your application was not sent. Check the fields and select your PDF again." xml:space="preserve"><value>Your application was not sent. Check the fields and select your PDF again.</value></data>
   <data name="Motivation" xml:space="preserve"><value>Motivation</value></data>
@@ -1964,6 +1963,11 @@
   <data name="Read the privacy policy" xml:space="preserve"><value>Read the privacy policy</value></data>
   <data name="opens in a new tab" xml:space="preserve"><value>opens in a new tab</value></data>
   <data name="Account security" xml:space="preserve"><value>Account security</value></data>
+  <data name="You have submitted {0} applications. The limit for this account is {1}, so you cannot submit a new one." xml:space="preserve"><value>You have submitted {0} applications. The limit for this account is {1}, so you cannot submit a new one.</value></data>
+  <data name="You can submit a new application from {0} UTC." xml:space="preserve"><value>You can submit a new application from {0} UTC.</value></data>
+  <data name="You can submit a new application below." xml:space="preserve"><value>You can submit a new application below.</value></data>
+  <data name="Applications remaining for this account: {0}." xml:space="preserve"><value>Applications remaining for this account: {0}.</value></data>
+  <data name="Application no. {0} from this account" xml:space="preserve"><value>Application no. {0} from this account</value></data>
   <data name="Email" xml:space="preserve"><value>Email</value></data>
   <data name="Status" xml:space="preserve"><value>Status</value></data>
   <data name="Title" xml:space="preserve"><value>Title</value></data>

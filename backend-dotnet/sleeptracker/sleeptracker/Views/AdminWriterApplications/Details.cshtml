@@ -2,7 +2,7 @@
 @model sleeptracker.DTOs.Writers.WriterApplicationDto
 @{ Layout="_AdminLayout";ViewData["Title"]=Localizer["Review application"].Value; }
 @section Styles { <link rel="stylesheet" href="~/css/pages/writer-applications.css" asp-append-version="true" /> }
-<div class="st-writer"><header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Review application"]</h1><p class="st-writer__slug">@Model.Email</p></header>
+<div class="st-writer"><header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Review application"]</h1><p class="st-writer__slug">@Model.Email</p><p class="st-writer__meta">@Localizer["Application no. {0} from this account", Model.Rank]</p></header>
 @if(!ViewData.ModelState.IsValid) { <div class="st-writer__notice" role="alert"><div asp-validation-summary="All"></div></div> }
 <section class="st-writer__panel mb-4" aria-labelledby="motivation-title"><h2 class="st-writer__heading" id="motivation-title">@Localizer["Motivation"]</h2><p class="st-writer__text">@Model.Motivation</p>
 <p><strong>@Localizer[Model.Status.ToString()]</strong></p>

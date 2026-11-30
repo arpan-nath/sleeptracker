@@ -209,7 +209,9 @@ builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<IAdminEquipmentService, AdminEquipmentService>();
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 builder.Services.AddOptions<WriterApplicationOptions>().BindConfiguration(WriterApplicationOptions.Section)
-    .Validate(o => o.MaxCvSizeMb is >= 1 and <= 100, "WriterApplications:MaxCvSizeMb doit être compris entre 1 et 100.").ValidateOnStart();
+    .Validate(o => o.MaxCvSizeMb is >= 1 and <= 100, "WriterApplications:MaxCvSizeMb doit être compris entre 1 et 100.")
+    .Validate(o => o.ReapplyDelayDays is >= 0 and <= 365, "WriterApplications:ReapplyDelayDays doit être compris entre 0 et 365.")
+    .Validate(o => o.MaxApplications is >= 1 and <= 20, "WriterApplications:MaxApplications doit être compris entre 1 et 20.").ValidateOnStart();
 builder.Services.AddScoped<IWriterApplicationService, WriterApplicationService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();

@@ -70,7 +70,10 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
         ConfigureAuditLog(modelBuilder);
         var application = modelBuilder.Entity<WriterApplication>();
-        application.HasIndex(x => x.UserId).IsUnique();
+        // Plusieurs candidatures par compte (nouvelle candidature après refus, #65), une seule en attente :
+        // garanti par la base, même en cas d'envois simultanés.
+        application.HasIndex(x => x.UserId);
+        application.HasIndex(x => x.UserId, "IX_WriterApplications_UserId_Pending").IsUnique().HasFilter("[Status] = 'Pending'");
         application.Property(x => x.Motivation).HasMaxLength(5000).IsRequired();
         application.Property(x => x.RejectionReason).HasMaxLength(2000);
         application.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
