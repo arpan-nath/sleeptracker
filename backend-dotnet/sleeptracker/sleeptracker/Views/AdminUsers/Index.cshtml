@@ -1,5 +1,12 @@
 @model sleeptracker.DTOs.Admin.AdminUserPageDto
-@{ Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Manage users"].Value; }
+@{
+    Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Manage users"].Value;
+    // Pas de asp-route-page : « page » est une valeur de route réservée par Razor Pages, elle fait
+    // retomber le lien sur la route conventionnelle (/AdminUsers?page=2 → 404). Chemin + requête (#75).
+    string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
+        new Dictionary<string, string?> { ["search"] = Model.Search.Length > 0 ? Model.Search : null, ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture) }
+            .Where(p => p.Value is not null));
+}
 @section Styles { <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" /> }
 <div class="st-user-admin">
     <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Manage users"]</h1>
@@ -28,8 +35,8 @@
         </ul>
     }
     <nav class="st-user-admin__actions mt-4" aria-label="@Localizer["Pagination"]">
-        @if (Model.Page > 1) { <a class="btn btn-st-ghost" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page-1)">@Localizer["Previous page"]</a> }
+        @if (Model.Page > 1) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
         <span class="st-user-admin__number">@Localizer["Page {0} of {1}", Model.Page, Model.PageCount]</span>
-        @if (Model.Page < Model.PageCount) { <a class="btn btn-st-ghost" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page+1)">@Localizer["Next page"]</a> }
+        @if (Model.Page < Model.PageCount) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
     </nav>
 </div>

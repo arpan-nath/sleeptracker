@@ -1,5 +1,10 @@
 @model sleeptracker.DTOs.Writers.WriterApplicationPageDto
-@{ Layout="_AdminLayout";ViewData["Title"]=Localizer["Writer applications"].Value; }
+@{
+    Layout="_AdminLayout";ViewData["Title"]=Localizer["Writer applications"].Value;
+    // Pas de asp-route-page : « page » est une valeur de route réservée par Razor Pages, elle fait
+    // retomber le lien sur la route conventionnelle (/AdminWriterApplications?page=2 → 404). Chemin + requête (#75).
+    string PageUrl(int page) => Url.Action("Index") + "?page=" + page.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
 @section Styles { <link rel="stylesheet" href="~/css/pages/writer-applications.css" asp-append-version="true" /> }
 <div class="st-writer"><header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Writer applications"]</h1>
 <p class="st-admin__intro">@Localizer["Review motivations and private CVs. Pending applications appear first."]</p></header>
@@ -16,7 +21,7 @@ else
     </ul>
 }
 <nav class="st-writer__actions mt-4" aria-label="@Localizer["Pagination"]">
-@if(Model.Page>1) { <a class="btn btn-st-ghost" asp-action="Index" asp-route-page="@(Model.Page-1)">@Localizer["Previous page"]</a> }
+@if(Model.Page>1) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
 <span>@Localizer["Page {0} of {1}",Model.Page,Model.PageCount]</span>
-@if(Model.Page<Model.PageCount) { <a class="btn btn-st-ghost" asp-action="Index" asp-route-page="@(Model.Page+1)">@Localizer["Next page"]</a> }
+@if(Model.Page<Model.PageCount) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
 </nav></div>
