@@ -2,6 +2,7 @@
    Aucun calcul ici : moyennes, régularité et scores viennent de IDashboardService (DashboardDto).
    Les graphiques (Chart.js) lisent les données dans #st-dash-data ; chaque graphique a aussi son tableau de données. *@
 @using System.Globalization
+@using System.Security.Claims
 @using System.Text.Json
 @using sleeptracker.Controllers
 @using sleeptracker.DTOs.Dashboard
@@ -10,8 +11,8 @@
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
     ViewData["Title"] = Localizer["Dashboard"].Value;
-    // Le statut « Score mis à jour à HH:MM » est visible sur cette page : pas de second statut caché
-    ViewData["ScoreLiveInline"] = true;
+    // Statut des lecteurs d'écran : la région role="status" masquée de _ScoreLive, hors de [data-st-dash], reste en place
+    // quand dashboard.js remplace le tableau de bord. Le texte visible « Score mis à jour à HH:MM » est dans la carte.
 
     string DayLong(DateOnly date) => date.ToString("dddd d MMMM", CultureInfo.CurrentCulture);
     string DayShort(DateOnly date) => date.ToString("ddd d MMM", CultureInfo.CurrentCulture);
@@ -21,6 +22,7 @@
     string Nights(int count) => count == 1 ? Localizer["{0} night", count] : Localizer["{0} nights", count];
     string Number(decimal? value) => value?.ToString("0.#", CultureInfo.CurrentCulture) ?? "—";
 
+    const string ChartJsUrl = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
     var hasData = Model.TotalNights > 0;
     var hasPeriodNights = Model.Summary.Nights > 0;
     var latest = Model.LatestScore;
@@ -58,8 +60,9 @@
         tipDuration = Localizer["{0} of sleep"].Value,
         tipScore = Localizer["Score: {0}/100"].Value,
         tipRoutine = Localizer["Bedtime {0} · Wake-up {1}"].Value,
-        nightOf = Localizer["Night of {0}."].Value,
-        updatedAt = Localizer["Score updated at {0}."].Value
+        updatedAt = Localizer["Score updated at {0}."].Value,
+        // Chargé à la volée si la première nuit arrive en direct (état vide sans graphiques)
+        chartJs = ChartJsUrl
     });
 }
 
@@ -67,11 +70,13 @@
     <link rel="stylesheet" href="~/css/pages/dashboard.css" asp-append-version="true"/>
 }
 
-<div class="container-xxl st-dash">
+@* data-st-dash : crochet de dashboard.js. data-st-dash-user : le script refuse une relecture faite avec la session
+   d'un autre compte (connexion changée dans un autre onglet). *@
+<div class="container-xxl st-dash" data-st-dash data-st-dash-user="@(User.FindFirstValue(ClaimTypes.NameIdentifier))">
 
     <header class="st-dash__head">
         <div>
-            <h1 class="st-dash__title">@Localizer["My dashboard"]</h1>
+            <h1 class="st-dash__title" id="st-dash-title">@Localizer["My dashboard"]</h1>
             @if (hasData && Model.LastNightDate is { } last)
             {
                 <p class="st-dash__sub">@Localizer["{0} recorded · last night on {1}", Nights(Model.TotalNights), DayLong(last)]</p>
@@ -88,7 +93,9 @@
                     }
                 </nav>
                 @* Masqué à l’état vide : le seul appel à l’action y est « Enregistrer ma première nuit » *@
-                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index">
+                @* data-st-focus : même action que « Enregistrer ma première nuit » de l'état vide ; le focus passe de l'un à
+                   l'autre quand une mise à jour en direct change d'état *@
+                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index" data-st-focus="record-night">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     @Localizer["Record a night"]
@@ -104,7 +111,7 @@
             <div class="st-card st-empty__intro">
                 <h2 class="st-empty__title" id="st-empty-title">@Localizer["Welcome to SleepTrack"]</h2>
                 <p class="st-empty__text">@Localizer["Record your first night: your Sleep Score out of 100 (duration, quality and routine) will appear here, with your trends over 7, 30 and 90 days."]</p>
-                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index">
+                <a class="btn btn-st st-dash__cta" asp-controller="Tracking" asp-action="Index" data-st-focus="record-night">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     @Localizer["Record my first night"]
@@ -138,8 +145,9 @@
     else
     {
         @* ===================== INDICATEURS ===================== *@
+        @* data-st-anchor : repère des cartes sans titre lié, pour garder la position de lecture pendant une mise à jour en direct *@
         <section class="st-kpis" aria-label="@Localizer["Key figures"]">
-            <div class="st-card st-kpi">
+            <div class="st-card st-kpi" data-st-anchor="kpi-score">
                 <h2 class="st-kpi__label">@Localizer["Sleep Score"]</h2>
                 @if (latest is not null)
                 {
@@ -152,7 +160,7 @@
                     <p class="st-kpi__sub">@Localizer["Not calculated yet"]</p>
                 }
             </div>
-            <div class="st-card st-kpi">
+            <div class="st-card st-kpi" data-st-anchor="kpi-duration">
                 <h2 class="st-kpi__label">@Localizer["Average duration"]</h2>
                 @if (hasPeriodNights)
                 {
@@ -171,7 +179,7 @@
                     <p class="st-kpi__sub">@Localizer["No night in the last {0} days.", Model.Period]</p>
                 }
             </div>
-            <div class="st-card st-kpi">
+            <div class="st-card st-kpi" data-st-anchor="kpi-quality">
                 <h2 class="st-kpi__label">@Localizer["Average quality"]</h2>
                 @if (hasPeriodNights)
                 {
@@ -184,7 +192,7 @@
                     <p class="st-kpi__sub">@Localizer["No night in the last {0} days.", Model.Period]</p>
                 }
             </div>
-            <div class="st-card st-kpi">
+            <div class="st-card st-kpi" data-st-anchor="kpi-habit">
                 <h2 class="st-kpi__label">@Localizer["Habit score"]</h2>
                 @if (Model.LatestHabitScore is { } habit)
                 {
@@ -260,7 +268,7 @@
                     </p>
                     <p class="st-card__note st-score__disclaimer">@Localizer["Informational score, not a medical diagnosis."]</p>
                 }
-                <p class="st-score__updated" role="status" data-st-score-live></p>
+                <p class="st-score__updated" data-st-score-updated></p>
             </section>
 
             @* ===================== DURÉE ===================== *@
@@ -278,14 +286,14 @@
                     <p class="st-card__note">@Localizer["Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening."]</p>
                     <details class="st-data">
                         <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive">
+                        <div class="table-responsive" data-st-scroll>
                             <table class="table table-sm st-data__table">
                                 <caption>@Localizer["Actual sleep time, last {0} days", Model.Period]</caption>
                                 <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Actual sleep time"]</th></tr></thead>
                                 <tbody>
                                     @foreach (var night in Model.Nights)
                                     {
-                                        <tr><th scope="row">@DayLong(night.Date)</th><td>@Duration(night.ActualSleepMinutes)</td></tr>
+                                        <tr data-st-row="@IsoDate(night.Date)"><th scope="row">@DayLong(night.Date)</th><td>@Duration(night.ActualSleepMinutes)</td></tr>
                                     }
                                 </tbody>
                             </table>
@@ -316,14 +324,14 @@
                     </div>
                     <details class="st-data">
                         <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive">
+                        <div class="table-responsive" data-st-scroll>
                             <table class="table table-sm st-data__table">
                                 <caption>@Localizer["Sleep Score, last {0} days", Model.Period]</caption>
                                 <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Night score"]</th></tr></thead>
                                 <tbody>
                                     @foreach (var night in Model.Nights)
                                     {
-                                        <tr>
+                                        <tr data-st-row="@IsoDate(night.Date)">
                                             <th scope="row">@DayLong(night.Date)</th>
                                             <td>@(night.TotalScore is { } score ? $"{score}/100" : Localizer["Not calculated yet"].Value)</td>
                                         </tr>
@@ -347,14 +355,14 @@
                     <p class="st-card__note">@Localizer["Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine."]</p>
                     <details class="st-data">
                         <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive">
+                        <div class="table-responsive" data-st-scroll>
                             <table class="table table-sm st-data__table">
                                 <caption>@Localizer["Bedtime and wake-up times, last {0} days", Model.Period]</caption>
                                 <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Bedtime"]</th><th scope="col">@Localizer["Wake-up time"]</th></tr></thead>
                                 <tbody>
                                     @foreach (var night in Model.Nights)
                                     {
-                                        <tr><th scope="row">@DayLong(night.Date)</th><td>@Clock(night.Bedtime)</td><td>@Clock(night.WakeTime)</td></tr>
+                                        <tr data-st-row="@IsoDate(night.Date)"><th scope="row">@DayLong(night.Date)</th><td>@Clock(night.Bedtime)</td><td>@Clock(night.WakeTime)</td></tr>
                                     }
                                 </tbody>
                             </table>
@@ -436,7 +444,7 @@
 @section Scripts {
     @if (hasPeriodNights)
     {
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+        <script src="@ChartJsUrl" crossorigin="anonymous"></script>
     }
     <script src="~/js/pages/dashboard.js" asp-append-version="true"></script>
     <partial name="_ScoreLive"/>
