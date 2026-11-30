@@ -13,12 +13,6 @@
     border-radius: var(--st-card-radius);
     box-shadow: var(--st-card-shadow);
 }
-.st-chip {
-    display: inline-block;
-    padding: 4px 12px; border-radius: 999px;
-    background: var(--st-soft); color: var(--st-muted);
-    font-size: .85rem; font-weight: 600;
-}
 .st-chip--link { text-decoration: none; }
 .st-chip--link:hover { color: var(--bs-body-color); }
 .st-articles a:focus-visible, .st-article a:focus-visible {
