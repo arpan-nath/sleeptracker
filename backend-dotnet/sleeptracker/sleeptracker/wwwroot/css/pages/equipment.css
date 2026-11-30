@@ -31,28 +31,40 @@
 .st-disclosure__text { margin: 0; color: var(--st-muted); line-height: 1.6; }
 .st-disclosure__text strong { color: var(--bs-body-color); font-weight: 600; }
 
-.st-filters { display: grid; gap: 16px 24px; align-items: end; margin-bottom: 16px; }
-@media (min-width: 768px) { .st-filters { grid-template-columns: 1fr auto; } }
-.st-filters__types { margin: 0; padding: 0; border: 0; min-width: 0; }
-.st-filters__label { display: block; margin-bottom: 8px; padding: 0; font-size: .9rem; font-weight: 600; color: var(--st-muted); }
-.st-filters__actions .btn { min-height: var(--st-touch); border-radius: var(--st-radius-control); }
+.st-filters {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: 16px;
+}
+.st-filters__types { flex: 1 1 auto; margin: 0; padding: 0; border: 0; min-width: 0; }
+.st-filters .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--st-touch); border-radius: var(--st-radius-control);
+    flex: 0 0 auto;
+}
 
-/* Catégorie : radios natifs présentés en pastilles (le radio reste focusable et annoncé) */
+/* Catégories : cases à cocher natives présentées en pastilles (sélection multiple + réinitialisation Tous) */
 .st-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .st-pill__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .st-pill {
-    display: inline-flex; align-items: center;
+    display: inline-flex; align-items: center; gap: 6px;
     min-height: var(--st-touch); padding: 0 16px; border-radius: 999px;
     border: 1px solid var(--st-control-border);
     background: var(--st-card-bg); color: var(--bs-body-color);
-    font-weight: 600; cursor: pointer;
+    font-weight: 600; text-decoration: none; cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease;
 }
-.st-pill:hover { border-color: var(--st-brand-strong); }
+.st-pill__check { display: none; flex: none; }
+.st-pill__input:checked + .st-pill .st-pill__check { display: inline-block; }
+.st-pill:hover { border-color: var(--st-brand-strong); background: var(--st-soft); color: var(--bs-body-color); }
+.st-pill--active,
 .st-pill__input:checked + .st-pill { background: var(--st-brand-strong); border-color: var(--st-brand-strong); color: var(--st-on-brand); }
+.st-pill--active:hover,
+.st-pill__input:checked + .st-pill:hover { background: var(--st-brand-strong-hover); border-color: var(--st-brand-strong-hover); color: var(--st-on-brand); }
+.st-equipment .st-pill:focus-visible,
 .st-pill__input:focus-visible + .st-pill { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 
-.st-equipment__count { margin: 0 0 16px; font-weight: 600; color: var(--st-muted); }
+.st-equipment__count { margin: 0 0 16px; font-weight: 600; color: var(--st-muted); font-variant-numeric: tabular-nums; }
 .st-equipment__empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .st-equipment__empty-text { margin: 0; font-weight: 600; }
 .st-equipment__empty .btn { min-height: var(--st-touch); border-radius: var(--st-radius-control); display: inline-flex; align-items: center; }

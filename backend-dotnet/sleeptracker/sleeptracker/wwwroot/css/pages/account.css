@@ -14,17 +14,54 @@
 }
 .st-account__sub { margin: 4px 0 0; color: var(--st-muted); }
 
-/* Navigation du compte (même motif que l'espace admin) */
-.st-account__nav { display: flex; flex-wrap: wrap; gap: .5rem; }
-.st-account__link {
-    display: flex; align-items: center;
-    min-height: var(--st-touch); padding: .6rem 1rem; border-radius: var(--st-radius-control);
-    color: var(--bs-link-color); font-weight: 600; text-decoration: none;
+/* Navigation du compte : vraie barre latérale carte, unifiée avec l'espace admin */
+.st-account__nav {
+    display: flex;
+    gap: .375rem;
+    padding: .5rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
 }
-.st-account__link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.st-account__link[aria-current="page"] { background: var(--st-soft); color: var(--bs-body-color); text-decoration: none; }
+.st-account__link {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    flex: 0 0 auto;
+    min-height: var(--st-touch);
+    padding: .6rem .9rem;
+    border-radius: var(--st-radius-control);
+    color: var(--st-muted);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease;
+}
+.st-account__link svg { flex: 0 0 20px; }
+.st-account__link:hover {
+    background: var(--st-soft);
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+.st-account__link[aria-current="page"] {
+    background: var(--st-brand-strong);
+    color: var(--st-on-brand);
+    font-weight: 600;
+    text-decoration: none;
+}
+.st-account__link[aria-current="page"]:hover {
+    background: var(--st-brand-strong-hover);
+    color: var(--st-on-brand);
+}
 .st-account__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
-@media (min-width: 992px) { .st-account__nav { flex-direction: column; } }
+@media (min-width: 992px) {
+    .st-account__aside { position: sticky; top: 5.5rem; align-self: flex-start; }
+    .st-account__nav { flex-direction: column; gap: .25rem; padding: .625rem; overflow: visible; }
+    .st-account__link { width: 100%; white-space: normal; }
+}
 
 /* Contenu : la colonne reprend les champs de auth.css sans sa largeur ni son centrage */
 .st-account .st-account__panel { max-width: none; padding-block: 0; }
@@ -69,4 +106,8 @@
 .st-codes {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 10px;
     margin: 0 0 20px; padding: 0; list-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-account__link { transition: none; }
 }

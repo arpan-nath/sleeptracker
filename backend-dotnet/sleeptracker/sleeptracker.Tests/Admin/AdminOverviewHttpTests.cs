@@ -1,0 +1,102 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using sleeptracker.Enums;
+using sleeptracker.Models;
+using sleeptracker.Tests.Api;
+
+namespace sleeptracker.Tests.Admin;
+
+public sealed class AdminOverviewHttpTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    private static string Token(string html) => Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+
+    private async Task<(HttpClient Client, string UserId)> Login(string role)
+    {
+        _ = factory.Server;
+        var email = $"{Guid.NewGuid():N}@overview.test";
+        string userId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            if (!await roles.RoleExistsAsync(role)) Assert.True((await roles.CreateAsync(new(role))).Succeeded);
+            var user = new AppUser { UserName = email, Email = email, DateOfBirth = new(2000, 1, 1), Timezone = "UTC", TargetSleepHours = 8, Goal = "Test" };
+            Assert.True((await users.CreateAsync(user, "MotDePasse123!")).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
+            userId = user.Id;
+        }
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("fr");
+        var page = await client.GetStringAsync("/Identity/Account/Login");
+        var login = await client.PostAsync("/Identity/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = "MotDePasse123!",
+            ["__RequestVerificationToken"] = Token(page)
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        return (client, userId);
+    }
+
+    [Fact]
+    public async Task Vue_ensemble_affiche_les_sections_selon_le_role_sans_fuite()
+    {
+        var (superAdmin, superAdminId) = await Login("SuperAdmin");
+        var (userAdmin, _) = await Login("AdminUtilisateur");
+        var (articleAdmin, _) = await Login("AdminArticle");
+        var (equipmentAdmin, _) = await Login("AdminMateriel");
+        using (superAdmin) using (userAdmin) using (articleAdmin) using (equipmentAdmin)
+        {
+            var secretTargetEmail = $"secret-role-{Guid.NewGuid():N}@overview.test";
+            using (var scope = factory.Services.CreateScope())
+            {
+                var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+                var target = new AppUser { UserName = secretTargetEmail, Email = secretTargetEmail, DateOfBirth = new(2000, 1, 1), Timezone = "UTC", TargetSleepHours = 8, Goal = "Test" };
+                Assert.True((await users.CreateAsync(target, "MotDePasse123!")).Succeeded);
+                using var db = factory.NewDb();
+                db.AuditLogs.Add(new AuditLog
+                {
+                    PerformedByUserId = superAdminId,
+                    AffectedUserId = target.Id,
+                    Action = AuditAction.AssignAdminRole,
+                    Category = AuditCategory.AdminManagement,
+                    Details = "{\"Role\":\"AdminArticle\",\"Assigned\":true}",
+                    CreatedAt = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync();
+            }
+
+            // SuperAdmin voit les files opérationnelles et l'activité récente (incluant AdminManagement).
+            var superHtml = await superAdmin.GetStringAsync("/Admin");
+            Assert.Contains("st-admin__quick", superHtml);
+            Assert.Contains("href=\"/Admin/Audit\"", superHtml);
+            Assert.Contains(secretTargetEmail, superHtml);
+
+            // AdminUtilisateur voit le lien vers /Admin/Audit mais JAMAIS l'événement AdminManagement sur /Admin.
+            var userAdminHtml = await userAdmin.GetStringAsync("/Admin");
+            Assert.Contains("href=\"/Admin/Audit\"", userAdminHtml);
+            Assert.DoesNotContain(secretTargetEmail, userAdminHtml);
+            Assert.DoesNotContain("href=\"/Admin/Articles\"", userAdminHtml);
+            Assert.DoesNotContain("href=\"/Admin/Equipment\"", userAdminHtml);
+
+            // AdminArticle voit sa file d'articles, mais ni les utilisateurs, ni le matériel, ni l'audit.
+            var articleHtml = await articleAdmin.GetStringAsync("/Admin");
+            Assert.Contains("href=\"/Admin/Articles\"", articleHtml);
+            Assert.DoesNotContain("href=\"/Admin/Users\"", articleHtml);
+            Assert.DoesNotContain("href=\"/Admin/Equipment\"", articleHtml);
+            Assert.DoesNotContain("href=\"/Admin/Audit\"", articleHtml);
+            Assert.DoesNotContain(secretTargetEmail, articleHtml);
+
+            // AdminMateriel voit le matériel, mais ni les utilisateurs, ni les articles, ni l'audit.
+            var equipHtml = await equipmentAdmin.GetStringAsync("/Admin");
+            Assert.Contains("href=\"/Admin/Equipment\"", equipHtml);
+            Assert.DoesNotContain("href=\"/Admin/Users\"", equipHtml);
+            Assert.DoesNotContain("href=\"/Admin/Articles\"", equipHtml);
+            Assert.DoesNotContain("href=\"/Admin/Audit\"", equipHtml);
+            Assert.DoesNotContain(secretTargetEmail, equipHtml);
+        }
+    }
+}

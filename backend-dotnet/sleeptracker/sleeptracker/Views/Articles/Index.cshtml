@@ -23,9 +23,9 @@
         <p class="st-articles__sub">@Localizer["Practical guidance to understand sleep and improve your nights."]</p>
     </header>
 
-    <form class="st-card st-filters" method="get" action="@Url.Action("Index", "Articles")">
+    <form class="st-card st-filters" method="get" action="@Url.Action("Index", "Articles")" data-st-auto-filter>
         <fieldset class="st-filters__types">
-            <legend class="st-filters__label">@Localizer["Type"]</legend>
+            <legend class="visually-hidden">@Localizer["Type"]</legend>
             <div class="st-pills">
                 <input class="st-pill__input" type="radio" name="type" value="" id="st-type-all" checked="@(Model.TypeId is null)"/>
                 <label class="st-pill" for="st-type-all">@Localizer["All"]</label>
@@ -36,22 +36,24 @@
                 }
             </div>
         </fieldset>
-        <div class="st-filters__tag">
-            <label class="st-filters__label" for="st-tag">@Localizer["Tag"]</label>
-            <select class="form-select st-filters__select" id="st-tag" name="tag">
-                <option value="" selected="@(Model.TagId is null)">@Localizer["All tags"]</option>
-                @foreach (var tag in Model.Tags)
-                {
-                    <option value="@tag.Id" selected="@(Model.TagId == tag.Id)">@tag.Name</option>
-                }
-            </select>
-        </div>
-        <div class="st-filters__actions">
-            <button class="btn btn-st" type="submit">@Localizer["Apply filters"]</button>
+        <div class="st-filters__controls">
+            <div class="st-filters__tag">
+                <label class="visually-hidden" for="st-tag">@Localizer["Tag"]</label>
+                <select class="form-select st-filters__select" id="st-tag" name="tag">
+                    <option value="" selected="@(Model.TagId is null)">@Localizer["All tags"]</option>
+                    @foreach (var tag in Model.Tags)
+                    {
+                        <option value="@tag.Id" selected="@(Model.TagId == tag.Id)">@tag.Name</option>
+                    }
+                </select>
+            </div>
             @if (filtered)
             {
-                <a class="btn btn-st-ghost" asp-controller="Articles" asp-action="Index">@Localizer["Clear filters"]</a>
+                <a class="btn btn-st-ghost st-filters__clear" asp-controller="Articles" asp-action="Index">@Localizer["Clear filters"]</a>
             }
+            <noscript>
+                <button class="btn btn-st" type="submit">@Localizer["Apply filters"]</button>
+            </noscript>
         </div>
     </form>
 
@@ -102,3 +104,7 @@
         </ul>
     }
 </div>
+
+@section Scripts {
+    <script src="~/js/pages/articles.js" asp-append-version="true"></script>
+}

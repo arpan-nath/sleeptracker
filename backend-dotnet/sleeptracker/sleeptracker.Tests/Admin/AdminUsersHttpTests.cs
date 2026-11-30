@@ -291,4 +291,46 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.False(await HasRole(id, "SuperAdmin"));
     }
+
+    [Fact]
+    public async Task Fiche_utilisateur_affiche_credits_rapports_et_historique_audit()
+    {
+        using var admin = await Login("SuperAdmin");
+        using var userAdmin = await Login("AdminUtilisateur");
+        var id = await NewUser();
+        string email;
+        using (var db = factory.NewDb())
+        {
+            email = (await db.Users.SingleAsync(u => u.Id == id)).Email!;
+            db.CreditTransactions.AddRange(
+                new CreditTransaction { UserId = id, Type = CreditTransactionType.FreeGrant, Amount = 10, Balance = 10, ReferenceId = "welcome", CreatedAt = DateTime.UtcNow.AddDays(-2) },
+                new CreditTransaction { UserId = id, Type = CreditTransactionType.Purchase, Amount = 30, Balance = 40, ReferenceId = "order-42", CreatedAt = DateTime.UtcNow.AddDays(-1) });
+            db.Reports.Add(new Report
+            {
+                UserId = id,
+                DateRangeStart = new DateOnly(2026, 11, 1),
+                DateRangeEnd = new DateOnly(2026, 11, 7),
+                ScoresJson = "{}",
+                RecommendationsJson = "{}",
+                CreatedAt = DateTime.UtcNow.AddHours(-3)
+            });
+            db.AuditLogs.AddRange(
+                new AuditLog { PerformedByUserId = null, AffectedUserId = id, Action = AuditAction.ChangeUserStatus, Category = AuditCategory.UserManagement, Details = "{\"PreviousStatus\":\"Active\",\"Status\":\"Suspended\"}", CreatedAt = DateTime.UtcNow.AddHours(-2) },
+                new AuditLog { PerformedByUserId = null, AffectedUserId = id, Action = AuditAction.AssignAdminRole, Category = AuditCategory.AdminManagement, Details = "{\"Role\":\"AdminArticle\",\"Assigned\":true}", CreatedAt = DateTime.UtcNow.AddHours(-1) });
+            await db.SaveChangesAsync();
+        }
+
+        var superHtml = WebUtility.HtmlDecode(await admin.GetStringAsync($"/Admin/Users/{id}"));
+        Assert.Contains("40", superHtml);
+        Assert.Contains("2026-11-01", superHtml);
+        Assert.Contains("2026-11-07", superHtml);
+        Assert.Contains($"/Admin/Audit?search={email}", superHtml);
+        Assert.Contains("Attribution d’un rôle d’administration", superHtml);
+
+        var userAdminHtml = WebUtility.HtmlDecode(await userAdmin.GetStringAsync($"/Admin/Users/{id}"));
+        Assert.Contains("40", userAdminHtml);
+        Assert.Contains("2026-11-01", userAdminHtml);
+        Assert.Contains("Changement de statut de compte", userAdminHtml);
+        Assert.DoesNotContain("Attribution d’un rôle d’administration", userAdminHtml);
+    }
 }

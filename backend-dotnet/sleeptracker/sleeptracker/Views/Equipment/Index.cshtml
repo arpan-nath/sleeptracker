@@ -1,11 +1,13 @@
 @* Views/Equipment/Index.cshtml — matériel pour mieux dormir (cahier des charges 4.G), produits affiliés.
-   Structure d'après documentation/templates/shop/ ; ni prix, ni avis, ni « En vedette ». Filtre par catégorie en GET.
+   Structure d'après documentation/templates/shop/ ; ni prix, ni avis, ni « En vedette ». Filtre multi-catégories en GET.
    Aucun calcul ici : la liste triée et filtrée vient de IEquipmentService. *@
 @using sleeptracker.DTOs.Equipment
 @model EquipmentListDto
 @{
     ViewData["Title"] = Localizer["Equipment for better sleep"].Value;
     var count = Model.Items.Count;
+    var selectedIds = Model.SelectedCategoryIds.ToHashSet();
+    var allSelected = selectedIds.Count == 0;
 }
 
 @section Styles {
@@ -30,23 +32,33 @@
         </p>
     </aside>
 
-    <form class="st-card st-filters" method="get" action="@Url.Action("Index", "Equipment")">
+    <form class="st-card st-filters" method="get" action="@Url.Action("Index", "Equipment")" data-st-auto-filter>
         <fieldset class="st-filters__types">
-            <legend class="st-filters__label">@Localizer["Category"]</legend>
+            <legend class="visually-hidden">@Localizer["Category"]</legend>
             <div class="st-pills">
-                <input class="st-pill__input" type="radio" name="categoryId" value="" id="st-cat-all" checked="@(Model.CategoryId is null)"/>
-                <label class="st-pill" for="st-cat-all">@Localizer["All"]</label>
+                <a class="st-pill @(allSelected ? "st-pill--active" : null)" asp-controller="Equipment" asp-action="Index"
+                   aria-current="@(allSelected ? "true" : null)" data-st-filter-all>@Localizer["All"]</a>
                 @foreach (var category in Model.Categories)
                 {
-                    <input class="st-pill__input" type="radio" name="categoryId" value="@category.Id" id="st-cat-@category.Id"
-                           checked="@(Model.CategoryId == category.Id)"/>
-                    <label class="st-pill" for="st-cat-@category.Id">@Localizer[category.Name]</label>
+                    <input class="st-pill__input" type="checkbox" name="categoryIds" value="@category.Id" id="st-cat-@category.Id"
+                           checked="@selectedIds.Contains(category.Id)"/>
+                    <label class="st-pill" for="st-cat-@category.Id">
+                        <svg class="st-pill__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5"/>
+                        </svg>
+                        @Localizer[category.Name]
+                    </label>
                 }
             </div>
         </fieldset>
-        <div class="st-filters__actions">
+        @if (!allSelected)
+        {
+            <a class="btn btn-st-ghost st-filters__clear" asp-controller="Equipment" asp-action="Index">@Localizer["Clear filters"]</a>
+        }
+        <noscript>
             <button class="btn btn-st" type="submit">@Localizer["Apply filters"]</button>
-        </div>
+        </noscript>
     </form>
 
     <p class="st-equipment__count" role="status">
@@ -99,3 +111,7 @@
         </ul>
     }
 </div>
+
+@section Scripts {
+    <script src="~/js/pages/equipment.js" asp-append-version="true"></script>
+}

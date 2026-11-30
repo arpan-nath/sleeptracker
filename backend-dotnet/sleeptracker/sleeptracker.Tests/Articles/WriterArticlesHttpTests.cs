@@ -91,4 +91,31 @@ public sealed class WriterArticlesHttpTests(ApiFactory factory) : IClassFixture<
         var response=await Post(writer,"/Writer/Articles/new","/Writer/Articles/new",invalid);
         Assert.Equal(HttpStatusCode.BadRequest,response.StatusCode);Assert.Contains("aria-invalid=\"true\"",await response.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task En_tete_mes_articles_aligne_le_bouton_sans_l_etirer()
+    {
+        using var writer = await Login("Redacteur");
+        var response = await writer.GetAsync("/Writer/Articles");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Matches(@"<header[^>]*class=""[^""]*st-admin__head[^""]*align-items-(center|start)[^""]*""", html);
+    }
+
+    [Theory]
+    [InlineData("wwwroot/css/pages/articles.css")]
+    [InlineData("wwwroot/css/pages/equipment.css")]
+    [InlineData("wwwroot/css/pages/admin-articles.css")]
+    public void Feuilles_css_respectent_les_tokens_sans_couleurs_en_dur(string relativePath)
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "sleeptracker"));
+        var css = File.ReadAllText(Path.Combine(root, relativePath));
+
+        Assert.DoesNotContain(":root", css);
+        Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b", css);
+        Assert.DoesNotMatch(@"\b(rgb|rgba|hsl|hsla)\s*\(", css);
+        if (relativePath.EndsWith("admin-articles.css", StringComparison.Ordinal))
+            Assert.Matches(@"\.st-article-admin\s+\.st-admin__intro\s*\{[^}]*max-width\s*:", css);
+    }
 }

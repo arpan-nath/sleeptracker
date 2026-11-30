@@ -36,10 +36,45 @@ public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time)
         var active = await db.Users.AnyAsync(u => u.Id == actorId && u.Status == AccountStatus.Active, ct);
         var allowed = active && AdminUserAccess.CanManage(actor, target);
         var known = await db.Roles.OrderBy(r => r.Name).Select(r => r.Name!).ToListAsync(ct);
+
+        var recentTransactions = await db.CreditTransactions.AsNoTracking()
+            .Where(t => t.UserId == targetId)
+            .OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id)
+            .Take(10)
+            .Select(t => new AdminUserCreditTransactionDto(t.Id, t.Type, t.Amount, t.Balance, t.ReferenceId, t.CreatedAt))
+            .ToListAsync(ct);
+        var creditBalance = recentTransactions.FirstOrDefault()?.Balance ?? 0;
+
+        var reportCount = await db.Reports.AsNoTracking()
+            .CountAsync(r => r.UserId == targetId, ct);
+        var recentReports = await db.Reports.AsNoTracking()
+            .Where(r => r.UserId == targetId)
+            .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
+            .Take(10)
+            .Select(r => new AdminUserReportDto(r.Id, r.DateRangeStart, r.DateRangeEnd, r.CreatedAt))
+            .ToListAsync(ct);
+
+        IReadOnlyList<AdminAuditEntryDto> recentAuditLogs = [];
+        if (AdminAuditAccess.CanViewUserAudit(actor))
+        {
+            var canViewAll = AdminAuditAccess.CanViewAllCategories(actor);
+            recentAuditLogs = await AdminAuditService.Project(
+                    AdminAuditService.ScopedQuery(db, canViewAll)
+                        .Where(a => a.PerformedByUserId == targetId || a.AffectedUserId == targetId)
+                        .OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id)
+                        .Take(10))
+                .ToListAsync(ct);
+        }
+
         return new(new(user.Id, user.Email ?? user.UserName ?? user.Id, user.Status, target.Order().ToList()),
             allowed && actorId != targetId && user.Status != AccountStatus.Deactivated,
             allowed ? known.Where(role => (role != "Redacteur" || target.Contains(role)) && AdminUserAccess.CanChangeRole(actor, role) && !(actorId == targetId && role == "SuperAdmin")).ToList() : [],
-            user.ConcurrencyStamp ?? "");
+            user.ConcurrencyStamp ?? "",
+            creditBalance,
+            recentTransactions,
+            reportCount,
+            recentReports,
+            recentAuditLogs);
     }
     public Task<AdminUserChangeStatus> ChangeStatusAsync(string actorId, string targetId, bool suspended, CancellationToken ct = default) =>
         ChangeAsync(actorId, targetId, null, suspended, null, ct);

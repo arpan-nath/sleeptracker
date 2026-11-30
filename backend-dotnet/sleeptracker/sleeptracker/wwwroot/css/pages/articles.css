@@ -31,20 +31,27 @@
 .st-articles__sub { margin: 4px 0 0; color: var(--st-muted); max-width: 42rem; }
 
 .st-filters {
-    display: grid; gap: 16px 24px; align-items: end;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px 20px;
     margin-bottom: 16px;
 }
-@media (min-width: 768px) {
-    .st-filters { grid-template-columns: 1fr minmax(12rem, 16rem) auto; }
+.st-filters__types { flex: 1 1 auto; margin: 0; padding: 0; border: 0; min-width: 0; }
+.st-filters__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: 0 1 auto; }
+.st-filters__tag { min-width: 12rem; flex: 1 1 13rem; }
+@media (max-width: 767.98px) {
+    .st-filters__controls { width: 100%; }
 }
-.st-filters__types { margin: 0; padding: 0; border: 0; min-width: 0; }
-.st-filters__label { display: block; margin-bottom: 8px; padding: 0; font-size: .9rem; font-weight: 600; color: var(--st-muted); }
+@media (min-width: 768px) {
+    .st-filters__tag { max-width: 16rem; }
+}
 .st-filters__select {
-    min-height: var(--st-control-h);
+    min-height: var(--st-touch);
     border-color: var(--st-control-border); border-radius: var(--st-radius-control);
 }
-.st-filters__actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.st-filters__actions .btn { min-height: var(--st-touch); border-radius: var(--st-radius-control); }
+.st-filters .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--st-touch); border-radius: var(--st-radius-control);
+}
 
 /* Type : radios natifs présentés en pastilles (le radio reste focusable et annoncé) */
 .st-pills { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -57,9 +64,12 @@
     font-weight: 600; cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease;
 }
-.st-pill:hover { border-color: var(--st-brand-strong); }
+.st-pill:hover { border-color: var(--st-brand-strong); background: var(--st-soft); }
 .st-pill__input:checked + .st-pill {
     background: var(--st-brand-strong); border-color: var(--st-brand-strong); color: var(--st-on-brand);
+}
+.st-pill__input:checked + .st-pill:hover {
+    background: var(--st-brand-strong-hover); border-color: var(--st-brand-strong-hover); color: var(--st-on-brand);
 }
 .st-pill__input:focus-visible + .st-pill { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 

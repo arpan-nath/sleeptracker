@@ -1,0 +1,15 @@
+/* Journal d'audit et sections de consultation admin : uniquement des tokens partagés (variables.css). */
+.st-audit { min-width: 0; }
+.st-audit .form-select { border-color: var(--st-control-border); min-height: var(--st-control-h); flex: 1 1 11rem; min-width: 0; }
+.st-audit .form-select:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+.st-audit__link {
+    color: var(--st-brand-strong);
+    font-weight: 500;
+    text-decoration: none;
+    text-underline-offset: .2em;
+    overflow-wrap: anywhere;
+}
+.st-audit__link:hover { text-decoration: underline; }
+.st-audit__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; border-radius: .25rem; }
+[data-bs-theme="dark"] .st-audit__link { color: var(--bs-link-color); }
+.st-audit__details { color: var(--st-muted); font-size: .875rem; overflow-wrap: anywhere; }
