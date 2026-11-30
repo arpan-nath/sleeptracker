@@ -32,7 +32,9 @@
             }
             else if(blocker==sleeptracker.DTOs.Writers.WriterApplicationResult.ReapplyTooSoon && eligibility!.ReapplyAt is { } reapplyAt)
             {
-                <p>@Localizer["You can submit a new application from {0} UTC.", reapplyAt.ToString("g")]</p>
+                @* Format « g » sans secondes : minute supérieure, pour ne jamais annoncer une heure où le formulaire reste fermé *@
+                var shownAt = new DateTime((reapplyAt.Ticks + TimeSpan.TicksPerMinute - 1) / TimeSpan.TicksPerMinute * TimeSpan.TicksPerMinute, DateTimeKind.Utc);
+                <p>@Localizer["You can submit a new application from {0} UTC.", shownAt.ToString("g")]</p>
             }
             else if(blocker is null) { <p>@Localizer["You can submit a new application below."]</p> }
         }

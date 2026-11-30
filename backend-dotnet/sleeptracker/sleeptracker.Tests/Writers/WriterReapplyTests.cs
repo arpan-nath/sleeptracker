@@ -113,4 +113,44 @@ public sealed class WriterReapplyTests : IDisposable
         db.Users.Remove(await db.Users.SingleAsync(u => u.Id == "User")); await db.SaveChangesAsync();
         Assert.Equal(0, await db.WriterApplications.CountAsync());
     }
+
+    /// <summary>Flux qui exécute une action pendant la lecture du PDF, pour simuler une décision concurrente.</summary>
+    private sealed class InterruptingStream(byte[] data, Func<Task> during) : MemoryStream(data)
+    {
+        private bool done;
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (!done) { done = true; await during(); }
+            return await base.ReadAsync(buffer, cancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task Admissibilite_relue_au_moment_de_l_insertion()
+    {
+        // Pendant la lecture du PDF, une autre requête enregistre une candidature refusée à l'instant (autre contexte, même base).
+        var stream = new InterruptingStream(WriterApplicationServiceTests.Pdf(), async () =>
+        {
+            await using var other = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(connection).Options);
+            other.WriterApplications.Add(new WriterApplication { UserId = "User", Motivation = "Concurrente", Status = WriterApplicationStatus.Rejected,
+                SubmittedAt = clock.Now.UtcDateTime, DecidedAt = clock.Now.UtcDateTime, RejectionReason = "Refus" });
+            await other.SaveChangesAsync();
+        });
+        var result = await service.SubmitAsync("User", "Motivation de test", "cv.pdf", stream);
+        Assert.Equal(WriterApplicationResult.ReapplyTooSoon, result.Status);
+        Assert.Equal(1, await db.WriterApplications.CountAsync());
+    }
+
+    [Fact]
+    public async Task Candidature_acceptee_puis_role_retire_ne_rouvre_pas_le_formulaire()
+    {
+        Assert.Equal(WriterApplicationResult.Saved, await Submit());
+        var id = (await service.GetMineAsync("User"))!.Id;
+        Assert.Equal(WriterApplicationResult.Saved, (await service.DecideAsync("AdminUtilisateur", id, true, null)).Status);
+        db.UserRoles.Remove(await db.UserRoles.SingleAsync(ur => ur.UserId == "User" && ur.RoleId == "Redacteur")); await db.SaveChangesAsync();
+        clock.Now = clock.Now.AddDays(60);
+        Assert.False(await service.IsWriterAsync("User"));
+        Assert.Equal(WriterApplicationResult.AlreadyWriter, await Submit());
+        Assert.Equal(WriterApplicationResult.AlreadyWriter, (await service.GetEligibilityAsync("User")).Blocker);
+    }
 }

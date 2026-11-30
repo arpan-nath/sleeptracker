@@ -20,7 +20,7 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
     /// <summary>Règles de #65 dans l'ordre : compte actif, déjà rédacteur, candidature en attente, limite, délai après refus.</summary>
     public async Task<WriterApplicationEligibilityDto> GetEligibilityAsync(string userId, CancellationToken ct = default)
     {
-        var history=await db.WriterApplications.AsNoTracking().Where(a=>a.UserId==userId).Select(a=>new{a.Status,a.DecidedAt}).ToListAsync(ct);
+        var history=await db.WriterApplications.AsNoTracking().Where(a=>a.UserId==userId).OrderBy(a=>a.SubmittedAt).ThenBy(a=>a.Id).Select(a=>new{a.Status,a.DecidedAt}).ToListAsync(ct);
         var count=history.Count;var remaining=Math.Max(0,options.Value.MaxApplications-count);
         var lastRejection=history.Where(a=>a.Status==WriterApplicationStatus.Rejected && a.DecidedAt is not null).Max(a=>a.DecidedAt);
         DateTime? reapplyAt=lastRejection is { } decided ? DateTime.SpecifyKind(decided,DateTimeKind.Utc).AddDays(options.Value.ReapplyDelayDays) : null;
@@ -28,6 +28,8 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
             !await db.Users.AnyAsync(u=>u.Id==userId && u.Status==AccountStatus.Active,ct) ? WriterApplicationResult.Forbidden
             : await IsWriterAsync(userId,ct) ? WriterApplicationResult.AlreadyWriter
             : history.Any(a=>a.Status==WriterApplicationStatus.Pending) ? WriterApplicationResult.AlreadySubmitted
+            // Décision #51 : une nouvelle candidature suit un refus ; une candidature acceptée (rôle retiré depuis) n'en ouvre pas
+            : history.Count>0 && history[^1].Status==WriterApplicationStatus.Accepted ? WriterApplicationResult.AlreadyWriter
             : count>=options.Value.MaxApplications ? WriterApplicationResult.LimitReached
             : reapplyAt>time.GetUtcNow().UtcDateTime ? WriterApplicationResult.ReapplyTooSoon
             : null;
@@ -69,8 +71,20 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
         }
         catch(Exception ex) when(ex is not OutOfMemoryException && ex is not OperationCanceledException)
         { return Error("Cv","Choose a valid, unencrypted PDF CV."); }
-        db.WriterApplications.Add(new WriterApplication {UserId=userId,Motivation=motivation,CvContent=content,SubmittedAt=time.GetUtcNow().UtcDateTime});
-        try { await db.SaveChangesAsync(ct); }
+        // Admissibilité relue et insertion dans la même transaction sérialisable : une décision prise pendant
+        // la lecture du PDF (refus, acceptation) ne peut pas faire passer une candidature hors délai ou hors limite.
+        try
+        {
+            return await db.Database.CreateExecutionStrategy().ExecuteAsync<SaveResult<WriterApplicationResult>>(async()=>
+            {
+                db.ChangeTracker.Clear();
+                await using var transaction=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+                if((await GetEligibilityAsync(userId,ct)).Blocker is { } late) return late;
+                db.WriterApplications.Add(new WriterApplication {UserId=userId,Motivation=motivation,CvContent=content,SubmittedAt=time.GetUtcNow().UtcDateTime});
+                await db.SaveChangesAsync(ct);await transaction.CommitAsync(ct);
+                return WriterApplicationResult.Saved;
+            });
+        }
         catch(DbUpdateException)
         {
             db.ChangeTracker.Clear();
@@ -78,7 +92,6 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
             if(await db.WriterApplications.AnyAsync(a=>a.UserId==userId && a.Status==WriterApplicationStatus.Pending,ct)) return WriterApplicationResult.AlreadySubmitted;
             throw;
         }
-        return WriterApplicationResult.Saved;
     }
     public async Task<SaveResult<WriterApplicationResult>> DecideAsync(string reviewerId,int id,bool accepted,string? reason,CancellationToken ct=default)
     {
