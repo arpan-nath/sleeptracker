@@ -85,9 +85,11 @@ public sealed class AccountService(
                 user.CreatedAt, user.UpdatedAt, user.LastLoginAt, status = user.Status.ToString(),
                 twoFactorEnabled = user.TwoFactorEnabled
             },
-            writerApplication = await db.WriterApplications.AsNoTracking().Where(a => a.UserId == userId)
+            // Plusieurs candidatures possibles depuis #65 (nouvelle candidature après un refus) : toutes, de la plus ancienne à la plus récente
+            writerApplications = await db.WriterApplications.AsNoTracking().Where(a => a.UserId == userId)
+                .OrderBy(a => a.SubmittedAt).ThenBy(a => a.Id)
                 .Select(a => new { a.Motivation, status = a.Status.ToString(), a.SubmittedAt, a.DecidedAt, a.RejectionReason })
-                .SingleOrDefaultAsync(cancellationToken),
+                .ToListAsync(cancellationToken),
             preferences = user.UserPreference is { } p
                 ? new { p.PreferredLanguage, theme = p.Theme.ToString(), p.AutomaticTheme }
                 : null,

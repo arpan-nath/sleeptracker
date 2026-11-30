@@ -54,7 +54,8 @@ public sealed class WriterApplicationServiceTests : IDisposable
         Assert.Equal(accepted,await service.IsWriterAsync("User"));
         Assert.Equal(1,await db.AuditLogs.CountAsync());
         Assert.Equal(WriterApplicationResult.AlreadyDecided,(await service.DecideAsync("SuperAdmin",app.Id,!accepted,"Autre motif")).Status);
-        Assert.Equal(WriterApplicationResult.AlreadySubmitted,(await Submit()).Status);
+        // #65 : plus de « une candidature par compte » ; juste après la décision, déjà rédacteur ou délai après refus
+        Assert.Equal(accepted?WriterApplicationResult.AlreadyWriter:WriterApplicationResult.ReapplyTooSoon,(await Submit()).Status);
         Assert.Equal(1,await db.AuditLogs.CountAsync());
     }
     [Theory]
