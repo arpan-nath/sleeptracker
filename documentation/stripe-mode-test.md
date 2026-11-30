@@ -53,7 +53,7 @@ Le forfait peut être modifié ou retiré après le lancement de Checkout : le w
 
 ## Vérification avec Stripe
 
-Installer la CLI Stripe, se connecter au compte de test, sélectionner le sandbox de `Stripe:SecretKey` (`stripe switch`, ou `stripe switch context` sur les anciennes versions de la CLI), puis démarrer le transfert local. Après tout changement de sandbox, relancer l’écouteur et reprendre le secret affiché :
+Installer la CLI Stripe, se connecter au compte de test, sélectionner le sandbox de `Stripe:SecretKey` (`stripe switch`, ou `stripe switch context` sur les anciennes versions de la CLI), en vérifiant qu’aucune variable `STRIPE_API_KEY` d’un autre sandbox n’est définie dans le terminal (elle passe avant ce choix), puis démarrer le transfert local. Après tout changement de sandbox, relancer l’écouteur et reprendre le secret affiché :
 
 ```bash
 stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.expired --forward-to https://localhost:7073/payments/stripe/webhook --skip-verify
