@@ -32,6 +32,15 @@
 
 /* Chargement à la demande des écrans (issue #69) : chargement et échec d'un écran, affichés par la coque avant que la
    feuille propre à l'écran (dashboard.css, tracking.css…) soit chargée. La carte reprend les tokens de .st-card. */
+.st-app-screen { padding-block: clamp(24px, 4vw, 40px) 48px; }
+/* Même titre que .st-dash__title (dashboard.css), qui n'est pas encore chargé à ce moment */
+.st-app-screen__title {
+    margin: 0 0 var(--st-gap);
+    font-family: var(--st-font-brand); font-weight: 700;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+    letter-spacing: -.015em; line-height: 1.15;
+    text-wrap: balance;
+}
 .st-app-state { margin: 0; color: var(--st-muted); }
 .st-app-state--error {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;

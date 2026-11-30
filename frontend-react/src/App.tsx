@@ -6,7 +6,7 @@ import { backendRoutes } from './dashboard/routes'
 import { useI18n } from './i18n/context'
 import { languages, type Language, type MessageKey } from './i18n/messages'
 import { appRoutes, followLink, screenOf, useLocation, type Screen } from './router'
-import ScreenLoadError from './ScreenLoadError'
+import ScreenLoadError, { ScreenLoading } from './ScreenLoadError'
 import { currentTheme, setTheme, type Theme } from './theme'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
@@ -15,10 +15,11 @@ const Dashboard = lazy(() => import('./dashboard/Dashboard'))
 const Tracking = lazy(() => import('./tracking/Tracking'))
 const Habits = lazy(() => import('./habits/Habits'))
 
-const screens: Array<{ screen: Screen; href: string; label: MessageKey; title: MessageKey }> = [
-  { screen: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', title: 'Dashboard' },
-  { screen: 'tracking', href: appRoutes.tracking, label: 'Sleep', title: 'Sleep tracking' },
-  { screen: 'habits', href: appRoutes.habits, label: 'Habits', title: 'My habits' },
+// heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69)
+const screens: Array<{ screen: Screen; href: string; label: MessageKey; title: MessageKey; heading: MessageKey }> = [
+  { screen: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', title: 'Dashboard', heading: 'My dashboard' },
+  { screen: 'tracking', href: appRoutes.tracking, label: 'Sleep', title: 'Sleep tracking', heading: 'Sleep tracking' },
+  { screen: 'habits', href: appRoutes.habits, label: 'Habits', title: 'My habits', heading: 'My habits' },
 ]
 
 export default function App() {
@@ -46,8 +47,8 @@ export default function App() {
       <AppHeader screen={screen} />
       <main id="main" tabIndex={-1}>
         {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
-        <ScreenLoadError key={screen}>
-          <Suspense fallback={<div className="container-xxl py-4"><p className="st-app-state" role="status">{t('Loading…')}</p></div>}>
+        <ScreenLoadError key={screen} heading={current.heading}>
+          <Suspense fallback={<ScreenLoading heading={current.heading} />}>
             {screen === 'tracking' ? <Tracking /> : screen === 'habits' ? <Habits /> : <Dashboard />}
           </Suspense>
         </ScreenLoadError>
