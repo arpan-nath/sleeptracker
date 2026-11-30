@@ -261,7 +261,7 @@
         const sameHref = list.filter((el) => el.tagName === active.tagName && el.getAttribute("href") === href);
         return {
             hook: active.dataset.stFocus || null, id: active.id || null, href, tag: active.tagName, key,
-            index: list.indexOf(active), hrefRank: sameHref.indexOf(active)
+            index: list.indexOf(active), hrefRank: sameHref.indexOf(active), node: active, visible: isVisible(active)
         };
     }
 
@@ -286,10 +286,20 @@
         return list.length > 0 ? list[Math.min(marker.index, list.length - 1)] : null;
     }
 
+    // Zone réellement visible : sous le header collant, au-dessus du bas de la fenêtre
+    function visibleTop() {
+        const header = document.querySelector("[data-st-header]");
+        return header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0;
+    }
+
+    function isVisible(el) {
+        const box = el.getBoundingClientRect();
+        return box.bottom > visibleTop() && box.top < window.innerHeight;
+    }
+
     // Le focus restauré doit rester visible : ni hors de l'écran, ni sous le header collant
     function reveal(el) {
-        const header = document.querySelector("[data-st-header]");
-        const top = header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0;
+        const top = visibleTop();
         const margin = 16;
         const box = el.getBoundingClientRect();
         if (box.top < top + margin) window.scrollBy({ top: box.top - top - margin });
@@ -301,8 +311,10 @@
         const target = findFocusTarget(root, marker);
         if (target) {
             target.focus({ preventScroll: true });
-            // Le contenu au-dessus a pu grandir ou rétrécir (graphiques ajoutés, ligne retirée d'un tableau)
-            reveal(target);
+            // Le contenu au-dessus a pu grandir ou rétrécir (graphiques ajoutés, ligne retirée d'un tableau) : l'élément
+            // revient à l'écran s'il y était, ou s'il en remplace un autre. Un élément que la personne avait laissé hors
+            // de l'écran (ex. lecture d'un tableau plus bas) ne fait pas défiler la page.
+            if (marker.visible || target !== marker.node) reveal(target);
             return;
         }
         // Section disparue (ex. retour à l'état vide) : le focus revient au titre, rendu visible, plutôt que sur <body>
@@ -325,6 +337,23 @@
             if (fresh.innerHTML === old.innerHTML) fresh.replaceWith(old);
             else fresh.open = true;
         });
+    }
+
+    // Sélection de texte (ex. cellules à copier) : un tableau gardé est déplacé d'un conteneur à l'autre, ce qui fait
+    // perdre la sélection au navigateur. Ses bornes sont relevées avant et rétablies après, si leurs nœuds sont restés.
+    function saveSelection() {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+        return { anchorNode: sel.anchorNode, anchorOffset: sel.anchorOffset, focusNode: sel.focusNode, focusOffset: sel.focusOffset };
+    }
+
+    function restoreSelection(saved) {
+        if (!saved || !document.contains(saved.anchorNode) || !document.contains(saved.focusNode)) return;
+        try {
+            window.getSelection().setBaseAndExtent(saved.anchorNode, saved.anchorOffset, saved.focusNode, saved.focusOffset);
+        } catch {
+            /* bornes devenues invalides : la sélection n'est pas rétablie */
+        }
     }
 
     // Heure du message : celle du dernier score reçu au moment où la réponse est traitée. Un événement arrivé pendant
@@ -395,6 +424,7 @@
             renderedHtml = next.innerHTML;
 
             const marker = focusMarker(dash);
+            const selection = saveSelection();
             keepOpenTables(dash, next);
             destroyCharts();
             dash.replaceWith(next);
@@ -403,6 +433,7 @@
             const message = messageFor(dash);
             if (message) showMessage(dash, message);
             restoreFocus(dash, marker);
+            restoreSelection(selection);
             if (message) announceLive(message);
         } catch {
             // Réseau indisponible ou délai dépassé : la page garde les valeurs affichées et retente plus tard
