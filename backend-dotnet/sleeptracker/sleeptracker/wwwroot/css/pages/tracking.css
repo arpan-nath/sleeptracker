@@ -218,10 +218,15 @@
     --bs-btn-active-color: var(--bs-link-color);
     --bs-btn-active-bg: var(--st-soft);
     --bs-btn-active-border-color: var(--bs-link-color);
-    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+    --bs-btn-focus-box-shadow: none;
     display: inline-flex; align-items: center; gap: 6px;
     min-height: var(--st-touch); padding-inline: 12px;
     border-radius: var(--st-radius-control); font-size: .9rem; font-weight: 600;
+}
+/* Focus clavier : contour plein décalé, comme .btn-st (#73) */
+.st-entry__btn:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
 }
 /* « Supprimer » reste discret : sans contour au repos */
 .st-entry__btn--danger {

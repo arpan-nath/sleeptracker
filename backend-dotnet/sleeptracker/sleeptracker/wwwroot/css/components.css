@@ -82,9 +82,13 @@
     outline-offset: 3px;
     border-radius: 6px;
 }
+/* Liens du menu : même contour plein que les boutons (#73). L'anneau --bs-focus-ring-color
+   (40 % en clair, 50 % en sombre) restait sous 3:1. */
 .st-header .nav-link:focus-visible {
-    outline: 0;
-    box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
+    border-radius: 6px;
+    box-shadow: none;
 }
 
 /* ---------- Transition clair ↔ sombre ----------

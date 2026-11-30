@@ -69,7 +69,7 @@
 
 /* Bouton icône (thème, burger) */
 .st-icon-btn {
-    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+    --bs-btn-focus-box-shadow: none;
     display: inline-grid; place-items: center;
     width: var(--st-control-h); height: var(--st-control-h); padding: 0;
     border: 0; border-radius: 50%;
@@ -78,14 +78,20 @@
 .st-icon-btn:hover { color: var(--bs-link-color); background: var(--st-soft); }
 .st-icon-btn.navbar-toggler { color: var(--bs-body-color); border: 0; }
 .st-icon-btn .navbar-toggler-icon { width: 22px; height: 22px; }
-.st-icon-btn.navbar-toggler:focus { box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+.st-icon-btn.navbar-toggler:focus { box-shadow: none; }
+/* Focus clavier : contour plein décalé, comme .btn-st (#73). L'ombre à 40-50 % restait sous 3:1. */
+.st-icon-btn:focus-visible,
+.st-user-toggle:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
+}
 .st-icon-moon { display: none; }
 [data-bs-theme="dark"] .st-icon-sun { display: none; }
 [data-bs-theme="dark"] .st-icon-moon { display: block; }
 
 /* Menu utilisateur */
 .st-user-toggle {
-    --bs-btn-focus-shadow-rgb: var(--bs-link-color-rgb);
+    --bs-btn-focus-box-shadow: none;
     display: inline-flex; align-items: center; gap: 10px;
     padding: 2px 6px 2px 2px; border: 0; border-radius: 999px;
     color: var(--bs-body-color);
