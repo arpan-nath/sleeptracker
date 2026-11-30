@@ -4,17 +4,20 @@
     var role = (string)ViewData["Role"]!;
     var roleName = Localizer[role].Value;
     Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Assign the {0} role?", roleName].Value;
+    var expired = TempData["AdminRoleConfirmation"] as string == "expired";
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" /> }
 <div class="st-user-admin">
     <a class="st-admin__back" asp-action="Details" asp-route-id="@Model.User.Id">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>@Model.User.Email
     </a>
+    @if (expired) { <p class="st-user-admin__notice" role="status">@Localizer["This confirmation has expired or no longer matches the account. Check the details and confirm again."]</p> }
     <section class="st-admin__card st-admin__confirm" aria-labelledby="confirm-role">
         <h1 class="st-admin__title" id="confirm-role">@ViewData["Title"]</h1>
         <p class="st-admin__intro">@Localizer["The account {0} will receive this administrator role.", Model.User.Email]</p>
         <ul class="st-admin__consequences">
             <li>@Localizer[role == "SuperAdmin"
-                ? "It will be able to manage every administration area and every role, including Super administrator."
+                ? "It will be able to manage every administration area and every administrator role, including Super administrator."
                 : "It will be able to manage accounts and assign or remove the specialized administrator roles."]</li>
             <li>@Localizer["It will no longer have access to the user space (sleep tracking, reports, credits)."]</li>
             <li>@Localizer["Its open sessions will end and it must sign in again."]</li>

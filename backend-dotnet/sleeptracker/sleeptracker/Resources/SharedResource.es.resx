@@ -1976,7 +1976,8 @@
   <data name="Confirmation required" xml:space="preserve"><value>Confirmación requerida</value></data>
   <data name="Assign the {0} role?" xml:space="preserve"><value>¿Asignar el rol {0}?</value></data>
   <data name="The account {0} will receive this administrator role." xml:space="preserve"><value>La cuenta {0} recibirá este rol de administración.</value></data>
-  <data name="It will be able to manage every administration area and every role, including Super administrator." xml:space="preserve"><value>Podrá gestionar todas las secciones de la administración y todos los roles, incluido Superadministrador.</value></data>
+  <data name="It will be able to manage every administration area and every administrator role, including Super administrator." xml:space="preserve"><value>Podrá gestionar todas las secciones de la administración y todos los roles de administración, incluido Superadministrador.</value></data>
+  <data name="This confirmation has expired or no longer matches the account. Check the details and confirm again." xml:space="preserve"><value>Esta confirmación ha caducado o ya no corresponde a la cuenta. Revise los datos y vuelva a confirmar.</value></data>
   <data name="It will be able to manage accounts and assign or remove the specialized administrator roles." xml:space="preserve"><value>Podrá gestionar las cuentas y asignar o quitar los roles de administración especializados.</value></data>
   <data name="It will no longer have access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Ya no tendrá acceso al espacio de usuario (seguimiento del sueño, informes, créditos).</value></data>
   <data name="Its open sessions will end and it must sign in again." xml:space="preserve"><value>Sus sesiones abiertas se cerrarán y deberá iniciar sesión de nuevo.</value></data>

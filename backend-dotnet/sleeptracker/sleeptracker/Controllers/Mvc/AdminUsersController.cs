@@ -71,7 +71,12 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
         if (assigned.Value && Privileged(role) is { } privileged)
         {
             // Version du compte vue à la confirmation, revérifiée par le service dans sa transaction
-            if (ConfirmedVersion(id, privileged, confirmation) is not { } version) return RedirectToAction(nameof(ConfirmRole), new { id, role = privileged });
+            if (ConfirmedVersion(id, privileged, confirmation) is not { } version)
+            {
+                // Jeton fourni mais refusé (expiré, autre compte ou autre rôle) : l'expliquer sur la nouvelle confirmation
+                if (!string.IsNullOrEmpty(confirmation)) TempData["AdminRoleConfirmation"] = "expired";
+                return RedirectToAction(nameof(ConfirmRole), new { id, role = privileged });
+            }
             return Result(await users.ChangeRoleAsync(ActorId, id, privileged, true, ct, version), id);
         }
         return Result(await users.ChangeRoleAsync(ActorId,id,role,assigned.Value,ct),id);

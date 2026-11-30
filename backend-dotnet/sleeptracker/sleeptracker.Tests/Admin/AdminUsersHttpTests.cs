@@ -222,6 +222,9 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         var lower = await Post("superadmin", null);
         Assert.Equal($"/Admin/Users/{id}/role/SuperAdmin", lower.Headers.Location!.ToString());
         Assert.Equal($"/Admin/Users/{id}/role/SuperAdmin", (await Post("SuperAdmin", "faux-jeton")).Headers.Location!.ToString());
+        // Jeton refusé : la nouvelle confirmation explique pourquoi il faut confirmer de nouveau.
+        Assert.Contains("Cette confirmation a expiré", WebUtility.HtmlDecode(await admin.GetStringAsync($"/Admin/Users/{id}/role/SuperAdmin")));
+        Assert.DoesNotContain("Cette confirmation a expiré", WebUtility.HtmlDecode(await admin.GetStringAsync($"/Admin/Users/{id}/role/SuperAdmin")));
         // Jeton émis pour un autre rôle : refusé.
         var other = await admin.GetStringAsync($"/Admin/Users/{id}/role/GestionnaireAdministrateur");
         var otherToken = WebUtility.HtmlDecode(Regex.Match(other, "name=\"confirmation\" value=\"([^\"]+)\"").Groups[1].Value);
