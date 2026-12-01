@@ -54,6 +54,14 @@ public sealed class DashboardService(
             .OrderByDescending(x => x.Date)
             .FirstOrDefaultAsync(cancellationToken);
 
+        // Série et défis (#53) : dates de toutes les nuits (la série peut dépasser la période) et heures des derniers jours
+        var dates = await nights.Select(e => e.Date).ToListAsync(cancellationToken);
+        var challengeFrom = today.AddDays(-(Math.Max(routine.WindowDays, RegularityChallenges.WindowDays) - 1));
+        var challengeNights = await nights
+            .Where(e => e.Date >= challengeFrom && e.Date <= today)
+            .Select(e => new RegularityChallenges.NightTimes(e.Date, e.Bedtime, e.WakeTime))
+            .ToListAsync(cancellationToken);
+
         var creditBalance = await db.CreditTransactions.AsNoTracking()
             .Where(c => c.UserId == userId)
             .OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id)
@@ -77,7 +85,9 @@ public sealed class DashboardService(
             Goal = string.IsNullOrWhiteSpace(user.Goal) ? null : user.Goal,
             CreditBalance = creditBalance,
             RoutineWindowDays = routine.WindowDays,
-            DayStartHour = routine.DayStartHour
+            DayStartHour = routine.DayStartHour,
+            Streak = RegularityChallenges.Streak(dates, today),
+            Challenges = RegularityChallenges.Challenges(challengeNights, today, routine)
         };
     }
 
