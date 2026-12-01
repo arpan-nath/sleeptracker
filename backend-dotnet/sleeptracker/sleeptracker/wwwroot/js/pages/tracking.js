@@ -79,7 +79,8 @@
         form.addEventListener("change", hideExpress, { once: true });
 
         // Action qui n'aboutit pas (navigation arrêtée, retour arrière depuis le cache du navigateur) : tout redevient
-        // utilisable. Aucun évènement ne signale une navigation arrêtée : le verrou tombe aussi après un délai.
+        // utilisable. Aucun évènement ne signale une navigation arrêtée : après un délai, la navigation encore en attente
+        // est arrêtée avant de rendre la main, pour qu'une réponse tardive ne remplace jamais un nouveau brouillon.
         let unlockTimer;
         const unlock = () => {
             clearTimeout(unlockTimer);
@@ -92,7 +93,10 @@
         const lock = () => {
             form.inert = true;
             clearTimeout(unlockTimer);
-            unlockTimer = setTimeout(unlock, 10000);
+            unlockTimer = setTimeout(() => {
+                window.stop();
+                unlock();
+            }, 10000);
         };
         expressForm?.addEventListener("submit", (e) => {
             if (expressForm.dataset.stSubmitted) {      // double clic : un seul envoi

@@ -182,20 +182,25 @@ export default function Tracking() {
   // Relue au retour sur l'onglet : le lendemain matin, la nouvelle nuit (et la carte « Comme hier ? ») est proposée
   useEffect(() => {
     let current = true
-    const load = () => getDashboard(7)
-      .then((data) => {
-        if (!current) return
-        const previous = todayRef.current
-        todayRef.current = data.today
-        setToday(data.today)
-        // Seule une nouvelle nuit encore vierge change de date : un brouillon n'est jamais modifié
-        // (même objet si rien ne change : une requête en attente compare le formulaire par identité)
-        setForm((f) => (f.id === null && f.date !== data.today
-          && (previous === null ? f.date === browserToday() : f.date === previous && isPristine(f, previous))
-          ? { ...f, date: data.today }
-          : f))
-      })
-      .catch(() => { /* date du navigateur ; le serveur refuse de toute façon une date future (422) */ })
+    let latest = 0
+    const load = () => {
+      // Seule la dernière requête compte : une réponse plus ancienne (autour de minuit) ne ramène pas la veille
+      const request = ++latest
+      return getDashboard(7)
+        .then((data) => {
+          if (!current || request !== latest) return
+          const previous = todayRef.current
+          todayRef.current = data.today
+          setToday(data.today)
+          // Seule une nouvelle nuit encore vierge change de date : un brouillon n'est jamais modifié
+          // (même objet si rien ne change : une requête en attente compare le formulaire par identité)
+          setForm((f) => (f.id === null && f.date !== data.today
+            && (previous === null ? f.date === browserToday() : f.date === previous && isPristine(f, previous))
+            ? { ...f, date: data.today }
+            : f))
+        })
+        .catch(() => { /* date du navigateur ; le serveur refuse de toute façon une date future (422) */ })
+    }
     void load()
     // Au retour sur l'onglet : date du jour et nuits relues (une notification en direct a pu être manquée)
     const onVisible = () => {
@@ -543,7 +548,12 @@ export default function Tracking() {
               <p className="st-express__text">
                 {t('Prefilled with the values of the night of {0}, except the notes. Check them, then save.', dayLong(prefilledFrom))}
               </p>
-              <a className="st-link" href={appRoutes.tracking} onClick={(e) => { e.preventDefault(); clearPrefill() }}>
+              <a className="st-link" href={appRoutes.tracking} onClick={(e) => {
+                // Nouvel onglet (Ctrl, Cmd, clic du milieu) : le navigateur s'en charge, ce formulaire reste intact
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                e.preventDefault()
+                clearPrefill()
+              }}>
                 {t('Start from an empty form')}
               </a>
             </div>
