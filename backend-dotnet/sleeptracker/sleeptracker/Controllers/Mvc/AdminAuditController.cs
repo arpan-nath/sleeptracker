@@ -19,9 +19,9 @@ public sealed class AdminAuditController(IAdminAuditService audit) : Controller
         [FromQuery(Name = "action")] AuditAction? auditAction,
         string? search,
         int page = 1,
-        CancellationToken ct = default, DateOnly? from = null, DateOnly? to = null)
+        CancellationToken ct = default, DateOnly? from = null, DateOnly? to = null, string? roleFilter = null)
     {
         if (!ModelState.IsValid || (from.HasValue && to.HasValue && from > to)) return BadRequest();
-        return View(await audit.SearchAsync(ActorId, new AdminAuditQuery(category, auditAction, search, page, from, to), ct));
+        return View(await audit.SearchAsync(ActorId, new AdminAuditQuery(category, auditAction, search, page, from, to, roleFilter), ct));
     }
 }

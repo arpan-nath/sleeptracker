@@ -64,6 +64,22 @@ public sealed class AdminAuditServiceTests : IDisposable
         Assert.Empty((await service.SearchAsync("AdminUtilisateur", new AdminAuditQuery(From: new(2026, 11, 30), To: new(2026, 11, 30)))).Entries);
     }
 
+    [Fact]
+    public async Task Filtre_redacteur_couvre_acteur_et_cible_sans_elargir_les_permissions()
+    {
+        db.AuditLogs.AddRange(
+            new AuditLog { PerformedByUserId = "Redacteur", Action = AuditAction.Login, Category = AuditCategory.Authentication, CreatedAt = DateTime.UtcNow },
+            new AuditLog { PerformedByUserId = "SuperAdmin", AffectedUserId = "Redacteur", Action = AuditAction.ChangeUserStatus, Category = AuditCategory.UserManagement, CreatedAt = DateTime.UtcNow },
+            new AuditLog { PerformedByUserId = "User", Action = AuditAction.Login, Category = AuditCategory.Authentication, CreatedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        var result = await service.SearchAsync("SuperAdmin", new(RoleFilter: "Redacteur"));
+        Assert.Equal(2, result.Total);
+        Assert.Equal("Redacteur", result.RoleFilter);
+        Assert.Single((await service.SearchAsync("AdminUtilisateur", new(RoleFilter: "Redacteur"))).Entries);
+        Assert.Single((await service.SearchAsync("SuperAdmin", new(RoleFilter: "Redacteur", Action: AuditAction.Login))).Entries);
+        Assert.Empty((await service.SearchAsync("SuperAdmin", new(RoleFilter: "inconnu"))).Entries);
+    }
+
     [Theory]
     [InlineData("SuperAdmin", true, true)]
     [InlineData("GestionnaireAdministrateur", true, true)]

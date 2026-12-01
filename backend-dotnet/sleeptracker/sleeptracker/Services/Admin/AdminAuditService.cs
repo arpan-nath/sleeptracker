@@ -65,6 +65,16 @@ public sealed class AdminAuditService(ApplicationDbContext db) : IAdminAuditServ
                 || (a.AffectedUser != null && a.AffectedUser.NormalizedEmail != null && a.AffectedUser.NormalizedEmail.Contains(normalized)));
         }
 
+        var roleFilter = string.IsNullOrWhiteSpace(query.RoleFilter) ? null : query.RoleFilter.Trim();
+        if (roleFilter is not null)
+        {
+            var members = from ur in db.UserRoles
+                          join role in db.Roles on ur.RoleId equals role.Id
+                          where role.Name == roleFilter
+                          select ur.UserId;
+            q = q.Where(a => members.Contains(a.PerformedByUserId!) || members.Contains(a.AffectedUserId!));
+        }
+
         var total = await q.CountAsync(ct);
         var pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
         var page = Math.Clamp(query.Page, 1, pageCount);
@@ -76,7 +86,7 @@ public sealed class AdminAuditService(ApplicationDbContext db) : IAdminAuditServ
                     .Take(PageSize))
             .ToListAsync(ct);
 
-        return new(entries, canViewAll, canViewAll ? query.Category : null, query.Action, search, page, pageCount, total, query.From, query.To);
+        return new(entries, canViewAll, canViewAll ? query.Category : null, query.Action, search, page, pageCount, total, query.From, query.To, roleFilter);
     }
 
     public async Task<IReadOnlyList<AdminAuditEntryDto>> GetRecentAsync(string actorId, int take = 8, CancellationToken ct = default)

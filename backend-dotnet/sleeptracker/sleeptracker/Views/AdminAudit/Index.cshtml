@@ -4,13 +4,14 @@
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = Localizer["Audit log"].Value;
-    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue || Model.From.HasValue || Model.To.HasValue;
+    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue || Model.From.HasValue || Model.To.HasValue || Model.RoleFilter is not null;
     // Pas de asp-route-page : « page » est réservé par Razor Pages (#75).
     string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
         new Dictionary<string, string?>
         {
             ["search"] = Model.Search.Length > 0 ? Model.Search : null,
             ["category"] = Model.Category?.ToString(),
+            ["roleFilter"] = Model.RoleFilter,
             ["action"] = Model.Action?.ToString(),
             ["from"] = Model.From?.ToString("yyyy-MM-dd"),
             ["to"] = Model.To?.ToString("yyyy-MM-dd"),
@@ -33,13 +34,21 @@
     </header>
     <p data-st-live-status role="status" class="st-admin__count"></p>
     <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Audit log"]">
-        <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar" role="search">
+        <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar flex-column align-items-stretch" role="search">
             <label class="visually-hidden" for="audit-search">@Localizer["Search by email"]</label>
-            <div class="st-admin__search">
+            <div class="st-admin__search st-audit__search">
                 <input class="form-control" type="search" id="audit-search" name="search" value="@Model.Search" maxlength="256" placeholder="@Localizer["Search by email"]" />
                 <button type="submit" class="btn btn-st">@Localizer["Search"]</button>
             </div>
             <div class="st-admin__filters">
+                <label class="visually-hidden" for="audit-role">@Localizer["Current role of actor or affected account"]</label>
+                <select class="form-select" id="audit-role" name="roleFilter">
+                    <option value="">@Localizer["All roles"]</option>
+                    @foreach (var role in new[] { "User", "Redacteur" }.Concat(AdminAccess.Roles))
+                    {
+                        <option value="@role" selected="@(Model.RoleFilter == role)">@Localizer[role]</option>
+                    }
+                </select>
                 @if (Model.CanViewAllCategories)
                 {
                     <label class="visually-hidden" for="audit-category">@Localizer["Category"]</label>

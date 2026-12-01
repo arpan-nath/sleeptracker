@@ -125,3 +125,5 @@ Le jeu est réservé au développement et réexécutable sans doublons. Il n’a
 ### Recherche dans les articles et le matériel (#78)
 
 « Gérer les articles » propose une recherche par titre ou slug, combinée à un état (brouillon, soumis, publié, refusé ou planifié) et un type. Les publications futures sont distinguées des articles déjà publiés. « Gérer le matériel » combine une recherche par nom de produit et une catégorie. Les filtres sont exécutés côté serveur et restent dans l’URL. La recherche attend Rechercher ou Entrée ; les sélections s’appliquent immédiatement sans valider un texte encore en cours de saisie. Les contrôles et l’action Effacer les filtres restent disponibles si aucun résultat ne correspond. Les autorisations d’administration sont inchangées.
+
+Le journal d’audit présente la recherche sur une ligne au-dessus des filtres. Son filtre de rôle (dont Rédacteur) porte sur le rôle **actuel** de l’auteur ou du compte concerné ; il ne reconstitue pas les rôles historiques et ne modifie pas les catégories autorisées. Les recherches attendent toujours Rechercher ou Entrée ; le rôle est appliqué immédiatement et conservé dans la pagination.
