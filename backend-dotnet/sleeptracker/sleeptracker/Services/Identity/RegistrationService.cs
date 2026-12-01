@@ -81,7 +81,7 @@ public sealed class RegistrationService(ApplicationDbContext db, UserManager<App
             _ => ""
         }, e.Code, e.Description)).ToArray());
 
-    private static IReadOnlyList<FieldError> Validate(RegisterAccountCommand c, DateOnly today)
+    public static IReadOnlyList<FieldError> Validate(RegisterAccountCommand c, DateOnly today, bool requireConsent = true)
     {
         var errors = new List<FieldError>();
         void Check(bool valid, string field, string code, string message)
@@ -108,7 +108,7 @@ public sealed class RegistrationService(ApplicationDbContext db, UserManager<App
             nameof(c.TargetSleepHours), "invalid_sleep_goal", "Choose your sleep goal, between 4 and 12 hours.");
         Check(!string.IsNullOrWhiteSpace(c.Goal), nameof(c.Goal), "required", "Describe your personal goal.");
         Check(c.Goal.Length <= RegistrationRules.MaxGoalLength, nameof(c.Goal), "too_long", "Your goal cannot exceed 500 characters.");
-        Check(c.AcceptSleepDataProcessing, nameof(c.AcceptSleepDataProcessing), "consent_required",
+        Check(!requireConsent || c.AcceptSleepDataProcessing, nameof(c.AcceptSleepDataProcessing), "consent_required",
             "You must accept that your sleep data is processed to create an account.");
         return errors.AsReadOnly();
     }

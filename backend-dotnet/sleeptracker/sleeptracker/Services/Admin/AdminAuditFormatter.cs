@@ -22,6 +22,8 @@ public static class AdminAuditFormatter
                 var root = doc.RootElement;
                 if (root.ValueKind == JsonValueKind.Object)
                 {
+                    if (root.TryGetProperty("Roles", out var rolesEl) && rolesEl.ValueKind == JsonValueKind.Array)
+                        return string.Join(", ", rolesEl.EnumerateArray().Where(r => r.ValueKind == JsonValueKind.String).Select(r => localizer[r.GetString()!].Value));
                     if (root.TryGetProperty("PreviousStatus", out var prevEl) && root.TryGetProperty("Status", out var statusEl))
                     {
                         var prev = prevEl.GetString();

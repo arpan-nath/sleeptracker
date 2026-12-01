@@ -10,6 +10,10 @@
 <div class="st-user-admin">
     <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Manage users"]</h1>
         <p class="st-admin__intro">@Localizer["Find accounts and manage their access. Every change is recorded."]</p></header>
+    @if (User.IsInRole("SuperAdmin") || User.IsInRole("AdminUtilisateur"))
+    {
+        <p><a class="btn btn-st" asp-action="New">@Localizer["Create account"]</a></p>
+    }
     <section class="st-admin__card" aria-label="@Localizer["Manage users"]">
         <form method="get" asp-action="Index" class="st-admin__toolbar" role="search">
             <label class="visually-hidden" for="user-search">@Localizer["Search by email"]</label>

@@ -218,6 +218,7 @@ builder.Services.AddOptions<WriterApplicationOptions>().BindConfiguration(Writer
 builder.Services.AddScoped<IWriterApplicationService, WriterApplicationService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
+builder.Services.AddScoped<IAdminAccountCreationService, AdminAccountCreationService>();
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
 builder.Services.AddScoped<IStripeCheckoutGateway, StripeCheckoutGateway>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();

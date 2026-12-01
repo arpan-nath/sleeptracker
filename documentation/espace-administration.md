@@ -49,3 +49,9 @@ Validation : tests HTTP avec vraie connexion Identity pour les cinq rôles admin
 Un compte administratif qui possède aussi `User` ou `Redacteur` conserve les deux espaces. La navigation de chaque espace reste distincte ; le menu de compte et la navigation admin permettent de basculer. Les routes, et non un cookie de mode, choisissent l'interface. Les permissions spécialisées restent inchangées. Un compte exclusivement administratif reste exclu des fonctions usager. La politique API/SignalR relit les rôles en base. React affiche le lien Administration pour les comptes mixtes via `/api/account/access`.
 
 L'ajout d'un rôle admin à un usager conserve son historique et son rôle User. La suppression personnelle d'un compte encore administratif reste bloquée : elle ne doit pas contourner les protections des rôles privilégiés. Le retrait du rôle administratif doit être traité auparavant par une personne autorisée.
+
+## Création de comptes — #78
+
+`/Admin/Users/new` est accessible à `SuperAdmin` et `AdminUtilisateur`. Ce dernier ne peut créer que le rôle `User` ; `GestionnaireAdministrateur` conserve la gestion de rôles existants mais ne crée pas de compte. SuperAdmin choisit un ou plusieurs rôles, y compris Redacteur. Un rôle User/Redacteur donne l'espace personnel et les dix crédits initiaux ; un compte purement administratif ne reçoit pas de crédits.
+
+Le formulaire reprend les champs du modèle de compte existant et un mot de passe initial choisi par l'admin, à transmettre hors de l'application par un canal sûr. Aucun courriel automatique et aucune attestation de consentement de l'usager ne sont créés à sa place. La session du créateur reste ouverte. Création Identity, rôles, préférences, crédits et journal sont atomiques. Les rôles autorisés sont relus en base dans la transaction ; la liste affichée par le navigateur n'est jamais une autorisation. Le journal ne garde que les rôles attribués, jamais les mots de passe.

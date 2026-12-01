@@ -24,5 +24,6 @@ public enum AuditAction
     SendReportByEmail = 18,
     ExportUserData = 19,
     DeleteAccount = 20,
-    ReviewWriterApplication = 21
+    ReviewWriterApplication = 21,
+    CreateAccount = 22
 }

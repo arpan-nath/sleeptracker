@@ -4,11 +4,12 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using sleeptracker.DTOs.Admin;
 using sleeptracker.Services;
+using sleeptracker.Models.ViewModels.Admin;
 namespace sleeptracker.Controllers;
 
 [Authorize(Policy = AdminUserAccess.Policy)]
 [Route("Admin/Users")]
-public sealed class AdminUsersController(IAdminUserService users, IDataProtectionProvider protection) : Controller
+public sealed class AdminUsersController(IAdminUserService users, IDataProtectionProvider protection, IAdminAccountCreationService creation) : Controller
 {
     // Jeton de confirmation (#74) : émis par la page de confirmation, lié à l'admin, au compte et au rôle, valable 15 minutes.
     private ITimeLimitedDataProtector Confirmations => protection.CreateProtector("AdminUsers.ConfirmRole").ToTimeLimitedDataProtector();
@@ -31,6 +32,30 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
     private string ActorId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     [HttpGet("")]
     public async Task<IActionResult> Index(string? search, int page = 1, CancellationToken ct = default) => View(await users.SearchAsync(search, page, ct));
+    [HttpGet("new")]
+    public async Task<IActionResult> New(CancellationToken ct)
+    {
+        var roles=await creation.AllowedRolesAsync(ActorId,ct);
+        return roles.Count==0 ? Forbid() : View(new AdminAccountForm {AllowedRoles=roles,Roles=["User"]});
+    }
+    [HttpPost("new"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> New(AdminAccountForm form, CancellationToken ct)
+    {
+        // Ne jamais prendre les rôles autorisés dans le formulaire.
+        form.AllowedRoles=await creation.AllowedRolesAsync(ActorId,ct);
+        if(form.AllowedRoles.Count==0) return Forbid();
+        if(ModelState.IsValid)
+        {
+            var result=await creation.CreateAsync(ActorId,new(form.Command(),form.Roles),ct);
+            if(result.Forbidden) return Forbid();
+            if(result.UserId is { } id) return RedirectToAction(nameof(Details),new {id});
+            foreach(var error in result.Errors) ModelState.AddModelError(error.Field,error.MessageKey);
+        }
+        Response.StatusCode=422;
+        form.Password=form.ConfirmPassword="";
+
+        return View(form);
+    }
     [HttpGet("{id}")]
     public async Task<IActionResult> Details(string id, CancellationToken ct)
     {

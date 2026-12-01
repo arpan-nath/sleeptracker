@@ -2054,4 +2054,11 @@
   <data name="Switch to user space" xml:space="preserve"><value>Switch to user space</value></data>
   <data name="Switch to administration" xml:space="preserve"><value>Switch to administration</value></data>
   <data name="Ask a SuperAdmin to remove your administrative roles before deleting your account." xml:space="preserve"><value>Ask a SuperAdmin to remove your administrative roles before deleting your account.</value></data>
+  <data name="Create account" xml:space="preserve"><value>Create account</value></data>
+  <data name="Select at least one role." xml:space="preserve"><value>Select at least one role.</value></data>
+  <data name="The account could not be created. Try again." xml:space="preserve"><value>The account could not be created. Try again.</value></data>
+  <data name="Create an account without leaving your administrator session. Share the initial password securely with its owner." xml:space="preserve"><value>Create an account without leaving your administrator session. Share the initial password securely with its owner.</value></data>
+  <data name="Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions." xml:space="preserve"><value>Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions.</value></data>
+  <data name="Account created" xml:space="preserve"><value>Account created</value></data>
+  <data name="AuditAction.CreateAccount" xml:space="preserve"><value>Account creation</value></data>
 </root>
