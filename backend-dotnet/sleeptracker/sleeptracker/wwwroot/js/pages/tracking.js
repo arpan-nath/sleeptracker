@@ -78,6 +78,22 @@
         form.addEventListener("input", hideExpress, { once: true });
         form.addEventListener("change", hideExpress, { once: true });
 
+        // Action qui n'aboutit pas (navigation arrêtée, retour arrière depuis le cache du navigateur) : tout redevient
+        // utilisable. Aucun évènement ne signale une navigation arrêtée : le verrou tombe aussi après un délai.
+        let unlockTimer;
+        const unlock = () => {
+            clearTimeout(unlockTimer);
+            form.inert = false;
+            if (expressForm) {
+                delete expressForm.dataset.stSubmitted;
+                expressForm.querySelector("button")?.removeAttribute("aria-disabled");
+            }
+        };
+        const lock = () => {
+            form.inert = true;
+            clearTimeout(unlockTimer);
+            unlockTimer = setTimeout(unlock, 10000);
+        };
         expressForm?.addEventListener("submit", (e) => {
             if (expressForm.dataset.stSubmitted) {      // double clic : un seul envoi
                 e.preventDefault();
@@ -85,20 +101,13 @@
             }
             expressForm.dataset.stSubmitted = "true";
             expressForm.querySelector("button")?.setAttribute("aria-disabled", "true");
-            form.inert = true;
+            lock();
         });
         expressCard.querySelector("[data-st-express-adjust]")?.addEventListener("click", (e) => {
             // Ouverture dans un nouvel onglet : cette page reste utilisable
-            if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) form.inert = true;
+            if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) lock();
         });
-        // Retour arrière (cache du navigateur) après une action qui n'a pas abouti : tout redevient utilisable
-        window.addEventListener("pageshow", () => {
-            form.inert = false;
-            if (expressForm) {
-                delete expressForm.dataset.stSubmitted;
-                expressForm.querySelector("button")?.removeAttribute("aria-disabled");
-            }
-        });
+        window.addEventListener("pageshow", unlock);
         expressCard.hidden = false;
     }
 

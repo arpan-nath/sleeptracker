@@ -15,6 +15,8 @@
     // Heures saisies à la seconde (par l'API) : secondes affichées et conservées, sinon HH:mm comme d'habitude
     string TimeFormat(TimeOnly? time) => time?.Second > 0 ? "{0:HH:mm:ss}" : "{0:HH:mm}";
     string? TimeStep(TimeOnly? time) => time?.Second > 0 ? "1" : null;
+    // Carte « Comme hier ? » : heures à la précision enregistrée (secondes affichées si elles ne sont pas nulles)
+    string ExpressTime(TimeOnly time) => time.ToString(time.Second > 0 ? "T" : "t", CultureInfo.CurrentCulture);
 
     // Erreurs de validation : chaque champ porte aria-invalid et pointe vers son message (aria-describedby)
     string? Error(string field) =>
@@ -116,8 +118,8 @@
                         <h3 class="st-express__title" id="st-express-title">@Localizer["Same as yesterday?"]</h3>
                         <p class="st-express__text">@Localizer["Reuse the values of the night of {0} for the night of {1}.", NightOf(previous.Date), NightOf(express.Date)]</p>
                         <dl class="st-express__values">
-                            <div><dt>@Localizer["Bedtime"]</dt><dd>@previous.Bedtime.ToString("t", CultureInfo.CurrentCulture)</dd></div>
-                            <div><dt>@Localizer["Wake-up time"]</dt><dd>@previous.WakeTime.ToString("t", CultureInfo.CurrentCulture)</dd></div>
+                            <div><dt>@Localizer["Bedtime"]</dt><dd>@ExpressTime(previous.Bedtime)</dd></div>
+                            <div><dt>@Localizer["Wake-up time"]</dt><dd>@ExpressTime(previous.WakeTime)</dd></div>
                             <div><dt>@Localizer["Time to fall asleep"]</dt><dd>@Localizer["{0} min", previous.SleepOnsetMinutes]</dd></div>
                             <div><dt>@Localizer["Awakenings"]</dt><dd>@(previous.Awakenings == 0 ? Localizer["None"] : previous.Awakenings.ToString(CultureInfo.CurrentCulture))</dd></div>
                             <div><dt>@Localizer["Quality"]</dt><dd>@previous.QualityRating<small>/10</small></dd></div>

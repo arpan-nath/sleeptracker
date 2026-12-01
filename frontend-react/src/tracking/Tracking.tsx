@@ -189,13 +189,20 @@ export default function Tracking() {
         todayRef.current = data.today
         setToday(data.today)
         // Seule une nouvelle nuit encore vierge change de date : un brouillon n'est jamais modifié
-        setForm((f) => (f.id === null && (previous === null ? f.date === browserToday() : f.date === previous && isPristine(f, previous))
+        // (même objet si rien ne change : une requête en attente compare le formulaire par identité)
+        setForm((f) => (f.id === null && f.date !== data.today
+          && (previous === null ? f.date === browserToday() : f.date === previous && isPristine(f, previous))
           ? { ...f, date: data.today }
           : f))
       })
       .catch(() => { /* date du navigateur ; le serveur refuse de toute façon une date future (422) */ })
     void load()
-    const onVisible = () => { if (document.visibilityState === 'visible') void load() }
+    // Au retour sur l'onglet : date du jour et nuits relues (une notification en direct a pu être manquée)
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      void load()
+      setReload((n) => n + 1)
+    }
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       current = false
@@ -391,9 +398,9 @@ export default function Tracking() {
     setSaving(true)
     setStatus(null)
     try {
-      // Valeurs de la veille telles quelles (heures à la seconde près), sans passer par les champs du formulaire
+      // Valeurs de la carte, à la même précision que « Ajuster avant d'enregistrer » (la seconde)
       const created = await createSleepEntry({
-        date, bedtime: previous.bedtime, wakeTime: previous.wakeTime,
+        date, bedtime: withSeconds(timeOf(previous.bedtime)), wakeTime: withSeconds(timeOf(previous.wakeTime)),
         sleepOnsetMinutes: previous.sleepOnsetMinutes, awakenings: previous.awakenings,
         qualityRating: previous.qualityRating, refreshmentRating: previous.refreshmentRating, notes: null,
       })
@@ -773,8 +780,8 @@ function Express({ previous, date, saving, onSave, onAdjust }: {
       <h3 className="st-express__title" id="st-express-title">{t('Same as yesterday?')}</h3>
       <p className="st-express__text">{t('Reuse the values of the night of {0} for the night of {1}.', dayLong(previous.date), dayLong(date))}</p>
       <dl className="st-express__values">
-        <div><dt>{t('Bedtime')}</dt><dd>{clock(previous.bedtime)}</dd></div>
-        <div><dt>{t('Wake-up time')}</dt><dd>{clock(previous.wakeTime)}</dd></div>
+        <div><dt>{t('Bedtime')}</dt><dd>{clock(previous.bedtime, true)}</dd></div>
+        <div><dt>{t('Wake-up time')}</dt><dd>{clock(previous.wakeTime, true)}</dd></div>
         <div><dt>{t('Time to fall asleep')}</dt><dd>{t('{0} min', previous.sleepOnsetMinutes)}</dd></div>
         <div><dt>{t('Awakenings')}</dt><dd>{previous.awakenings === 0 ? t('None') : previous.awakenings}</dd></div>
         <div><dt>{t('Quality')}</dt><dd>{previous.qualityRating}<small>/10</small></dd></div>
@@ -792,13 +799,18 @@ function Express({ previous, date, saving, onSave, onAdjust }: {
   )
 }
 
-/** Heure courte de la langue, comme ToString("t") dans la vue Razor (fr « 07:05 », en « 7:05 AM », es « 7:05 »). */
+/**
+ * Heure courte de la langue, comme ToString("t") dans la vue Razor (fr « 07:05 », en « 7:05 AM », es « 7:05 »).
+ * withSeconds : secondes affichées quand elles ne sont pas nulles (carte « Comme hier ? », comme ToString("T")).
+ */
 function useClock() {
   const { lang } = useI18n()
   const time = useMemo(() => new Intl.DateTimeFormat(lang, { hour: lang === 'fr' ? '2-digit' : 'numeric', minute: '2-digit' }), [lang])
-  return (value: string) => {
-    const [h, m] = value.split(':').map(Number)
-    return time.format(new Date(2000, 0, 1, h, m))
+  const timeSeconds = useMemo(() => new Intl.DateTimeFormat(lang,
+    { hour: lang === 'fr' ? '2-digit' : 'numeric', minute: '2-digit', second: '2-digit' }), [lang])
+  return (value: string, withSeconds = false) => {
+    const [h, m, s] = value.split(':').map(Number)
+    return (withSeconds && s ? timeSeconds : time).format(new Date(2000, 0, 1, h, m, s || 0))
   }
 }
 

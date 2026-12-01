@@ -86,8 +86,12 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
             await db.SaveChangesAsync();
         }
 
+        var card = await PageAsync(client, "/Tracking");
         var page = await PageAsync(client, $"/Tracking?express=true&date={Iso(today)}");
 
+        // Carte, envoi en un clic et formulaire prérempli : la même heure, à la seconde
+        Assert.Contains("<dd>23:40:30</dd>", card);
+        Assert.Equal("23:40:30", ExpressFields(card)["Form.Bedtime"]);
         Assert.Matches(BedtimeWithSeconds(), page);
         Assert.Contains("value=\"06:50\"", page);
     }
