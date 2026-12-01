@@ -269,6 +269,15 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);
 
 var app = builder.Build();
+// Commande ponctuelle : initialise les données puis quitte, sans ouvrir un second serveur HTTP.
+if (args.Contains("--seed-manual-test-data"))
+{
+    if (!app.Environment.IsDevelopment()) throw new InvalidOperationException("Données de démonstration interdites hors développement.");
+    await DatabaseSeeder.SeedAsync(app.Services);
+    await ManualTestData.SeedAsync(app.Services);
+    app.Logger.LogInformation("Jeu de démonstration manuel initialisé.");
+    return;
+}
 if (app.Environment.IsDevelopment())
 {
     await DatabaseSeeder.SeedAsync(app.Services);

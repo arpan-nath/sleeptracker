@@ -58,7 +58,7 @@ Le formulaire reprend les champs du modèle de compte existant et un mot de pass
 
 ### Recherche et filtres immédiats (#78)
 
-La liste des comptes combine courriel, rôle et statut avant la pagination. Un compte cumulant plusieurs rôles apparaît dans chaque filtre correspondant. La saisie déclenche une recherche après 350 ms ; les sélections de rôle/statut sont immédiates. Le journal utilise le même comportement pour ses filtres existants. Les paramètres restent dans l’URL, la pagination les conserve, et les réponses obsolètes sont annulées. Le formulaire classique reste disponible sans JavaScript ou en cas d’erreur réseau.
+La liste des comptes combine courriel, rôle et statut avant la pagination. Un compte cumulant plusieurs rôles apparaît dans chaque filtre correspondant. La recherche par courriel attend le bouton Rechercher ou Entrée ; les sélections de rôle/statut sont immédiates. Le journal utilise le même comportement pour ses filtres existants. Les paramètres restent dans l’URL, la pagination les conserve, et les réponses obsolètes sont annulées. Le formulaire classique reste disponible sans JavaScript ou en cas d’erreur réseau.
 
 ### Journal des actions (#78)
 
@@ -77,3 +77,17 @@ La vue d’ensemble conserve les totaux historiques et ajoute une sélection de 
 - Consultations d’articles : GET réussis sur les détails d’articles publiés, y compris visiteurs anonymes et rechargements. Ce ne sont pas des visiteurs uniques ; les robots ne sont pas distingués. Les dix articles les plus consultés apparaissent dans la sélection. Les compteurs anonymes subsistent après suppression d’un article.
 
 La migration `StatistiquesActiviteQuotidienne` crée les tables dédiées. La première collecte mémorise sa date d’activation ; les cellules antérieures affichent « — », et les périodes recoupant cette date sont partielles. Aucune reconstitution des visites passées. Une panne de collecte est journalisée techniquement et peut créer un sous-comptage : elle ne bloque pas la consultation du site. Le suivi ne stocke aucune IP ni association entre un lecteur et un article.
+
+### Ajustements après les essais manuels (#78)
+
+Les accès rapides sont placés en haut de la vue d’ensemble ; le raccourci des comptes suspendus ouvre directement le filtre correspondant. Le journal se filtre immédiatement par catégorie, action et dates UTC inclusives. Sur le journal comme sur les comptes, la saisie du courriel ne lance plus de requête : il faut utiliser Rechercher ou Entrée. Un changement de filtre conserve la dernière recherche validée et préserve le texte encore en cours de saisie. Le bouton de filtrage des statistiques est masqué lorsque JavaScript fonctionne, mais reste disponible sans JavaScript ou après une erreur réseau.
+
+Jeu de données manuel ponctuel, depuis la racine du dépôt :
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend-dotnet/sleeptracker/sleeptracker -- --seed-manual-test-data
+```
+
+La commande initialise les données et quitte sans ouvrir de port HTTP. Elle refuse de fonctionner hors développement. Elle crée 36 comptes `test-001@sleeptracker.example` à `test-036@sleeptracker.example`, mot de passe de démonstration `SleepTracker123!`, sans privilèges administratifs. Les multiples de 3 sont aussi rédacteurs ; les multiples de 9 sont désactivés, les autres multiples de 6 sont suspendus. Les douze premiers comptes ont 30 nuits et habitudes, avec scores recalculés. Le jeu ajoute aussi 24 articles (6 de chaque état), 18 produits, 36 transactions d’achat fictives et 108 traces d’audit clairement identifiées. Aucun paiement, courriel ou appel IA n’est déclenché ; aucun faux fichier PDF n’est ajouté. Les statistiques signalent la présence de ce jeu fictif.
+
+La réexécution n’écrase ni comptes existants, ni mots de passe, ni modifications manuelles et ne duplique pas ces données. Les comptes sont identifiés par le préfixe `manual78-`, les achats par `manual78:achat:` et les articles par `demonstration-manuelle-78-`.
