@@ -211,8 +211,26 @@
   <data name="Completed on {0}." xml:space="preserve">
     <value>Completed on {0}.</value>
   </data>
+  <data name="Stopped on {0}, before the first night." xml:space="preserve">
+    <value>Stopped on {0}, before the first night.</value>
+  </data>
+  <data name="Stopped on {0}, after 1 of {1} nights." xml:space="preserve">
+    <value>Stopped on {0}, after 1 of {1} nights.</value>
+  </data>
   <data name="Stopped on {0}, after {1} of {2} nights." xml:space="preserve">
     <value>Stopped on {0}, after {1} of {2} nights.</value>
+  </data>
+  <data name="Experiment followed on the 1 day with habits recorded." xml:space="preserve">
+    <value>Experiment followed on the 1 day with habits recorded.</value>
+  </data>
+  <data name="Experiment not followed on the 1 day with habits recorded." xml:space="preserve">
+    <value>Experiment not followed on the 1 day with habits recorded.</value>
+  </data>
+  <data name="Experiment followed on 0 of {0} days with habits recorded." xml:space="preserve">
+    <value>Experiment followed on 0 of {0} days with habits recorded.</value>
+  </data>
+  <data name="Experiment followed on 1 of {0} days with habits recorded." xml:space="preserve">
+    <value>Experiment followed on 1 of {0} days with habits recorded.</value>
   </data>
   <data name="Experiment followed on {0} of {1} days with habits recorded." xml:space="preserve">
     <value>Experiment followed on {0} of {1} days with habits recorded.</value>

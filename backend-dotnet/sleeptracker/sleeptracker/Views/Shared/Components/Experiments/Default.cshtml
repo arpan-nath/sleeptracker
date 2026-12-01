@@ -69,6 +69,14 @@
                     {
                         @Localizer["Completed on {0}.", DayLong(current.LastNight)]
                     }
+                    else if (current.NightsElapsed == 0)
+                    {
+                        @Localizer["Stopped on {0}, before the first night.", DayLong(current.StoppedOn!.Value)]
+                    }
+                    else if (current.NightsElapsed == 1)
+                    {
+                        @Localizer["Stopped on {0}, after 1 of {1} nights.", DayLong(current.StoppedOn!.Value), current.DurationNights]
+                    }
                     else
                     {
                         @Localizer["Stopped on {0}, after {1} of {2} nights.", DayLong(current.StoppedOn!.Value), current.NightsElapsed, current.DurationNights]
@@ -78,7 +86,21 @@
                     <span style="--st-meter: @((current.NightsElapsed * 100m / current.DurationNights).ToString("0.#", CultureInfo.InvariantCulture))%"></span>
                 </span>
                 <p class="st-card__note">
-                    @if (current.HabitDays > 0)
+                    @if (current.HabitDays == 1)
+                    {
+                        @(current.HabitDaysFollowed == 1
+                            ? Localizer["Experiment followed on the 1 day with habits recorded."]
+                            : Localizer["Experiment not followed on the 1 day with habits recorded."])
+                    }
+                    else if (current.HabitDays > 1 && current.HabitDaysFollowed == 0)
+                    {
+                        @Localizer["Experiment followed on 0 of {0} days with habits recorded.", current.HabitDays]
+                    }
+                    else if (current.HabitDays > 1 && current.HabitDaysFollowed == 1)
+                    {
+                        @Localizer["Experiment followed on 1 of {0} days with habits recorded.", current.HabitDays]
+                    }
+                    else if (current.HabitDays > 0)
                     {
                         @Localizer["Experiment followed on {0} of {1} days with habits recorded.", current.HabitDaysFollowed, current.HabitDays]
                     }

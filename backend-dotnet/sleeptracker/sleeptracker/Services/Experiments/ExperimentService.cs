@@ -52,8 +52,8 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
             // La dernière expérience terminée ou arrêtée est remplacée : seule la plus récente est retenue. Mise à jour
             // conditionnelle (même ligne que celle lue) : de deux lancements simultanés, un seul l'emporte.
             var replaced = await db.UserExperiments
-                .Where(x => x.Id == row.Id && x.ExperimentKey == row.ExperimentKey && x.StartDate == row.StartDate
-                            && x.StoppedOn == row.StoppedOn)
+                .Where(x => x.Id == row.Id && x.UserId == userId && x.ExperimentKey == row.ExperimentKey
+                            && x.StartDate == row.StartDate && x.StoppedOn == row.StoppedOn && x.CreatedAt == row.CreatedAt)
                 .ExecuteUpdateAsync(u => u
                     .SetProperty(x => x.ExperimentKey, definition.Key)
                     .SetProperty(x => x.StartDate, today)
@@ -88,10 +88,13 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
         if (row is null || row.ExperimentKey != key || row.StartDate != startDate || !IsRunning(row, today))
             return false;
 
+        // Un changement de fuseau vers l'ouest le jour du lancement ne doit pas enregistrer un arrêt avant StartDate
+        var stoppedOn = Max(today, row.StartDate);
         // Conditionnelle : une expérience arrêtée puis remplacée entre-temps (autre onglet) n'est pas touchée
         return await db.UserExperiments
-            .Where(x => x.Id == row.Id && x.ExperimentKey == key && x.StartDate == startDate && x.StoppedOn == null)
-            .ExecuteUpdateAsync(u => u.SetProperty(x => x.StoppedOn, today), cancellationToken) == 1;
+            .Where(x => x.Id == row.Id && x.UserId == userId && x.ExperimentKey == key
+                        && x.StartDate == startDate && x.StoppedOn == null && x.CreatedAt == row.CreatedAt)
+            .ExecuteUpdateAsync(u => u.SetProperty(x => x.StoppedOn, stoppedOn), cancellationToken) == 1;
     }
 
     /// <summary>En cours : ni arrêtée, ni arrivée à sa dernière nuit. Une clé retirée du catalogue ne bloque rien.</summary>
@@ -121,9 +124,11 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
             : ExperimentStatus.InProgress;
         var end = Min(row.StoppedOn ?? today, lastNight);
         var referenceFrom = row.StartDate.AddDays(-(ReferenceDays - 1));
+        // Garde toute la période de référence même si un changement de fuseau ramène « today » avant StartDate
+        var scoresTo = Max(row.StartDate, end);
 
         var scores = await db.SleepScores.AsNoTracking()
-            .Where(s => s.UserId == userId && s.Date >= referenceFrom && s.Date <= end)
+            .Where(s => s.UserId == userId && s.Date >= referenceFrom && s.Date <= scoresTo)
             .Select(s => new { s.Date, s.TotalScore })
             .ToListAsync(cancellationToken);
 
@@ -155,6 +160,7 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
     }
 
     private static DateOnly Min(DateOnly a, DateOnly b) => a < b ? a : b;
+    private static DateOnly Max(DateOnly a, DateOnly b) => a > b ? a : b;
 
     // Même arrondi que la moyenne du tableau de bord (DashboardService) ; l'écart se calcule sur les moyennes affichées
     private static ScoreAverageDto Average(DateOnly from, DateOnly to, IEnumerable<int> scores)

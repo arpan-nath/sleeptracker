@@ -160,11 +160,10 @@ public sealed partial class ExperimentsTests(ApiFactory factory) : IClassFixture
         var user = new AppUser { UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
             Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1) };
         Assert.True((await users.CreateAsync(user, Password)).Succeeded);
-        if (role is not null)
-        {
-            if (!await roles.RoleExistsAsync(role)) await roles.CreateAsync(new IdentityRole(role));
-            Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
-        }
+        // Depuis !77 (séparation des espaces), un compte usager porte le rôle « User » (un admin pur n'a que son rôle admin)
+        var effectiveRole = role ?? "User";
+        if (!await roles.RoleExistsAsync(effectiveRole)) await roles.CreateAsync(new IdentityRole(effectiveRole));
+        Assert.True((await users.AddToRoleAsync(user, effectiveRole)).Succeeded);
         return user.Id;
     }
 

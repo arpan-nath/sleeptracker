@@ -253,4 +253,34 @@ public sealed class ExperimentServiceTests : IDisposable
         var mine = (await GetAsync(Day)).Current!;
         Assert.Equal(("no-alcohol", 0), (mine.Key, mine.Before.Nights));
     }
+
+    [Fact]
+    public async Task Changement_de_fuseau_avant_StartDate_garde_la_reference_et_borne_l_arret()
+    {
+        // Utilisateur qui lance l'expérience le jour Day puis change de fuseau vers l'ouest (today = Day - 1)
+        await ScoresAsync(UserId, (Day.AddDays(-2), 60), (Day.AddDays(-1), 70), (Day, 80));
+        await StartAsync("no-screens", Day);
+
+        var current = (await GetAsync(Day.AddDays(-1))).Current!;
+        Assert.Equal((3, (int?)70), (current.Before.Nights, current.Before.AverageScore));
+        Assert.Equal((0, 0), (current.NightsElapsed, current.During.Nights));
+        Assert.True(current.During.To < current.During.From);
+
+        Assert.True(await StopAsync(Day.AddDays(-1)));
+        var stopped = (await GetAsync(Day.AddDays(-1))).Current!;
+        Assert.Equal((ExperimentStatus.Stopped, Day), (stopped.Status, stopped.StoppedOn));
+        Assert.Equal((3, (int?)70), (stopped.Before.Nights, stopped.Before.AverageScore));
+    }
+
+    [Fact]
+    public void Le_modele_et_les_migrations_sont_synchronises()
+    {
+        // EF Core 10 lève PendingModelChangesWarning au MigrateAsync() si le snapshot du dernier Designer diverge du modèle
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlServer("Server=localhost;Database=SleepTrackModelCheck;Trusted_Connection=False")
+            .Options;
+        using var db = new ApplicationDbContext(options);
+
+        Assert.False(db.Database.HasPendingModelChanges());
+    }
 }

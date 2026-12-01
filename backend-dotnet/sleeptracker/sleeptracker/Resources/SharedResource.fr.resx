@@ -211,8 +211,26 @@
   <data name="Completed on {0}." xml:space="preserve">
     <value>Terminée le {0}.</value>
   </data>
+  <data name="Stopped on {0}, before the first night." xml:space="preserve">
+    <value>Arrêtée le {0}, avant la première nuit.</value>
+  </data>
+  <data name="Stopped on {0}, after 1 of {1} nights." xml:space="preserve">
+    <value>Arrêtée le {0}, après 1 nuit sur {1}.</value>
+  </data>
   <data name="Stopped on {0}, after {1} of {2} nights." xml:space="preserve">
     <value>Arrêtée le {0}, après {1} nuits sur {2}.</value>
+  </data>
+  <data name="Experiment followed on the 1 day with habits recorded." xml:space="preserve">
+    <value>Consigne respectée le jour où vos habitudes sont notées (1 sur 1).</value>
+  </data>
+  <data name="Experiment not followed on the 1 day with habits recorded." xml:space="preserve">
+    <value>Consigne non respectée le jour où vos habitudes sont notées (0 sur 1).</value>
+  </data>
+  <data name="Experiment followed on 0 of {0} days with habits recorded." xml:space="preserve">
+    <value>Consigne respectée 0 jour sur les {0} où vos habitudes sont notées.</value>
+  </data>
+  <data name="Experiment followed on 1 of {0} days with habits recorded." xml:space="preserve">
+    <value>Consigne respectée 1 jour sur les {0} où vos habitudes sont notées.</value>
   </data>
   <data name="Experiment followed on {0} of {1} days with habits recorded." xml:space="preserve">
     <value>Consigne respectée {0} jours sur les {1} où vos habitudes sont notées.</value>

@@ -273,7 +273,8 @@
 }
 .st-exp__item-title { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
 .st-exp__item-rule { flex: 1; margin: 0 0 14px; font-size: .875rem; color: var(--st-muted); line-height: 1.5; }
-.st-exp__item form { align-self: flex-start; }
+.st-exp__item form,
+.st-exp__start { align-self: flex-start; }
 .st-exp__start { min-height: var(--st-touch); }
 
 @media (min-width: 768px) {

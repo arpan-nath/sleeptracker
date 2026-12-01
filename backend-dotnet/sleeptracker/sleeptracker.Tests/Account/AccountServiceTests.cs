@@ -67,6 +67,7 @@ public sealed class AccountServiceTests : IDisposable
         Assert.False(await check.SleepEntries.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.HabitEntries.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.SleepScores.AnyAsync(e => e.UserId == "alice"));
+        Assert.False(await check.UserExperiments.AnyAsync(x => x.UserId == "alice"));
         Assert.False(await check.Reports.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.AccountActivityDays.AnyAsync(a => a.UserId == "alice"));
         Assert.True(await check.AccountActivityDays.AnyAsync(a => a.UserId == "bob"));
@@ -81,6 +82,7 @@ public sealed class AccountServiceTests : IDisposable
         Assert.Equal(1, await check.AuditLogs.CountAsync(a => a.Action == AuditAction.DeleteAccount && a.PerformedByUserId == null));
         // Les données de Bob ne bougent pas
         Assert.Equal(1, await check.SleepEntries.CountAsync(e => e.UserId == "bob"));
+        Assert.Equal(1, await check.UserExperiments.CountAsync(x => x.UserId == "bob"));
         Assert.Equal(2, await check.CreditTransactions.CountAsync(t => t.UserId == "bob"));
         Assert.Equal(1, await check.AuditLogs.CountAsync(a => a.PerformedByUserId == "bob"));
     }
@@ -250,6 +252,7 @@ public sealed class AccountServiceTests : IDisposable
         db.ArticleLikes.Add(new ArticleLike { UserId = userId, ArticleId = article, CreatedAt = Now });
         db.EquipmentComments.Add(new EquipmentComment { UserId = userId, EquipmentId = equipment, Content = "Bien", CreatedAt = Now });
         db.AccountActivityDays.Add(new() { UserId = userId, Date = DateOnly.FromDateTime(Now) });
+        db.UserExperiments.Add(new UserExperiment { UserId = userId, ExperimentKey = "no-screens", StartDate = Day, CreatedAt = Now });
         db.EquipmentLikes.Add(new EquipmentLike { UserId = userId, EquipmentId = equipment, CreatedAt = Now });
         await db.SaveChangesAsync();
         return pdf;

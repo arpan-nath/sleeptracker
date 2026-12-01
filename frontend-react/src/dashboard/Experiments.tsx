@@ -25,60 +25,89 @@ export default function Experiments({ refreshKey, onlyIfStarted = false }: { ref
   const { t } = useI18n()
   const [data, setData] = useState<ExperimentsData | null>(null)
   const [failed, setFailed] = useState(false)
+  const [retrying, setRetrying] = useState(false)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<MessageKey | null>(null)
-  const [retry, setRetry] = useState(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  // Numéro de la dernière requête (lecture ou action) : une réponse plus ancienne n'écrase jamais l'état. Sans cela, une
-  // relecture partie avant « Commencer » pourrait réafficher le catalogue après le message de succès.
+  // Numéro de la dernière requête : une réponse plus ancienne n'écrase jamais l'état. Tant qu'une action POST est en
+  // vol (acting), les relectures déclenchées par refreshKey sont différées (pendingRefresh) et jouées après le POST.
   const latest = useRef(0)
+  const acting = useRef(false)
+  const pendingRefresh = useRef(false)
+  const focusTitleOnLoad = useRef(false)
 
   const read = useCallback(() => {
+    if (acting.current) {
+      pendingRefresh.current = true
+      return
+    }
     const request = ++latest.current
     getExperiments()
-      .then((next) => { if (request === latest.current) { setData(next); setFailed(false) } })
+      .then((next) => {
+        if (request !== latest.current) return
+        setData(next)
+        setFailed(false)
+        setRetrying(false)
+        if (focusTitleOnLoad.current) {
+          focusTitleOnLoad.current = false
+          window.requestAnimationFrame(() => titleRef.current?.focus())
+        }
+      })
       .catch((error: unknown) => {
         if (request !== latest.current) return
         console.warn('Expériences indisponibles', error instanceof ApiError ? error.status : error)
+        focusTitleOnLoad.current = false
         setFailed(true)
+        setRetrying(false)
       })
   }, [])
 
   // Une requête remplacée n'est pas annulée (même principe que le tableau de bord) : sa réponse est ignorée
-  useEffect(() => { read() }, [read, refreshKey, retry])
+  useEffect(() => { read() }, [read, refreshKey])
 
   // Après « Commencer » ou « Arrêter », le bouton cliqué disparaît : le focus revient au titre de la carte
   const act = async (action: () => Promise<ExperimentsData>, success: MessageKey) => {
-    if (busy) return
+    if (acting.current) return
+    acting.current = true
+    pendingRefresh.current = false
     setBusy(true)
     setStatus(null)
     const request = ++latest.current
+    let resync = false
     try {
       const next = await action()
-      if (request === latest.current) setData(next)
-      setStatus(success)
+      if (request === latest.current) {
+        setData(next)
+        setStatus(success)
+      }
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) setStatus('An experiment is already in progress. Stop it before starting another one.')
       else if (error instanceof ApiError && error.status === 404) setStatus('This experiment is no longer in progress.')
       else if (error instanceof ApiError && error.status === 422) setStatus('This experiment does not exist.')
       else setStatus('The server could not be reached. Check your connection, then try again.')
-      // L'état a pu changer dans un autre onglet : on le relit
-      read()
+      // L'état a pu changer dans un autre onglet : on le relit dès que l'action est terminée
+      resync = true
     } finally {
+      acting.current = false
       setBusy(false)
       titleRef.current?.focus()
+      if (resync || pendingRefresh.current) {
+        pendingRefresh.current = false
+        read()
+      }
     }
   }
 
   if (!data) {
     if (!failed || onlyIfStarted) return null
-    // Chargement en échec : la carte le dit (une expérience peut être en cours) et propose de réessayer
+    // Chargement en échec : la section reste montée pendant la nouvelle tentative pour ne pas perdre le focus clavier
     return (
       <section className="st-card st-exp" aria-labelledby="st-exp-title">
         <h2 className="st-card__title" id="st-exp-title">{t('Personal experiments')}</h2>
         <div role="alert">
           <p className="st-card__note">{t('Your experiments could not be loaded. Check your connection, then try again.')}</p>
-          <button type="button" className="btn btn-st-ghost st-exp__retry" onClick={() => { setFailed(false); setRetry((n) => n + 1) }}>
+          <button type="button" className="btn btn-st-ghost st-exp__retry" disabled={retrying}
+                  onClick={() => { focusTitleOnLoad.current = true; setRetrying(true); read() }}>
             {t('Try again')}
           </button>
         </div>
@@ -158,9 +187,27 @@ function Current({ experiment, minimumNights, running, busy, onStop }: {
     progress = t('Night {0} of {1} · last night on {2}.', experiment.nightsElapsed, experiment.durationNights, dayLong(experiment.lastNight))
   else if (experiment.status === 'Completed')
     progress = t('Completed on {0}.', dayLong(experiment.lastNight))
+  else if (experiment.nightsElapsed === 0)
+    progress = t('Stopped on {0}, before the first night.', dayLong(experiment.stoppedOn ?? experiment.lastNight))
+  else if (experiment.nightsElapsed === 1)
+    progress = t('Stopped on {0}, after 1 of {1} nights.', dayLong(experiment.stoppedOn ?? experiment.lastNight), experiment.durationNights)
   else
     progress = t('Stopped on {0}, after {1} of {2} nights.', dayLong(experiment.stoppedOn ?? experiment.lastNight),
       experiment.nightsElapsed, experiment.durationNights)
+
+  let habitsText: string
+  if (experiment.habitDays === 1)
+    habitsText = experiment.habitDaysFollowed === 1
+      ? t('Experiment followed on the 1 day with habits recorded.')
+      : t('Experiment not followed on the 1 day with habits recorded.')
+  else if (experiment.habitDays > 1 && experiment.habitDaysFollowed === 0)
+    habitsText = t('Experiment followed on 0 of {0} days with habits recorded.', experiment.habitDays)
+  else if (experiment.habitDays > 1 && experiment.habitDaysFollowed === 1)
+    habitsText = t('Experiment followed on 1 of {0} days with habits recorded.', experiment.habitDays)
+  else if (experiment.habitDays > 0)
+    habitsText = t('Experiment followed on {0} of {1} days with habits recorded.', experiment.habitDaysFollowed, experiment.habitDays)
+  else
+    habitsText = t('Note your habits each day to see whether the experiment was followed.')
 
   // Écart signé (« +6 », « −3 ») avec le signe moins typographique, comme la carte Razor
   const points = (value: number) => {
@@ -178,9 +225,7 @@ function Current({ experiment, minimumNights, running, busy, onStop }: {
           <span style={{ '--st-meter': `${(experiment.nightsElapsed * 100) / experiment.durationNights}%` } as CSSProperties} />
         </span>
         <p className="st-card__note">
-          {experiment.habitDays > 0
-            ? t('Experiment followed on {0} of {1} days with habits recorded.', experiment.habitDaysFollowed, experiment.habitDays)
-            : t('Note your habits each day to see whether the experiment was followed.')}{' '}
+          {habitsText}{' '}
           <a className="st-link" href={appRoutes.habits} onClick={(e) => followLink(e, appRoutes.habits)}>{t('My habits')}</a>
         </p>
         {running && (
