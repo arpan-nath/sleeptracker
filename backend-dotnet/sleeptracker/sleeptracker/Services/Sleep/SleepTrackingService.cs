@@ -110,25 +110,6 @@ public class SleepTrackingService(
             rows.Any(r => r.Entry.Date == date));
     }
 
-    public async Task<SaveResult<SleepEntrySaveResult>> SaveLikePreviousNightAsync(
-        string userId, DateOnly date, CancellationToken cancellationToken = default)
-    {
-        var express = await GetExpressEntryAsync(userId, date, cancellationToken);
-        if (express.PreviousNight is null)
-        {
-            // Mêmes raisons, dans le même ordre, qu'une saisie normale : date refusée, puis date déjà saisie.
-            // « Rien à reprendre » seulement si la nuit aurait pu être enregistrée.
-            var dateErrors = new List<FieldError>();
-            EntryValidation.Common(dateErrors, date, await userClock.GetTodayAsync(userId, cancellationToken), notes: null);
-            if (dateErrors.Count > 0)
-                return new(SleepEntrySaveResult.InvalidInput, dateErrors);
-            return express.AlreadyRecorded ? SleepEntrySaveResult.DuplicateDate : SleepEntrySaveResult.NoPreviousNight;
-        }
-
-        // Mêmes règles qu'une saisie normale : date future refusée, une seule nuit par date, score recalculé
-        return await SaveAsync(userId, express.ToCommand(), cancellationToken);
-    }
-
     public async Task<bool> DeleteAsync(string userId, int id, CancellationToken cancellationToken = default)
     {
         var entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId, cancellationToken);

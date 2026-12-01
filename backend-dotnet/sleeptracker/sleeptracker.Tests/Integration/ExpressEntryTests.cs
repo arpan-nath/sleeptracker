@@ -1,15 +1,11 @@
 // Saisie express (« comme hier », #52) par de vraies requêtes HTTP : carte « Comme hier ? » de /Tracking, formulaire
-// prérempli (?express=true), enregistrement en un clic (POST /Tracking/SaveLikeYesterday) et
-// POST /api/sleep-entries/like-yesterday pour le client React.
+// prérempli (?express=true&date=…) et enregistrement en un clic, qui envoie à /Tracking/Save les valeurs affichées.
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using sleeptracker.DTOs.Sleep;
 using sleeptracker.Models;
 using sleeptracker.Services;
 using sleeptracker.Tests.Api;
@@ -20,157 +16,113 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
 {
     private const string Password = "MotDePasse123!";
 
-    // ---------- Pages Razor ----------
-
     [Fact]
-    public async Task La_carte_propose_la_nuit_de_la_veille_puis_disparait_une_fois_la_nuit_enregistree()
+    public async Task Un_clic_enregistre_exactement_les_valeurs_affichees_puis_la_carte_disparait()
     {
         var (client, userId) = await SignedInAsync();
         var today = await TodayAsync(userId);
-        await AddNightAsync(userId, today.AddDays(-1), notes: "note-de-la-veille");
+        var yesterdayId = await AddNightAsync(userId, today.AddDays(-1), notes: "note-de-la-veille");
 
         var page = await PageAsync(client, "/Tracking");
         Assert.Contains("Comme hier ?", page);
-        Assert.Contains("action=\"/Tracking/SaveLikeYesterday\"", page);
+        Assert.Contains($"/Tracking?express=true&date={Iso(today)}#st-form-card", page);
+        var fields = ExpressFields(page);
+        Assert.Equal(Iso(today), fields["Form.Date"]);
+        Assert.DoesNotContain("Form.Notes", fields.Keys);
 
-        var saved = await client.PostAsync("/Tracking/SaveLikeYesterday", Form(page, new() { ["date"] = Iso(today) }));
+        // La veille modifiée dans un autre onglet après l'affichage : le clic enregistre ce qui était affiché
+        await using (var db = factory.NewDb())
+        {
+            var yesterday = await db.SleepEntries.SingleAsync(e => e.Id == yesterdayId);
+            yesterday.QualityRating = 2;
+            await db.SaveChangesAsync();
+        }
+        var saved = await client.PostAsync("/Tracking/Save", Form(page, fields));
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
 
         var after = await PageAsync(client, "/Tracking");
         Assert.Contains("Nuit enregistrée avec les valeurs d’hier.", after);
         Assert.DoesNotContain("Comme hier ?", after);
-        await using var db = factory.NewDb();
-        var night = await db.SleepEntries.SingleAsync(e => e.UserId == userId && e.Date == today);
-        Assert.Equal((new TimeOnly(23, 40), 25, 6), (night.Bedtime, night.SleepOnsetMinutes, night.QualityRating));
+        await using var check = factory.NewDb();
+        var night = await check.SleepEntries.SingleAsync(e => e.UserId == userId && e.Date == today);
+        Assert.Equal((new TimeOnly(23, 40), new TimeOnly(6, 50), 25, 3, 6, 5),
+            (night.Bedtime, night.WakeTime, night.SleepOnsetMinutes, night.Awakenings, night.QualityRating, night.RefreshmentRating));
         Assert.Null(night.Notes);
     }
 
     [Fact]
-    public async Task Ajuster_avant_d_enregistrer_preremplit_le_formulaire_sans_les_notes()
+    public async Task Ajuster_avant_d_enregistrer_preremplit_la_nuit_de_la_carte_sans_les_notes()
     {
         var (client, userId) = await SignedInAsync();
         var today = await TodayAsync(userId);
-        await AddNightAsync(userId, today.AddDays(-1), notes: "note-de-la-veille");
+        // Carte chargée hier soir (nuit visée : hier) et lien suivi après minuit : même nuit, même veille
+        var target = today.AddDays(-1);
+        await AddNightAsync(userId, target.AddDays(-1), notes: "note-de-la-veille");
 
-        var page = await PageAsync(client, "/Tracking?express=true");
+        var page = await PageAsync(client, $"/Tracking?express=true&date={Iso(target)}");
 
         Assert.Contains("Prérempli avec les valeurs de la nuit du", page);
-        Assert.Contains($"value=\"{Iso(today)}\"", page);
+        Assert.Contains($"name=\"Form.Date\" value=\"{Iso(target)}\"", page);
         Assert.Contains("value=\"23:40\"", page);
-        Assert.Matches(CheckedQuality6(), page);
-        // Note de la veille visible dans l'historique, mais pas reprise dans le champ des notes
+        Assert.Contains("id=\"st-quality-6\" checked=\"checked\"", page);
         Assert.Matches(EmptyNotes(), page);
-        // Nouvelle nuit : pas d'identifiant, la carte « Comme hier ? » est remplacée par le rappel
+        Assert.Contains("name=\"Form.Id\" value=\"\"", page);
+        Assert.Contains($"name=\"prefilledFrom\" value=\"{Iso(target.AddDays(-1))}\"", page);
         Assert.DoesNotContain("Comme hier ?", page);
-        Assert.Matches(EmptyId(), page);
     }
 
     [Fact]
-    public async Task Sans_nuit_la_veille_la_page_le_dit_et_le_clic_ne_cree_rien()
+    public async Task Sans_nuit_la_veille_la_page_le_dit_et_ne_preremplit_rien()
     {
         var (client, userId) = await SignedInAsync();
         var today = await TodayAsync(userId);
         await AddNightAsync(userId, today.AddDays(-3));
 
         var page = await PageAsync(client, "/Tracking");
+        var prefill = await client.GetAsync($"/Tracking?express=true&date={Iso(today)}");
+
         Assert.Contains("Aucune nuit n’est enregistrée pour hier", page);
         Assert.DoesNotContain("Comme hier ?", page);
-
-        var prefill = await client.GetAsync("/Tracking?express=true");
         Assert.Equal(HttpStatusCode.Redirect, prefill.StatusCode);
-        var post = await client.PostAsync("/Tracking/SaveLikeYesterday", Form(page, new() { ["date"] = Iso(today) }));
-        Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
-        await using var db = factory.NewDb();
-        Assert.False(await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == today));
     }
 
     [Fact]
-    public async Task Un_clic_sur_une_date_deja_saisie_rouvre_le_formulaire_avec_l_erreur()
+    public async Task Un_clic_sur_une_nuit_deja_saisie_rouvre_le_formulaire_prerempli_avec_l_erreur()
     {
         var (client, userId) = await SignedInAsync();
         var today = await TodayAsync(userId);
-        await AddNightAsync(userId, today.AddDays(-2));
-        await AddNightAsync(userId, today.AddDays(-1), notes: "deja-saisie");
+        await AddNightAsync(userId, today.AddDays(-1));
         var page = await PageAsync(client, "/Tracking");
+        var fields = ExpressFields(page);
+        // Nuit du jour enregistrée dans un autre onglet pendant que la page était ouverte
+        await AddNightAsync(userId, today, notes: "deja-saisie");
 
-        // Envoi d'une page restée ouverte : la nuit d'hier existe déjà
-        var response = await client.PostAsync("/Tracking/SaveLikeYesterday", Form(page, new() { ["date"] = Iso(today.AddDays(-1)) }));
+        var response = await client.PostAsync("/Tracking/Save", Form(page, fields));
         var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("Une nuit est déjà enregistrée pour cette date.", html);
         Assert.Contains("Prérempli avec les valeurs de la nuit du", html);
         await using var db = factory.NewDb();
-        Assert.Equal("deja-saisie", (await db.SleepEntries.SingleAsync(e => e.UserId == userId && e.Date == today.AddDays(-1))).Notes);
+        Assert.Equal("deja-saisie", (await db.SleepEntries.SingleAsync(e => e.UserId == userId && e.Date == today)).Notes);
     }
 
     [Fact]
-    public async Task Une_date_illisible_est_refusee_sans_enregistrer_la_nuit_du_jour()
+    public async Task Une_indication_d_affichage_illisible_ne_bloque_pas_l_enregistrement()
     {
         var (client, userId) = await SignedInAsync();
         var today = await TodayAsync(userId);
         await AddNightAsync(userId, today.AddDays(-1));
         var page = await PageAsync(client, "/Tracking");
+        var fields = ExpressFields(page);
+        fields["prefilledFrom"] = "pas-une-date";
+        fields["express"] = "peut-etre";
 
-        var response = await client.PostAsync("/Tracking/SaveLikeYesterday", Form(page, new() { ["date"] = "pas-une-date" }));
+        var response = await client.PostAsync("/Tracking/Save", Form(page, fields));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         await using var db = factory.NewDb();
-        Assert.False(await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == today));
-    }
-
-    [Fact]
-    public async Task Api_like_yesterday_donne_la_vraie_raison_quand_il_n_y_a_pas_de_veille()
-    {
-        var api = factory.ClientFor(ApiFactory.UserB);
-        var recorded = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-400);
-        await AddNightAsync(ApiFactory.UserB, recorded);
-
-        var future = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday",
-            new { date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3) });
-        var duplicate = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { date = recorded });
-        var minValue = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { date = DateOnly.MinValue });
-
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, future.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, minValue.StatusCode);
-    }
-
-    // ---------- API (client React) ----------
-
-    [Fact]
-    public async Task Api_like_yesterday_cree_la_nuit_puis_refuse_un_doublon_et_l_absence_de_veille()
-    {
-        var api = factory.ClientFor(ApiFactory.UserA);
-        // Dates passées et propres à ce test : l'API reçoit la date de la nuit à enregistrer
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-200);
-        await AddNightAsync(ApiFactory.UserA, date.AddDays(-1), notes: "note-api");
-
-        var created = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { date });
-        var duplicate = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { date });
-        var noPrevious = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { date = date.AddDays(-50) });
-        var missingDate = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { });
-
-        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var entry = (await created.Content.ReadFromJsonAsync<SleepEntryDto>())!;
-        Assert.Equal((date, new TimeOnly(23, 40), 3, (string?)null), (entry.Date, entry.Bedtime, entry.Awakenings, entry.Notes));
-        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, noPrevious.StatusCode);
-        Assert.StartsWith("Aucune nuit n’est enregistrée pour hier", (await noPrevious.Content.ReadFromJsonAsync<ProblemDetails>())!.Title);
-        Assert.Equal(HttpStatusCode.BadRequest, missingDate.StatusCode);
-    }
-
-    [Fact]
-    public async Task Api_like_yesterday_ne_reprend_jamais_la_nuit_d_un_autre_utilisateur()
-    {
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-300);
-        await AddNightAsync(ApiFactory.UserB, date.AddDays(-1));
-
-        var response = await factory.ClientFor(ApiFactory.UserA).PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { date });
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        await using var db = factory.NewDb();
-        Assert.False(await db.SleepEntries.AnyAsync(e => e.UserId == ApiFactory.UserA && e.Date == date));
+        Assert.True(await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == today));
     }
 
     // ---------- Outils ----------
@@ -188,15 +140,26 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
         return await scope.ServiceProvider.GetRequiredService<IUserClock>().GetTodayAsync(userId);
     }
 
-    private async Task AddNightAsync(string userId, DateOnly date, string? notes = null)
+    private async Task<int> AddNightAsync(string userId, DateOnly date, string? notes = null)
     {
         await using var db = factory.NewDb();
-        db.SleepEntries.Add(new SleepEntry
+        var night = new SleepEntry
         {
             UserId = userId, Date = date, Bedtime = new(23, 40), WakeTime = new(6, 50), SleepOnsetMinutes = 25,
             Awakenings = 3, QualityRating = 6, RefreshmentRating = 5, Notes = notes, CreatedAt = DateTime.UtcNow
-        });
+        };
+        db.SleepEntries.Add(night);
         await db.SaveChangesAsync();
+        return night.Id;
+    }
+
+    /// <summary>Champs cachés du formulaire « Enregistrer comme hier », tels que la page les envoie.</summary>
+    private static Dictionary<string, string> ExpressFields(string page)
+    {
+        var form = ExpressForm().Match(page);
+        Assert.True(form.Success, "Formulaire « Enregistrer comme hier » absent de la page.");
+        return HiddenInput().Matches(form.Groups[1].Value)
+            .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
     }
 
     /// <summary>Compte créé directement, puis connecté par la vraie page de connexion (cookie conservé).</summary>
@@ -233,12 +196,12 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex AntiforgeryToken();
 
-    [GeneratedRegex("id=\"st-quality-6\" checked=\"checked\"")]
-    private static partial Regex CheckedQuality6();
-
     [GeneratedRegex("<textarea[^>]*name=\"Form.Notes\"[^>]*>\\s*</textarea>")]
     private static partial Regex EmptyNotes();
 
-    [GeneratedRegex("name=\"Form.Id\" value=\"\"")]
-    private static partial Regex EmptyId();
+    [GeneratedRegex("<form[^>]*data-st-express-form[^>]*>(.*?)</form>", RegexOptions.Singleline)]
+    private static partial Regex ExpressForm();
+
+    [GeneratedRegex("<input type=\"hidden\" name=\"([^\"]+)\" value=\"([^\"]*)\"")]
+    private static partial Regex HiddenInput();
 }

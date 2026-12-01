@@ -16,15 +16,10 @@ public interface ISleepTrackingService
 
     /// <summary>
     /// Saisie express (« comme hier ») : la nuit à enregistrer pour <paramref name="date"/>, la nuit de la veille dont les
-    /// valeurs sont reprises (null s'il n'y en a pas) et si la date est déjà saisie.
+    /// valeurs sont proposées (null s'il n'y en a pas) et si la date est déjà saisie. L'enregistrement passe ensuite par
+    /// <see cref="SaveAsync"/> avec les valeurs affichées, jamais par une relecture de la veille.
     /// </summary>
     Task<ExpressEntryDto> GetExpressEntryAsync(string userId, DateOnly date, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Enregistre la nuit de <paramref name="date"/> avec les valeurs de la veille (sans les notes), avec les mêmes règles
-    /// que <see cref="SaveAsync"/>. <see cref="SleepEntrySaveResult.NoPreviousNight"/> s'il n'y a rien à reprendre.
-    /// </summary>
-    Task<SaveResult<SleepEntrySaveResult>> SaveLikePreviousNightAsync(string userId, DateOnly date, CancellationToken cancellationToken = default);
 
     Task<bool> DeleteAsync(string userId, int id, CancellationToken cancellationToken = default);
 

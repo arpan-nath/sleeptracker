@@ -29,8 +29,9 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
 
     /// <param name="edit">Nuit à modifier.</param>
     /// <param name="express">Saisie express : formulaire prérempli avec les valeurs de la veille, modifiables avant l'enregistrement.</param>
+    /// <param name="date">Nuit visée par la saisie express (celle de la carte « Comme hier ? ») ; aujourd'hui par défaut.</param>
     [HttpGet]
-    public async Task<IActionResult> Index(int? edit, bool express = false)
+    public async Task<IActionResult> Index(int? edit, bool express = false, DateOnly? date = null)
     {
         var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
         SleepEntryInputModel form;
@@ -48,7 +49,8 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         }
         else if (express)
         {
-            var expressEntry = await sleepTracking.GetExpressEntryAsync(UserId, today, HttpContext.RequestAborted);
+            // Même nuit que la carte affichée, même si la page est restée ouverte après minuit
+            var expressEntry = await sleepTracking.GetExpressEntryAsync(UserId, date ?? today, HttpContext.RequestAborted);
             if (expressEntry.PreviousNight is null)
             {
                 TempData[StatusKey] = NoPreviousNightKey;
@@ -72,12 +74,20 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         return View(await BuildPageAsync(form, today, prefilledFrom));
     }
 
+    /// <param name="form">Nuit saisie ; pour la saisie express, les valeurs de la veille telles qu'affichées sur la carte.</param>
+    /// <param name="prefilledFrom">Saisie express : date de la nuit reprise, pour garder le rappel si l'enregistrement est refusé.</param>
+    /// <param name="express">Enregistrement en un clic depuis la carte « Comme hier ? » (message de confirmation dédié).</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] SleepEntryInputModel form)
+    public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] SleepEntryInputModel form, DateOnly? prefilledFrom = null, bool express = false)
     {
         // Date utilisée au réaffichage ; la validation de la date appartient au service.
         var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
+        // Indications d'affichage seulement : une valeur illisible est ignorée, elle ne bloque pas l'enregistrement
+        ModelState.Remove(nameof(prefilledFrom));
+        ModelState.Remove(nameof(express));
+        if (form.Id is not null)
+            (prefilledFrom, express) = (null, false);
 
         if (ModelState.IsValid)
         {
@@ -91,7 +101,8 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
                     break;
 
                 case SleepEntrySaveResult.Saved:
-                    TempData[StatusKey] = form.Id is null ? "Night saved." : "Night updated.";
+                    TempData[StatusKey] = express ? "Night saved with yesterday's values."
+                        : form.Id is null ? "Night saved." : "Night updated.";
                     return RedirectToAction(nameof(Index));
 
                 case SleepEntrySaveResult.NotFound:
@@ -105,53 +116,9 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
             }
         }
 
+        // Saisie express refusée (date déjà saisie, date future) : formulaire prérempli avec l'erreur, à corriger
         Response.StatusCode = StatusCodes.Status400BadRequest;
-        return View(nameof(Index), await BuildPageAsync(form, today));
-    }
-
-    /// <summary>
-    /// Saisie express en un clic : enregistre la nuit de <paramref name="date"/> (aujourd'hui par défaut) avec les valeurs
-    /// de la veille. Refusée (date déjà saisie, date future), elle rouvre le formulaire prérempli avec l'erreur.
-    /// </summary>
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveLikeYesterday(DateOnly? date)
-    {
-        // Date illisible (champ caché modifié) : refusée, jamais remplacée par aujourd'hui
-        if (!ModelState.IsValid)
-            return BadRequest();
-
-        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
-        var target = date ?? today;
-        var result = await sleepTracking.SaveLikePreviousNightAsync(UserId, target, HttpContext.RequestAborted);
-        switch (result.Status)
-        {
-            case SleepEntrySaveResult.Saved:
-                TempData[StatusKey] = "Night saved with yesterday's values.";
-                return RedirectToAction(nameof(Index));
-
-            case SleepEntrySaveResult.NoPreviousNight:
-                TempData[StatusKey] = NoPreviousNightKey;
-                return RedirectToAction(nameof(Index));
-        }
-
-        var express = await sleepTracking.GetExpressEntryAsync(UserId, target, HttpContext.RequestAborted);
-        if (express.PreviousNight is null)
-        {
-            // Pas de formulaire à préremplir (veille supprimée entre-temps) : la raison du refus est affichée en tête
-            TempData[StatusKey] = result.Status == SleepEntrySaveResult.DuplicateDate
-                ? DuplicateDateKey
-                : result.Errors.FirstOrDefault()?.MessageKey ?? NoPreviousNightKey;
-            return RedirectToAction(nameof(Index));
-        }
-
-        if (result.Status == SleepEntrySaveResult.DuplicateDate)
-            ModelState.AddModelError($"{FormPrefix}.{nameof(SleepEntryInputModel.Date)}", DuplicateDateKey);
-        foreach (var error in result.Errors)
-            ModelState.AddModelError($"{FormPrefix}.{error.Field}", error.MessageKey);
-
-        Response.StatusCode = StatusCodes.Status400BadRequest;
-        return View(nameof(Index), await BuildPageAsync(express.ToInputModel(), today, express.PreviousNight.Date));
+        return View(nameof(Index), await BuildPageAsync(form, today, prefilledFrom));
     }
 
     [HttpPost]

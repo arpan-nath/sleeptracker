@@ -8,7 +8,5 @@ public enum SleepEntrySaveResult
     /// <summary>L'endormissement et les réveils dépassent le temps passé au lit.</summary>
     InvalidDuration,
     NotFound,
-    InvalidInput,
-    /// <summary>Saisie express : aucune nuit n'est enregistrée la veille, il n'y a rien à reprendre.</summary>
-    NoPreviousNight
+    InvalidInput
 }

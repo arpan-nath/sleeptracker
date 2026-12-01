@@ -7,8 +7,8 @@ namespace sleeptracker.DTOs.Sleep;
 public sealed record ExpressEntryDto(DateOnly Date, SleepEntryDto? PreviousNight, bool AlreadyRecorded)
 {
     /// <summary>
-    /// Commande qui reprend les valeurs de la veille pour <see cref="Date"/>. Les notes ne sont pas reprises : elles
-    /// décrivent une nuit précise. À n'appeler que si <see cref="PreviousNight"/> est renseignée.
+    /// Valeurs de la veille pour <see cref="Date"/> (carte « Comme hier ? » et formulaire prérempli). Les notes ne sont pas
+    /// reprises : elles décrivent une nuit précise. À n'appeler que si <see cref="PreviousNight"/> est renseignée.
     /// </summary>
     public SaveSleepEntryCommand ToCommand() => PreviousNight is { } previous
         ? new(null, Date, previous.Bedtime, previous.WakeTime, previous.SleepOnsetMinutes, previous.Awakenings,

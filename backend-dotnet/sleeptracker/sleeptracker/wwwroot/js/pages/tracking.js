@@ -79,6 +79,14 @@
             expressForm.querySelector("button")?.setAttribute("aria-disabled", "true");
         }));
 
+    // --- Saisie express : dès que le formulaire est modifié, la carte disparaît pour ne pas écraser le brouillon ---
+    const expressCard = document.querySelector("[data-st-express]");
+    if (form && expressCard) {
+        const hideExpress = () => { expressCard.hidden = true; };
+        form.addEventListener("input", hideExpress, { once: true });
+        form.addEventListener("change", hideExpress, { once: true });
+    }
+
     // --- Après un enregistrement refusé : focus sur le premier champ en erreur ---
     const invalid = document.querySelector("[data-st-sleep-form] [aria-invalid='true']");
     if (invalid) {

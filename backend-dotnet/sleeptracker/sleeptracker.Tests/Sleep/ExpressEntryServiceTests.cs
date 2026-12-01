@@ -1,5 +1,5 @@
-// Saisie express (« comme hier », #52) : ISleepTrackingService reprend la nuit de la veille, sans les notes, avec les
-// mêmes règles qu'une saisie normale (date future refusée, une seule nuit par date, données de l'utilisateur seulement).
+// Saisie express (« comme hier », #52) : ISleepTrackingService propose la nuit de la veille (données de l'utilisateur
+// seulement) et ses valeurs sans les notes ; l'enregistrement passe ensuite par SaveAsync, avec les règles habituelles.
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -43,100 +43,66 @@ public sealed class ExpressEntryServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Sans_nuit_la_veille_rien_n_est_propose_ni_enregistre()
+    public async Task Sans_nuit_la_veille_rien_n_est_propose()
     {
         AddNight("alice", Today.AddDays(-2));
 
         var express = await sleep.GetExpressEntryAsync("alice", Today);
-        var result = await sleep.SaveLikePreviousNightAsync("alice", Today);
 
+        Assert.Equal(Today, express.Date);
         Assert.Null(express.PreviousNight);
         Assert.False(express.AlreadyRecorded);
-        Assert.Equal(SleepEntrySaveResult.NoPreviousNight, result.Status);
-        Assert.False(await db.SleepEntries.AnyAsync(e => e.Date == Today));
-        Assert.Equal(0, changes.Calls);
     }
 
     [Fact]
-    public async Task La_nuit_est_enregistree_avec_les_valeurs_de_la_veille_sauf_les_notes()
+    public async Task La_veille_est_proposee_et_ses_valeurs_reprises_sans_les_notes()
     {
         AddNight("alice", Yesterday, notes: "Réveillé par l'orage");
 
-        var result = await sleep.SaveLikePreviousNightAsync("alice", Today);
+        var express = await sleep.GetExpressEntryAsync("alice", Today);
+        var command = express.ToCommand();
 
-        Assert.Equal(SleepEntrySaveResult.Saved, result.Status);
-        var saved = await db.SleepEntries.AsNoTracking().SingleAsync(e => e.UserId == "alice" && e.Date == Today);
-        Assert.Equal((new TimeOnly(23, 40), new TimeOnly(6, 50), 25, 3, 6, 5),
-            (saved.Bedtime, saved.WakeTime, saved.SleepOnsetMinutes, saved.Awakenings, saved.QualityRating, saved.RefreshmentRating));
-        Assert.Null(saved.Notes);
-        // Score de la nouvelle nuit recalculé, comme une saisie normale
-        Assert.Equal(1, changes.Calls);
-        Assert.True((await sleep.GetExpressEntryAsync("alice", Today)).AlreadyRecorded);
+        Assert.Equal(Yesterday, express.PreviousNight?.Date);
+        Assert.Equal((null, Today, new TimeOnly(23, 40), new TimeOnly(6, 50), 25, 3, 6, 5, (string?)null),
+            (command.Id, command.Date, command.Bedtime, command.WakeTime, command.SleepOnsetMinutes, command.Awakenings,
+                command.QualityRating, command.RefreshmentRating, command.Notes));
     }
 
     [Fact]
-    public async Task Une_date_deja_saisie_est_refusee_sans_rien_ecraser()
+    public async Task Une_fois_la_nuit_enregistree_elle_est_signalee_comme_deja_saisie()
     {
         AddNight("alice", Yesterday);
-        AddNight("alice", Today, notes: "Nuit déjà saisie");
+        var express = await sleep.GetExpressEntryAsync("alice", Today);
 
-        var result = await sleep.SaveLikePreviousNightAsync("alice", Today);
+        var result = await sleep.SaveAsync("alice", express.ToCommand());
+        var again = await sleep.SaveAsync("alice", express.ToCommand());
 
-        Assert.Equal(SleepEntrySaveResult.DuplicateDate, result.Status);
-        Assert.Equal("Nuit déjà saisie", (await db.SleepEntries.AsNoTracking().SingleAsync(e => e.Date == Today)).Notes);
-    }
-
-    [Fact]
-    public async Task Une_date_future_est_refusee_comme_une_saisie_normale()
-    {
-        AddNight("alice", Today);
-
-        var result = await sleep.SaveLikePreviousNightAsync("alice", Today.AddDays(1));
-
-        Assert.Equal(SleepEntrySaveResult.InvalidInput, result.Status);
-        Assert.Contains(result.Errors, e => e.Field == nameof(SaveSleepEntryCommand.Date));
-        Assert.False(await db.SleepEntries.AnyAsync(e => e.Date == Today.AddDays(1)));
-    }
-
-    [Fact]
-    public async Task Sans_veille_la_vraie_raison_du_refus_est_donnee_d_abord()
-    {
-        AddNight("alice", Today, notes: "Nuit déjà saisie");
-
-        // Date future : refusée comme une saisie normale, même sans nuit la veille
-        var future = await sleep.SaveLikePreviousNightAsync("alice", Today.AddDays(2));
-        // Nuit du jour déjà saisie et pas de veille : date déjà saisie, pas « rien à reprendre »
-        var duplicate = await sleep.SaveLikePreviousNightAsync("alice", Today);
-
-        Assert.Equal(SleepEntrySaveResult.InvalidInput, future.Status);
-        Assert.Contains(future.Errors, e => e.Code == "future_date");
-        Assert.Equal(SleepEntrySaveResult.DuplicateDate, duplicate.Status);
-        Assert.Equal(0, changes.Calls);
+        Assert.Equal(SleepEntrySaveResult.Saved, result.Status);
+        Assert.Equal(SleepEntrySaveResult.DuplicateDate, again.Status);
+        Assert.True((await sleep.GetExpressEntryAsync("alice", Today)).AlreadyRecorded);
+        Assert.Null((await db.SleepEntries.AsNoTracking().SingleAsync(e => e.UserId == "alice" && e.Date == Today)).Notes);
+        Assert.Equal(1, changes.Calls);
     }
 
     [Fact]
     public async Task La_plus_petite_date_n_a_pas_de_veille_et_ne_leve_pas_d_exception()
     {
         var express = await sleep.GetExpressEntryAsync("alice", DateOnly.MinValue);
-        var result = await sleep.SaveLikePreviousNightAsync("alice", DateOnly.MinValue);
 
         Assert.Null(express.PreviousNight);
-        Assert.Equal(SleepEntrySaveResult.NoPreviousNight, result.Status);
+        Assert.Throws<InvalidOperationException>(() => express.ToCommand());
     }
 
     [Fact]
-    public async Task La_nuit_d_un_autre_utilisateur_n_est_jamais_reprise()
+    public async Task La_nuit_d_un_autre_utilisateur_n_est_jamais_proposee()
     {
         AddNight("bob", Yesterday);
         AddNight("bob", Today);
 
         var express = await sleep.GetExpressEntryAsync("alice", Today);
-        var result = await sleep.SaveLikePreviousNightAsync("alice", Today);
 
         Assert.Null(express.PreviousNight);
         Assert.False(express.AlreadyRecorded);
-        Assert.Equal(SleepEntrySaveResult.NoPreviousNight, result.Status);
-        Assert.False(await db.SleepEntries.AnyAsync(e => e.UserId == "alice"));
     }
 
     private void AddNight(string userId, DateOnly date, string? notes = null)

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { ApiError } from '../api/apiFetch'
 import { getDashboard } from '../api/dashboard'
 import {
-  createSleepEntry, createSleepEntryLikeYesterday, deleteSleepEntry, getSleepDuration, getSleepEntries, sleepLimits, updateSleepEntry,
+  createSleepEntry, deleteSleepEntry, getSleepDuration, getSleepEntries, sleepLimits, updateSleepEntry,
   type SleepDuration, type SleepEntry, type SleepEntryRequest,
 } from '../api/sleepEntries'
 import { useScoreLive } from '../dashboard/useScoreLive'
@@ -70,6 +70,12 @@ const dayBefore = (iso: string) => {
  * ExpressEntryDto.ToCommand côté serveur. Les notes ne sont pas reprises : elles décrivent une nuit précise.
  */
 const expressForm = (previous: SleepEntry, date: string): FormValues => ({ ...formOf(previous), id: null, date, notes: '' })
+
+/** Formulaire encore vierge (valeurs par défaut d'une nouvelle nuit) : la carte express ne peut écraser aucun brouillon. */
+const isPristine = (form: FormValues, today: string) => {
+  const empty = emptyForm(today)
+  return (Object.keys(empty) as Array<keyof FormValues>).every((key) => form[key] === empty[key])
+}
 
 const toRequest = (form: FormValues): SleepEntryRequest => ({
   date: form.date,
@@ -358,7 +364,10 @@ export default function Tracking() {
     formEl.current?.querySelector<HTMLInputElement>('input[name="date"]')?.focus()
   }
 
-  /** « Enregistrer comme hier » : un clic, le serveur reprend les valeurs de la veille (POST like-yesterday). */
+  /**
+   * « Enregistrer comme hier » : un clic, avec exactement les valeurs affichées sur la carte (POST /api/sleep-entries,
+   * mêmes règles qu'une saisie normale). La carte n'est proposée que sur un formulaire vierge : aucun brouillon perdu.
+   */
   const saveLikeYesterday = async (previous: SleepEntry, date: string) => {
     if (saving) return
     // Formulaire au moment du clic : s'il change pendant l'attente (saisie, « Modifier »), on ne le remplace pas
@@ -367,7 +376,7 @@ export default function Tracking() {
     setSaving(true)
     setStatus(null)
     try {
-      const created = await createSleepEntryLikeYesterday(date)
+      const created = await createSleepEntry(toRequest(expressForm(previous, date)))
       // La carte disparaît tout de suite ; le rechargement des nuits confirme ensuite l'historique
       setEntries((state) => state.status === 'ready'
         ? { status: 'ready', list: [created, ...state.list.filter((e) => e.id !== created.id)].sort((a, b) => b.date.localeCompare(a.date)) }
@@ -375,16 +384,16 @@ export default function Tracking() {
       if (unchanged()) {
         setErrors(noErrors)
         setForm(emptyForm(date))
+        // La carte disparaît avec le bouton qui avait le focus : le clavier repart du champ de date
+        const active = document.activeElement
+        if (!active || active === document.body || active.closest('.st-express'))
+          formEl.current?.querySelector<HTMLInputElement>('input[name="date"]')?.focus({ preventScroll: true })
       }
       setReload((n) => n + 1)
       announce("Night saved with yesterday's values.")
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) {
-        // Nuit de la veille supprimée entre-temps (autre onglet, page Razor)
-        setReload((n) => n + 1)
-        announce('No night is recorded for yesterday, so there are no values to reuse. Fill in the form below.')
-        return
-      }
+      // Date déjà saisie (autre onglet) : l'historique est rechargé pour afficher la nuit et retirer la carte
+      if (error instanceof ApiError && error.status === 409) setReload((n) => n + 1)
       const errors = errorsFrom(error, fieldOrder, 'The night was not saved. Check the fields marked below.', (key) => i18n.t(key))
       if (unchanged()) {
         // Refusée (date déjà saisie, date future) ou serveur injoignable : formulaire prérempli avec l'erreur
@@ -450,7 +459,7 @@ export default function Tracking() {
   const expressDate = today
   const previousNight = expressDate === null ? null : list.find((e) => e.date === dayBefore(expressDate)) ?? null
   const showExpress = expressDate !== null && entries.status === 'ready' && !isEditing && prefilledFrom === null && !hasErrors
-    && !list.some((e) => e.date === expressDate)
+    && isPristine(form, expressDate) && !list.some((e) => e.date === expressDate)
 
   // Aide et message d'erreur reliés au champ (aria-describedby), comme la vue Razor
   const live = rangeErrors(form, t)
