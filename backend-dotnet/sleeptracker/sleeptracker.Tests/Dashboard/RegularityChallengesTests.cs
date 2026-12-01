@@ -170,4 +170,20 @@ public sealed class RegularityChallengesTests
         // Moyenne 23:20 ; écarts de 20 min ≤ 45 → les deux couchers comptent
         Assert.Equal((T("23:20"), 2), (result.Items[0].Reference!.Value, result.Items[0].Progress));
     }
+
+    [Fact]
+    public void Les_defis_ignorent_les_doublons_et_les_dates_futures()
+    {
+        // Deux nuits valides seulement : un doublon et des dates futures ne suffisent pas à atteindre MinimumNights (3)
+        var notReady = RegularityChallenges.Challenges(
+            [N(0), N(0, "02:00", "10:00"), N(1), N(-1), N(-2)], Day, Routine);
+        Assert.False(notReady.Ready);
+
+        // Trois nuits valides à 23:00 → 07:00 : doublon et nuit future ne faussent ni la moyenne ni la progression
+        var ready = RegularityChallenges.Challenges(
+            [N(0), N(0, "02:00", "10:00"), N(1), N(2), N(-1, "02:00", "10:00")], Day, Routine);
+        Assert.True(ready.Ready);
+        Assert.Equal((T("23:00"), 3, false), (ready.Items[0].Reference!.Value, ready.Items[0].Progress, ready.Items[0].Completed));
+        Assert.Equal((T("07:00"), 3, false), (ready.Items[1].Reference!.Value, ready.Items[1].Progress, ready.Items[1].Completed));
+    }
 }

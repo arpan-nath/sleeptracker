@@ -431,8 +431,11 @@
                                 </div>
                                 <p class="st-challenge__text">@description</p>
                                 <div class="st-challenge__progress">
+                                    @{
+                                        var pct = challenge.Goal > 0 ? Math.Clamp(challenge.Progress * 100m / challenge.Goal, 0m, 100m) : 0m;
+                                    }
                                     <span class="st-meter" aria-hidden="true">
-                                        <span style="--st-meter: @((challenge.Progress * 100m / challenge.Goal).ToString("0.#", CultureInfo.InvariantCulture))%"></span>
+                                        <span style="--st-meter: @pct.ToString("0.#", CultureInfo.InvariantCulture)%"></span>
                                     </span>
                                     <span class="st-challenge__count">@progress</span>
                                 </div>

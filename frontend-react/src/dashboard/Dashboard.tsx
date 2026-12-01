@@ -507,6 +507,7 @@ function Streaks({ data }: { data: DashboardData }) {
           <ul className="st-challenges__list list-unstyled" role="list">
             {challenges.items.map((c) => {
               const text = texts[c.key] ?? texts.weekend
+              const pct = c.goal > 0 ? Math.min(100, Math.max(0, Math.round((c.progress * 1000) / c.goal) / 10)) : 0
               return (
                 <li className="st-challenge" key={c.key}>
                   <div className="st-challenge__head">
@@ -516,7 +517,7 @@ function Streaks({ data }: { data: DashboardData }) {
                   <p className="st-challenge__text">{text.text(c.goal)}</p>
                   <div className="st-challenge__progress">
                     <span className="st-meter" aria-hidden="true">
-                      <span style={{ '--st-meter': `${Math.round((c.progress * 1000) / c.goal) / 10}%` } as CSSProperties} />
+                      <span style={{ '--st-meter': `${pct}%` } as CSSProperties} />
                     </span>
                     <span className="st-challenge__count">{text.count(c.progress, c.goal)}</span>
                   </div>

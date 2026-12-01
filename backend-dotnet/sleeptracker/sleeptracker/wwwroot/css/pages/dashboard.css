@@ -190,6 +190,7 @@
    Série à gauche, défis en lignes à droite (pas de cartes dans la carte) ; empilés sous 768 px. */
 .st-streaks { margin-bottom: var(--st-gap); }
 .st-streaks__body { display: grid; gap: 22px; margin-top: 18px; }
+.st-streak, .st-challenges { min-width: 0; }
 .st-streaks__h3 { margin: 0 0 10px; font-size: .9rem; font-weight: 600; color: var(--st-muted); }
 
 .st-streak__value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
