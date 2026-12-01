@@ -286,8 +286,8 @@
   <data name="Example: “In bed at 11:30 pm, up at 7 am, fell asleep in 20 min, woke up twice, quality 7, rested 6.”" xml:space="preserve">
     <value>Example: “In bed at 11:30 pm, up at 7 am, fell asleep in 20 min, woke up twice, quality 7, rested 6.”</value>
   </data>
-  <data name="Only this sentence and today's date are analyzed, never your name or your email." xml:space="preserve">
-    <value>Only this sentence and today's date are analyzed, never your name or your email.</value>
+  <data name="Only this sentence and today's date are sent for analysis; your name and email are never added to it." xml:space="preserve">
+    <value>Only this sentence and today's date are sent for analysis; your name and email are never added to it.</value>
   </data>
   <data name="Fill in the form" xml:space="preserve">
     <value>Fill in the form</value>

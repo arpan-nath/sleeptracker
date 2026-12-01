@@ -37,6 +37,7 @@ public sealed class NaturalEntryViewModel
     public static IReadOnlyList<string> Missing(SleepEntryInputModel form)
     {
         var missing = new List<string>();
+        if (form.Date is null) missing.Add("Date");
         if (form.Bedtime is null) missing.Add("Bedtime");
         if (form.WakeTime is null) missing.Add("Wake-up time");
         if (form.SleepOnsetMinutes is null) missing.Add("Time to fall asleep (min)");

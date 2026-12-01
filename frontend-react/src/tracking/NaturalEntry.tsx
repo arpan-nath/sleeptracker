@@ -9,6 +9,7 @@ import type { MessageKey } from '../i18n/messages'
 
 /** Libellés des champs du formulaire, dans l'ordre de la page (rappel « Champs à compléter »). */
 const fieldLabels: Array<[keyof NaturalEntryDraft, MessageKey]> = [
+  ['date', 'Date'],
   ['bedtime', 'Bedtime'],
   ['wakeTime', 'Wake-up time'],
   ['sleepOnsetMinutes', 'Time to fall asleep (min)'],
@@ -42,6 +43,12 @@ export default function NaturalEntry({ proposal, onProposal }: {
   const [error, setError] = useState<MessageKey | null>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const notice = useRef<HTMLDivElement>(null)
+  // Faux après le démontage (« Modifier » une nuit) : une réponse arrivée ensuite ne doit rien remplacer
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
 
   // Zone affichée seulement si l'analyse est possible (fournisseur d'IA ou démonstration)
   useEffect(() => {
@@ -79,11 +86,12 @@ export default function NaturalEntry({ proposal, onProposal }: {
     setBusy(true)
     setError(null)
     try {
-      onProposal(await parseNaturalEntry(sentence))
+      const draft = await parseNaturalEntry(sentence)
+      if (mounted.current) onProposal(draft)
     } catch (err) {
-      fail(errorKey(err))
+      if (mounted.current) fail(errorKey(err))
     } finally {
-      setBusy(false)
+      if (mounted.current) setBusy(false)
     }
   }
 
@@ -110,7 +118,7 @@ export default function NaturalEntry({ proposal, onProposal }: {
                   aria-describedby={error ? 'st-natural-help st-natural-error' : 'st-natural-help'} />
         <p className="st-help" id="st-natural-help">
           {t('Example: “In bed at 11:30 pm, up at 7 am, fell asleep in 20 min, woke up twice, quality 7, rested 6.”')}{' '}
-          {t("Only this sentence and today's date are analyzed, never your name or your email.")}
+          {t("Only this sentence and today's date are sent for analysis; your name and email are never added to it.")}
         </p>
         {error && <p className="st-error" id="st-natural-error">{t(error)}</p>}
         <div className="st-natural__actions">

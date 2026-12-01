@@ -69,13 +69,13 @@ public sealed partial class DemoNaturalEntryParser : INaturalEntryParser
     [GeneratedRegex(@"\b(?:minuit|midnight|medianoche)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Midnight();
 
-    [GeneratedRegex(@"(?<n>\d{1,3})\s*(?:min|minutes?|minutos?)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<![\d.,-])(?<n>\d+)\s*(?:min|minutes?|minutos?)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Onset();
 
     [GeneratedRegex(@"demi-heure|half an hour|media hora", RegexOptions.IgnoreCase)]
     private static partial Regex HalfHour();
 
-    [GeneratedRegex(@"(?<n>\d{1,2})\s*(?:réveils?|fois|awakenings?|times|despertares|veces)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<![\d.,-])(?<n>\d+)\s*(?:réveils?|fois|awakenings?|times|despertares|veces)\b", RegexOptions.IgnoreCase)]
     private static partial Regex AwakeningCount();
 
     [GeneratedRegex(@"aucun réveil|sans (?:me )?réveiller|pas réveillé|no awakenings?|without waking|didn't wake|sin despertar|ningún despertar",
@@ -88,9 +88,9 @@ public sealed partial class DemoNaturalEntryParser : INaturalEntryParser
     [GeneratedRegex(@"\b(?:deux fois|twice|dos veces)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Twice();
 
-    [GeneratedRegex(@"(?:qualit[ée]|quality|calidad)\D{0,15}?(?<n>\d{1,2})\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?:qualit[ée]|quality|calidad)\D{0,15}?(?<n>\d+)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Quality();
 
-    [GeneratedRegex(@"(?:repos\w*|rested|refreshed|descans\w*)\D{0,15}?(?<n>\d{1,2})\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?:repos\w*|rested|refreshed|descans\w*)\D{0,15}?(?<n>\d+)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Refreshment();
 }

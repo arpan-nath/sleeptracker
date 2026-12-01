@@ -279,7 +279,8 @@ export default function Tracking() {
     setErrors(noErrors)
     setForm((f) => ({
       id: null,
-      date: draft.date ?? todayRef.current ?? browserToday(),
+      // null = date rejetée par le serveur (future, trop ancienne ou illisible) : laissée vide et signalée
+      date: draft.date ?? '',
       bedtime: draft.bedtime?.slice(0, 5) ?? '',
       wakeTime: draft.wakeTime?.slice(0, 5) ?? '',
       sleepOnsetMinutes: draft.sleepOnsetMinutes === null ? '' : String(draft.sleepOnsetMinutes),

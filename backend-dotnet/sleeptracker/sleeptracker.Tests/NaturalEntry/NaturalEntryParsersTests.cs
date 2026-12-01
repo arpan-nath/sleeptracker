@@ -42,6 +42,25 @@ public sealed class NaturalEntryParsersTests
         Assert.False(draft.HasValues);
     }
 
+    [Theory]
+    [InlineData("Endormi en 1005 min, 102 réveils.")]
+    [InlineData("Endormi en -5 min, -2 réveils.")]
+    public async Task Demo_ne_tronque_pas_les_nombres_hors_bornes(string sentence)
+    {
+        var draft = NaturalEntryValidator.Validate(await new DemoNaturalEntryParser().ParseAsync(sentence, Today), Today, sentence);
+        Assert.Null(draft.SleepOnsetMinutes);
+        Assert.Null(draft.Awakenings);
+    }
+
+    [Fact]
+    public void Date_rejetee_signalee_parmi_les_champs_a_completer()
+    {
+        var missing = sleeptracker.Models.ViewModels.Tracking.NaturalEntryViewModel.Missing(
+            new sleeptracker.Models.ViewModels.Tracking.SleepEntryInputModel { Date = null, Bedtime = new(23, 0) });
+        Assert.Equal("Date", missing[0]);
+        Assert.DoesNotContain("Bedtime", missing);
+    }
+
     // ---------- Ollama ----------
 
     [Fact]

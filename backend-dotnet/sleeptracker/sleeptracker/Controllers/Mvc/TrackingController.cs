@@ -112,7 +112,8 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         {
             form = new SleepEntryInputModel
             {
-                Date = draft.Date ?? today,
+                // null = date rejetée (future, trop ancienne ou illisible) : laissée vide et signalée
+                Date = draft.Date,
                 Bedtime = draft.Bedtime,
                 WakeTime = draft.WakeTime,
                 SleepOnsetMinutes = draft.SleepOnsetMinutes,

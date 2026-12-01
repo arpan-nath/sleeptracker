@@ -74,6 +74,7 @@
         const sentence = naturalForm.querySelector("[data-st-natural-sentence]");
         const submitButton = naturalForm.querySelector("[data-st-natural-submit]");
         const label = naturalForm.querySelector("[data-st-natural-label]");
+        const idleLabel = label?.textContent;
         let sent = false;
 
         naturalForm.addEventListener("submit", (e) => {
@@ -88,7 +89,11 @@
             if (label && textBlock) label.textContent = JSON.parse(textBlock.textContent).analyzing;
         });
         // Retour de la page précédente (cache du navigateur) : le bouton redevient utilisable
-        window.addEventListener("pageshow", () => { sent = false; submitButton?.removeAttribute("aria-disabled"); });
+        window.addEventListener("pageshow", () => {
+            sent = false;
+            submitButton?.removeAttribute("aria-disabled");
+            if (label && idleLabel !== undefined) label.textContent = idleLabel;
+        });
         // Entrée envoie la phrase ; Maj+Entrée garde un retour à la ligne
         sentence?.addEventListener("keydown", (e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
