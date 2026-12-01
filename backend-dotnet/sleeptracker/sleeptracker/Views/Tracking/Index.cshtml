@@ -102,7 +102,7 @@
                     <label class="form-label" for="st-natural-sentence">
                         @Localizer["Describe your night in one sentence"] <span class="st-optional">@Localizer["(optional)"]</span>
                     </label>
-                    <textarea class="form-control" id="st-natural-sentence" name="sentence" rows="2"
+                    <textarea class="form-control" id="st-natural-sentence" name="sentence" rows="3"
                               maxlength="@NaturalEntryViewModel.MaxSentenceLength" data-st-natural-sentence
                               aria-invalid="@(naturalError is null ? null : "true")"
                               aria-describedby="st-natural-help@(naturalError is null ? null : " st-natural-error")">@natural.Sentence</textarea>

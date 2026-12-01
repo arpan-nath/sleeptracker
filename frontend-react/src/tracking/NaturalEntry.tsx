@@ -103,7 +103,7 @@ export default function NaturalEntry({ proposal, onProposal }: {
         <label className="form-label" htmlFor="st-natural-sentence">
           {t('Describe your night in one sentence')} <span className="st-optional">{t('(optional)')}</span>
         </label>
-        <textarea ref={input} className="form-control" id="st-natural-sentence" name="sentence" rows={2} maxLength={maxLength}
+        <textarea ref={input} className="form-control" id="st-natural-sentence" name="sentence" rows={3} maxLength={maxLength}
                   value={sentence} onKeyDown={onKeyDown}
                   onChange={(e) => { setSentence(e.target.value); setError(null) }}
                   aria-invalid={error ? true : undefined}
