@@ -20,5 +20,14 @@ public class SleepTrackingViewModel
     /// </summary>
     public DateOnly Today { get; init; }
 
+    /// <summary>
+    /// Saisie express (« comme hier ») ; null quand elle n'est pas proposée : modification d'une nuit, nuit du jour déjà
+    /// enregistrée ou formulaire déjà prérempli.
+    /// </summary>
+    public ExpressEntryViewModel? Express { get; init; }
+
+    /// <summary>Date de la nuit dont les valeurs ont prérempli le formulaire (« Ajuster avant d'enregistrer ») ; null sinon.</summary>
+    public DateOnly? PrefilledFrom { get; init; }
+
     public bool IsEditing => Form.Id is not null;
 }

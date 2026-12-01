@@ -117,6 +117,43 @@
 .st-duration__gap { margin-top: 2px; font-weight: 600; color: var(--bs-body-color); }
 .st-duration__hint { margin-top: 4px; }
 
+/* ---------- Saisie express « Comme hier ? » (#52) ---------- */
+/* Même fond doux que l'aperçu de la durée : les valeurs reprises de la veille, puis les deux actions */
+.st-express {
+    margin: 0 0 20px; padding: 14px 16px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-radius-control);
+    background: var(--st-soft);
+}
+.st-express__title { margin: 0; font-size: 1rem; font-weight: 700; }
+.st-express__text { margin: 2px 0 0; font-size: .9rem; color: var(--st-muted); }
+.st-express__values {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 8px 16px; margin: 12px 0 14px;
+}
+.st-express__values dt { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
+.st-express__values dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-express__values dd small { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
+.st-express__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Côte à côte quand les deux libellés tiennent sur une ligne, sinon l'un sous l'autre, pleine largeur */
+.st-express__actions form { display: flex; flex: 1 1 max-content; }
+.st-express__actions .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--st-touch); padding-inline: 18px; border-radius: var(--st-radius-control);
+}
+.st-express__actions .btn-st { flex: 1 1 auto; }
+.st-express__actions .btn-st-ghost { flex: 1 1 max-content; }
+/* Formulaire prérempli : rappel de l'origine des valeurs et retour à un formulaire vide */
+.st-express--prefilled {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 4px 16px;
+}
+.st-express--prefilled .st-express__text { margin: 0; flex: 1 1 16rem; color: var(--bs-body-color); }
+/* Lien sur le fond doux : couleur de survol, plus contrastée en sombre (≥ 4.5:1) */
+.st-express .st-link { color: var(--bs-link-hover-color); }
+/* Pas de nuit la veille : simple mention, sans fond */
+.st-express--empty { background: transparent; font-size: .9rem; color: var(--st-muted); }
+
 /* Notation 1 à 10 : pastilles de 44 px, repères écrits aux extrémités */
 .st-rating { min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
 .st-rating legend { float: none; width: auto; padding: 0; font-size: 1rem; }
@@ -286,5 +323,5 @@
 @media (max-width: 575.98px) {
     .st-track__links { width: 100%; }
     .st-track__links .btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
-    .st-entry__stats { grid-template-columns: 1fr 1fr; }
+    .st-entry__stats, .st-express__values { grid-template-columns: 1fr 1fr; }
 }

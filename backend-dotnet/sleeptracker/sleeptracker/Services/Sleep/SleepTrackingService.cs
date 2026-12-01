@@ -95,6 +95,21 @@ public class SleepTrackingService(
         return SleepEntrySaveResult.Saved;
     }
 
+    public async Task<ExpressEntryDto> GetExpressEntryAsync(string userId, DateOnly date, CancellationToken cancellationToken = default)
+    {
+        // Aucune veille possible pour la plus petite date (AddDays(-1) lèverait une exception)
+        var hasPreviousDate = date > DateOnly.MinValue;
+        var previousDate = hasPreviousDate ? date.AddDays(-1) : date;
+        var rows = await WithScore(userId, db.SleepEntries.AsNoTracking()
+                .Where(e => e.UserId == userId && (e.Date == date || e.Date == previousDate)))
+            .ToListAsync(cancellationToken);
+        var previous = hasPreviousDate ? rows.FirstOrDefault(r => r.Entry.Date == previousDate) : null;
+        return new ExpressEntryDto(
+            date,
+            previous is null ? null : ToDto(previous.Entry, previous.TotalScore),
+            rows.Any(r => r.Entry.Date == date));
+    }
+
     public async Task<bool> DeleteAsync(string userId, int id, CancellationToken cancellationToken = default)
     {
         var entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId, cancellationToken);

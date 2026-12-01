@@ -14,6 +14,13 @@ public interface ISleepTrackingService
     /// <summary>Crée l'entrée (Id vide) ou la modifie. Valide la commande côté service avant toute écriture ; renvoie les erreurs par champ.</summary>
     Task<SaveResult<SleepEntrySaveResult>> SaveAsync(string userId, SaveSleepEntryCommand command, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Saisie express (« comme hier ») : la nuit à enregistrer pour <paramref name="date"/>, la nuit de la veille dont les
+    /// valeurs sont proposées (null s'il n'y en a pas) et si la date est déjà saisie. L'enregistrement passe ensuite par
+    /// <see cref="SaveAsync"/> avec les valeurs affichées, jamais par une relecture de la veille.
+    /// </summary>
+    Task<ExpressEntryDto> GetExpressEntryAsync(string userId, DateOnly date, CancellationToken cancellationToken = default);
+
     Task<bool> DeleteAsync(string userId, int id, CancellationToken cancellationToken = default);
 
     /// <summary>Durée réelle = (lever − coucher) − endormissement − réveils × minutes par réveil, et écart à l'objectif.</summary>

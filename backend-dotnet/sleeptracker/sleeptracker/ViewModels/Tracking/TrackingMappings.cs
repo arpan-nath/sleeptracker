@@ -35,6 +35,32 @@ public static class TrackingMappings
         Notes = entry.Notes
     };
 
+    public static ExpressEntryViewModel ToViewModel(this ExpressEntryDto express) => new()
+    {
+        Date = express.Date,
+        PreviousNight = express.PreviousNight?.ToViewModel()
+    };
+
+    /// <summary>
+    /// Nouvelle nuit préremplie avec les valeurs de la veille (« Ajuster avant d'enregistrer ») : mêmes valeurs que
+    /// l'enregistrement en un clic, notes comprises (non reprises).
+    /// </summary>
+    public static SleepEntryInputModel ToInputModel(this ExpressEntryDto express)
+    {
+        var command = express.ToCommand();
+        return new SleepEntryInputModel
+        {
+            Date = command.Date,
+            Bedtime = command.Bedtime,
+            WakeTime = command.WakeTime,
+            SleepOnsetMinutes = command.SleepOnsetMinutes,
+            Awakenings = command.Awakenings,
+            QualityRating = command.QualityRating,
+            RefreshmentRating = command.RefreshmentRating,
+            Notes = command.Notes
+        };
+    }
+
     /// <summary>À n'appeler qu'avec un formulaire valide (ModelState.IsValid) : les champs requis sont renseignés.</summary>
     public static SaveSleepEntryCommand ToCommand(this SleepEntryInputModel form) => new(
         form.Id,

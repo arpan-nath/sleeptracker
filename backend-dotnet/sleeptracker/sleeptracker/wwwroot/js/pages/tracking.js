@@ -68,6 +68,59 @@
         });
     }
 
+    // --- Saisie express (« Comme hier ? ») : le brouillon n'est jamais écrasé ---
+    // La carte n'apparaît que si le formulaire est encore vierge quand ce script s'exécute, et disparaît dès qu'il est
+    // modifié. Une action express en cours (enregistrement ou « Ajuster ») bloque l'autre, comme la garde de credits.js ;
+    // le retour arrière (cache du navigateur) rend la carte utilisable.
+    const expressCard = document.querySelector("[data-st-express]");
+    if (form && expressCard) {
+        const fields = [...form.elements].filter((el) => el.type !== "hidden" && "defaultValue" in el);
+        const isDirty = () => fields.some((el) => (el.type === "radio" || el.type === "checkbox")
+            ? el.checked !== el.defaultChecked
+            : el.value !== el.defaultValue);
+
+        if (!isDirty()) {
+            const expressForm = expressCard.querySelector("form[data-st-express-form]");
+            const expressButton = expressForm?.querySelector("button");
+            const expressAdjust = expressCard.querySelector("[data-st-express-adjust]");
+            let pending = false;
+
+            const hideExpress = () => { if (!pending) expressCard.hidden = true; };
+            form.addEventListener("input", hideExpress);
+            form.addEventListener("change", hideExpress);
+
+            const start = () => {
+                pending = true;
+                expressButton?.setAttribute("aria-disabled", "true");
+                expressAdjust?.setAttribute("aria-disabled", "true");
+            };
+            const reset = () => {
+                pending = false;
+                expressButton?.removeAttribute("aria-disabled");
+                expressAdjust?.removeAttribute("aria-disabled");
+            };
+
+            expressForm?.addEventListener("submit", (e) => {
+                if (pending) {
+                    e.preventDefault();   // double clic, ou « Ajuster » déjà en cours : une seule action
+                    return;
+                }
+                start();
+            });
+            expressAdjust?.addEventListener("click", (e) => {
+                // Ouverture dans un nouvel onglet : cette page reste utilisable
+                if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                if (pending) {
+                    e.preventDefault();
+                    return;
+                }
+                start();
+            });
+            window.addEventListener("pageshow", reset);
+            expressCard.hidden = false;
+        }
+    }
+
     // --- Après un enregistrement refusé : focus sur le premier champ en erreur ---
     const invalid = document.querySelector("[data-st-sleep-form] [aria-invalid='true']");
     if (invalid) {
