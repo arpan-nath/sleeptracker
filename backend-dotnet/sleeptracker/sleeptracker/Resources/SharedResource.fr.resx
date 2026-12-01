@@ -2109,4 +2109,5 @@
   <data name="Personal fields are required only for User or Writer roles. Administrative accounts do not need a sleep profile." xml:space="preserve"><value>Les renseignements personnels sont requis uniquement pour les rôles Utilisateur ou Rédacteur. Les comptes administratifs n’ont pas besoin de profil de sommeil.</value></data>
   <data name="Complete your personal profile before using sleep tracking. Your administrative access remains available." xml:space="preserve"><value>Complétez votre profil personnel avant d’utiliser le suivi du sommeil. Votre accès administratif reste disponible.</value></data>
   <data name="Current role of actor or affected account" xml:space="preserve"><value>Rôle actuel de l’auteur ou du compte concerné</value></data>
+  <data name="No writer applications match these filters." xml:space="preserve"><value>Aucune candidature ne correspond à ces filtres.</value></data>
 </root>
