@@ -105,3 +105,13 @@ Cette commande explicite initialise le jeu manuel puis répartit ses inscription
 L’ancre historique est persistée dans `SiteActivityCollections` sous l’identifiant 78 ; elle est distincte de la date de collecte réelle (identifiant 1), qui n’est pas antidatée. Les statistiques incluent cet historique synthétique et le bandeau de démonstration reste affiché. Les nouveaux points n’écrasent pas les journées d’activité ou les consultations déjà présentes. Les changements de dates de compte, achat et saisie sont limités aux identifiants et marqueurs du jeu manuel. Les comptes ordinaires restent inchangés. Les réexécutions ne dupliquent pas les nuits, visites ou rapports.
 
 Pour voir le résultat, sélectionner les six derniers mois, regroupement « Mois » ou « Semaine », puis comparer les cinq indicateurs. Les comptes 001 à 012 disposent également d’un historique de sommeil étendu ; le compte 001 dispose des rapports PDF.
+
+### Jeu quotidien du 2 novembre au 1er décembre 2026 (#78)
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend-dotnet/sleeptracker/sleeptracker -- --seed-manual-daily
+```
+
+Ajoute, sans remplacer le jeu existant, 120 comptes de test répartis sur 30 jours : entre 2 et 6 inscriptions, achats fictifs et PDF terminés par jour. Les comptes portent le préfixe `manual78-daily-` et les courriels `test-jour-AAAAMMJJ-NN@sleeptracker.example`, avec le même mot de passe de démonstration. Chaque compte possède sept nuits et habitudes saisies rétrospectivement, puis un rapport réel produit par le rédacteur de démonstration sans appel IA. Une série dédiée de consultations d’article et des journées d’activité complètent les cinq indicateurs. Les chiffres varient d’un jour à l’autre.
+
+Le jeu est réservé au développement et réexécutable sans doublons. Il n’altère pas les comptes ordinaires, les compteurs existants ou les mots de passe. La date de collecte synthétique porte l’identifiant 79 ; l’activation réelle reste indépendante. Les achats n’entraînent aucun paiement réel. Sélectionner `from=2026-11-02&to=2026-12-01&period=Day` dans la vue d’ensemble pour voir les séries quotidiennes.
