@@ -394,6 +394,8 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
         </div>
       )}
 
+      <Streaks data={data} />
+
       <div className="st-grid st-grid--8-4">
         {/* ===================== DERNIÈRES NUITS ===================== */}
         <section className="st-card" aria-labelledby="st-history-title">
@@ -445,6 +447,91 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
         </div>
       </div>
     </>
+  )
+}
+
+/** Série de saisie et défis de régularité (évolution #53) : mêmes textes et classes que la vue Razor. */
+function Streaks({ data }: { data: DashboardData }) {
+  const { t, clock } = useI18n()
+  const { streak, challenges } = data
+  const texts = {
+    bedtime: {
+      title: t('Regular bedtime'),
+      text: (goal: number) => t('In bed within {0} min of your usual bedtime, {1} nights out of the last {2} days.',
+        challenges.toleranceMinutes, goal, challenges.windowDays),
+      count: (progress: number, goal: number) => t('{0}/{1} nights', progress, goal),
+    },
+    wake: {
+      title: t('Regular wake-up'),
+      text: (goal: number) => t('Up within {0} min of your usual wake-up time, {1} mornings out of the last {2} days.',
+        challenges.toleranceMinutes, goal, challenges.windowDays),
+      count: (progress: number, goal: number) => t('{0}/{1} mornings', progress, goal),
+    },
+    weekend: {
+      title: t('Steady weekend'),
+      text: () => t('Up within {0} min of your usual wake-up time on Saturday and Sunday.', challenges.toleranceMinutes),
+      count: (progress: number, goal: number) => t('{0}/{1} mornings', progress, goal),
+    },
+  }
+
+  return (
+    <section className="st-card st-streaks" aria-labelledby="st-streaks-title">
+      <h2 className="st-card__title" id="st-streaks-title">{t('Streak and routine challenges')}</h2>
+      <div className="st-streaks__body">
+        <div className="st-streak">
+          <h3 className="st-streaks__h3">{t('Current streak')}</h3>
+          <p className="st-streak__value">
+            <strong>{streak.current}</strong>
+            <span>{streak.current === 1 ? t('consecutive day') : t('consecutive days')}</span>
+          </p>
+          <p className="st-streak__note">
+            {streak.current === 0 ? t('No streak in progress. Record a night to start one.')
+              : streak.recordedToday ? t("Today's night is recorded.")
+              : t("Record today's night to keep it going.")}
+          </p>
+          {streak.best > 0 && (
+            <p className="st-streak__best">
+              {t('Best: {0}', streak.best === 1 ? t('{0} day', 1) : t('{0} days', streak.best))}
+            </p>
+          )}
+        </div>
+
+        <div className="st-challenges">
+          <h3 className="st-streaks__h3">{t("This week's challenges")}</h3>
+          {!challenges.ready && (
+            <p className="st-challenges__wait">
+              {t('Record at least {0} nights over the last {1} days to start the challenges.',
+                challenges.minimumNights, challenges.referenceDays)}
+            </p>
+          )}
+          <ul className="st-challenges__list list-unstyled">
+            {challenges.items.map((c) => {
+              const text = texts[c.key] ?? texts.weekend
+              return (
+                <li className="st-challenge" key={c.key}>
+                  <div className="st-challenge__head">
+                    <h4 className="st-challenge__title">{text.title}</h4>
+                    {c.completed && <span className="st-chip st-chip--done">{t('Achieved')}</span>}
+                  </div>
+                  <p className="st-challenge__text">{text.text(c.goal)}</p>
+                  <div className="st-challenge__progress">
+                    <span className="st-meter" aria-hidden="true">
+                      <span style={{ '--st-meter': `${Math.round((c.progress * 1000) / c.goal) / 10}%` } as CSSProperties} />
+                    </span>
+                    <span className="st-challenge__count">{text.count(c.progress, c.goal)}</span>
+                  </div>
+                  {c.reference && <p className="st-challenge__usual">{t('Usual time: {0}', clock(c.reference))}</p>}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+      <p className="st-card__note mb-0">
+        {t('Usual time: average of the last {0} days. These challenges help you keep a steady rhythm; they are not medical advice.',
+          challenges.referenceDays)}
+      </p>
+    </section>
   )
 }
 

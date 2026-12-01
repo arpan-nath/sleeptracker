@@ -27,6 +27,8 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("st-empty", html);
+        // Série et défis (#53) : seulement quand il y a des nuits
+        Assert.DoesNotContain("st-streaks", html);
         // Une seule région de statut (celle de _ScoreLive, hors du bloc remplacé) : le retour à l'état vide est annoncé
         Assert.Single(LiveStatus().Matches(html));
         Assert.Contains("id=\"st-dash-text\"", html);
@@ -53,6 +55,11 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
         Assert.Contains("data-st-score-updated", html);
         // La période demandée est celle marquée active dans le sélecteur (le lien du header est aussi aria-current)
         Assert.Matches(ActivePeriod30(), html);
+        // Série et défis (#53) : nuit d'hier seulement → série d'un jour, défis en attente (moins de 3 nuits)
+        Assert.Contains("id=\"st-streaks-title\"", html);
+        Assert.Matches(StreakOfOne(), html);
+        Assert.Contains("st-challenges__wait", html);
+        Assert.Equal(3, ChallengeItem().Matches(html).Count);
     }
 
     private async Task AddNightAsync(string email)
@@ -98,6 +105,12 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
 
     [GeneratedRegex("<a class=\"st-period__link\" href=\"/Dashboard\\?period=30\"\\s+aria-current=\"page\">")]
     private static partial Regex ActivePeriod30();
+
+    [GeneratedRegex("<strong>1</strong>")]
+    private static partial Regex StreakOfOne();
+
+    [GeneratedRegex("data-st-challenge=\"(bedtime|wake|weekend)\"")]
+    private static partial Regex ChallengeItem();
 
     [GeneratedRegex("data-st-score-live")]
     private static partial Regex LiveStatus();

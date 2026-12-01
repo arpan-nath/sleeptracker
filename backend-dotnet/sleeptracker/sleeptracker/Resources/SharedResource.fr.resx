@@ -838,6 +838,69 @@
   <data name="Key figures" xml:space="preserve">
     <value>Indicateurs</value>
   </data>
+  <data name="Streak and routine challenges" xml:space="preserve">
+    <value>Série et défis de régularité</value>
+  </data>
+  <data name="Current streak" xml:space="preserve">
+    <value>Série en cours</value>
+  </data>
+  <data name="consecutive day" xml:space="preserve">
+    <value>jour consécutif</value>
+  </data>
+  <data name="consecutive days" xml:space="preserve">
+    <value>jours consécutifs</value>
+  </data>
+  <data name="Best: {0}" xml:space="preserve">
+    <value>Record : {0}</value>
+  </data>
+  <data name="Today's night is recorded." xml:space="preserve">
+    <value>La nuit d’aujourd’hui est enregistrée.</value>
+  </data>
+  <data name="Record today's night to keep it going." xml:space="preserve">
+    <value>Enregistrez la nuit d’aujourd’hui pour la prolonger.</value>
+  </data>
+  <data name="No streak in progress. Record a night to start one." xml:space="preserve">
+    <value>Aucune série en cours. Enregistrez une nuit pour en commencer une.</value>
+  </data>
+  <data name="This week's challenges" xml:space="preserve">
+    <value>Défis de la semaine</value>
+  </data>
+  <data name="Regular bedtime" xml:space="preserve">
+    <value>Coucher régulier</value>
+  </data>
+  <data name="Regular wake-up" xml:space="preserve">
+    <value>Lever régulier</value>
+  </data>
+  <data name="Steady weekend" xml:space="preserve">
+    <value>Week-end dans le rythme</value>
+  </data>
+  <data name="In bed within {0} min of your usual bedtime, {1} nights out of the last {2} days." xml:space="preserve">
+    <value>Au lit à {0} min près de votre heure habituelle, {1} nuits sur les {2} derniers jours.</value>
+  </data>
+  <data name="Up within {0} min of your usual wake-up time, {1} mornings out of the last {2} days." xml:space="preserve">
+    <value>Debout à {0} min près de votre heure habituelle, {1} matins sur les {2} derniers jours.</value>
+  </data>
+  <data name="Up within {0} min of your usual wake-up time on Saturday and Sunday." xml:space="preserve">
+    <value>Debout à {0} min près de votre heure habituelle le samedi et le dimanche.</value>
+  </data>
+  <data name="Usual time: {0}" xml:space="preserve">
+    <value>Heure habituelle : {0}</value>
+  </data>
+  <data name="{0}/{1} nights" xml:space="preserve">
+    <value>{0}/{1} nuits</value>
+  </data>
+  <data name="{0}/{1} mornings" xml:space="preserve">
+    <value>{0}/{1} matins</value>
+  </data>
+  <data name="Achieved" xml:space="preserve">
+    <value>Réussi</value>
+  </data>
+  <data name="Record at least {0} nights over the last {1} days to start the challenges." xml:space="preserve">
+    <value>Enregistrez au moins {0} nuits sur les {1} derniers jours pour lancer les défis.</value>
+  </data>
+  <data name="Usual time: average of the last {0} days. These challenges help you keep a steady rhythm; they are not medical advice." xml:space="preserve">
+    <value>Heure habituelle : moyenne des {0} derniers jours. Ces défis aident à garder un rythme régulier, sans valeur d’avis médical.</value>
+  </data>
   <data name="My credits" xml:space="preserve">
     <value>Mes crédits</value>
   </data>
