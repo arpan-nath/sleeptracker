@@ -63,6 +63,14 @@ export function createSleepEntry(request: SleepEntryRequest): Promise<SleepEntry
   return apiFetch<SleepEntry>(base, { method: 'POST', body: JSON.stringify(request) })
 }
 
+/**
+ * Saisie express (« comme hier », #52) : enregistre la nuit de `date` avec les valeurs de la veille, sans les notes.
+ * 404 sans nuit la veille, 409 si la date est déjà saisie, 422 si elle est refusée (date future).
+ */
+export function createSleepEntryLikeYesterday(date: string): Promise<SleepEntry> {
+  return apiFetch<SleepEntry>(`${base}/like-yesterday`, { method: 'POST', body: JSON.stringify({ date }) })
+}
+
 export function updateSleepEntry(id: number, request: SleepEntryRequest): Promise<SleepEntry> {
   return apiFetch<SleepEntry>(`${base}/${id}`, { method: 'PUT', body: JSON.stringify(request) })
 }

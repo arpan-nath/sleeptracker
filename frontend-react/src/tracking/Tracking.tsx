@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { ApiError } from '../api/apiFetch'
 import { getDashboard } from '../api/dashboard'
 import {
-  createSleepEntry, deleteSleepEntry, getSleepDuration, getSleepEntries, sleepLimits, updateSleepEntry,
+  createSleepEntry, createSleepEntryLikeYesterday, deleteSleepEntry, getSleepDuration, getSleepEntries, sleepLimits, updateSleepEntry,
   type SleepDuration, type SleepEntry, type SleepEntryRequest,
 } from '../api/sleepEntries'
 import { useScoreLive } from '../dashboard/useScoreLive'
@@ -57,6 +57,19 @@ const formOf = (entry: SleepEntry): FormValues => ({
   refreshmentRating: entry.refreshmentRating,
   notes: entry.notes ?? '',
 })
+
+/** Date de la veille (« 2026-11-29 » pour « 2026-11-30 »), sans dépendre du fuseau du navigateur. */
+const dayBefore = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - 1)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * Saisie express (« comme hier », #52) : nouvelle nuit à `date` avec les valeurs de la veille, comme
+ * ExpressEntryDto.ToCommand côté serveur. Les notes ne sont pas reprises : elles décrivent une nuit précise.
+ */
+const expressForm = (previous: SleepEntry, date: string): FormValues => ({ ...formOf(previous), id: null, date, notes: '' })
 
 const toRequest = (form: FormValues): SleepEntryRequest => ({
   date: form.date,
@@ -133,9 +146,13 @@ export default function Tracking() {
   const [previewLoading, setPreviewLoading] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<SleepEntry | null>(null)
   const [focusErrors, setFocusErrors] = useState(0)
+  /** Date de la nuit dont les valeurs ont prérempli le formulaire (« Ajuster avant d'enregistrer ») ; null sinon. */
+  const [prefilledFrom, setPrefilledFrom] = useState<string | null>(null)
 
   const formCard = useRef<HTMLElement>(null)
   const formEl = useRef<HTMLFormElement>(null)
+  const prefilledNote = useRef<HTMLDivElement>(null)
+  const focusPrefilledNote = useRef(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const deleteReturnId = useRef<number | null>(null)
   const loadedEditId = useRef<number | null>(null)
@@ -172,6 +189,7 @@ export default function Tracking() {
     if (id === loadedEditId.current) return
     loadedEditId.current = id
     setErrors(noErrors)
+    setPrefilledFrom(null)
     if (id === null) {
       setForm(emptyForm(todayRef.current ?? browserToday()))
       return
@@ -289,6 +307,7 @@ export default function Tracking() {
       else await updateSleepEntry(form.id, request)
       const updated = form.id !== null
       setErrors(noErrors)
+      setPrefilledFrom(null)
       setForm(emptyForm(today ?? browserToday()))
       if (updated) navigate(appRoutes.tracking, { replace: true })
       setReload((n) => n + 1)
@@ -301,6 +320,61 @@ export default function Tracking() {
         setReload((n) => n + 1)
         announce('This night no longer exists.')
       } else {
+        setErrors(errorsFrom(error, fieldOrder, 'The night was not saved. Check the fields marked below.', (key) => i18n.t(key)))
+        setFocusErrors((n) => n + 1)
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // ---------- Saisie express (« comme hier ») ----------
+
+  // « Ajuster avant d'enregistrer » remplace la carte « Comme hier ? » : le focus passe au rappel qui la remplace
+  // (après un enregistrement express refusé, il va plutôt au champ en erreur)
+  useEffect(() => {
+    if (prefilledFrom === null || !focusPrefilledNote.current) return
+    focusPrefilledNote.current = false
+    prefilledNote.current?.focus()
+  }, [prefilledFrom])
+
+  /** « Ajuster avant d'enregistrer » : le formulaire reprend les valeurs de la veille, modifiables. */
+  const prefillLikeYesterday = (previous: SleepEntry, date: string) => {
+    setStatus(null)
+    setErrors(noErrors)
+    setForm(expressForm(previous, date))
+    focusPrefilledNote.current = true
+    setPrefilledFrom(previous.date)
+  }
+
+  /** « Repartir d'un formulaire vide » */
+  const clearPrefill = () => {
+    setErrors(noErrors)
+    setForm(emptyForm(today ?? browserToday()))
+    setPrefilledFrom(null)
+    formEl.current?.querySelector<HTMLInputElement>('input[name="date"]')?.focus()
+  }
+
+  /** « Enregistrer comme hier » : un clic, le serveur reprend les valeurs de la veille (POST like-yesterday). */
+  const saveLikeYesterday = async (previous: SleepEntry, date: string) => {
+    if (saving) return
+    setSaving(true)
+    setStatus(null)
+    try {
+      await createSleepEntryLikeYesterday(date)
+      setErrors(noErrors)
+      setForm(emptyForm(today ?? browserToday()))
+      setReload((n) => n + 1)
+      announce("Night saved with yesterday's values.")
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        // Nuit de la veille supprimée entre-temps (autre onglet, page Razor)
+        setReload((n) => n + 1)
+        announce('No night is recorded for yesterday, so there are no values to reuse. Fill in the form below.')
+      } else {
+        // Refusée (date déjà saisie, date future) ou serveur injoignable : formulaire prérempli avec l'erreur
+        setForm(expressForm(previous, date))
+        setPrefilledFrom(previous.date)
         setErrors(errorsFrom(error, fieldOrder, 'The night was not saved. Check the fields marked below.', (key) => i18n.t(key)))
         setFocusErrors((n) => n + 1)
       }
@@ -353,6 +427,11 @@ export default function Tracking() {
   const latest = list.find((e) => e.totalScore !== null) ?? null
   const editedDate = isEditing && form.date ? dayLong(form.date) : null
   const hasErrors = errors.form.length > 0 || Object.keys(errors.fields).length > 0
+  // Saisie express : proposée pour une nouvelle nuit, tant que la nuit du jour n'est pas enregistrée
+  const expressDate = today ?? browserToday()
+  const previousNight = list.find((e) => e.date === dayBefore(expressDate)) ?? null
+  const showExpress = entries.status === 'ready' && !isEditing && prefilledFrom === null && !hasErrors
+    && !list.some((e) => e.date === expressDate)
 
   // Aide et message d'erreur reliés au champ (aria-describedby), comme la vue Razor
   const live = rangeErrors(form, t)
@@ -401,6 +480,28 @@ export default function Tracking() {
             <div className="st-status st-status--error" role="alert" tabIndex={-1} data-st-form-error>
               {errors.form.map((message) => <p className="m-0" key={message}>{message}</p>)}
             </div>
+          )}
+
+          {/* ===================== SAISIE EXPRESS (« comme hier », #52) ===================== */}
+          {prefilledFrom !== null && (
+            <div ref={prefilledNote} className="st-express st-express--prefilled" tabIndex={-1}>
+              <p className="st-express__text">
+                {t('Prefilled with the values of the night of {0}, except the notes. Check them, then save.', dayLong(prefilledFrom))}
+              </p>
+              <a className="st-link" href={appRoutes.tracking} onClick={(e) => { e.preventDefault(); clearPrefill() }}>
+                {t('Start from an empty form')}
+              </a>
+            </div>
+          )}
+          {showExpress && previousNight && (
+            <Express previous={previousNight} saving={saving}
+                     onSave={() => void saveLikeYesterday(previousNight, expressDate)}
+                     onAdjust={() => prefillLikeYesterday(previousNight, expressDate)} />
+          )}
+          {showExpress && !previousNight && list.length > 0 && (
+            <p className="st-express st-express--empty">
+              {t('No night is recorded for yesterday, so there are no values to reuse. Fill in the form below.')}
+            </p>
           )}
 
           <form ref={formEl} noValidate onSubmit={(e) => void submit(e)}>
@@ -609,6 +710,49 @@ function DurationPreview({ preview, blocked }: { preview: Preview; blocked?: str
   )
 }
 
+/** Carte « Comme hier ? » : valeurs de la veille, enregistrement en un clic ou préremplissage du formulaire. */
+function Express({ previous, saving, onSave, onAdjust }: {
+  previous: SleepEntry
+  saving: boolean
+  onSave: () => void
+  onAdjust: () => void
+}) {
+  const { t, dayLong } = useI18n()
+  const clock = useClock()
+  return (
+    <section className="st-express" aria-labelledby="st-express-title">
+      <h3 className="st-express__title" id="st-express-title">{t('Same as yesterday?')}</h3>
+      <p className="st-express__text">{t('Reuse the values of the night of {0}.', dayLong(previous.date))}</p>
+      <dl className="st-express__values">
+        <div><dt>{t('Bedtime')}</dt><dd>{clock(previous.bedtime)}</dd></div>
+        <div><dt>{t('Wake-up time')}</dt><dd>{clock(previous.wakeTime)}</dd></div>
+        <div><dt>{t('Time to fall asleep')}</dt><dd>{t('{0} min', previous.sleepOnsetMinutes)}</dd></div>
+        <div><dt>{t('Awakenings')}</dt><dd>{previous.awakenings === 0 ? t('None') : previous.awakenings}</dd></div>
+        <div><dt>{t('Quality')}</dt><dd>{previous.qualityRating}<small>/10</small></dd></div>
+        <div><dt>{t('Feeling on waking')}</dt><dd>{previous.refreshmentRating}<small>/10</small></dd></div>
+      </dl>
+      <div className="st-express__actions">
+        <button type="button" className="btn btn-st" disabled={saving} aria-disabled={saving || undefined} onClick={onSave}>
+          {saving ? t('Saving…') : t('Save like yesterday')}
+        </button>
+        <button type="button" className="btn btn-st-ghost" disabled={saving} onClick={onAdjust}>
+          {t('Adjust before saving')}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** Heure courte de la langue, comme ToString("t") dans la vue Razor (fr « 07:05 », en « 7:05 AM », es « 7:05 »). */
+function useClock() {
+  const { lang } = useI18n()
+  const time = useMemo(() => new Intl.DateTimeFormat(lang, { hour: lang === 'fr' ? '2-digit' : 'numeric', minute: '2-digit' }), [lang])
+  return (value: string) => {
+    const [h, m] = value.split(':').map(Number)
+    return time.format(new Date(2000, 0, 1, h, m))
+  }
+}
+
 /** Une nuit de l'historique. */
 function Entry({ entry, editing, onEdit, onDelete }: {
   entry: SleepEntry
@@ -616,14 +760,9 @@ function Entry({ entry, editing, onEdit, onDelete }: {
   onEdit: () => void
   onDelete: () => void
 }) {
-  const { t, lang, duration, dayLong } = useI18n()
+  const { t, duration, dayLong } = useI18n()
   const night = dayLong(entry.date)
-  // Heure courte de la langue, comme ToString("t") dans la vue Razor (fr « 07:05 », en « 7:05 AM », es « 7:05 »)
-  const time = useMemo(() => new Intl.DateTimeFormat(lang, { hour: lang === 'fr' ? '2-digit' : 'numeric', minute: '2-digit' }), [lang])
-  const clock = (value: string) => {
-    const [h, m] = value.split(':').map(Number)
-    return time.format(new Date(2000, 0, 1, h, m))
-  }
+  const clock = useClock()
   const editUrl = appRoutes.editNight(entry.id)
   return (
     <li className={`st-entry${editing ? ' is-editing' : ''}`}>
