@@ -6,7 +6,7 @@ namespace sleeptracker.Services;
 // À appeler depuis un contrôleur protégé pour l'administration des articles, jamais depuis l'API publique.
 public interface IAdminArticleService
 {
-    Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default, string? search = null, string? state = null, int? typeId = null);
     Task<AdminArticleDto?> GetAsync(int id, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ArticleFilterOptionDto>> GetTypesAsync(CancellationToken cancellationToken = default);
     Task<SaveResult<ArticleSaveStatus>> SaveAsync(string authorUserId, SaveArticleCommand command, CancellationToken cancellationToken = default);

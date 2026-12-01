@@ -16,8 +16,21 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         a.Id, a.Title, a.Slug, a.TypeId, a.Summary, a.Body, a.CoverImageUrl, a.PublishedAt,
         a.ArticleTags.OrderBy(t => t.Tag.Name).Select(t => t.Tag.Name).ToList(), a.Status, a.RequiresReview, a.RejectionReason, a.AuthorUserId, a.SubmissionToken);
 
-    public async Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default) =>
-        await db.Articles.AsNoTracking().OrderBy(a => a.Title).ThenBy(a => a.Id).Select(Projection).ToListAsync(cancellationToken);
+    public async Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default, string? search = null, string? state = null, int? typeId = null)
+    {
+        var term = (search ?? "").Trim().ToUpperInvariant();
+        var query = db.Articles.AsNoTracking();
+        if (term.Length > 0) query = query.Where(a => a.Title.ToUpper().Contains(term) || a.Slug.ToUpper().Contains(term));
+        if (typeId.HasValue) query = query.Where(a => a.TypeId == typeId);
+        var now = time.GetUtcNow().UtcDateTime;
+        if (state == "Scheduled") query = query.Where(a => a.Status == ArticleStatus.Published && a.PublishedAt > now);
+        else if (Enum.TryParse<ArticleStatus>(state, out var status))
+        {
+            query = query.Where(a => a.Status == status);
+            if (status == ArticleStatus.Published) query = query.Where(a => a.PublishedAt <= now);
+        }
+        return await query.OrderBy(a => a.Title).ThenBy(a => a.Id).Select(Projection).ToListAsync(cancellationToken);
+    }
 
     public Task<AdminArticleDto?> GetAsync(int id, CancellationToken cancellationToken = default) =>
         db.Articles.AsNoTracking().Where(a => a.Id == id).Select(Projection).SingleOrDefaultAsync(cancellationToken);

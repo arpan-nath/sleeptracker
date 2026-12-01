@@ -2100,4 +2100,9 @@
   <data name="Successful sign-ins and sign-outs, account and content changes, report and purchase operations, and days of authenticated activity. Article view counters are anonymous." xml:space="preserve"><value>Inicios y cierres de sesión correctos, cambios de cuentas y contenido, operaciones de informes y compras, y días de actividad autenticada. Los contadores de consultas de artículos son anónimos.</value></data>
   <data name="Quick access" xml:space="preserve"><value>Accesos rápidos</value></data>
   <data name="This database contains manual test data. Statistics include fictitious accounts and purchases." xml:space="preserve"><value>Esta base contiene datos de pruebas manuales. Las estadísticas incluyen cuentas y compras ficticias.</value></data>
+  <data name="Search by title or slug" xml:space="preserve"><value>Buscar por título o slug</value></data>
+  <data name="Search by product name" xml:space="preserve"><value>Buscar por nombre de producto</value></data>
+  <data name="No results match these filters." xml:space="preserve"><value>Ningún resultado coincide con estos filtros.</value></data>
+  <data name="{0} results" xml:space="preserve"><value>{0} resultados</value></data>
+  <data name="All types" xml:space="preserve"><value>Todos los tipos</value></data>
 </root>

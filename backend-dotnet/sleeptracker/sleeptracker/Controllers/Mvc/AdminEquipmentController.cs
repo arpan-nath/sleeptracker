@@ -12,7 +12,13 @@ namespace sleeptracker.Controllers;
 public sealed class AdminEquipmentController(IAdminEquipmentService equipment, IStringLocalizer<SharedResource> localizer) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct) => View(await equipment.GetListAsync(ct));
+    public async Task<IActionResult> Index(CancellationToken ct, string? search = null, int? categoryId = null)
+    {
+        search = (search ?? "").Trim();
+        if (!ModelState.IsValid || search.Length > 200) return BadRequest();
+        return View(new EquipmentListViewModel(await equipment.GetListAsync(ct, search, categoryId),
+            await equipment.GetCategoriesAsync(ct), search, categoryId));
+    }
     [HttpGet("new")]
     public async Task<IActionResult> Create(CancellationToken ct) => View("Edit", await EditorAsync(null, new(), ct));
     [HttpGet("{id:int}/edit")]
