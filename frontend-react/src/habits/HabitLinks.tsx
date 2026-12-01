@@ -1,7 +1,7 @@
 // src/habits/HabitLinks.tsx — carte « Vos habitudes et votre score » (évolution #55), mêmes classes et textes que
 // la carte de Views/Habits/Index.cshtml. Chiffres et texte sans IA viennent de /api/habit-links ; la formulation par
 // l'IA (ou de démonstration) est demandée ensuite et remplace le texte seulement si elle arrive. Aucun vert ni rouge.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/apiFetch'
 import {
   getHabitLinks, getHabitLinksNarrative, type HabitLink, type HabitLinksNarrative, type HabitLinksResponse,
@@ -9,7 +9,7 @@ import {
 import { useI18n, type I18n } from '../i18n/context'
 
 type State =
-  | { status: 'loading' }
+  | { status: 'loading'; retrying?: boolean }
   | { status: 'error' }
   | { status: 'ready'; data: HabitLinksResponse; narrative: HabitLinksNarrative | null }
 
@@ -36,8 +36,9 @@ export default function HabitLinks({ version }: { version: number }) {
   const { t, lang, nights, number } = i18n
   const [state, setState] = useState<State>({ status: 'loading' })
   const [retry, setRetry] = useState(0)
+  const titleRef = useRef<HTMLHeadingElement>(null)
 
-  // Le texte dépend de la langue (Accept-Language) : relu aussi quand elle change.
+  // Le texte dépend de la langue (?lang=) : relu aussi quand elle change.
   useEffect(() => {
     let current = true
     getHabitLinks(lang)
@@ -61,20 +62,31 @@ export default function HabitLinks({ version }: { version: number }) {
     return () => { current = false }
   }, [version, lang, retry])
 
-  if (state.status === 'loading') return null
-  if (state.status === 'error') {
+  if (state.status === 'loading' && !state.retrying) return null
+
+  if (state.status !== 'ready') {
     return (
-      <section className="st-card st-links" aria-labelledby="st-links-title">
-        <h2 className="st-card__title" id="st-links-title">{t('Habits and your score')}</h2>
-        <div role="alert">
-          <p className="st-links__why">
-            {t('The link with your score could not be loaded. Your habits are still saved.')}
-          </p>
-          <button type="button" className="btn btn-st-ghost"
-                  onClick={() => { setState({ status: 'loading' }); setRetry((n) => n + 1) }}>
-            {t('Try again')}
-          </button>
+      <section className="st-card st-links" id="st-links" aria-labelledby="st-links-title">
+        <div className="st-card__head">
+          <h2 ref={titleRef} className="st-card__title" id="st-links-title" tabIndex={-1}>{t('Habits and your score')}</h2>
         </div>
+        {state.status === 'loading' ? (
+          <p className="st-links__why" role="status">{t('Loading…')}</p>
+        ) : (
+          <div role="alert">
+            <p className="st-links__why">
+              {t('The link with your score could not be loaded. Your habits are still saved.')}
+            </p>
+            <button type="button" className="btn btn-st-ghost"
+                    onClick={() => {
+                      setState({ status: 'loading', retrying: true })
+                      setRetry((n) => n + 1)
+                      titleRef.current?.focus()
+                    }}>
+              {t('Try again')}
+            </button>
+          </div>
+        )}
       </section>
     )
   }
@@ -91,7 +103,7 @@ export default function HabitLinks({ version }: { version: number }) {
   return (
     <section className="st-card st-links" id="st-links" aria-labelledby="st-links-title">
       <div className="st-card__head">
-        <h2 className="st-card__title" id="st-links-title">{t('Habits and your score')}</h2>
+        <h2 ref={titleRef} className="st-card__title" id="st-links-title" tabIndex={-1}>{t('Habits and your score')}</h2>
         <span className="st-chip">{t('Last {0} days', links.windowDays)}</span>
       </div>
 

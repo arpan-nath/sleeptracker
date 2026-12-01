@@ -93,13 +93,19 @@ public sealed partial class LocalAiHabitLinksWriter(HttpClient client, IOptions<
                 if (value is { } v) known.Add(v);
             known.Add(h.NightsWith);
             known.Add(h.NightsWithout);
-            // Seuil : « 30 », ou « 14:00 » (14, 00, et 2 en horloge de 12 heures)
-            foreach (var part in h.Threshold.Split(':'))
-                if (int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var n))
+            // Seuil : « 30 », ou « 14:00 » (14, 00, et l'heure en horloge de 12 heures : 2 pour 14:00, 12 pour 00:00)
+            var parts = h.Threshold.Split(':');
+            var isClock = parts.Length == 2;
+            for (var i = 0; i < parts.Length; i++)
+            {
+                if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out var n)) continue;
+                known.Add(n);
+                if (isClock && i == 0)
                 {
-                    known.Add(n);
                     if (n > 12) known.Add(n - 12);
+                    else if (n == 0) known.Add(12);
                 }
+            }
         }
         return Number().Matches(summary).All(m =>
             decimal.TryParse(m.Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)

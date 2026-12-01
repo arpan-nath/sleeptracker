@@ -51,6 +51,7 @@ public sealed partial class HabitLinksTests(ApiFactory factory) : IClassFixture<
 
         var response = await client.GetAsync("/Tracking/Habits/Links/Narrative");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
         var narrative = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("demo", narrative.GetProperty("source").GetString());
         Assert.Contains("70,0/100", narrative.GetProperty("text").GetString());
@@ -62,7 +63,10 @@ public sealed partial class HabitLinksTests(ApiFactory factory) : IClassFixture<
         await AddComparableDaysAsync(ApiFactory.UserB);
         using var client = factory.ClientFor(ApiFactory.UserB, "en");
 
-        var body = await client.GetFromJsonAsync<JsonElement>("/api/habit-links");
+        var linksResponse = await client.GetAsync("/api/habit-links");
+        Assert.Equal(HttpStatusCode.OK, linksResponse.StatusCode);
+        Assert.True(linksResponse.Headers.CacheControl?.NoStore);
+        var body = await linksResponse.Content.ReadFromJsonAsync<JsonElement>();
         var alcohol = body.GetProperty("links").GetProperty("habits")[0];
         Assert.Equal("alcohol", alcohol.GetProperty("key").GetString());
         Assert.Equal("lower", alcohol.GetProperty("status").GetString());
@@ -70,7 +74,10 @@ public sealed partial class HabitLinksTests(ApiFactory factory) : IClassFixture<
         Assert.True(body.GetProperty("canFormulate").GetBoolean());
         Assert.StartsWith("On days marked “Alcohol (1 drink or more)”", body.GetProperty("text").GetString());
 
-        var narrative = await client.GetFromJsonAsync<JsonElement>("/api/habit-links/narrative");
+        var narrativeResponse = await client.GetAsync("/api/habit-links/narrative");
+        Assert.Equal(HttpStatusCode.OK, narrativeResponse.StatusCode);
+        Assert.True(narrativeResponse.Headers.CacheControl?.NoStore);
+        var narrative = await narrativeResponse.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("demo", narrative.GetProperty("source").GetString());
 
         // La langue du client React passe avant celle de la requête ; une langue inconnue est ignorée
@@ -151,6 +158,7 @@ public sealed partial class HabitLinksTests(ApiFactory factory) : IClassFixture<
             var user = new AppUser { UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
                 Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1) };
             Assert.True((await users.CreateAsync(user, Password)).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, "User")).Succeeded);
             userId = user.Id;
         }
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

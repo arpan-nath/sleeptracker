@@ -122,6 +122,33 @@ public sealed class LocalAiHabitLinksWriterTests
     }
 
     [Fact]
+    public void Conversion_12h_appliquee_seulement_a_l_heure_d_un_seuil_horaire()
+    {
+        var withMinutesThreshold = new HabitLinksDto(new(2026, 9, 1), new(2026, 11, 29), 90, 20, 5, 3m,
+        [
+            new(HabitScoreLinks.Screens, "30", 8, 12, 68.5m, 77.5m, -9m, HabitLinkStatus.Lower)
+        ]);
+        // Un seuil en minutes (30) ne doit pas autoriser 30 − 12 = 18
+        Assert.True(LocalAiHabitLinksWriter.CitesOnlyKnownFigures("Écrans 30 min : 68,5/100 contre 77,5/100.", withMinutesThreshold));
+        Assert.False(LocalAiHabitLinksWriter.CitesOnlyKnownFigures("Écrans 18 min : 68,5/100 contre 77,5/100.", withMinutesThreshold));
+
+        var withClockMinutes = new HabitLinksDto(new(2026, 9, 1), new(2026, 11, 29), 90, 20, 5, 3m,
+        [
+            new(HabitScoreLinks.LateCaffeine, "14:30", 8, 12, 68.5m, 77.5m, -9m, HabitLinkStatus.Lower)
+        ]);
+        // Pour 14:30, 2:30 PM (2 et 30) est autorisé mais les minutes (30) ne doivent pas autoriser 18
+        Assert.True(LocalAiHabitLinksWriter.CitesOnlyKnownFigures("After 2:30 PM: 68.5/100 vs 77.5/100.", withClockMinutes));
+        Assert.False(LocalAiHabitLinksWriter.CitesOnlyKnownFigures("18 points de moins.", withClockMinutes));
+
+        var withMidnightClock = new HabitLinksDto(new(2026, 9, 1), new(2026, 11, 29), 90, 20, 5, 3m,
+        [
+            new(HabitScoreLinks.LateCaffeine, "00:30", 8, 11, 68.5m, 77.5m, -9m, HabitLinkStatus.Lower)
+        ]);
+        // Pour 00:30, 12:30 AM (12 et 30) est autorisé
+        Assert.True(LocalAiHabitLinksWriter.CitesOnlyKnownFigures("After 12:30 AM: 68.5/100 vs 77.5/100.", withMidnightClock));
+    }
+
+    [Fact]
     public void Chaque_habitude_a_une_description_pour_l_ia()
     {
         foreach (var definition in HabitScoreLinks.Definitions(new()))

@@ -1,8 +1,7 @@
 // Controllers/Api/HabitLinksApiController.cs — liens habitudes → score de l'utilisateur connecté (/api/habit-links,
 // évolution #55) pour le client React : mêmes chiffres et même texte que la carte de la page Razor /Tracking/Habits
-// (IHabitLinksService). Espace usager seulement. Lecture seule, aucun crédit débité.
+// (IHabitLinksService). Espace usager seulement (ApiControllerBase : ApiAuth.UserPolicy). Lecture seule, aucun crédit débité.
 using System.Globalization;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using sleeptracker.DTOs.Habits;
@@ -17,7 +16,6 @@ namespace sleeptracker.Controllers.Api;
 public sealed record HabitLinksResponse(HabitLinksDto Links, string? Text, bool CanFormulate);
 
 [Route("api/habit-links")]
-[Authorize(Policy = "UserSpace")]
 public sealed class HabitLinksApiController(
     IHabitLinksService links, IUserClock userClock, IStringLocalizer<SharedResource> localizer)
     : ApiControllerBase(localizer)
@@ -34,6 +32,7 @@ public sealed class HabitLinksApiController(
         UseLanguage(lang);
         var today = await userClock.GetTodayAsync(UserId, cancellationToken);
         var result = await links.GetAsync(UserId, today, cancellationToken);
+        Response.Headers.CacheControl = "no-store";
         return new HabitLinksResponse(result, links.FallbackText(result), links.CanFormulate);
     }
 
@@ -45,6 +44,7 @@ public sealed class HabitLinksApiController(
     {
         UseLanguage(lang);
         var today = await userClock.GetTodayAsync(UserId, cancellationToken);
+        Response.Headers.CacheControl = "no-store";
         return await links.GetNarrativeAsync(UserId, today, cancellationToken) is { } narrative
             ? Ok(narrative)
             : NoContent();

@@ -1,5 +1,5 @@
 // Services/Reports/Ai/OllamaJsonChat.cs — appel commun à l'API chat d'Ollama (#46) avec une sortie JSON imposée par
-// schéma, partagé par les rapports (LocalAiReportWriter) et les liens habitudes → score (#55, LocalAiHabitInsightWriter).
+// schéma, partagé par les rapports (LocalAiReportWriter) et les liens habitudes → score (#55, LocalAiHabitLinksWriter).
 // Aucune exception externe n'est conservée : elle pourrait contenir du texte sensible de la réponse.
 using System.Net.Http.Json;
 using System.Text.Json;
