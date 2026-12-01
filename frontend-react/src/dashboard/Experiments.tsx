@@ -172,12 +172,12 @@ function Current({ experiment, minimumNights, running, busy, onStop }: {
         <dl className="st-exp__compare">
           <div className="st-exp__cell">
             <dt>{t('Before')}</dt>
-            <dd className="st-exp__value">{before.averageScore ?? '—'}<small>/100</small></dd>
+            <dd className="st-exp__value">{before.averageScore !== null ? <>{before.averageScore}<small>/100</small></> : '—'}</dd>
             <dd className="st-exp__sub">{nights(before.nights)} · {t('{0} to {1}', dayShort(before.from), dayShort(before.to))}</dd>
           </div>
           <div className="st-exp__cell">
             <dt>{t('During')}</dt>
-            <dd className="st-exp__value">{during.averageScore ?? '—'}<small>/100</small></dd>
+            <dd className="st-exp__value">{during.averageScore !== null ? <>{during.averageScore}<small>/100</small></> : '—'}</dd>
             <dd className="st-exp__sub">
               {duringEmpty
                 ? t('No night yet')

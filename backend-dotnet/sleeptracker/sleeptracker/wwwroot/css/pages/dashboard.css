@@ -256,7 +256,7 @@
 .st-exp__value small { margin-left: 2px; font-size: .9rem; font-weight: 600; color: var(--st-muted); letter-spacing: 0; }
 .st-exp__cell .st-exp__sub { margin-top: 6px; font-size: .8125rem; color: var(--st-muted); font-variant-numeric: tabular-nums; }
 /* Écart : couleur des données (violet), sans vert ni rouge pour ne pas juger le résultat */
-.st-exp__cell--diff { background: color-mix(in srgb, var(--st-data) 10%, var(--st-soft)); }
+.st-exp__cell--diff { background: color-mix(in srgb, var(--st-data) 6%, var(--st-soft)); }
 .st-exp__cell--diff .st-exp__value { color: var(--st-data); }
 
 .st-exp__current + .st-exp__choose {
