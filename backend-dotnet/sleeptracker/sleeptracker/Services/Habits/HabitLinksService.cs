@@ -1,0 +1,124 @@
+// Services/Habits/HabitLinksService.cs — liens habitudes → score (évolution #55) : lit les journées d'habitudes et
+// les SleepScore de même date (filtrés par userId), délègue le calcul à HabitScoreLinks et la formulation à
+// IHabitLinksWriter. Sans fournisseur d'IA, ou si l'IA échoue, le texte sans IA (HabitLinksText) est gardé.
+// Aucun crédit n'est débité (seuls les rapports premium en consomment, cahier des charges 4.F).
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using sleeptracker.Data;
+using sleeptracker.DTOs.Habits;
+using sleeptracker.Services.Habits.Ai;
+using sleeptracker.Services.Scoring;
+
+namespace sleeptracker.Services.Habits;
+
+public interface IHabitLinksService
+{
+    /// <summary>Un fournisseur d'IA (ou la démonstration) peut-il formuler les liens ?</summary>
+    bool CanFormulate { get; }
+
+    /// <summary>Comparaisons des 90 derniers jours, jusqu'à <paramref name="today"/> inclus.</summary>
+    Task<HabitLinksDto> GetAsync(string userId, DateOnly today, CancellationToken cancellationToken = default);
+
+    /// <summary>Formulation sans IA, dans la langue de l'interface ; null sans habitude comparable.</summary>
+    string? FallbackText(HabitLinksDto links);
+
+    /// <summary>
+    /// Formulation par l'IA (ou la démonstration). Le rappel « association, pas une cause » est affiché à part par la page.
+    /// Repli sans IA si le fournisseur est absent ou échoue ; null sans habitude comparable.
+    /// </summary>
+    Task<HabitLinksNarrativeDto?> GetNarrativeAsync(string userId, DateOnly today, CancellationToken cancellationToken = default);
+}
+
+public sealed class HabitLinksService(
+    ApplicationDbContext db,
+    IOptions<ScoringOptions> options,
+    IHabitLinksWriter writer,
+    IMemoryCache cache,
+    IStringLocalizer<SharedResource> localizer,
+    ILogger<HabitLinksService> logger) : IHabitLinksService
+{
+    /// <summary>Une formulation réussie reste valable tant que les chiffres et la langue ne changent pas.</summary>
+    internal static readonly TimeSpan SuccessLifetime = TimeSpan.FromHours(12);
+
+    /// <summary>Après un échec, le texte sans IA est gardé un moment pour ne pas relancer l'IA à chaque visite.</summary>
+    internal static readonly TimeSpan FailureLifetime = TimeSpan.FromMinutes(5);
+
+    // Une formulation à la fois : le modèle local sert aussi les rapports, une seule tâche à la fois.
+    private static readonly SemaphoreSlim AiGate = new(1, 1);
+
+    public bool CanFormulate => writer.IsAvailable;
+
+    public async Task<HabitLinksDto> GetAsync(string userId, DateOnly today, CancellationToken cancellationToken = default)
+    {
+        var start = HabitScoreLinks.WindowStart(today);
+        // Journée d'habitudes D ↔ nuit de même date D (convention du score d'habitudes et des expériences #56)
+        var rows = await db.HabitEntries.AsNoTracking()
+            .Where(h => h.UserId == userId && h.Date >= start && h.Date <= today)
+            .Join(db.SleepScores.AsNoTracking().Where(s => s.UserId == userId),
+                h => h.Date, s => s.Date, (h, s) => new { Habit = h, s.TotalScore })
+            .ToListAsync(cancellationToken);
+
+        return HabitScoreLinks.Compute(rows.Select(r => (r.Habit, r.TotalScore)).ToList(), options.Value.Habits, today);
+    }
+
+    public string? FallbackText(HabitLinksDto links) => HabitLinksText.Fallback(localizer, links);
+
+    public async Task<HabitLinksNarrativeDto?> GetNarrativeAsync(string userId, DateOnly today, CancellationToken cancellationToken = default)
+    {
+        var links = await GetAsync(userId, today, cancellationToken);
+        if (FallbackText(links) is not { } fallback) return null;
+        var fallbackNarrative = new HabitLinksNarrativeDto(fallback, HabitLinksNarrativeDto.Fallback);
+        if (!writer.IsAvailable) return fallbackNarrative;
+
+        var key = CacheKey(userId, links);
+        if (cache.TryGetValue(key, out HabitLinksNarrativeDto? cached) && cached is not null) return cached;
+
+        await AiGate.WaitAsync(cancellationToken);
+        try
+        {
+            // Une autre requête a pu formuler les mêmes chiffres pendant l'attente
+            if (cache.TryGetValue(key, out cached) && cached is not null) return cached;
+
+            HabitLinksNarrativeDto result;
+            TimeSpan lifetime;
+            try
+            {
+                result = new HabitLinksNarrativeDto(await writer.WriteAsync(links, cancellationToken), writer.Source);
+                lifetime = SuccessLifetime;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+            {
+                // Message neutre seulement : l'exception d'un fournisseur ne doit pas reprendre sa réponse.
+                logger.LogWarning("Formulation IA des liens habitudes → score indisponible ({Error}) : texte sans IA gardé.",
+                    ex.GetType().Name);
+                result = fallbackNarrative;
+                lifetime = FailureLifetime;
+            }
+
+            cache.Set(key, result, lifetime);
+            return result;
+        }
+        finally
+        {
+            AiGate.Release();
+        }
+    }
+
+    // Clé : utilisateur, langue et chiffres comparés. Un changement de saisie ou de langue donne une nouvelle formulation.
+    private static string CacheKey(string userId, HabitLinksDto links)
+    {
+        var figures = JsonSerializer.Serialize(new
+        {
+            links.WindowDays, links.MinimumNightsPerSide, links.SimilarThreshold,
+            Habits = links.Habits.Where(h => h.Status != HabitLinkStatus.Insufficient)
+        });
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(figures)));
+        return $"habit-links:{userId}:{CultureInfo.CurrentUICulture.Name}:{hash}";
+    }
+}

@@ -15,6 +15,7 @@ import {
 } from '../forms/formUtils'
 import { ChartIcon, EditIcon, MoonIcon, TrashIcon } from '../forms/icons'
 import Rating from '../forms/Rating'
+import HabitLinks from './HabitLinks'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
@@ -453,6 +454,9 @@ export default function Habits() {
               </>
             )}
           </section>
+
+          {/* ===================== LIENS HABITUDES → SCORE (évolution #55) ===================== */}
+          <HabitLinks version={reload} />
 
           {/* ===================== HISTORIQUE ===================== */}
           <section className="st-card st-history" aria-labelledby="st-history-title">

@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
@@ -10,7 +8,6 @@ namespace sleeptracker.Services.Reports.Ai;
 /// <summary>Rédaction seule via Ollama : aucune donnée de compte, note ou nuit détaillée n'est transmise.</summary>
 public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptions> options) : IAiReportWriter
 {
-    private const int MaxResponseBytes = 64 * 1024;
     private static readonly JsonSerializerOptions StrictJson = new(JsonSerializerDefaults.Web)
     {
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
@@ -18,17 +15,12 @@ public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptio
     };
     public bool IsAvailable => true; // Configuré ; une panne réseau est traitée lors de la génération, sans débit.
 
-    public async Task<ReportRecommendationsDto> WriteAsync(ReportScoresDto scores, CancellationToken cancellationToken = default)
+    public Task<ReportRecommendationsDto> WriteAsync(ReportScoresDto scores, CancellationToken cancellationToken = default)
     {
         var settings = options.Value;
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
-        try
+        return OllamaJsonChat.RunAsync(settings.TimeoutSeconds, cancellationToken, async token =>
         {
-            var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
-            {
-                "en" => "English", "es" => "español", _ => "français"
-            };
+            var language = OllamaJsonChat.Language();
             // Projection volontaire : NightList reste uniquement dans le rapport interne et le PDF.
             var aggregates = new
             {
@@ -68,54 +60,13 @@ public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptio
                 Réponds uniquement avec le JSON demandé, sans Markdown. Garde le résumé sous 1000 caractères,
                 les titres sous 100 et chaque conseil sous 450. Schéma : {schema.GetRawText()}
                 """;
-            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(new Uri(settings.BaseUrl), "api/chat"))
-            {
-                Content = JsonContent.Create(new
-                {
-                    model = settings.Model, stream = false, think = false, format = schema,
-                    options = new { temperature = 0, num_predict = 1800, num_ctx = 4096 },
-                    messages = new[]
-                    {
-                        new { role = "system", content = prompt },
-                        new { role = "user", content = JsonSerializer.Serialize(aggregates, ReportJson.Options) }
-                    }
-                })
-            };
-            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-            if (!response.IsSuccessStatusCode)
-                throw new InvalidOperationException($"L'API IA a retourné HTTP {(int)response.StatusCode}.");
-            // La limite porte aussi sur les réponses sans Content-Length (transfert chunked).
-            await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
-            using var buffer = new MemoryStream();
-            var bytes = new byte[4096];
-            int count;
-            while ((count = await stream.ReadAsync(bytes, timeout.Token)) != 0)
-            {
-                if (buffer.Length + count > MaxResponseBytes)
-                    throw new InvalidOperationException("Réponse IA trop volumineuse.");
-                buffer.Write(bytes, 0, count);
-            }
-            using var envelope = JsonDocument.Parse(buffer.ToArray(), new JsonDocumentOptions { MaxDepth = 16 });
-            var root = envelope.RootElement;
-            if (!root.TryGetProperty("done", out var done) || done.ValueKind != JsonValueKind.True
-                || !root.TryGetProperty("done_reason", out var reason) || reason.GetString() != "stop"
-                || !root.TryGetProperty("message", out var message) || !message.TryGetProperty("content", out var content)
-                || content.ValueKind != JsonValueKind.String)
-                throw new InvalidOperationException("Réponse IA incomplète.");
-            var narrative = JsonSerializer.Deserialize<Narrative>(content.GetString()!, StrictJson);
+            var content = await OllamaJsonChat.SendAsync(client, settings, prompt,
+                JsonSerializer.Serialize(aggregates, ReportJson.Options), schema, 1800, token);
+            var narrative = JsonSerializer.Deserialize<Narrative>(content, StrictJson);
             var result = new ReportRecommendationsDto("ollama:" + settings.Model, narrative?.Summary!, narrative?.Items!);
             if (!result.IsValid()) throw new InvalidOperationException("Contenu IA invalide.");
             return result;
-        }
-        // Aucune exception externe n'est conservée : elle pourrait contenir du texte sensible de la réponse.
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new TimeoutException("Délai de rédaction IA dépassé.");
-        }
-        catch (HttpRequestException) { throw new InvalidOperationException("API IA inaccessible."); }
-        catch (IOException) { throw new InvalidOperationException("Lecture de la réponse IA interrompue."); }
-        catch (JsonException) { throw new InvalidOperationException("Réponse IA JSON invalide."); }
-        catch (InvalidOperationException) { throw new InvalidOperationException("La réponse de l'API IA est inexploitable."); }
+        });
     }
 
     private sealed record Narrative(string Summary, IReadOnlyList<ReportRecommendationDto> Items);

@@ -1,4 +1,6 @@
 // ViewModels/Habits/HabitsViewModel.cs — page Tracking/Habits
+using sleeptracker.DTOs.Habits;
+
 namespace sleeptracker.Models.ViewModels.Habits;
 
 public class HabitsViewModel
@@ -13,6 +15,15 @@ public class HabitsViewModel
 
     /// <summary>« Aujourd'hui » dans le fuseau de l'utilisateur (date maximale du formulaire).</summary>
     public DateOnly Today { get; init; }
+
+    /// <summary>Liens habitudes → score des 90 derniers jours (évolution #55).</summary>
+    public HabitLinksDto? Links { get; init; }
+
+    /// <summary>Formulation sans IA des liens ; null sans habitude comparable.</summary>
+    public string? LinksText { get; init; }
+
+    /// <summary>La formulation par l'IA (ou la démonstration) peut être demandée par habits.js.</summary>
+    public bool CanFormulateLinks { get; init; }
 
     public bool IsEditing => Form.Id is not null;
 }

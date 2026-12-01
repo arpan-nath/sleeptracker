@@ -157,6 +157,30 @@ const fr = {
   "Save this day": "Enregistrer la journée",
   "Calculated for {0} from your habits.": "Calculé pour le {0} à partir de vos habitudes.",
   "It does not count in your Sleep Score.": "Il ne compte pas dans votre Score de sommeil.",
+  "Habits and your score": "Vos habitudes et votre score",
+  "Last {0} days": "{0} derniers jours",
+  "Caffeine after {0}": "Caféine après {0}",
+  "Alcohol (1 drink or more)": "Alcool (1 verre ou plus)",
+  "Screens {0} min or more before bed": "Écrans {0} min ou plus avant le coucher",
+  "Exercise {0} min or more": "Exercice {0} min ou plus",
+  "Stress {0}/10 or more": "Stress de {0}/10 ou plus",
+  "Nap over {0} min": "Sieste de plus de {0} min",
+  "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than on other days ({3}/100).": "Les jours marqués « {0} », votre Score de sommeil moyen est de {1}/100, soit {2} points de plus que les autres jours ({3}/100).",
+  "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100).": "Les jours marqués « {0} », votre Score de sommeil moyen est de {1}/100, soit {2} points de moins que les autres jours ({3}/100).",
+  "None of your habits goes with a difference of {0} points or more in your average Sleep Score.": "Aucune de vos habitudes ne va avec un écart de {0} points ou plus dans votre Score de sommeil moyen.",
+  "This is an association observed in your own entries, not a cause or a medical diagnosis.": "Il s’agit d’une association observée dans vos propres saisies, pas d’une cause ni d’un diagnostic médical.",
+  "{0} points higher": "{0} points de plus",
+  "{0} points lower": "{0} points de moins",
+  "No clear difference": "Pas de différence nette",
+  "With this habit": "Avec cette habitude",
+  "Without": "Sans",
+  "Not enough nights to compare yet": "Pas encore assez de nuits pour comparer",
+  "To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date.": "Pour comparer une habitude, il faut au moins {0} nuits avec et {0} nuits sans sur les {1} derniers jours, chacune avec une journée d’habitudes à la même date.",
+  "Nights with a habits day: {0}.": "Nuits avec une journée d’habitudes : {0}.",
+  "{0} with · {1} without": "{0} avec · {1} sans",
+  "Each habits day is compared with the Sleep Score of the night recorded on the same date.": "Chaque journée d’habitudes est comparée au Score de sommeil de la nuit enregistrée à la même date.",
+  "Worded by AI from your averages only.": "Formulé par l’IA à partir de vos moyennes seulement.",
+  "Demo text: no AI provider is configured yet.": "Texte de démonstration : aucun fournisseur d’IA n’est encore configuré.",
   "Your habit score is calculated when a night is also recorded for the same date.": "Votre score d’habitudes est calculé quand une nuit est aussi enregistrée à la même date.",
   "{0} day": "{0} jour",
   "Record your habits for today": "Enregistrez vos habitudes du jour",
@@ -199,7 +223,8 @@ const fr = {
   // Chargement à la demande des écrans (issue #69)
   "Loading…": "Chargement…",
   "This page could not be loaded. Check your connection, then reload the page.": "Cette page n’a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",
-  "Reload the page": "Recharger la page"
+  "Reload the page": "Recharger la page",
+  "The link with your score could not be loaded. Your habits are still saved.": "Le lien avec votre score n’a pas pu être chargé. Vos habitudes restent enregistrées."
 } as const
 
 export type MessageKey = keyof typeof fr
@@ -356,6 +381,30 @@ const en: Record<MessageKey, string> = {
   "Save this day": "Save this day",
   "Calculated for {0} from your habits.": "Calculated for {0} from your habits.",
   "It does not count in your Sleep Score.": "It does not count in your Sleep Score.",
+  "Habits and your score": "Habits and your score",
+  "Last {0} days": "Last {0} days",
+  "Caffeine after {0}": "Caffeine after {0}",
+  "Alcohol (1 drink or more)": "Alcohol (1 drink or more)",
+  "Screens {0} min or more before bed": "Screens {0} min or more before bed",
+  "Exercise {0} min or more": "Exercise {0} min or more",
+  "Stress {0}/10 or more": "Stress {0}/10 or more",
+  "Nap over {0} min": "Nap over {0} min",
+  "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than on other days ({3}/100).": "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than on other days ({3}/100).",
+  "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100).": "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100).",
+  "None of your habits goes with a difference of {0} points or more in your average Sleep Score.": "None of your habits goes with a difference of {0} points or more in your average Sleep Score.",
+  "This is an association observed in your own entries, not a cause or a medical diagnosis.": "This is an association observed in your own entries, not a cause or a medical diagnosis.",
+  "{0} points higher": "{0} points higher",
+  "{0} points lower": "{0} points lower",
+  "No clear difference": "No clear difference",
+  "With this habit": "With this habit",
+  "Without": "Without",
+  "Not enough nights to compare yet": "Not enough nights to compare yet",
+  "To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date.": "To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date.",
+  "Nights with a habits day: {0}.": "Nights with a habits day: {0}.",
+  "{0} with · {1} without": "{0} with · {1} without",
+  "Each habits day is compared with the Sleep Score of the night recorded on the same date.": "Each habits day is compared with the Sleep Score of the night recorded on the same date.",
+  "Worded by AI from your averages only.": "Worded by AI from your averages only.",
+  "Demo text: no AI provider is configured yet.": "Demo text: no AI provider is configured yet.",
   "Your habit score is calculated when a night is also recorded for the same date.": "Your habit score is calculated when a night is also recorded for the same date.",
   "{0} day": "{0} day",
   "Record your habits for today": "Record your habits for today",
@@ -398,7 +447,8 @@ const en: Record<MessageKey, string> = {
   // Chargement à la demande des écrans (issue #69)
   "Loading…": "Loading…",
   "This page could not be loaded. Check your connection, then reload the page.": "This page could not be loaded. Check your connection, then reload the page.",
-  "Reload the page": "Reload the page"
+  "Reload the page": "Reload the page",
+  "The link with your score could not be loaded. Your habits are still saved.": "The link with your score could not be loaded. Your habits are still saved."
 }
 
 const es: Record<MessageKey, string> = {
@@ -553,6 +603,30 @@ const es: Record<MessageKey, string> = {
   "Save this day": "Guardar el día",
   "Calculated for {0} from your habits.": "Calculada para el {0} a partir de sus hábitos.",
   "It does not count in your Sleep Score.": "No cuenta en su puntuación de sueño.",
+  "Habits and your score": "Sus hábitos y su puntuación",
+  "Last {0} days": "Últimos {0} días",
+  "Caffeine after {0}": "Cafeína después de las {0}",
+  "Alcohol (1 drink or more)": "Alcohol (1 bebida o más)",
+  "Screens {0} min or more before bed": "Pantallas {0} min o más antes de dormir",
+  "Exercise {0} min or more": "Ejercicio {0} min o más",
+  "Stress {0}/10 or more": "Estrés de {0}/10 o más",
+  "Nap over {0} min": "Siesta de más de {0} min",
+  "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than on other days ({3}/100).": "Los días marcados «{0}», su puntuación de sueño media es de {1}/100, {2} puntos más que los demás días ({3}/100).",
+  "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100).": "Los días marcados «{0}», su puntuación de sueño media es de {1}/100, {2} puntos menos que los demás días ({3}/100).",
+  "None of your habits goes with a difference of {0} points or more in your average Sleep Score.": "Ninguno de sus hábitos va acompañado de una diferencia de {0} puntos o más en su puntuación de sueño media.",
+  "This is an association observed in your own entries, not a cause or a medical diagnosis.": "Se trata de una asociación observada en sus propios registros, no de una causa ni de un diagnóstico médico.",
+  "{0} points higher": "{0} puntos más",
+  "{0} points lower": "{0} puntos menos",
+  "No clear difference": "Sin diferencia clara",
+  "With this habit": "Con este hábito",
+  "Without": "Sin él",
+  "Not enough nights to compare yet": "Todavía no hay suficientes noches para comparar",
+  "To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date.": "Para comparar un hábito, se necesitan al menos {0} noches con él y {0} sin él en los últimos {1} días, cada una con un día de hábitos en la misma fecha.",
+  "Nights with a habits day: {0}.": "Noches con un día de hábitos: {0}.",
+  "{0} with · {1} without": "{0} con · {1} sin",
+  "Each habits day is compared with the Sleep Score of the night recorded on the same date.": "Cada día de hábitos se compara con la puntuación de sueño de la noche registrada en la misma fecha.",
+  "Worded by AI from your averages only.": "Redactado por la IA solo a partir de sus promedios.",
+  "Demo text: no AI provider is configured yet.": "Texto de demostración: todavía no hay ningún proveedor de IA configurado.",
   "Your habit score is calculated when a night is also recorded for the same date.": "Su puntuación de hábitos se calcula cuando también se registra una noche en la misma fecha.",
   "{0} day": "{0} día",
   "Record your habits for today": "Registre sus hábitos de hoy",
@@ -595,7 +669,8 @@ const es: Record<MessageKey, string> = {
   // Chargement à la demande des écrans (issue #69)
   "Loading…": "Cargando…",
   "This page could not be loaded. Check your connection, then reload the page.": "No se pudo cargar esta página. Comprueba tu conexión y vuelve a cargar la página.",
-  "Reload the page": "Volver a cargar la página"
+  "Reload the page": "Volver a cargar la página",
+  "The link with your score could not be loaded. Your habits are still saved.": "No se pudo cargar la relación con tu puntuación. Tus hábitos siguen guardados."
 }
 
 export const messages: Record<Language, Record<MessageKey, string>> = { fr, en, es }

@@ -236,7 +236,13 @@ public sealed class EntryValidationTests : IDisposable
         Assert.Equal(400, http.Response.StatusCode);
         Assert.Equal("The date cannot be in the future.", Assert.Single(tracking.ModelState["Form.Date"]!.Errors).ErrorMessage);
 
-        var controller = new HabitsController(habits, clock) { ControllerContext = new ControllerContext { HttpContext = http } };
+        var links = new sleeptracker.Services.Habits.HabitLinksService(db,
+            Microsoft.Extensions.Options.Options.Create(new ScoringOptions()),
+            new sleeptracker.Services.Habits.Ai.UnavailableHabitLinksWriter(),
+            new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()),
+            sleeptracker.Tests.Habits.HabitLinksServiceTests.Localizer(),
+            NullLogger<sleeptracker.Services.Habits.HabitLinksService>.Instance);
+        var controller = new HabitsController(habits, links, clock) { ControllerContext = new ControllerContext { HttpContext = http } };
         response = await controller.Save(new HabitEntryInputModel
         {
             Date = Today, AlcoholDrinks = 0, ScreenMinutesBeforeBed = 0,

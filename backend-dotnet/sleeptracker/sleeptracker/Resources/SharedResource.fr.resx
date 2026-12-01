@@ -628,6 +628,78 @@
   <data name="It does not count in your Sleep Score." xml:space="preserve">
     <value>Il ne compte pas dans votre Score de sommeil.</value>
   </data>
+  <data name="Habits and your score" xml:space="preserve">
+    <value>Vos habitudes et votre score</value>
+  </data>
+  <data name="Last {0} days" xml:space="preserve">
+    <value>{0} derniers jours</value>
+  </data>
+  <data name="Caffeine after {0}" xml:space="preserve">
+    <value>Caféine après {0}</value>
+  </data>
+  <data name="Alcohol (1 drink or more)" xml:space="preserve">
+    <value>Alcool (1 verre ou plus)</value>
+  </data>
+  <data name="Screens {0} min or more before bed" xml:space="preserve">
+    <value>Écrans {0} min ou plus avant le coucher</value>
+  </data>
+  <data name="Exercise {0} min or more" xml:space="preserve">
+    <value>Exercice {0} min ou plus</value>
+  </data>
+  <data name="Stress {0}/10 or more" xml:space="preserve">
+    <value>Stress de {0}/10 ou plus</value>
+  </data>
+  <data name="Nap over {0} min" xml:space="preserve">
+    <value>Sieste de plus de {0} min</value>
+  </data>
+  <data name="On days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than on other days ({3}/100)." xml:space="preserve">
+    <value>Les jours marqués « {0} », votre Score de sommeil moyen est de {1}/100, soit {2} points de plus que les autres jours ({3}/100).</value>
+  </data>
+  <data name="On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100)." xml:space="preserve">
+    <value>Les jours marqués « {0} », votre Score de sommeil moyen est de {1}/100, soit {2} points de moins que les autres jours ({3}/100).</value>
+  </data>
+  <data name="None of your habits goes with a difference of {0} points or more in your average Sleep Score." xml:space="preserve">
+    <value>Aucune de vos habitudes ne va avec un écart de {0} points ou plus dans votre Score de sommeil moyen.</value>
+  </data>
+  <data name="This is an association observed in your own entries, not a cause or a medical diagnosis." xml:space="preserve">
+    <value>Il s’agit d’une association observée dans vos propres saisies, pas d’une cause ni d’un diagnostic médical.</value>
+  </data>
+  <data name="{0} points higher" xml:space="preserve">
+    <value>{0} points de plus</value>
+  </data>
+  <data name="{0} points lower" xml:space="preserve">
+    <value>{0} points de moins</value>
+  </data>
+  <data name="No clear difference" xml:space="preserve">
+    <value>Pas de différence nette</value>
+  </data>
+  <data name="With this habit" xml:space="preserve">
+    <value>Avec cette habitude</value>
+  </data>
+  <data name="Without" xml:space="preserve">
+    <value>Sans</value>
+  </data>
+  <data name="Not enough nights to compare yet" xml:space="preserve">
+    <value>Pas encore assez de nuits pour comparer</value>
+  </data>
+  <data name="To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date." xml:space="preserve">
+    <value>Pour comparer une habitude, il faut au moins {0} nuits avec et {0} nuits sans sur les {1} derniers jours, chacune avec une journée d’habitudes à la même date.</value>
+  </data>
+  <data name="Nights with a habits day: {0}." xml:space="preserve">
+    <value>Nuits avec une journée d’habitudes : {0}.</value>
+  </data>
+  <data name="{0} with · {1} without" xml:space="preserve">
+    <value>{0} avec · {1} sans</value>
+  </data>
+  <data name="Each habits day is compared with the Sleep Score of the night recorded on the same date." xml:space="preserve">
+    <value>Chaque journée d’habitudes est comparée au Score de sommeil de la nuit enregistrée à la même date.</value>
+  </data>
+  <data name="Worded by AI from your averages only." xml:space="preserve">
+    <value>Formulé par l’IA à partir de vos moyennes seulement.</value>
+  </data>
+  <data name="Demo text: no AI provider is configured yet." xml:space="preserve">
+    <value>Texte de démonstration : aucun fournisseur d’IA n’est encore configuré.</value>
+  </data>
   <data name="{0} day" xml:space="preserve">
     <value>{0} jour</value>
   </data>

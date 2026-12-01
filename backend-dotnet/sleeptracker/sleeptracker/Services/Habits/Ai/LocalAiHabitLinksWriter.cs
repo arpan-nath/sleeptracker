@@ -1,0 +1,87 @@
+// Services/Habits/Ai/LocalAiHabitLinksWriter.cs — formulation des liens habitudes → score via Ollama (#46, #55).
+// Seuls des chiffres agrégés sont transmis : description générique de chaque habitude, nombres de nuits, moyennes et
+// écarts. Ni nom, ni courriel, ni notes, ni identifiant, ni dates. La réponse est un JSON { "summary": "…" } validé.
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Options;
+using sleeptracker.DTOs.Habits;
+using sleeptracker.DTOs.Reports;
+using sleeptracker.Services.Reports.Ai;
+
+namespace sleeptracker.Services.Habits.Ai;
+
+public sealed class LocalAiHabitLinksWriter(HttpClient client, IOptions<LocalAiOptions> options) : IHabitLinksWriter
+{
+    public const int MaxSummaryLength = 600;
+    private static readonly JsonSerializerOptions StrictJson = new(JsonSerializerDefaults.Web)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        MaxDepth = 8
+    };
+
+    public bool IsAvailable => true; // Configuré ; une panne réseau fait garder le texte sans IA.
+    public string Source => HabitLinksNarrativeDto.Ai;
+
+    public Task<string> WriteAsync(HabitLinksDto links, CancellationToken cancellationToken = default)
+    {
+        var settings = options.Value;
+        return OllamaJsonChat.RunAsync(settings.TimeoutSeconds, cancellationToken, async token =>
+        {
+            var schema = Schema();
+            var prompt = $"""
+                Tu formules, exclusivement en {OllamaJsonChat.Language()}, les liens entre les habitudes et le Score de
+                Sommeil d'un utilisateur de SleepTrack. Les chiffres sont déjà calculés en C# : ne recalcule rien,
+                n'invente aucun chiffre, aucune habitude ni aucune information absente des données.
+                Dictionnaire des données :
+                habit = habitude notée dans la journée, avec son seuil ; nightsWith / nightsWithout = nombre de nuits
+                dont la journée de même date présente ou non l'habitude ; averageWith / averageWithout = Score de
+                Sommeil moyen sur 100 de ces nuits ; difference = averageWith moins averageWithout, en points ;
+                status = higher (score moyen plus haut avec l'habitude), lower (plus bas) ou similar (écart inférieur
+                à similarThreshold points, pas de différence nette).
+                Écris 1 à 3 phrases factuelles qui citent les écarts les plus grands, avec les deux moyennes sur 100.
+                Ce sont des associations observées dans les données de l'utilisateur : n'écris JAMAIS qu'une habitude
+                cause, provoque, améliore ou dégrade le sommeil. Ne pose aucun diagnostic, ne prescris rien, ne donne
+                aucun conseil médical et ne qualifie pas les scores de bons ou de mauvais.
+                Réponds uniquement avec le JSON demandé, sans Markdown, en moins de 500 caractères.
+                Schéma : {schema.GetRawText()}
+                """;
+            var aggregates = new
+            {
+                links.WindowDays, links.PairedNights, links.MinimumNightsPerSide, links.SimilarThreshold,
+                Habits = links.Habits
+                    .Where(h => h.Status != HabitLinkStatus.Insufficient)
+                    .Select(h => new
+                    {
+                        Habit = Describe(h), h.NightsWith, h.NightsWithout, h.AverageWith, h.AverageWithout,
+                        h.Difference, h.Status
+                    })
+            };
+            var content = await OllamaJsonChat.SendAsync(client, settings, prompt,
+                JsonSerializer.Serialize(aggregates, ReportJson.Options), schema, 600, token);
+            var summary = JsonSerializer.Deserialize<Narrative>(content, StrictJson)?.Summary?.Trim();
+            if (string.IsNullOrWhiteSpace(summary) || summary.Length > MaxSummaryLength)
+                throw new InvalidOperationException("Contenu IA invalide.");
+            return summary;
+        });
+    }
+
+    /// <summary>Description générique en anglais, indépendante de la langue de l'interface.</summary>
+    public static string Describe(HabitLinkDto link) => link.Key switch
+    {
+        HabitScoreLinks.LateCaffeine => $"caffeine after {link.Threshold}",
+        HabitScoreLinks.Alcohol => "alcohol (1 drink or more)",
+        HabitScoreLinks.Screens => $"screens {link.Threshold} min or more before bed",
+        HabitScoreLinks.Exercise => $"exercise {link.Threshold} min or more",
+        HabitScoreLinks.HighStress => $"stress {link.Threshold}/10 or more",
+        HabitScoreLinks.LongNap => $"nap over {link.Threshold} min",
+        _ => throw new InvalidOperationException($"Habitude inconnue : {link.Key}.")
+    };
+
+    private sealed record Narrative(string Summary);
+
+    private static JsonElement Schema() => JsonSerializer.SerializeToElement(new
+    {
+        type = "object", additionalProperties = false, required = new[] { "summary" },
+        properties = new { summary = new { type = "string", minLength = 1, maxLength = MaxSummaryLength } }
+    });
+}

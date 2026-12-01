@@ -6,12 +6,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using sleeptracker.Models.ViewModels.Habits;
 using sleeptracker.Services;
+using sleeptracker.Services.Habits;
 
 namespace sleeptracker.Controllers;
 
 [Authorize(Policy = "UserSpace")]
 [Route("Tracking/Habits")]
-public class HabitsController(IHabitService habits, IUserClock userClock) : Controller
+public class HabitsController(IHabitService habits, IHabitLinksService links, IUserClock userClock) : Controller
 {
     private const string StatusKey = "HabitsStatus";
     private const string FormPrefix = nameof(HabitsViewModel.Form);
@@ -99,15 +100,32 @@ public class HabitsController(IHabitService habits, IUserClock userClock) : Cont
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Formulation par l'IA des liens habitudes → score (évolution #55), demandée par habits.js après l'affichage :
+    /// la page n'attend pas l'IA. 204 sans habitude comparable. Lecture seule, aucun crédit débité.
+    /// </summary>
+    [HttpGet("Links/Narrative")]
+    public async Task<IActionResult> LinksNarrative()
+    {
+        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
+        var narrative = await links.GetNarrativeAsync(UserId, today, HttpContext.RequestAborted);
+        Response.Headers.CacheControl = "no-store";
+        return narrative is null ? NoContent() : Json(narrative);
+    }
+
     private async Task<HabitsViewModel> BuildPageAsync(HabitEntryInputModel form, DateOnly today)
     {
         var entries = (await habits.GetEntriesAsync(UserId, HttpContext.RequestAborted)).Select(e => e.ToViewModel()).ToList();
+        var habitLinks = await links.GetAsync(UserId, today, HttpContext.RequestAborted);
         return new HabitsViewModel
         {
             Form = form,
             Entries = entries,
             LatestScored = entries.FirstOrDefault(e => e.HabitScore is not null),
-            Today = today
+            Today = today,
+            Links = habitLinks,
+            LinksText = links.FallbackText(habitLinks),
+            CanFormulateLinks = links.CanFormulate
         };
     }
 }

@@ -36,6 +36,23 @@
         (invalid.matches("[role='radiogroup']") ? invalid.querySelector("input") : invalid)?.focus();
     }
 
+    // --- Liens habitudes → score (#55) : formulation par l'IA demandée après l'affichage ---
+    // Le texte sans IA reste en place si la requête échoue, si elle est lente ou sans JavaScript.
+    const links = document.querySelector("[data-st-links][data-st-links-url]");
+    if (links && textBlock && typeof fetch === "function") {
+        const text = JSON.parse(textBlock.textContent);
+        fetch(links.dataset.stLinksUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+            .then((response) => (response.ok && response.status !== 204 ? response.json() : null))
+            .then((narrative) => {
+                if (!narrative || typeof narrative.text !== "string" || narrative.source === "fallback") return;
+                links.querySelector("[data-st-links-text]").textContent = narrative.text;
+                const source = links.querySelector("[data-st-links-source]");
+                source.textContent = narrative.source === "ai" ? text.linksAi : text.linksDemo;
+                source.hidden = false;
+            })
+            .catch(() => { /* texte sans IA gardé */ });
+    }
+
     // --- Message de confirmation : réinséré pour être annoncé par les lecteurs d'écran ---
     const status = document.querySelector("[data-st-announce]");
     if (status) {
