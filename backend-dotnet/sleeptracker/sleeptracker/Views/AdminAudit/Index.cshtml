@@ -4,6 +4,11 @@
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = Localizer["Audit log"].Value;
+    string? Error(string field) => ViewData.ModelState.TryGetValue(field, out var state) && state.Errors.Count > 0
+        ? Localizer[state.Errors[0].ErrorMessage].Value : null;
+    var fromError = Error("from");
+    var toError = Error("to");
+    var filtersValid = ViewData.ModelState.IsValid;
     var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue || Model.From.HasValue || Model.To.HasValue || Model.RoleFilter is not null;
     // Pas de asp-route-page : « page » est réservé par Razor Pages (#75).
     string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
@@ -34,7 +39,7 @@
     </header>
     <p data-st-live-status role="status" class="st-admin__count"></p>
     <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Audit log"]">
-        <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar flex-column align-items-stretch" role="search">
+        <form data-st-live-filter data-st-live-validation method="get" asp-action="Index" class="st-admin__toolbar flex-column align-items-stretch" role="search">
             <label class="visually-hidden" for="audit-search">@Localizer["Search by email"]</label>
             <div class="st-admin__search st-audit__search">
                 <input class="form-control" type="search" id="audit-search" name="search" value="@Model.Search" maxlength="256" placeholder="@Localizer["Search by email"]" />
@@ -75,18 +80,28 @@
                 }
             </div>
             <div class="row g-3 w-100">
-                <div class="col-12 col-sm-6"><label class="form-label" for="audit-from">@Localizer["From"] (@Localizer["UTC"])</label><input class="form-control" id="audit-from" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" /></div>
-                <div class="col-12 col-sm-6"><label class="form-label" for="audit-to">@Localizer["To"] (@Localizer["UTC"])</label><input class="form-control" id="audit-to" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" /></div>
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="audit-from">@Localizer["From"] (@Localizer["UTC"])</label>
+                    <input class="form-control" id="audit-from" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")"
+                           aria-describedby="audit-from-error" aria-invalid="@(fromError is null ? null : "true")" />
+                    <p id="audit-from-error" data-st-field-error="from" class="invalid-feedback d-block mb-0" aria-live="polite">@fromError</p>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="audit-to">@Localizer["To"] (@Localizer["UTC"])</label>
+                    <input class="form-control" id="audit-to" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")"
+                           aria-describedby="audit-to-error" aria-invalid="@(toError is null ? null : "true")" />
+                    <p id="audit-to-error" data-st-field-error="to" class="invalid-feedback d-block mb-0" aria-live="polite">@toError</p>
+                </div>
             </div>
-            <p class="st-admin__count">@Localizer["{0} events found", Model.Total]</p>
+            @if (filtersValid) { <p class="st-admin__count">@Localizer["{0} events found", Model.Total]</p> }
         </form>
-        @if (Model.Entries.Count == 0)
+        @if (filtersValid && Model.Entries.Count == 0)
         {
             <p class="st-admin__section mb-0">@Localizer[hasFilters
                 ? "No audit events match these filters."
                 : "No audit events recorded yet."]</p>
         }
-        else
+        else if (filtersValid)
         {
             <table class="st-admin__table st-audit__table" role="table">
                 <thead role="rowgroup"><tr role="row">
@@ -139,7 +154,7 @@
                 </tbody>
             </table>
         }
-        <nav class="st-admin__pager" aria-label="@Localizer["Pagination"]">
+        <nav class="st-admin__pager" aria-label="@Localizer["Pagination"]" hidden="@(!filtersValid)">
             <span class="st-admin__count">@Localizer["Page {0} of {1}", Model.Page, Model.PageCount]</span>
             <div class="st-admin__pager-links">
                 @if (Model.Page > 1) { <a class="btn btn-st-ghost" data-st-live-page href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }

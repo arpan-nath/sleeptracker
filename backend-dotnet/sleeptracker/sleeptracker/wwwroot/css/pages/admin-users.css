@@ -14,6 +14,11 @@
 .st-user-admin__notice { border: 1px solid var(--st-control-border); background: var(--st-soft); border-radius: var(--st-card-radius); padding: 1.25rem; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
 .st-user-admin__help { font-size: .875rem; color: var(--st-muted); margin-block: .5rem; }
 .st-user-admin__error { color: var(--bs-danger-text-emphasis); display: block; font-size: .875rem; }
+.st-user-admin__notice--error {
+    color: var(--bs-danger-text-emphasis);
+    background: var(--bs-danger-bg-subtle);
+    border-color: var(--bs-danger-border-subtle);
+}
 .st-user-admin .form-control, .st-user-admin .form-select { border-color: var(--st-control-border); min-height: var(--st-control-h); }
 .st-user-admin .form-label { font-weight: 600; }
 .st-user-admin textarea { resize: vertical; }

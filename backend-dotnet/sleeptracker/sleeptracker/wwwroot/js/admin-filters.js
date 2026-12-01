@@ -77,7 +77,8 @@
         const draft = form().querySelector('input[type="search"]');
         if (draft) fields.set(draft.name, new URL(location.href).searchParams.get(draft.name) || '');
         for (const [key, value] of fields) {
-            if ((value !== '' || validateOnServer) && key !== 'page') url.searchParams.set(key, value);
+            if (key !== 'page' && (value !== '' || (validateOnServer && form().elements.namedItem(key)?.required)))
+                url.searchParams.set(key, value);
         }
         update(url);
     }

@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Articles;
+using sleeptracker.DTOs.Equipment;
 using sleeptracker.Enums;
 using sleeptracker.Services;
 using sleeptracker.Tests.Api;
@@ -44,6 +46,25 @@ public sealed class AuditTrailIntegrationTests(ApiFactory factory) : IClassFixtu
         await service.DeleteAsync(id, actorId: actor.Id);
         var entries = await db.AuditLogs.Where(a => a.PerformedByUserId == actor.Id).OrderBy(a => a.Id).ToListAsync();
         Assert.Equal(new[] { AuditAction.CreateArticle, AuditAction.PublishArticle, AuditAction.DeleteArticle }, entries.Select(a => a.Action));
+        using var details = JsonDocument.Parse(entries[0].Details!);
+        Assert.Equal(id, details.RootElement.GetProperty("ArticleId").GetInt32());
         Assert.All(entries, a => Assert.DoesNotContain("confidentiel", a.Details ?? ""));
+    }
+
+    [Fact]
+    public async Task Creation_de_materiel_journalise_l_identifiant_enregistre()
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "AdminMateriel");
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var equipment = scope.ServiceProvider.GetRequiredService<IAdminEquipmentService>();
+        var category = await db.EquipmentCategories.Select(c => c.Id).FirstAsync();
+        var name = $"Matériel {Guid.NewGuid():N}";
+        var command = new SaveEquipmentCommand(null, name, "Description", null, "https://example.com", category, 0);
+        Assert.Equal(EquipmentSaveStatus.Saved, (await equipment.SaveAsync(command, actorId: actor.Id)).Status);
+        var id = await db.Equipment.Where(e => e.Name == name).Select(e => e.Id).SingleAsync();
+        var entry = await db.AuditLogs.SingleAsync(a => a.PerformedByUserId == actor.Id && a.Action == AuditAction.CreateEquipment);
+        using var details = JsonDocument.Parse(entry.Details!);
+        Assert.Equal(id, details.RootElement.GetProperty("EquipmentId").GetInt32());
     }
 }

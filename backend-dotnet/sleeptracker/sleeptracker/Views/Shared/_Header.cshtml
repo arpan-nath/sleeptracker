@@ -10,7 +10,7 @@
     // Chemins écrits tels quels (asp-controller produirait un href vide pour un contrôleur absent).
     // Un lien n'apparaît que si son contrôleur existe : pas de 404 vers une page pas encore construite.
     var navLinks = new List<(string Controller, string Path, string Label)>();
-    if (isAuthenticated && !isAdmin)
+    if (sleeptracker.Services.AdminAccess.HasUserSpace(User) && !isAdmin)
     {
         navLinks.Add(("Dashboard", "/Dashboard", L["Dashboard"]));
         navLinks.Add(("Tracking", "/Tracking", L["Sleep"]));
@@ -107,7 +107,7 @@
                         <ul class="dropdown-menu dropdown-menu-end st-dropdown">
                             @* Rappel du nom : il est masqué dans la barre quand la place manque *@
                             <li><span class="dropdown-header text-truncate">@displayName</span></li>
-                            @if (!isAdmin)
+                            @if (!isAdmin && sleeptracker.Services.AdminAccess.HasUserSpace(User))
                             {
                                 <li><a class="dropdown-item" asp-area="" asp-controller="WriterApplications" asp-action="Index">@L["Become a writer"]</a></li>
                                 @if (User.IsInRole("Redacteur"))

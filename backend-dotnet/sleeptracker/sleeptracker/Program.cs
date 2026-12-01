@@ -42,7 +42,11 @@ builder.Services.AddOptions<MvcOptions>()
     .Configure<IStringLocalizerFactory>((o, factory) =>
         ModelBindingMessages.Localize(o.ModelBindingMessageProvider, factory.Create(typeof(sleeptracker.SharedResource))));
 // Pages Identity (Areas/Identity) : Register, Login, Logout et AccessDenied surchargées, les autres de l'UI par défaut
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeAreaPage("Identity", "/Account/Manage/Index", "UserSpace");
+    options.Conventions.AuthorizeAreaPage("Identity", "/Account/Manage/PersonalData", "UserSpace");
+});
 
 var cultures = new[] { "fr", "en", "es" }.Select(c => new CultureInfo(c)).ToList();
 builder.Services.Configure<RequestLocalizationOptions>(o =>
@@ -332,6 +336,8 @@ app.UseMiddleware<AdminSpaceMiddleware>();
 // Après la séparation admin (403 pour un admin), mais avant que MVC ne lise le formulaire multipart
 app.UseMiddleware<WriterUploadLimitMiddleware>();
 app.UseAuthorization();
+app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request) || ctx.Request.Path.StartsWithSegments("/hubs"),
+    endpoints => endpoints.UseMiddleware<ApiPersonalProfileMiddleware>());
 app.UseMiddleware<SiteActivityMiddleware>();
 
 app.MapStaticAssets();

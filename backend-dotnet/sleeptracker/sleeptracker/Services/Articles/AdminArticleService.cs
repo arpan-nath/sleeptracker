@@ -75,7 +75,7 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         if (await db.Articles.AnyAsync(a => a.Slug == slug && a.Id != (command.Id ?? 0), cancellationToken)) return DuplicateSlug();
         if (article is null && !await db.Users.AnyAsync(u => u.Id == authorUserId, cancellationToken)) return ArticleSaveStatus.NotFound;
 
-        // Une seule sauvegarde atomique pour l'article, les nouveaux tags et leurs liaisons.
+        // L'article, les nouveaux tags et leurs liaisons sont sauvegardés ensemble.
         var knownTags = await db.Tags.Where(t => tags.Contains(t.Name.ToLower())).ToListAsync(cancellationToken);
         if (article is null)
         {
@@ -89,9 +89,18 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
             db.ArticleTags.Remove(link);
         foreach (var tag in desired.Where(t => t.Id == 0 || !article.ArticleTags.Any(link => link.TagId == t.Id)))
             article.ArticleTags.Add(new ArticleTag { Tag = tag });
-        AuditTrail.Add(db, authorUserId, command.Id is null ? AuditAction.CreateArticle : AuditAction.UpdateArticle,
-            AuditCategory.Article, new { ArticleId = command.Id, Slug = slug }, time.GetUtcNow().UtcDateTime);
-        try { await db.SaveChangesAsync(cancellationToken); }
+        try
+        {
+            var now = time.GetUtcNow().UtcDateTime;
+            if (command.Id is null)
+                await AuditTrail.SaveCreationAsync(db, authorUserId, AuditAction.CreateArticle, AuditCategory.Article,
+                    () => new { ArticleId = article.Id, Slug = slug }, cancellationToken, now);
+            else
+            {
+                AuditTrail.Add(db, authorUserId, AuditAction.UpdateArticle, AuditCategory.Article, new { ArticleId = article.Id, Slug = slug }, now);
+                await db.SaveChangesAsync(cancellationToken);
+            }
+        }
         catch (DbUpdateConcurrencyException)
         {
             db.ChangeTracker.Clear();

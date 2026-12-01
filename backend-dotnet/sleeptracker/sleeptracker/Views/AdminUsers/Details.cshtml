@@ -55,7 +55,10 @@
             <h2 id="account-roles" class="st-admin__h2">@Localizer["Roles"]</h2>
             @if (roles.Count > 0)
             {
-                <p class="st-admin__note">@Localizer["Role changes end existing browser sessions. The user must sign in again."]</p>
+                @if (!self)
+                {
+                    <p class="st-admin__note">@Localizer["Role changes end existing browser sessions. The user must sign in again."]</p>
+                }
                 <ul class="st-admin__roles">
                 @* Rôles détenus non modifiables (ex. son propre SuperAdmin) en tête, avec les autres rôles détenus *@
                 @foreach (var role in fixedRoles)

@@ -6,6 +6,7 @@
     var icons = new Dictionary<string, string>
     {
         ["Admin"] = "<path d=\"M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z\"/>",
+        ["DashboardLink"] = "<path d=\"M3 12h17m-5-5 5 5-5 5M11 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6\"/>",
         ["AdminArticles"] = "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>",
         ["AdminEquipment"] = "<path d=\"M21 8 12 3 3 8v8l9 5 9-5z\"/><path d=\"m3 8 9 5 9-5M12 13v8\"/>",
         ["AdminUsers"] = "<circle cx=\"9\" cy=\"8\" r=\"4\"/><path d=\"M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3\"/>",
@@ -46,7 +47,7 @@
                 }
                 @if (sleeptracker.Services.AdminAccess.HasUserSpace(User))
                 {
-                    <a class="st-admin__link" href="~/Dashboard">@Localizer["Switch to user space"]</a>
+                    <a class="st-admin__link" href="~/Dashboard">@Icon("DashboardLink")<span>@Localizer["Switch to user space"]</span></a>
                 }
             </nav>
         </aside>

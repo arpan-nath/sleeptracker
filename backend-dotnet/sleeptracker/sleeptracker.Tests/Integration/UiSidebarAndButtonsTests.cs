@@ -192,7 +192,7 @@ public sealed partial class UiSidebarAndButtonsTests(ApiFactory factory) : IClas
 
     // ---------- Outils ----------
 
-    private async Task<HttpClient> SignedInAsync(string? role = null)
+    private async Task<HttpClient> SignedInAsync(string role = "User")
     {
         _ = factory.Server;
         var email = $"ui-sidebar-{Guid.NewGuid():N}@test.local";
@@ -210,15 +210,10 @@ public sealed partial class UiSidebarAndButtonsTests(ApiFactory factory) : IClas
             };
             Assert.True((await users.CreateAsync(user, Password)).Succeeded);
 
-            if (role is not null)
-            {
-                var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-                if (!await roles.RoleExistsAsync(role))
-                {
-                    Assert.True((await roles.CreateAsync(new IdentityRole(role))).Succeeded);
-                }
-                Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
-            }
+            var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            if (!await roles.RoleExistsAsync(role))
+                Assert.True((await roles.CreateAsync(new IdentityRole(role))).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
         }
 
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

@@ -1,5 +1,3 @@
-using System.Security.Claims;
-using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 
 namespace sleeptracker.Services.Identity;
@@ -16,32 +14,15 @@ public sealed class AdminSpaceMiddleware(RequestDelegate next)
             else context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
-        var api = context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/hubs");
         var page = context.Request.RouteValues["page"]?.ToString();
         var profileOrSecurity = page?.StartsWith("/Account/Manage/", StringComparison.OrdinalIgnoreCase) == true;
-        if (context.User.Identity?.IsAuthenticated == true && !profileOrSecurity
-            && !context.Request.Path.Equals(new PathString("/api/account/access")) && (IsUserPage(context) || api))
+        if (AdminAccess.HasUserSpace(context.User) && !profileOrSecurity && IsUserPage(context)
+            && await PersonalProfileAccess.IsIncompleteAsync(context, db))
         {
-            var id = context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? context.User.FindFirstValue("sub");
-            var incomplete = await db.Users.AsNoTracking().AnyAsync(u => u.Id == id &&
-                (u.DateOfBirth == null || u.Timezone == null || u.Timezone == "" || u.TargetSleepHours == null || u.Goal == null || u.Goal == ""), context.RequestAborted);
-            if (incomplete)
-            {
-                var roles = await AdminAuditService.RolesAsync(db, id!, context.RequestAborted);
-                if (roles.Any(AdminAccess.Roles.Contains) && !roles.Contains("User") && !roles.Contains("Redacteur")) incomplete = false;
-            }
-            if (incomplete)
-            {
-                if (api)
-                {
-                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                    await context.Response.WriteAsJsonAsync(new { code = "profile_incomplete", profileUrl = context.Request.PathBase + "/Identity/Account/Manage" });
-                }
-                else if (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
-                    context.Response.Redirect(context.Request.PathBase + "/Identity/Account/Manage");
-                else context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                return;
-            }
+            if (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+                context.Response.Redirect(PersonalProfileAccess.ProfileUrl(context));
+            else context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
         }
         await next(context);
     }

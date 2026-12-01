@@ -7,18 +7,19 @@
     string? Error(string key) => ViewData.ModelState.TryGetValue(key, out var state) && state.Errors.Count > 0
         ? Localizer[state.Errors[0].ErrorMessage].Value : null;
 }
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-users.css" asp-append-version="true" /> }
 <header class="st-admin__head">
     <h1 class="st-admin__title">@Localizer["Create account"]</h1>
     <p class="st-admin__intro">@Localizer["Create an account without leaving your administrator session. Share the initial password securely with its owner."]</p>
 </header>
-<section class="st-admin__card st-admin__section st-user-create">
+<section class="st-admin__card st-admin__section st-user-admin st-user-create">
 <form method="post" asp-action="New" novalidate>
     @if (!ViewData.ModelState.IsValid)
     {
-        <div class="st-status st-status--error mb-3" role="alert">@Localizer["Your account was not created. Check the fields marked below."]</div>
+        <div class="st-user-admin__notice st-user-admin__notice--error" role="alert">@Localizer["Your account was not created. Check the fields marked below."]</div>
     }
     <div class="row g-3">
-        <fieldset class="col-12" aria-describedby="error-Roles">
+        <fieldset class="col-12" aria-describedby="error-Roles" aria-invalid="@(Error("Roles") is not null ? "true" : null)">
             <legend class="fs-6">@Localizer["Roles"]</legend>
             <p class="st-admin__intro">@Localizer["Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions."]</p>
             <div class="d-flex flex-wrap gap-3 mt-2">
@@ -29,22 +30,22 @@
                     <label class="form-check-label" for="role-@role">@Localizer[role]</label>
                 </div>
             }
-            </div><p class="st-error" id="error-Roles">@Error("Roles")</p>
+            </div><p class="st-user-admin__error mb-0" id="error-Roles">@Error("Roles")</p>
         </fieldset>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Email">@Localizer["Email address"]</label>
             <input class="form-control" asp-for="Email" type="email" autocomplete="off" aria-describedby="error-Email" aria-invalid="@(Error("Email") is not null ? "true" : "false")" />
-            <p class="st-error" id="error-Email">@Error("Email")</p>
+            <p class="st-user-admin__error mb-0" id="error-Email">@Error("Email")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Password">@Localizer["Password"]</label>
             <input class="form-control" asp-for="Password" type="password" autocomplete="new-password" aria-describedby="error-Password" aria-invalid="@(Error("Password") is not null ? "true" : "false")" />
-            <p class="st-error" id="error-Password">@Error("Password")</p>
+            <p class="st-user-admin__error mb-0" id="error-Password">@Error("Password")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="ConfirmPassword">@Localizer["Confirm the password"]</label>
             <input class="form-control" asp-for="ConfirmPassword" type="password" autocomplete="new-password" aria-describedby="error-ConfirmPassword" aria-invalid="@(Error("ConfirmPassword") is not null ? "true" : "false")" />
-            <p class="st-error" id="error-ConfirmPassword">@Error("ConfirmPassword")</p>
+            <p class="st-user-admin__error mb-0" id="error-ConfirmPassword">@Error("ConfirmPassword")</p>
         </div>
         <div class="col-12">
             <p class="st-admin__hint mb-3">@Localizer["Personal fields are required only for User or Writer roles. Administrative accounts do not need a sleep profile."]</p>
@@ -54,23 +55,23 @@
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="DateOfBirth">@Localizer["Date of birth"]</label>
             <input class="form-control" asp-for="DateOfBirth" type="date" autocomplete="off" aria-describedby="error-DateOfBirth" aria-invalid="@(Error("DateOfBirth") is not null ? "true" : "false")" />
-            <p class="st-error" id="error-DateOfBirth">@Error("DateOfBirth")</p>
+            <p class="st-user-admin__error mb-0" id="error-DateOfBirth">@Error("DateOfBirth")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Timezone">@Localizer["Time zone"]</label>
             <select class="form-select" asp-for="Timezone" aria-describedby="error-Timezone">
                 @foreach(var zone in TimeZoneCatalog.All) { <option value="@zone.Id">@zone.Label</option> }
-            </select><p class="st-error" id="error-Timezone">@Error("Timezone")</p>
+            </select><p class="st-user-admin__error mb-0" id="error-Timezone">@Error("Timezone")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="TargetSleepHours">@Localizer["Sleep goal per night"]</label>
             <select class="form-select" asp-for="TargetSleepHours" aria-describedby="error-TargetSleepHours">
                 @for(decimal hours=4;hours<=12;hours+=0.5m) { <option value="@hours.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)">@hours.ToString("0.#")</option> }
-            </select><p class="st-error" id="error-TargetSleepHours">@Error("TargetSleepHours")</p>
+            </select><p class="st-user-admin__error mb-0" id="error-TargetSleepHours">@Error("TargetSleepHours")</p>
         </div>
         <div class="col-12">
             <label class="form-label" asp-for="Goal">@Localizer["Personal goal"]</label>
-            <textarea class="form-control" asp-for="Goal" maxlength="500" rows="2" aria-describedby="error-Goal"></textarea><p class="st-error" id="error-Goal">@Error("Goal")</p>
+            <textarea class="form-control" asp-for="Goal" maxlength="500" rows="2" aria-describedby="error-Goal"></textarea><p class="st-user-admin__error mb-0" id="error-Goal">@Error("Goal")</p>
         </div>
                 </div>
             </fieldset>

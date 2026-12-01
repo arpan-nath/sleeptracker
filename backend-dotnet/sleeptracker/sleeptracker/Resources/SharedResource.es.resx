@@ -2117,6 +2117,6 @@
   <data name="Choose a date range of 3,661 days or less." xml:space="preserve"><value>Elige un período de 3661 días o menos.</value></data>
   <data name="Remove the {0} role?" xml:space="preserve"><value>¿Quitar el rol {0}?</value></data>
   <data name="Remove {0}" xml:space="preserve"><value>Quitar {0}</value></data>
-  <data name="Your browser sessions will end. Sign in again to return to this account page." xml:space="preserve"><value>Se cerrarán tus sesiones del navegador. Vuelve a iniciar sesión para regresar a esta ficha.</value></data>
+  <data name="Your other browser sessions will end. This session will stay signed in." xml:space="preserve"><value>Se cerrarán tus otras sesiones del navegador. Seguirás conectado en esta sesión.</value></data>
   <data name="It will keep access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Esta cuenta conservará el acceso al espacio de usuario (seguimiento del sueño, informes y créditos).</value></data>
 </root>

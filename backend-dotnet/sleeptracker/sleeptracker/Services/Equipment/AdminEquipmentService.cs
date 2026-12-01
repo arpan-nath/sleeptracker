@@ -48,9 +48,14 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
         // Ne jamais écraser le compteur, IsFeatured ou IsSponsored avec des données du formulaire.
         product.Name = name; product.Description = description; product.ImageUrl = image;
         product.AffiliateUrl = affiliate; product.CategoryId = command.CategoryId; product.DisplayOrder = command.DisplayOrder;
-        AuditTrail.Add(db, actorId, command.Id is null ? AuditAction.CreateEquipment : AuditAction.UpdateEquipment,
-            AuditCategory.Equipment, new { EquipmentId = command.Id });
-        await db.SaveChangesAsync(ct);
+        if (command.Id is null)
+            await AuditTrail.SaveCreationAsync(db, actorId, AuditAction.CreateEquipment, AuditCategory.Equipment,
+                () => new { EquipmentId = product.Id }, ct);
+        else
+        {
+            AuditTrail.Add(db, actorId, AuditAction.UpdateEquipment, AuditCategory.Equipment, new { EquipmentId = product.Id });
+            await db.SaveChangesAsync(ct);
+        }
         return EquipmentSaveStatus.Saved;
     }
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default, string? actorId = null)

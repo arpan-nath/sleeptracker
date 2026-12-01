@@ -148,7 +148,7 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
     }
 
     [Fact]
-    public async Task Modification_de_son_role_exige_confirmation_et_reconnexion_sur_sa_fiche()
+    public async Task Modification_de_son_role_exige_confirmation_et_revoque_seulement_les_autres_sessions()
     {
         using var admin = await Login("SuperAdmin");
         string id, email;
@@ -162,6 +162,15 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         const string role = "AdminMateriel";
         var details = $"/Admin/Users/{id}";
         var confirmUrl = $"{details}/role/{role}";
+        using var anotherSession = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var loginPage = await anotherSession.GetStringAsync("/Identity/Account/Login");
+        using var secondLogin = await anotherSession.PostAsync("/Identity/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = "MotDePasse123!",
+            ["__RequestVerificationToken"] = Token(loginPage)
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, secondLogin.StatusCode);
         var page = await admin.GetStringAsync(details);
         Assert.Contains($"href=\"{confirmUrl}\"", page);
         var fields = new Dictionary<string, string>
@@ -175,7 +184,7 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.False(await HasRole(id, role));
 
         page = await admin.GetStringAsync(confirmUrl);
-        Assert.Contains("Reconnectez-vous pour revenir à cette fiche.", WebUtility.HtmlDecode(page));
+        Assert.Contains("Vous resterez connecté ici.", WebUtility.HtmlDecode(page));
         fields["confirmation"] = WebUtility.HtmlDecode(
             Regex.Match(page, "name=\"confirmation\" value=\"([^\"]+)\"").Groups[1].Value);
         fields["__RequestVerificationToken"] = Token(page);
@@ -183,17 +192,8 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(details, saved.Headers.Location?.ToString());
         Assert.True(await HasRole(id, role));
 
-        using var challenge = await admin.GetAsync(details);
-        var loginUrl = challenge.Headers.Location!;
-        Assert.Contains("/Identity/Account/Login?ReturnUrl=", loginUrl.ToString());
-        page = await admin.GetStringAsync(loginUrl);
-        using var relogin = await admin.PostAsync(loginUrl, new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["Input.Email"] = email,
-            ["Input.Password"] = "MotDePasse123!",
-            ["__RequestVerificationToken"] = Token(page)
-        }));
-        Assert.Equal(details, relogin.Headers.Location?.ToString());
+        using var challenge = await anotherSession.GetAsync(details);
+        Assert.Contains("/Identity/Account/Login?ReturnUrl=", challenge.Headers.Location!.ToString());
         var updated = WebUtility.HtmlDecode(await admin.GetStringAsync(details));
         Assert.Contains($"{confirmUrl}?assigned=false", updated);
         Assert.Contains("Compte mis à jour. Le changement a été journalisé.", updated);

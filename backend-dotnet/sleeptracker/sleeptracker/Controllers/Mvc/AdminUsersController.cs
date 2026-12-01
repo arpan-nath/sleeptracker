@@ -1,15 +1,18 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using sleeptracker.DTOs.Admin;
 using sleeptracker.Services;
 using sleeptracker.Models.ViewModels.Admin;
+using sleeptracker.Models;
 namespace sleeptracker.Controllers;
 
 [Authorize(Policy = AdminUserAccess.Policy)]
 [Route("Admin/Users")]
-public sealed class AdminUsersController(IAdminUserService users, IDataProtectionProvider protection, IAdminAccountCreationService creation) : Controller
+public sealed class AdminUsersController(IAdminUserService users, IDataProtectionProvider protection,
+    IAdminAccountCreationService creation, SignInManager<AppUser> signIn) : Controller
 {
     // Jeton de confirmation (#74) : émis par la page de confirmation, lié à l'admin, au compte et au rôle, valable 15 minutes.
     private ITimeLimitedDataProtector Confirmations => protection.CreateProtector("AdminUsers.ConfirmRole").ToTimeLimitedDataProtector();
@@ -116,7 +119,11 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
                 if (!string.IsNullOrEmpty(confirmation)) TempData["AdminRoleConfirmation"] = ConfirmationKey(id, confirmedRole, assigned.Value);
                 return RedirectToAction(nameof(ConfirmRole), new { id, role = confirmedRole, assigned = assigned.Value ? (bool?)null : false });
             }
-            return Result(await users.ChangeRoleAsync(ActorId, id, confirmedRole, assigned.Value, ct, version), id);
+            var result = await users.ChangeRoleAsync(ActorId, id, confirmedRole, assigned.Value, ct, version);
+            if (self && result == AdminUserChangeStatus.Changed
+                && await signIn.UserManager.FindByIdAsync(id) is { } account)
+                await signIn.RefreshSignInAsync(account);
+            return Result(result, id);
         }
         return Result(await users.ChangeRoleAsync(ActorId,id,role,assigned.Value,ct),id);
     }
