@@ -325,6 +325,17 @@ export default function Tracking() {
     formEl.current?.querySelector<HTMLInputElement>('input[name="date"]')?.focus({ preventScroll: true })
   }
 
+  /**
+   * Nuit enregistrée ajoutée tout de suite à l'historique, avant le rechargement qui le confirme : la carte « Comme
+   * hier ? » disparaît aussitôt, et entriesRef suit la même liste (« Modifier » fonctionne sur la nouvelle nuit).
+   */
+  const mergeEntry = (saved: SleepEntry) => setEntries((state) => {
+    if (state.status !== 'ready') return state
+    const list = [saved, ...state.list.filter((e) => e.id !== saved.id)].sort((a, b) => b.date.localeCompare(a.date))
+    entriesRef.current = list
+    return { status: 'ready', list }
+  })
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (saving) return
@@ -339,12 +350,13 @@ export default function Tracking() {
     setStatus(null)
     try {
       const request = toRequest(form)
-      if (form.id === null) await createSleepEntry(request)
-      else await updateSleepEntry(form.id, request)
+      const saved = form.id === null ? await createSleepEntry(request) : await updateSleepEntry(form.id, request)
+      mergeEntry(saved)
       const updated = form.id !== null
       setErrors(noErrors)
       setPrefilledFrom(null)
-      setForm(emptyForm(today ?? browserToday()))
+      // Date du jour relue au moment de la réponse : elle a pu changer pendant l'attente (retour sur l'onglet)
+      setForm(emptyForm(todayRef.current ?? browserToday()))
       if (updated) navigate(appRoutes.tracking, { replace: true })
       setReload((n) => n + 1)
       announce(updated ? 'Night updated.' : 'Night saved.')
@@ -410,16 +422,10 @@ export default function Tracking() {
         qualityRating: previous.qualityRating, refreshmentRating: previous.refreshmentRating, notes: null,
       })
       // La carte disparaît tout de suite ; le rechargement des nuits confirme ensuite l'historique
-      // entriesRef suit la même liste : « Modifier » sur la nouvelle nuit fonctionne avant le rechargement
-      setEntries((state) => {
-        if (state.status !== 'ready') return state
-        const list = [created, ...state.list.filter((e) => e.id !== created.id)].sort((a, b) => b.date.localeCompare(a.date))
-        entriesRef.current = list
-        return { status: 'ready', list }
-      })
+      mergeEntry(created)
       if (unchanged()) {
         setErrors(noErrors)
-        setForm(emptyForm(date))
+        setForm(emptyForm(todayRef.current ?? date))
         // La carte disparaît avec le bouton qui avait le focus : le clavier repart du champ de date
         const active = document.activeElement
         if (!active || active === document.body || active.closest('[data-st-express]'))

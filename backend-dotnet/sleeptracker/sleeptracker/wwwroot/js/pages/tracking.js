@@ -70,9 +70,8 @@
 
     // --- Saisie express (« Comme hier ? ») : le brouillon n'est jamais écrasé ---
     // La carte n'apparaît que si le formulaire est encore vierge quand ce script s'exécute, et disparaît dès qu'il est
-    // modifié. Une action express en cours (enregistrement ou « Ajuster ») bloque l'autre et verrouille le formulaire
-    // (inert) jusqu'à la page suivante ; si elle n'aboutit pas (retour arrière, Échap pour arrêter le chargement),
-    // tout redevient utilisable.
+    // modifié. Une action express en cours (enregistrement ou « Ajuster ») bloque l'autre, comme la garde de credits.js ;
+    // le retour arrière (cache du navigateur) rend la carte utilisable.
     const expressCard = document.querySelector("[data-st-express]");
     if (form && expressCard) {
         const fields = [...form.elements].filter((el) => el.type !== "hidden" && "defaultValue" in el);
@@ -91,12 +90,10 @@
 
             const start = () => {
                 pending = true;
-                form.inert = true;
                 expressButton?.setAttribute("aria-disabled", "true");
             };
             const reset = () => {
                 pending = false;
-                form.inert = false;
                 expressButton?.removeAttribute("aria-disabled");
             };
 
@@ -117,7 +114,6 @@
                 start();
             });
             window.addEventListener("pageshow", reset);
-            document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pending) reset(); });
             expressCard.hidden = false;
         }
     }
