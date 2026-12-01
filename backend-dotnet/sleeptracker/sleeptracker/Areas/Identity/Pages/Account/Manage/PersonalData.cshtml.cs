@@ -61,6 +61,11 @@ public class PersonalDataModel(
 
         var status = await account.DeleteAsync(user.Id, cancellationToken);
         if (status == AccountDeletionStatus.NotFound) return NotFound();
+        if (status == AccountDeletionStatus.AdministrativeAccount)
+        {
+            DeleteError = "Ask a SuperAdmin to remove your administrative roles before deleting your account.";
+            return Invalid();
+        }
         if (status == AccountDeletionStatus.ArticleAuthor)
         {
             DeleteError = "Your account has written articles: it cannot be deleted from this page. Contact an administrator.";

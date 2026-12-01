@@ -28,7 +28,8 @@ public sealed class DashboardService(
             .Select(u => new { u.TargetSleepHours, u.Goal })
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw new InvalidOperationException($"Utilisateur introuvable : {userId}.");
-        var targetMinutes = (int)Math.Round(user.TargetSleepHours * 60);
+        var targetHours = user.TargetSleepHours ?? throw new InvalidOperationException("Profil personnel incomplet.");
+        var targetMinutes = (int)Math.Round(targetHours * 60);
 
         var nights = db.SleepEntries.AsNoTracking().Where(e => e.UserId == userId);
         var totalNights = await nights.CountAsync(cancellationToken);
@@ -80,7 +81,7 @@ public sealed class DashboardService(
             Summary = Summarize(periodNights, targetMinutes),
             Nights = periodNights,
             RecentNights = recentRows.Select(r => ToNight(r, routine.DayStartHour)).ToList(),
-            TargetSleepHours = user.TargetSleepHours,
+            TargetSleepHours = targetHours,
             TargetSleepMinutes = targetMinutes,
             Goal = string.IsNullOrWhiteSpace(user.Goal) ? null : user.Goal,
             CreditBalance = creditBalance,

@@ -86,6 +86,7 @@ public sealed partial class DashboardPageTests(ApiFactory factory) : IClassFixtu
             var user = new AppUser { UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
                 Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1) };
             Assert.True((await users.CreateAsync(user, Password)).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, "User")).Succeeded);
         }
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("fr");

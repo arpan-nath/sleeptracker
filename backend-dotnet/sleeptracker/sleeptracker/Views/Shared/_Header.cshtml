@@ -5,12 +5,12 @@
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
-    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAdminSpace(Context);
 
     // Chemins écrits tels quels (asp-controller produirait un href vide pour un contrôleur absent).
     // Un lien n'apparaît que si son contrôleur existe : pas de 404 vers une page pas encore construite.
     var navLinks = new List<(string Controller, string Path, string Label)>();
-    if (isAuthenticated && !isAdmin)
+    if (sleeptracker.Services.AdminAccess.HasUserSpace(User) && !isAdmin)
     {
         navLinks.Add(("Dashboard", "/Dashboard", L["Dashboard"]));
         navLinks.Add(("Tracking", "/Tracking", L["Sleep"]));
@@ -107,7 +107,7 @@
                         <ul class="dropdown-menu dropdown-menu-end st-dropdown">
                             @* Rappel du nom : il est masqué dans la barre quand la place manque *@
                             <li><span class="dropdown-header text-truncate">@displayName</span></li>
-                            @if (!isAdmin)
+                            @if (!isAdmin && sleeptracker.Services.AdminAccess.HasUserSpace(User))
                             {
                                 <li><a class="dropdown-item" asp-area="" asp-controller="WriterApplications" asp-action="Index">@L["Become a writer"]</a></li>
                                 @if (User.IsInRole("Redacteur"))
@@ -119,6 +119,10 @@
                             else
                             {
                                 <li><a class="dropdown-item" href="~/Identity/Account/Manage/ChangePassword">@L["Account security"]</a></li>
+                            }
+                            @if (sleeptracker.Services.AdminAccess.IsAllowed(User) && sleeptracker.Services.AdminAccess.HasUserSpace(User))
+                            {
+                                <li><a class="dropdown-item" href="@(isAdmin ? Url.Content("~/Dashboard") : Url.Content("~/Admin"))">@L[isAdmin ? "Switch to user space" : "Switch to administration"]</a></li>
                             }
                             <li><hr class="dropdown-divider" /></li>
                             <li>

@@ -21,8 +21,7 @@ public static class DemoAdministrator
         var user = new AppUser
         {
             UserName = Email, Email = Email, EmailConfirmed = true,
-            DateOfBirth = new(2000, 1, 1), Timezone = "America/Toronto", TargetSleepHours = 8,
-            Goal = "Compte de démonstration administratif", Status = AccountStatus.Active,
+            Status = AccountStatus.Active,
             CreatedAt = now, UpdatedAt = now
         };
         var created = await users.CreateAsync(user, password);
