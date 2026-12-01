@@ -238,6 +238,9 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(30, dashboard!.Period);
         Assert.Contains(dashboard.RecentNights, n => n.Date == Day(9));
         Assert.Equal(7, fallback!.Period);
+        // Série et défis de régularité (#53) exposés au client React
+        Assert.True(dashboard.Streak.Best >= 1);
+        Assert.Equal(["bedtime", "wake", "weekend"], dashboard.Challenges.Items.Select(i => i.Key));
     }
 
     [Fact]
