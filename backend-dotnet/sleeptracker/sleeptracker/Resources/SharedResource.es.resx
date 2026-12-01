@@ -190,6 +190,123 @@
   <data name="Informational score, not a medical diagnosis." xml:space="preserve">
     <value>Puntuación informativa, no un diagnóstico médico.</value>
   </data>
+  <data name="Personal experiments" xml:space="preserve">
+    <value>Experimentos personales</value>
+  </data>
+  <data name="In progress" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Terminado</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Detenido</value>
+  </data>
+  <data name="Starts tonight: first night on {0}." xml:space="preserve">
+    <value>Empieza esta noche: primera noche el {0}.</value>
+  </data>
+  <data name="Night {0} of {1} · last night on {2}." xml:space="preserve">
+    <value>Noche {0} de {1} · última noche el {2}.</value>
+  </data>
+  <data name="Completed on {0}." xml:space="preserve">
+    <value>Terminado el {0}.</value>
+  </data>
+  <data name="Stopped on {0}, after {1} of {2} nights." xml:space="preserve">
+    <value>Detenido el {0}, tras {1} de {2} noches.</value>
+  </data>
+  <data name="Experiment followed on {0} of {1} days with habits recorded." xml:space="preserve">
+    <value>Pauta cumplida {0} de los {1} días con hábitos registrados.</value>
+  </data>
+  <data name="Note your habits each day to see whether the experiment was followed." xml:space="preserve">
+    <value>Registra tus hábitos cada día para ver si se cumplió la pauta.</value>
+  </data>
+  <data name="Stop the experiment" xml:space="preserve">
+    <value>Detener el experimento</value>
+  </data>
+  <data name="Before" xml:space="preserve">
+    <value>Antes</value>
+  </data>
+  <data name="During" xml:space="preserve">
+    <value>Durante</value>
+  </data>
+  <data name="Difference" xml:space="preserve">
+    <value>Diferencia</value>
+  </data>
+  <data name="{0} to {1}" xml:space="preserve">
+    <value>del {0} al {1}</value>
+  </data>
+  <data name="No night yet" xml:space="preserve">
+    <value>Aún no hay noches</value>
+  </data>
+  <data name="Average Sleep Score" xml:space="preserve">
+    <value>Puntuación de sueño media</value>
+  </data>
+  <data name="{0} point" xml:space="preserve">
+    <value>{0} punto</value>
+  </data>
+  <data name="{0} points" xml:space="preserve">
+    <value>{0} puntos</value>
+  </data>
+  <data name="Not enough nights to compare yet: at least {0} scored nights are needed before and during the experiment." xml:space="preserve">
+    <value>Aún no hay suficientes noches para comparar: se necesitan al menos {0} noches puntuadas antes y durante el experimento.</value>
+  </data>
+  <data name="A simple comparison of averages: other factors can explain the difference. It is not a medical diagnosis." xml:space="preserve">
+    <value>Una simple comparación de medias: otros factores pueden explicar la diferencia. No es un diagnóstico médico.</value>
+  </data>
+  <data name="Choose an experiment" xml:space="preserve">
+    <value>Elige un experimento</value>
+  </data>
+  <data name="Start another experiment" xml:space="preserve">
+    <value>Empezar otro experimento</value>
+  </data>
+  <data name="Change one habit for 7 nights: your average Sleep Score during the experiment is compared with the {0} days before." xml:space="preserve">
+    <value>Cambia un hábito durante 7 noches: tu Puntuación de sueño media durante el experimento se compara con la de los {0} días anteriores.</value>
+  </data>
+  <data name="Start the experiment “{0}”" xml:space="preserve">
+    <value>Empezar el experimento «{0}»</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Empezar</value>
+  </data>
+  <data name="Experiment started. Your first night counts from tonight." xml:space="preserve">
+    <value>Experimento iniciado. La primera noche cuenta desde esta noche.</value>
+  </data>
+  <data name="An experiment is already in progress. Stop it before starting another one." xml:space="preserve">
+    <value>Ya hay un experimento en curso. Detenlo antes de empezar otro.</value>
+  </data>
+  <data name="This experiment does not exist." xml:space="preserve">
+    <value>Este experimento no existe.</value>
+  </data>
+  <data name="Experiment stopped. The comparison covers the nights before the stop." xml:space="preserve">
+    <value>Experimento detenido. La comparación abarca las noches anteriores a la detención.</value>
+  </data>
+  <data name="No experiment is in progress." xml:space="preserve">
+    <value>No hay ningún experimento en curso.</value>
+  </data>
+  <data name="7 evenings without screens" xml:space="preserve">
+    <value>7 noches sin pantallas</value>
+  </data>
+  <data name="No screen time before bed for 7 nights." xml:space="preserve">
+    <value>Sin pantallas antes de acostarte durante 7 noches.</value>
+  </data>
+  <data name="No caffeine after 2 p.m." xml:space="preserve">
+    <value>Sin cafeína después de las 14:00</value>
+  </data>
+  <data name="Your last coffee, tea or energy drink before 2 p.m., for 7 days." xml:space="preserve">
+    <value>Último café, té o bebida energética antes de las 14:00, durante 7 días.</value>
+  </data>
+  <data name="7 days without alcohol" xml:space="preserve">
+    <value>7 días sin alcohol</value>
+  </data>
+  <data name="No alcoholic drink for 7 days." xml:space="preserve">
+    <value>Ninguna bebida alcohólica durante 7 días.</value>
+  </data>
+  <data name="30 minutes of activity a day" xml:space="preserve">
+    <value>30 minutos de actividad al día</value>
+  </data>
+  <data name="At least 30 minutes of physical activity each day, for 7 days." xml:space="preserve">
+    <value>Al menos 30 minutos de actividad física cada día, durante 7 días.</value>
+  </data>
   <data name="View my trends" xml:space="preserve">
     <value>Ver mis tendencias</value>
   </data>

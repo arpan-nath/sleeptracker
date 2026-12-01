@@ -18,6 +18,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     public DbSet<SleepEntry> SleepEntries => Set<SleepEntry>();
     public DbSet<HabitEntry> HabitEntries => Set<HabitEntry>();
     public DbSet<SleepScore> SleepScores => Set<SleepScore>();
+    public DbSet<UserExperiment> UserExperiments => Set<UserExperiment>();
 
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<CreditTransaction> CreditTransactions => Set<CreditTransaction>();
@@ -50,6 +51,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         ConfigureSleepEntry(modelBuilder);
         ConfigureHabitEntry(modelBuilder);
         ConfigureSleepScore(modelBuilder);
+        ConfigureUserExperiment(modelBuilder);
 
         ConfigureReport(modelBuilder);
         ConfigureCreditTransaction(modelBuilder);
@@ -203,6 +205,26 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
                 "CK_HabitEntry_NapMinutes",
                 "NapMinutes >= 0");
         });
+    }
+
+    private static void ConfigureUserExperiment(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<UserExperiment>();
+
+        // Une seule expérience retenue par utilisateur (en cours, ou la dernière terminée) : un double envoi de
+        // « Commencer » ne peut pas en créer deux
+        entity.HasIndex(x => x.UserId)
+            .IsUnique();
+
+        entity.Property(x => x.ExperimentKey)
+            .HasMaxLength(40)
+            .IsRequired();
+
+        entity.HasOne(x => x.User)
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            // Suppression de compte : les données personnelles partent avec le compte
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     private static void ConfigureSleepScore(ModelBuilder modelBuilder)

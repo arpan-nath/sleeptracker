@@ -1,0 +1,204 @@
+// src/dashboard/Experiments.tsx — carte « Expériences personnelles » du tableau de bord React (évolution #56) :
+// mêmes contenus, classes et textes que la carte Razor (Views/Shared/Components/Experiments/Default.cshtml),
+// à partir de /api/experiments. Aucun calcul : moyennes, écart et nuits viennent du serveur.
+// Simple comparaison de moyennes : jamais présentée comme une cause ni comme un avis médical.
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { ApiError } from '../api/apiFetch'
+import {
+  experimentTexts,
+  getExperiments,
+  startExperiment,
+  stopExperiment,
+  type CurrentExperiment,
+  type Experiments as ExperimentsData,
+} from '../api/experiments'
+import { useI18n } from '../i18n/context'
+import type { MessageKey } from '../i18n/messages'
+import { appRoutes, followLink } from '../router'
+
+/**
+ * refreshKey : change à chaque rechargement du tableau de bord (nouvelle nuit, score recalculé en direct) ;
+ * la comparaison est alors relue.
+ */
+export default function Experiments({ refreshKey }: { refreshKey: unknown }) {
+  const { t } = useI18n()
+  const [data, setData] = useState<ExperimentsData | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState<MessageKey | null>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  // Même principe que le tableau de bord : une réponse remplacée est ignorée, sans annuler la requête
+  useEffect(() => {
+    let isCurrent = true
+    getExperiments()
+      .then((next) => { if (isCurrent) { setData(next); setFailed(false) } })
+      .catch((error: unknown) => {
+        if (!isCurrent) return
+        console.warn('Expériences indisponibles', error instanceof ApiError ? error.status : error)
+        setFailed(true)
+      })
+    return () => { isCurrent = false }
+  }, [refreshKey])
+
+  // Après « Commencer » ou « Arrêter », le bouton cliqué disparaît : le focus revient au titre de la carte
+  const act = async (action: () => Promise<ExperimentsData>, success: MessageKey) => {
+    if (busy) return
+    setBusy(true)
+    setStatus(null)
+    try {
+      setData(await action())
+      setStatus(success)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) setStatus('An experiment is already in progress. Stop it before starting another one.')
+      else if (error instanceof ApiError && error.status === 404) setStatus('No experiment is in progress.')
+      else if (error instanceof ApiError && error.status === 422) setStatus('This experiment does not exist.')
+      else setStatus('The server could not be reached. Check your connection, then try again.')
+      // L'état a pu changer dans un autre onglet : on le relit
+      getExperiments().then(setData).catch(() => {})
+    } finally {
+      setBusy(false)
+      titleRef.current?.focus()
+    }
+  }
+
+  // Sans réponse de l'API, la carte ne s'affiche pas : le reste du tableau de bord reste utilisable
+  if (failed && !data) return null
+  if (!data) return null
+
+  const current = data.current
+  const running = current?.status === 'InProgress'
+  const statusLabel: Record<CurrentExperiment['status'], MessageKey> = {
+    InProgress: 'In progress',
+    Completed: 'Completed',
+    Stopped: 'Stopped',
+  }
+
+  return (
+    <section className="st-card st-exp" id="st-exp" aria-labelledby="st-exp-title">
+      <div className="st-card__head">
+        <h2 className="st-card__title" id="st-exp-title" ref={titleRef} tabIndex={-1}>{t('Personal experiments')}</h2>
+        {current && <span className="st-chip">{t(statusLabel[current.status])}</span>}
+      </div>
+
+      {/* Région toujours présente (vide et masquée par CSS) : les lecteurs d'écran annoncent le texte qui y arrive */}
+      <p className="st-exp__status" role="status">{status ? t(status) : ''}</p>
+
+      {current && <Current experiment={current} minimumNights={data.minimumNights} running={running} busy={busy}
+                           onStop={() => act(stopExperiment, 'Experiment stopped. The comparison covers the nights before the stop.')} />}
+
+      {!running && (
+        <div className="st-exp__choose">
+          <h3 className="st-exp__h3">{current ? t('Start another experiment') : t('Choose an experiment')}</h3>
+          <p className="st-exp__intro">
+            {t('Change one habit for 7 nights: your average Sleep Score during the experiment is compared with the {0} days before.', data.referenceDays)}
+          </p>
+          <ul className="st-exp__list list-unstyled">
+            {data.catalog.map((experiment) => {
+              const texts = experimentTexts[experiment.key]
+              if (!texts) return null
+              return (
+                <li className="st-exp__item" key={experiment.key}>
+                  <h4 className="st-exp__item-title">{t(texts.title)}</h4>
+                  <p className="st-exp__item-rule">{t(texts.description)}</p>
+                  {/* Nom accessible complet (quatre boutons « Commencer ») qui contient le texte visible (WCAG 2.5.3) */}
+                  <button type="button" className="btn btn-st-ghost st-exp__start" disabled={busy}
+                          aria-label={t('Start the experiment “{0}”', t(texts.title))}
+                          onClick={() => act(() => startExperiment(experiment.key), 'Experiment started. Your first night counts from tonight.')}>
+                    {t('Start')}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Current({ experiment, minimumNights, running, busy, onStop }: {
+  experiment: CurrentExperiment
+  minimumNights: number
+  running: boolean
+  busy: boolean
+  onStop: () => void
+}) {
+  const { t, nights, dayLong, dayShort } = useI18n()
+  const texts = experimentTexts[experiment.key]
+  const { before, during } = experiment
+  const duringEmpty = during.to < during.from // dates ISO : l'ordre alphabétique est l'ordre des jours
+
+  let progress: string
+  if (experiment.status === 'InProgress' && experiment.nightsElapsed === 0)
+    progress = t('Starts tonight: first night on {0}.', dayLong(experiment.firstNight))
+  else if (experiment.status === 'InProgress')
+    progress = t('Night {0} of {1} · last night on {2}.', experiment.nightsElapsed, experiment.durationNights, dayLong(experiment.lastNight))
+  else if (experiment.status === 'Completed')
+    progress = t('Completed on {0}.', dayLong(experiment.lastNight))
+  else
+    progress = t('Stopped on {0}, after {1} of {2} nights.', dayLong(experiment.stoppedOn ?? experiment.lastNight),
+      experiment.nightsElapsed, experiment.durationNights)
+
+  // Écart signé (« +6 », « −3 ») avec le signe moins typographique, comme la carte Razor
+  const points = (value: number) => {
+    const signed = value > 0 ? `+${Math.abs(value)}` : value < 0 ? `−${Math.abs(value)}` : '0'
+    return Math.abs(value) === 1 ? t('{0} point', signed) : t('{0} points', signed)
+  }
+
+  return (
+    <div className="st-exp__current">
+      <div className="st-exp__about">
+        <h3 className="st-exp__name">{texts ? t(texts.title) : experiment.key}</h3>
+        {texts && <p className="st-exp__rule">{t(texts.description)}</p>}
+        <p className="st-exp__progress">{progress}</p>
+        <span className="st-meter st-exp__meter" aria-hidden="true">
+          <span style={{ '--st-meter': `${(experiment.nightsElapsed * 100) / experiment.durationNights}%` } as CSSProperties} />
+        </span>
+        <p className="st-card__note">
+          {experiment.habitDays > 0
+            ? t('Experiment followed on {0} of {1} days with habits recorded.', experiment.habitDaysFollowed, experiment.habitDays)
+            : t('Note your habits each day to see whether the experiment was followed.')}{' '}
+          <a className="st-link" href={appRoutes.habits} onClick={(e) => followLink(e, appRoutes.habits)}>{t('My habits')}</a>
+        </p>
+        {running && (
+          <div className="st-exp__stop">
+            <button type="button" className="btn btn-st-ghost" disabled={busy} onClick={onStop}>{t('Stop the experiment')}</button>
+          </div>
+        )}
+      </div>
+
+      <div className="st-exp__result">
+        <dl className="st-exp__compare">
+          <div className="st-exp__cell">
+            <dt>{t('Before')}</dt>
+            <dd className="st-exp__value">{before.averageScore ?? '—'}<small>/100</small></dd>
+            <dd className="st-exp__sub">{nights(before.nights)} · {t('{0} to {1}', dayShort(before.from), dayShort(before.to))}</dd>
+          </div>
+          <div className="st-exp__cell">
+            <dt>{t('During')}</dt>
+            <dd className="st-exp__value">{during.averageScore ?? '—'}<small>/100</small></dd>
+            <dd className="st-exp__sub">
+              {duringEmpty
+                ? t('No night yet')
+                : `${nights(during.nights)} · ${t('{0} to {1}', dayShort(during.from), dayShort(during.to))}`}
+            </dd>
+          </div>
+          <div className="st-exp__cell st-exp__cell--diff">
+            <dt>{t('Difference')}</dt>
+            <dd className="st-exp__value">{experiment.difference !== null ? points(experiment.difference) : '—'}</dd>
+            <dd className="st-exp__sub">{t('Average Sleep Score')}</dd>
+          </div>
+        </dl>
+        {experiment.difference === null && (
+          <p className="st-card__note">
+            {t('Not enough nights to compare yet: at least {0} scored nights are needed before and during the experiment.', minimumNights)}
+          </p>
+        )}
+        <p className="st-card__note">
+          {t('A simple comparison of averages: other factors can explain the difference. It is not a medical diagnosis.')}
+        </p>
+      </div>
+    </div>
+  )
+}

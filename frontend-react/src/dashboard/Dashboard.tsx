@@ -9,6 +9,7 @@ import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwr
 import { appRoutes, followLink } from '../router'
 import { usePageStyles } from '../usePageStyles'
 import { buildCharts } from './charts'
+import Experiments from './Experiments'
 import { backendRoutes } from './routes'
 import { useScoreLive } from './useScoreLive'
 
@@ -444,6 +445,9 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
           </section>
         </div>
       </div>
+
+      {/* ===================== EXPÉRIENCES PERSONNELLES (évolution #56) ===================== */}
+      <Experiments refreshKey={data} />
     </>
   )
 }

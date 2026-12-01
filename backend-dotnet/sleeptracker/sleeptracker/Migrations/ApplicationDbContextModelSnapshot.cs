@@ -1002,6 +1002,40 @@ namespace sleeptracker.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.UserExperiment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExperimentKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("StoppedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserExperiments");
+                });
+
             modelBuilder.Entity("sleeptracker.Models.UserPreference", b =>
                 {
                     b.Property<int>("Id")
@@ -1342,6 +1376,17 @@ namespace sleeptracker.Migrations
                 {
                     b.HasOne("sleeptracker.Models.AppUser", "User")
                         .WithMany("SleepScores")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.UserExperiment", b =>
+                {
+                    b.HasOne("sleeptracker.Models.AppUser", "User")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
