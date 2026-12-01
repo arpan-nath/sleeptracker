@@ -129,6 +129,31 @@ pas à elles seules la fidélité de toutes les générations. Ces durées ne so
 Références : [API chat](https://docs.ollama.com/api/chat),
 [sorties structurées](https://docs.ollama.com/capabilities/structured-outputs).
 
+## Liens habitudes → score (évolution #55)
+
+La page Habitudes (`/Tracking/Habits`, et `/app/habits` en React) montre une carte « Vos habitudes et votre score ».
+C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** (seuls les rapports premium en consomment).
+
+- **Calcul en C#** (`Services/Habits/HabitScoreLinks.cs`, pur et déterministe) : sur les 90 derniers jours, chaque journée
+  d'habitudes D est associée au `SleepScore` de la nuit de même date D (même convention que le score d'habitudes).
+  Pour six habitudes (caféine après `Scoring:Habits:CaffeineCutoff`, alcool, écrans ≥ `ScreenModerateMinMinutes`,
+  exercice ≥ 30 min, stress ≥ 6/10, sieste > `NapMaxMinutes`), on compare le score moyen avec et sans l'habitude.
+  Il faut au moins 5 nuits de chaque côté ; sinon aucune moyenne n'est donnée et la carte explique pourquoi.
+  Un écart de moins de 3 points est affiché « pas de différence nette ». Aucun vert ni rouge.
+- **Formulation** : `IHabitLinksWriter`, choisi par `Reports:Ai:Provider` comme les rapports (Ollama, démonstration en
+  Development/Testing, indisponible ailleurs). L'appel commun à Ollama est dans `Services/Reports/Ai/OllamaJsonChat.cs`.
+  Seuls des chiffres agrégés sont envoyés (description générique de l'habitude, nombres de nuits, moyennes, écarts) :
+  jamais de nom, courriel, notes, identifiant ni date. Réponse JSON `{ "summary": "…" }` de 600 caractères au plus.
+- **Repli sans IA** : la page affiche d'abord un texte rédigé en C# (`HabitLinksText`) ; `habits.js` (ou le client React)
+  demande ensuite la formulation (`GET /Tracking/Habits/Links/Narrative`, `GET /api/habit-links/narrative`) et ne remplace
+  le texte que si elle arrive. Sans fournisseur, en cas d'erreur ou de délai dépassé, le texte sans IA reste.
+- **Cache** : une formulation est gardée 12 h en mémoire par utilisateur, langue et chiffres ; après un échec, le texte
+  sans IA est gardé 5 min. Une seule formulation IA à la fois.
+- **Texte** : la carte rappelle toujours qu'il s'agit d'une association observée dans les saisies de l'utilisateur,
+  pas d'une cause ni d'un diagnostic médical.
+- **API** : `GET /api/habit-links?lang=fr|en|es` (chiffres, texte sans IA, `canFormulate`) et
+  `GET /api/habit-links/narrative?lang=…` (204 sans habitude comparable). `lang` suit la langue du client React.
+
 ## PDF
 
 - `QuestPdfReportRenderer` (`Services/Reports/Pdf`) est le seul endroit qui dépend de QuestPDF, et un test d'architecture le vérifie.
