@@ -6,12 +6,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using sleeptracker.Models.ViewModels.Tracking;
 using sleeptracker.Services;
+using sleeptracker.Services.Sleep.NaturalEntry;
 
 namespace sleeptracker.Controllers;
 
 // Réservé aux utilisateurs connectés : sans connexion, redirection vers /Identity/Account/Login.
 [Authorize(Policy = "UserSpace")]
-public class TrackingController(ISleepTrackingService sleepTracking, IUserClock userClock) : Controller
+public class TrackingController(ISleepTrackingService sleepTracking, IUserClock userClock, INaturalEntryService naturalEntry)
+    : Controller
 {
     private const string StatusKey = "TrackingStatus";
     private const string FormPrefix = nameof(SleepTrackingViewModel.Form);
@@ -91,6 +93,59 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         return View(nameof(Index), await BuildPageAsync(form, today));
     }
 
+    /// <summary>
+    /// Saisie en langage naturel (#58) : la phrase préremplit le formulaire d'une nouvelle nuit, sans rien enregistrer.
+    /// L'utilisateur vérifie la proposition, puis l'enregistre lui-même par <see cref="Save"/>. Les notes déjà écrites
+    /// (copiées par tracking.js) sont gardées ; les champs non compris restent vides.
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Parse(string? sentence, string? notes)
+    {
+        var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
+        var result = await naturalEntry.ParseAsync(UserId, sentence, HttpContext.RequestAborted);
+        // Aucune validation du formulaire ici : c'est une proposition, vérifiée à l'enregistrement
+        ModelState.Clear();
+
+        SleepEntryInputModel form;
+        if (result is { Status: NaturalEntryStatus.Proposed, Draft: { } draft })
+        {
+            form = new SleepEntryInputModel
+            {
+                Date = draft.Date ?? today,
+                Bedtime = draft.Bedtime,
+                WakeTime = draft.WakeTime,
+                SleepOnsetMinutes = draft.SleepOnsetMinutes,
+                Awakenings = draft.Awakenings,
+                QualityRating = draft.QualityRating,
+                RefreshmentRating = draft.RefreshmentRating,
+                Notes = notes
+            };
+        }
+        else
+        {
+            form = new SleepEntryInputModel { Date = today, Bedtime = new TimeOnly(23, 0), WakeTime = new TimeOnly(7, 0), Notes = notes };
+        }
+
+        var natural = new NaturalEntryViewModel
+        {
+            Sentence = sentence?.Length > NaturalEntryViewModel.MaxSentenceLength * 2
+                ? sentence[..(NaturalEntryViewModel.MaxSentenceLength * 2)]
+                : sentence,
+            Status = result.Status,
+            IsDemo = result.IsDemo,
+            MissingFields = result.Status == NaturalEntryStatus.Proposed ? NaturalEntryViewModel.Missing(form) : []
+        };
+        Response.StatusCode = result.Status switch
+        {
+            NaturalEntryStatus.Proposed or NaturalEntryStatus.NothingFound => StatusCodes.Status200OK,
+            NaturalEntryStatus.Empty or NaturalEntryStatus.TooLong => StatusCodes.Status400BadRequest,
+            NaturalEntryStatus.Limited => StatusCodes.Status429TooManyRequests,
+            _ => StatusCodes.Status503ServiceUnavailable
+        };
+        return View(nameof(Index), await BuildPageAsync(form, today, natural));
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
@@ -109,7 +164,8 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         return PartialView("_Duration", await CalculateDurationAsync(bedtime, wakeTime, sleepOnsetMinutes, awakenings));
     }
 
-    private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form, DateOnly today)
+    private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form, DateOnly today,
+        NaturalEntryViewModel? natural = null)
     {
         var entries = (await sleepTracking.GetEntriesAsync(UserId, HttpContext.RequestAborted)).Select(e => e.ToViewModel()).ToList();
         return new SleepTrackingViewModel
@@ -118,7 +174,9 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
             Duration = await CalculateDurationAsync(form.Bedtime, form.WakeTime, form.SleepOnsetMinutes, form.Awakenings),
             Entries = entries,
             LatestScored = entries.FirstOrDefault(e => e.TotalScore is not null),
-            Today = today
+            Today = today,
+            // Phrase proposée seulement pour une nouvelle nuit, et seulement si l'analyse est possible
+            Natural = form.Id is not null ? null : natural ?? (naturalEntry.IsAvailable ? new NaturalEntryViewModel() : null)
         };
     }
 

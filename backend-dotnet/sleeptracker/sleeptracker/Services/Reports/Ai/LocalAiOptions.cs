@@ -40,6 +40,8 @@ public static class ReportAiRegistration
             services.AddScoped<IAiReportWriter, DemoAiReportWriter>();
         else
             services.AddSingleton<IAiReportWriter, UnavailableAiReportWriter>();
+        // Saisie en langage naturel (#58) : même fournisseur
+        sleeptracker.Services.Sleep.NaturalEntry.NaturalEntryRegistration.AddNaturalEntryAi(services, provider, environment);
         return services;
     }
 }

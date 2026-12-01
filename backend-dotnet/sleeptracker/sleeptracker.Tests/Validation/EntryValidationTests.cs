@@ -226,7 +226,9 @@ public sealed class EntryValidationTests : IDisposable
     {
         var http = new DefaultHttpContext();
         http.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "toronto")], "test"));
-        var tracking = new TrackingController(sleep, clock) { ControllerContext = new ControllerContext { HttpContext = http } };
+        var tracking = new TrackingController(sleep, clock, new sleeptracker.Services.Sleep.NaturalEntry.NaturalEntryService(
+            new sleeptracker.Services.Sleep.NaturalEntry.UnavailableNaturalEntryParser(), new(), clock,
+            NullLogger<sleeptracker.Services.Sleep.NaturalEntry.NaturalEntryService>.Instance)) { ControllerContext = new ControllerContext { HttpContext = http } };
         var response = await tracking.Save(new SleepEntryInputModel
         {
             Date = Today.AddDays(1), Bedtime = new(23, 0), WakeTime = new(7, 0),

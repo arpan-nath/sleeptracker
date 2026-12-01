@@ -198,6 +198,9 @@ builder.Services.AddSingleton<IUserIdProvider, UserIdProvider>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 // Services métier (EF Core, filtrés par utilisateur)
 builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
+// Saisie en langage naturel (#58) : l'analyseur est choisi par AddReportAi (même fournisseur que les rapports)
+builder.Services.AddSingleton<sleeptracker.Services.Sleep.NaturalEntry.NaturalEntryGate>();
+builder.Services.AddScoped<sleeptracker.Services.Sleep.NaturalEntry.INaturalEntryService, sleeptracker.Services.Sleep.NaturalEntry.NaturalEntryService>();
 builder.Services.AddScoped<IHabitService, HabitService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IUserClock, UserClock>();

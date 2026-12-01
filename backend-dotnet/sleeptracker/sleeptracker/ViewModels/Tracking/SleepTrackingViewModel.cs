@@ -21,4 +21,7 @@ public class SleepTrackingViewModel
     public DateOnly Today { get; init; }
 
     public bool IsEditing => Form.Id is not null;
+
+    /// <summary>Saisie en langage naturel (#58) ; null en modification ou sans fournisseur d'IA.</summary>
+    public NaturalEntryViewModel? Natural { get; init; }
 }
