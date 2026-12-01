@@ -93,6 +93,54 @@
                 <p class="st-status st-status--error" role="alert">@Localizer["The night was not saved. Check the fields marked below."]</p>
             }
 
+            @* Saisie en langage naturel (#58) : la phrase préremplit le formulaire ci-dessous, sans rien enregistrer.
+               Formulaire séparé (pas d'imbrication) ; tracking.js y copie les notes déjà écrites pour les garder. *@
+            @if (Model.Natural is { } natural)
+            {
+                var naturalError = natural.ErrorKey is { } errorKey ? Localizer[errorKey].Value : null;
+                <form class="st-natural" method="post" asp-controller="Tracking" asp-action="Parse" novalidate data-st-natural-form>
+                    <label class="form-label" for="st-natural-sentence">
+                        @Localizer["Describe your night in one sentence"] <span class="st-optional">@Localizer["(optional)"]</span>
+                    </label>
+                    <textarea class="form-control" id="st-natural-sentence" name="sentence" rows="2"
+                              maxlength="@NaturalEntryViewModel.MaxSentenceLength" data-st-natural-sentence
+                              aria-invalid="@(naturalError is null ? null : "true")"
+                              aria-describedby="st-natural-help@(naturalError is null ? null : " st-natural-error")">@natural.Sentence</textarea>
+                    <p class="st-help" id="st-natural-help">
+                        @Localizer["Example: “In bed at 11:30 pm, up at 7 am, fell asleep in 20 min, woke up twice, quality 7, rested 6.”"]
+                        @Localizer["Only this sentence and today's date are analyzed, never your name or your email."]
+                    </p>
+                    @if (naturalError is not null)
+                    {
+                        <p class="st-error" id="st-natural-error" data-st-natural-error>@naturalError</p>
+                    }
+                    <input type="hidden" name="notes" data-st-natural-notes/>
+                    <div class="st-natural__actions">
+                        <button type="submit" class="btn btn-st-ghost" data-st-natural-submit>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6H3"/><path d="M21 12H3"/><path d="M15 18H3"/></svg>
+                            <span data-st-natural-label>@Localizer["Fill in the form"]</span>
+                        </button>
+                    </div>
+                </form>
+
+                @if (natural.IsProposed)
+                {
+                    <div class="st-natural__notice" role="status" tabindex="-1" data-st-natural-notice>
+                        <p class="st-natural__notice-title">@Localizer["Proposal to check"]</p>
+                        <p>@Localizer["The form below has been pre-filled from your sentence. Check each value: nothing is saved until you select “Save this night”."]</p>
+                        @if (natural.MissingFields.Count > 0)
+                        {
+                            <p>@Localizer["Fields to complete: {0}.", string.Join(", ", natural.MissingFields.Select(field => Localizer[field].Value))]</p>
+                        }
+                        @if (natural.IsDemo)
+                        {
+                            <p class="st-natural__demo">@Localizer["Demo proposal, without AI."]</p>
+                        }
+                    </div>
+                }
+            }
+
             <form method="post" asp-controller="Tracking" asp-action="Save" novalidate data-st-sleep-form
                   data-st-duration-url="@Url.Action("Duration", "Tracking")">
                 <input type="hidden" asp-for="Form.Id"/>
@@ -336,7 +384,11 @@
     </dialog>
 
     <script type="application/json" id="st-tracking-text">
-        @Html.Raw(Json.Serialize(new { deleteText = Localizer["The night of {0} will be permanently deleted."].Value }))
+        @Html.Raw(Json.Serialize(new
+        {
+            deleteText = Localizer["The night of {0} will be permanently deleted."].Value,
+            analyzing = Localizer["Reading your sentence…"].Value
+        }))
     </script>
 </div>
 

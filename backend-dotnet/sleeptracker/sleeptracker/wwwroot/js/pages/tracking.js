@@ -68,6 +68,41 @@
         });
     }
 
+    // --- Saisie en langage naturel (#58) : la phrase préremplit le formulaire, rien n'est enregistré ---
+    const naturalForm = document.querySelector("[data-st-natural-form]");
+    if (naturalForm) {
+        const sentence = naturalForm.querySelector("[data-st-natural-sentence]");
+        const submitButton = naturalForm.querySelector("[data-st-natural-submit]");
+        const label = naturalForm.querySelector("[data-st-natural-label]");
+        let sent = false;
+
+        naturalForm.addEventListener("submit", (e) => {
+            // Un seul envoi à la fois (l'analyse peut prendre quelques secondes)
+            if (sent) { e.preventDefault(); return; }
+            sent = true;
+            // Les notes déjà écrites sont gardées : elles ne sont pas envoyées à l'analyse
+            const notes = form?.elements["Form.Notes"];
+            const hidden = naturalForm.querySelector("[data-st-natural-notes]");
+            if (notes && hidden) hidden.value = notes.value;
+            submitButton?.setAttribute("aria-disabled", "true");
+            if (label && textBlock) label.textContent = JSON.parse(textBlock.textContent).analyzing;
+        });
+        // Retour de la page précédente (cache du navigateur) : le bouton redevient utilisable
+        window.addEventListener("pageshow", () => { sent = false; submitButton?.removeAttribute("aria-disabled"); });
+        // Entrée envoie la phrase ; Maj+Entrée garde un retour à la ligne
+        sentence?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                naturalForm.requestSubmit();
+            }
+        });
+
+        // Après l'analyse : focus sur le rappel « proposition à vérifier », ou sur la phrase en erreur
+        const notice = document.querySelector("[data-st-natural-notice]");
+        if (notice) notice.focus();
+        else if (naturalForm.querySelector("[data-st-natural-error]")) sentence?.focus();
+    }
+
     // --- Après un enregistrement refusé : focus sur le premier champ en erreur ---
     const invalid = document.querySelector("[data-st-sleep-form] [aria-invalid='true']");
     if (invalid) {

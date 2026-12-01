@@ -288,3 +288,31 @@
     .st-track__links .btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
     .st-entry__stats { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Saisie en langage naturel (#58) : zone teintée comme l'aperçu de durée, pas une carte imbriquée ---------- */
+.st-natural {
+    margin-bottom: 20px; padding: 14px 16px;
+    border-radius: var(--st-radius-control);
+    background: var(--st-soft);
+}
+.st-sleep-form .st-natural textarea.form-control { min-height: calc(var(--st-touch) * 1.6); resize: vertical; }
+.st-natural__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.st-natural__actions .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: var(--st-touch); padding-inline: 16px; border-radius: var(--st-radius-control);
+}
+.st-natural__actions .btn[aria-disabled="true"] { opacity: .65; pointer-events: none; }
+
+/* Rappel « proposition à vérifier » : violet = donnée proposée, jamais la couleur d'action */
+.st-natural__notice {
+    margin: 0 0 20px; padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--st-data) 45%, var(--bs-border-color));
+    border-radius: var(--st-radius-control);
+    background: color-mix(in srgb, var(--st-data) 8%, var(--st-card-bg));
+    font-size: .9rem;
+}
+.st-natural__notice p { margin: 0; }
+.st-natural__notice p + p { margin-top: 4px; }
+.st-natural__notice-title { font-weight: 700; color: var(--st-data); }
+.st-natural__notice:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+.st-natural__demo { color: var(--st-muted); }

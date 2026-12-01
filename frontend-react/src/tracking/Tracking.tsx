@@ -19,6 +19,8 @@ import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
 import { usePageStyles } from '../usePageStyles'
+import type { NaturalEntryDraft } from '../api/naturalEntry'
+import NaturalEntry from './NaturalEntry'
 
 // ---------- Formulaire ----------
 
@@ -133,6 +135,7 @@ export default function Tracking() {
   const [previewLoading, setPreviewLoading] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<SleepEntry | null>(null)
   const [focusErrors, setFocusErrors] = useState(0)
+  const [proposal, setProposal] = useState<NaturalEntryDraft | null>(null)
 
   const formCard = useRef<HTMLElement>(null)
   const formEl = useRef<HTMLFormElement>(null)
@@ -172,6 +175,7 @@ export default function Tracking() {
     if (id === loadedEditId.current) return
     loadedEditId.current = id
     setErrors(noErrors)
+    setProposal(null)
     if (id === null) {
       setForm(emptyForm(todayRef.current ?? browserToday()))
       return
@@ -264,6 +268,28 @@ export default function Tracking() {
 
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => setForm((f) => ({ ...f, [key]: value }))
 
+  /**
+   * Saisie en langage naturel (#58) : la proposition remplace les champs de la nuit ; ceux qu'elle n'a pas compris
+   * restent vides (jamais une valeur par défaut). Les notes déjà écrites sont gardées. Rien n'est enregistré ici.
+   */
+  const applyProposal = (draft: NaturalEntryDraft | null) => {
+    setProposal(draft)
+    if (!draft) return
+    setStatus(null)
+    setErrors(noErrors)
+    setForm((f) => ({
+      id: null,
+      date: draft.date ?? todayRef.current ?? browserToday(),
+      bedtime: draft.bedtime?.slice(0, 5) ?? '',
+      wakeTime: draft.wakeTime?.slice(0, 5) ?? '',
+      sleepOnsetMinutes: draft.sleepOnsetMinutes === null ? '' : String(draft.sleepOnsetMinutes),
+      awakenings: draft.awakenings === null ? '' : String(draft.awakenings),
+      qualityRating: draft.qualityRating,
+      refreshmentRating: draft.refreshmentRating,
+      notes: f.notes,
+    }))
+  }
+
   /** « Modifier » : l'adresse passe à ?edit=<id> (le lien s'en charge), puis le formulaire vient à l'écran. */
   const showForm = () => {
     setStatus(null)
@@ -289,6 +315,7 @@ export default function Tracking() {
       else await updateSleepEntry(form.id, request)
       const updated = form.id !== null
       setErrors(noErrors)
+      setProposal(null)
       setForm(emptyForm(today ?? browserToday()))
       if (updated) navigate(appRoutes.tracking, { replace: true })
       setReload((n) => n + 1)
@@ -402,6 +429,8 @@ export default function Tracking() {
               {errors.form.map((message) => <p className="m-0" key={message}>{message}</p>)}
             </div>
           )}
+
+          {!isEditing && <NaturalEntry proposal={proposal} onProposal={applyProposal} />}
 
           <form ref={formEl} noValidate onSubmit={(e) => void submit(e)}>
             <div className="st-field">

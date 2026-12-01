@@ -280,6 +280,51 @@
   <data name="Notes cannot exceed 1000 characters." xml:space="preserve">
     <value>Las notas no pueden superar los 1000 caracteres.</value>
   </data>
+  <data name="Describe your night in one sentence" xml:space="preserve">
+    <value>Describe tu noche en una frase</value>
+  </data>
+  <data name="Example: “In bed at 11:30 pm, up at 7 am, fell asleep in 20 min, woke up twice, quality 7, rested 6.”" xml:space="preserve">
+    <value>Ejemplo: «Acostado a las 23:30, levantado a las 7:00, dormido en 20 min, me desperté dos veces, calidad 7, descansado 6.»</value>
+  </data>
+  <data name="Only this sentence and today's date are analyzed, never your name or your email." xml:space="preserve">
+    <value>Solo se analizan esta frase y la fecha de hoy, nunca tu nombre ni tu correo electrónico.</value>
+  </data>
+  <data name="Fill in the form" xml:space="preserve">
+    <value>Rellenar el formulario</value>
+  </data>
+  <data name="Reading your sentence…" xml:space="preserve">
+    <value>Leyendo tu frase…</value>
+  </data>
+  <data name="Proposal to check" xml:space="preserve">
+    <value>Propuesta por revisar</value>
+  </data>
+  <data name="The form below has been pre-filled from your sentence. Check each value: nothing is saved until you select “Save this night”." xml:space="preserve">
+    <value>El formulario de abajo se ha rellenado a partir de tu frase. Revisa cada valor: no se guarda nada hasta que elijas «Guardar esta noche».</value>
+  </data>
+  <data name="Fields to complete: {0}." xml:space="preserve">
+    <value>Campos por completar: {0}.</value>
+  </data>
+  <data name="Demo proposal, without AI." xml:space="preserve">
+    <value>Propuesta de demostración, sin IA.</value>
+  </data>
+  <data name="Write a sentence describing your night." xml:space="preserve">
+    <value>Escribe una frase que describa tu noche.</value>
+  </data>
+  <data name="Your sentence cannot exceed 300 characters." xml:space="preserve">
+    <value>Tu frase no puede superar los 300 caracteres.</value>
+  </data>
+  <data name="No value could be read from this sentence. Rephrase it or fill in the form directly." xml:space="preserve">
+    <value>No se pudo leer ningún valor en esta frase. Reformúlala o rellena el formulario directamente.</value>
+  </data>
+  <data name="Too many requests. Wait a few minutes, then try again." xml:space="preserve">
+    <value>Demasiadas solicitudes. Espera unos minutos y vuelve a intentarlo.</value>
+  </data>
+  <data name="Sentence entry is not available at the moment. Fill in the form directly." xml:space="preserve">
+    <value>La entrada por frase no está disponible en este momento. Rellena el formulario directamente.</value>
+  </data>
+  <data name="The sentence could not be analyzed. Try again or fill in the form directly." xml:space="preserve">
+    <value>No se pudo analizar la frase. Vuelve a intentarlo o rellena el formulario directamente.</value>
+  </data>
   <data name="A night is already recorded for this date. Edit it in the history or choose another date." xml:space="preserve">
     <value>Ya hay una noche registrada para esta fecha. Edítala en el historial o elige otra fecha.</value>
   </data>
