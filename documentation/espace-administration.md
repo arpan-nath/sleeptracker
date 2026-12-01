@@ -91,3 +91,17 @@ ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend-dotnet/sleeptrac
 La commande initialise les données et quitte sans ouvrir de port HTTP. Elle refuse de fonctionner hors développement. Elle crée 36 comptes `test-001@sleeptracker.example` à `test-036@sleeptracker.example`, mot de passe de démonstration `SleepTracker123!`, sans privilèges administratifs. Les multiples de 3 sont aussi rédacteurs ; les multiples de 9 sont désactivés, les autres multiples de 6 sont suspendus. Les douze premiers comptes ont 30 nuits et habitudes, avec scores recalculés. Le jeu ajoute aussi 24 articles (6 de chaque état), 18 produits, 36 transactions d’achat fictives et 108 traces d’audit clairement identifiées. Aucun paiement, courriel ou appel IA n’est déclenché ; aucun faux fichier PDF n’est ajouté. Les statistiques signalent la présence de ce jeu fictif.
 
 La réexécution n’écrase ni comptes existants, ni mots de passe, ni modifications manuelles et ne duplique pas ces données. Les comptes sont identifiés par le préfixe `manual78-`, les achats par `manual78:achat:` et les articles par `demonstration-manuelle-78-`.
+
+### Historique fictif réparti sur six mois (#78)
+
+Pour enrichir les graphiques avec des périodes variées :
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend-dotnet/sleeptracker/sleeptracker -- --seed-manual-history
+```
+
+Cette commande explicite initialise le jeu manuel puis répartit ses inscriptions et achats dans le temps. Elle étend les nuits et habitudes des douze premiers comptes sur 180 jours (avec des jours manquants), simule des saisies le jour même ou avec quelques jours de retard, recalcule les scores et ajoute un historique de comptes actifs et de consultations des seuls articles de démonstration. Elle génère aussi 13 PDF réels pour `test-001@sleeptracker.example`, répartis sur six mois, avec le rédacteur de démonstration intégré (sans Ollama, courriel ou paiement). La génération consomme les crédits fictifs de ce compte.
+
+L’ancre historique est persistée dans `SiteActivityCollections` sous l’identifiant 78 ; elle est distincte de la date de collecte réelle (identifiant 1), qui n’est pas antidatée. Les statistiques incluent cet historique synthétique et le bandeau de démonstration reste affiché. Les nouveaux points n’écrasent pas les journées d’activité ou les consultations déjà présentes. Les changements de dates de compte, achat et saisie sont limités aux identifiants et marqueurs du jeu manuel. Les comptes ordinaires restent inchangés. Les réexécutions ne dupliquent pas les nuits, visites ou rapports.
+
+Pour voir le résultat, sélectionner les six derniers mois, regroupement « Mois » ou « Semaine », puis comparer les cinq indicateurs. Les comptes 001 à 012 disposent également d’un historique de sommeil étendu ; le compte 001 dispose des rapports PDF.

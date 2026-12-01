@@ -21,7 +21,7 @@ public sealed class SiteActivityRecorder(IServiceScopeFactory scopes, TimeProvid
             {
                 db.ChangeTracker.Clear();
                 await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-                if (!await db.SiteActivityCollections.AnyAsync(ct))
+                if (!await db.SiteActivityCollections.AnyAsync(c => c.Id == 1, ct))
                     db.SiteActivityCollections.Add(new() { Id = 1, StartedAt = now });
                 if (userId is not null && await db.Users.AnyAsync(u => u.Id == userId && u.Status == AccountStatus.Active, ct)
                     && !await db.AccountActivityDays.AnyAsync(a => a.UserId == userId && a.Date == date, ct))

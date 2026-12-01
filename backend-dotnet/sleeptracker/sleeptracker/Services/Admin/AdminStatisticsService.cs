@@ -30,7 +30,7 @@ public sealed class AdminStatisticsService(ApplicationDbContext db, TimeProvider
             .OrderByDescending(v => v.Views).ThenBy(v => v.Id).Take(10).ToList();
         var ids = articleTotals.Select(a => a.Id).ToArray();
         var titles = await db.Articles.AsNoTracking().Where(a => ids.Contains(a.Id)).ToDictionaryAsync(a => a.Id, a => a.Title, ct);
-        var started = await db.SiteActivityCollections.AsNoTracking().OrderBy(c => c.Id).Select(c => (DateTime?)c.StartedAt).FirstOrDefaultAsync(ct);
+        var started = await db.SiteActivityCollections.AsNoTracking().MinAsync(c => (DateTime?)c.StartedAt, ct);
         var dates = Enumerable.Range(0, end.DayNumber - start.DayNumber + 1).Select(start.AddDays)
             .Select(d => Bucket(d, period)).Distinct().ToList();
         var points = dates.Select(d => new AdminStatisticsPoint(d,
