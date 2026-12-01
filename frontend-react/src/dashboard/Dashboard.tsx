@@ -504,7 +504,7 @@ function Streaks({ data }: { data: DashboardData }) {
                 challenges.minimumNights, challenges.referenceDays)}
             </p>
           )}
-          <ul className="st-challenges__list list-unstyled">
+          <ul className="st-challenges__list list-unstyled" role="list">
             {challenges.items.map((c) => {
               const text = texts[c.key] ?? texts.weekend
               return (

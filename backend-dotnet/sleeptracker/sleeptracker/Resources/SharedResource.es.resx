@@ -875,13 +875,13 @@
     <value>Fin de semana constante</value>
   </data>
   <data name="In bed within {0} min of your usual bedtime, {1} nights out of the last {2} days." xml:space="preserve">
-    <value>En la cama a menos de {0} min de tu hora habitual, {1} noches de los últimos {2} días.</value>
+    <value>En la cama a {0} min como máximo de tu hora habitual, {1} noches de los últimos {2} días.</value>
   </data>
   <data name="Up within {0} min of your usual wake-up time, {1} mornings out of the last {2} days." xml:space="preserve">
-    <value>En pie a menos de {0} min de tu hora habitual, {1} mañanas de los últimos {2} días.</value>
+    <value>En pie a {0} min como máximo de tu hora habitual, {1} mañanas de los últimos {2} días.</value>
   </data>
   <data name="Up within {0} min of your usual wake-up time on Saturday and Sunday." xml:space="preserve">
-    <value>En pie a menos de {0} min de tu hora habitual el sábado y el domingo.</value>
+    <value>En pie a {0} min como máximo de tu hora habitual el sábado y el domingo.</value>
   </data>
   <data name="Usual time: {0}" xml:space="preserve">
     <value>Hora habitual: {0}</value>

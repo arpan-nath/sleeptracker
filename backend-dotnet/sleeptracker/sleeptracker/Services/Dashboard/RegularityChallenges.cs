@@ -20,7 +20,7 @@ public static class RegularityChallenges
     public const int BedtimeGoal = 5;
     /// <summary>Levers dans la plage requis sur les 7 jours.</summary>
     public const int WakeTimeGoal = 5;
-    /// <summary>Levers du samedi et du dimanche dans la plage (une fenêtre de 7 jours contient toujours les deux).</summary>
+    /// <summary>Levers du samedi et du dimanche du dernier week-end dans la plage (le dimanche est à venir un samedi).</summary>
     public const int WeekendGoal = 2;
 
     private const int MinutesPerDay = 24 * 60;
@@ -89,7 +89,10 @@ public static class RegularityChallenges
         bool Near(int minutes, int? mean) => mean is { } m && Math.Abs(minutes - m) <= tolerance;
         var bedOk = week.Count(n => Near(Since(n.Bedtime), bedMean));
         var wakeOk = week.Count(n => Near(Since(n.WakeTime), wakeMean));
-        var weekendOk = week.Count(n => (n.Date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) && Near(Since(n.WakeTime), wakeMean));
+        // Dernier week-end seulement (samedi le plus récent et son dimanche) : un samedi, le dimanche précédent appartient
+        // à un autre week-end et ne compte pas.
+        var saturday = today.AddDays(-(((int)today.DayOfWeek - (int)DayOfWeek.Saturday + 7) % 7));
+        var weekendOk = week.Count(n => (n.Date == saturday || n.Date == saturday.AddDays(1)) && Near(Since(n.WakeTime), wakeMean));
 
         RegularityChallengeDto Item(string key, int achieved, int goal, int? mean) =>
             new(key, Math.Min(achieved, goal), goal, achieved >= goal, mean is { } m ? Clock(m) : null);

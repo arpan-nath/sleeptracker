@@ -123,6 +123,30 @@ public sealed class RegularityChallengesTests
     }
 
     [Fact]
+    public void Un_samedi_le_dimanche_precedent_ne_compte_pas()
+    {
+        // Samedi 17 janvier : la fenêtre (11 au 17) contient le dimanche 11, d'un autre week-end.
+        var saturday = new DateOnly(2026, 1, 17);
+        var nights = Enumerable.Range(0, 7).Select(d => new NightTimes(saturday.AddDays(-d), T("23:00"), T("07:00"))).ToList();
+
+        var weekend = RegularityChallenges.Challenges(nights, saturday, Routine).Items.Single(i => i.Key == "weekend");
+
+        // Seul le samedi du jour compte ; le dimanche de ce week-end est à venir
+        Assert.Equal((1, false), (weekend.Progress, weekend.Completed));
+    }
+
+    [Fact]
+    public void Le_dimanche_complete_le_week_end_en_cours()
+    {
+        var sunday = new DateOnly(2026, 1, 18);
+        var nights = Enumerable.Range(0, 7).Select(d => new NightTimes(sunday.AddDays(-d), T("23:00"), T("07:00"))).ToList();
+
+        var weekend = RegularityChallenges.Challenges(nights, sunday, Routine).Items.Single(i => i.Key == "weekend");
+
+        Assert.Equal((2, true), (weekend.Progress, weekend.Completed));
+    }
+
+    [Fact]
     public void L_heure_habituelle_vient_des_14_jours_et_les_defis_des_7_derniers()
     {
         // Trois nuits anciennes (8 à 13 jours) à 23:00 et aucune nuit cette semaine : défis prêts, mais 0 réussite.

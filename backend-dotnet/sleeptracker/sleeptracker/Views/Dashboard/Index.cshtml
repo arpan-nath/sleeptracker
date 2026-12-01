@@ -403,7 +403,7 @@
                         <p class="st-challenges__wait">@Localizer["Record at least {0} nights over the last {1} days to start the challenges.",
                             challenges.MinimumNights, challenges.ReferenceDays]</p>
                     }
-                    <ul class="st-challenges__list list-unstyled">
+                    <ul class="st-challenges__list list-unstyled" role="list">
                         @foreach (var challenge in challenges.Items)
                         {
                             var (title, description, progress) = challenge.Key switch
