@@ -59,3 +59,9 @@ Le formulaire reprend les champs du modèle de compte existant et un mot de pass
 ### Recherche et filtres immédiats (#78)
 
 La liste des comptes combine courriel, rôle et statut avant la pagination. Un compte cumulant plusieurs rôles apparaît dans chaque filtre correspondant. La saisie déclenche une recherche après 350 ms ; les sélections de rôle/statut sont immédiates. Le journal utilise le même comportement pour ses filtres existants. Les paramètres restent dans l’URL, la pagination les conserve, et les réponses obsolètes sont annulées. Le formulaire classique reste disponible sans JavaScript ou en cas d’erreur réseau.
+
+### Journal des actions (#78)
+
+Les succès sont tracés pour les connexions (mot de passe, 2FA, récupération), déconnexions, créations/modifications/suppressions de contenu, soumissions et décisions éditoriales, achats confirmés, génération de PDF, accès au PDF et envois de rapport réussis. Les changements métier et leur trace sont atomiques dans la base ; l’envoi SMTP reste une opération externe (une interruption entre envoi et trace peut laisser un envoi non tracé). Un accès au PDF atteste la remise du fichier au contrôleur, pas son enregistrement sur le disque du destinataire.
+
+Le journal ne copie ni mots de passe, ni codes 2FA, ni corps d’article, ni scores/recommandations de sommeil, ni adresse IP. Les catégories et les permissions de consultation existantes restent appliquées : journal complet pour SuperAdmin/GestionnaireAdministrateur, gestion des utilisateurs pour AdminUtilisateur. La journalisation ne reconstitue pas les actions antérieures à son activation.

@@ -76,6 +76,8 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
             db.ArticleTags.Remove(link);
         foreach (var tag in desired.Where(t => t.Id == 0 || !article.ArticleTags.Any(link => link.TagId == t.Id)))
             article.ArticleTags.Add(new ArticleTag { Tag = tag });
+        AuditTrail.Add(db, authorUserId, command.Id is null ? AuditAction.CreateArticle : AuditAction.UpdateArticle,
+            AuditCategory.Article, new { ArticleId = command.Id, Slug = slug }, time.GetUtcNow().UtcDateTime);
         try { await db.SaveChangesAsync(cancellationToken); }
         catch (DbUpdateConcurrencyException)
         {
@@ -92,26 +94,30 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         return ArticleSaveStatus.Saved;
     }
 
-    public async Task<bool> SetPublishedAsync(int id, bool published, CancellationToken cancellationToken = default)
+    public async Task<bool> SetPublishedAsync(int id, bool published, CancellationToken cancellationToken = default, string? actorId = null)
     {
         var article = await db.Articles.SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
         if (article is null) return false;
         // Une publication de rédacteur passe exclusivement par l'examen explicite.
         if (article.RequiresReview && (published || article.Status != ArticleStatus.Published)) return false;
+        if ((article.Status == ArticleStatus.Published) == published) return true;
         article.Status = published ? ArticleStatus.Published : ArticleStatus.Draft;
         article.RejectionReason = null;
         var now = time.GetUtcNow().UtcDateTime;
         if (!published) article.PublishedAt = null;
         else if (article.PublishedAt is null || article.PublishedAt > now) article.PublishedAt = now;
+        AuditTrail.Add(db, actorId, published ? AuditAction.PublishArticle : AuditAction.UnpublishArticle,
+            AuditCategory.Article, new { ArticleId = id }, time.GetUtcNow().UtcDateTime);
         await db.SaveChangesAsync(cancellationToken);
         return true;
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default, string? actorId = null)
     {
         var article = await db.Articles.SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
         if (article is null) return false;
         db.Articles.Remove(article);
+        AuditTrail.Add(db, actorId, AuditAction.DeleteArticle, AuditCategory.Article, new { ArticleId = id }, time.GetUtcNow().UtcDateTime);
         await db.SaveChangesAsync(cancellationToken);
         return true;
     }

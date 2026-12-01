@@ -124,6 +124,8 @@ public sealed class ReportGenerator(
                     ReferenceId = string.Create(CultureInfo.InvariantCulture, $"report:{reportId}"),
                     CreatedAt = time.GetUtcNow().UtcDateTime
                 });
+                AuditTrail.Add(db, userId, AuditAction.GenerateReport, AuditCategory.Report,
+                    new { ReportId = reportId }, time.GetUtcNow().UtcDateTime);
                 await db.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 return true;

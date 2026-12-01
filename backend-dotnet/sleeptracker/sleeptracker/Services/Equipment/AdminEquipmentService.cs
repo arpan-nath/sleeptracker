@@ -1,3 +1,4 @@
+using sleeptracker.Enums;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -17,7 +18,7 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
     public async Task<IReadOnlyList<EquipmentCategoryDto>> GetCategoriesAsync(CancellationToken ct = default) =>
         await db.EquipmentCategories.AsNoTracking().OrderBy(c => c.Name).Select(c => new EquipmentCategoryDto(c.Id, c.Name)).ToListAsync(ct);
 
-    public async Task<SaveResult<EquipmentSaveStatus>> SaveAsync(SaveEquipmentCommand command, CancellationToken ct = default)
+    public async Task<SaveResult<EquipmentSaveStatus>> SaveAsync(SaveEquipmentCommand command, CancellationToken ct = default, string? actorId = null)
     {
         ArgumentNullException.ThrowIfNull(command);
         ct.ThrowIfCancellationRequested();
@@ -41,14 +42,17 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
         // Ne jamais écraser le compteur, IsFeatured ou IsSponsored avec des données du formulaire.
         product.Name = name; product.Description = description; product.ImageUrl = image;
         product.AffiliateUrl = affiliate; product.CategoryId = command.CategoryId; product.DisplayOrder = command.DisplayOrder;
+        AuditTrail.Add(db, actorId, command.Id is null ? AuditAction.CreateEquipment : AuditAction.UpdateEquipment,
+            AuditCategory.Equipment, new { EquipmentId = command.Id });
         await db.SaveChangesAsync(ct);
         return EquipmentSaveStatus.Saved;
     }
-    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default, string? actorId = null)
     {
         var product = await db.Equipment.SingleOrDefaultAsync(e => e.Id == id, ct);
         if (product is null) return false;
         db.Equipment.Remove(product);
+        AuditTrail.Add(db, actorId, AuditAction.DeleteEquipment, AuditCategory.Equipment, new { EquipmentId = id });
         await db.SaveChangesAsync(ct);
         return true;
     }

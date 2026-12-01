@@ -7,6 +7,6 @@ public interface IAdminEquipmentService
     Task<IReadOnlyList<AdminEquipmentDto>> GetListAsync(CancellationToken ct = default);
     Task<AdminEquipmentDto?> GetAsync(int id, CancellationToken ct = default);
     Task<IReadOnlyList<EquipmentCategoryDto>> GetCategoriesAsync(CancellationToken ct = default);
-    Task<SaveResult<EquipmentSaveStatus>> SaveAsync(SaveEquipmentCommand command, CancellationToken ct = default);
-    Task<bool> DeleteAsync(int id, CancellationToken ct = default);
+    Task<SaveResult<EquipmentSaveStatus>> SaveAsync(SaveEquipmentCommand command, CancellationToken ct = default, string? actorId = null);
+    Task<bool> DeleteAsync(int id, CancellationToken ct = default, string? actorId = null);
 }

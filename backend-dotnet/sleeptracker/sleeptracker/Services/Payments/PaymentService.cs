@@ -76,6 +76,8 @@ public sealed class PaymentService(ApplicationDbContext db, IStripeCheckoutGatew
                         Amount = order.CreditsGranted, Balance = checked(balance + order.CreditsGranted),
                         ReferenceId = order.StripeSessionId, CreatedAt = time.GetUtcNow().UtcDateTime
                     });
+                    AuditTrail.Add(db, order.UserId, AuditAction.PurchaseCredits, AuditCategory.Credit,
+                        new { OrderId = order.Id, Credits = order.CreditsGranted }, time.GetUtcNow().UtcDateTime);
                     await db.SaveChangesAsync(cancellationToken);
                 }
                 await transaction.CommitAsync(cancellationToken);

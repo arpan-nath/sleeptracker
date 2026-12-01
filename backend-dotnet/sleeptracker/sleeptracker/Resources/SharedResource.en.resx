@@ -2067,4 +2067,9 @@
   <data name="Updating results…" xml:space="preserve"><value>Updating results…</value></data>
   <data name="Results updated." xml:space="preserve"><value>Results updated.</value></data>
   <data name="Unable to update results. Submit the form to retry." xml:space="preserve"><value>Unable to update results. Submit the form to retry.</value></data>
+  <data name="AuditAction.PublishArticle" xml:space="preserve"><value>Article published</value></data>
+  <data name="AuditAction.UnpublishArticle" xml:space="preserve"><value>Article unpublished</value></data>
+  <data name="AuditAction.SubmitArticle" xml:space="preserve"><value>Article submitted</value></data>
+  <data name="AuditAction.RejectArticle" xml:space="preserve"><value>Article rejected</value></data>
+  <data name="Item #{0}" xml:space="preserve"><value>Item #{0}</value></data>
 </root>

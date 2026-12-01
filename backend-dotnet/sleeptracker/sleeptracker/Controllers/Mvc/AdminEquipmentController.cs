@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -30,7 +31,7 @@ public sealed class AdminEquipmentController(IAdminEquipmentService equipment, I
     {
         if (ModelState.IsValid)
         {
-            var result = await equipment.SaveAsync(form.ToCommand(id), ct);
+            var result = await equipment.SaveAsync(form.ToCommand(id), ct, User.FindFirstValue(ClaimTypes.NameIdentifier));
             if (result.Status == EquipmentSaveStatus.NotFound) return NotFound();
             if (result.Status == EquipmentSaveStatus.Saved)
             {
@@ -51,7 +52,7 @@ public sealed class AdminEquipmentController(IAdminEquipmentService equipment, I
     [HttpPost("{id:int}/delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
     {
-        if (!await equipment.DeleteAsync(id, ct)) return NotFound();
+        if (!await equipment.DeleteAsync(id, ct, User.FindFirstValue(ClaimTypes.NameIdentifier))) return NotFound();
         TempData["AdminEquipmentStatus"] = "Product deleted.";
         return RedirectToAction(nameof(Index));
     }

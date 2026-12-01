@@ -74,7 +74,7 @@ public sealed class AdminArticlesController(IAdminArticleService articles, IWrit
 
     private async Task<IActionResult> PublicationAsync(int id, bool publish, CancellationToken ct)
     {
-        if (!await articles.SetPublishedAsync(id, publish, ct)) return NotFound();
+        if (!await articles.SetPublishedAsync(id, publish, ct, User.FindFirstValue(ClaimTypes.NameIdentifier))) return NotFound();
         TempData["AdminArticleStatus"] = publish ? "Article published." : "Article unpublished.";
         return RedirectToAction(nameof(Index));
     }
@@ -90,7 +90,7 @@ public sealed class AdminArticlesController(IAdminArticleService articles, IWrit
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
     {
-        if (!await articles.DeleteAsync(id, ct)) return NotFound();
+        if (!await articles.DeleteAsync(id, ct, User.FindFirstValue(ClaimTypes.NameIdentifier))) return NotFound();
         TempData["AdminArticleStatus"] = "Article deleted.";
         return RedirectToAction(nameof(Index));
     }

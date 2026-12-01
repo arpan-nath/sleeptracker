@@ -13,3 +13,8 @@
 .st-audit__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; border-radius: .25rem; }
 [data-bs-theme="dark"] .st-audit__link { color: var(--bs-link-color); }
 .st-audit__details { color: var(--st-muted); font-size: .875rem; overflow-wrap: anywhere; }
+/* Laisser les dates et catégories se répartir sans écraser les libellés des actions. */
+.st-audit .st-admin__table time { white-space: normal; }
+.st-audit .st-admin__table .st-chip { white-space: normal; }
+.st-audit .st-admin__table th,
+.st-audit .st-admin__table td { overflow-wrap: normal; word-break: normal; }
