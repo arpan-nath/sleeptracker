@@ -375,6 +375,85 @@
             </div>
         }
 
+        @* ===================== SÉRIE ET DÉFIS (#53) ===================== *@
+        @* Calculés par le service à partir des nuits saisies ; les défis portent toujours sur les 7 derniers jours. *@
+        var streak = Model.Streak;
+        var challenges = Model.Challenges;
+        <section class="st-card st-streaks" aria-labelledby="st-streaks-title">
+            <h2 class="st-card__title" id="st-streaks-title">@Localizer["Streak and routine challenges"]</h2>
+            <div class="st-streaks__body">
+                <div class="st-streak">
+                    <h3 class="st-streaks__h3">@Localizer["Current streak"]</h3>
+                    <p class="st-streak__value">
+                        <strong>@streak.Current</strong>
+                        <span>@(streak.Current == 1 ? Localizer["consecutive day"] : Localizer["consecutive days"])</span>
+                    </p>
+                    <p class="st-streak__note">
+                        @(streak.Current == 0 ? Localizer["No streak in progress. Record a night to start one."]
+                            : streak.RecordedToday ? Localizer["Today's night is recorded."]
+                            : Localizer["Record today's night to keep it going."])
+                    </p>
+                    @if (streak.Best > 0)
+                    {
+                        <p class="st-streak__best">@Localizer["Best: {0}", streak.Best == 1 ? Localizer["{0} day", 1] : Localizer["{0} days", streak.Best]]</p>
+                    }
+                </div>
+
+                <div class="st-challenges">
+                    <h3 class="st-streaks__h3">@Localizer["This week's challenges"]</h3>
+                    @if (!challenges.Ready)
+                    {
+                        <p class="st-challenges__wait">@Localizer["Record at least {0} nights over the last {1} days to start the challenges.",
+                            challenges.MinimumNights, challenges.ReferenceDays]</p>
+                    }
+                    <ul class="st-challenges__list list-unstyled" role="list">
+                        @foreach (var challenge in challenges.Items)
+                        {
+                            var (title, description, progress) = challenge.Key switch
+                            {
+                                "bedtime" => (Localizer["Regular bedtime"].Value,
+                                    Localizer["In bed within {0} min of your usual bedtime, {1} nights out of the last {2} days.",
+                                        challenges.ToleranceMinutes, challenge.Goal, challenges.WindowDays].Value,
+                                    Localizer["{0}/{1} nights", challenge.Progress, challenge.Goal].Value),
+                                "wake" => (Localizer["Regular wake-up"].Value,
+                                    Localizer["Up within {0} min of your usual wake-up time, {1} mornings out of the last {2} days.",
+                                        challenges.ToleranceMinutes, challenge.Goal, challenges.WindowDays].Value,
+                                    Localizer["{0}/{1} mornings", challenge.Progress, challenge.Goal].Value),
+                                _ => (Localizer["Steady weekend"].Value,
+                                    Localizer["Up within {0} min of your usual wake-up time on Saturday and Sunday.",
+                                        challenges.ToleranceMinutes].Value,
+                                    Localizer["{0}/{1} mornings", challenge.Progress, challenge.Goal].Value)
+                            };
+                            <li class="st-challenge" data-st-challenge="@challenge.Key">
+                                <div class="st-challenge__head">
+                                    <h4 class="st-challenge__title">@title</h4>
+                                    @if (challenge.Completed)
+                                    {
+                                        <span class="st-chip st-chip--done">@Localizer["Achieved"]</span>
+                                    }
+                                </div>
+                                <p class="st-challenge__text">@description</p>
+                                <div class="st-challenge__progress">
+                                    @{
+                                        var pct = challenge.Goal > 0 ? Math.Clamp(challenge.Progress * 100m / challenge.Goal, 0m, 100m) : 0m;
+                                    }
+                                    <span class="st-meter" aria-hidden="true">
+                                        <span style="--st-meter: @pct.ToString("0.#", CultureInfo.InvariantCulture)%"></span>
+                                    </span>
+                                    <span class="st-challenge__count">@progress</span>
+                                </div>
+                                @if (challenge.Reference is { } usual)
+                                {
+                                    <p class="st-challenge__usual">@Localizer["Usual time: {0}", Clock(usual)]</p>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <p class="st-card__note mb-0">@Localizer["Usual time: average of the last {0} days. These challenges help you keep a steady rhythm; they are not medical advice.", challenges.ReferenceDays]</p>
+        </section>
+
         <div class="st-grid st-grid--8-4">
             @* ===================== DERNIÈRES NUITS ===================== *@
             <section class="st-card" aria-labelledby="st-history-title">

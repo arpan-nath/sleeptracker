@@ -186,6 +186,49 @@
 .st-goal-quote figcaption { font-size: .875rem; font-weight: 600; color: var(--st-subtle); margin-bottom: 4px; }
 .st-goal-quote blockquote { font-family: var(--st-font-brand); font-size: 1.1rem; line-height: 1.45; overflow-wrap: anywhere; }
 
+/* ---------- Série et défis de régularité (#53) ----------
+   Série à gauche, défis en lignes à droite (pas de cartes dans la carte) ; empilés sous 768 px. */
+.st-streaks { margin-bottom: var(--st-gap); }
+.st-streaks__body { display: grid; gap: 22px; margin-top: 18px; }
+.st-streak, .st-challenges { min-width: 0; }
+.st-streaks__h3 { margin: 0 0 10px; font-size: .9rem; font-weight: 600; color: var(--st-muted); }
+
+.st-streak__value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
+.st-streak__value strong {
+    font-family: var(--st-font); font-size: clamp(2.4rem, 2rem + 1.2vw, 3rem); font-weight: 700;
+    line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.st-streak__value span { font-weight: 600; color: var(--st-muted); }
+.st-streak__note { margin: 12px 0 0; color: var(--st-muted); line-height: 1.5; }
+.st-streak__best { margin: 8px 0 0; font-size: .875rem; font-weight: 600; color: var(--st-subtle); font-variant-numeric: tabular-nums; }
+
+.st-challenges__wait { margin: 0 0 12px; color: var(--st-muted); line-height: 1.5; }
+.st-challenges__list { display: grid; margin: 0; }
+.st-challenge { padding: 14px 0; border-top: 1px solid var(--bs-border-color); }
+.st-challenge:first-child { padding-top: 0; border-top: 0; }
+.st-challenge:last-child { padding-bottom: 0; }
+.st-challenge__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.st-challenge__title { margin: 0; font-size: 1rem; font-weight: 700; }
+.st-chip--done { background: color-mix(in srgb, var(--st-data) 16%, var(--st-card-bg)); color: var(--bs-body-color); }
+.st-challenge__text { margin: 4px 0 10px; font-size: .9rem; color: var(--st-muted); line-height: 1.5; }
+.st-challenge__progress { display: flex; align-items: center; gap: 12px; }
+.st-challenge__count { min-width: 6.5rem; font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-challenge__usual { margin: 6px 0 0; font-size: .85rem; color: var(--st-subtle); font-variant-numeric: tabular-nums; }
+
+@media (min-width: 768px) {
+    .st-streaks__body { grid-template-columns: minmax(12rem, 1fr) 2.4fr; gap: 32px; }
+    .st-streak { padding-inline-end: 32px; border-inline-end: 1px solid var(--bs-border-color); }
+}
+/* Grand écran : trois défis côte à côte, jauges alignées en bas de colonne */
+@media (min-width: 1200px) {
+    .st-challenges__list { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .st-challenge, .st-challenge:first-child, .st-challenge:last-child {
+        display: flex; flex-direction: column; padding: 0; border-top: 0;
+    }
+    .st-challenge__text { flex: 1; }
+    .st-challenge__count { min-width: 0; white-space: nowrap; }
+}
+
 /* ---------- État vide ---------- */
 .st-empty { display: grid; gap: var(--st-gap); margin-bottom: var(--st-gap); }
 .st-empty__intro { padding: clamp(24px, 4vw, 40px); }
