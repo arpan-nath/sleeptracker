@@ -149,6 +149,8 @@
     gap: 4px 16px;
 }
 .st-express--prefilled .st-express__text { margin: 0; flex: 1 1 16rem; color: var(--bs-body-color); }
+/* Lien sur le fond doux : couleur de survol, plus contrastée en sombre (≥ 4.5:1) */
+.st-express .st-link { color: var(--bs-link-hover-color); }
 /* Pas de nuit la veille : simple mention, sans fond */
 .st-express--empty { background: transparent; font-size: .9rem; color: var(--st-muted); }
 

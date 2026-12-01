@@ -97,11 +97,13 @@ public class SleepTrackingService(
 
     public async Task<ExpressEntryDto> GetExpressEntryAsync(string userId, DateOnly date, CancellationToken cancellationToken = default)
     {
-        var previousDate = date.AddDays(-1);
+        // Aucune veille possible pour la plus petite date (AddDays(-1) lèverait une exception)
+        var hasPreviousDate = date > DateOnly.MinValue;
+        var previousDate = hasPreviousDate ? date.AddDays(-1) : date;
         var rows = await WithScore(userId, db.SleepEntries.AsNoTracking()
                 .Where(e => e.UserId == userId && (e.Date == date || e.Date == previousDate)))
             .ToListAsync(cancellationToken);
-        var previous = rows.FirstOrDefault(r => r.Entry.Date == previousDate);
+        var previous = hasPreviousDate ? rows.FirstOrDefault(r => r.Entry.Date == previousDate) : null;
         return new ExpressEntryDto(
             date,
             previous is null ? null : ToDto(previous.Entry, previous.TotalScore),
@@ -113,7 +115,15 @@ public class SleepTrackingService(
     {
         var express = await GetExpressEntryAsync(userId, date, cancellationToken);
         if (express.PreviousNight is null)
-            return SleepEntrySaveResult.NoPreviousNight;
+        {
+            // Mêmes raisons, dans le même ordre, qu'une saisie normale : date refusée, puis date déjà saisie.
+            // « Rien à reprendre » seulement si la nuit aurait pu être enregistrée.
+            var dateErrors = new List<FieldError>();
+            EntryValidation.Common(dateErrors, date, await userClock.GetTodayAsync(userId, cancellationToken), notes: null);
+            if (dateErrors.Count > 0)
+                return new(SleepEntrySaveResult.InvalidInput, dateErrors);
+            return express.AlreadyRecorded ? SleepEntrySaveResult.DuplicateDate : SleepEntrySaveResult.NoPreviousNight;
+        }
 
         // Mêmes règles qu'une saisie normale : date future refusée, une seule nuit par date, score recalculé
         return await SaveAsync(userId, express.ToCommand(), cancellationToken);

@@ -117,6 +117,10 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveLikeYesterday(DateOnly? date)
     {
+        // Date illisible (champ caché modifié) : refusée, jamais remplacée par aujourd'hui
+        if (!ModelState.IsValid)
+            return BadRequest();
+
         var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
         var target = date ?? today;
         var result = await sleepTracking.SaveLikePreviousNightAsync(UserId, target, HttpContext.RequestAborted);
@@ -131,13 +135,13 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
                 return RedirectToAction(nameof(Index));
         }
 
-        // La valeur de date mal formée éventuelle n'a pas servi : seules les erreurs du service sont affichées
-        ModelState.Clear();
         var express = await sleepTracking.GetExpressEntryAsync(UserId, target, HttpContext.RequestAborted);
         if (express.PreviousNight is null)
         {
-            // Nuit de la veille supprimée entre-temps (autre onglet)
-            TempData[StatusKey] = NoPreviousNightKey;
+            // Pas de formulaire à préremplir (veille supprimée entre-temps) : la raison du refus est affichée en tête
+            TempData[StatusKey] = result.Status == SleepEntrySaveResult.DuplicateDate
+                ? DuplicateDateKey
+                : result.Errors.FirstOrDefault()?.MessageKey ?? NoPreviousNightKey;
             return RedirectToAction(nameof(Index));
         }
 

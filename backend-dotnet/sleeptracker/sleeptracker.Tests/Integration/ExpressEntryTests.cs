@@ -104,6 +104,38 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
         Assert.Equal("deja-saisie", (await db.SleepEntries.SingleAsync(e => e.UserId == userId && e.Date == today.AddDays(-1))).Notes);
     }
 
+    [Fact]
+    public async Task Une_date_illisible_est_refusee_sans_enregistrer_la_nuit_du_jour()
+    {
+        var (client, userId) = await SignedInAsync();
+        var today = await TodayAsync(userId);
+        await AddNightAsync(userId, today.AddDays(-1));
+        var page = await PageAsync(client, "/Tracking");
+
+        var response = await client.PostAsync("/Tracking/SaveLikeYesterday", Form(page, new() { ["date"] = "pas-une-date" }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await using var db = factory.NewDb();
+        Assert.False(await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == today));
+    }
+
+    [Fact]
+    public async Task Api_like_yesterday_donne_la_vraie_raison_quand_il_n_y_a_pas_de_veille()
+    {
+        var api = factory.ClientFor(ApiFactory.UserB);
+        var recorded = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-400);
+        await AddNightAsync(ApiFactory.UserB, recorded);
+
+        var future = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday",
+            new { date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3) });
+        var duplicate = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { date = recorded });
+        var minValue = await api.PostAsJsonAsync("/api/sleep-entries/like-yesterday", new { date = DateOnly.MinValue });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, future.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, minValue.StatusCode);
+    }
+
     // ---------- API (client React) ----------
 
     [Fact]

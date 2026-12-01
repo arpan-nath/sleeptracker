@@ -153,6 +153,9 @@ export default function Tracking() {
   const formEl = useRef<HTMLFormElement>(null)
   const prefilledNote = useRef<HTMLDivElement>(null)
   const focusPrefilledNote = useRef(false)
+  /** Formulaire affiché, relu après une requête pour ne pas écraser ce qui a changé pendant l'attente. */
+  const formRef = useRef(form)
+  useEffect(() => { formRef.current = form }, [form])
   const dialog = useRef<HTMLDialogElement>(null)
   const deleteReturnId = useRef<number | null>(null)
   const loadedEditId = useRef<number | null>(null)
@@ -358,12 +361,21 @@ export default function Tracking() {
   /** « Enregistrer comme hier » : un clic, le serveur reprend les valeurs de la veille (POST like-yesterday). */
   const saveLikeYesterday = async (previous: SleepEntry, date: string) => {
     if (saving) return
+    // Formulaire au moment du clic : s'il change pendant l'attente (saisie, « Modifier »), on ne le remplace pas
+    const started = form
+    const unchanged = () => formRef.current === started
     setSaving(true)
     setStatus(null)
     try {
-      await createSleepEntryLikeYesterday(date)
-      setErrors(noErrors)
-      setForm(emptyForm(today ?? browserToday()))
+      const created = await createSleepEntryLikeYesterday(date)
+      // La carte disparaît tout de suite ; le rechargement des nuits confirme ensuite l'historique
+      setEntries((state) => state.status === 'ready'
+        ? { status: 'ready', list: [created, ...state.list.filter((e) => e.id !== created.id)].sort((a, b) => b.date.localeCompare(a.date)) }
+        : state)
+      if (unchanged()) {
+        setErrors(noErrors)
+        setForm(emptyForm(date))
+      }
       setReload((n) => n + 1)
       announce("Night saved with yesterday's values.")
     } catch (error) {
@@ -371,12 +383,18 @@ export default function Tracking() {
         // Nuit de la veille supprimée entre-temps (autre onglet, page Razor)
         setReload((n) => n + 1)
         announce('No night is recorded for yesterday, so there are no values to reuse. Fill in the form below.')
-      } else {
+        return
+      }
+      const errors = errorsFrom(error, fieldOrder, 'The night was not saved. Check the fields marked below.', (key) => i18n.t(key))
+      if (unchanged()) {
         // Refusée (date déjà saisie, date future) ou serveur injoignable : formulaire prérempli avec l'erreur
         setForm(expressForm(previous, date))
         setPrefilledFrom(previous.date)
-        setErrors(errorsFrom(error, fieldOrder, 'The night was not saved. Check the fields marked below.', (key) => i18n.t(key)))
+        setErrors(errors)
         setFocusErrors((n) => n + 1)
+      } else {
+        // Formulaire modifié entre-temps : il est conservé, la raison du refus est annoncée en tête
+        setStatus({ text: errors.fields.date ?? errors.form.at(-1) ?? i18n.t('The night was not saved. Check the fields marked below.'), error: true })
       }
     } finally {
       setSaving(false)
@@ -427,10 +445,11 @@ export default function Tracking() {
   const latest = list.find((e) => e.totalScore !== null) ?? null
   const editedDate = isEditing && form.date ? dayLong(form.date) : null
   const hasErrors = errors.form.length > 0 || Object.keys(errors.fields).length > 0
-  // Saisie express : proposée pour une nouvelle nuit, tant que la nuit du jour n'est pas enregistrée
-  const expressDate = today ?? browserToday()
-  const previousNight = list.find((e) => e.date === dayBefore(expressDate)) ?? null
-  const showExpress = entries.status === 'ready' && !isEditing && prefilledFrom === null && !hasErrors
+  // Saisie express : proposée pour une nouvelle nuit, tant que la nuit du jour n'est pas enregistrée. Seulement avec
+  // la date du jour de l'utilisateur lue sur le serveur (son fuseau) : celle du navigateur peut être celle d'une autre nuit.
+  const expressDate = today
+  const previousNight = expressDate === null ? null : list.find((e) => e.date === dayBefore(expressDate)) ?? null
+  const showExpress = expressDate !== null && entries.status === 'ready' && !isEditing && prefilledFrom === null && !hasErrors
     && !list.some((e) => e.date === expressDate)
 
   // Aide et message d'erreur reliés au champ (aria-describedby), comme la vue Razor
@@ -493,7 +512,7 @@ export default function Tracking() {
               </a>
             </div>
           )}
-          {showExpress && previousNight && (
+          {showExpress && expressDate !== null && previousNight && (
             <Express previous={previousNight} saving={saving}
                      onSave={() => void saveLikeYesterday(previousNight, expressDate)}
                      onAdjust={() => prefillLikeYesterday(previousNight, expressDate)} />

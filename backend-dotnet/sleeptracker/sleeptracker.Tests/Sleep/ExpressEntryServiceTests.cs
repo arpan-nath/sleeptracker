@@ -99,6 +99,32 @@ public sealed class ExpressEntryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Sans_veille_la_vraie_raison_du_refus_est_donnee_d_abord()
+    {
+        AddNight("alice", Today, notes: "Nuit déjà saisie");
+
+        // Date future : refusée comme une saisie normale, même sans nuit la veille
+        var future = await sleep.SaveLikePreviousNightAsync("alice", Today.AddDays(2));
+        // Nuit du jour déjà saisie et pas de veille : date déjà saisie, pas « rien à reprendre »
+        var duplicate = await sleep.SaveLikePreviousNightAsync("alice", Today);
+
+        Assert.Equal(SleepEntrySaveResult.InvalidInput, future.Status);
+        Assert.Contains(future.Errors, e => e.Code == "future_date");
+        Assert.Equal(SleepEntrySaveResult.DuplicateDate, duplicate.Status);
+        Assert.Equal(0, changes.Calls);
+    }
+
+    [Fact]
+    public async Task La_plus_petite_date_n_a_pas_de_veille_et_ne_leve_pas_d_exception()
+    {
+        var express = await sleep.GetExpressEntryAsync("alice", DateOnly.MinValue);
+        var result = await sleep.SaveLikePreviousNightAsync("alice", DateOnly.MinValue);
+
+        Assert.Null(express.PreviousNight);
+        Assert.Equal(SleepEntrySaveResult.NoPreviousNight, result.Status);
+    }
+
+    [Fact]
     public async Task La_nuit_d_un_autre_utilisateur_n_est_jamais_reprise()
     {
         AddNight("bob", Yesterday);
