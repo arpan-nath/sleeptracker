@@ -9,6 +9,7 @@ import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwr
 import { appRoutes, followLink } from '../router'
 import { usePageStyles } from '../usePageStyles'
 import { buildCharts } from './charts'
+import Experiments from './Experiments'
 import { backendRoutes } from './routes'
 import { useScoreLive } from './useScoreLive'
 
@@ -103,7 +104,11 @@ export default function Dashboard() {
       )}
       {state.status === 'ready' && (state.data.totalNights > 0
         ? <Content data={state.data} liveMessage={liveMessage} />
-        : <Empty />)}
+        : <>
+            <Empty />
+            {/* Expérience en cours alors que toutes les nuits ont été supprimées : la carte reste pour pouvoir l'arrêter */}
+            <Experiments refreshKey={state.data} onlyIfStarted />
+          </>)}
 
       <p className="st-dash__disclaimer">{t('SleepTrack provides tracking and information, never a medical diagnosis.')}</p>
     </div>
@@ -446,6 +451,9 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
           </section>
         </div>
       </div>
+
+      {/* ===================== EXPÉRIENCES PERSONNELLES (évolution #56) ===================== */}
+      <Experiments refreshKey={data} />
     </>
   )
 }

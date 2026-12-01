@@ -141,6 +141,9 @@
                 }
             </ul>
         </section>
+
+        @* Expérience en cours alors que toutes les nuits ont été supprimées : la carte reste là pour pouvoir l'arrêter *@
+        @await Component.InvokeAsync("Experiments", new { onlyIfStarted = true })
     }
     else
     {
@@ -512,6 +515,9 @@
                 </section>
             </div>
         </div>
+
+        @* ===================== EXPÉRIENCES PERSONNELLES (évolution #56) ===================== *@
+        @await Component.InvokeAsync("Experiments")
     }
 
     <p class="st-dash__disclaimer">@Localizer["SleepTrack provides tracking and information, never a medical diagnosis."]</p>

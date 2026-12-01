@@ -67,6 +67,7 @@ public sealed class AccountServiceTests : IDisposable
         Assert.False(await check.SleepEntries.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.HabitEntries.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.SleepScores.AnyAsync(e => e.UserId == "alice"));
+        Assert.False(await check.UserExperiments.AnyAsync(x => x.UserId == "alice"));
         Assert.False(await check.Reports.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.AccountActivityDays.AnyAsync(a => a.UserId == "alice"));
         Assert.True(await check.AccountActivityDays.AnyAsync(a => a.UserId == "bob"));
@@ -81,6 +82,7 @@ public sealed class AccountServiceTests : IDisposable
         Assert.Equal(1, await check.AuditLogs.CountAsync(a => a.Action == AuditAction.DeleteAccount && a.PerformedByUserId == null));
         // Les données de Bob ne bougent pas
         Assert.Equal(1, await check.SleepEntries.CountAsync(e => e.UserId == "bob"));
+        Assert.Equal(1, await check.UserExperiments.CountAsync(x => x.UserId == "bob"));
         Assert.Equal(2, await check.CreditTransactions.CountAsync(t => t.UserId == "bob"));
         Assert.Equal(1, await check.AuditLogs.CountAsync(a => a.PerformedByUserId == "bob"));
     }
@@ -133,6 +135,23 @@ public sealed class AccountServiceTests : IDisposable
         Assert.Equal("fr", json.GetProperty("preferences").GetProperty("preferredLanguage").GetString());
         Assert.Equal(82, json.GetProperty("reports")[0].GetProperty("scores").GetProperty("averageScore").GetInt32());
         Assert.True(await db.AuditLogs.AnyAsync(a => a.Action == AuditAction.ExportUserData && a.PerformedByUserId == "alice"));
+    }
+
+    [Fact]
+    public async Task Export_contient_l_experience_personnelle()
+    {
+        // #56 : l'expérience retenue (en cours ou la dernière) fait partie des données de l'utilisateur
+        db.UserExperiments.Add(new UserExperiment { UserId = "alice", ExperimentKey = "no-screens", StartDate = new(2026, 11, 10),
+            StoppedOn = new(2026, 11, 12), CreatedAt = Now.AddDays(-10) });
+        await db.SaveChangesAsync();
+
+        var json = JsonDocument.Parse((await service.ExportAsync("alice"))!.Content).RootElement.GetProperty("experiment");
+        Assert.Equal("no-screens", json.GetProperty("key").GetString());
+        Assert.Equal("2026-11-12", json.GetProperty("stoppedOn").GetString());
+
+        // Sans expérience (bob) : null, et jamais celle d'un autre utilisateur
+        var other = JsonDocument.Parse((await service.ExportAsync("bob"))!.Content).RootElement.GetProperty("experiment");
+        Assert.Equal(JsonValueKind.Null, other.ValueKind);
     }
 
     [Fact]
@@ -233,6 +252,7 @@ public sealed class AccountServiceTests : IDisposable
         db.ArticleLikes.Add(new ArticleLike { UserId = userId, ArticleId = article, CreatedAt = Now });
         db.EquipmentComments.Add(new EquipmentComment { UserId = userId, EquipmentId = equipment, Content = "Bien", CreatedAt = Now });
         db.AccountActivityDays.Add(new() { UserId = userId, Date = DateOnly.FromDateTime(Now) });
+        db.UserExperiments.Add(new UserExperiment { UserId = userId, ExperimentKey = "no-screens", StartDate = Day, CreatedAt = Now });
         db.EquipmentLikes.Add(new EquipmentLike { UserId = userId, EquipmentId = equipment, CreatedAt = Now });
         await db.SaveChangesAsync();
         return pdf;

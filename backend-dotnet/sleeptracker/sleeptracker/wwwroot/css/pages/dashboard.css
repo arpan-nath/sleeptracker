@@ -270,3 +270,72 @@
 @media (prefers-reduced-motion: reduce) {
     .st-meter > span, .st-night a { transition: none; }
 }
+
+/* ---------- Expériences personnelles (évolution #56) ---------- */
+/* Pleine largeur sous « Dernières nuits » ; les pavés gardent le fond doux des lignes de nuits, sans carte imbriquée */
+.st-exp { margin-bottom: var(--st-gap); scroll-margin-top: 96px; }
+.st-exp__status {
+    margin: 0 0 18px; padding: 10px 14px; border-radius: 12px;
+    background: var(--st-soft); font-weight: 600;
+}
+/* Vide : la région reste dans l'arbre d'accessibilité (React y écrit le message après une action), sans place à l'écran */
+.st-exp__status:empty { margin: 0; padding: 0; background: none; }
+.st-exp__current { display: grid; gap: 22px 36px; }
+.st-exp__name { margin: 0 0 6px; font-size: 1.15rem; font-weight: 700; text-wrap: balance; }
+.st-exp__rule { margin: 0 0 16px; max-width: 60ch; color: var(--st-muted); line-height: 1.55; }
+.st-exp__progress { margin: 0 0 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-exp__meter { display: block; max-width: 24rem; }
+.st-exp__stop { margin-top: 18px; }
+
+.st-exp__compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.st-exp__cell { min-width: 0; padding: 14px 16px; border-radius: 12px; background: var(--st-soft); }
+.st-exp__cell dt { font-size: .875rem; font-weight: 600; color: var(--st-muted); }
+.st-exp__cell dd { margin: 0; }
+.st-exp__cell .st-exp__value {
+    margin-top: 6px;
+    font-family: var(--st-font); font-weight: 700;
+    font-size: clamp(1.5rem, 1.25rem + .8vw, 2rem); line-height: 1.1; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
+}
+.st-exp__value small { margin-left: 2px; font-size: .9rem; font-weight: 600; color: var(--st-muted); letter-spacing: 0; }
+.st-exp__cell .st-exp__sub { margin-top: 6px; font-size: .8125rem; color: var(--st-muted); font-variant-numeric: tabular-nums; }
+/* Écart : couleur des données (violet), sans vert ni rouge pour ne pas juger le résultat */
+.st-exp__cell--diff { background: color-mix(in srgb, var(--st-data) 6%, var(--st-soft)); }
+.st-exp__cell--diff .st-exp__value { color: var(--st-data); }
+
+.st-exp__current + .st-exp__choose {
+    margin-top: 24px; padding-top: 22px;
+    border-top: 1px solid var(--bs-border-color);
+}
+.st-exp__h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
+.st-exp__intro { margin: 0 0 16px; max-width: 65ch; color: var(--st-muted); line-height: 1.55; }
+.st-exp__list { display: grid; gap: 12px; margin: 0; }
+.st-exp__item {
+    display: flex; flex-direction: column; min-width: 0;
+    padding: 16px; border-radius: 12px; background: var(--st-soft);
+}
+.st-exp__item-title { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
+.st-exp__item-rule { flex: 1; margin: 0 0 14px; font-size: .875rem; color: var(--st-muted); line-height: 1.5; }
+.st-exp__item form,
+.st-exp__start { align-self: flex-start; }
+.st-exp__start { min-height: var(--st-touch); }
+
+@media (min-width: 768px) {
+    .st-exp__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+    .st-exp__current { grid-template-columns: 5fr 7fr; align-items: start; }
+}
+@media (min-width: 1200px) {
+    .st-exp__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    /* Trois pavés côte à côte deviennent trois lignes : libellé et date à gauche, valeur à droite */
+    .st-exp__compare { grid-template-columns: 1fr; gap: 8px; }
+    .st-exp__cell { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+    .st-exp__cell dt { grid-column: 1; grid-row: 1; }
+    .st-exp__cell .st-exp__value { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+    .st-exp__cell .st-exp__sub { grid-column: 1; grid-row: 2; margin-top: 2px; }
+    .st-exp__stop .btn { width: 100%; }
+}
+.st-exp__retry { margin-top: 12px; min-height: var(--st-touch); }
