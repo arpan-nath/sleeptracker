@@ -7,14 +7,35 @@ namespace sleeptracker.Services;
 
 public sealed class AdminStatisticsService(ApplicationDbContext db, TimeProvider time)
 {
+    private DateOnly Today => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+    private static DateOnly DefaultStart(DateOnly end) => DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - 29));
+
+    public (string Field, string Message)? ValidateSelection(DateOnly? from, DateOnly? to, StatisticsPeriod period)
+    {
+        var today = Today;
+        var end = to ?? today;
+        return ValidateSelection(from ?? DefaultStart(end), end, period, today);
+    }
+
+    private static (string Field, string Message)? ValidateSelection(DateOnly start, DateOnly end, StatisticsPeriod period, DateOnly today)
+    {
+        if (!Enum.IsDefined(period)) return ("period", "Choose a valid grouping.");
+        if (end < start) return ("to", "The end date must be on or after the start date.");
+        if (end > today) return ("to", "The end date cannot be in the future.");
+        var days = end.DayNumber - start.DayNumber + 1;
+        if (period == StatisticsPeriod.Day && days > 367)
+            return ("to", "With daily grouping, choose a range of 367 days or less.");
+        if (days > 3661) return ("to", "Choose a date range of 3,661 days or less.");
+        return null;
+    }
+
     public async Task<AdminStatisticsDto> GetAsync(DateOnly? from, DateOnly? to, StatisticsPeriod period, CancellationToken ct)
     {
-        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        var today = Today;
         var end = to ?? today;
-        var start = from ?? end.AddDays(-29);
-        if (!Enum.IsDefined(period) || end > today || end < start || end.DayNumber - start.DayNumber > 3660
-            || (period == StatisticsPeriod.Day && end.DayNumber - start.DayNumber > 366))
-            throw new ArgumentException("Période statistique invalide.");
+        var start = from ?? DefaultStart(end);
+        if (ValidateSelection(start, end, period, today) is { } error)
+            throw new ArgumentException(error.Message, error.Field);
         var first = start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var after = end.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var registrations = await db.Users.AsNoTracking().Where(u => u.CreatedAt >= first && u.CreatedAt < after)

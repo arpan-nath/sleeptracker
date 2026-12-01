@@ -10,8 +10,18 @@ public static class AccountRedirect
     public static string Home(IUrlHelper url, ClaimsPrincipal? user = null) =>
         url.Action("Index", user is not null && AdminAccess.IsAllowed(user) ? "Admin" : "Dashboard") ?? url.Content("~/");
 
-    /// <summary>Les admins arrivent dans leur espace ; les usagers conservent leur retour local (notamment OIDC).</summary>
-    public static string LocalOrHome(IUrlHelper url, string? returnUrl, ClaimsPrincipal? user = null) =>
-        user is not null && AdminAccess.IsAllowed(user) && !AdminAccess.HasUserSpace(user) ? Home(url, user) :
-        !string.IsNullOrEmpty(returnUrl) && url.IsLocalUrl(returnUrl) ? returnUrl : Home(url);
+    /// <summary>Les admins seuls reviennent à leur fiche après un changement de rôle. Les usagers conservent leur retour local.</summary>
+    public static string LocalOrHome(IUrlHelper url, string? returnUrl, ClaimsPrincipal? user = null)
+    {
+        var local = !string.IsNullOrEmpty(returnUrl) && url.IsLocalUrl(returnUrl);
+        if (user is not null && AdminAccess.IsAllowed(user) && !AdminAccess.HasUserSpace(user))
+        {
+            var id = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (local && id is not null && AdminUserAccess.IsAllowed(user)
+                && string.Equals(returnUrl, url.Action("Details", "AdminUsers", new { area = "", id }), StringComparison.OrdinalIgnoreCase))
+                return returnUrl!;
+            return Home(url, user);
+        }
+        return local ? returnUrl! : Home(url);
+    }
 }

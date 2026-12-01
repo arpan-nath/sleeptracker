@@ -19,6 +19,8 @@
 .st-audit .st-admin__table th,
 .st-audit .st-admin__table td { overflow-wrap: normal; word-break: normal; }
 .st-stats { min-width: 0; }
+.st-stats .invalid-feedback { color: var(--bs-danger-text-emphasis); }
+.st-stats [aria-invalid="true"] { border-color: var(--bs-danger-text-emphasis); }
 .st-stats__chart { position: relative; height: 18rem; }
 .st-stats__scroll { max-height: 28rem; overflow: auto; margin-top: .75rem; }
 .st-stats__scroll:focus-visible { outline: 2px solid var(--st-brand-strong); outline-offset: 2px; }

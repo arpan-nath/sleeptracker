@@ -1983,7 +1983,6 @@
   <data name="It will be able to manage every administration area and every administrator role, including Super administrator." xml:space="preserve"><value>Il pourra gérer toutes les sections de l’administration et tous les rôles d’administration, y compris Super administrateur.</value></data>
   <data name="This confirmation has expired or no longer matches the account. Check the details and confirm again." xml:space="preserve"><value>Cette confirmation a expiré ou ne correspond plus au compte. Vérifiez les informations et confirmez de nouveau.</value></data>
   <data name="It will be able to manage accounts and assign or remove the specialized administrator roles." xml:space="preserve"><value>Il pourra gérer les comptes et attribuer ou retirer les rôles d’administration spécialisés.</value></data>
-  <data name="It will no longer have access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Il n’aura plus accès à l’espace usager (suivi du sommeil, rapports, crédits).</value></data>
   <data name="Its open sessions will end and it must sign in again." xml:space="preserve"><value>Ses sessions ouvertes seront fermées et il devra se reconnecter.</value></data>
   <data name="The change is recorded." xml:space="preserve"><value>Le changement est journalisé.</value></data>
   <data name="Assign {0}" xml:space="preserve"><value>Attribuer {0}</value></data>
@@ -2110,4 +2109,14 @@
   <data name="Complete your personal profile before using sleep tracking. Your administrative access remains available." xml:space="preserve"><value>Complétez votre profil personnel avant d’utiliser le suivi du sommeil. Votre accès administratif reste disponible.</value></data>
   <data name="Current role of actor or affected account" xml:space="preserve"><value>Rôle actuel de l’auteur ou du compte concerné</value></data>
   <data name="No writer applications match these filters." xml:space="preserve"><value>Aucune candidature ne correspond à ces filtres.</value></data>
+  <data name="Enter a valid start date." xml:space="preserve"><value>Saisissez une date de début valide.</value></data>
+  <data name="Enter a valid end date." xml:space="preserve"><value>Saisissez une date de fin valide.</value></data>
+  <data name="The end date must be on or after the start date." xml:space="preserve"><value>La date de fin doit être égale ou postérieure à la date de début.</value></data>
+  <data name="Choose a valid grouping." xml:space="preserve"><value>Choisissez un regroupement valide.</value></data>
+  <data name="With daily grouping, choose a range of 367 days or less." xml:space="preserve"><value>Pour un regroupement par jour, choisissez une période de 367 jours ou moins.</value></data>
+  <data name="Choose a date range of 3,661 days or less." xml:space="preserve"><value>Choisissez une période de 3 661 jours ou moins.</value></data>
+  <data name="Remove the {0} role?" xml:space="preserve"><value>Retirer le rôle {0} ?</value></data>
+  <data name="Remove {0}" xml:space="preserve"><value>Retirer {0}</value></data>
+  <data name="Your browser sessions will end. Sign in again to return to this account page." xml:space="preserve"><value>Vos sessions de navigateur seront fermées. Reconnectez-vous pour revenir à cette fiche.</value></data>
+  <data name="It will keep access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Ce compte conservera l’accès à l’espace usager (suivi du sommeil, rapports, crédits).</value></data>
 </root>

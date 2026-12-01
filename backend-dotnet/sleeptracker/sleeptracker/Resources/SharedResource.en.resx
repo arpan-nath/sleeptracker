@@ -1983,7 +1983,6 @@
   <data name="It will be able to manage every administration area and every administrator role, including Super administrator." xml:space="preserve"><value>It will be able to manage every administration area and every administrator role, including Super administrator.</value></data>
   <data name="This confirmation has expired or no longer matches the account. Check the details and confirm again." xml:space="preserve"><value>This confirmation has expired or no longer matches the account. Check the details and confirm again.</value></data>
   <data name="It will be able to manage accounts and assign or remove the specialized administrator roles." xml:space="preserve"><value>It will be able to manage accounts and assign or remove the specialized administrator roles.</value></data>
-  <data name="It will no longer have access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>It will no longer have access to the user space (sleep tracking, reports, credits).</value></data>
   <data name="Its open sessions will end and it must sign in again." xml:space="preserve"><value>Its open sessions will end and it must sign in again.</value></data>
   <data name="The change is recorded." xml:space="preserve"><value>The change is recorded.</value></data>
   <data name="Assign {0}" xml:space="preserve"><value>Assign {0}</value></data>
@@ -2110,4 +2109,14 @@
   <data name="Complete your personal profile before using sleep tracking. Your administrative access remains available." xml:space="preserve"><value>Complete your personal profile before using sleep tracking. Your administrative access remains available.</value></data>
   <data name="Current role of actor or affected account" xml:space="preserve"><value>Current role of actor or affected account</value></data>
   <data name="No writer applications match these filters." xml:space="preserve"><value>No writer applications match these filters.</value></data>
+  <data name="Enter a valid start date." xml:space="preserve"><value>Enter a valid start date.</value></data>
+  <data name="Enter a valid end date." xml:space="preserve"><value>Enter a valid end date.</value></data>
+  <data name="The end date must be on or after the start date." xml:space="preserve"><value>The end date must be on or after the start date.</value></data>
+  <data name="Choose a valid grouping." xml:space="preserve"><value>Choose a valid grouping.</value></data>
+  <data name="With daily grouping, choose a range of 367 days or less." xml:space="preserve"><value>With daily grouping, choose a range of 367 days or less.</value></data>
+  <data name="Choose a date range of 3,661 days or less." xml:space="preserve"><value>Choose a date range of 3,661 days or less.</value></data>
+  <data name="Remove the {0} role?" xml:space="preserve"><value>Remove the {0} role?</value></data>
+  <data name="Remove {0}" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Your browser sessions will end. Sign in again to return to this account page." xml:space="preserve"><value>Your browser sessions will end. Sign in again to return to this account page.</value></data>
+  <data name="It will keep access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>It will keep access to the user space (sleep tracking, reports, credits).</value></data>
 </root>

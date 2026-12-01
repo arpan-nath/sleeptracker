@@ -13,6 +13,17 @@
         pending?.abort();
         version++;
     }
+
+    function showFieldErrors(parsed) {
+        status.textContent = '';
+        for (const error of form().querySelectorAll('[data-st-field-error]')) {
+            error.textContent = parsed.getElementById(error.id)?.textContent.trim() ?? '';
+            const field = form().elements.namedItem(error.dataset.stFieldError);
+            if (error.textContent) field.setAttribute('aria-invalid', 'true');
+            else field.removeAttribute('aria-invalid');
+        }
+    }
+
     async function update(url, historyMode = true) {
         cancel();
         const requestVersion = version;
@@ -21,11 +32,16 @@
         status.textContent = text.loading;
         try {
             const response = await fetch(url, { signal: pending.signal, credentials: 'same-origin' });
-            if (!response.ok || response.redirected) throw new Error('Navigation requise');
+            const invalid = response.status === 422 && form().hasAttribute('data-st-live-validation');
+            if ((!response.ok && !invalid) || response.redirected) throw new Error('Navigation requise');
             const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
             const next = parsed.querySelector('[data-st-live-results]');
             if (!next) throw new Error('Résultats absents');
             if (requestVersion !== version) return;
+            if (invalid) {
+                showFieldErrors(parsed);
+                return;
+            }
             const active = document.activeElement;
             const focusedId = region().contains(active) ? active.id : null;
             const selection = active instanceof HTMLInputElement && active.type === 'search'
@@ -53,14 +69,15 @@
         }
     }
     function search() {
-        if (!form().checkValidity()) return;
+        const validateOnServer = form().hasAttribute('data-st-live-validation');
+        if (!validateOnServer && !form().checkValidity()) return;
         const url = new URL(form().getAttribute('action') || location.href, location.href);
         const fields = new FormData(form());
         // Un filtre ne valide pas une recherche encore en cours de saisie.
         const draft = form().querySelector('input[type="search"]');
         if (draft) fields.set(draft.name, new URL(location.href).searchParams.get(draft.name) || '');
         for (const [key, value] of fields) {
-            if (value !== '' && key !== 'page') url.searchParams.set(key, value);
+            if ((value !== '' || validateOnServer) && key !== 'page') url.searchParams.set(key, value);
         }
         update(url);
     }
