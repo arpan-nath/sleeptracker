@@ -38,11 +38,23 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
     public DbSet<WriterApplication> WriterApplications => Set<WriterApplication>();
 
+    public DbSet<AccountActivityDay> AccountActivityDays => Set<AccountActivityDay>();
+    public DbSet<ArticleVisitDay> ArticleVisitDays => Set<ArticleVisitDay>();
+    public DbSet<SiteActivityCollection> SiteActivityCollections => Set<SiteActivityCollection>();
+
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<AccountActivityDay>(b =>
+        {
+            b.HasKey(a => new { a.Date, a.UserId });
+            b.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<ArticleVisitDay>().HasKey(a => new { a.Date, a.ArticleId });
+        // Les compteurs anonymes restent disponibles après suppression d'un article.
+        modelBuilder.Entity<SiteActivityCollection>().Property(a => a.Id).ValueGeneratedNever();
 
         ConfigureAppUser(modelBuilder);
         ConfigureUserPreference(modelBuilder);

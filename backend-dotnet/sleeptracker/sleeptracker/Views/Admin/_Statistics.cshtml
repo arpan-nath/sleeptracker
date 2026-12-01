@@ -1,0 +1,84 @@
+@using System.Globalization
+@using System.Text.Json
+@using sleeptracker.DTOs.Admin
+@model AdminStatisticsDto
+@{
+    string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var labels = new[] { "Registered accounts", "Completed reports", "Credits sold", "Active accounts", "Article views" };
+    var chart = JsonSerializer.Serialize(new {
+        labels = Model.Points.Select(p => p.Start.ToString("d", CultureInfo.CurrentCulture)),
+        names = labels.Select(k => Localizer[k].Value),
+        series = new object[] {
+            Model.Points.Select(p => (long?)p.Registrations), Model.Points.Select(p => (long?)p.Reports),
+            Model.Points.Select(p => (long?)p.Credits), Model.Points.Select(p => p.ActivityMeasured ? (long?)p.ActiveAccounts : null),
+            Model.Points.Select(p => p.ActivityMeasured ? (long?)p.ArticleViews : null)
+        }
+    });
+}
+<p data-st-live-status role="status" class="st-admin__count"></p>
+<section data-st-live-results class="st-admin__section-block st-stats" aria-labelledby="admin-stats-title">
+    <h2 id="admin-stats-title" class="st-admin__h2">@Localizer["Activity by period"]</h2>
+    <p class="st-admin__intro">@Localizer["Dates use UTC. Weeks start on Monday. The first and last periods may be partial."]</p>
+    <form data-st-live-filter asp-controller="Admin" asp-action="Index" method="get" class="row g-3 mb-3">
+        <div class="col-12 col-sm-4">
+            <label class="form-label" for="stats-from">@Localizer["From"]</label>
+            <input id="stats-from" class="form-control" type="date" name="from" value="@Iso(Model.From)" required />
+        </div>
+        <div class="col-12 col-sm-4">
+            <label class="form-label" for="stats-to">@Localizer["To"]</label>
+            <input id="stats-to" class="form-control" type="date" name="to" value="@Iso(Model.To)" required />
+        </div>
+        <div class="col-12 col-sm-4">
+            <label class="form-label" for="stats-period">@Localizer["Group by"]</label>
+            <select id="stats-period" class="form-select" name="period">
+                @foreach (var period in Enum.GetValues<StatisticsPeriod>())
+                { <option value="@period" selected="@(Model.Period == period)">@Localizer["StatisticsPeriod." + period]</option> }
+            </select>
+        </div>
+        <div class="col-12"><button class="btn btn-st" type="submit">@Localizer["Apply filters"]</button></div>
+        <p class="st-admin__count">@Localizer["Select up to 10 years, or up to 367 days with daily grouping."]</p>
+    </form>
+    <details class="mb-3 st-stats__method"><summary>@Localizer["About these figures"]</summary>
+    @if (Model.CollectionStartedAt is { } started)
+    {
+        <p class="st-admin__count">@Localizer["Account activity and article views have been collected since {0} UTC. Earlier periods are unavailable; overlapping periods are partial.", started.ToString("g")]</p>
+    }
+    else { <p class="st-admin__count">@Localizer["Account activity and article view collection has not started yet."]</p> }
+    <p class="st-admin__count">@Localizer["Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors."]</p>
+    <p class="st-admin__count">@Localizer["Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded."]</p>
+    </details>
+    <div class="st-admin__card p-3">
+        <label class="form-label" for="stats-metric">@Localizer["Chart metric"]</label>
+        <select id="stats-metric" class="form-select" data-st-stats-metric>
+            @for (var i = 0; i < labels.Length; i++) { <option value="@i">@Localizer[labels[i]]</option> }
+        </select>
+        <div class="st-stats__chart mt-3"><canvas data-st-stats-chart role="img" aria-label="@Localizer["Activity chart. All values are available in the table below."]"></canvas></div>
+        <p class="st-admin__count">@Localizer["Distinct active accounts in this selection"]:
+            <strong>@(Model.Points.Any(p => p.ActivityMeasured) ? Model.ActiveAccounts.ToString("N0") : "—")</strong>
+        </p>
+    </div>
+    <details class="mt-3" open>
+        <summary>@Localizer["Data table"]</summary>
+        <div class="st-stats__scroll" role="region" aria-label="@Localizer["Activity by period"]" tabindex="0">
+            <table class="st-stats__table">
+                <caption class="visually-hidden">@Localizer["Activity by period"]</caption>
+                <thead><tr><th scope="col">@Localizer["Period start"]</th>@foreach(var label in labels) { <th scope="col">@Localizer[label]</th> }</tr></thead>
+                <tbody>
+                    @foreach(var point in Model.Points)
+                    {
+                        <tr><th scope="row">@point.Start.ToString("d")</th><td>@point.Registrations.ToString("N0")</td><td>@point.Reports.ToString("N0")</td><td>@point.Credits.ToString("N0")</td><td>@(point.ActivityMeasured ? point.ActiveAccounts.ToString("N0") : "—")</td><td>@(point.ActivityMeasured ? point.ArticleViews.ToString("N0") : "—")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </details>
+    <h3 class="st-admin__h2 mt-4">@Localizer["Most viewed articles in this selection"]</h3>
+    @if (Model.Articles.Count == 0) { <p>@Localizer["No article views recorded in this selection."]</p> }
+    else
+    {
+        <ol class="st-stats__articles">
+            @foreach(var article in Model.Articles) { <li><span>@(article.Title ?? Localizer["Deleted article"].Value)</span> <strong>@Localizer["{0} views", article.Views.ToString("N0")]</strong></li> }
+        </ol>
+    }
+    <script type="application/json" id="st-admin-stats-data">@Html.Raw(chart)</script>
+</section>

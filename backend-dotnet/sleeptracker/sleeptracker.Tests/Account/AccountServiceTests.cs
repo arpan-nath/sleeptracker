@@ -68,6 +68,8 @@ public sealed class AccountServiceTests : IDisposable
         Assert.False(await check.HabitEntries.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.SleepScores.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.Reports.AnyAsync(e => e.UserId == "alice"));
+        Assert.False(await check.AccountActivityDays.AnyAsync(a => a.UserId == "alice"));
+        Assert.True(await check.AccountActivityDays.AnyAsync(a => a.UserId == "bob"));
         Assert.False(await check.UserPreferences.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.ArticleComments.AnyAsync(e => e.UserId == "alice"));
         Assert.False(await check.EquipmentLikes.AnyAsync(e => e.UserId == "alice"));
@@ -126,7 +128,7 @@ public sealed class AccountServiceTests : IDisposable
         var json = JsonDocument.Parse(file.Content).RootElement;
         Assert.Equal("alice@test.local", json.GetProperty("account").GetProperty("email").GetString());
         foreach (var section in new[] { "sleepEntries", "habitEntries", "sleepScores", "reports", "creditTransactions",
-                     "orders", "articleComments", "articleLikes", "equipmentComments", "equipmentLikes" })
+                     "activityDays", "orders", "articleComments", "articleLikes", "equipmentComments", "equipmentLikes" })
             Assert.True(json.GetProperty(section).GetArrayLength() >= 1, section);
         Assert.Equal("fr", json.GetProperty("preferences").GetProperty("preferredLanguage").GetString());
         Assert.Equal(82, json.GetProperty("reports")[0].GetProperty("scores").GetProperty("averageScore").GetInt32());
@@ -230,6 +232,7 @@ public sealed class AccountServiceTests : IDisposable
         db.ArticleComments.Add(new ArticleComment { UserId = userId, ArticleId = article, Content = $"commentaire de {userId}", CreatedAt = Now });
         db.ArticleLikes.Add(new ArticleLike { UserId = userId, ArticleId = article, CreatedAt = Now });
         db.EquipmentComments.Add(new EquipmentComment { UserId = userId, EquipmentId = equipment, Content = "Bien", CreatedAt = Now });
+        db.AccountActivityDays.Add(new() { UserId = userId, Date = DateOnly.FromDateTime(Now) });
         db.EquipmentLikes.Add(new EquipmentLike { UserId = userId, EquipmentId = equipment, CreatedAt = Now });
         await db.SaveChangesAsync();
         return pdf;

@@ -218,6 +218,8 @@ builder.Services.AddOptions<WriterApplicationOptions>().BindConfiguration(Writer
 builder.Services.AddScoped<IWriterApplicationService, WriterApplicationService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
+builder.Services.AddScoped<SiteActivityRecorder>();
+builder.Services.AddScoped<AdminStatisticsService>();
 builder.Services.AddScoped<IAdminAccountCreationService, AdminAccountCreationService>();
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
 builder.Services.AddScoped<IStripeCheckoutGateway, StripeCheckoutGateway>();
@@ -317,6 +319,7 @@ app.UseMiddleware<AdminSpaceMiddleware>();
 // Après la séparation admin (403 pour un admin), mais avant que MVC ne lise le formulaire multipart
 app.UseMiddleware<WriterUploadLimitMiddleware>();
 app.UseAuthorization();
+app.UseMiddleware<SiteActivityMiddleware>();
 
 app.MapStaticAssets();
 

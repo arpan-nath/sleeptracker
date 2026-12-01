@@ -43,6 +43,15 @@
     </div>
 </div>
 
+@if (Model.Statistics is { } statistics)
+{
+    <partial name="_Statistics" model="statistics" />
+}
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
+    <script src="~/js/admin-statistics.js" asp-append-version="true" defer></script>
+}
+
 @if (hasQueues && q is not null)
 {
     <section class="st-admin__section-block" aria-labelledby="admin-queues-heading">
@@ -101,7 +110,7 @@
             }
             else
             {
-                <table class="st-admin__table" role="table">
+                <table class="st-admin__table st-audit__table" role="table">
                     <thead role="rowgroup"><tr role="row">
                         <th role="columnheader" scope="col">@Localizer["Date (UTC)"]</th>
                         <th role="columnheader" scope="col">@Localizer["Action"]</th>

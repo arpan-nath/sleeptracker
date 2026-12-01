@@ -65,3 +65,15 @@ La liste des comptes combine courriel, rôle et statut avant la pagination. Un c
 Les succès sont tracés pour les connexions (mot de passe, 2FA, récupération), déconnexions, créations/modifications/suppressions de contenu, soumissions et décisions éditoriales, achats confirmés, génération de PDF, accès au PDF et envois de rapport réussis. Les changements métier et leur trace sont atomiques dans la base ; l’envoi SMTP reste une opération externe (une interruption entre envoi et trace peut laisser un envoi non tracé). Un accès au PDF atteste la remise du fichier au contrôleur, pas son enregistrement sur le disque du destinataire.
 
 Le journal ne copie ni mots de passe, ni codes 2FA, ni corps d’article, ni scores/recommandations de sommeil, ni adresse IP. Les catégories et les permissions de consultation existantes restent appliquées : journal complet pour SuperAdmin/GestionnaireAdministrateur, gestion des utilisateurs pour AdminUtilisateur. La journalisation ne reconstitue pas les actions antérieures à son activation.
+
+### Statistiques par période (#78)
+
+La vue d’ensemble conserve les totaux historiques et ajoute une sélection de dates UTC, regroupée par jour, semaine (lundi), mois ou année. La plage est limitée à 3661 jours, ou 367 jours en mode quotidien. Le graphique permet de choisir l’indicateur ; son tableau reste disponible sans Chart.js et se consulte au clavier sur petit écran.
+
+- Inscriptions : date de création des comptes encore présents. La suppression d’un compte retire aussi cette inscription des agrégats.
+- Rapports terminés : seuls les rapports avec un PDF sont comptés, à la date de demande du rapport (la date de fin de génération n’était pas stockée).
+- Crédits vendus : transactions Purchase confirmées, jamais les crédits gratuits ni les commandes en attente.
+- Comptes actifs : comptes authentifiés distincts ayant effectué un GET réussi sur une page MVC ou une API, administrateurs compris. Les fichiers statiques, requêtes anonymes et échecs sont exclus. Un compte n’est compté qu’une fois par période ; le total de la sélection n’est pas la somme des jours. Les jours sont exportables avec les données personnelles et supprimés en cascade avec le compte.
+- Consultations d’articles : GET réussis sur les détails d’articles publiés, y compris visiteurs anonymes et rechargements. Ce ne sont pas des visiteurs uniques ; les robots ne sont pas distingués. Les dix articles les plus consultés apparaissent dans la sélection. Les compteurs anonymes subsistent après suppression d’un article.
+
+La migration `StatistiquesActiviteQuotidienne` crée les tables dédiées. La première collecte mémorise sa date d’activation ; les cellules antérieures affichent « — », et les périodes recoupant cette date sont partielles. Aucune reconstitution des visites passées. Une panne de collecte est journalisée techniquement et peut créer un sous-comptage : elle ne bloque pas la consultation du site. Le suivi ne stocke aucune IP ni association entre un lecteur et un article.

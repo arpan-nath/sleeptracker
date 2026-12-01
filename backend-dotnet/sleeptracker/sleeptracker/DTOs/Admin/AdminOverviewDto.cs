@@ -15,4 +15,5 @@ public sealed record AdminOverviewDto(
     long SoldCredits,
     AdminOverviewQueuesDto? Queues = null,
     IReadOnlyList<AdminAuditEntryDto>? RecentAudit = null,
-    bool CanViewAudit = false);
+    bool CanViewAudit = false,
+    AdminStatisticsDto? Statistics = null);

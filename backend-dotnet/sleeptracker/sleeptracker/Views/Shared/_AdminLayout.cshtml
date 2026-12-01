@@ -56,6 +56,11 @@
     </div>
 </div>
 @section Scripts {
+    <script type="application/json" id="st-admin-filter-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        loading = Localizer["Updating results…"].Value,
+        done = Localizer["Results updated."].Value,
+        error = Localizer["Unable to update results. Submit the form to retry."].Value
+    }))</script>
     <script src="~/js/admin-filters.js" asp-append-version="true" defer></script>
     <script>
         // Barre d'onglets défilante (téléphone) : garder l'onglet courant visible, sans toucher au focus ni au défilement vertical

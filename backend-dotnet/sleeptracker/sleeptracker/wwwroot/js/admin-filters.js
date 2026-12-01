@@ -6,6 +6,7 @@
     const region = () => document.querySelector('[data-st-live-results]');
     const form = () => document.querySelector('[data-st-live-filter]');
     if (!form() || !region()) return;
+    const text = JSON.parse(document.getElementById('st-admin-filter-text').textContent);
 
     function cancel() {
         clearTimeout(timer);
@@ -17,7 +18,7 @@
         const requestVersion = version;
         pending = new AbortController();
         region().setAttribute('aria-busy', 'true');
-        status.textContent = status.dataset.stLoading;
+        status.textContent = text.loading;
         try {
             const response = await fetch(url, { signal: pending.signal, credentials: 'same-origin' });
             if (!response.ok || response.redirected) throw new Error('Navigation requise');
@@ -30,21 +31,23 @@
             const selection = active instanceof HTMLInputElement && active.type === 'search'
                 ? [active.selectionStart, active.selectionEnd] : null;
             region().replaceWith(next);
+            document.dispatchEvent(new Event('st:results-updated'));
             const focused = focusedId && document.getElementById(focusedId);
             if (focused) {
                 focused.focus({ preventScroll: true });
                 if (selection) focused.setSelectionRange(...selection);
             }
             if (historyMode) history.replaceState(null, '', response.url);
-            status.textContent = status.dataset.stDone;
+            status.textContent = text.done;
         } catch (error) {
             if (error.name !== 'AbortError' && requestVersion === version)
-                status.textContent = status.dataset.stError;
+                status.textContent = text.error;
         } finally {
             if (requestVersion === version) region().removeAttribute('aria-busy');
         }
     }
     function search() {
+        if (!form().checkValidity()) return;
         const url = new URL(form().action, location.href);
         for (const [key, value] of new FormData(form())) {
             if (value !== '' && key !== 'page') url.searchParams.set(key, value);

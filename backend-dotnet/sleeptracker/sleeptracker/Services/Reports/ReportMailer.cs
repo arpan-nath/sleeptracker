@@ -65,7 +65,13 @@ public sealed class ReportMailer(
             if (status == EmailSendStatus.Sent)
             {
                 AuditTrail.Add(db, userId, AuditAction.SendReportByEmail, AuditCategory.Report, new { ReportId = reportId });
-                await db.SaveChangesAsync(cancellationToken);
+                try { await db.SaveChangesAsync(cancellationToken); }
+                catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException or OperationCanceledException)
+                {
+                    // Le courriel est déjà envoyé : un échec de trace ne doit pas provoquer un nouvel envoi.
+                    db.ChangeTracker.Clear();
+                    logger.LogWarning("Rapport {ReportId} envoyé, mais trace d’audit indisponible ({Type}).", reportId, ex.GetType().Name);
+                }
                 logger.LogInformation("Rapport {ReportId} envoyé par courriel.", reportId);
             }
             else

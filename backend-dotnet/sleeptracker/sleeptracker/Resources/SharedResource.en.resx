@@ -2072,4 +2072,30 @@
   <data name="AuditAction.SubmitArticle" xml:space="preserve"><value>Article submitted</value></data>
   <data name="AuditAction.RejectArticle" xml:space="preserve"><value>Article rejected</value></data>
   <data name="Item #{0}" xml:space="preserve"><value>Item #{0}</value></data>
+  <data name="Completed reports" xml:space="preserve"><value>Completed reports</value></data>
+  <data name="Active accounts" xml:space="preserve"><value>Active accounts</value></data>
+  <data name="Article views" xml:space="preserve"><value>Article views</value></data>
+  <data name="Activity by period" xml:space="preserve"><value>Activity by period</value></data>
+  <data name="Dates use UTC. Weeks start on Monday. The first and last periods may be partial." xml:space="preserve"><value>Dates use UTC. Weeks start on Monday. The first and last periods may be partial.</value></data>
+  <data name="Group by" xml:space="preserve"><value>Group by</value></data>
+  <data name="StatisticsPeriod.Day" xml:space="preserve"><value>Day</value></data>
+  <data name="StatisticsPeriod.Week" xml:space="preserve"><value>Week</value></data>
+  <data name="StatisticsPeriod.Month" xml:space="preserve"><value>Month</value></data>
+  <data name="StatisticsPeriod.Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Select up to 10 years, or up to 367 days with daily grouping." xml:space="preserve"><value>Select up to 10 years, or up to 367 days with daily grouping.</value></data>
+  <data name="Account activity and article views have been collected since {0} UTC. Earlier periods are unavailable; overlapping periods are partial." xml:space="preserve"><value>Account activity and article views have been collected since {0} UTC. Earlier periods are unavailable; overlapping periods are partial.</value></data>
+  <data name="Account activity and article view collection has not started yet." xml:space="preserve"><value>Account activity and article view collection has not started yet.</value></data>
+  <data name="Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors." xml:space="preserve"><value>Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors.</value></data>
+  <data name="Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded." xml:space="preserve"><value>Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded.</value></data>
+  <data name="Chart metric" xml:space="preserve"><value>Chart metric</value></data>
+  <data name="Activity chart. All values are available in the table below." xml:space="preserve"><value>Activity chart. All values are available in the table below.</value></data>
+  <data name="Distinct active accounts in this selection" xml:space="preserve"><value>Distinct active accounts in this selection</value></data>
+  <data name="Data table" xml:space="preserve"><value>Data table</value></data>
+  <data name="Period start" xml:space="preserve"><value>Period start</value></data>
+  <data name="Most viewed articles in this selection" xml:space="preserve"><value>Most viewed articles in this selection</value></data>
+  <data name="No article views recorded in this selection." xml:space="preserve"><value>No article views recorded in this selection.</value></data>
+  <data name="Deleted article" xml:space="preserve"><value>Deleted article</value></data>
+  <data name="{0} views" xml:space="preserve"><value>{0} views</value></data>
+  <data name="About these figures" xml:space="preserve"><value>About these figures</value></data>
+  <data name="Successful sign-ins and sign-outs, account and content changes, report and purchase operations, and days of authenticated activity. Article view counters are anonymous." xml:space="preserve"><value>Successful sign-ins and sign-outs, account and content changes, report and purchase operations, and days of authenticated activity. Article view counters are anonymous.</value></data>
 </root>

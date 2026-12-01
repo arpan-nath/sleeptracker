@@ -14,7 +14,7 @@
     {
         <p><a class="btn btn-st" asp-action="New">@Localizer["Create account"]</a></p>
     }
-    <p data-st-live-status role="status" class="st-admin__count" data-st-loading="@Localizer["Updating results…"]" data-st-done="@Localizer["Results updated."]" data-st-error="@Localizer["Unable to update results. Submit the form to retry."]"></p>
+    <p data-st-live-status role="status" class="st-admin__count"></p>
     <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Manage users"]">
         <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar" role="search">
             <label class="visually-hidden" for="user-search">@Localizer["Search by email"]</label>

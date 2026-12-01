@@ -2072,4 +2072,30 @@
   <data name="AuditAction.SubmitArticle" xml:space="preserve"><value>Artículo enviado</value></data>
   <data name="AuditAction.RejectArticle" xml:space="preserve"><value>Artículo rechazado</value></data>
   <data name="Item #{0}" xml:space="preserve"><value>Elemento n.º {0}</value></data>
+  <data name="Completed reports" xml:space="preserve"><value>Informes completados</value></data>
+  <data name="Active accounts" xml:space="preserve"><value>Cuentas activas</value></data>
+  <data name="Article views" xml:space="preserve"><value>Consultas de artículos</value></data>
+  <data name="Activity by period" xml:space="preserve"><value>Actividad por período</value></data>
+  <data name="Dates use UTC. Weeks start on Monday. The first and last periods may be partial." xml:space="preserve"><value>Fechas en UTC. Las semanas empiezan el lunes. El primer y último período pueden ser parciales.</value></data>
+  <data name="Group by" xml:space="preserve"><value>Agrupar por</value></data>
+  <data name="StatisticsPeriod.Day" xml:space="preserve"><value>Día</value></data>
+  <data name="StatisticsPeriod.Week" xml:space="preserve"><value>Semana</value></data>
+  <data name="StatisticsPeriod.Month" xml:space="preserve"><value>Mes</value></data>
+  <data name="StatisticsPeriod.Year" xml:space="preserve"><value>Año</value></data>
+  <data name="Select up to 10 years, or up to 367 days with daily grouping." xml:space="preserve"><value>Selecciona hasta 10 años, o hasta 367 días con agrupación diaria.</value></data>
+  <data name="Account activity and article views have been collected since {0} UTC. Earlier periods are unavailable; overlapping periods are partial." xml:space="preserve"><value>La actividad de cuentas y las consultas de artículos se recopilan desde {0} UTC. Los períodos anteriores no están disponibles; los períodos que incluyen esta fecha son parciales.</value></data>
+  <data name="Account activity and article view collection has not started yet." xml:space="preserve"><value>La recopilación de actividad de cuentas y consultas de artículos aún no ha comenzado.</value></data>
+  <data name="Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors." xml:space="preserve"><value>Las cuentas activas son cuentas autenticadas distintas que han usado una página o API. Las consultas de artículos incluyen visitas anónimas y recargas; no son visitantes únicos.</value></data>
+  <data name="Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded." xml:space="preserve"><value>Las inscripciones cuentan las cuentas aún conservadas. Los informes completados se agrupan por fecha de solicitud. Se excluyen los créditos gratuitos.</value></data>
+  <data name="Chart metric" xml:space="preserve"><value>Indicador del gráfico</value></data>
+  <data name="Activity chart. All values are available in the table below." xml:space="preserve"><value>Gráfico de actividad. Todos los valores están disponibles en la tabla siguiente.</value></data>
+  <data name="Distinct active accounts in this selection" xml:space="preserve"><value>Cuentas activas distintas en esta selección</value></data>
+  <data name="Data table" xml:space="preserve"><value>Tabla de datos</value></data>
+  <data name="Period start" xml:space="preserve"><value>Inicio del período</value></data>
+  <data name="Most viewed articles in this selection" xml:space="preserve"><value>Artículos más consultados en esta selección</value></data>
+  <data name="No article views recorded in this selection." xml:space="preserve"><value>No hay consultas de artículos registradas en esta selección.</value></data>
+  <data name="Deleted article" xml:space="preserve"><value>Artículo eliminado</value></data>
+  <data name="{0} views" xml:space="preserve"><value>{0} consultas</value></data>
+  <data name="About these figures" xml:space="preserve"><value>Acerca de estas cifras</value></data>
+  <data name="Successful sign-ins and sign-outs, account and content changes, report and purchase operations, and days of authenticated activity. Article view counters are anonymous." xml:space="preserve"><value>Inicios y cierres de sesión correctos, cambios de cuentas y contenido, operaciones de informes y compras, y días de actividad autenticada. Los contadores de consultas de artículos son anónimos.</value></data>
 </root>

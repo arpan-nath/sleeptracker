@@ -29,7 +29,7 @@
             ? "Review user and administration activity recorded across SleepTrack."
             : "Review user account activity recorded across SleepTrack."]</p>
     </header>
-    <p data-st-live-status role="status" class="st-admin__count" data-st-loading="@Localizer["Updating results…"]" data-st-done="@Localizer["Results updated."]" data-st-error="@Localizer["Unable to update results. Submit the form to retry."]"></p>
+    <p data-st-live-status role="status" class="st-admin__count"></p>
     <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Audit log"]">
         <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar" role="search">
             <label class="visually-hidden" for="audit-search">@Localizer["Search by email"]</label>
@@ -72,7 +72,7 @@
         }
         else
         {
-            <table class="st-admin__table" role="table">
+            <table class="st-admin__table st-audit__table" role="table">
                 <thead role="rowgroup"><tr role="row">
                     <th role="columnheader" scope="col">@Localizer["Date (UTC)"]</th>
                     <th role="columnheader" scope="col">@Localizer["Action"]</th>
