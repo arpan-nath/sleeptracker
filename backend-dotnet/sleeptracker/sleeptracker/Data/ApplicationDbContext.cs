@@ -100,15 +100,13 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         var entity = modelBuilder.Entity<AppUser>();
 
         entity.Property(x => x.Timezone)
-            .HasMaxLength(100)
-            .IsRequired();
+            .HasMaxLength(100);
 
         entity.Property(x => x.TargetSleepHours)
             .HasPrecision(4, 2);
 
         entity.Property(x => x.Goal)
-            .HasMaxLength(500)
-            .IsRequired();
+            .HasMaxLength(500);
 
         entity.Property(x => x.Status)
             .HasConversion<int>();

@@ -56,6 +56,12 @@ L'ajout d'un rôle admin à un usager conserve son historique et son rôle User.
 
 Le formulaire reprend les champs du modèle de compte existant et un mot de passe initial choisi par l'admin, à transmettre hors de l'application par un canal sûr. Aucun courriel automatique et aucune attestation de consentement de l'usager ne sont créés à sa place. La session du créateur reste ouverte. Création Identity, rôles, préférences, crédits et journal sont atomiques. Les rôles autorisés sont relus en base dans la transaction ; la liste affichée par le navigateur n'est jamais une autorisation. Le journal ne garde que les rôles attribués, jamais les mots de passe.
 
+Les champs date de naissance, fuseau horaire, objectif de sommeil et objectif personnel sont affichés et exigés seulement si `User` ou `Redacteur` est sélectionné. Pour un compte exclusivement administratif, ils sont masqués et désactivés ; le serveur ignore aussi toute valeur envoyée pour ces champs et stocke `NULL`. La langue reste disponible pour tous les comptes. L’inscription publique conserve ses validations obligatoires.
+
+Si un rôle personnel est ajouté plus tard à un admin sans profil, ses pages usager le dirigent vers la complétion du profil ; les API usager répondent `403` avec le code `profile_incomplete` et l’adresse du formulaire. Son administration et la sécurité de son compte restent accessibles. Après sauvegarde du profil, le suivi du sommeil devient accessible.
+
+La migration `ProfilPersonnelFacultatifAdmin` rend ces quatre colonnes facultatives sans effacer les profils existants. Son retour arrière est refusé tant que des profils incomplets existent, pour éviter d’inventer des données personnelles.
+
 ### Recherche et filtres immédiats (#78)
 
 La liste des comptes combine courriel, rôle et statut avant la pagination. Un compte cumulant plusieurs rôles apparaît dans chaque filtre correspondant. La recherche par courriel attend le bouton Rechercher ou Entrée ; les sélections de rôle/statut sont immédiates. Le journal utilise le même comportement pour ses filtres existants. Les paramètres restent dans l’URL, la pagination les conserve, et les réponses obsolètes sont annulées. Le formulaire classique reste disponible sans JavaScript ou en cas d’erreur réseau.

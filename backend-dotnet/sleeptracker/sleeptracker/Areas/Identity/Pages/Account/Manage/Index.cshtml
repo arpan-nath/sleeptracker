@@ -24,6 +24,10 @@
     <h2 class="st-account__card-title" id="st-profile-title">@Localizer["Profile"]</h2>
     <p class="st-auth__text">@Localizer["Your sleep goal is used to score the duration of your nights; your time zone sets the date of each day."]</p>
 
+    @if (Model.NeedsPersonalProfile)
+    {
+        <p class="st-status" role="status">@Localizer["Complete your personal profile before using sleep tracking. Your administrative access remains available."]</p>
+    }
     @if (Model.Status == "profile-saved")
     {
         <p class="st-status" role="status">@Localizer["Your profile has been saved."]</p>

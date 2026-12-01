@@ -48,6 +48,8 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
         // Ne jamais prendre les rôles autorisés dans le formulaire.
         form.AllowedRoles=await creation.AllowedRolesAsync(ActorId,ct);
         if(form.AllowedRoles.Count==0) return Forbid();
+        if (!form.Roles.Contains("User") && !form.Roles.Contains("Redacteur"))
+            foreach (var field in new[] { "DateOfBirth", "Timezone", "TargetSleepHours", "Goal" }) ModelState.Remove(field);
         if(ModelState.IsValid)
         {
             var result=await creation.CreateAsync(ActorId,new(form.Command(),form.Roles),ct);

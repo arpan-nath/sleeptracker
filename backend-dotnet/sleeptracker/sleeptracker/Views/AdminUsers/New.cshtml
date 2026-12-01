@@ -1,6 +1,7 @@
 @model sleeptracker.Models.ViewModels.Admin.AdminAccountForm
 @using sleeptracker.Services.Identity
 @{
+    var personal = Model.Roles.Contains("User") || Model.Roles.Contains("Redacteur");
     Layout = "_AdminLayout";
     ViewData["Title"] = Localizer["Create account"].Value;
     string? Error(string key) => ViewData.ModelState.TryGetValue(key, out var state) && state.Errors.Count > 0
@@ -17,6 +18,19 @@
         <div class="st-status st-status--error mb-3" role="alert">@Localizer["Your account was not created. Check the fields marked below."]</div>
     }
     <div class="row g-3">
+        <fieldset class="col-12" aria-describedby="error-Roles">
+            <legend class="fs-6">@Localizer["Roles"]</legend>
+            <p class="st-admin__intro">@Localizer["Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions."]</p>
+            <div class="d-flex flex-wrap gap-3 mt-2">
+            @foreach(var role in Model.AllowedRoles)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" data-st-account-role name="Roles" value="@role" id="role-@role" checked="@Model.Roles.Contains(role)" />
+                    <label class="form-check-label" for="role-@role">@Localizer[role]</label>
+                </div>
+            }
+            </div><p class="st-error" id="error-Roles">@Error("Roles")</p>
+        </fieldset>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Email">@Localizer["Email address"]</label>
             <input class="form-control" asp-for="Email" type="email" autocomplete="off" aria-describedby="error-Email" aria-invalid="@(Error("Email") is not null ? "true" : "false")" />
@@ -32,6 +46,11 @@
             <input class="form-control" asp-for="ConfirmPassword" type="password" autocomplete="new-password" aria-describedby="error-ConfirmPassword" aria-invalid="@(Error("ConfirmPassword") is not null ? "true" : "false")" />
             <p class="st-error" id="error-ConfirmPassword">@Error("ConfirmPassword")</p>
         </div>
+        <div class="col-12">
+            <p class="st-admin__hint mb-3">@Localizer["Personal fields are required only for User or Writer roles. Administrative accounts do not need a sleep profile."]</p>
+            <fieldset data-st-personal-profile hidden="@(!personal)" disabled="@(!personal)">
+                <legend class="fs-6">@Localizer["Personal profile"]</legend>
+                <div class="row g-3">
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="DateOfBirth">@Localizer["Date of birth"]</label>
             <input class="form-control" asp-for="DateOfBirth" type="date" autocomplete="off" aria-describedby="error-DateOfBirth" aria-invalid="@(Error("DateOfBirth") is not null ? "true" : "false")" />
@@ -53,25 +72,16 @@
             <label class="form-label" asp-for="Goal">@Localizer["Personal goal"]</label>
             <textarea class="form-control" asp-for="Goal" maxlength="500" rows="2" aria-describedby="error-Goal"></textarea><p class="st-error" id="error-Goal">@Error("Goal")</p>
         </div>
+                </div>
+            </fieldset>
+        </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="PreferredLanguage">@Localizer["Language"]</label>
             <select class="form-select" asp-for="PreferredLanguage">
                 <option value="fr">Français</option><option value="en">English</option><option value="es">Español</option>
             </select>
         </div>
-        <fieldset class="col-12" aria-describedby="error-Roles">
-            <legend class="fs-6">@Localizer["Roles"]</legend>
-            <p class="st-admin__intro">@Localizer["Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions."]</p>
-            <div class="d-flex flex-wrap gap-3 mt-2">
-            @foreach(var role in Model.AllowedRoles)
-            {
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="Roles" value="@role" id="role-@role" checked="@Model.Roles.Contains(role)" />
-                    <label class="form-check-label" for="role-@role">@Localizer[role]</label>
-                </div>
-            }
-            </div><p class="st-error" id="error-Roles">@Error("Roles")</p>
-        </fieldset>
+
     </div>
     <div class="d-flex flex-wrap gap-2 mt-4">
         <button type="submit" class="btn btn-st">@Localizer["Create account"]</button>
@@ -79,3 +89,7 @@
     </div>
 </form>
 </section>
+
+@section Scripts {
+    <script src="~/js/admin-account-form.js" asp-append-version="true" defer></script>
+}

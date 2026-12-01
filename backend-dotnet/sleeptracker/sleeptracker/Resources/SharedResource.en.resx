@@ -2105,4 +2105,7 @@
   <data name="No results match these filters." xml:space="preserve"><value>No results match these filters.</value></data>
   <data name="{0} results" xml:space="preserve"><value>{0} results</value></data>
   <data name="All types" xml:space="preserve"><value>All types</value></data>
+  <data name="Personal profile" xml:space="preserve"><value>Personal profile</value></data>
+  <data name="Personal fields are required only for User or Writer roles. Administrative accounts do not need a sleep profile." xml:space="preserve"><value>Personal fields are required only for User or Writer roles. Administrative accounts do not need a sleep profile.</value></data>
+  <data name="Complete your personal profile before using sleep tracking. Your administrative access remains available." xml:space="preserve"><value>Complete your personal profile before using sleep tracking. Your administrative access remains available.</value></data>
 </root>

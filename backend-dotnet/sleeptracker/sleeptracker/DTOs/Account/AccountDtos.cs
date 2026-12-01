@@ -9,7 +9,7 @@ public static class AccountLanguages
 }
 
 public sealed record ProfileDto(
-    string Email, DateOnly DateOfBirth, string Timezone, decimal TargetSleepHours, string Goal, string PreferredLanguage);
+    string Email, DateOnly? DateOfBirth, string? Timezone, decimal? TargetSleepHours, string? Goal, string PreferredLanguage);
 
 public sealed record UpdateProfileCommand(
     DateOnly? DateOfBirth, string? Timezone, decimal? TargetSleepHours, string? Goal, string? PreferredLanguage);

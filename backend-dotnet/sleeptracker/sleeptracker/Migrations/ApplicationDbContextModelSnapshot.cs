@@ -185,7 +185,7 @@ namespace sleeptracker.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateOnly>("DateOfBirth")
+                    b.Property<DateOnly?>("DateOfBirth")
                         .HasColumnType("date");
 
                     b.Property<string>("Email")
@@ -196,7 +196,6 @@ namespace sleeptracker.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Goal")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -232,12 +231,11 @@ namespace sleeptracker.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("TargetSleepHours")
+                    b.Property<decimal?>("TargetSleepHours")
                         .HasPrecision(4, 2)
                         .HasColumnType("decimal(4,2)");
 
                     b.Property<string>("Timezone")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 

@@ -36,12 +36,13 @@ public sealed class AdminAccountCreationService(ApplicationDbContext db, UserMan
                 if(allowed.Count==0 || command.Roles.Any(r=>!allowed.Contains(r))) return new AdminAccountCreationResult(null,true,[]);
                 var roles=command.Roles.Distinct(StringComparer.Ordinal).ToArray();
                 if(roles.Length==0) return new(null,false,[new("Roles","required","Select at least one role.")]);
+                var personal = roles.Contains("User") || roles.Contains("Redacteur");
                 var c=command.Account with {Email=command.Account.Email?.Trim() ?? "",Goal=command.Account.Goal?.Trim() ?? ""};
                 var now=time.GetUtcNow().UtcDateTime;
-                var errors=RegistrationService.Validate(c,DateOnly.FromDateTime(now),requireConsent:false);
+                var errors=RegistrationService.Validate(c,DateOnly.FromDateTime(now),requireConsent:false,requirePersonalProfile:personal);
                 if(errors.Count>0) return new(null,false,errors);
-                var user=new AppUser {UserName=c.Email,Email=c.Email,DateOfBirth=c.DateOfBirth!.Value,Timezone=c.Timezone,
-                    TargetSleepHours=c.TargetSleepHours!.Value,Goal=c.Goal,Status=AccountStatus.Active,CreatedAt=now,UpdatedAt=now};
+                var user=new AppUser {UserName=c.Email,Email=c.Email,DateOfBirth=personal ? c.DateOfBirth : null,Timezone=personal ? c.Timezone : null,
+                    TargetSleepHours=personal ? c.TargetSleepHours : null,Goal=personal ? c.Goal : null,Status=AccountStatus.Active,CreatedAt=now,UpdatedAt=now};
                 var result=await users.CreateAsync(user,c.Password);
                 if(!result.Succeeded) return new(null,false,result.Errors.Select(e=>new FieldError(e.Code.StartsWith("Password",StringComparison.Ordinal)?"Password":"Email",e.Code,e.Description)).ToArray());
                 var assignment=await users.AddToRolesAsync(user,roles);

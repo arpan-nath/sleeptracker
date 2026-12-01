@@ -2105,4 +2105,7 @@
   <data name="No results match these filters." xml:space="preserve"><value>Ningún resultado coincide con estos filtros.</value></data>
   <data name="{0} results" xml:space="preserve"><value>{0} resultados</value></data>
   <data name="All types" xml:space="preserve"><value>Todos los tipos</value></data>
+  <data name="Personal profile" xml:space="preserve"><value>Perfil personal</value></data>
+  <data name="Personal fields are required only for User or Writer roles. Administrative accounts do not need a sleep profile." xml:space="preserve"><value>Los datos personales solo son obligatorios para los roles Usuario o Redactor. Las cuentas administrativas no necesitan un perfil de sueño.</value></data>
+  <data name="Complete your personal profile before using sleep tracking. Your administrative access remains available." xml:space="preserve"><value>Completa tu perfil personal antes de usar el seguimiento del sueño. Tu acceso administrativo sigue disponible.</value></data>
 </root>

@@ -57,7 +57,7 @@ public sealed class ReportGenerator(
             CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
 
             var scores = await ScoresAsync(report.UserId, report.DateRangeStart, report.DateRangeEnd,
-                (int)Math.Round(report.TargetSleepHours * 60), cancellationToken);
+                (int)Math.Round((report.TargetSleepHours ?? throw new InvalidOperationException("Profil personnel incomplet.")) * 60), cancellationToken);
             var recommendations = await writer.WriteAsync(scores, cancellationToken);
             if (!recommendations.IsValid())
                 throw new InvalidOperationException("Réponse du rédacteur IA invalide (texte vide ou trop long).");

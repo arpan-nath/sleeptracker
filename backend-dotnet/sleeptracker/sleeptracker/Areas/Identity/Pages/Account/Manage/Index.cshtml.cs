@@ -21,6 +21,7 @@ public class IndexModel(IAccountService account, IStringLocalizer<SharedResource
     public InputModel Input { get; set; } = new();
 
     public string Email { get; private set; } = string.Empty;
+    public bool NeedsPersonalProfile { get; private set; }
 
     [TempData(Key = StatusKey)]
     public string? Status { get; set; }
@@ -51,10 +52,11 @@ public class IndexModel(IAccountService account, IStringLocalizer<SharedResource
         var profile = await account.GetProfileAsync(UserId, cancellationToken);
         if (profile is null) return NotFound();
         Email = profile.Email;
+        NeedsPersonalProfile = profile.DateOfBirth is null || profile.TargetSleepHours is null || string.IsNullOrWhiteSpace(profile.Timezone) || string.IsNullOrWhiteSpace(profile.Goal);
         Input = new InputModel
         {
-            DateOfBirth = profile.DateOfBirth, Timezone = profile.Timezone,
-            TargetSleepHours = RegisterModel.FormatSleepHours(profile.TargetSleepHours), Goal = profile.Goal,
+            DateOfBirth = profile.DateOfBirth, Timezone = profile.Timezone ?? TimeZoneCatalog.DefaultId,
+            TargetSleepHours = RegisterModel.FormatSleepHours(profile.TargetSleepHours ?? RegistrationRules.DefaultSleepHours), Goal = profile.Goal,
             PreferredLanguage = profile.PreferredLanguage
         };
         return Page();
