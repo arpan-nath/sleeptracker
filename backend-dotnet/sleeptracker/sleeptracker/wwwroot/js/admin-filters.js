@@ -1,15 +1,15 @@
 // Amélioration progressive des listes : une réponse périmée ne remplace jamais la recherche courante.
 (() => {
-    let timer, pending, version = 0;
+    let pending, version = 0;
     const status = document.querySelector('[data-st-live-status]');
     if (!status || !window.fetch || !window.AbortController) return;
     const region = () => document.querySelector('[data-st-live-results]');
     const form = () => document.querySelector('[data-st-live-filter]');
     if (!form() || !region()) return;
+    document.querySelectorAll('[data-st-filter-fallback]').forEach(button => button.hidden = true);
     const text = JSON.parse(document.getElementById('st-admin-filter-text').textContent);
 
     function cancel() {
-        clearTimeout(timer);
         pending?.abort();
         version++;
     }
@@ -30,7 +30,11 @@
             const focusedId = region().contains(active) ? active.id : null;
             const selection = active instanceof HTMLInputElement && active.type === 'search'
                 ? [active.selectionStart, active.selectionEnd] : null;
+            const draft = form().querySelector('input[type="search"]');
+            const nextSearch = next.querySelector('input[type="search"]');
+            if (draft && nextSearch) nextSearch.value = draft.value;
             region().replaceWith(next);
+            document.querySelectorAll('[data-st-filter-fallback]').forEach(button => button.hidden = true);
             document.dispatchEvent(new Event('st:results-updated'));
             const focused = focusedId && document.getElementById(focusedId);
             if (focused) {
@@ -40,29 +44,26 @@
             if (historyMode) history.replaceState(null, '', response.url);
             status.textContent = text.done;
         } catch (error) {
-            if (error.name !== 'AbortError' && requestVersion === version)
+            if (error.name !== 'AbortError' && requestVersion === version) {
                 status.textContent = text.error;
+                document.querySelectorAll('[data-st-filter-fallback]').forEach(button => button.hidden = false);
+            }
         } finally {
             if (requestVersion === version) region().removeAttribute('aria-busy');
         }
     }
     function search() {
         if (!form().checkValidity()) return;
-        const url = new URL(form().action, location.href);
-        for (const [key, value] of new FormData(form())) {
+        const url = new URL(form().getAttribute('action') || location.href, location.href);
+        const fields = new FormData(form());
+        // Un filtre ne valide pas une recherche encore en cours de saisie.
+        const draft = form().querySelector('input[type="search"]');
+        if (draft) fields.set(draft.name, new URL(location.href).searchParams.get(draft.name) || '');
+        for (const [key, value] of fields) {
             if (value !== '' && key !== 'page') url.searchParams.set(key, value);
         }
         update(url);
     }
-    document.addEventListener('input', event => {
-        if (!event.target.closest('[data-st-live-filter]') || event.isComposing) return;
-        cancel(); // Invalider dès la frappe, sans attendre le délai de recherche.
-        region().removeAttribute('aria-busy');
-        timer = setTimeout(search, 350);
-    });
-    document.addEventListener('compositionend', event => {
-        if (event.target.closest('[data-st-live-filter]')) { cancel(); timer = setTimeout(search, 350); }
-    });
     document.addEventListener('change', event => {
         if (event.target.matches('[data-st-live-filter] select, [data-st-live-filter] input[type="date"]')) search();
     });

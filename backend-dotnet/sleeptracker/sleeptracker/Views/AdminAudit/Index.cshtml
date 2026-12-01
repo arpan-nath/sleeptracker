@@ -4,7 +4,7 @@
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = Localizer["Audit log"].Value;
-    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue;
+    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue || Model.From.HasValue || Model.To.HasValue;
     // Pas de asp-route-page : « page » est réservé par Razor Pages (#75).
     string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
         new Dictionary<string, string?>
@@ -12,6 +12,8 @@
             ["search"] = Model.Search.Length > 0 ? Model.Search : null,
             ["category"] = Model.Category?.ToString(),
             ["action"] = Model.Action?.ToString(),
+            ["from"] = Model.From?.ToString("yyyy-MM-dd"),
+            ["to"] = Model.To?.ToString("yyyy-MM-dd"),
             ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture)
         }.Where(p => p.Value is not null));
     static string CategoryChip(AuditCategory category) => category switch
@@ -35,6 +37,7 @@
             <label class="visually-hidden" for="audit-search">@Localizer["Search by email"]</label>
             <div class="st-admin__search">
                 <input class="form-control" type="search" id="audit-search" name="search" value="@Model.Search" maxlength="256" placeholder="@Localizer["Search by email"]" />
+                <button type="submit" class="btn btn-st">@Localizer["Search"]</button>
             </div>
             <div class="st-admin__filters">
                 @if (Model.CanViewAllCategories)
@@ -56,11 +59,15 @@
                         <option value="@act" selected="@(Model.Action == act)">@Localizer[AdminAuditFormatter.ActionKey(act)]</option>
                     }
                 </select>
-                <button type="submit" class="btn btn-st">@Localizer["Filter"]</button>
+
                 @if (hasFilters)
                 {
                     <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear filters"]</a>
                 }
+            </div>
+            <div class="row g-3 w-100">
+                <div class="col-12 col-sm-6"><label class="form-label" for="audit-from">@Localizer["From"] (@Localizer["UTC"])</label><input class="form-control" id="audit-from" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" /></div>
+                <div class="col-12 col-sm-6"><label class="form-label" for="audit-to">@Localizer["To"] (@Localizer["UTC"])</label><input class="form-control" id="audit-to" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" /></div>
             </div>
             <p class="st-admin__count">@Localizer["{0} events found", Model.Total]</p>
         </form>

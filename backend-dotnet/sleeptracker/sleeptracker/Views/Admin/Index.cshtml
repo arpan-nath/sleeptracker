@@ -19,49 +19,20 @@
     <h1 class="st-admin__title">@Localizer["Administration"]</h1>
     <p class="st-admin__intro">@Localizer["An overview of SleepTrack activity across all available data."]</p>
 </header>
-<div class="row g-3 st-admin__metrics">
-    <div class="col-12 col-md-4">
-        <div class="st-admin__metric">
-            <h2>@Localizer["Registered accounts"]</h2>
-            <p class="st-admin__number">@Model.Registrations.ToString("N0")</p>
-            <p>@Localizer["Accounts currently stored, including administrators."]</p>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="st-admin__metric">
-            <h2>@Localizer["Generated reports"]</h2>
-            <p class="st-admin__number">@Model.GeneratedReports.ToString("N0")</p>
-            <p>@Localizer["Reports saved in SleepTrack."]</p>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="st-admin__metric">
-            <h2>@Localizer["Credits sold"]</h2>
-            <p class="st-admin__number">@Model.SoldCredits.ToString("N0")</p>
-            <p>@Localizer["Confirmed purchases, excluding free credits."]</p>
-        </div>
-    </div>
-</div>
-
-@if (Model.Statistics is { } statistics)
+@if (Model.HasManualTestData)
 {
-    <partial name="_Statistics" model="statistics" />
+    <p class="st-admin__hint mb-3">@Localizer["This database contains manual test data. Statistics include fictitious accounts and purchases."]</p>
 }
-@section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
-    <script src="~/js/admin-statistics.js" asp-append-version="true" defer></script>
-}
-
 @if (hasQueues && q is not null)
 {
-    <section class="st-admin__section-block" aria-labelledby="admin-queues-heading">
+    <section class="st-admin__section-block st-admin__shortcuts" aria-labelledby="admin-queues-heading">
         <div class="st-admin__section-head">
-            <h2 id="admin-queues-heading" class="st-admin__h2">@Localizer["Operational queues"]</h2>
+            <h2 id="admin-queues-heading" class="st-admin__h2">@Localizer["Quick access"]</h2>
         </div>
         <div class="st-admin__grid">
             @if (q.SuspendedAccounts.HasValue)
             {
-                <a class="st-admin__quick" asp-controller="AdminUsers" asp-action="Index">
+                <a class="st-admin__quick" asp-controller="AdminUsers" asp-action="Index" asp-route-status="Suspended">
                     <span class="st-admin__quick-head">@Localizer["Suspended accounts"]</span>
                     <span class="st-admin__quick-count">@q.SuspendedAccounts.Value.ToString("N0")</span>
                     <span class="st-admin__quick-meta">@Localizer["Manage accounts and access"]</span>
@@ -93,6 +64,40 @@
             }
         </div>
     </section>
+}
+
+
+<div class="row g-3 st-admin__metrics">
+    <div class="col-12 col-md-4">
+        <div class="st-admin__metric">
+            <h2>@Localizer["Registered accounts"]</h2>
+            <p class="st-admin__number">@Model.Registrations.ToString("N0")</p>
+            <p>@Localizer["Accounts currently stored, including administrators."]</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="st-admin__metric">
+            <h2>@Localizer["Generated reports"]</h2>
+            <p class="st-admin__number">@Model.GeneratedReports.ToString("N0")</p>
+            <p>@Localizer["Reports saved in SleepTrack."]</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="st-admin__metric">
+            <h2>@Localizer["Credits sold"]</h2>
+            <p class="st-admin__number">@Model.SoldCredits.ToString("N0")</p>
+            <p>@Localizer["Confirmed purchases, excluding free credits."]</p>
+        </div>
+    </div>
+</div>
+
+@if (Model.Statistics is { } statistics)
+{
+    <partial name="_Statistics" model="statistics" />
+}
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
+    <script src="~/js/admin-statistics.js" asp-append-version="true" defer></script>
 }
 
 @if (Model.CanViewAudit)

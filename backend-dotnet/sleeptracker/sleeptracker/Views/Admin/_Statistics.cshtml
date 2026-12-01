@@ -35,7 +35,7 @@
                 { <option value="@period" selected="@(Model.Period == period)">@Localizer["StatisticsPeriod." + period]</option> }
             </select>
         </div>
-        <div class="col-12"><button class="btn btn-st" type="submit">@Localizer["Apply filters"]</button></div>
+        <div class="col-12"><button data-st-filter-fallback class="btn btn-st" type="submit">@Localizer["Apply filters"]</button></div>
         <p class="st-admin__count">@Localizer["Select up to 10 years, or up to 367 days with daily grouping."]</p>
     </form>
     <details class="mb-3 st-stats__method"><summary>@Localizer["About these figures"]</summary>

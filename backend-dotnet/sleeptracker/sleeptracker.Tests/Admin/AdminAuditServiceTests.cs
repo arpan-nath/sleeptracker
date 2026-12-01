@@ -50,6 +50,20 @@ public sealed class AdminAuditServiceTests : IDisposable
         connection.Dispose();
     }
 
+    [Fact]
+    public async Task Filtre_dates_inclusives_avant_pagination()
+    {
+        var day = new DateTime(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc);
+        foreach (var at in new[] { day.AddTicks(-1), day, day.AddHours(23), day.AddDays(1) })
+            db.AuditLogs.Add(new AuditLog { PerformedByUserId = "User", Action = AuditAction.Login, Category = AuditCategory.Authentication, CreatedAt = at });
+        await db.SaveChangesAsync();
+        var result = await service.SearchAsync("SuperAdmin", new AdminAuditQuery(From: new(2026, 11, 30), To: new(2026, 11, 30)));
+        Assert.Equal(2, result.Total);
+        Assert.All(result.Entries, entry => Assert.Equal(day.Date, entry.CreatedAt.Date));
+        Assert.Equal(new DateOnly(2026, 11, 30), result.From);
+        Assert.Empty((await service.SearchAsync("AdminUtilisateur", new AdminAuditQuery(From: new(2026, 11, 30), To: new(2026, 11, 30)))).Entries);
+    }
+
     [Theory]
     [InlineData("SuperAdmin", true, true)]
     [InlineData("GestionnaireAdministrateur", true, true)]

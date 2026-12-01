@@ -16,4 +16,4 @@ public sealed record AdminOverviewDto(
     AdminOverviewQueuesDto? Queues = null,
     IReadOnlyList<AdminAuditEntryDto>? RecentAudit = null,
     bool CanViewAudit = false,
-    AdminStatisticsDto? Statistics = null);
+    AdminStatisticsDto? Statistics = null, bool HasManualTestData = false);

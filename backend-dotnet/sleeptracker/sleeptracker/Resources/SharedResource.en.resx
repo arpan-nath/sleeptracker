@@ -2098,4 +2098,6 @@
   <data name="{0} views" xml:space="preserve"><value>{0} views</value></data>
   <data name="About these figures" xml:space="preserve"><value>About these figures</value></data>
   <data name="Successful sign-ins and sign-outs, account and content changes, report and purchase operations, and days of authenticated activity. Article view counters are anonymous." xml:space="preserve"><value>Successful sign-ins and sign-outs, account and content changes, report and purchase operations, and days of authenticated activity. Article view counters are anonymous.</value></data>
+  <data name="Quick access" xml:space="preserve"><value>Quick access</value></data>
+  <data name="This database contains manual test data. Statistics include fictitious accounts and purchases." xml:space="preserve"><value>This database contains manual test data. Statistics include fictitious accounts and purchases.</value></data>
 </root>

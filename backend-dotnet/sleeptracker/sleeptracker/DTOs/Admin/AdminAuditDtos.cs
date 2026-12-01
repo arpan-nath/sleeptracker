@@ -18,7 +18,7 @@ public sealed record AdminAuditQuery(
     AuditCategory? Category = null,
     AuditAction? Action = null,
     string? Search = null,
-    int Page = 1);
+    int Page = 1, DateOnly? From = null, DateOnly? To = null);
 
 public sealed record AdminAuditPageDto(
     IReadOnlyList<AdminAuditEntryDto> Entries,
@@ -28,4 +28,4 @@ public sealed record AdminAuditPageDto(
     string Search,
     int Page,
     int PageCount,
-    int Total);
+    int Total, DateOnly? From = null, DateOnly? To = null);

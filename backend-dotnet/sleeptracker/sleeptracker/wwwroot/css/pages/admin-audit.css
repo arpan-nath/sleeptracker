@@ -45,3 +45,11 @@
 @media (max-width: 767.98px) {
     .st-admin__table.st-audit__table td:nth-child(n+4) { flex-basis: 100%; }
 }
+.st-admin__shortcuts { margin-bottom: 1.5rem; }
+.st-admin__shortcuts .st-admin__quick { padding: .875rem 1rem; }
+.st-admin__shortcuts .st-admin__quick-count { font-size: 1.5rem; }
+.st-admin__shortcuts .st-admin__quick-meta { display: none; }
+.st-admin__shortcuts .st-admin__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1200px) {
+    .st-admin__shortcuts .st-admin__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
