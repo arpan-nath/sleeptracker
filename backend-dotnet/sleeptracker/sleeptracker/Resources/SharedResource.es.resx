@@ -658,8 +658,8 @@
   <data name="On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100)." xml:space="preserve">
     <value>Los días marcados «{0}», su puntuación de sueño media es de {1}/100, {2} puntos menos que los demás días ({3}/100).</value>
   </data>
-  <data name="None of your habits goes with a difference of {0} points or more in your average Sleep Score." xml:space="preserve">
-    <value>Ninguno de sus hábitos va acompañado de una diferencia de {0} puntos o más en su puntuación de sueño media.</value>
+  <data name="None of the compared habits goes with a difference of {0} points or more in your average Sleep Score." xml:space="preserve">
+    <value>Ninguno de los hábitos comparados va acompañado de una diferencia de {0} puntos o más en su puntuación de sueño media.</value>
   </data>
   <data name="This is an association observed in your own entries, not a cause or a medical diagnosis." xml:space="preserve">
     <value>Se trata de una asociación observada en sus propios registros, no de una causa ni de un diagnóstico médico.</value>

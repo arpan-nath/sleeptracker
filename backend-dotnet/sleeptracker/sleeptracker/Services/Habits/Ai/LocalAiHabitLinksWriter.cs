@@ -1,7 +1,10 @@
 // Services/Habits/Ai/LocalAiHabitLinksWriter.cs — formulation des liens habitudes → score via Ollama (#46, #55).
 // Seuls des chiffres agrégés sont transmis : description générique de chaque habitude, nombres de nuits, moyennes et
-// écarts. Ni nom, ni courriel, ni notes, ni identifiant, ni dates. La réponse est un JSON { "summary": "…" } validé.
+// écarts. Ni nom, ni courriel, ni notes, ni identifiant, ni dates. La réponse est un JSON { "summary": "…" } validé :
+// longueur, et chaque nombre cité doit venir des chiffres transmis (sinon, texte sans IA).
+using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Habits;
@@ -10,7 +13,7 @@ using sleeptracker.Services.Reports.Ai;
 
 namespace sleeptracker.Services.Habits.Ai;
 
-public sealed class LocalAiHabitLinksWriter(HttpClient client, IOptions<LocalAiOptions> options) : IHabitLinksWriter
+public sealed partial class LocalAiHabitLinksWriter(HttpClient client, IOptions<LocalAiOptions> options) : IHabitLinksWriter
 {
     public const int MaxSummaryLength = 600;
     private static readonly JsonSerializerOptions StrictJson = new(JsonSerializerDefaults.Web)
@@ -59,7 +62,7 @@ public sealed class LocalAiHabitLinksWriter(HttpClient client, IOptions<LocalAiO
             var content = await OllamaJsonChat.SendAsync(client, settings, prompt,
                 JsonSerializer.Serialize(aggregates, ReportJson.Options), schema, 600, token);
             var summary = JsonSerializer.Deserialize<Narrative>(content, StrictJson)?.Summary?.Trim();
-            if (string.IsNullOrWhiteSpace(summary) || summary.Length > MaxSummaryLength)
+            if (string.IsNullOrWhiteSpace(summary) || summary.Length > MaxSummaryLength || !CitesOnlyKnownFigures(summary, links))
                 throw new InvalidOperationException("Contenu IA invalide.");
             return summary;
         });
@@ -76,6 +79,35 @@ public sealed class LocalAiHabitLinksWriter(HttpClient client, IOptions<LocalAiO
         HabitScoreLinks.LongNap => $"nap over {link.Threshold} min",
         _ => throw new InvalidOperationException($"Habitude inconnue : {link.Key}.")
     };
+
+    /// <summary>
+    /// Garde-fou : chaque nombre du texte doit venir des chiffres transmis (moyennes, écarts, nuits, seuils, échelles).
+    /// Un chiffre inventé ou arrondi autrement fait garder le texte sans IA. Le sens des phrases n'est pas vérifié.
+    /// </summary>
+    public static bool CitesOnlyKnownFigures(string summary, HabitLinksDto links)
+    {
+        var known = new HashSet<decimal> { 100m, 10m, links.WindowDays, links.PairedNights, links.MinimumNightsPerSide, links.SimilarThreshold };
+        foreach (var h in links.Habits.Where(h => h.Status != HabitLinkStatus.Insufficient))
+        {
+            foreach (var value in new[] { h.AverageWith, h.AverageWithout, h.Difference, -h.Difference })
+                if (value is { } v) known.Add(v);
+            known.Add(h.NightsWith);
+            known.Add(h.NightsWithout);
+            // Seuil : « 30 », ou « 14:00 » (14, 00, et 2 en horloge de 12 heures)
+            foreach (var part in h.Threshold.Split(':'))
+                if (int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var n))
+                {
+                    known.Add(n);
+                    if (n > 12) known.Add(n - 12);
+                }
+        }
+        return Number().Matches(summary).All(m =>
+            decimal.TryParse(m.Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)
+            && known.Contains(n));
+    }
+
+    [GeneratedRegex(@"\d+(?:[.,]\d+)?")]
+    private static partial Regex Number();
 
     private sealed record Narrative(string Summary);
 

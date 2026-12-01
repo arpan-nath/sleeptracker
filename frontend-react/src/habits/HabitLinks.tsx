@@ -35,6 +35,7 @@ export default function HabitLinks({ version }: { version: number }) {
   const i18n = useI18n()
   const { t, lang, nights, number } = i18n
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [retry, setRetry] = useState(0)
 
   // Le texte dépend de la langue (Accept-Language) : relu aussi quand elle change.
   useEffect(() => {
@@ -54,19 +55,26 @@ export default function HabitLinks({ version }: { version: number }) {
       .catch((error: unknown) => {
         if (!current) return
         console.warn('Liens habitudes → score indisponibles', error instanceof ApiError ? error.status : error)
-        setState((s) => (s.status === 'ready' ? s : { status: 'error' }))
+        // Les anciens chiffres ne sont pas gardés : ils pourraient ne plus correspondre aux journées ou à la langue.
+        setState({ status: 'error' })
       })
     return () => { current = false }
-  }, [version, lang])
+  }, [version, lang, retry])
 
   if (state.status === 'loading') return null
   if (state.status === 'error') {
     return (
       <section className="st-card st-links" aria-labelledby="st-links-title">
         <h2 className="st-card__title" id="st-links-title">{t('Habits and your score')}</h2>
-        <p className="st-links__why" role="status">
-          {t('The link with your score could not be loaded. Your habits are still saved.')}
-        </p>
+        <div role="alert">
+          <p className="st-links__why">
+            {t('The link with your score could not be loaded. Your habits are still saved.')}
+          </p>
+          <button type="button" className="btn btn-st-ghost"
+                  onClick={() => { setState({ status: 'loading' }); setRetry((n) => n + 1) }}>
+            {t('Try again')}
+          </button>
+        </div>
       </section>
     )
   }

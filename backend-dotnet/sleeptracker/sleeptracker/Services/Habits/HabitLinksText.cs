@@ -51,7 +51,7 @@ public static class HabitLinksText
             .ToList();
 
         if (highlights.Count == 0)
-            highlights.Add(localizer["None of your habits goes with a difference of {0} points or more in your average Sleep Score.",
+            highlights.Add(localizer["None of the compared habits goes with a difference of {0} points or more in your average Sleep Score.",
                 Points(links.SimilarThreshold)].Value);
 
         return string.Join(' ', highlights);

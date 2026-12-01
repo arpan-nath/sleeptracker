@@ -59,6 +59,9 @@ public sealed class LocalAiHabitLinksWriterTests
     [InlineData("""{"summary":"   "}""")]
     [InlineData("""{"summary":"Texte.","extra":"refusé"}""")]
     [InlineData("""pas du JSON""")]
+    // Chiffre inventé (55) ou arrondi autrement (64 au lieu de 64,5) : le texte sans IA est gardé
+    [InlineData("""{"summary":"Les jours avec alcool, votre score moyen est de 55/100."}""")]
+    [InlineData("""{"summary":"Les jours avec alcool, votre score moyen est de 64/100."}""")]
     public async Task Refuse_une_reponse_invalide(string content)
     {
         using var client = new HttpClient(new Handler((_, _) => Task.FromResult(Envelope(content))));
@@ -103,6 +106,19 @@ public sealed class LocalAiHabitLinksWriterTests
         using var scope = host.Services.CreateScope();
         Assert.IsType(expected, scope.ServiceProvider.GetRequiredService<IHabitLinksWriter>());
         await host.StopAsync();
+    }
+
+    [Theory]
+    [InlineData("Après 14 h, ou 2 p.m., sur 90 jours et 24 nuits : 64,5/100 contre 78.2/100, soit 13,7 points de moins (6 nuits sur 18).")]
+    [InlineData("Aucun chiffre ici.")]
+    public void Accepte_les_chiffres_transmis(string summary) =>
+        Assert.True(LocalAiHabitLinksWriter.CitesOnlyKnownFigures(summary, Links));
+
+    [Fact]
+    public void Ignore_les_chiffres_des_habitudes_sans_assez_de_nuits()
+    {
+        // La sieste (2 nuits avec, 22 sans) n'est pas comparée : ses chiffres ne doivent pas être cités
+        Assert.False(LocalAiHabitLinksWriter.CitesOnlyKnownFigures("Siestes : 2 nuits contre 22.", Links));
     }
 
     [Fact]

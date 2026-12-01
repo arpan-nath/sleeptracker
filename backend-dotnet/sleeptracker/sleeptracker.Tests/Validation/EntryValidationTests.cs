@@ -240,6 +240,7 @@ public sealed class EntryValidationTests : IDisposable
             Microsoft.Extensions.Options.Options.Create(new ScoringOptions()),
             new sleeptracker.Services.Habits.Ai.UnavailableHabitLinksWriter(),
             new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()),
+            new sleeptracker.Services.Habits.HabitLinksAiGate(),
             sleeptracker.Tests.Habits.HabitLinksServiceTests.Localizer(),
             NullLogger<sleeptracker.Services.Habits.HabitLinksService>.Instance);
         var controller = new HabitsController(habits, links, clock) { ControllerContext = new ControllerContext { HttpContext = http } };

@@ -24,6 +24,7 @@ public sealed class HabitLinksServiceTests : IDisposable
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
     private readonly DbContextOptions<ApplicationDbContext> _dbOptions;
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
+    private readonly HabitLinksAiGate _gate = new();
 
     public HabitLinksServiceTests()
     {
@@ -53,7 +54,7 @@ public sealed class HabitLinksServiceTests : IDisposable
             Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance));
 
     private HabitLinksService Service(ApplicationDbContext db, IHabitLinksWriter writer) =>
-        new(db, Options.Create(new ScoringOptions()), writer, _cache, Localizer(), NullLogger<HabitLinksService>.Instance);
+        new(db, Options.Create(new ScoringOptions()), writer, _cache, _gate, Localizer(), NullLogger<HabitLinksService>.Instance);
 
     /// <summary>Journée d'habitudes et score de la nuit de même date.</summary>
     private async Task AddDayAsync(DateOnly date, int score, int alcohol = 0, string userId = UserId, bool withScore = true)
@@ -170,6 +171,27 @@ public sealed class HabitLinksServiceTests : IDisposable
             Assert.Equal(HabitLinksNarrativeDto.Fallback, narrative!.Source);
             Assert.Contains(HabitLinksText.Score(70m) + "/100", narrative.Text);
         }
+        Assert.Equal(1, writer.Calls);
+    }
+
+    [Fact]
+    public async Task Modele_occupe_texte_sans_ia_tout_de_suite_sans_cache()
+    {
+        await AddComparableAsync();
+        var writer = new FakeWriter();
+        await _gate.Semaphore.WaitAsync();
+        try
+        {
+            await using var db = NewDb();
+            var narrative = await Service(db, writer).GetNarrativeAsync(UserId, Day);
+            Assert.Equal(HabitLinksNarrativeDto.Fallback, narrative!.Source);
+            Assert.Equal(0, writer.Calls);
+        }
+        finally { _gate.Semaphore.Release(); }
+
+        // Le modèle libéré, la formulation IA est demandée (le repli n'a pas été mis en cache)
+        await using (var db = NewDb())
+            Assert.Equal(HabitLinksNarrativeDto.Ai, (await Service(db, writer).GetNarrativeAsync(UserId, Day))!.Source);
         Assert.Equal(1, writer.Calls);
     }
 

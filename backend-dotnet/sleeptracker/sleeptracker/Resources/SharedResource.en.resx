@@ -658,8 +658,8 @@
   <data name="On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100)." xml:space="preserve">
     <value>On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100).</value>
   </data>
-  <data name="None of your habits goes with a difference of {0} points or more in your average Sleep Score." xml:space="preserve">
-    <value>None of your habits goes with a difference of {0} points or more in your average Sleep Score.</value>
+  <data name="None of the compared habits goes with a difference of {0} points or more in your average Sleep Score." xml:space="preserve">
+    <value>None of the compared habits goes with a difference of {0} points or more in your average Sleep Score.</value>
   </data>
   <data name="This is an association observed in your own entries, not a cause or a medical diagnosis." xml:space="preserve">
     <value>This is an association observed in your own entries, not a cause or a medical diagnosis.</value>

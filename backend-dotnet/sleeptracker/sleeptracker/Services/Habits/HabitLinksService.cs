@@ -40,6 +40,7 @@ public sealed class HabitLinksService(
     IOptions<ScoringOptions> options,
     IHabitLinksWriter writer,
     IMemoryCache cache,
+    HabitLinksAiGate gate,
     IStringLocalizer<SharedResource> localizer,
     ILogger<HabitLinksService> logger) : IHabitLinksService
 {
@@ -48,9 +49,6 @@ public sealed class HabitLinksService(
 
     /// <summary>Après un échec, le texte sans IA est gardé un moment pour ne pas relancer l'IA à chaque visite.</summary>
     internal static readonly TimeSpan FailureLifetime = TimeSpan.FromMinutes(5);
-
-    // Une formulation à la fois : le modèle local sert aussi les rapports, une seule tâche à la fois.
-    private static readonly SemaphoreSlim AiGate = new(1, 1);
 
     public bool CanFormulate => writer.IsAvailable;
 
@@ -79,10 +77,12 @@ public sealed class HabitLinksService(
         var key = CacheKey(userId, links);
         if (cache.TryGetValue(key, out HabitLinksNarrativeDto? cached) && cached is not null) return cached;
 
-        await AiGate.WaitAsync(cancellationToken);
+        // Formulation facultative : si le modèle travaille déjà pour une autre requête, on n'attend pas (le délai
+        // configuré ne couvrirait pas l'attente) et le texte sans IA est renvoyé, sans le mettre en cache.
+        if (!await gate.Semaphore.WaitAsync(TimeSpan.Zero, cancellationToken)) return fallbackNarrative;
         try
         {
-            // Une autre requête a pu formuler les mêmes chiffres pendant l'attente
+            // Une autre requête a pu formuler les mêmes chiffres juste avant
             if (cache.TryGetValue(key, out cached) && cached is not null) return cached;
 
             HabitLinksNarrativeDto result;
@@ -106,7 +106,7 @@ public sealed class HabitLinksService(
         }
         finally
         {
-            AiGate.Release();
+            gate.Semaphore.Release();
         }
     }
 
@@ -121,4 +121,13 @@ public sealed class HabitLinksService(
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(figures)));
         return $"habit-links:{userId}:{CultureInfo.CurrentUICulture.Name}:{hash}";
     }
+}
+
+/// <summary>
+/// Une formulation IA des liens à la fois pour toute l'app (singleton) : le modèle local sert aussi les rapports
+/// et traite une requête à la fois.
+/// </summary>
+public sealed class HabitLinksAiGate
+{
+    public SemaphoreSlim Semaphore { get; } = new(1, 1);
 }
