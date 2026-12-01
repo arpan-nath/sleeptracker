@@ -69,50 +69,57 @@
     }
 
     // --- Saisie express (« Comme hier ? ») : le brouillon n'est jamais écrasé ---
-    // La carte n'apparaît qu'une fois cette protection installée ; elle disparaît dès que le formulaire est modifié,
-    // et le formulaire est verrouillé (inert) pendant qu'une action express charge la page suivante.
+    // La carte n'apparaît que si le formulaire est encore vierge quand ce script s'exécute, et disparaît dès qu'il est
+    // modifié. Une action express en cours (enregistrement ou « Ajuster ») bloque l'autre et verrouille le formulaire
+    // (inert) jusqu'à la page suivante ; si elle n'aboutit pas (retour arrière, Échap pour arrêter le chargement),
+    // tout redevient utilisable.
     const expressCard = document.querySelector("[data-st-express]");
     if (form && expressCard) {
-        const expressForm = expressCard.querySelector("form[data-st-express-form]");
-        const hideExpress = () => { expressCard.hidden = true; };
-        form.addEventListener("input", hideExpress, { once: true });
-        form.addEventListener("change", hideExpress, { once: true });
+        const fields = [...form.elements].filter((el) => el.type !== "hidden" && "defaultValue" in el);
+        const isDirty = () => fields.some((el) => (el.type === "radio" || el.type === "checkbox")
+            ? el.checked !== el.defaultChecked
+            : el.value !== el.defaultValue);
 
-        // Action qui n'aboutit pas (navigation arrêtée, retour arrière depuis le cache du navigateur) : tout redevient
-        // utilisable. Aucun évènement ne signale une navigation arrêtée : après un délai, la navigation encore en attente
-        // est arrêtée avant de rendre la main, pour qu'une réponse tardive ne remplace jamais un nouveau brouillon.
-        let unlockTimer;
-        const unlock = () => {
-            clearTimeout(unlockTimer);
-            form.inert = false;
-            if (expressForm) {
-                delete expressForm.dataset.stSubmitted;
-                expressForm.querySelector("button")?.removeAttribute("aria-disabled");
-            }
-        };
-        const lock = () => {
-            form.inert = true;
-            clearTimeout(unlockTimer);
-            unlockTimer = setTimeout(() => {
-                window.stop();
-                unlock();
-            }, 10000);
-        };
-        expressForm?.addEventListener("submit", (e) => {
-            if (expressForm.dataset.stSubmitted) {      // double clic : un seul envoi
-                e.preventDefault();
-                return;
-            }
-            expressForm.dataset.stSubmitted = "true";
-            expressForm.querySelector("button")?.setAttribute("aria-disabled", "true");
-            lock();
-        });
-        expressCard.querySelector("[data-st-express-adjust]")?.addEventListener("click", (e) => {
-            // Ouverture dans un nouvel onglet : cette page reste utilisable
-            if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) lock();
-        });
-        window.addEventListener("pageshow", unlock);
-        expressCard.hidden = false;
+        if (!isDirty()) {
+            const expressForm = expressCard.querySelector("form[data-st-express-form]");
+            const expressButton = expressForm?.querySelector("button");
+            let pending = false;
+
+            const hideExpress = () => { if (!pending) expressCard.hidden = true; };
+            form.addEventListener("input", hideExpress);
+            form.addEventListener("change", hideExpress);
+
+            const start = () => {
+                pending = true;
+                form.inert = true;
+                expressButton?.setAttribute("aria-disabled", "true");
+            };
+            const reset = () => {
+                pending = false;
+                form.inert = false;
+                expressButton?.removeAttribute("aria-disabled");
+            };
+
+            expressForm?.addEventListener("submit", (e) => {
+                if (pending) {
+                    e.preventDefault();   // double clic, ou « Ajuster » déjà en cours : une seule action
+                    return;
+                }
+                start();
+            });
+            expressCard.querySelector("[data-st-express-adjust]")?.addEventListener("click", (e) => {
+                // Ouverture dans un nouvel onglet : cette page reste utilisable
+                if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                if (pending) {
+                    e.preventDefault();
+                    return;
+                }
+                start();
+            });
+            window.addEventListener("pageshow", reset);
+            document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pending) reset(); });
+            expressCard.hidden = false;
+        }
     }
 
     // --- Après un enregistrement refusé : focus sur le premier champ en erreur ---

@@ -410,9 +410,13 @@ export default function Tracking() {
         qualityRating: previous.qualityRating, refreshmentRating: previous.refreshmentRating, notes: null,
       })
       // La carte disparaît tout de suite ; le rechargement des nuits confirme ensuite l'historique
-      setEntries((state) => state.status === 'ready'
-        ? { status: 'ready', list: [created, ...state.list.filter((e) => e.id !== created.id)].sort((a, b) => b.date.localeCompare(a.date)) }
-        : state)
+      // entriesRef suit la même liste : « Modifier » sur la nouvelle nuit fonctionne avant le rechargement
+      setEntries((state) => {
+        if (state.status !== 'ready') return state
+        const list = [created, ...state.list.filter((e) => e.id !== created.id)].sort((a, b) => b.date.localeCompare(a.date))
+        entriesRef.current = list
+        return { status: 'ready', list }
+      })
       if (unchanged()) {
         setErrors(noErrors)
         setForm(emptyForm(date))
