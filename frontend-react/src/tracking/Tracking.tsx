@@ -286,7 +286,8 @@ export default function Tracking() {
     if (focusErrors === 0 || !formEl.current) return
     const invalid = formEl.current.querySelector<HTMLElement>('[aria-invalid="true"]')
     const target = invalid?.matches('[role="radiogroup"]') ? invalid.querySelector<HTMLElement>('input') : invalid
-    ;(target ?? formEl.current.querySelector<HTMLElement>('[data-st-form-error]'))?.focus()
+    // Le résumé des erreurs est rendu avant le <form> : cherché dans la carte du formulaire
+    ;(target ?? formCard.current?.querySelector<HTMLElement>('[data-st-form-error]'))?.focus()
   }, [focusErrors])
 
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => setForm((f) => ({ ...f, [key]: value }))
@@ -376,7 +377,12 @@ export default function Tracking() {
     setSaving(true)
     setStatus(null)
     try {
-      const created = await createSleepEntry(toRequest(expressForm(previous, date)))
+      // Valeurs de la veille telles quelles (heures à la seconde près), sans passer par les champs du formulaire
+      const created = await createSleepEntry({
+        date, bedtime: previous.bedtime, wakeTime: previous.wakeTime,
+        sleepOnsetMinutes: previous.sleepOnsetMinutes, awakenings: previous.awakenings,
+        qualityRating: previous.qualityRating, refreshmentRating: previous.refreshmentRating, notes: null,
+      })
       // La carte disparaît tout de suite ; le rechargement des nuits confirme ensuite l'historique
       setEntries((state) => state.status === 'ready'
         ? { status: 'ready', list: [created, ...state.list.filter((e) => e.id !== created.id)].sort((a, b) => b.date.localeCompare(a.date)) }
@@ -386,7 +392,7 @@ export default function Tracking() {
         setForm(emptyForm(date))
         // La carte disparaît avec le bouton qui avait le focus : le clavier repart du champ de date
         const active = document.activeElement
-        if (!active || active === document.body || active.closest('.st-express'))
+        if (!active || active === document.body || active.closest('[data-st-express]'))
           formEl.current?.querySelector<HTMLInputElement>('input[name="date"]')?.focus({ preventScroll: true })
       }
       setReload((n) => n + 1)
@@ -522,7 +528,7 @@ export default function Tracking() {
             </div>
           )}
           {showExpress && expressDate !== null && previousNight && (
-            <Express previous={previousNight} saving={saving}
+            <Express previous={previousNight} date={expressDate} saving={saving}
                      onSave={() => void saveLikeYesterday(previousNight, expressDate)}
                      onAdjust={() => prefillLikeYesterday(previousNight, expressDate)} />
           )}
@@ -739,8 +745,9 @@ function DurationPreview({ preview, blocked }: { preview: Preview; blocked?: str
 }
 
 /** Carte « Comme hier ? » : valeurs de la veille, enregistrement en un clic ou préremplissage du formulaire. */
-function Express({ previous, saving, onSave, onAdjust }: {
+function Express({ previous, date, saving, onSave, onAdjust }: {
   previous: SleepEntry
+  date: string
   saving: boolean
   onSave: () => void
   onAdjust: () => void
@@ -748,9 +755,9 @@ function Express({ previous, saving, onSave, onAdjust }: {
   const { t, dayLong } = useI18n()
   const clock = useClock()
   return (
-    <section className="st-express" aria-labelledby="st-express-title">
+    <section className="st-express" aria-labelledby="st-express-title" data-st-express>
       <h3 className="st-express__title" id="st-express-title">{t('Same as yesterday?')}</h3>
-      <p className="st-express__text">{t('Reuse the values of the night of {0}.', dayLong(previous.date))}</p>
+      <p className="st-express__text">{t('Reuse the values of the night of {0} for the night of {1}.', dayLong(previous.date), dayLong(date))}</p>
       <dl className="st-express__values">
         <div><dt>{t('Bedtime')}</dt><dd>{clock(previous.bedtime)}</dd></div>
         <div><dt>{t('Wake-up time')}</dt><dd>{clock(previous.wakeTime)}</dd></div>

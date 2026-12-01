@@ -151,8 +151,8 @@
   <data name="Same as yesterday?" xml:space="preserve">
     <value>¿Igual que ayer?</value>
   </data>
-  <data name="Reuse the values of the night of {0}." xml:space="preserve">
-    <value>Reutiliza los valores de la noche del {0}.</value>
+  <data name="Reuse the values of the night of {0} for the night of {1}." xml:space="preserve">
+    <value>Reutiliza los valores de la noche del {0} para la noche del {1}.</value>
   </data>
   <data name="Save like yesterday" xml:space="preserve">
     <value>Guardar igual que ayer</value>

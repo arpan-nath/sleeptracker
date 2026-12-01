@@ -51,6 +51,13 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         {
             // Même nuit que la carte affichée, même si la page est restée ouverte après minuit
             var expressEntry = await sleepTracking.GetExpressEntryAsync(UserId, date ?? today, HttpContext.RequestAborted);
+            if (expressEntry.AlreadyRecorded)
+            {
+                // Nuit enregistrée entre-temps (autre onglet) : rien à créer, elle se modifie depuis l'historique
+                TempData[StatusKey] = DuplicateDateKey;
+                return RedirectToAction(nameof(Index));
+            }
+
             if (expressEntry.PreviousNight is null)
             {
                 TempData[StatusKey] = NoPreviousNightKey;

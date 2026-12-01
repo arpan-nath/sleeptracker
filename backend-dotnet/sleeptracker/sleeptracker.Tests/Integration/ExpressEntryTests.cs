@@ -25,6 +25,9 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
 
         var page = await PageAsync(client, "/Tracking");
         Assert.Contains("Comme hier ?", page);
+        // Révélée par tracking.js une fois le brouillon protégé ; la nuit créée est nommée avant le clic
+        Assert.Contains("data-st-express hidden", page);
+        Assert.Contains("pour la nuit du", page);
         Assert.Contains($"/Tracking?express=true&date={Iso(today)}#st-form-card", page);
         var fields = ExpressFields(page);
         Assert.Equal(Iso(today), fields["Form.Date"]);
@@ -84,6 +87,22 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
         Assert.Contains("Aucune nuit n’est enregistrée pour hier", page);
         Assert.DoesNotContain("Comme hier ?", page);
         Assert.Equal(HttpStatusCode.Redirect, prefill.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ajuster_une_nuit_deja_saisie_entre_temps_renvoie_vers_l_historique()
+    {
+        var (client, userId) = await SignedInAsync();
+        var today = await TodayAsync(userId);
+        await AddNightAsync(userId, today.AddDays(-1));
+        await AddNightAsync(userId, today);
+
+        var prefill = await client.GetAsync($"/Tracking?express=true&date={Iso(today)}");
+        var page = await PageAsync(client, "/Tracking");
+
+        Assert.Equal(HttpStatusCode.Redirect, prefill.StatusCode);
+        Assert.Contains("Une nuit est déjà enregistrée pour cette date.", page);
+        Assert.DoesNotContain("Prérempli avec les valeurs de la nuit du", page);
     }
 
     [Fact]
