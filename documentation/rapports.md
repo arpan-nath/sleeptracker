@@ -143,12 +143,14 @@ C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** 
 - **Formulation** : `IHabitLinksWriter`, choisi par `Reports:Ai:Provider` comme les rapports (Ollama, démonstration en
   Development/Testing, indisponible ailleurs). L'appel commun à Ollama est dans `Services/Reports/Ai/OllamaJsonChat.cs`.
   Seuls des chiffres agrégés sont envoyés (description générique de l'habitude, nombres de nuits, moyennes, écarts) :
-  jamais de nom, courriel, notes, identifiant ni date. Réponse JSON `{ "summary": "…" }` de 600 caractères au plus.
+  jamais de nom, courriel, notes, identifiant ni date. Réponse JSON `{ "summary": "…" }` de 600 caractères au plus ;
+  chaque nombre cité doit venir des chiffres transmis, sinon le texte sans IA est gardé (le sens n'est pas vérifié).
 - **Repli sans IA** : la page affiche d'abord un texte rédigé en C# (`HabitLinksText`) ; `habits.js` (ou le client React)
   demande ensuite la formulation (`GET /Tracking/Habits/Links/Narrative`, `GET /api/habit-links/narrative`) et ne remplace
   le texte que si elle arrive. Sans fournisseur, en cas d'erreur ou de délai dépassé, le texte sans IA reste.
 - **Cache** : une formulation est gardée 12 h en mémoire par utilisateur, langue et chiffres ; après un échec, le texte
-  sans IA est gardé 5 min. Une seule formulation IA à la fois.
+  sans IA est gardé 5 min. Une seule formulation IA à la fois : si le modèle est déjà occupé par une autre carte,
+  le texte sans IA est renvoyé tout de suite (sans attente ni cache). Les rapports ne passent pas par ce verrou.
 - **Texte** : la carte rappelle toujours qu'il s'agit d'une association observée dans les saisies de l'utilisateur,
   pas d'une cause ni d'un diagnostic médical.
 - **API** : `GET /api/habit-links?lang=fr|en|es` (chiffres, texte sans IA, `canFormulate`) et
