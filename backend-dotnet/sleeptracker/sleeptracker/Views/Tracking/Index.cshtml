@@ -12,6 +12,9 @@
     string NightOf(DateOnly date) => date.ToString(dateFormat, CultureInfo.CurrentCulture);
     // Clé des mises à jour en temps réel (score-live.js)
     string IsoDate(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    // Heures saisies à la seconde (par l'API) : secondes affichées et conservées, sinon HH:mm comme d'habitude
+    string TimeFormat(TimeOnly? time) => time?.Second > 0 ? "{0:HH:mm:ss}" : "{0:HH:mm}";
+    string? TimeStep(TimeOnly? time) => time?.Second > 0 ? "1" : null;
 
     // Erreurs de validation : chaque champ porte aria-invalid et pointe vers son message (aria-describedby)
     string? Error(string field) =>
@@ -135,7 +138,7 @@
                                 <button type="submit" class="btn btn-st">@Localizer["Save like yesterday"]</button>
                             </form>
                             <a class="btn btn-st-ghost" asp-controller="Tracking" asp-action="Index" asp-route-express="true"
-                               asp-route-date="@IsoDate(express.Date)" asp-fragment="st-form-card">@Localizer["Adjust before saving"]</a>
+                               asp-route-date="@IsoDate(express.Date)" asp-fragment="st-form-card" data-st-express-adjust>@Localizer["Adjust before saving"]</a>
                         </div>
                     </section>
                 }
@@ -168,7 +171,7 @@
                 <div class="st-fields">
                     <div class="st-field">
                         <label class="form-label" asp-for="Form.Bedtime">@Localizer["Bedtime"]</label>
-                        <input class="form-control" type="time" asp-for="Form.Bedtime" asp-format="{0:HH:mm}" required data-st-duration-input
+                        <input class="form-control" type="time" asp-for="Form.Bedtime" asp-format="@TimeFormat(Model.Form.Bedtime)" step="@TimeStep(Model.Form.Bedtime)" required data-st-duration-input
                                aria-invalid="@Invalid("Bedtime")" aria-describedby="@DescribedBy("Bedtime", "st-bedtime-error")"/>
                         @if (Error("Bedtime") is { } bedtimeError)
                         {
@@ -177,7 +180,7 @@
                     </div>
                     <div class="st-field">
                         <label class="form-label" asp-for="Form.WakeTime">@Localizer["Wake-up time"]</label>
-                        <input class="form-control" type="time" asp-for="Form.WakeTime" asp-format="{0:HH:mm}" required data-st-duration-input
+                        <input class="form-control" type="time" asp-for="Form.WakeTime" asp-format="@TimeFormat(Model.Form.WakeTime)" step="@TimeStep(Model.Form.WakeTime)" required data-st-duration-input
                                aria-invalid="@Invalid("WakeTime")" aria-describedby="@DescribedBy("WakeTime", "st-waketime-error")"/>
                         @if (Error("WakeTime") is { } wakeError)
                         {

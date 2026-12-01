@@ -68,24 +68,37 @@
         });
     }
 
-    // --- Saisie express : un double clic n'envoie qu'une fois « Enregistrer comme hier » ---
-    document.querySelectorAll("form[data-st-express-form]").forEach((expressForm) =>
-        expressForm.addEventListener("submit", (e) => {
-            if (expressForm.dataset.stSubmitted) {
+    // --- Saisie express (« Comme hier ? ») : le brouillon n'est jamais écrasé ---
+    // La carte n'apparaît qu'une fois cette protection installée ; elle disparaît dès que le formulaire est modifié,
+    // et le formulaire est verrouillé (inert) pendant qu'une action express charge la page suivante.
+    const expressCard = document.querySelector("[data-st-express]");
+    if (form && expressCard) {
+        const expressForm = expressCard.querySelector("form[data-st-express-form]");
+        const hideExpress = () => { expressCard.hidden = true; };
+        form.addEventListener("input", hideExpress, { once: true });
+        form.addEventListener("change", hideExpress, { once: true });
+
+        expressForm?.addEventListener("submit", (e) => {
+            if (expressForm.dataset.stSubmitted) {      // double clic : un seul envoi
                 e.preventDefault();
                 return;
             }
             expressForm.dataset.stSubmitted = "true";
             expressForm.querySelector("button")?.setAttribute("aria-disabled", "true");
-        }));
-
-    // --- Saisie express : la carte n'apparaît qu'une fois le brouillon protégé ; dès que le formulaire est modifié,
-    //     elle disparaît pour ne pas l'écraser ---
-    const expressCard = document.querySelector("[data-st-express]");
-    if (form && expressCard) {
-        const hideExpress = () => { expressCard.hidden = true; };
-        form.addEventListener("input", hideExpress, { once: true });
-        form.addEventListener("change", hideExpress, { once: true });
+            form.inert = true;
+        });
+        expressCard.querySelector("[data-st-express-adjust]")?.addEventListener("click", (e) => {
+            // Ouverture dans un nouvel onglet : cette page reste utilisable
+            if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) form.inert = true;
+        });
+        // Retour arrière (cache du navigateur) après une action qui n'a pas abouti : tout redevient utilisable
+        window.addEventListener("pageshow", () => {
+            form.inert = false;
+            if (expressForm) {
+                delete expressForm.dataset.stSubmitted;
+                expressForm.querySelector("button")?.removeAttribute("aria-disabled");
+            }
+        });
         expressCard.hidden = false;
     }
 

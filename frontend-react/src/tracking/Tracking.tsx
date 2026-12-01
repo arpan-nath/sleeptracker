@@ -46,11 +46,14 @@ const emptyForm = (today: string): FormValues => ({
   sleepOnsetMinutes: '', awakenings: '', qualityRating: null, refreshmentRating: null, notes: '',
 })
 
+/** « 23:00:00 » → « 23:00 » ; les secondes non nulles (heure saisie par l'API) sont conservées. */
+const timeOf = (value: string) => (value.length > 5 && !value.endsWith(':00') ? value.slice(0, 8) : value.slice(0, 5))
+
 const formOf = (entry: SleepEntry): FormValues => ({
   id: entry.id,
   date: entry.date,
-  bedtime: entry.bedtime.slice(0, 5),
-  wakeTime: entry.wakeTime.slice(0, 5),
+  bedtime: timeOf(entry.bedtime),
+  wakeTime: timeOf(entry.wakeTime),
   sleepOnsetMinutes: String(entry.sleepOnsetMinutes),
   awakenings: String(entry.awakenings),
   qualityRating: entry.qualityRating,
@@ -176,17 +179,28 @@ export default function Tracking() {
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
   // Requête non annulée au démontage (réponse ignorée) : voir le chargement des nuits plus bas
+  // Relue au retour sur l'onglet : le lendemain matin, la nouvelle nuit (et la carte « Comme hier ? ») est proposée
   useEffect(() => {
     let current = true
-    getDashboard(7)
+    const load = () => getDashboard(7)
       .then((data) => {
         if (!current) return
+        const previous = todayRef.current
         todayRef.current = data.today
         setToday(data.today)
-        setForm((f) => (f.id === null && f.date === browserToday() ? { ...f, date: data.today } : f))
+        // Seule une nouvelle nuit encore vierge change de date : un brouillon n'est jamais modifié
+        setForm((f) => (f.id === null && (previous === null ? f.date === browserToday() : f.date === previous && isPristine(f, previous))
+          ? { ...f, date: data.today }
+          : f))
       })
       .catch(() => { /* date du navigateur ; le serveur refuse de toute façon une date future (422) */ })
-    return () => { current = false }
+    void load()
+    const onVisible = () => { if (document.visibilityState === 'visible') void load() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      current = false
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [])
 
   /**
@@ -551,14 +565,14 @@ export default function Tracking() {
               <div className="st-field">
                 <label className="form-label" htmlFor="st-bedtime">{t('Bedtime')}</label>
                 <input className="form-control" type="time" id="st-bedtime" name="bedtime" required
-                       value={form.bedtime} onChange={(e) => set('bedtime', e.target.value)}
+                       value={form.bedtime} step={form.bedtime.length > 5 ? 1 : undefined} onChange={(e) => set('bedtime', e.target.value)}
                        aria-invalid={invalid('bedtime')} aria-describedby={describedBy('bedtime', 'st-bedtime-error')} />
                 {errorText('bedtime', 'st-bedtime-error')}
               </div>
               <div className="st-field">
                 <label className="form-label" htmlFor="st-waketime">{t('Wake-up time')}</label>
                 <input className="form-control" type="time" id="st-waketime" name="wakeTime" required
-                       value={form.wakeTime} onChange={(e) => set('wakeTime', e.target.value)}
+                       value={form.wakeTime} step={form.wakeTime.length > 5 ? 1 : undefined} onChange={(e) => set('wakeTime', e.target.value)}
                        aria-invalid={invalid('wakeTime')} aria-describedby={describedBy('wakeTime', 'st-waketime-error')} />
                 {errorText('wakeTime', 'st-waketime-error')}
               </div>

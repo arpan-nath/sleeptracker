@@ -75,6 +75,24 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
     }
 
     [Fact]
+    public async Task Les_secondes_d_une_heure_saisie_par_l_api_sont_conservees_au_preremplissage()
+    {
+        var (client, userId) = await SignedInAsync();
+        var today = await TodayAsync(userId);
+        var id = await AddNightAsync(userId, today.AddDays(-1));
+        await using (var db = factory.NewDb())
+        {
+            (await db.SleepEntries.SingleAsync(e => e.Id == id)).Bedtime = new TimeOnly(23, 40, 30);
+            await db.SaveChangesAsync();
+        }
+
+        var page = await PageAsync(client, $"/Tracking?express=true&date={Iso(today)}");
+
+        Assert.Matches(BedtimeWithSeconds(), page);
+        Assert.Contains("value=\"06:50\"", page);
+    }
+
+    [Fact]
     public async Task Sans_nuit_la_veille_la_page_le_dit_et_ne_preremplit_rien()
     {
         var (client, userId) = await SignedInAsync();
@@ -217,6 +235,9 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
 
     [GeneratedRegex("<textarea[^>]*name=\"Form.Notes\"[^>]*>\\s*</textarea>")]
     private static partial Regex EmptyNotes();
+
+    [GeneratedRegex("<input[^>]*type=\"time\"[^>]*step=\"1\"[^>]*name=\"Form.Bedtime\" value=\"23:40:30\"|<input[^>]*type=\"time\"[^>]*name=\"Form.Bedtime\" value=\"23:40:30\"[^>]*")]
+    private static partial Regex BedtimeWithSeconds();
 
     [GeneratedRegex("<form[^>]*data-st-express-form[^>]*>(.*?)</form>", RegexOptions.Singleline)]
     private static partial Regex ExpressForm();
