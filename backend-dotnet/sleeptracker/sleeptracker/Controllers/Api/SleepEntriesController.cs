@@ -17,6 +17,8 @@ public sealed class SleepEntriesController(ISleepTrackingService sleepTracking, 
     private const string DuplicateKey = "A night is already recorded for this date. Edit it in the history or choose another date.";
     private const string InvalidKey = "The night was not saved. Check the fields marked below.";
     private const string InvalidValuesKey = "The values entered are not valid.";
+    private const string NoPreviousNightKey =
+        "No night is recorded for yesterday, so there are no values to reuse. Fill in the form below.";
 
     /// <summary>Nuits de l'utilisateur, de la plus récente à la plus ancienne.</summary>
     [HttpGet]
@@ -49,6 +51,29 @@ public sealed class SleepEntriesController(ISleepTrackingService sleepTracking, 
         // Une seule nuit par date : on la relit pour renvoyer son identifiant et ses valeurs calculées.
         var entries = await sleepTracking.GetEntriesAsync(UserId, cancellationToken);
         var created = entries.Single(e => e.Date == command.Date);
+        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+    }
+
+    /// <summary>
+    /// Saisie express (« comme hier ») : enregistre la nuit de <c>date</c> avec les valeurs de la veille, sans les notes.
+    /// 404 s'il n'y a pas de nuit la veille ; 409 si la date est déjà saisie ; 422 si elle est refusée (date future).
+    /// </summary>
+    [HttpPost("like-yesterday")]
+    [Consumes("application/json")]
+    [ProducesResponseType<SleepEntryDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
+    public async Task<ActionResult<SleepEntryDto>> CreateLikeYesterday(ExpressEntryRequest request, CancellationToken cancellationToken)
+    {
+        var date = request.Date!.Value;
+        var result = await sleepTracking.SaveLikePreviousNightAsync(UserId, date, cancellationToken);
+        if (result.Status != SleepEntrySaveResult.Saved)
+            return SaveFailed(result);
+
+        // Comme Create : une seule nuit par date, relue pour renvoyer son identifiant et ses valeurs calculées
+        var created = (await sleepTracking.GetEntriesAsync(UserId, cancellationToken)).Single(e => e.Date == date);
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
@@ -107,6 +132,7 @@ public sealed class SleepEntriesController(ISleepTrackingService sleepTracking, 
     {
         SleepEntrySaveResult.DuplicateDate => ConflictProblem(DuplicateKey),
         SleepEntrySaveResult.NotFound => NotFoundProblem(NotFoundKey),
+        SleepEntrySaveResult.NoPreviousNight => NotFoundProblem(NoPreviousNightKey),
         SleepEntrySaveResult.InvalidInput or SleepEntrySaveResult.InvalidDuration => UnprocessableProblem(InvalidKey, result.Errors),
         _ => throw new InvalidOperationException($"Statut d'enregistrement inattendu : {result.Status}.")
     };

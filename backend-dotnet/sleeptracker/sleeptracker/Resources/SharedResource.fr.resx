@@ -148,6 +148,30 @@
   <data name="Save this night" xml:space="preserve">
     <value>Enregistrer cette nuit</value>
   </data>
+  <data name="Same as yesterday?" xml:space="preserve">
+    <value>Comme hier ?</value>
+  </data>
+  <data name="Reuse the values of the night of {0}." xml:space="preserve">
+    <value>Reprenez les valeurs de la nuit du {0}.</value>
+  </data>
+  <data name="Save like yesterday" xml:space="preserve">
+    <value>Enregistrer comme hier</value>
+  </data>
+  <data name="Adjust before saving" xml:space="preserve">
+    <value>Ajuster avant d’enregistrer</value>
+  </data>
+  <data name="Prefilled with the values of the night of {0}, except the notes. Check them, then save." xml:space="preserve">
+    <value>Prérempli avec les valeurs de la nuit du {0}, sauf les notes. Vérifiez-les, puis enregistrez.</value>
+  </data>
+  <data name="Start from an empty form" xml:space="preserve">
+    <value>Repartir d’un formulaire vide</value>
+  </data>
+  <data name="No night is recorded for yesterday, so there are no values to reuse. Fill in the form below." xml:space="preserve">
+    <value>Aucune nuit n’est enregistrée pour hier : il n’y a pas de valeurs à reprendre. Remplissez le formulaire ci-dessous.</value>
+  </data>
+  <data name="Night saved with yesterday's values." xml:space="preserve">
+    <value>Nuit enregistrée avec les valeurs d’hier.</value>
+  </data>
   <data name="Save changes" xml:space="preserve">
     <value>Enregistrer les modifications</value>
   </data>

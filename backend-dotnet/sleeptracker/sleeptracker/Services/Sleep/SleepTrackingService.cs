@@ -95,6 +95,30 @@ public class SleepTrackingService(
         return SleepEntrySaveResult.Saved;
     }
 
+    public async Task<ExpressEntryDto> GetExpressEntryAsync(string userId, DateOnly date, CancellationToken cancellationToken = default)
+    {
+        var previousDate = date.AddDays(-1);
+        var rows = await WithScore(userId, db.SleepEntries.AsNoTracking()
+                .Where(e => e.UserId == userId && (e.Date == date || e.Date == previousDate)))
+            .ToListAsync(cancellationToken);
+        var previous = rows.FirstOrDefault(r => r.Entry.Date == previousDate);
+        return new ExpressEntryDto(
+            date,
+            previous is null ? null : ToDto(previous.Entry, previous.TotalScore),
+            rows.Any(r => r.Entry.Date == date));
+    }
+
+    public async Task<SaveResult<SleepEntrySaveResult>> SaveLikePreviousNightAsync(
+        string userId, DateOnly date, CancellationToken cancellationToken = default)
+    {
+        var express = await GetExpressEntryAsync(userId, date, cancellationToken);
+        if (express.PreviousNight is null)
+            return SleepEntrySaveResult.NoPreviousNight;
+
+        // Mêmes règles qu'une saisie normale : date future refusée, une seule nuit par date, score recalculé
+        return await SaveAsync(userId, express.ToCommand(), cancellationToken);
+    }
+
     public async Task<bool> DeleteAsync(string userId, int id, CancellationToken cancellationToken = default)
     {
         var entry = await db.SleepEntries.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId, cancellationToken);

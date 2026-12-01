@@ -93,6 +93,49 @@
                 <p class="st-status st-status--error" role="alert">@Localizer["The night was not saved. Check the fields marked below."]</p>
             }
 
+            @* ===================== SAISIE EXPRESS (« comme hier », #52) ===================== *@
+            @if (Model.PrefilledFrom is { } prefilledFrom)
+            {
+                <div class="st-express st-express--prefilled">
+                    <p class="st-express__text">
+                        @Localizer["Prefilled with the values of the night of {0}, except the notes. Check them, then save.", NightOf(prefilledFrom)]
+                    </p>
+                    <a class="st-link" asp-controller="Tracking" asp-action="Index">@Localizer["Start from an empty form"]</a>
+                </div>
+            }
+            else if (!hasErrors && Model.Express is { } express)
+            {
+                if (express.PreviousNight is { } previous)
+                {
+                    <section class="st-express" aria-labelledby="st-express-title">
+                        <h3 class="st-express__title" id="st-express-title">@Localizer["Same as yesterday?"]</h3>
+                        <p class="st-express__text">@Localizer["Reuse the values of the night of {0}.", NightOf(previous.Date)]</p>
+                        <dl class="st-express__values">
+                            <div><dt>@Localizer["Bedtime"]</dt><dd>@previous.Bedtime.ToString("t", CultureInfo.CurrentCulture)</dd></div>
+                            <div><dt>@Localizer["Wake-up time"]</dt><dd>@previous.WakeTime.ToString("t", CultureInfo.CurrentCulture)</dd></div>
+                            <div><dt>@Localizer["Time to fall asleep"]</dt><dd>@Localizer["{0} min", previous.SleepOnsetMinutes]</dd></div>
+                            <div><dt>@Localizer["Awakenings"]</dt><dd>@(previous.Awakenings == 0 ? Localizer["None"] : previous.Awakenings.ToString(CultureInfo.CurrentCulture))</dd></div>
+                            <div><dt>@Localizer["Quality"]</dt><dd>@previous.QualityRating<small>/10</small></dd></div>
+                            <div><dt>@Localizer["Feeling on waking"]</dt><dd>@previous.RefreshmentRating<small>/10</small></dd></div>
+                        </dl>
+                        <div class="st-express__actions">
+                            <form method="post" asp-controller="Tracking" asp-action="SaveLikeYesterday" data-st-express-form>
+                                <input type="hidden" name="date" value="@IsoDate(express.Date)"/>
+                                <button type="submit" class="btn btn-st">@Localizer["Save like yesterday"]</button>
+                            </form>
+                            <a class="btn btn-st-ghost" asp-controller="Tracking" asp-action="Index" asp-route-express="true"
+                               asp-fragment="st-form-card">@Localizer["Adjust before saving"]</a>
+                        </div>
+                    </section>
+                }
+                else if (Model.Entries.Count > 0)
+                {
+                    <p class="st-express st-express--empty">
+                        @Localizer["No night is recorded for yesterday, so there are no values to reuse. Fill in the form below."]
+                    </p>
+                }
+            }
+
             <form method="post" asp-controller="Tracking" asp-action="Save" novalidate data-st-sleep-form
                   data-st-duration-url="@Url.Action("Duration", "Tracking")">
                 <input type="hidden" asp-for="Form.Id"/>

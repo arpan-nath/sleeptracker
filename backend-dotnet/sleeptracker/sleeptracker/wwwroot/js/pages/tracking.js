@@ -68,6 +68,17 @@
         });
     }
 
+    // --- Saisie express : un double clic n'envoie qu'une fois « Enregistrer comme hier » ---
+    document.querySelectorAll("form[data-st-express-form]").forEach((expressForm) =>
+        expressForm.addEventListener("submit", (e) => {
+            if (expressForm.dataset.stSubmitted) {
+                e.preventDefault();
+                return;
+            }
+            expressForm.dataset.stSubmitted = "true";
+            expressForm.querySelector("button")?.setAttribute("aria-disabled", "true");
+        }));
+
     // --- Après un enregistrement refusé : focus sur le premier champ en erreur ---
     const invalid = document.querySelector("[data-st-sleep-form] [aria-invalid='true']");
     if (invalid) {
