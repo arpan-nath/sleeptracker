@@ -43,3 +43,89 @@ Tout compte portant au moins un rôle de `AdminAccess.Roles` appartient à l’e
 - Aucun élargissement des droits entre `SuperAdmin`, `GestionnaireAdministrateur`, `AdminUtilisateur`, `AdminMateriel` et `AdminArticle`. Le webhook Stripe conserve sa validation indépendante par signature.
 
 Validation : tests HTTP avec vraie connexion Identity pour les cinq rôles admin cumulés avec User/Redacteur, usager et rédacteur ; navigation, mutations, API sans claims de rôle et négociation SignalR. Contrôle visuel local sur base de test séparée à 375/1280 px en clair/sombre, et maintien de la sécurité du compte.
+
+## Pont entre espaces — #78 (remplace la règle de priorité stricte de #70)
+
+Un compte administratif qui possède aussi `User` ou `Redacteur` conserve les deux espaces. La navigation de chaque espace reste distincte ; le menu de compte et la navigation admin permettent de basculer. Les routes, et non un cookie de mode, choisissent l'interface. Les permissions spécialisées restent inchangées. Un compte exclusivement administratif reste exclu des fonctions usager. La politique API/SignalR relit les rôles en base. React affiche le lien Administration pour les comptes mixtes via `/api/account/access`.
+
+L'ajout d'un rôle admin à un usager conserve son historique et son rôle User. La suppression personnelle d'un compte encore administratif reste bloquée : elle ne doit pas contourner les protections des rôles privilégiés. Le retrait du rôle administratif doit être traité auparavant par une personne autorisée.
+
+## Création de comptes — #78
+
+`/Admin/Users/new` est accessible à `SuperAdmin` et `AdminUtilisateur`. Ce dernier ne peut créer que le rôle `User` ; `GestionnaireAdministrateur` conserve la gestion de rôles existants mais ne crée pas de compte. SuperAdmin choisit un ou plusieurs rôles, y compris Redacteur. Un rôle User/Redacteur donne l'espace personnel et les dix crédits initiaux ; un compte purement administratif ne reçoit pas de crédits.
+
+Le formulaire reprend les champs du modèle de compte existant et un mot de passe initial choisi par l'admin, à transmettre hors de l'application par un canal sûr. Aucun courriel automatique et aucune attestation de consentement de l'usager ne sont créés à sa place. La session du créateur reste ouverte. Création Identity, rôles, préférences, crédits et journal sont atomiques. Les rôles autorisés sont relus en base dans la transaction ; la liste affichée par le navigateur n'est jamais une autorisation. Le journal ne garde que les rôles attribués, jamais les mots de passe.
+
+Les champs date de naissance, fuseau horaire, objectif de sommeil et objectif personnel sont affichés et exigés seulement si `User` ou `Redacteur` est sélectionné. Pour un compte exclusivement administratif, ils sont masqués et désactivés ; le serveur ignore aussi toute valeur envoyée pour ces champs et stocke `NULL`. La langue reste disponible pour tous les comptes. L’inscription publique conserve ses validations obligatoires.
+
+Si un rôle personnel est ajouté plus tard à un admin sans profil, ses pages usager le dirigent vers la complétion du profil ; les API usager répondent `403` avec le code `profile_incomplete` et l’adresse du formulaire. Son administration et la sécurité de son compte restent accessibles. Après sauvegarde du profil, le suivi du sommeil devient accessible.
+
+La migration `ProfilPersonnelFacultatifAdmin` rend ces quatre colonnes facultatives sans effacer les profils existants. Son retour arrière est refusé tant que des profils incomplets existent, pour éviter d’inventer des données personnelles.
+
+### Recherche et filtres immédiats (#78)
+
+La liste des comptes combine courriel, rôle et statut avant la pagination. Un compte cumulant plusieurs rôles apparaît dans chaque filtre correspondant. La recherche par courriel attend le bouton Rechercher ou Entrée ; les sélections de rôle/statut sont immédiates. Le journal utilise le même comportement pour ses filtres existants. Les paramètres restent dans l’URL, la pagination les conserve, et les réponses obsolètes sont annulées. Le formulaire classique reste disponible sans JavaScript ou en cas d’erreur réseau.
+
+### Journal des actions (#78)
+
+Les succès sont tracés pour les connexions (mot de passe, 2FA, récupération), déconnexions, créations/modifications/suppressions de contenu, soumissions et décisions éditoriales, achats confirmés, génération de PDF, accès au PDF et envois de rapport réussis. Les changements métier et leur trace sont atomiques dans la base ; l’envoi SMTP reste une opération externe (une interruption entre envoi et trace peut laisser un envoi non tracé). Un accès au PDF atteste la remise du fichier au contrôleur, pas son enregistrement sur le disque du destinataire.
+
+Le journal ne copie ni mots de passe, ni codes 2FA, ni corps d’article, ni scores/recommandations de sommeil, ni adresse IP. Les catégories et les permissions de consultation existantes restent appliquées : journal complet pour SuperAdmin/GestionnaireAdministrateur, gestion des utilisateurs pour AdminUtilisateur. La journalisation ne reconstitue pas les actions antérieures à son activation.
+
+### Statistiques par période (#78)
+
+La vue d’ensemble conserve les totaux historiques et ajoute une sélection de dates UTC, regroupée par jour, semaine (lundi), mois ou année. La plage est limitée à 3661 jours, ou 367 jours en mode quotidien. Le graphique permet de choisir l’indicateur ; son tableau reste disponible sans Chart.js et se consulte au clavier sur petit écran.
+
+- Inscriptions : date de création des comptes encore présents. La suppression d’un compte retire aussi cette inscription des agrégats.
+- Rapports terminés : seuls les rapports avec un PDF sont comptés, à la date de demande du rapport (la date de fin de génération n’était pas stockée).
+- Crédits vendus : transactions Purchase confirmées, jamais les crédits gratuits ni les commandes en attente.
+- Comptes actifs : comptes authentifiés distincts ayant effectué un GET réussi sur une page MVC ou une API, administrateurs compris. Les fichiers statiques, requêtes anonymes et échecs sont exclus. Un compte n’est compté qu’une fois par période ; le total de la sélection n’est pas la somme des jours. Les jours sont exportables avec les données personnelles et supprimés en cascade avec le compte.
+- Consultations d’articles : GET réussis sur les détails d’articles publiés, y compris visiteurs anonymes et rechargements. Ce ne sont pas des visiteurs uniques ; les robots ne sont pas distingués. Les dix articles les plus consultés apparaissent dans la sélection. Les compteurs anonymes subsistent après suppression d’un article.
+
+La migration `StatistiquesActiviteQuotidienne` crée les tables dédiées. La première collecte mémorise sa date d’activation ; les cellules antérieures affichent « — », et les périodes recoupant cette date sont partielles. Aucune reconstitution des visites passées. Une panne de collecte est journalisée techniquement et peut créer un sous-comptage : elle ne bloque pas la consultation du site. Le suivi ne stocke aucune IP ni association entre un lecteur et un article.
+
+### Ajustements après les essais manuels (#78)
+
+Les accès rapides sont placés en haut de la vue d’ensemble ; le raccourci des comptes suspendus ouvre directement le filtre correspondant. Le journal se filtre immédiatement par catégorie, action et dates UTC inclusives. Sur le journal comme sur les comptes, la saisie du courriel ne lance plus de requête : il faut utiliser Rechercher ou Entrée. Un changement de filtre conserve la dernière recherche validée et préserve le texte encore en cours de saisie. Le bouton de filtrage des statistiques est masqué lorsque JavaScript fonctionne, mais reste disponible sans JavaScript ou après une erreur réseau.
+
+Jeu de données manuel ponctuel, depuis la racine du dépôt :
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend-dotnet/sleeptracker/sleeptracker -- --seed-manual-test-data
+```
+
+La commande initialise les données et quitte sans ouvrir de port HTTP. Elle refuse de fonctionner hors développement. Elle crée 36 comptes `test-001@sleeptracker.example` à `test-036@sleeptracker.example`, mot de passe de démonstration `SleepTracker123!`, sans privilèges administratifs. Les multiples de 3 sont aussi rédacteurs ; les multiples de 9 sont désactivés, les autres multiples de 6 sont suspendus. Les douze premiers comptes ont 30 nuits et habitudes, avec scores recalculés. Le jeu ajoute aussi 24 articles (6 de chaque état), 18 produits, 36 transactions d’achat fictives et 108 traces d’audit clairement identifiées. Aucun paiement, courriel ou appel IA n’est déclenché ; aucun faux fichier PDF n’est ajouté. Les statistiques signalent la présence de ce jeu fictif.
+
+La réexécution n’écrase ni comptes existants, ni mots de passe, ni modifications manuelles et ne duplique pas ces données. Les comptes sont identifiés par le préfixe `manual78-`, les achats par `manual78:achat:` et les articles par `demonstration-manuelle-78-`.
+
+### Historique fictif réparti sur six mois (#78)
+
+Pour enrichir les graphiques avec des périodes variées :
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend-dotnet/sleeptracker/sleeptracker -- --seed-manual-history
+```
+
+Cette commande explicite initialise le jeu manuel puis répartit ses inscriptions et achats dans le temps. Elle étend les nuits et habitudes des douze premiers comptes sur 180 jours (avec des jours manquants), simule des saisies le jour même ou avec quelques jours de retard, recalcule les scores et ajoute un historique de comptes actifs et de consultations des seuls articles de démonstration. Elle génère aussi 13 PDF réels pour `test-001@sleeptracker.example`, répartis sur six mois, avec le rédacteur de démonstration intégré (sans Ollama, courriel ou paiement). La génération consomme les crédits fictifs de ce compte.
+
+L’ancre historique est persistée dans `SiteActivityCollections` sous l’identifiant 78 ; elle est distincte de la date de collecte réelle (identifiant 1), qui n’est pas antidatée. Les statistiques incluent cet historique synthétique et le bandeau de démonstration reste affiché. Les nouveaux points n’écrasent pas les journées d’activité ou les consultations déjà présentes. Les changements de dates de compte, achat et saisie sont limités aux identifiants et marqueurs du jeu manuel. Les comptes ordinaires restent inchangés. Les réexécutions ne dupliquent pas les nuits, visites ou rapports.
+
+Pour voir le résultat, sélectionner les six derniers mois, regroupement « Mois » ou « Semaine », puis comparer les cinq indicateurs. Les comptes 001 à 012 disposent également d’un historique de sommeil étendu ; le compte 001 dispose des rapports PDF.
+
+### Jeu quotidien du 2 novembre au 1er décembre 2026 (#78)
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend-dotnet/sleeptracker/sleeptracker -- --seed-manual-daily
+```
+
+Ajoute, sans remplacer le jeu existant, 120 comptes de test répartis sur 30 jours : entre 2 et 6 inscriptions, achats fictifs et PDF terminés par jour. Les comptes portent le préfixe `manual78-daily-` et les courriels `test-jour-AAAAMMJJ-NN@sleeptracker.example`, avec le même mot de passe de démonstration. Chaque compte possède sept nuits et habitudes saisies rétrospectivement, puis un rapport réel produit par le rédacteur de démonstration sans appel IA. Une série dédiée de consultations d’article et des journées d’activité complètent les cinq indicateurs. Les chiffres varient d’un jour à l’autre.
+
+Le jeu est réservé au développement et réexécutable sans doublons. Il n’altère pas les comptes ordinaires, les compteurs existants ou les mots de passe. La date de collecte synthétique porte l’identifiant 79 ; l’activation réelle reste indépendante. Les achats n’entraînent aucun paiement réel. Sélectionner `from=2026-11-02&to=2026-12-01&period=Day` dans la vue d’ensemble pour voir les séries quotidiennes.
+
+### Recherche dans les articles et le matériel (#78)
+
+« Gérer les articles » propose une recherche par titre ou slug, combinée à un état (brouillon, soumis, publié, refusé ou planifié) et un type. Les publications futures sont distinguées des articles déjà publiés. « Gérer le matériel » combine une recherche par nom de produit et une catégorie. Les filtres sont exécutés côté serveur et restent dans l’URL. La recherche attend Rechercher ou Entrée ; les sélections s’appliquent immédiatement sans valider un texte encore en cours de saisie. Les contrôles et l’action Effacer les filtres restent disponibles si aucun résultat ne correspond. Les autorisations d’administration sont inchangées.
+
+Le journal d’audit présente la recherche sur une ligne au-dessus des filtres. Son filtre de rôle (dont Rédacteur) porte sur le rôle **actuel** de l’auteur ou du compte concerné ; il ne reconstitue pas les rôles historiques et ne modifie pas les catégories autorisées. Les recherches attendent toujours Rechercher ou Entrée ; le rôle est appliqué immédiatement et conservé dans la pagination.
+
+Les candidatures de rédacteurs disposent d’une recherche par courriel (Rechercher ou Entrée) et d’un filtre immédiat par statut : en attente, acceptée ou refusée. Ces critères sont combinés avant pagination, conservés dans les liens de pages et restent accessibles lorsque le résultat est vide.

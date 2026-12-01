@@ -1,3 +1,6 @@
+using sleeptracker.Enums;
+using sleeptracker.Data;
+using sleeptracker.Services;
 // Areas/Identity/Pages/Account/LoginWithRecoveryCode.cshtml.cs — 2e étape de la connexion avec un code de récupération
 // (téléphone perdu, issue #50). Chaque code ne sert qu'une fois.
 using Microsoft.AspNetCore.Authorization;
@@ -11,7 +14,7 @@ namespace sleeptracker.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
 public class LoginWithRecoveryCodeModel(SignInManager<AppUser> signIn, UserManager<AppUser> users,
-    ILogger<LoginWithRecoveryCodeModel> logger) : PageModel
+    ILogger<LoginWithRecoveryCodeModel> logger, ApplicationDbContext db) : PageModel
 {
     [BindProperty]
     public string? RecoveryCode { get; set; }
@@ -36,6 +39,7 @@ public class LoginWithRecoveryCodeModel(SignInManager<AppUser> signIn, UserManag
         if (result.Succeeded)
         {
             user.LastLoginAt = DateTime.UtcNow;
+            AuditTrail.Add(db, user.Id, AuditAction.Login, AuditCategory.Authentication);
             await users.UpdateAsync(user);
             logger.LogInformation("Connexion avec un code de récupération.");
             return LocalRedirect(AccountRedirect.LocalOrHome(Url, ReturnUrl, await signIn.CreateUserPrincipalAsync(user)));

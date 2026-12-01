@@ -15,8 +15,14 @@ public sealed class AdminArticlesController(IAdminArticleService articles, IWrit
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct) =>
-        View(new AdminArticleListViewModel(await articles.GetListAsync(ct), time.GetUtcNow().UtcDateTime));
+    public async Task<IActionResult> Index(CancellationToken ct, string? search = null, string? state = null, int? typeId = null)
+    {
+        search = (search ?? "").Trim();
+        if (!ModelState.IsValid || search.Length > 200 || (state is not null && state != "" && state != "Scheduled"
+            && !Enum.GetNames<sleeptracker.Enums.ArticleStatus>().Contains(state))) return BadRequest();
+        return View(new AdminArticleListViewModel(await articles.GetListAsync(ct, search, state, typeId),
+            time.GetUtcNow().UtcDateTime, search, state, typeId, await articles.GetTypesAsync(ct)));
+    }
 
     [HttpGet("new")]
     public async Task<IActionResult> Create(CancellationToken ct) =>
@@ -74,7 +80,7 @@ public sealed class AdminArticlesController(IAdminArticleService articles, IWrit
 
     private async Task<IActionResult> PublicationAsync(int id, bool publish, CancellationToken ct)
     {
-        if (!await articles.SetPublishedAsync(id, publish, ct)) return NotFound();
+        if (!await articles.SetPublishedAsync(id, publish, ct, User.FindFirstValue(ClaimTypes.NameIdentifier))) return NotFound();
         TempData["AdminArticleStatus"] = publish ? "Article published." : "Article unpublished.";
         return RedirectToAction(nameof(Index));
     }
@@ -90,7 +96,7 @@ public sealed class AdminArticlesController(IAdminArticleService articles, IWrit
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
     {
-        if (!await articles.DeleteAsync(id, ct)) return NotFound();
+        if (!await articles.DeleteAsync(id, ct, User.FindFirstValue(ClaimTypes.NameIdentifier))) return NotFound();
         TempData["AdminArticleStatus"] = "Article deleted.";
         return RedirectToAction(nameof(Index));
     }

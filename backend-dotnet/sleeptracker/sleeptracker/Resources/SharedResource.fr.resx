@@ -1983,7 +1983,6 @@
   <data name="It will be able to manage every administration area and every administrator role, including Super administrator." xml:space="preserve"><value>Il pourra gérer toutes les sections de l’administration et tous les rôles d’administration, y compris Super administrateur.</value></data>
   <data name="This confirmation has expired or no longer matches the account. Check the details and confirm again." xml:space="preserve"><value>Cette confirmation a expiré ou ne correspond plus au compte. Vérifiez les informations et confirmez de nouveau.</value></data>
   <data name="It will be able to manage accounts and assign or remove the specialized administrator roles." xml:space="preserve"><value>Il pourra gérer les comptes et attribuer ou retirer les rôles d’administration spécialisés.</value></data>
-  <data name="It will no longer have access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Il n’aura plus accès à l’espace usager (suivi du sommeil, rapports, crédits).</value></data>
   <data name="Its open sessions will end and it must sign in again." xml:space="preserve"><value>Ses sessions ouvertes seront fermées et il devra se reconnecter.</value></data>
   <data name="The change is recorded." xml:space="preserve"><value>Le changement est journalisé.</value></data>
   <data name="Assign {0}" xml:space="preserve"><value>Attribuer {0}</value></data>
@@ -2051,4 +2050,73 @@
   <data name="AuditAction.ExportUserData" xml:space="preserve"><value>Export des données personnelles</value></data>
   <data name="AuditAction.DeleteAccount" xml:space="preserve"><value>Suppression de compte</value></data>
   <data name="AuditAction.ReviewWriterApplication" xml:space="preserve"><value>Examen d’une candidature rédacteur</value></data>
+  <data name="Switch to user space" xml:space="preserve"><value>Passer à l’espace usager</value></data>
+  <data name="Switch to administration" xml:space="preserve"><value>Passer à l’administration</value></data>
+  <data name="Ask a SuperAdmin to remove your administrative roles before deleting your account." xml:space="preserve"><value>Demandez à un SuperAdmin de retirer vos rôles administratifs avant de supprimer votre compte.</value></data>
+  <data name="Create account" xml:space="preserve"><value>Créer un compte</value></data>
+  <data name="Select at least one role." xml:space="preserve"><value>Sélectionnez au moins un rôle.</value></data>
+  <data name="The account could not be created. Try again." xml:space="preserve"><value>Le compte n’a pas pu être créé. Réessayez.</value></data>
+  <data name="Create an account without leaving your administrator session. Share the initial password securely with its owner." xml:space="preserve"><value>Créez un compte sans quitter votre session administrateur. Transmettez le mot de passe initial de façon sécurisée à son propriétaire.</value></data>
+  <data name="Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions." xml:space="preserve"><value>Sélectionnez Utilisateur ou Rédacteur pour permettre aussi l’espace personnel. Chaque rôle administratif conserve ses propres permissions.</value></data>
+  <data name="Account created" xml:space="preserve"><value>Compte créé</value></data>
+  <data name="AuditAction.CreateAccount" xml:space="preserve"><value>Création de compte</value></data>
+  <data name="All roles" xml:space="preserve"><value>Tous les rôles</value></data>
+  <data name="All statuses" xml:space="preserve"><value>Tous les statuts</value></data>
+  <data name="No accounts match these filters. Try another search." xml:space="preserve"><value>Aucun compte ne correspond à ces filtres. Essayez une autre recherche.</value></data>
+  <data name="Updating results…" xml:space="preserve"><value>Actualisation des résultats…</value></data>
+  <data name="Results updated." xml:space="preserve"><value>Résultats actualisés.</value></data>
+  <data name="Unable to update results. Submit the form to retry." xml:space="preserve"><value>Impossible d’actualiser les résultats. Soumettez le formulaire pour réessayer.</value></data>
+  <data name="AuditAction.PublishArticle" xml:space="preserve"><value>Publication d’un article</value></data>
+  <data name="AuditAction.UnpublishArticle" xml:space="preserve"><value>Dépublication d’un article</value></data>
+  <data name="AuditAction.SubmitArticle" xml:space="preserve"><value>Soumission d’un article</value></data>
+  <data name="AuditAction.RejectArticle" xml:space="preserve"><value>Refus d’un article</value></data>
+  <data name="Item #{0}" xml:space="preserve"><value>Élément n° {0}</value></data>
+  <data name="Completed reports" xml:space="preserve"><value>Rapports terminés</value></data>
+  <data name="Active accounts" xml:space="preserve"><value>Comptes actifs</value></data>
+  <data name="Article views" xml:space="preserve"><value>Consultations d’articles</value></data>
+  <data name="Activity by period" xml:space="preserve"><value>Activité par période</value></data>
+  <data name="Dates use UTC. Weeks start on Monday. The first and last periods may be partial." xml:space="preserve"><value>Dates en UTC. Les semaines commencent le lundi. La première et la dernière période peuvent être partielles.</value></data>
+  <data name="Group by" xml:space="preserve"><value>Regrouper par</value></data>
+  <data name="StatisticsPeriod.Day" xml:space="preserve"><value>Jour</value></data>
+  <data name="StatisticsPeriod.Week" xml:space="preserve"><value>Semaine</value></data>
+  <data name="StatisticsPeriod.Month" xml:space="preserve"><value>Mois</value></data>
+  <data name="StatisticsPeriod.Year" xml:space="preserve"><value>Année</value></data>
+  <data name="Select up to 10 years, or up to 367 days with daily grouping." xml:space="preserve"><value>Choisissez jusqu’à 10 ans, ou jusqu’à 367 jours pour un regroupement quotidien.</value></data>
+  <data name="Account activity and article views have been collected since {0} UTC. Earlier periods are unavailable; overlapping periods are partial." xml:space="preserve"><value>L’activité des comptes et les consultations d’articles sont collectées depuis le {0} UTC. Les périodes antérieures sont indisponibles ; les périodes qui recoupent cette date sont partielles.</value></data>
+  <data name="Account activity and article view collection has not started yet." xml:space="preserve"><value>La collecte de l’activité des comptes et des consultations d’articles n’a pas encore commencé.</value></data>
+  <data name="Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors." xml:space="preserve"><value>Les comptes actifs sont les comptes connectés distincts ayant utilisé une page ou une API. Les consultations d’articles incluent les visites anonymes et les rechargements ; il ne s’agit pas de visiteurs uniques.</value></data>
+  <data name="Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded." xml:space="preserve"><value>Les inscriptions comptent les comptes encore conservés. Les rapports terminés sont classés à leur date de demande. Les crédits gratuits sont exclus.</value></data>
+  <data name="Chart metric" xml:space="preserve"><value>Indicateur du graphique</value></data>
+  <data name="Activity chart. All values are available in the table below." xml:space="preserve"><value>Graphique d’activité. Toutes les valeurs sont disponibles dans le tableau ci-dessous.</value></data>
+  <data name="Distinct active accounts in this selection" xml:space="preserve"><value>Comptes actifs distincts dans cette sélection</value></data>
+  <data name="Data table" xml:space="preserve"><value>Tableau des données</value></data>
+  <data name="Period start" xml:space="preserve"><value>Début de période</value></data>
+  <data name="Most viewed articles in this selection" xml:space="preserve"><value>Articles les plus consultés dans cette sélection</value></data>
+  <data name="No article views recorded in this selection." xml:space="preserve"><value>Aucune consultation d’article enregistrée dans cette sélection.</value></data>
+  <data name="Deleted article" xml:space="preserve"><value>Article supprimé</value></data>
+  <data name="{0} views" xml:space="preserve"><value>{0} consultations</value></data>
+  <data name="About these figures" xml:space="preserve"><value>À propos de ces chiffres</value></data>
+  <data name="Successful sign-ins and sign-outs, account and content changes, report and purchase operations, and days of authenticated activity. Article view counters are anonymous." xml:space="preserve"><value>Connexions et déconnexions réussies, changements de compte et de contenu, opérations sur les rapports et achats, et jours d’activité connectée. Les compteurs de consultations d’articles sont anonymes.</value></data>
+  <data name="Quick access" xml:space="preserve"><value>Accès rapides</value></data>
+  <data name="This database contains manual test data. Statistics include fictitious accounts and purchases." xml:space="preserve"><value>Cette base contient des données de test manuel. Les statistiques incluent des comptes et des achats fictifs.</value></data>
+  <data name="Search by title or slug" xml:space="preserve"><value>Rechercher par titre ou slug</value></data>
+  <data name="Search by product name" xml:space="preserve"><value>Rechercher par nom de produit</value></data>
+  <data name="No results match these filters." xml:space="preserve"><value>Aucun résultat ne correspond à ces filtres.</value></data>
+  <data name="{0} results" xml:space="preserve"><value>{0} résultats</value></data>
+  <data name="All types" xml:space="preserve"><value>Tous les types</value></data>
+  <data name="Personal profile" xml:space="preserve"><value>Profil personnel</value></data>
+  <data name="Personal fields are required only for User or Writer roles. Administrative accounts do not need a sleep profile." xml:space="preserve"><value>Les renseignements personnels sont requis uniquement pour les rôles Utilisateur ou Rédacteur. Les comptes administratifs n’ont pas besoin de profil de sommeil.</value></data>
+  <data name="Complete your personal profile before using sleep tracking. Your administrative access remains available." xml:space="preserve"><value>Complétez votre profil personnel avant d’utiliser le suivi du sommeil. Votre accès administratif reste disponible.</value></data>
+  <data name="Current role of actor or affected account" xml:space="preserve"><value>Rôle actuel de l’auteur ou du compte concerné</value></data>
+  <data name="No writer applications match these filters." xml:space="preserve"><value>Aucune candidature ne correspond à ces filtres.</value></data>
+  <data name="Enter a valid start date." xml:space="preserve"><value>Saisissez une date de début valide.</value></data>
+  <data name="Enter a valid end date." xml:space="preserve"><value>Saisissez une date de fin valide.</value></data>
+  <data name="The end date must be on or after the start date." xml:space="preserve"><value>La date de fin doit être égale ou postérieure à la date de début.</value></data>
+  <data name="Choose a valid grouping." xml:space="preserve"><value>Choisissez un regroupement valide.</value></data>
+  <data name="With daily grouping, choose a range of 367 days or less." xml:space="preserve"><value>Pour un regroupement par jour, choisissez une période de 367 jours ou moins.</value></data>
+  <data name="Choose a date range of 3,661 days or less." xml:space="preserve"><value>Choisissez une période de 3 661 jours ou moins.</value></data>
+  <data name="Remove the {0} role?" xml:space="preserve"><value>Retirer le rôle {0} ?</value></data>
+  <data name="Remove {0}" xml:space="preserve"><value>Retirer {0}</value></data>
+  <data name="Your other browser sessions will end. This session will stay signed in." xml:space="preserve"><value>Vos autres sessions de navigateur seront fermées. Vous resterez connecté ici.</value></data>
+  <data name="It will keep access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Ce compte conservera l’accès à l’espace usager (suivi du sommeil, rapports, crédits).</value></data>
 </root>

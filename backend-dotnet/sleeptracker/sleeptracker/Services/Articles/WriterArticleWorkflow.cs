@@ -48,6 +48,11 @@ public sealed partial class AdminArticleService
                 (a.Status == ArticleStatus.Draft || a.Status == ArticleStatus.Rejected))
                 .ExecuteUpdateAsync(s => s.SetProperty(a => a.SubmissionToken, token).SetProperty(a => a.Status, ArticleStatus.Submitted)
                     .SetProperty(a => a.RejectionReason, (string?)null).SetProperty(a => a.PublishedAt, (DateTime?)null), ct);
+            if (count == 1)
+            {
+                AuditTrail.Add(db, userId, AuditAction.SubmitArticle, AuditCategory.Article, new { ArticleId = id }, time.GetUtcNow().UtcDateTime);
+                await db.SaveChangesAsync(ct);
+            }
             await transaction.CommitAsync(ct);
             return count == 1 ? ArticleSaveStatus.Saved : ArticleSaveStatus.Conflict;
         });
@@ -67,6 +72,12 @@ public sealed partial class AdminArticleService
                 .ExecuteUpdateAsync(s => s.SetProperty(a => a.Status, accepted ? ArticleStatus.Published : ArticleStatus.Rejected)
                     .SetProperty(a => a.PublishedAt, accepted ? now : (DateTime?)null)
                     .SetProperty(a => a.RejectionReason, accepted ? null : reason), ct);
+            if (count == 1)
+            {
+                AuditTrail.Add(db, reviewerId, accepted ? AuditAction.PublishArticle : AuditAction.RejectArticle,
+                    AuditCategory.Article, new { ArticleId = id }, now);
+                await db.SaveChangesAsync(ct);
+            }
             await transaction.CommitAsync(ct);
             return new SaveResult<ArticleSaveStatus>(count == 1 ? ArticleSaveStatus.Saved : ArticleSaveStatus.Conflict, []);
         });

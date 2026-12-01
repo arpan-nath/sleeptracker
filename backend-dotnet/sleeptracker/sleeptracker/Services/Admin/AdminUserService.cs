@@ -11,12 +11,17 @@ namespace sleeptracker.Services;
 public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time) : IAdminUserService
 {
     private const int PageSize = 20;
-    public async Task<AdminUserPageDto> SearchAsync(string? search, int page, CancellationToken ct = default)
+    public async Task<AdminUserPageDto> SearchAsync(string? search, int page, CancellationToken ct = default, string? roleFilter = null, sleeptracker.Enums.AccountStatus? status = null)
     {
         search = (search ?? "").Trim();
         if (search.Length > 256) search = search[..256];
         var normalized = search.ToUpperInvariant();
         var query = db.Users.AsNoTracking().Where(u => normalized == "" || (u.NormalizedEmail != null && u.NormalizedEmail.Contains(normalized)));
+        roleFilter = string.IsNullOrWhiteSpace(roleFilter) ? null : roleFilter.Trim();
+        if (roleFilter is not null)
+            query = query.Where(u => (from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id
+                where ur.UserId == u.Id && r.Name == roleFilter select ur.UserId).Any());
+        if (status is not null) query = query.Where(u => u.Status == status);
         var total = await query.CountAsync(ct);
         var pages = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
         page = Math.Clamp(page, 1, pages);
@@ -24,7 +29,7 @@ public sealed class AdminUserService(ApplicationDbContext db, TimeProvider time)
         var ids = users.Select(u => u.Id).ToArray();
         var roles = await (from ur in db.UserRoles join role in db.Roles on ur.RoleId equals role.Id where ids.Contains(ur.UserId) select new { ur.UserId, role.Name }).ToListAsync(ct);
         return new(users.Select(u => new AdminUserDto(u.Id, u.Email ?? u.UserName ?? u.Id, u.Status,
-            roles.Where(x => x.UserId == u.Id).Select(x => x.Name!).Order().ToList())).ToList(), search, page, pages, total);
+            roles.Where(x => x.UserId == u.Id).Select(x => x.Name!).Order().ToList())).ToList(), search, page, pages, total, roleFilter, status);
     }
     private async Task<List<string>> RolesAsync(string id, CancellationToken ct) => await
         (from ur in db.UserRoles join role in db.Roles on ur.RoleId equals role.Id where ur.UserId == id select role.Name!).ToListAsync(ct);

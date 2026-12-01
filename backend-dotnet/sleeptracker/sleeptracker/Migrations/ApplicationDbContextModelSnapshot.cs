@@ -155,6 +155,21 @@ namespace sleeptracker.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.AccountActivityDay", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Date", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AccountActivityDays");
+                });
+
             modelBuilder.Entity("sleeptracker.Models.AppUser", b =>
                 {
                     b.Property<string>("Id")
@@ -170,7 +185,7 @@ namespace sleeptracker.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateOnly>("DateOfBirth")
+                    b.Property<DateOnly?>("DateOfBirth")
                         .HasColumnType("date");
 
                     b.Property<string>("Email")
@@ -181,7 +196,6 @@ namespace sleeptracker.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Goal")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -217,12 +231,11 @@ namespace sleeptracker.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("TargetSleepHours")
+                    b.Property<decimal?>("TargetSleepHours")
                         .HasPrecision(4, 2)
                         .HasColumnType("decimal(4,2)");
 
                     b.Property<string>("Timezone")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -437,6 +450,22 @@ namespace sleeptracker.Migrations
                             Id = 3,
                             Name = "Science"
                         });
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.ArticleVisitDay", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ArticleId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Views")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Date", "ArticleId");
+
+                    b.ToTable("ArticleVisitDays");
                 });
 
             modelBuilder.Entity("sleeptracker.Models.AuditLog", b =>
@@ -872,6 +901,19 @@ namespace sleeptracker.Migrations
                         });
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.SiteActivityCollection", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SiteActivityCollections");
+                });
+
             modelBuilder.Entity("sleeptracker.Models.SleepEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -1135,6 +1177,17 @@ namespace sleeptracker.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.AccountActivityDay", b =>
+                {
+                    b.HasOne("sleeptracker.Models.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("sleeptracker.Models.Article", b =>

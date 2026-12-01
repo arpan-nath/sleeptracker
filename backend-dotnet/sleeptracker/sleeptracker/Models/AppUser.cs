@@ -5,10 +5,10 @@ namespace sleeptracker.Models;
 
 public class AppUser : IdentityUser
 {
-    public DateOnly DateOfBirth { get; set; }
-    public string Timezone { get; set; } = string.Empty;
-    public decimal TargetSleepHours { get; set; }
-    public string Goal { get; set; } = string.Empty;
+    public DateOnly? DateOfBirth { get; set; }
+    public string? Timezone { get; set; }
+    public decimal? TargetSleepHours { get; set; }
+    public string? Goal { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }

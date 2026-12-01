@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -11,7 +12,13 @@ namespace sleeptracker.Controllers;
 public sealed class AdminEquipmentController(IAdminEquipmentService equipment, IStringLocalizer<SharedResource> localizer) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct) => View(await equipment.GetListAsync(ct));
+    public async Task<IActionResult> Index(CancellationToken ct, string? search = null, int? categoryId = null)
+    {
+        search = (search ?? "").Trim();
+        if (!ModelState.IsValid || search.Length > 200) return BadRequest();
+        return View(new EquipmentListViewModel(await equipment.GetListAsync(ct, search, categoryId),
+            await equipment.GetCategoriesAsync(ct), search, categoryId));
+    }
     [HttpGet("new")]
     public async Task<IActionResult> Create(CancellationToken ct) => View("Edit", await EditorAsync(null, new(), ct));
     [HttpGet("{id:int}/edit")]
@@ -30,7 +37,7 @@ public sealed class AdminEquipmentController(IAdminEquipmentService equipment, I
     {
         if (ModelState.IsValid)
         {
-            var result = await equipment.SaveAsync(form.ToCommand(id), ct);
+            var result = await equipment.SaveAsync(form.ToCommand(id), ct, User.FindFirstValue(ClaimTypes.NameIdentifier));
             if (result.Status == EquipmentSaveStatus.NotFound) return NotFound();
             if (result.Status == EquipmentSaveStatus.Saved)
             {
@@ -51,7 +58,7 @@ public sealed class AdminEquipmentController(IAdminEquipmentService equipment, I
     [HttpPost("{id:int}/delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
     {
-        if (!await equipment.DeleteAsync(id, ct)) return NotFound();
+        if (!await equipment.DeleteAsync(id, ct, User.FindFirstValue(ClaimTypes.NameIdentifier))) return NotFound();
         TempData["AdminEquipmentStatus"] = "Product deleted.";
         return RedirectToAction(nameof(Index));
     }

@@ -47,6 +47,12 @@ public sealed class AdminAuditService(ApplicationDbContext db) : IAdminAuditServ
         var canViewAll = AdminAuditAccess.CanViewAllCategories(actorRoles);
         var q = ScopedQuery(db, canViewAll);
 
+        if (query.From is { } from) q = q.Where(a => a.CreatedAt >= from.ToDateTime(TimeOnly.MinValue));
+        if (query.To is { } to && to < DateOnly.MaxValue)
+        {
+            var after = to.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            q = q.Where(a => a.CreatedAt < after);
+        }
         if (query.Category.HasValue)
             q = q.Where(a => a.Category == query.Category.Value);
         if (query.Action.HasValue)
@@ -57,6 +63,16 @@ public sealed class AdminAuditService(ApplicationDbContext db) : IAdminAuditServ
             q = q.Where(a =>
                 (a.PerformedByUser != null && a.PerformedByUser.NormalizedEmail != null && a.PerformedByUser.NormalizedEmail.Contains(normalized))
                 || (a.AffectedUser != null && a.AffectedUser.NormalizedEmail != null && a.AffectedUser.NormalizedEmail.Contains(normalized)));
+        }
+
+        var roleFilter = string.IsNullOrWhiteSpace(query.RoleFilter) ? null : query.RoleFilter.Trim();
+        if (roleFilter is not null)
+        {
+            var members = from ur in db.UserRoles
+                          join role in db.Roles on ur.RoleId equals role.Id
+                          where role.Name == roleFilter
+                          select ur.UserId;
+            q = q.Where(a => members.Contains(a.PerformedByUserId!) || members.Contains(a.AffectedUserId!));
         }
 
         var total = await q.CountAsync(ct);
@@ -70,7 +86,7 @@ public sealed class AdminAuditService(ApplicationDbContext db) : IAdminAuditServ
                     .Take(PageSize))
             .ToListAsync(ct);
 
-        return new(entries, canViewAll, canViewAll ? query.Category : null, query.Action, search, page, pageCount, total);
+        return new(entries, canViewAll, canViewAll ? query.Category : null, query.Action, search, page, pageCount, total, query.From, query.To, roleFilter);
     }
 
     public async Task<IReadOnlyList<AdminAuditEntryDto>> GetRecentAsync(string actorId, int take = 8, CancellationToken ct = default)

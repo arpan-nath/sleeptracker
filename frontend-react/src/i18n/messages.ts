@@ -6,6 +6,7 @@ export const languages = ['fr', 'en', 'es'] as const
 export type Language = (typeof languages)[number]
 
 const fr = {
+  "Admin": "Admin",
   "Dashboard": "Tableau de bord",
   "My dashboard": "Mon tableau de bord",
   "{0} recorded · last night on {1}": "{0} au total · dernière nuit le {1}",
@@ -205,6 +206,7 @@ const fr = {
 export type MessageKey = keyof typeof fr
 
 const en: Record<MessageKey, string> = {
+  "Admin": "Admin",
   "Dashboard": "Dashboard",
   "My dashboard": "My dashboard",
   "{0} recorded · last night on {1}": "{0} recorded · last night on {1}",
@@ -402,6 +404,7 @@ const en: Record<MessageKey, string> = {
 }
 
 const es: Record<MessageKey, string> = {
+  "Admin": "Admin",
   "Dashboard": "Panel",
   "My dashboard": "Mi panel",
   "{0} recorded · last night on {1}": "{0} en total · última noche el {1}",

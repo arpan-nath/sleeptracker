@@ -19,7 +19,8 @@ public sealed class AdminOverviewService(ApplicationDbContext db) : IAdminOvervi
         var credits = await db.CreditTransactions.AsNoTracking()
             .Where(t => t.Type == CreditTransactionType.Purchase)
             .SumAsync(t => (long?)t.Amount, cancellationToken) ?? 0;
-        return new(registrations, reports, credits);
+        var demo = await db.Users.AnyAsync(u => u.Id.StartsWith("manual78-"), cancellationToken);
+        return new(registrations, reports, credits, HasManualTestData: demo);
     }
 
     public async Task<AdminOverviewDto> GetAsync(string actorId, CancellationToken cancellationToken = default)
