@@ -2051,4 +2051,7 @@
   <data name="AuditAction.ExportUserData" xml:space="preserve"><value>Exportación de datos personales</value></data>
   <data name="AuditAction.DeleteAccount" xml:space="preserve"><value>Eliminación de cuenta</value></data>
   <data name="AuditAction.ReviewWriterApplication" xml:space="preserve"><value>Revisión de solicitud de redactor</value></data>
+  <data name="Switch to user space" xml:space="preserve"><value>Ir al espacio de usuario</value></data>
+  <data name="Switch to administration" xml:space="preserve"><value>Ir a la administración</value></data>
+  <data name="Ask a SuperAdmin to remove your administrative roles before deleting your account." xml:space="preserve"><value>Pide a un SuperAdmin que retire tus roles administrativos antes de eliminar tu cuenta.</value></data>
 </root>

@@ -3,7 +3,7 @@
    l'inscription) ; mise en page : account.css. *@
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
-    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User) && !sleeptracker.Services.AdminAccess.HasUserSpace(User);
     var active = ViewData["AccountPage"] as string;
     string? Current(string page) => page == active ? "page" : null;
     // Icônes de la navigation : SVG inline 20 px, trait currentColor, décoratives (même poids visuel que _AdminLayout)

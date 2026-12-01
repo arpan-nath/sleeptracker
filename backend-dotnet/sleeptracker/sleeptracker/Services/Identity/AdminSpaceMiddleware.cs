@@ -5,7 +5,7 @@ public sealed class AdminSpaceMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context)
     {
-        if (AdminAccess.IsAllowed(context.User) && IsUserPage(context))
+        if (AdminAccess.IsAllowed(context.User) && !AdminAccess.HasUserSpace(context.User) && IsUserPage(context))
         {
             if (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
                 context.Response.Redirect(context.Request.PathBase + "/Admin");

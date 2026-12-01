@@ -43,3 +43,9 @@ Tout compte portant au moins un rôle de `AdminAccess.Roles` appartient à l’e
 - Aucun élargissement des droits entre `SuperAdmin`, `GestionnaireAdministrateur`, `AdminUtilisateur`, `AdminMateriel` et `AdminArticle`. Le webhook Stripe conserve sa validation indépendante par signature.
 
 Validation : tests HTTP avec vraie connexion Identity pour les cinq rôles admin cumulés avec User/Redacteur, usager et rédacteur ; navigation, mutations, API sans claims de rôle et négociation SignalR. Contrôle visuel local sur base de test séparée à 375/1280 px en clair/sombre, et maintien de la sécurité du compte.
+
+## Pont entre espaces — #78 (remplace la règle de priorité stricte de #70)
+
+Un compte administratif qui possède aussi `User` ou `Redacteur` conserve les deux espaces. La navigation de chaque espace reste distincte ; le menu de compte et la navigation admin permettent de basculer. Les routes, et non un cookie de mode, choisissent l'interface. Les permissions spécialisées restent inchangées. Un compte exclusivement administratif reste exclu des fonctions usager. La politique API/SignalR relit les rôles en base. React affiche le lien Administration pour les comptes mixtes via `/api/account/access`.
+
+L'ajout d'un rôle admin à un usager conserve son historique et son rôle User. La suppression personnelle d'un compte encore administratif reste bloquée : elle ne doit pas contourner les protections des rôles privilégiés. Le retrait du rôle administratif doit être traité auparavant par une personne autorisée.

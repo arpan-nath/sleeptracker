@@ -43,13 +43,7 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
             Assert.True((await users.CreateAsync(user, "MotDePasse123!")).Succeeded);
             Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
             userId = user.Id;
-            // Même un compte cumulant User + Redacteur + admin reste exclusivement administratif.
-            if (allowed)
-                foreach (var extra in new[] { "User", "Redacteur" })
-                {
-                    if (!await roles.RoleExistsAsync(extra)) Assert.True((await roles.CreateAsync(new(extra))).Succeeded);
-                    Assert.True((await users.AddToRoleAsync(user, extra)).Succeeded);
-                }
+
         }
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var page = await client.GetStringAsync("/Identity/Account/Login");

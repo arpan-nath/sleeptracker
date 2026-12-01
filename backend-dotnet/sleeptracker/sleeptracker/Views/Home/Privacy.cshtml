@@ -5,7 +5,7 @@
     ViewData["Title"] = Localizer["Privacy policy"].Value;
     var signedIn = User.Identity?.IsAuthenticated == true;
     // « Mes données » appartient à l'espace usager (#70) : un admin y serait renvoyé vers /Admin.
-    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User) && !sleeptracker.Services.AdminAccess.HasUserSpace(User);
 
     var sections = new List<(string Id, string Title)>
     {

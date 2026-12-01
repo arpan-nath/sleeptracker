@@ -12,6 +12,6 @@ public static class AccountRedirect
 
     /// <summary>Les admins arrivent dans leur espace ; les usagers conservent leur retour local (notamment OIDC).</summary>
     public static string LocalOrHome(IUrlHelper url, string? returnUrl, ClaimsPrincipal? user = null) =>
-        user is not null && AdminAccess.IsAllowed(user) ? Home(url, user) :
+        user is not null && AdminAccess.IsAllowed(user) && !AdminAccess.HasUserSpace(user) ? Home(url, user) :
         !string.IsNullOrEmpty(returnUrl) && url.IsLocalUrl(returnUrl) ? returnUrl : Home(url);
 }

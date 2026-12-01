@@ -196,6 +196,7 @@ builder.Services.AddAuthorization(o =>
 // Utilisateur SignalR : NameIdentifier (cookie) ou « sub » (jeton)
 builder.Services.AddSingleton<IUserIdProvider, UserIdProvider>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+builder.Services.AddScoped<IAccountAccessService, AccountAccessService>();
 // Services métier (EF Core, filtrés par utilisateur)
 builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
 builder.Services.AddScoped<IHabitService, HabitService>();
