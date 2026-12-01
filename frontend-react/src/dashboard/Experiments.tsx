@@ -2,7 +2,7 @@
 // mêmes contenus, classes et textes que la carte Razor (Views/Shared/Components/Experiments/Default.cshtml),
 // à partir de /api/experiments. Aucun calcul : moyennes, écart et nuits viennent du serveur.
 // Simple comparaison de moyennes : jamais présentée comme une cause ni comme un avis médical.
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ApiError } from '../api/apiFetch'
 import {
   experimentTexts,
@@ -18,53 +18,74 @@ import { appRoutes, followLink } from '../router'
 
 /**
  * refreshKey : change à chaque rechargement du tableau de bord (nouvelle nuit, score recalculé en direct) ;
- * la comparaison est alors relue.
+ * la comparaison est alors relue. onlyIfStarted : tableau de bord vide (aucune nuit), la carte n'apparaît que si une
+ * expérience existe, pour pouvoir l'arrêter.
  */
-export default function Experiments({ refreshKey }: { refreshKey: unknown }) {
+export default function Experiments({ refreshKey, onlyIfStarted = false }: { refreshKey: unknown; onlyIfStarted?: boolean }) {
   const { t } = useI18n()
   const [data, setData] = useState<ExperimentsData | null>(null)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<MessageKey | null>(null)
+  const [retry, setRetry] = useState(0)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  // Numéro de la dernière requête (lecture ou action) : une réponse plus ancienne n'écrase jamais l'état. Sans cela, une
+  // relecture partie avant « Commencer » pourrait réafficher le catalogue après le message de succès.
+  const latest = useRef(0)
 
-  // Même principe que le tableau de bord : une réponse remplacée est ignorée, sans annuler la requête
-  useEffect(() => {
-    let isCurrent = true
+  const read = useCallback(() => {
+    const request = ++latest.current
     getExperiments()
-      .then((next) => { if (isCurrent) { setData(next); setFailed(false) } })
+      .then((next) => { if (request === latest.current) { setData(next); setFailed(false) } })
       .catch((error: unknown) => {
-        if (!isCurrent) return
+        if (request !== latest.current) return
         console.warn('Expériences indisponibles', error instanceof ApiError ? error.status : error)
         setFailed(true)
       })
-    return () => { isCurrent = false }
-  }, [refreshKey])
+  }, [])
+
+  // Une requête remplacée n'est pas annulée (même principe que le tableau de bord) : sa réponse est ignorée
+  useEffect(() => { read() }, [read, refreshKey, retry])
 
   // Après « Commencer » ou « Arrêter », le bouton cliqué disparaît : le focus revient au titre de la carte
   const act = async (action: () => Promise<ExperimentsData>, success: MessageKey) => {
     if (busy) return
     setBusy(true)
     setStatus(null)
+    const request = ++latest.current
     try {
-      setData(await action())
+      const next = await action()
+      if (request === latest.current) setData(next)
       setStatus(success)
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) setStatus('An experiment is already in progress. Stop it before starting another one.')
-      else if (error instanceof ApiError && error.status === 404) setStatus('No experiment is in progress.')
+      else if (error instanceof ApiError && error.status === 404) setStatus('This experiment is no longer in progress.')
       else if (error instanceof ApiError && error.status === 422) setStatus('This experiment does not exist.')
       else setStatus('The server could not be reached. Check your connection, then try again.')
       // L'état a pu changer dans un autre onglet : on le relit
-      getExperiments().then(setData).catch(() => {})
+      read()
     } finally {
       setBusy(false)
       titleRef.current?.focus()
     }
   }
 
-  // Sans réponse de l'API, la carte ne s'affiche pas : le reste du tableau de bord reste utilisable
-  if (failed && !data) return null
-  if (!data) return null
+  if (!data) {
+    if (!failed || onlyIfStarted) return null
+    // Chargement en échec : la carte le dit (une expérience peut être en cours) et propose de réessayer
+    return (
+      <section className="st-card st-exp" aria-labelledby="st-exp-title">
+        <h2 className="st-card__title" id="st-exp-title">{t('Personal experiments')}</h2>
+        <div role="alert">
+          <p className="st-card__note">{t('Your experiments could not be loaded. Check your connection, then try again.')}</p>
+          <button type="button" className="btn btn-st-ghost st-exp__retry" onClick={() => { setFailed(false); setRetry((n) => n + 1) }}>
+            {t('Try again')}
+          </button>
+        </div>
+      </section>
+    )
+  }
+  if (onlyIfStarted && !data.current) return null
 
   const current = data.current
   const running = current?.status === 'InProgress'
@@ -85,7 +106,8 @@ export default function Experiments({ refreshKey }: { refreshKey: unknown }) {
       <p className="st-exp__status" role="status">{status ? t(status) : ''}</p>
 
       {current && <Current experiment={current} minimumNights={data.minimumNights} running={running} busy={busy}
-                           onStop={() => act(stopExperiment, 'Experiment stopped. The comparison covers the nights before the stop.')} />}
+                           onStop={() => act(() => stopExperiment(current.key, current.startDate),
+                             'Experiment stopped. The comparison covers the nights before the stop.')} />}
 
       {!running && (
         <div className="st-exp__choose">

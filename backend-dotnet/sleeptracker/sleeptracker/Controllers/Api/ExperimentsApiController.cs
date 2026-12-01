@@ -49,15 +49,18 @@ public sealed class ExperimentsApiController(
         return Ok(await experiments.GetAsync(UserId, today, cancellationToken));
     }
 
-    /// <summary>Arrête l'expérience en cours ; 404 s'il n'y en a pas. Renvoie l'état à jour.</summary>
+    /// <summary>
+    /// Arrête l'expérience affichée (<c>key</c> lancée le <c>startDate</c>). 404 s'il n'y a pas d'expérience en cours
+    /// ou si elle a été remplacée entre-temps (autre onglet). Renvoie l'état à jour.
+    /// </summary>
     [HttpPost("current/stop")]
     [ProducesResponseType<ExperimentsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Stop(CancellationToken cancellationToken)
+    public async Task<IActionResult> Stop(StopExperimentRequest request, CancellationToken cancellationToken)
     {
         var today = await userClock.GetTodayAsync(UserId, cancellationToken);
-        if (!await experiments.StopAsync(UserId, today, cancellationToken))
-            return NotFoundProblem("No experiment is in progress.");
+        if (!await experiments.StopAsync(UserId, request.Key, request.StartDate!.Value, today, cancellationToken))
+            return NotFoundProblem("This experiment is no longer in progress.");
 
         return Ok(await experiments.GetAsync(UserId, today, cancellationToken));
     }
@@ -69,4 +72,16 @@ public sealed record StartExperimentRequest
     /// <summary>Clé d'une expérience du catalogue (ex. « no-screens »).</summary>
     [Required(ErrorMessage = ModelBindingMessages.RequiredValue)]
     public string? Key { get; init; }
+}
+
+/// <summary>Corps de POST /api/experiments/current/stop : l'expérience que le client affiche.</summary>
+public sealed record StopExperimentRequest
+{
+    /// <summary>Clé de l'expérience affichée.</summary>
+    [Required(ErrorMessage = ModelBindingMessages.RequiredValue)]
+    public string? Key { get; init; }
+
+    /// <summary>Date de lancement affichée (AAAA-MM-JJ).</summary>
+    [Required(ErrorMessage = ModelBindingMessages.RequiredValue)]
+    public DateOnly? StartDate { get; init; }
 }

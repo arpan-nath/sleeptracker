@@ -10,7 +10,7 @@ export const experimentTexts: Record<string, { title: MessageKey; description: M
   'no-screens': { title: '7 evenings without screens', description: 'No screen time before bed for 7 nights.' },
   'no-late-caffeine': {
     title: 'No caffeine after 2 p.m.',
-    description: 'Your last coffee, tea or energy drink before 2 p.m., for 7 days.',
+    description: 'Your last coffee, tea or energy drink at 2 p.m. at the latest, for 7 days.',
   },
   'no-alcohol': { title: '7 days without alcohol', description: 'No alcoholic drink for 7 days.' },
   'daily-exercise': {
@@ -64,7 +64,7 @@ export function startExperiment(key: string): Promise<Experiments> {
   return apiFetch<Experiments>(base, { method: 'POST', body: JSON.stringify({ key }) })
 }
 
-/** 404 s'il n'y a pas d'expérience en cours. */
-export function stopExperiment(): Promise<Experiments> {
-  return apiFetch<Experiments>(`${base}/current/stop`, { method: 'POST' })
+/** Arrête l'expérience affichée ; 404 s'il n'y en a pas ou si elle a été remplacée entre-temps (autre onglet). */
+export function stopExperiment(key: string, startDate: string): Promise<Experiments> {
+  return apiFetch<Experiments>(`${base}/current/stop`, { method: 'POST', body: JSON.stringify({ key, startDate }) })
 }

@@ -24,7 +24,7 @@ public static class ExperimentCatalog
             "No screen time before bed for 7 nights.", 7,
             h => h.ScreenMinutesBeforeBed == 0),
         new ExperimentDefinition("no-late-caffeine", "No caffeine after 2 p.m.",
-            "Your last coffee, tea or energy drink before 2 p.m., for 7 days.", 7,
+            "Your last coffee, tea or energy drink at 2 p.m. at the latest, for 7 days.", 7,
             h => h.CaffeineLastTime is null || h.CaffeineLastTime <= CaffeineCutoff),
         new ExperimentDefinition("no-alcohol", "7 days without alcohol",
             "No alcoholic drink for 7 days.", 7,

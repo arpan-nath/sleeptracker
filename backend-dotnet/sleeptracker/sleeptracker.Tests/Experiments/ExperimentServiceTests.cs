@@ -58,8 +58,9 @@ public sealed class ExperimentServiceTests : IDisposable
     private Task<ExperimentStartResult> StartAsync(string? key, DateOnly today, string userId = UserId) =>
         WithServiceAsync(s => s.StartAsync(userId, key, today));
 
-    private Task<bool> StopAsync(DateOnly today, string userId = UserId) =>
-        WithServiceAsync(s => s.StopAsync(userId, today));
+    // Arrête l'expérience « affichée » : par défaut, celle lancée le jour Day avec la clé donnée
+    private Task<bool> StopAsync(DateOnly today, string userId = UserId, string key = "no-screens", DateOnly? startDate = null) =>
+        WithServiceAsync(s => s.StopAsync(userId, key, startDate ?? Day, today));
 
     // Score total seulement : la comparaison ne lit que SleepScores.TotalScore
     private async Task ScoresAsync(string userId, params (DateOnly Date, int Total)[] scores)
@@ -176,6 +177,8 @@ public sealed class ExperimentServiceTests : IDisposable
         Assert.False(await StopAsync(Day.AddDays(9)));
 
         Assert.Equal(ExperimentStartResult.Started, await StartAsync("no-alcohol", Day.AddDays(9)));
+        // Le lancement suivant le même jour est refusé : l'expérience vient d'être remplacée
+        Assert.Equal(ExperimentStartResult.AlreadyRunning, await StartAsync("no-screens", Day.AddDays(9)));
         var next = (await GetAsync(Day.AddDays(9))).Current!;
         Assert.Equal(("no-alcohol", Day.AddDays(9), ExperimentStatus.InProgress), (next.Key, next.StartDate, next.Status));
     }
@@ -194,6 +197,21 @@ public sealed class ExperimentServiceTests : IDisposable
         Assert.Equal((2, (int?)72, Day.AddDays(2)), (current.During.Nights, current.During.AverageScore, current.During.To));
 
         Assert.Equal(ExperimentStartResult.Started, await StartAsync("daily-exercise", Day.AddDays(5)));
+    }
+
+    [Fact]
+    public async Task L_arret_ne_touche_que_l_experience_affichee()
+    {
+        // Un autre onglet a arrêté « no-screens » puis lancé « no-alcohol » : l'ancienne carte ne peut pas arrêter la nouvelle
+        await StartAsync("no-screens", Day);
+        Assert.True(await StopAsync(Day));
+        await StartAsync("no-alcohol", Day);
+
+        Assert.False(await StopAsync(Day.AddDays(1), key: "no-screens"));
+        Assert.False(await StopAsync(Day.AddDays(1), key: "no-alcohol", startDate: Day.AddDays(-1)));
+        Assert.Equal(ExperimentStatus.InProgress, (await GetAsync(Day.AddDays(1))).Current!.Status);
+
+        Assert.True(await StopAsync(Day.AddDays(1), key: "no-alcohol"));
     }
 
     [Fact]
@@ -229,6 +247,7 @@ public sealed class ExperimentServiceTests : IDisposable
 
         Assert.Null((await GetAsync(Day)).Current);
         Assert.False(await StopAsync(Day));
+        Assert.Equal(ExperimentStatus.InProgress, (await GetAsync(Day, OtherUserId)).Current!.Status);
         Assert.Equal(ExperimentStartResult.Started, await StartAsync("no-alcohol", Day));
 
         var mine = (await GetAsync(Day)).Current!;

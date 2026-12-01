@@ -26,7 +26,7 @@ public class ExperimentsController(IExperimentService experiments, IUserClock us
 
     [HttpPost("Start")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Start(string? key)
+    public async Task<IActionResult> Start(string? key, int period = DashboardPeriods.Default)
     {
         var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
         TempData[StatusKey] = await experiments.StartAsync(UserId, key, today, HttpContext.RequestAborted) switch
@@ -35,20 +35,28 @@ public class ExperimentsController(IExperimentService experiments, IUserClock us
             ExperimentStartResult.AlreadyRunning => "An experiment is already in progress. Stop it before starting another one.",
             _ => "This experiment does not exist."
         };
-        return BackToCard();
+        return BackToCard(period);
     }
 
+    /// <summary>Arrête l'expérience affichée sur la carte (clé et date de lancement envoyées par le formulaire).</summary>
     [HttpPost("Stop")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Stop()
+    public async Task<IActionResult> Stop(string? key, DateOnly startDate, int period = DashboardPeriods.Default)
     {
         var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
-        TempData[StatusKey] = await experiments.StopAsync(UserId, today, HttpContext.RequestAborted)
+        TempData[StatusKey] = await experiments.StopAsync(UserId, key, startDate, today, HttpContext.RequestAborted)
             ? "Experiment stopped. The comparison covers the nights before the stop."
-            : "No experiment is in progress.";
-        return BackToCard();
+            : "This experiment is no longer in progress.";
+        return BackToCard(period);
     }
 
-    private RedirectResult BackToCard() =>
-        Redirect($"{Url.Action("Index", "Dashboard")}#{Anchor}");
+    // Retour à la carte, sur la période affichée avant l'action (7, 30 ou 90 jours)
+    private RedirectResult BackToCard(int period)
+    {
+        period = DashboardPeriods.Normalize(period);
+        var dashboard = period == DashboardPeriods.Default
+            ? Url.Action("Index", "Dashboard")
+            : Url.Action("Index", "Dashboard", new { period });
+        return Redirect($"{dashboard}#{Anchor}");
+    }
 }

@@ -235,7 +235,8 @@
     margin: 0 0 18px; padding: 10px 14px; border-radius: 12px;
     background: var(--st-soft); font-weight: 600;
 }
-.st-exp__status:empty { display: none; }
+/* Vide : la région reste dans l'arbre d'accessibilité (React y écrit le message après une action), sans place à l'écran */
+.st-exp__status:empty { margin: 0; padding: 0; background: none; }
 .st-exp__current { display: grid; gap: 22px 36px; }
 .st-exp__name { margin: 0 0 6px; font-size: 1.15rem; font-weight: 700; text-wrap: balance; }
 .st-exp__rule { margin: 0 0 16px; max-width: 60ch; color: var(--st-muted); line-height: 1.55; }
@@ -293,3 +294,4 @@
     .st-exp__cell .st-exp__sub { grid-column: 1; grid-row: 2; margin-top: 2px; }
     .st-exp__stop .btn { width: 100%; }
 }
+.st-exp__retry { margin-top: 12px; min-height: var(--st-touch); }

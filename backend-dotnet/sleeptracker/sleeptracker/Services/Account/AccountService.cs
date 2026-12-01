@@ -101,6 +101,10 @@ public sealed class AccountService(
                 .Select(h => new { h.Date, h.CaffeineLastTime, h.AlcoholDrinks, h.ScreenMinutesBeforeBed, h.ExerciseMinutes,
                     h.StressLevel, h.NapMinutes, h.Notes })
                 .ToListAsync(cancellationToken),
+            // Expérience personnelle en cours ou la dernière (#56) ; null si l'utilisateur n'en a jamais commencé
+            experiment = await db.UserExperiments.AsNoTracking().Where(x => x.UserId == userId)
+                .Select(x => new { key = x.ExperimentKey, x.StartDate, x.StoppedOn, x.CreatedAt })
+                .SingleOrDefaultAsync(cancellationToken),
             sleepScores = (await db.SleepScores.AsNoTracking().Where(s => s.UserId == userId).OrderBy(s => s.Date)
                     .ToListAsync(cancellationToken))
                 .Select(s => new { s.Date, s.DurationScore, s.QualityScore, s.RoutineScore, s.TotalScore, s.HabitScore,

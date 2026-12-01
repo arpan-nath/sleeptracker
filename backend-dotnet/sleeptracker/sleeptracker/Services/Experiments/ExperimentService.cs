@@ -1,6 +1,7 @@
 // Services/Experiments/ExperimentService.cs — expériences personnelles (évolution #56). Une ligne UserExperiment par
 // utilisateur retient l'expérience en cours ou la dernière ; la comparaison est recalculée à chaque lecture à partir
 // des SleepScores et des HabitEntries (EF Core, filtré par userId). Simple comparaison de moyennes, sans conclusion.
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Experiments;
@@ -16,6 +17,9 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
 
     /// <summary>Nuits notées nécessaires de chaque côté pour afficher un écart.</summary>
     public const int MinimumNights = 3;
+
+    // Violation d'index unique (SQL Server), comme HabitService
+    private static readonly int[] UniqueViolationNumbers = [2601, 2627];
 
     public async Task<ExperimentsDto> GetAsync(string userId, DateOnly today, CancellationToken cancellationToken = default)
     {
@@ -38,45 +42,56 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
         if (definition is null)
             return ExperimentStartResult.UnknownExperiment;
 
-        var row = await db.UserExperiments.SingleOrDefaultAsync(x => x.UserId == userId, cancellationToken);
+        var row = await db.UserExperiments.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, cancellationToken);
         if (row is not null && IsRunning(row, today))
             return ExperimentStartResult.AlreadyRunning;
 
-        // La dernière expérience terminée ou arrêtée est remplacée : seule la plus récente est retenue
-        if (row is null)
+        var now = time.GetUtcNow().UtcDateTime;
+        if (row is not null)
         {
-            row = new UserExperiment { UserId = userId };
-            db.UserExperiments.Add(row);
+            // La dernière expérience terminée ou arrêtée est remplacée : seule la plus récente est retenue. Mise à jour
+            // conditionnelle (même ligne que celle lue) : de deux lancements simultanés, un seul l'emporte.
+            var replaced = await db.UserExperiments
+                .Where(x => x.Id == row.Id && x.ExperimentKey == row.ExperimentKey && x.StartDate == row.StartDate
+                            && x.StoppedOn == row.StoppedOn)
+                .ExecuteUpdateAsync(u => u
+                    .SetProperty(x => x.ExperimentKey, definition.Key)
+                    .SetProperty(x => x.StartDate, today)
+                    .SetProperty(x => x.StoppedOn, (DateOnly?)null)
+                    .SetProperty(x => x.CreatedAt, now), cancellationToken);
+            return replaced == 1 ? ExperimentStartResult.Started : ExperimentStartResult.AlreadyRunning;
         }
 
-        row.ExperimentKey = definition.Key;
-        row.StartDate = today;
-        row.StoppedOn = null;
-        row.CreatedAt = time.GetUtcNow().UtcDateTime;
-
+        db.UserExperiments.Add(new UserExperiment
+        {
+            UserId = userId, ExperimentKey = definition.Key, StartDate = today, CreatedAt = now
+        });
         try
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException ex) when (db.Entry(row).State == EntityState.Added)
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: var n } && UniqueViolationNumbers.Contains(n))
         {
-            // Deux lancements simultanés (double clic, deux onglets) : l'index unique sur UserId garde le premier
-            logger.LogInformation(ex, "Expérience déjà créée par une autre requête pour l'utilisateur {UserId}.", userId);
+            // Deux premiers lancements simultanés (double clic, deux onglets) : l'index unique sur UserId garde le premier
+            logger.LogInformation("Expérience déjà créée par une autre requête pour l'utilisateur {UserId}.", userId);
+            db.ChangeTracker.Clear();
             return ExperimentStartResult.AlreadyRunning;
         }
 
         return ExperimentStartResult.Started;
     }
 
-    public async Task<bool> StopAsync(string userId, DateOnly today, CancellationToken cancellationToken = default)
+    public async Task<bool> StopAsync(
+        string userId, string? key, DateOnly startDate, DateOnly today, CancellationToken cancellationToken = default)
     {
-        var row = await db.UserExperiments.SingleOrDefaultAsync(x => x.UserId == userId, cancellationToken);
-        if (row is null || !IsRunning(row, today))
+        var row = await db.UserExperiments.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId, cancellationToken);
+        if (row is null || row.ExperimentKey != key || row.StartDate != startDate || !IsRunning(row, today))
             return false;
 
-        row.StoppedOn = today;
-        await db.SaveChangesAsync(cancellationToken);
-        return true;
+        // Conditionnelle : une expérience arrêtée puis remplacée entre-temps (autre onglet) n'est pas touchée
+        return await db.UserExperiments
+            .Where(x => x.Id == row.Id && x.ExperimentKey == key && x.StartDate == startDate && x.StoppedOn == null)
+            .ExecuteUpdateAsync(u => u.SetProperty(x => x.StoppedOn, today), cancellationToken) == 1;
     }
 
     /// <summary>En cours : ni arrêtée, ni arrivée à sa dernière nuit. Une clé retirée du catalogue ne bloque rien.</summary>

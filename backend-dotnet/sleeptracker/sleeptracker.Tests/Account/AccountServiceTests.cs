@@ -134,6 +134,23 @@ public sealed class AccountServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Export_contient_l_experience_personnelle()
+    {
+        // #56 : l'expérience retenue (en cours ou la dernière) fait partie des données de l'utilisateur
+        db.UserExperiments.Add(new UserExperiment { UserId = "alice", ExperimentKey = "no-screens", StartDate = new(2026, 11, 10),
+            StoppedOn = new(2026, 11, 12), CreatedAt = Now.AddDays(-10) });
+        await db.SaveChangesAsync();
+
+        var json = JsonDocument.Parse((await service.ExportAsync("alice"))!.Content).RootElement.GetProperty("experiment");
+        Assert.Equal("no-screens", json.GetProperty("key").GetString());
+        Assert.Equal("2026-11-12", json.GetProperty("stoppedOn").GetString());
+
+        // Sans expérience (bob) : null, et jamais celle d'un autre utilisateur
+        var other = JsonDocument.Parse((await service.ExportAsync("bob"))!.Content).RootElement.GetProperty("experiment");
+        Assert.Equal(JsonValueKind.Null, other.ValueKind);
+    }
+
+    [Fact]
     public async Task Export_contient_toutes_les_candidatures_de_redacteur()
     {
         // #65 : plusieurs candidatures par compte (refus puis nouvelle candidature) ; l'export ne doit pas échouer

@@ -94,6 +94,10 @@
                 @if (running)
                 {
                     <form method="post" asp-controller="Experiments" asp-action="Stop" class="st-exp__stop">
+                        @* Expérience affichée : un autre onglet a pu l'arrêter et en commencer une autre entre-temps *@
+                        <input type="hidden" name="key" value="@current.Key"/>
+                        <input type="hidden" name="startDate" value="@current.StartDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"/>
+                        <input type="hidden" name="period" value="@Model.Period"/>
                         <button type="submit" class="btn btn-st-ghost" data-st-focus="experiment-stop">@Localizer["Stop the experiment"]</button>
                     </form>
                 }
@@ -148,6 +152,7 @@
                         <p class="st-exp__item-rule">@Description(experiment.Key)</p>
                         <form method="post" asp-controller="Experiments" asp-action="Start">
                             <input type="hidden" name="key" value="@experiment.Key"/>
+                            <input type="hidden" name="period" value="@Model.Period"/>
                             @* Nom accessible complet (quatre boutons « Commencer ») qui contient le texte visible (WCAG 2.5.3) *@
                             <button type="submit" class="btn btn-st-ghost st-exp__start"
                                     aria-label="@Localizer["Start the experiment “{0}”", Title(experiment.Key)]"

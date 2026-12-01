@@ -141,6 +141,9 @@
                 }
             </ul>
         </section>
+
+        @* Expérience en cours alors que toutes les nuits ont été supprimées : la carte reste là pour pouvoir l'arrêter *@
+        @await Component.InvokeAsync("Experiments", new { onlyIfStarted = true })
     }
     else
     {

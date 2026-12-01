@@ -33,9 +33,10 @@ public sealed partial class ExperimentsTests(ApiFactory factory) : IClassFixture
             new FormUrlEncodedContent(new Dictionary<string, string> { ["key"] = "no-screens" }));
         Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);
 
-        var started = await client.PostAsync("/Experiments/Start", Form(html, new() { ["key"] = "no-screens" }));
+        // La période affichée (30 jours) est gardée au retour sur la carte
+        var started = await client.PostAsync("/Experiments/Start", Form(html, new() { ["key"] = "no-screens", ["period"] = "30" }));
         Assert.Equal(HttpStatusCode.Redirect, started.StatusCode);
-        Assert.Equal("/Dashboard#st-exp", started.Headers.Location!.ToString());
+        Assert.Equal("/Dashboard?period=30#st-exp", started.Headers.Location!.ToString());
 
         html = await PageAsync(client);
         Assert.Contains("Expérience commencée.", html);
@@ -48,13 +49,38 @@ public sealed partial class ExperimentsTests(ApiFactory factory) : IClassFixture
         Assert.Empty(StartButtons().Matches(html));
         Assert.Contains("pas un diagnostic médical", html);
 
-        var stopped = await client.PostAsync("/Experiments/Stop", Form(html, new()));
+        // Le formulaire envoie l'expérience affichée ; une autre clé est refusée sans rien arrêter
+        var today = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd");
+        Assert.Contains($"name=\"startDate\" value=\"{today}\"", html);
+        await client.PostAsync("/Experiments/Stop", Form(html, new() { ["key"] = "no-alcohol", ["startDate"] = today }));
+        html = await PageAsync(client);
+        Assert.Contains("Cette expérience n’est plus en cours.", html);
+        Assert.Contains("Arrêter l’expérience", html);
+
+        var stopped = await client.PostAsync("/Experiments/Stop", Form(html, new() { ["key"] = "no-screens", ["startDate"] = today }));
         Assert.Equal(HttpStatusCode.Redirect, stopped.StatusCode);
+        Assert.Equal("/Dashboard#st-exp", stopped.Headers.Location!.ToString());
 
         html = await PageAsync(client);
         Assert.Contains("Expérience arrêtée.", html);
         Assert.Contains("Arrêtée le", html);
         Assert.Equal(4, StartButtons().Matches(html).Count);
+    }
+
+    [Fact]
+    public async Task Sans_nuit_la_carte_n_apparait_qu_avec_une_experience()
+    {
+        var (client, _) = await SignedInAsync(role: null);
+        var html = await PageAsync(client);
+        Assert.Contains("st-empty", html);
+        Assert.DoesNotContain("id=\"st-exp\"", html);
+
+        // Expérience lancée, puis toutes les nuits supprimées : la carte reste pour pouvoir l'arrêter
+        await client.PostAsync("/Experiments/Start", Form(html, new() { ["key"] = "no-alcohol" }));
+        html = await PageAsync(client);
+        Assert.Contains("st-empty", html);
+        Assert.Contains("id=\"st-exp\"", html);
+        Assert.Contains("Arrêter l’expérience", html);
     }
 
     [Fact]
@@ -78,10 +104,14 @@ public sealed partial class ExperimentsTests(ApiFactory factory) : IClassFixture
 
         Assert.Equal(HttpStatusCode.Conflict, (await api.PostAsJsonAsync("/api/experiments", new { key = "no-screens" })).StatusCode);
 
-        var stopped = await api.PostAsync("/api/experiments/current/stop", null);
+        var startDate = current.GetProperty("startDate").GetString();
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await api.PostAsJsonAsync("/api/experiments/current/stop", new { key = "no-screens", startDate })).StatusCode);
+        var stopped = await api.PostAsJsonAsync("/api/experiments/current/stop", new { key = "no-alcohol", startDate });
         Assert.Equal(HttpStatusCode.OK, stopped.StatusCode);
         Assert.Equal("Stopped", (await Json(stopped)).GetProperty("current").GetProperty("status").GetString());
-        Assert.Equal(HttpStatusCode.NotFound, (await api.PostAsync("/api/experiments/current/stop", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await api.PostAsJsonAsync("/api/experiments/current/stop", new { key = "no-alcohol", startDate })).StatusCode);
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await factory.ClientFor(null).GetAsync("/api/experiments")).StatusCode);
     }

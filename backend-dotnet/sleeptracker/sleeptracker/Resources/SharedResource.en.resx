@@ -280,8 +280,8 @@
   <data name="Experiment stopped. The comparison covers the nights before the stop." xml:space="preserve">
     <value>Experiment stopped. The comparison covers the nights before the stop.</value>
   </data>
-  <data name="No experiment is in progress." xml:space="preserve">
-    <value>No experiment is in progress.</value>
+  <data name="This experiment is no longer in progress." xml:space="preserve">
+    <value>This experiment is no longer in progress.</value>
   </data>
   <data name="7 evenings without screens" xml:space="preserve">
     <value>7 evenings without screens</value>
@@ -292,8 +292,8 @@
   <data name="No caffeine after 2 p.m." xml:space="preserve">
     <value>No caffeine after 2 p.m.</value>
   </data>
-  <data name="Your last coffee, tea or energy drink before 2 p.m., for 7 days." xml:space="preserve">
-    <value>Your last coffee, tea or energy drink before 2 p.m., for 7 days.</value>
+  <data name="Your last coffee, tea or energy drink at 2 p.m. at the latest, for 7 days." xml:space="preserve">
+    <value>Your last coffee, tea or energy drink at 2 p.m. at the latest, for 7 days.</value>
   </data>
   <data name="7 days without alcohol" xml:space="preserve">
     <value>7 days without alcohol</value>

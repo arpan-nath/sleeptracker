@@ -21,6 +21,9 @@ public interface IExperimentService
     /// <summary>Lance l'expérience <paramref name="key"/> aujourd'hui ; remplace la dernière expérience terminée.</summary>
     Task<ExperimentStartResult> StartAsync(string userId, string? key, DateOnly today, CancellationToken cancellationToken = default);
 
-    /// <summary>Arrête l'expérience en cours ; false s'il n'y en a pas.</summary>
-    Task<bool> StopAsync(string userId, DateOnly today, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Arrête l'expérience en cours, seulement si c'est bien celle affichée (<paramref name="key"/> lancée le
+    /// <paramref name="startDate"/>) ; false s'il n'y en a pas ou si elle a été remplacée entre-temps (autre onglet).
+    /// </summary>
+    Task<bool> StopAsync(string userId, string? key, DateOnly startDate, DateOnly today, CancellationToken cancellationToken = default);
 }
