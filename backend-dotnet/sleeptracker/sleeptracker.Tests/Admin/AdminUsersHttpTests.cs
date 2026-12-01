@@ -131,13 +131,14 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal($"/Admin/Users?search={domain}&page=1", Assert.Single(PageLinks(html)));
     }
 
-    private async Task<string> NewUser()
+    private async Task<string> NewUser(string? role = null)
     {
         using var scope = factory.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var email = $"{Guid.NewGuid():N}@cible.test";
         var user = new AppUser { UserName=email, Email=email, DateOfBirth=new(2000,1,1), Timezone="UTC", TargetSleepHours=8, Goal="Test" };
         Assert.True((await users.CreateAsync(user, "MotDePasse123!")).Succeeded);
+        if (role is not null) Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
         return user.Id;
     }
     private async Task<bool> HasRole(string id, string role)
@@ -146,13 +147,65 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         return await db.UserRoles.AnyAsync(ur => ur.UserId == id && db.Roles.Any(r => r.Id == ur.RoleId && r.Name == role));
     }
 
+    [Fact]
+    public async Task Modification_de_son_role_exige_confirmation_et_revoque_seulement_les_autres_sessions()
+    {
+        using var admin = await Login("SuperAdmin");
+        string id, email;
+        using (var db = factory.NewDb())
+        {
+            var user = await db.Users.Where(u => u.Email!.EndsWith("@users.test"))
+                .OrderByDescending(u => u.LastLoginAt).FirstAsync();
+            id = user.Id;
+            email = user.Email!;
+        }
+        const string role = "AdminMateriel";
+        var details = $"/Admin/Users/{id}";
+        var confirmUrl = $"{details}/role/{role}";
+        using var anotherSession = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var loginPage = await anotherSession.GetStringAsync("/Identity/Account/Login");
+        using var secondLogin = await anotherSession.PostAsync("/Identity/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = "MotDePasse123!",
+            ["__RequestVerificationToken"] = Token(loginPage)
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, secondLogin.StatusCode);
+        var page = await admin.GetStringAsync(details);
+        Assert.Contains($"href=\"{confirmUrl}\"", page);
+        var fields = new Dictionary<string, string>
+        {
+            ["role"] = role,
+            ["assigned"] = "true",
+            ["__RequestVerificationToken"] = Token(page)
+        };
+        using var unconfirmed = await admin.PostAsync($"{details}/role", new FormUrlEncodedContent(fields));
+        Assert.Equal(confirmUrl, unconfirmed.Headers.Location?.ToString());
+        Assert.False(await HasRole(id, role));
+
+        page = await admin.GetStringAsync(confirmUrl);
+        Assert.Contains("Vous resterez connecté ici.", WebUtility.HtmlDecode(page));
+        fields["confirmation"] = WebUtility.HtmlDecode(
+            Regex.Match(page, "name=\"confirmation\" value=\"([^\"]+)\"").Groups[1].Value);
+        fields["__RequestVerificationToken"] = Token(page);
+        using var saved = await admin.PostAsync($"{details}/role", new FormUrlEncodedContent(fields));
+        Assert.Equal(details, saved.Headers.Location?.ToString());
+        Assert.True(await HasRole(id, role));
+
+        using var challenge = await anotherSession.GetAsync(details);
+        Assert.Contains("/Identity/Account/Login?ReturnUrl=", challenge.Headers.Location!.ToString());
+        var updated = WebUtility.HtmlDecode(await admin.GetStringAsync(details));
+        Assert.Contains($"{confirmUrl}?assigned=false", updated);
+        Assert.Contains("Compte mis à jour. Le changement a été journalisé.", updated);
+    }
+
     [Theory]
     [InlineData("SuperAdmin")]
     [InlineData("GestionnaireAdministrateur")]
     public async Task Role_privilegie_exige_une_page_de_confirmation(string role)
     {
         using var admin = await Login("SuperAdmin");
-        var id = await NewUser();
+        var id = await NewUser("User");
         var details = await admin.GetStringAsync($"/Admin/Users/{id}");
         // La fiche propose un lien vers la confirmation, pas un POST direct (#74).
         Assert.Contains($"href=\"/Admin/Users/{id}/role/{role}\"", details);
@@ -167,7 +220,7 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.False(await HasRole(id, role));
 
         var confirm = await admin.GetStringAsync($"/Admin/Users/{id}/role/{role}");
-        Assert.Contains("Il n’aura plus accès à l’espace usager", WebUtility.HtmlDecode(confirm));
+        Assert.Contains("Ce compte conservera l’accès à l’espace usager", WebUtility.HtmlDecode(confirm));
         var confirmation = WebUtility.HtmlDecode(Regex.Match(confirm, "name=\"confirmation\" value=\"([^\"]+)\"").Groups[1].Value);
         Assert.NotEmpty(confirmation);
         var done = await admin.PostAsync($"/Admin/Users/{id}/role", new FormUrlEncodedContent(new Dictionary<string,string>
@@ -175,6 +228,7 @@ public sealed class AdminUsersHttpTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(HttpStatusCode.Redirect, done.StatusCode);
         Assert.Equal($"/Admin/Users/{id}", done.Headers.Location!.ToString());
         Assert.True(await HasRole(id, role));
+        Assert.True(await HasRole(id, "User"));
         // Rôle déjà attribué : la confirmation n'a plus lieu d'être.
         Assert.Equal(HttpStatusCode.Redirect, (await admin.GetAsync($"/Admin/Users/{id}/role/{role}")).StatusCode);
     }

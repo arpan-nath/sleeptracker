@@ -52,6 +52,21 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
     }
 
     [Fact]
+    public async Task Dates_inversees_affichent_une_erreur_sous_le_champ_de_fin()
+    {
+        var (client, _, _) = await Login("SuperAdmin");
+        using (client)
+        {
+            using var response = await client.GetAsync("/Admin/Audit?from=2026-01-03&to=2026-01-02");
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+            var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+            Assert.Contains("La date de fin doit être égale ou postérieure à la date de début.", html);
+            Assert.Matches("id=\"audit-to\"[^>]*value=\"2026-01-02\"[^>]*aria-invalid=\"true\"", html);
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Admin/Audit?from=2026-01-03&to=2026-01-03")).StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task Anonyme_redirige_vers_connexion()
     {
         using var client = factory.ClientFor(null);

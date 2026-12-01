@@ -246,6 +246,7 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
             var user = new AppUser { UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
                 Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1) };
             Assert.True((await users.CreateAsync(user, Password)).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, "User")).Succeeded);
             userId = user.Id;
         }
         if (credits is { } amount and > 0)

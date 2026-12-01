@@ -178,6 +178,7 @@ public sealed partial class TwoFactorTests(ApiFactory factory) : IClassFixture<A
             var user = new AppUser { UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
                 Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1) };
             Assert.True((await users.CreateAsync(user, Password)).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, "User")).Succeeded);
             userId = user.Id;
         }
         var client = Browser();

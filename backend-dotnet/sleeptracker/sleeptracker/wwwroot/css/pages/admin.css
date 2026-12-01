@@ -262,3 +262,6 @@
     .st-admin__link,
     .st-admin__quick { transition: none; }
 }
+
+/* Création de comptes : cases à cocher aux couleurs du système. */
+.st-user-create .form-check-input:checked { background-color: var(--st-brand-strong); border-color: var(--st-brand-strong); }

@@ -2,6 +2,7 @@
 // Écrans : tableau de bord (/app/, issue #44), suivi du sommeil (/app/tracking, issue #61) et habitudes (/app/habits, issue #62) ; navigation sans
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { apiFetch } from './api/apiFetch'
 import { backendRoutes } from './dashboard/routes'
 import { useI18n } from './i18n/context'
 import { languages, type Language, type MessageKey } from './i18n/messages'
@@ -61,6 +62,14 @@ export default function App() {
 
 function AppHeader({ screen }: { screen: Screen }) {
   const { t, lang, setLang } = useI18n()
+  const [canAdmin, setCanAdmin] = useState(false)
+  useEffect(() => {
+    let active = true
+    apiFetch<{ canAccessAdministration: boolean }>('/api/account/access')
+      .then((access) => { if (active) setCanAdmin(access.canAccessAdministration) })
+      .catch(() => { /* Les contrôles serveur restent la source de vérité ; ne pas afficher un droit inconnu. */ })
+    return () => { active = false }
+  }, [])
   const [theme, setThemeState] = useState<Theme>(currentTheme)
 
   const toggleTheme = () => {
@@ -93,6 +102,7 @@ function AppHeader({ screen }: { screen: Screen }) {
                 </a>
               </li>
             ))}
+            {canAdmin && <li className="nav-item"><a className="nav-link" href="/Admin">{t('Admin')}</a></li>}
           </ul>
 
           <div className="st-header__actions d-flex align-items-center gap-2 ms-auto">

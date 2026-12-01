@@ -3,7 +3,7 @@
    l'inscription) ; mise en page : account.css. *@
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
-    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
+    var hasUserSpace = sleeptracker.Services.AdminAccess.HasUserSpace(User);
     var active = ViewData["AccountPage"] as string;
     string? Current(string page) => page == active ? "page" : null;
     // Icônes de la navigation : SVG inline 20 px, trait currentColor, décoratives (même poids visuel que _AdminLayout)
@@ -25,18 +25,18 @@
 <div class="container-xxl st-account">
     <header class="st-account__head">
         <h1 class="st-account__title">@Localizer["My account"]</h1>
-        <p class="st-account__sub">@(isAdmin ? Localizer["Account security"] : Localizer["Your profile, your password and your personal data."])</p>
+        <p class="st-account__sub">@(hasUserSpace ? Localizer["Your profile, your password and your personal data."] : Localizer["Account security"])</p>
     </header>
     <div class="row g-4">
         <aside class="col-12 col-lg-3 st-account__aside">
             <nav class="st-account__nav" data-st-account-nav aria-label="@Localizer["Account navigation"]">
-                @if (!isAdmin)
+                @if (hasUserSpace)
                 {
                     <a class="st-account__link" asp-page="./Index" aria-current="@Current("profile")">@Icon("profile")<span>@Localizer["Profile"]</span></a>
                 }
                 <a class="st-account__link" asp-page="./ChangePassword" aria-current="@Current("password")">@Icon("password")<span>@Localizer["Password"]</span></a>
                 <a class="st-account__link" asp-page="./TwoFactorAuthentication" aria-current="@Current("2fa")">@Icon("2fa")<span>@Localizer["Two-factor authentication"]</span></a>
-                @if (!isAdmin)
+                @if (hasUserSpace)
                 {
                     <a class="st-account__link" asp-page="./PersonalData" aria-current="@Current("data")">@Icon("data")<span>@Localizer["My data"]</span></a>
                 }

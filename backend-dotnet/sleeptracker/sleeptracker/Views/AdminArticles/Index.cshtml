@@ -1,5 +1,6 @@
 @model sleeptracker.Models.ViewModels.AdminArticles.AdminArticleListViewModel
 @{
+    var hasFilters = Model.Search.Length > 0 || !string.IsNullOrEmpty(Model.State) || Model.TypeId.HasValue;
     Layout = "_AdminLayout";
     ViewData["Title"] = Localizer["Manage articles"].Value;
     var status = TempData["AdminArticleStatus"] as string;
@@ -18,16 +19,45 @@
     {
         <p class="st-article-admin__notice" role="status">@Localizer[status]</p>
     }
+    <p data-st-live-status role="status" class="st-admin__count"></p>
+    <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Manage articles"]">
+        <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar" role="search">
+            <div class="st-admin__search">
+                <label class="visually-hidden" for="catalog-search">@Localizer["Search by title or slug"]</label>
+                <input class="form-control" id="catalog-search" type="search" name="search" value="@Model.Search" maxlength="200" placeholder="@Localizer["Search by title or slug"]" />
+                <button class="btn btn-st" type="submit">@Localizer["Search"]</button>
+            </div>
+            <div class="row g-3 w-100">
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="catalog-state">@Localizer["Status"]</label>
+                    <select class="form-select" id="catalog-state" name="state">
+                        <option value="">@Localizer["All statuses"]</option>
+                        @foreach (var state in Enum.GetNames<sleeptracker.Enums.ArticleStatus>().Append("Scheduled"))
+                        { <option value="@state" selected="@(Model.State == state)">@Localizer[state == "Rejected" ? "Rejected article status" : state]</option> }
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="catalog-type">@Localizer["Type"]</label>
+                    <select class="form-select" id="catalog-type" name="typeId">
+                        <option value="">@Localizer["All types"]</option>
+                        @foreach (var type in Model.Types ?? [])
+                        { <option value="@type.Id" selected="@(Model.TypeId == type.Id)">@Localizer[type.Name]</option> }
+                    </select>
+                </div>
+            </div>
+            @if (hasFilters) { <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear filters"]</a> }
+            <p class="st-admin__count">@Localizer["{0} results", Model.Articles.Count]</p>
+        </form>
     @if (Model.Articles.Count == 0)
     {
-        <div class="st-article-admin__panel">
-            <h2 class="st-article-admin__heading">@Localizer["No articles yet"]</h2>
-            <p class="mb-0">@Localizer["Create your first draft. It will stay private until you publish it."]</p>
+        <div class="p-3">
+            <h2 class="st-article-admin__heading">@Localizer[hasFilters ? "No results match these filters." : "No articles yet"]</h2>
+            @if (!hasFilters) { <p class="mb-0">@Localizer["Create your first draft. It will stay private until you publish it."]</p> }
         </div>
     }
     else
     {
-        <section class="st-admin__card" aria-label="@Localizer["Manage articles"]">
+
             <table class="st-admin__table" role="table">
                 <thead role="rowgroup"><tr role="row">
                     <th role="columnheader" scope="col">@Localizer["Title"]</th>
@@ -69,6 +99,6 @@
                 }
                 </tbody>
             </table>
-        </section>
     }
+    </section>
 </div>

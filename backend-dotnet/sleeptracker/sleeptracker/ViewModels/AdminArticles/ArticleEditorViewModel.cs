@@ -23,4 +23,4 @@ public sealed class ArticleInputModel
 }
 
 public sealed record ArticleEditorViewModel(int? Id, ArticleInputModel Form, IReadOnlyList<ArticleFilterOptionDto> Types);
-public sealed record AdminArticleListViewModel(IReadOnlyList<AdminArticleDto> Articles, DateTime UtcNow);
+public sealed record AdminArticleListViewModel(IReadOnlyList<AdminArticleDto> Articles, DateTime UtcNow, string Search = "", string? State = null, int? TypeId = null, IReadOnlyList<ArticleFilterOptionDto>? Types = null);

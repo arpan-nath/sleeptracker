@@ -1,3 +1,6 @@
+using sleeptracker.Enums;
+using sleeptracker.Data;
+using sleeptracker.Services;
 // Areas/Identity/Pages/Account/LoginWith2fa.cshtml.cs — 2e étape de la connexion : code de l'application
 // d'authentification (issue #50). Remplace la page Identity par défaut (stylée et traduite).
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +13,7 @@ using sleeptracker.Services.Identity;
 namespace sleeptracker.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
-public class LoginWith2faModel(SignInManager<AppUser> signIn, UserManager<AppUser> users, ILogger<LoginWith2faModel> logger) : PageModel
+public class LoginWith2faModel(SignInManager<AppUser> signIn, UserManager<AppUser> users, ILogger<LoginWith2faModel> logger, ApplicationDbContext db) : PageModel
 {
     [BindProperty]
     public string? Code { get; set; }
@@ -45,6 +48,7 @@ public class LoginWith2faModel(SignInManager<AppUser> signIn, UserManager<AppUse
         if (result.Succeeded)
         {
             user.LastLoginAt = DateTime.UtcNow;
+            AuditTrail.Add(db, user.Id, AuditAction.Login, AuditCategory.Authentication);
             await users.UpdateAsync(user);
             logger.LogInformation("Connexion réussie avec la double authentification.");
             return LocalRedirect(AccountRedirect.LocalOrHome(Url, ReturnUrl, await signIn.CreateUserPrincipalAsync(user)));

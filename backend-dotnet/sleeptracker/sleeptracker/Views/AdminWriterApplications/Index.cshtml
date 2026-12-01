@@ -3,19 +3,40 @@
     Layout="_AdminLayout";ViewData["Title"]=Localizer["Writer applications"].Value;
     // Pas de asp-route-page : « page » est une valeur de route réservée par Razor Pages, elle fait
     // retomber le lien sur la route conventionnelle (/AdminWriterApplications?page=2 → 404). Chemin + requête (#75).
-    string PageUrl(int page) => Url.Action("Index") + "?page=" + page.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var hasFilters = Model.Search.Length > 0 || Model.Status.HasValue;
+    string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
+        new Dictionary<string, string?> { ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture), ["search"] = Model.Search.Length > 0 ? Model.Search : null, ["status"] = Model.Status?.ToString() }.Where(p => p.Value is not null));
 }
 @section Styles { <link rel="stylesheet" href="~/css/pages/writer-applications.css" asp-append-version="true" /> }
 <div class="st-writer">
     <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Writer applications"]</h1>
         <p class="st-admin__intro">@Localizer["Review motivations and private CVs. Pending applications appear first."]</p></header>
-    @if (Model.Applications.Count == 0)
-    {
-        <p class="st-writer__panel">@Localizer["No writer applications yet."]</p>
-    }
-    else
-    {
-        <section class="st-admin__card" aria-label="@Localizer["Writer applications"]">
+    <p data-st-live-status role="status" class="st-admin__count"></p>
+    <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Writer applications"]">
+        <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar flex-column align-items-stretch" role="search">
+            <div class="d-flex flex-wrap gap-2">
+                <label class="visually-hidden" for="writer-search">@Localizer["Search by email"]</label>
+                <input class="form-control w-auto flex-grow-1" type="search" id="writer-search" name="search" value="@Model.Search" maxlength="256" placeholder="@Localizer["Search by email"]" />
+                <button type="submit" class="btn btn-st">@Localizer["Search"]</button>
+            </div>
+            <div>
+                <label class="form-label" for="writer-status">@Localizer["Status"]</label>
+                <select class="form-select" id="writer-status" name="status">
+                    <option value="">@Localizer["All statuses"]</option>
+                    @foreach (var status in Enum.GetValues<sleeptracker.Enums.WriterApplicationStatus>())
+                    {
+                        <option value="@status" selected="@(Model.Status == status)">@Localizer[status.ToString()]</option>
+                    }
+                </select>
+            </div>
+            @if (hasFilters) { <div><a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear filters"]</a></div> }
+        </form>
+        @if (Model.Applications.Count == 0)
+        {
+            <p class="st-admin__section mb-0">@Localizer[hasFilters ? "No writer applications match these filters." : "No writer applications yet."]</p>
+        }
+        else
+        {
             <table class="st-admin__table" role="table">
                 <thead role="rowgroup"><tr role="row">
                     <th role="columnheader" scope="col">@Localizer["Email"]</th>
@@ -44,10 +65,10 @@
             <nav class="st-admin__pager" aria-label="@Localizer["Pagination"]">
                 <span class="st-admin__count">@Localizer["Page {0} of {1}",Model.Page,Model.PageCount]</span>
                 <div class="st-admin__pager-links">
-                    @if(Model.Page>1) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
-                    @if(Model.Page<Model.PageCount) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
+                    @if(Model.Page>1) { <a class="btn btn-st-ghost" data-st-live-page href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
+                    @if(Model.Page<Model.PageCount) { <a class="btn btn-st-ghost" data-st-live-page href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
                 </div>
             </nav>
-        </section>
-    }
+        }
+    </section>
 </div>

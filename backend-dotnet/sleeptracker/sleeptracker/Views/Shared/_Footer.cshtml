@@ -5,10 +5,9 @@
 @{
     // Mêmes règles que le header : les pages réservées aux membres n'apparaissent qu'une fois connecté,
     // et un lien n'apparaît que si son contrôleur existe (pas de 404 vers une page pas encore construite).
-    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
-    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAdminSpace(Context);
     var navLinks = new List<(string Controller, string Path, string Label)>();
-    if (isAuthenticated && !isAdmin)
+    if (sleeptracker.Services.AdminAccess.HasUserSpace(User) && !isAdmin)
     {
         navLinks.Add(("Dashboard", "/Dashboard", L["Dashboard"]));
         navLinks.Add(("Tracking", "/Tracking", L["Sleep"]));

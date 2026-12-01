@@ -90,6 +90,8 @@ public sealed class AccountService(
                 .OrderBy(a => a.SubmittedAt).ThenBy(a => a.Id)
                 .Select(a => new { a.Motivation, status = a.Status.ToString(), a.SubmittedAt, a.DecidedAt, a.RejectionReason })
                 .ToListAsync(cancellationToken),
+            activityDays = await db.AccountActivityDays.AsNoTracking().Where(a => a.UserId == userId)
+                .OrderBy(a => a.Date).Select(a => a.Date).ToListAsync(cancellationToken),
             preferences = user.UserPreference is { } p
                 ? new { p.PreferredLanguage, theme = p.Theme.ToString(), p.AutomaticTheme }
                 : null,
@@ -143,6 +145,8 @@ public sealed class AccountService(
             {
                 var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId, cancellationToken);
                 if (user is null) return AccountDeletionStatus.NotFound;
+                if (await db.UserRoles.AnyAsync(ur => ur.UserId == userId && db.Roles.Any(r => r.Id == ur.RoleId && AdminAccess.Roles.Contains(r.Name!)), cancellationToken))
+                    return AccountDeletionStatus.AdministrativeAccount;
                 if (await db.Articles.AnyAsync(a => a.AuthorUserId == userId, cancellationToken))
                     return AccountDeletionStatus.ArticleAuthor;
 
