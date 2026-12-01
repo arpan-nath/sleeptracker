@@ -2061,4 +2061,10 @@
   <data name="Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions." xml:space="preserve"><value>Selecciona Usuario o Redactor para permitir también el espacio personal. Cada rol administrativo conserva sus propios permisos.</value></data>
   <data name="Account created" xml:space="preserve"><value>Cuenta creada</value></data>
   <data name="AuditAction.CreateAccount" xml:space="preserve"><value>Creación de cuenta</value></data>
+  <data name="All roles" xml:space="preserve"><value>Todos los roles</value></data>
+  <data name="All statuses" xml:space="preserve"><value>Todos los estados</value></data>
+  <data name="No accounts match these filters. Try another search." xml:space="preserve"><value>Ninguna cuenta coincide con estos filtros. Prueba otra búsqueda.</value></data>
+  <data name="Updating results…" xml:space="preserve"><value>Actualizando resultados…</value></data>
+  <data name="Results updated." xml:space="preserve"><value>Resultados actualizados.</value></data>
+  <data name="Unable to update results. Submit the form to retry." xml:space="preserve"><value>No se pudieron actualizar los resultados. Envía el formulario para reintentar.</value></data>
 </root>

@@ -2061,4 +2061,10 @@
   <data name="Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions." xml:space="preserve"><value>Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions.</value></data>
   <data name="Account created" xml:space="preserve"><value>Account created</value></data>
   <data name="AuditAction.CreateAccount" xml:space="preserve"><value>Account creation</value></data>
+  <data name="All roles" xml:space="preserve"><value>All roles</value></data>
+  <data name="All statuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="No accounts match these filters. Try another search." xml:space="preserve"><value>No accounts match these filters. Try another search.</value></data>
+  <data name="Updating results…" xml:space="preserve"><value>Updating results…</value></data>
+  <data name="Results updated." xml:space="preserve"><value>Results updated.</value></data>
+  <data name="Unable to update results. Submit the form to retry." xml:space="preserve"><value>Unable to update results. Submit the form to retry.</value></data>
 </root>

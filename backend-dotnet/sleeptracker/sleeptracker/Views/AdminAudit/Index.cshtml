@@ -29,8 +29,9 @@
             ? "Review user and administration activity recorded across SleepTrack."
             : "Review user account activity recorded across SleepTrack."]</p>
     </header>
-    <section class="st-admin__card" aria-label="@Localizer["Audit log"]">
-        <form method="get" asp-action="Index" class="st-admin__toolbar" role="search">
+    <p data-st-live-status role="status" class="st-admin__count" data-st-loading="@Localizer["Updating results…"]" data-st-done="@Localizer["Results updated."]" data-st-error="@Localizer["Unable to update results. Submit the form to retry."]"></p>
+    <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Audit log"]">
+        <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar" role="search">
             <label class="visually-hidden" for="audit-search">@Localizer["Search by email"]</label>
             <div class="st-admin__search">
                 <input class="form-control" type="search" id="audit-search" name="search" value="@Model.Search" maxlength="256" placeholder="@Localizer["Search by email"]" />
@@ -125,8 +126,8 @@
         <nav class="st-admin__pager" aria-label="@Localizer["Pagination"]">
             <span class="st-admin__count">@Localizer["Page {0} of {1}", Model.Page, Model.PageCount]</span>
             <div class="st-admin__pager-links">
-                @if (Model.Page > 1) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
-                @if (Model.Page < Model.PageCount) { <a class="btn btn-st-ghost" href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
+                @if (Model.Page > 1) { <a class="btn btn-st-ghost" data-st-live-page href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
+                @if (Model.Page < Model.PageCount) { <a class="btn btn-st-ghost" data-st-live-page href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
             </div>
         </nav>
     </section>

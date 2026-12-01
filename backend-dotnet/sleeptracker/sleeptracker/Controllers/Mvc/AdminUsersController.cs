@@ -31,7 +31,11 @@ public sealed class AdminUsersController(IAdminUserService users, IDataProtectio
     }
     private string ActorId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? search, int page = 1, CancellationToken ct = default) => View(await users.SearchAsync(search, page, ct));
+    public async Task<IActionResult> Index(string? search, int page = 1, CancellationToken ct = default, string? roleFilter = null, sleeptracker.Enums.AccountStatus? status = null)
+    {
+        if (!ModelState.IsValid || (status.HasValue && !Enum.IsDefined(status.Value))) return BadRequest();
+        return View(await users.SearchAsync(search, page, ct, roleFilter, status));
+    }
     [HttpGet("new")]
     public async Task<IActionResult> New(CancellationToken ct)
     {
