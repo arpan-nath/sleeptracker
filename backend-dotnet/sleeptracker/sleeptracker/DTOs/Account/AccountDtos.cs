@@ -9,7 +9,7 @@ public static class AccountLanguages
 }
 
 public sealed record ProfileDto(
-    string Email, DateOnly DateOfBirth, string Timezone, decimal TargetSleepHours, string Goal, string PreferredLanguage);
+    string Email, DateOnly? DateOfBirth, string? Timezone, decimal? TargetSleepHours, string? Goal, string PreferredLanguage);
 
 public sealed record UpdateProfileCommand(
     DateOnly? DateOfBirth, string? Timezone, decimal? TargetSleepHours, string? Goal, string? PreferredLanguage);
@@ -29,7 +29,9 @@ public enum AccountDeletionStatus
     /// Le sort de ces articles est une décision d'équipe (issue #38 et suivantes).
     /// </summary>
     ArticleAuthor,
-    NotFound
+    NotFound,
+    /// <summary>Retirer les rôles administratifs avant de supprimer le compte.</summary>
+    AdministrativeAccount
 }
 
 /// <summary>Fichier JSON de toutes les données de l'utilisateur, et seulement les siennes.</summary>

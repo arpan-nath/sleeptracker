@@ -1,5 +1,6 @@
-@model IReadOnlyList<sleeptracker.DTOs.Equipment.AdminEquipmentDto>
+@model sleeptracker.Models.ViewModels.AdminEquipment.EquipmentListViewModel
 @{
+    var hasFilters = Model.Search.Length > 0 || Model.CategoryId.HasValue;
     Layout = "_AdminLayout";
     ViewData["Title"] = Localizer["Manage equipment"].Value;
     var status = TempData["AdminEquipmentStatus"] as string;
@@ -13,14 +14,35 @@
         <a class="btn btn-st" asp-action="Create">@Localizer["New product"]</a>
     </header>
     @if (status is not null && allowedStatuses.Contains(status)) { <p class="st-equipment-admin__notice" role="status">@Localizer[status]</p> }
-    @if (Model.Count == 0)
+    <p data-st-live-status role="status" class="st-admin__count"></p>
+    <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Manage equipment"]">
+        <form data-st-live-filter method="get" asp-action="Index" class="st-admin__toolbar" role="search">
+            <div class="st-admin__search">
+                <label class="visually-hidden" for="catalog-search">@Localizer["Search by product name"]</label>
+                <input class="form-control" id="catalog-search" type="search" name="search" value="@Model.Search" maxlength="200" placeholder="@Localizer["Search by product name"]" />
+                <button class="btn btn-st" type="submit">@Localizer["Search"]</button>
+            </div>
+            <div class="row g-3 w-100">
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="catalog-category">@Localizer["Category"]</label>
+                    <select class="form-select" id="catalog-category" name="categoryId">
+                        <option value="">@Localizer["All categories"]</option>
+                        @foreach (var category in Model.Categories)
+                        { <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@Localizer[category.Name]</option> }
+                    </select>
+                </div>
+            </div>
+            @if (hasFilters) { <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear filters"]</a> }
+            <p class="st-admin__count">@Localizer["{0} results", Model.Products.Count]</p>
+        </form>
+    @if (Model.Products.Count == 0)
     {
-        <div class="st-equipment-admin__panel"><h2 class="st-equipment-admin__heading">@Localizer["No products yet"]</h2>
-        <p class="mb-0">@Localizer["Create a product to add it to the public equipment page."]</p></div>
+        <div class="p-3"><h2 class="st-equipment-admin__heading">@Localizer[hasFilters ? "No results match these filters." : "No products yet"]</h2>
+        @if (!hasFilters) { <p class="mb-0">@Localizer["Create a product to add it to the public equipment page."]</p> }</div>
     }
     else
     {
-        <section class="st-admin__card" aria-label="@Localizer["Manage equipment"]">
+
             <div class="st-admin__toolbar"><p class="st-admin__hint" id="clicks-help">@Localizer["Clicks count visits to merchant links through SleepTrack, not unique visitors or purchases."]</p></div>
             <table class="st-admin__table" role="table" aria-describedby="clicks-help">
                 <thead role="rowgroup"><tr role="row">
@@ -31,7 +53,7 @@
                     <th role="columnheader" scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
                 </tr></thead>
                 <tbody role="rowgroup">
-                @foreach (var product in Model)
+                @foreach (var product in Model.Products)
                 {
                     <tr role="row">
                         <td role="cell"><span class="st-admin__name">@product.Name</span></td>
@@ -48,6 +70,6 @@
                 }
                 </tbody>
             </table>
-        </section>
     }
+    </section>
 </div>

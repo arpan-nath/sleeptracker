@@ -5,7 +5,7 @@
     ViewData["Title"] = Localizer["Something went wrong"].Value;
     var signedIn = User.Identity?.IsAuthenticated == true;
     // Les comptes administratifs n'ont ni tableau de bord ni articles publics (#70).
-    var isAdmin = sleeptracker.Services.AdminAccess.IsAllowed(User);
+    var isAdmin = sleeptracker.Services.AdminAccess.IsAdminSpace(Context);
 }
 
 @section Styles {

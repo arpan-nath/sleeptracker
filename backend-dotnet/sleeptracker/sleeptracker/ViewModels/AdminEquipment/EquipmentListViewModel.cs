@@ -1,0 +1,3 @@
+using sleeptracker.DTOs.Equipment;
+namespace sleeptracker.Models.ViewModels.AdminEquipment;
+public sealed record EquipmentListViewModel(IReadOnlyList<AdminEquipmentDto> Products, IReadOnlyList<EquipmentCategoryDto> Categories, string Search, int? CategoryId);

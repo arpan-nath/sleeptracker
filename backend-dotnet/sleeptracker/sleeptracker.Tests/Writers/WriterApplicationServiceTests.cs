@@ -31,6 +31,22 @@ public sealed class WriterApplicationServiceTests : IDisposable
     public void Dispose(){db.Dispose();connection.Dispose();}
     private Task<sleeptracker.DTOs.Common.SaveResult<WriterApplicationResult>> Submit(string user="User",byte[]? data=null,string name="cv.pdf") => service.SubmitAsync(user,"Motivation de test",name,new MemoryStream(data??Pdf()));
     [Fact]
+    public async Task Filtres_courriel_et_statut_appliques_avant_pagination()
+    {
+        for (var i = 0; i < 21; i++)
+            db.WriterApplications.Add(new WriterApplication { UserId = "User", Motivation = "Test", Status = WriterApplicationStatus.Rejected, SubmittedAt = DateTime.UtcNow.AddMinutes(-i) });
+        db.WriterApplications.Add(new WriterApplication { UserId = "AdminArticle", Motivation = "Test", Status = WriterApplicationStatus.Accepted, SubmittedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        var result = await service.GetListAsync(2, search: " USER@Test ", status: WriterApplicationStatus.Rejected);
+        Assert.Single(result.Applications);
+        Assert.Equal(2, result.PageCount);
+        Assert.Equal("USER@Test", result.Search);
+        Assert.Equal(WriterApplicationStatus.Rejected, result.Status);
+        Assert.Empty((await service.GetListAsync(1, search: "user@test", status: WriterApplicationStatus.Accepted)).Applications);
+        Assert.Single((await service.GetListAsync(1, status: WriterApplicationStatus.Accepted)).Applications);
+    }
+
+    [Fact]
     public async Task Role_redacteur_ne_peut_pas_etre_attribue_manuellement_mais_peut_etre_retire()
     {
         var admin=new sleeptracker.Services.AdminUserService(db,TimeProvider.System);

@@ -1,3 +1,4 @@
+using sleeptracker.Enums;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -10,14 +11,20 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
 {
     private static readonly Expression<Func<Equipment, AdminEquipmentDto>> Projection = e => new(
         e.Id, e.Name, e.Description, e.ImageUrl, e.AffiliateUrl, e.CategoryId, e.Category.Name, e.DisplayOrder, e.AffiliateClickCount);
-    public async Task<IReadOnlyList<AdminEquipmentDto>> GetListAsync(CancellationToken ct = default) =>
-        await db.Equipment.AsNoTracking().OrderBy(e => e.DisplayOrder).ThenBy(e => e.Name).ThenBy(e => e.Id).Select(Projection).ToListAsync(ct);
+    public async Task<IReadOnlyList<AdminEquipmentDto>> GetListAsync(CancellationToken ct = default, string? search = null, int? categoryId = null)
+    {
+        var term = (search ?? "").Trim().ToUpperInvariant();
+        var query = db.Equipment.AsNoTracking();
+        if (term.Length > 0) query = query.Where(e => e.Name.ToUpper().Contains(term));
+        if (categoryId.HasValue) query = query.Where(e => e.CategoryId == categoryId);
+        return await query.OrderBy(e => e.DisplayOrder).ThenBy(e => e.Name).ThenBy(e => e.Id).Select(Projection).ToListAsync(ct);
+    }
     public Task<AdminEquipmentDto?> GetAsync(int id, CancellationToken ct = default) =>
         db.Equipment.AsNoTracking().Where(e => e.Id == id).Select(Projection).SingleOrDefaultAsync(ct);
     public async Task<IReadOnlyList<EquipmentCategoryDto>> GetCategoriesAsync(CancellationToken ct = default) =>
         await db.EquipmentCategories.AsNoTracking().OrderBy(c => c.Name).Select(c => new EquipmentCategoryDto(c.Id, c.Name)).ToListAsync(ct);
 
-    public async Task<SaveResult<EquipmentSaveStatus>> SaveAsync(SaveEquipmentCommand command, CancellationToken ct = default)
+    public async Task<SaveResult<EquipmentSaveStatus>> SaveAsync(SaveEquipmentCommand command, CancellationToken ct = default, string? actorId = null)
     {
         ArgumentNullException.ThrowIfNull(command);
         ct.ThrowIfCancellationRequested();
@@ -41,14 +48,22 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
         // Ne jamais écraser le compteur, IsFeatured ou IsSponsored avec des données du formulaire.
         product.Name = name; product.Description = description; product.ImageUrl = image;
         product.AffiliateUrl = affiliate; product.CategoryId = command.CategoryId; product.DisplayOrder = command.DisplayOrder;
-        await db.SaveChangesAsync(ct);
+        if (command.Id is null)
+            await AuditTrail.SaveCreationAsync(db, actorId, AuditAction.CreateEquipment, AuditCategory.Equipment,
+                () => new { EquipmentId = product.Id }, ct);
+        else
+        {
+            AuditTrail.Add(db, actorId, AuditAction.UpdateEquipment, AuditCategory.Equipment, new { EquipmentId = product.Id });
+            await db.SaveChangesAsync(ct);
+        }
         return EquipmentSaveStatus.Saved;
     }
-    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default, string? actorId = null)
     {
         var product = await db.Equipment.SingleOrDefaultAsync(e => e.Id == id, ct);
         if (product is null) return false;
         db.Equipment.Remove(product);
+        AuditTrail.Add(db, actorId, AuditAction.DeleteEquipment, AuditCategory.Equipment, new { EquipmentId = id });
         await db.SaveChangesAsync(ct);
         return true;
     }

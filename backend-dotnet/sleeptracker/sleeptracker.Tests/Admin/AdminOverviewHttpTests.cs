@@ -42,6 +42,27 @@ public sealed class AdminOverviewHttpTests(ApiFactory factory) : IClassFixture<A
     }
 
     [Fact]
+    public async Task Dates_inversees_reaffichent_le_formulaire_et_les_dates_saisies()
+    {
+        var (client, _) = await Login("SuperAdmin");
+        using (client)
+        {
+            const string filters = "from=2026-01-03&to=2026-01-02&period=Day";
+            using var response = await client.GetAsync($"/Admin?{filters}");
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+            var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+            Assert.Contains("La date de fin doit être égale ou postérieure à la date de début.", html);
+            Assert.Contains("value=\"2026-01-03\"", html);
+            Assert.Matches("id=\"stats-to\"[^>]*value=\"2026-01-02\"[^>]*aria-invalid=\"true\"", html);
+            Assert.DoesNotContain("data-st-stats-chart", html);
+
+            var corrected = await client.GetStringAsync("/Admin?from=2026-01-03&to=2026-01-03&period=Day");
+            Assert.Contains("data-st-stats-chart", corrected);
+            Assert.DoesNotContain("aria-invalid=\"true\"", corrected);
+        }
+    }
+
+    [Fact]
     public async Task Vue_ensemble_affiche_les_sections_selon_le_role_sans_fuite()
     {
         var (superAdmin, superAdminId) = await Login("SuperAdmin");
