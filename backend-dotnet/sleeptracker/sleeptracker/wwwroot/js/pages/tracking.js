@@ -82,6 +82,7 @@
         if (!isDirty()) {
             const expressForm = expressCard.querySelector("form[data-st-express-form]");
             const expressButton = expressForm?.querySelector("button");
+            const expressAdjust = expressCard.querySelector("[data-st-express-adjust]");
             let pending = false;
 
             const hideExpress = () => { if (!pending) expressCard.hidden = true; };
@@ -91,10 +92,12 @@
             const start = () => {
                 pending = true;
                 expressButton?.setAttribute("aria-disabled", "true");
+                expressAdjust?.setAttribute("aria-disabled", "true");
             };
             const reset = () => {
                 pending = false;
                 expressButton?.removeAttribute("aria-disabled");
+                expressAdjust?.removeAttribute("aria-disabled");
             };
 
             expressForm?.addEventListener("submit", (e) => {
@@ -104,7 +107,7 @@
                 }
                 start();
             });
-            expressCard.querySelector("[data-st-express-adjust]")?.addEventListener("click", (e) => {
+            expressAdjust?.addEventListener("click", (e) => {
                 // Ouverture dans un nouvel onglet : cette page reste utilisable
                 if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                 if (pending) {

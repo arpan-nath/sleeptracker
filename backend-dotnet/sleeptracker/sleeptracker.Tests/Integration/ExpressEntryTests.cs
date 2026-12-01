@@ -128,6 +128,21 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
     }
 
     [Fact]
+    public async Task Ajuster_une_date_future_renvoie_vers_la_page_sans_preremplir()
+    {
+        var (client, userId) = await SignedInAsync();
+        var today = await TodayAsync(userId);
+        await AddNightAsync(userId, today);
+
+        var prefill = await client.GetAsync($"/Tracking?express=true&date={Iso(today.AddDays(1))}");
+        var page = await PageAsync(client, "/Tracking");
+
+        Assert.Equal(HttpStatusCode.Redirect, prefill.StatusCode);
+        Assert.Contains("La date ne peut pas être dans le futur.", page);
+        Assert.DoesNotContain("Prérempli avec les valeurs de la nuit du", page);
+    }
+
+    [Fact]
     public async Task Un_clic_sur_une_nuit_deja_saisie_rouvre_le_formulaire_prerempli_avec_l_erreur()
     {
         var (client, userId) = await SignedInAsync();
@@ -215,6 +230,7 @@ public sealed partial class ExpressEntryTests(ApiFactory factory) : IClassFixtur
             var user = new AppUser { UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
                 Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1) };
             Assert.True((await users.CreateAsync(user, Password)).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, "User")).Succeeded);
             userId = user.Id;
         }
 

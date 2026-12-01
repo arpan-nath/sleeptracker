@@ -170,6 +170,8 @@ export default function Tracking() {
   const loadedEditId = useRef<number | null>(null)
   const todayRef = useRef<string | null>(null)
   const entriesRef = useRef<SleepEntry[] | null>(null)
+  /** Garde synchrone contre le double-clic dans la même frame (avant le re-render de `saving`). */
+  const savingRef = useRef(false)
 
   /** Confirmation annoncée par les lecteurs d'écran : vider puis remplir, pour qu'un même texte soit relu. */
   const announce = useCallback((key: MessageKey, error = false) => {
@@ -338,7 +340,7 @@ export default function Tracking() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (saving) return
+    if (savingRef.current) return
     const missing = missingFields(form, (key) => i18n.t(key))
     if (missing) {
       setStatus(null)
@@ -346,6 +348,7 @@ export default function Tracking() {
       setFocusErrors((n) => n + 1)
       return
     }
+    savingRef.current = true
     setSaving(true)
     setStatus(null)
     try {
@@ -372,6 +375,7 @@ export default function Tracking() {
         setFocusErrors((n) => n + 1)
       }
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }
@@ -388,6 +392,7 @@ export default function Tracking() {
 
   /** « Ajuster avant d'enregistrer » : le formulaire reprend les valeurs de la veille, modifiables. */
   const prefillLikeYesterday = (previous: SleepEntry, date: string) => {
+    if (savingRef.current) return
     setStatus(null)
     setErrors(noErrors)
     setForm(expressForm(previous, date))
@@ -408,10 +413,11 @@ export default function Tracking() {
    * mêmes règles qu'une saisie normale). La carte n'est proposée que sur un formulaire vierge : aucun brouillon perdu.
    */
   const saveLikeYesterday = async (previous: SleepEntry, date: string) => {
-    if (saving) return
+    if (savingRef.current) return
     // Formulaire au moment du clic : s'il change pendant l'attente (saisie, « Modifier »), on ne le remplace pas
     const started = form
     const unchanged = () => formRef.current === started
+    savingRef.current = true
     setSaving(true)
     setStatus(null)
     try {
@@ -448,6 +454,7 @@ export default function Tracking() {
         setStatus({ text: errors.fields.date ?? errors.form.at(-1) ?? i18n.t('The night was not saved. Check the fields marked below.'), error: true })
       }
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }
