@@ -14,7 +14,11 @@ public sealed class AdminWriterApplicationsController(IWriterApplicationService 
 {
     private string ActorId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     [HttpGet("")]
-    public async Task<IActionResult> Index(int page=1,CancellationToken ct=default) => View(await applications.GetListAsync(page,ct));
+    public async Task<IActionResult> Index(int page=1,CancellationToken ct=default,string? search=null,WriterApplicationStatus? status=null)
+    {
+        if (!ModelState.IsValid || (status.HasValue && !Enum.IsDefined(status.Value))) return BadRequest();
+        return View(await applications.GetListAsync(page,ct,search,status));
+    }
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Details(int id,CancellationToken ct)
     {

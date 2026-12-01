@@ -47,11 +47,20 @@ public sealed class WriterApplicationService(ApplicationDbContext db, IOptions<W
     public Task<WriterApplicationDto?> GetAsync(int id, CancellationToken ct = default) => db.WriterApplications.AsNoTracking().Where(a=>a.Id==id).Select(Projection).SingleOrDefaultAsync(ct);
     public Task<bool> IsWriterAsync(string userId, CancellationToken ct = default) => db.UserRoles.AnyAsync(ur=>ur.UserId==userId && db.Roles.Any(r=>r.Id==ur.RoleId && r.Name=="Redacteur"),ct);
     private Task<bool> CanReviewAsync(string id,CancellationToken ct) => db.Users.AnyAsync(u=>u.Id==id && u.Status==AccountStatus.Active && db.UserRoles.Any(ur=>ur.UserId==id && db.Roles.Any(r=>r.Id==ur.RoleId && WriterReviewAccess.Roles.Contains(r.Name!))),ct);
-    public async Task<WriterApplicationPageDto> GetListAsync(int page,CancellationToken ct=default)
+    public async Task<WriterApplicationPageDto> GetListAsync(int page,CancellationToken ct=default,string? search=null,WriterApplicationStatus? status=null)
     {
-        var count=await db.WriterApplications.CountAsync(ct);var pages=Math.Max(1,(int)Math.Ceiling(count/20d));page=Math.Clamp(page,1,pages);
-        var items=await db.WriterApplications.AsNoTracking().OrderBy(a=>a.Status!=WriterApplicationStatus.Pending).ThenByDescending(a=>a.SubmittedAt).ThenBy(a=>a.Id).Skip((page-1)*20).Take(20).Select(Projection).ToListAsync(ct);
-        return new(items,page,pages);
+        search = (search ?? "").Trim();
+        if (search.Length > 256) search = search[..256];
+        var query = db.WriterApplications.AsNoTracking();
+        if (status.HasValue) query = query.Where(a => a.Status == status.Value);
+        if (search.Length > 0)
+        {
+            var normalized = search.ToUpperInvariant();
+            query = query.Where(a => a.User.Email != null && a.User.Email.ToUpper().Contains(normalized));
+        }
+        var count=await query.CountAsync(ct);var pages=Math.Max(1,(int)Math.Ceiling(count/20d));page=Math.Clamp(page,1,pages);
+        var items=await query.OrderBy(a=>a.Status!=WriterApplicationStatus.Pending).ThenByDescending(a=>a.SubmittedAt).ThenBy(a=>a.Id).Skip((page-1)*20).Take(20).Select(Projection).ToListAsync(ct);
+        return new(items,page,pages,search,status);
     }
     public async Task<byte[]?> GetCvAsync(string reviewerId,int id,CancellationToken ct=default)
     {

@@ -1,3 +1,5 @@
+using sleeptracker.Data;
+using sleeptracker.Services;
 // Areas/Identity/Pages/Account/Login.cshtml.cs — connexion (cahier des charges 4.A).
 // Verrouillage après 5 échecs (options dans Program.cs) ; compte suspendu ou désactivé refusé avec le message générique.
 using System.ComponentModel.DataAnnotations;
@@ -18,7 +20,7 @@ public class LoginModel(
     UserManager<AppUser> userManager,
     SignInManager<AppUser> signInManager,
     IOptions<IdentityOptions> identityOptions,
-    ILogger<LoginModel> logger) : PageModel
+    ILogger<LoginModel> logger, ApplicationDbContext db) : PageModel
 {
     /// <summary>Même message pour un courriel inconnu, un mauvais mot de passe ou un compte suspendu.</summary>
     public const string GenericError = "Incorrect email address or password.";
@@ -78,6 +80,7 @@ public class LoginModel(
         if (result.Succeeded)
         {
             user.LastLoginAt = DateTime.UtcNow;
+            AuditTrail.Add(db, user.Id, AuditAction.Login, AuditCategory.Authentication);
             await userManager.UpdateAsync(user);
             logger.LogInformation("Connexion réussie.");
             return LocalRedirect(AccountRedirect.LocalOrHome(Url, returnUrl, await signInManager.CreateUserPrincipalAsync(user)));

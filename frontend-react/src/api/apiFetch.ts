@@ -49,6 +49,7 @@ export class ApiError extends Error {
 interface ProblemBody {
   title: string
   status: number
+  code?: string
   errors: Record<string, string[]>
   codes: Record<string, string[]>
 }
@@ -92,7 +93,14 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     window.location.replace('/Admin')
     return new Promise<T>(() => {})
   }
-  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
+  if (!response.ok) {
+    const problem = await readProblem(response)
+    if (response.status === 403 && problem.code === 'profile_incomplete') {
+      window.location.replace('/Identity/Account/Manage')
+      return new Promise<T>(() => {})
+    }
+    throw new ApiError(response.status, problem)
+  }
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

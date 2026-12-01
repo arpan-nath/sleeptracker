@@ -13,4 +13,12 @@ public static class AdminAccess
 
     public static bool IsAllowed(ClaimsPrincipal user) =>
         user.Identity?.IsAuthenticated == true && Roles.Any(user.IsInRole);
+    /// <summary>Un compte promu conserve ses rôles usager ; un admin pur n'en reçoit pas implicitement.</summary>
+    public static bool HasUserSpace(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true
+        && (user.IsInRole("User") || user.IsInRole("Redacteur"));
+
+    /// <summary>Le chemin choisit l'interface, jamais les droits : les autorisations restent propres aux routes.</summary>
+    public static bool IsAdminSpace(HttpContext context) => IsAllowed(context.User)
+        && (!HasUserSpace(context.User) || context.Request.Path.StartsWithSegments("/Admin")
+            || (context.Request.RouteValues["controller"]?.ToString()?.StartsWith("Admin", StringComparison.OrdinalIgnoreCase) ?? false));
 }

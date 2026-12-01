@@ -1,3 +1,4 @@
+using sleeptracker.Enums;
 // Services/Reports/ReportService.cs — demande, liste et téléchargement des rapports (EF Core, filtré par userId).
 // Un rapport est « en cours » tant que Report.PdfPath est vide. Son crédit est réservé (le solde utilisable est le
 // solde moins les rapports en cours), puis débité par ReportGenerator quand le PDF est prêt.
@@ -164,6 +165,8 @@ public sealed class ReportService(
             logger.LogWarning("Fichier PDF absent pour le rapport {ReportId}.", reportId);
             return null;
         }
+        AuditTrail.Add(db, userId, AuditAction.DownloadReport, AuditCategory.Report, new { ReportId = reportId }, time.GetUtcNow().UtcDateTime);
+        await db.SaveChangesAsync(cancellationToken);
         return new ReportFileDto(content, string.Create(CultureInfo.InvariantCulture,
             $"sleeptrack-report-{report.DateRangeStart:yyyy-MM-dd}-{report.DateRangeEnd:yyyy-MM-dd}.pdf"));
     }

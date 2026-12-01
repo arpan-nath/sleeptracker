@@ -43,7 +43,11 @@ builder.Services.AddOptions<MvcOptions>()
     .Configure<IStringLocalizerFactory>((o, factory) =>
         ModelBindingMessages.Localize(o.ModelBindingMessageProvider, factory.Create(typeof(sleeptracker.SharedResource))));
 // Pages Identity (Areas/Identity) : Register, Login, Logout et AccessDenied surchargées, les autres de l'UI par défaut
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeAreaPage("Identity", "/Account/Manage/Index", "UserSpace");
+    options.Conventions.AuthorizeAreaPage("Identity", "/Account/Manage/PersonalData", "UserSpace");
+});
 
 var cultures = new[] { "fr", "en", "es" }.Select(c => new CultureInfo(c)).ToList();
 builder.Services.Configure<RequestLocalizationOptions>(o =>
@@ -197,6 +201,7 @@ builder.Services.AddAuthorization(o =>
 // Utilisateur SignalR : NameIdentifier (cookie) ou « sub » (jeton)
 builder.Services.AddSingleton<IUserIdProvider, UserIdProvider>();
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+builder.Services.AddScoped<IAccountAccessService, AccountAccessService>();
 // Services métier (EF Core, filtrés par utilisateur)
 builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
 builder.Services.AddScoped<IHabitService, HabitService>();
@@ -219,6 +224,9 @@ builder.Services.AddOptions<WriterApplicationOptions>().BindConfiguration(Writer
 builder.Services.AddScoped<IWriterApplicationService, WriterApplicationService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
+builder.Services.AddScoped<SiteActivityRecorder>();
+builder.Services.AddScoped<AdminStatisticsService>();
+builder.Services.AddScoped<IAdminAccountCreationService, AdminAccountCreationService>();
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
 builder.Services.AddScoped<IStripeCheckoutGateway, StripeCheckoutGateway>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
@@ -266,7 +274,20 @@ builder.Services.AddHostedService<PendingReportCleanup>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);
 
+if ((args.Contains("--seed-manual-history") || args.Contains("--seed-manual-daily")) && builder.Environment.IsDevelopment())
+    builder.Services.AddScoped<sleeptracker.Services.Reports.Ai.IAiReportWriter, sleeptracker.Services.Reports.Ai.DemoAiReportWriter>();
 var app = builder.Build();
+// Commande ponctuelle : initialise les données puis quitte, sans ouvrir un second serveur HTTP.
+if (args.Contains("--seed-manual-test-data") || args.Contains("--seed-manual-history") || args.Contains("--seed-manual-daily"))
+{
+    if (!app.Environment.IsDevelopment()) throw new InvalidOperationException("Données de démonstration interdites hors développement.");
+    await DatabaseSeeder.SeedAsync(app.Services);
+    await ManualTestData.SeedAsync(app.Services);
+    if (args.Contains("--seed-manual-history")) await ManualTestHistory.SeedAsync(app.Services);
+    if (args.Contains("--seed-manual-daily")) await ManualDailyStatistics.SeedAsync(app.Services);
+    app.Logger.LogInformation("Jeu de démonstration manuel initialisé.");
+    return;
+}
 if (app.Environment.IsDevelopment())
 {
     await DatabaseSeeder.SeedAsync(app.Services);
@@ -317,6 +338,9 @@ app.UseMiddleware<AdminSpaceMiddleware>();
 // Après la séparation admin (403 pour un admin), mais avant que MVC ne lise le formulaire multipart
 app.UseMiddleware<WriterUploadLimitMiddleware>();
 app.UseAuthorization();
+app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request) || ctx.Request.Path.StartsWithSegments("/hubs"),
+    endpoints => endpoints.UseMiddleware<ApiPersonalProfileMiddleware>());
+app.UseMiddleware<SiteActivityMiddleware>();
 
 app.MapStaticAssets();
 

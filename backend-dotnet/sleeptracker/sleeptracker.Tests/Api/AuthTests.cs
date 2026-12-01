@@ -39,12 +39,13 @@ public sealed partial class AuthTests(ApiFactory factory) : IClassFixture<ApiFac
             var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
             if (await users.FindByEmailAsync(email) is null)
             {
-                var created = await users.CreateAsync(new AppUser
+                var account = new AppUser
                 {
                     UserName = email, Email = email, Timezone = "America/Toronto",
                     TargetSleepHours = 8, Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1)
-                }, "MotDePasse123!");
-                Assert.True(created.Succeeded);
+                };
+                Assert.True((await users.CreateAsync(account, "MotDePasse123!")).Succeeded);
+                Assert.True((await users.AddToRoleAsync(account, "User")).Succeeded);
             }
         }
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

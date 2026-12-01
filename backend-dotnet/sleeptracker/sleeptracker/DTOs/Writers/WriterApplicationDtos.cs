@@ -8,5 +8,5 @@ public sealed record WriterApplicationDto(int Id, string UserId, string Email, s
 /// <param name="ReapplyAt">Date (UTC) à partir de laquelle une nouvelle candidature est possible après un refus.</param>
 /// <param name="Max">Limite configurée (MaxApplications), affichée à part du nombre déjà déposé.</param>
 public sealed record WriterApplicationEligibilityDto(int Count, int Remaining, DateTime? ReapplyAt, WriterApplicationResult? Blocker, int Max = 0);
-public sealed record WriterApplicationPageDto(IReadOnlyList<WriterApplicationDto> Applications, int Page, int PageCount);
+public sealed record WriterApplicationPageDto(IReadOnlyList<WriterApplicationDto> Applications, int Page, int PageCount, string Search = "", WriterApplicationStatus? Status = null);
 public enum WriterApplicationResult { Saved, AlreadySubmitted, AlreadyWriter, NotFound, Forbidden, InvalidInput, AlreadyDecided, ReapplyTooSoon, LimitReached }

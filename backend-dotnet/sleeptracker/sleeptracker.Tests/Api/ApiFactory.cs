@@ -6,6 +6,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
@@ -50,6 +51,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // WAL : les lectures ne bloquent pas l'écriture du travail en arrière-plan ; le délai d'attente
         // de Microsoft.Data.Sqlite (30 s) absorbe les écritures concurrentes.
         db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+        var userRole = new IdentityRole("User") { NormalizedName = "USER" };
+        db.Roles.Add(userRole);
         foreach (var id in new[] { UserA, UserB })
         {
             db.Users.Add(new AppUser
@@ -58,6 +61,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
                 Email = $"{id}@test", NormalizedEmail = $"{id}@TEST".ToUpperInvariant(),
                 Timezone = "America/Toronto", TargetSleepHours = 8, Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1)
             });
+            db.UserRoles.Add(new IdentityUserRole<string> { UserId = id, RoleId = userRole.Id });
         }
         db.SaveChanges();
     }

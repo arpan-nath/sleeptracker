@@ -2,7 +2,7 @@ using sleeptracker.Enums;
 namespace sleeptracker.DTOs.Admin;
 
 public sealed record AdminUserDto(string Id, string Email, AccountStatus Status, IReadOnlyList<string> Roles);
-public sealed record AdminUserPageDto(IReadOnlyList<AdminUserDto> Users, string Search, int Page, int PageCount, int Total);
+public sealed record AdminUserPageDto(IReadOnlyList<AdminUserDto> Users, string Search, int Page, int PageCount, int Total, string? RoleFilter = null, AccountStatus? Status = null);
 public sealed record AdminUserCreditTransactionDto(int Id, CreditTransactionType Type, int Amount, int Balance, string ReferenceId, DateTime CreatedAt);
 public sealed record AdminUserReportDto(int Id, DateOnly DateRangeStart, DateOnly DateRangeEnd, DateTime CreatedAt);
 public sealed record AdminUserDetailDto(

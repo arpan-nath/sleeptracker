@@ -81,7 +81,7 @@ public sealed class RegistrationService(ApplicationDbContext db, UserManager<App
             _ => ""
         }, e.Code, e.Description)).ToArray());
 
-    private static IReadOnlyList<FieldError> Validate(RegisterAccountCommand c, DateOnly today)
+    public static IReadOnlyList<FieldError> Validate(RegisterAccountCommand c, DateOnly today, bool requireConsent = true, bool requirePersonalProfile = true)
     {
         var errors = new List<FieldError>();
         void Check(bool valid, string field, string code, string message)
@@ -99,16 +99,19 @@ public sealed class RegistrationService(ApplicationDbContext db, UserManager<App
         Check(!string.IsNullOrEmpty(c.ConfirmPassword), nameof(c.ConfirmPassword), "required", "Confirm your password.");
         if (!string.IsNullOrEmpty(c.ConfirmPassword))
             Check(c.ConfirmPassword == c.Password, nameof(c.ConfirmPassword), "password_mismatch", "The two passwords do not match.");
-        Check(c.DateOfBirth is not null, nameof(c.DateOfBirth), "required", "Enter your date of birth.");
-        if (c.DateOfBirth is { } birth)
-            Check(birth < today && birth >= new DateOnly(1900, 1, 1), nameof(c.DateOfBirth), "invalid_birth_date", "Enter a date of birth in the past.");
-        Check(TimeZoneCatalog.IsKnown(c.Timezone), nameof(c.Timezone), "invalid_timezone", "Choose a time zone from the list.");
-        Check(c.TargetSleepHours is { } hours && hours >= RegistrationRules.MinSleepHours
-            && hours <= RegistrationRules.MaxSleepHours && hours % RegistrationRules.SleepHoursStep == 0,
-            nameof(c.TargetSleepHours), "invalid_sleep_goal", "Choose your sleep goal, between 4 and 12 hours.");
-        Check(!string.IsNullOrWhiteSpace(c.Goal), nameof(c.Goal), "required", "Describe your personal goal.");
-        Check(c.Goal.Length <= RegistrationRules.MaxGoalLength, nameof(c.Goal), "too_long", "Your goal cannot exceed 500 characters.");
-        Check(c.AcceptSleepDataProcessing, nameof(c.AcceptSleepDataProcessing), "consent_required",
+        if (requirePersonalProfile)
+        {
+            Check(c.DateOfBirth is not null, nameof(c.DateOfBirth), "required", "Enter your date of birth.");
+            if (c.DateOfBirth is { } birth)
+                Check(birth < today && birth >= new DateOnly(1900, 1, 1), nameof(c.DateOfBirth), "invalid_birth_date", "Enter a date of birth in the past.");
+            Check(TimeZoneCatalog.IsKnown(c.Timezone), nameof(c.Timezone), "invalid_timezone", "Choose a time zone from the list.");
+            Check(c.TargetSleepHours is { } hours && hours >= RegistrationRules.MinSleepHours
+                && hours <= RegistrationRules.MaxSleepHours && hours % RegistrationRules.SleepHoursStep == 0,
+                nameof(c.TargetSleepHours), "invalid_sleep_goal", "Choose your sleep goal, between 4 and 12 hours.");
+            Check(!string.IsNullOrWhiteSpace(c.Goal), nameof(c.Goal), "required", "Describe your personal goal.");
+            Check(c.Goal.Length <= RegistrationRules.MaxGoalLength, nameof(c.Goal), "too_long", "Your goal cannot exceed 500 characters.");
+        }
+        Check(!requireConsent || c.AcceptSleepDataProcessing, nameof(c.AcceptSleepDataProcessing), "consent_required",
             "You must accept that your sleep data is processed to create an account.");
         return errors.AsReadOnly();
     }

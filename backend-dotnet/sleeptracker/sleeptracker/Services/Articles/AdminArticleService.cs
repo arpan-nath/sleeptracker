@@ -16,8 +16,21 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         a.Id, a.Title, a.Slug, a.TypeId, a.Summary, a.Body, a.CoverImageUrl, a.PublishedAt,
         a.ArticleTags.OrderBy(t => t.Tag.Name).Select(t => t.Tag.Name).ToList(), a.Status, a.RequiresReview, a.RejectionReason, a.AuthorUserId, a.SubmissionToken);
 
-    public async Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default) =>
-        await db.Articles.AsNoTracking().OrderBy(a => a.Title).ThenBy(a => a.Id).Select(Projection).ToListAsync(cancellationToken);
+    public async Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default, string? search = null, string? state = null, int? typeId = null)
+    {
+        var term = (search ?? "").Trim().ToUpperInvariant();
+        var query = db.Articles.AsNoTracking();
+        if (term.Length > 0) query = query.Where(a => a.Title.ToUpper().Contains(term) || a.Slug.ToUpper().Contains(term));
+        if (typeId.HasValue) query = query.Where(a => a.TypeId == typeId);
+        var now = time.GetUtcNow().UtcDateTime;
+        if (state == "Scheduled") query = query.Where(a => a.Status == ArticleStatus.Published && a.PublishedAt > now);
+        else if (Enum.TryParse<ArticleStatus>(state, out var status))
+        {
+            query = query.Where(a => a.Status == status);
+            if (status == ArticleStatus.Published) query = query.Where(a => a.PublishedAt <= now);
+        }
+        return await query.OrderBy(a => a.Title).ThenBy(a => a.Id).Select(Projection).ToListAsync(cancellationToken);
+    }
 
     public Task<AdminArticleDto?> GetAsync(int id, CancellationToken cancellationToken = default) =>
         db.Articles.AsNoTracking().Where(a => a.Id == id).Select(Projection).SingleOrDefaultAsync(cancellationToken);
@@ -62,7 +75,7 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         if (await db.Articles.AnyAsync(a => a.Slug == slug && a.Id != (command.Id ?? 0), cancellationToken)) return DuplicateSlug();
         if (article is null && !await db.Users.AnyAsync(u => u.Id == authorUserId, cancellationToken)) return ArticleSaveStatus.NotFound;
 
-        // Une seule sauvegarde atomique pour l'article, les nouveaux tags et leurs liaisons.
+        // L'article, les nouveaux tags et leurs liaisons sont sauvegardés ensemble.
         var knownTags = await db.Tags.Where(t => tags.Contains(t.Name.ToLower())).ToListAsync(cancellationToken);
         if (article is null)
         {
@@ -76,7 +89,18 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
             db.ArticleTags.Remove(link);
         foreach (var tag in desired.Where(t => t.Id == 0 || !article.ArticleTags.Any(link => link.TagId == t.Id)))
             article.ArticleTags.Add(new ArticleTag { Tag = tag });
-        try { await db.SaveChangesAsync(cancellationToken); }
+        try
+        {
+            var now = time.GetUtcNow().UtcDateTime;
+            if (command.Id is null)
+                await AuditTrail.SaveCreationAsync(db, authorUserId, AuditAction.CreateArticle, AuditCategory.Article,
+                    () => new { ArticleId = article.Id, Slug = slug }, cancellationToken, now);
+            else
+            {
+                AuditTrail.Add(db, authorUserId, AuditAction.UpdateArticle, AuditCategory.Article, new { ArticleId = article.Id, Slug = slug }, now);
+                await db.SaveChangesAsync(cancellationToken);
+            }
+        }
         catch (DbUpdateConcurrencyException)
         {
             db.ChangeTracker.Clear();
@@ -92,26 +116,30 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         return ArticleSaveStatus.Saved;
     }
 
-    public async Task<bool> SetPublishedAsync(int id, bool published, CancellationToken cancellationToken = default)
+    public async Task<bool> SetPublishedAsync(int id, bool published, CancellationToken cancellationToken = default, string? actorId = null)
     {
         var article = await db.Articles.SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
         if (article is null) return false;
         // Une publication de rédacteur passe exclusivement par l'examen explicite.
         if (article.RequiresReview && (published || article.Status != ArticleStatus.Published)) return false;
+        if ((article.Status == ArticleStatus.Published) == published) return true;
         article.Status = published ? ArticleStatus.Published : ArticleStatus.Draft;
         article.RejectionReason = null;
         var now = time.GetUtcNow().UtcDateTime;
         if (!published) article.PublishedAt = null;
         else if (article.PublishedAt is null || article.PublishedAt > now) article.PublishedAt = now;
+        AuditTrail.Add(db, actorId, published ? AuditAction.PublishArticle : AuditAction.UnpublishArticle,
+            AuditCategory.Article, new { ArticleId = id }, time.GetUtcNow().UtcDateTime);
         await db.SaveChangesAsync(cancellationToken);
         return true;
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default, string? actorId = null)
     {
         var article = await db.Articles.SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
         if (article is null) return false;
         db.Articles.Remove(article);
+        AuditTrail.Add(db, actorId, AuditAction.DeleteArticle, AuditCategory.Article, new { ArticleId = id }, time.GetUtcNow().UtcDateTime);
         await db.SaveChangesAsync(cancellationToken);
         return true;
     }

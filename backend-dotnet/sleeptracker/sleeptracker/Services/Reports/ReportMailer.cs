@@ -1,3 +1,4 @@
+using sleeptracker.Enums;
 // Services/Reports/ReportMailer.cs — envoi d'un rapport terminé par courriel (tâche « report-email », issue #35).
 // Seulement à l'adresse du compte, avec le PDF en pièce jointe, dans la langue de la demande. Un échec d'envoi est
 // journalisé avec l'identifiant du rapport, sans l'adresse.
@@ -62,7 +63,17 @@ public sealed class ReportMailer(
 
             var status = await sender.SendAsync(message, cancellationToken);
             if (status == EmailSendStatus.Sent)
+            {
+                AuditTrail.Add(db, userId, AuditAction.SendReportByEmail, AuditCategory.Report, new { ReportId = reportId });
+                try { await db.SaveChangesAsync(cancellationToken); }
+                catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException or OperationCanceledException)
+                {
+                    // Le courriel est déjà envoyé : un échec de trace ne doit pas provoquer un nouvel envoi.
+                    db.ChangeTracker.Clear();
+                    logger.LogWarning("Rapport {ReportId} envoyé, mais trace d’audit indisponible ({Type}).", reportId, ex.GetType().Name);
+                }
                 logger.LogInformation("Rapport {ReportId} envoyé par courriel.", reportId);
+            }
             else
                 logger.LogError("Rapport {ReportId} non envoyé par courriel : {Status}.", reportId, status);
         }
