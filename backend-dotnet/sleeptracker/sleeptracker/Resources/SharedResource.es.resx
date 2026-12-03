@@ -148,6 +148,30 @@
   <data name="Save this night" xml:space="preserve">
     <value>Guardar esta noche</value>
   </data>
+  <data name="Same as yesterday?" xml:space="preserve">
+    <value>¿Igual que ayer?</value>
+  </data>
+  <data name="Reuse the values of the night of {0} for the night of {1}." xml:space="preserve">
+    <value>Reutiliza los valores de la noche del {0} para la noche del {1}.</value>
+  </data>
+  <data name="Save like yesterday" xml:space="preserve">
+    <value>Guardar igual que ayer</value>
+  </data>
+  <data name="Adjust before saving" xml:space="preserve">
+    <value>Ajustar antes de guardar</value>
+  </data>
+  <data name="Prefilled with the values of the night of {0}, except the notes. Check them, then save." xml:space="preserve">
+    <value>Prellenado con los valores de la noche del {0}, salvo las notas. Revísalos y luego guarda.</value>
+  </data>
+  <data name="Start from an empty form" xml:space="preserve">
+    <value>Empezar con un formulario vacío</value>
+  </data>
+  <data name="No night is recorded for yesterday, so there are no values to reuse. Fill in the form below." xml:space="preserve">
+    <value>No hay ninguna noche registrada para ayer, así que no hay valores que reutilizar. Completa el formulario de abajo.</value>
+  </data>
+  <data name="Night saved with yesterday's values." xml:space="preserve">
+    <value>Noche guardada con los valores de ayer.</value>
+  </data>
   <data name="Save changes" xml:space="preserve">
     <value>Guardar los cambios</value>
   </data>
@@ -189,6 +213,141 @@
   </data>
   <data name="Informational score, not a medical diagnosis." xml:space="preserve">
     <value>Puntuación informativa, no un diagnóstico médico.</value>
+  </data>
+  <data name="Personal experiments" xml:space="preserve">
+    <value>Experimentos personales</value>
+  </data>
+  <data name="In progress" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Terminado</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Detenido</value>
+  </data>
+  <data name="Starts tonight: first night on {0}." xml:space="preserve">
+    <value>Empieza esta noche: primera noche el {0}.</value>
+  </data>
+  <data name="Night {0} of {1} · last night on {2}." xml:space="preserve">
+    <value>Noche {0} de {1} · última noche el {2}.</value>
+  </data>
+  <data name="Completed on {0}." xml:space="preserve">
+    <value>Terminado el {0}.</value>
+  </data>
+  <data name="Stopped on {0}, before the first night." xml:space="preserve">
+    <value>Detenido el {0}, antes de la primera noche.</value>
+  </data>
+  <data name="Stopped on {0}, after 1 of {1} nights." xml:space="preserve">
+    <value>Detenido el {0}, tras 1 de {1} noches.</value>
+  </data>
+  <data name="Stopped on {0}, after {1} of {2} nights." xml:space="preserve">
+    <value>Detenido el {0}, tras {1} de {2} noches.</value>
+  </data>
+  <data name="Experiment followed on the 1 day with habits recorded." xml:space="preserve">
+    <value>Pauta cumplida el único día con hábitos registrados (1 de 1).</value>
+  </data>
+  <data name="Experiment not followed on the 1 day with habits recorded." xml:space="preserve">
+    <value>Pauta no cumplida el único día con hábitos registrados (0 de 1).</value>
+  </data>
+  <data name="Experiment followed on 0 of {0} days with habits recorded." xml:space="preserve">
+    <value>Pauta cumplida 0 de los {0} días con hábitos registrados.</value>
+  </data>
+  <data name="Experiment followed on 1 of {0} days with habits recorded." xml:space="preserve">
+    <value>Pauta cumplida 1 de los {0} días con hábitos registrados.</value>
+  </data>
+  <data name="Experiment followed on {0} of {1} days with habits recorded." xml:space="preserve">
+    <value>Pauta cumplida {0} de los {1} días con hábitos registrados.</value>
+  </data>
+  <data name="Note your habits each day to see whether the experiment was followed." xml:space="preserve">
+    <value>Registra tus hábitos cada día para ver si se cumplió la pauta.</value>
+  </data>
+  <data name="Stop the experiment" xml:space="preserve">
+    <value>Detener el experimento</value>
+  </data>
+  <data name="Before" xml:space="preserve">
+    <value>Antes</value>
+  </data>
+  <data name="During" xml:space="preserve">
+    <value>Durante</value>
+  </data>
+  <data name="Difference" xml:space="preserve">
+    <value>Diferencia</value>
+  </data>
+  <data name="{0} to {1}" xml:space="preserve">
+    <value>del {0} al {1}</value>
+  </data>
+  <data name="No night yet" xml:space="preserve">
+    <value>Aún no hay noches</value>
+  </data>
+  <data name="Average Sleep Score" xml:space="preserve">
+    <value>Puntuación de sueño media</value>
+  </data>
+  <data name="{0} point" xml:space="preserve">
+    <value>{0} punto</value>
+  </data>
+  <data name="{0} points" xml:space="preserve">
+    <value>{0} puntos</value>
+  </data>
+  <data name="Not enough nights to compare yet: at least {0} scored nights are needed before and during the experiment." xml:space="preserve">
+    <value>Aún no hay suficientes noches para comparar: se necesitan al menos {0} noches puntuadas antes y durante el experimento.</value>
+  </data>
+  <data name="A simple comparison of averages: other factors can explain the difference. It is not a medical diagnosis." xml:space="preserve">
+    <value>Una simple comparación de medias: otros factores pueden explicar la diferencia. No es un diagnóstico médico.</value>
+  </data>
+  <data name="Choose an experiment" xml:space="preserve">
+    <value>Elige un experimento</value>
+  </data>
+  <data name="Start another experiment" xml:space="preserve">
+    <value>Empezar otro experimento</value>
+  </data>
+  <data name="Change one habit for 7 nights: your average Sleep Score during the experiment is compared with the {0} days before." xml:space="preserve">
+    <value>Cambia un hábito durante 7 noches: tu Puntuación de sueño media durante el experimento se compara con la de los {0} días anteriores.</value>
+  </data>
+  <data name="Start the experiment “{0}”" xml:space="preserve">
+    <value>Empezar el experimento «{0}»</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Empezar</value>
+  </data>
+  <data name="Experiment started. Your first night counts from tonight." xml:space="preserve">
+    <value>Experimento iniciado. La primera noche cuenta desde esta noche.</value>
+  </data>
+  <data name="An experiment is already in progress. Stop it before starting another one." xml:space="preserve">
+    <value>Ya hay un experimento en curso. Detenlo antes de empezar otro.</value>
+  </data>
+  <data name="This experiment does not exist." xml:space="preserve">
+    <value>Este experimento no existe.</value>
+  </data>
+  <data name="Experiment stopped. The comparison covers the nights before the stop." xml:space="preserve">
+    <value>Experimento detenido. La comparación abarca las noches anteriores a la detención.</value>
+  </data>
+  <data name="This experiment is no longer in progress." xml:space="preserve">
+    <value>Este experimento ya no está en curso.</value>
+  </data>
+  <data name="7 evenings without screens" xml:space="preserve">
+    <value>7 noches sin pantallas</value>
+  </data>
+  <data name="No screen time before bed for 7 nights." xml:space="preserve">
+    <value>Sin pantallas antes de acostarte durante 7 noches.</value>
+  </data>
+  <data name="No caffeine after 2 p.m." xml:space="preserve">
+    <value>Sin cafeína después de las 14:00</value>
+  </data>
+  <data name="Your last coffee, tea or energy drink at 2 p.m. at the latest, for 7 days." xml:space="preserve">
+    <value>Último café, té o bebida energética a las 14:00 como muy tarde, durante 7 días.</value>
+  </data>
+  <data name="7 days without alcohol" xml:space="preserve">
+    <value>7 días sin alcohol</value>
+  </data>
+  <data name="No alcoholic drink for 7 days." xml:space="preserve">
+    <value>Ninguna bebida alcohólica durante 7 días.</value>
+  </data>
+  <data name="30 minutes of activity a day" xml:space="preserve">
+    <value>30 minutos de actividad al día</value>
+  </data>
+  <data name="At least 30 minutes of physical activity each day, for 7 days." xml:space="preserve">
+    <value>Al menos 30 minutos de actividad física cada día, durante 7 días.</value>
   </data>
   <data name="View my trends" xml:space="preserve">
     <value>Ver mis tendencias</value>
@@ -910,6 +1069,69 @@
   <data name="Key figures" xml:space="preserve">
     <value>Indicadores</value>
   </data>
+  <data name="Streak and routine challenges" xml:space="preserve">
+    <value>Racha y retos de regularidad</value>
+  </data>
+  <data name="Current streak" xml:space="preserve">
+    <value>Racha actual</value>
+  </data>
+  <data name="consecutive day" xml:space="preserve">
+    <value>día seguido</value>
+  </data>
+  <data name="consecutive days" xml:space="preserve">
+    <value>días seguidos</value>
+  </data>
+  <data name="Best: {0}" xml:space="preserve">
+    <value>Récord: {0}</value>
+  </data>
+  <data name="Today's night is recorded." xml:space="preserve">
+    <value>La noche de hoy está registrada.</value>
+  </data>
+  <data name="Record today's night to keep it going." xml:space="preserve">
+    <value>Registra la noche de hoy para mantenerla.</value>
+  </data>
+  <data name="No streak in progress. Record a night to start one." xml:space="preserve">
+    <value>Ninguna racha en curso. Registra una noche para empezar una.</value>
+  </data>
+  <data name="This week's challenges" xml:space="preserve">
+    <value>Retos de la semana</value>
+  </data>
+  <data name="Regular bedtime" xml:space="preserve">
+    <value>Hora de acostarse regular</value>
+  </data>
+  <data name="Regular wake-up" xml:space="preserve">
+    <value>Hora de levantarse regular</value>
+  </data>
+  <data name="Steady weekend" xml:space="preserve">
+    <value>Fin de semana constante</value>
+  </data>
+  <data name="In bed within {0} min of your usual bedtime, {1} nights out of the last {2} days." xml:space="preserve">
+    <value>En la cama a {0} min como máximo de tu hora habitual, {1} noches de los últimos {2} días.</value>
+  </data>
+  <data name="Up within {0} min of your usual wake-up time, {1} mornings out of the last {2} days." xml:space="preserve">
+    <value>En pie a {0} min como máximo de tu hora habitual, {1} mañanas de los últimos {2} días.</value>
+  </data>
+  <data name="Up within {0} min of your usual wake-up time on Saturday and Sunday." xml:space="preserve">
+    <value>En pie a {0} min como máximo de tu hora habitual el sábado y el domingo.</value>
+  </data>
+  <data name="Usual time: {0}" xml:space="preserve">
+    <value>Hora habitual: {0}</value>
+  </data>
+  <data name="{0}/{1} nights" xml:space="preserve">
+    <value>{0}/{1} noches</value>
+  </data>
+  <data name="{0}/{1} mornings" xml:space="preserve">
+    <value>{0}/{1} mañanas</value>
+  </data>
+  <data name="Achieved" xml:space="preserve">
+    <value>Logrado</value>
+  </data>
+  <data name="Record at least {0} nights over the last {1} days to start the challenges." xml:space="preserve">
+    <value>Registra al menos {0} noches en los últimos {1} días para empezar los retos.</value>
+  </data>
+  <data name="Usual time: average of the last {0} days. These challenges help you keep a steady rhythm; they are not medical advice." xml:space="preserve">
+    <value>Hora habitual: promedio de los últimos {0} días. Estos retos te ayudan a mantener un ritmo regular; no son un consejo médico.</value>
+  </data>
   <data name="My credits" xml:space="preserve">
     <value>Mis créditos</value>
   </data>
@@ -1123,8 +1345,8 @@
   <data name="Buy {0} credits" xml:space="preserve">
     <value>Comprar {0} créditos</value>
   </data>
-  <data name="Checkout is handled by Stripe." xml:space="preserve">
-    <value>Pago gestionado por Stripe.</value>
+  <data name="Checkout is handled by Stripe, in your local currency when available." xml:space="preserve">
+    <value>Pago gestionado por Stripe, en tu moneda local si está disponible.</value>
   </data>
   <data name="Transaction history" xml:space="preserve">
     <value>Historial de transacciones</value>
@@ -2192,4 +2414,9 @@
   <data name="Remove {0}" xml:space="preserve"><value>Quitar {0}</value></data>
   <data name="Your other browser sessions will end. This session will stay signed in." xml:space="preserve"><value>Se cerrarán tus otras sesiones del navegador. Seguirás conectado en esta sesión.</value></data>
   <data name="It will keep access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Esta cuenta conservará el acceso al espacio de usuario (seguimiento del sueño, informes y créditos).</value></data>
+  <data name="Preview PDF" xml:space="preserve"><value>Vista previa del PDF</value></data>
+  <data name="Close preview" xml:space="preserve"><value>Cerrar vista previa</value></data>
+  <data name="Open PDF in a new tab" xml:space="preserve"><value>Abrir el PDF en otra pestaña</value></data>
+  <data name="The report is no longer available. Refresh your reports or generate it again." xml:space="preserve"><value>El informe ya no está disponible. Actualiza tus informes o vuelve a generarlo.</value></data>
+  <data name="Time zone for this entry: {0}" xml:space="preserve"><value>Zona horaria de este registro: {0}</value></data>
 </root>

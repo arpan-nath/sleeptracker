@@ -12,6 +12,11 @@
     string NightOf(DateOnly date) => date.ToString(dateFormat, CultureInfo.CurrentCulture);
     // Clé des mises à jour en temps réel (score-live.js)
     string IsoDate(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    // Heures saisies à la seconde (par l'API) : secondes affichées et conservées, sinon HH:mm comme d'habitude
+    string TimeFormat(TimeOnly? time) => time?.Second > 0 ? "{0:HH:mm:ss}" : "{0:HH:mm}";
+    string? TimeStep(TimeOnly? time) => time?.Second > 0 ? "1" : null;
+    // Carte « Comme hier ? » : heures à la précision enregistrée (secondes affichées si elles ne sont pas nulles)
+    string ExpressTime(TimeOnly time) => time.ToString(time.Second > 0 ? "T" : "t", CultureInfo.CurrentCulture);
 
     // Erreurs de validation : chaque champ porte aria-invalid et pointe vers son message (aria-describedby)
     string? Error(string field) =>
@@ -30,7 +35,9 @@
     var status = TempData["TrackingStatus"] as string;
     var editedDate = Model.IsEditing && Model.Form.Date is { } d ? NightOf(d) : null;
     // « Aujourd'hui » de l'utilisateur (son fuseau), le même que la date par défaut et la validation serveur
-    var today = Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var editedEntry = Model.Entries.FirstOrDefault(entry => entry.Id == Model.Form.Id);
+    var formMaxDate = editedEntry is not null && editedEntry.Date > Model.Today ? editedEntry.Date : Model.Today;
+    var today = IsoDate(formMaxDate);
 
     // Liens vers des pages pas encore construites : masqués tant que leur contrôleur n'existe pas (pas de 404).
     var hasHabits = Routes.Exists("Habits");
@@ -88,14 +95,77 @@
                 @(editedDate is null ? Localizer["New entry"] : Localizer["Edit the night of {0}", editedDate])
             </h2>
 
+            @if (editedEntry?.RecordedTimeZoneId is { } recordedZone)
+            {
+                <p class="st-help">@Localizer["Time zone for this entry: {0}", recordedZone]</p>
+            }
+
             @if (hasErrors)
             {
                 <p class="st-status st-status--error" role="alert">@Localizer["The night was not saved. Check the fields marked below."]</p>
             }
 
+            @* ===================== SAISIE EXPRESS (« comme hier », #52) ===================== *@
+            @if (Model.PrefilledFrom is { } prefilledFrom)
+            {
+                <div class="st-express st-express--prefilled">
+                    <p class="st-express__text">
+                        @Localizer["Prefilled with the values of the night of {0}, except the notes. Check them, then save.", NightOf(prefilledFrom)]
+                    </p>
+                    <a class="st-link" asp-controller="Tracking" asp-action="Index">@Localizer["Start from an empty form"]</a>
+                </div>
+            }
+            else if (!hasErrors && Model.Express is { } express)
+            {
+                if (express.PreviousNight is { } previous)
+                {
+                    @* Masquée tant que tracking.js n'a pas installé la protection du brouillon (sans script, pas de raccourci),
+                       puis dès que le formulaire ci-dessous est modifié : le brouillon n'est jamais écrasé *@
+                    <section class="st-express" aria-labelledby="st-express-title" data-st-express hidden>
+                        <h3 class="st-express__title" id="st-express-title">@Localizer["Same as yesterday?"]</h3>
+                        <p class="st-express__text">@Localizer["Reuse the values of the night of {0} for the night of {1}.", NightOf(previous.Date), NightOf(express.Date)]</p>
+                        <dl class="st-express__values">
+                            <div><dt>@Localizer["Bedtime"]</dt><dd>@ExpressTime(previous.Bedtime)</dd></div>
+                            <div><dt>@Localizer["Wake-up time"]</dt><dd>@ExpressTime(previous.WakeTime)</dd></div>
+                            <div><dt>@Localizer["Time to fall asleep"]</dt><dd>@Localizer["{0} min", previous.SleepOnsetMinutes]</dd></div>
+                            <div><dt>@Localizer["Awakenings"]</dt><dd>@(previous.Awakenings == 0 ? Localizer["None"] : previous.Awakenings.ToString(CultureInfo.CurrentCulture))</dd></div>
+                            <div><dt>@Localizer["Quality"]</dt><dd>@previous.QualityRating<small>/10</small></dd></div>
+                            <div><dt>@Localizer["Feeling on waking"]</dt><dd>@previous.RefreshmentRating<small>/10</small></dd></div>
+                        </dl>
+                        <div class="st-express__actions">
+                            @* Envoie les valeurs affichées ci-dessus (sans les notes), pas une relecture de la veille *@
+                            <form method="post" asp-controller="Tracking" asp-action="Save" data-st-express-form>
+                                <input type="hidden" name="express" value="true"/>
+                                <input type="hidden" name="prefilledFrom" value="@IsoDate(previous.Date)"/>
+                                <input type="hidden" name="Form.Date" value="@IsoDate(express.Date)"/>
+                                <input type="hidden" name="Form.Bedtime" value="@previous.Bedtime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)"/>
+                                <input type="hidden" name="Form.WakeTime" value="@previous.WakeTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)"/>
+                                <input type="hidden" name="Form.SleepOnsetMinutes" value="@previous.SleepOnsetMinutes"/>
+                                <input type="hidden" name="Form.Awakenings" value="@previous.Awakenings"/>
+                                <input type="hidden" name="Form.QualityRating" value="@previous.QualityRating"/>
+                                <input type="hidden" name="Form.RefreshmentRating" value="@previous.RefreshmentRating"/>
+                                <button type="submit" class="btn btn-st">@Localizer["Save like yesterday"]</button>
+                            </form>
+                            <a class="btn btn-st-ghost" asp-controller="Tracking" asp-action="Index" asp-route-express="true"
+                               asp-route-date="@IsoDate(express.Date)" asp-fragment="st-form-card" data-st-express-adjust>@Localizer["Adjust before saving"]</a>
+                        </div>
+                    </section>
+                }
+                else if (Model.Entries.Count > 0)
+                {
+                    <p class="st-express st-express--empty">
+                        @Localizer["No night is recorded for yesterday, so there are no values to reuse. Fill in the form below."]
+                    </p>
+                }
+            }
+
             <form method="post" asp-controller="Tracking" asp-action="Save" novalidate data-st-sleep-form
                   data-st-duration-url="@Url.Action("Duration", "Tracking")">
                 <input type="hidden" asp-for="Form.Id"/>
+                @if (Model.PrefilledFrom is { } prefilledDate)
+                {
+                    <input type="hidden" name="prefilledFrom" value="@IsoDate(prefilledDate)"/>
+                }
 
                 <div class="st-field">
                     <label class="form-label" asp-for="Form.Date">@Localizer["Date"]</label>
@@ -110,7 +180,7 @@
                 <div class="st-fields">
                     <div class="st-field">
                         <label class="form-label" asp-for="Form.Bedtime">@Localizer["Bedtime"]</label>
-                        <input class="form-control" type="time" asp-for="Form.Bedtime" asp-format="{0:HH:mm}" required data-st-duration-input
+                        <input class="form-control" type="time" asp-for="Form.Bedtime" asp-format="@TimeFormat(Model.Form.Bedtime)" step="@TimeStep(Model.Form.Bedtime)" required data-st-duration-input
                                aria-invalid="@Invalid("Bedtime")" aria-describedby="@DescribedBy("Bedtime", "st-bedtime-error")"/>
                         @if (Error("Bedtime") is { } bedtimeError)
                         {
@@ -119,7 +189,7 @@
                     </div>
                     <div class="st-field">
                         <label class="form-label" asp-for="Form.WakeTime">@Localizer["Wake-up time"]</label>
-                        <input class="form-control" type="time" asp-for="Form.WakeTime" asp-format="{0:HH:mm}" required data-st-duration-input
+                        <input class="form-control" type="time" asp-for="Form.WakeTime" asp-format="@TimeFormat(Model.Form.WakeTime)" step="@TimeStep(Model.Form.WakeTime)" required data-st-duration-input
                                aria-invalid="@Invalid("WakeTime")" aria-describedby="@DescribedBy("WakeTime", "st-waketime-error")"/>
                         @if (Error("WakeTime") is { } wakeError)
                         {
@@ -263,14 +333,21 @@
                     <ol class="st-entries list-unstyled">
                         @foreach (var entry in Model.Entries)
                         {
-                            var night = NightOf(entry.Date);
+                            var wakeDate = entry.DisplayWakeTime is { } wake ? DateOnly.FromDateTime(wake.DateTime) : entry.Date;
+                            var night = NightOf(wakeDate);
+                            var bedClock = entry.DisplayBedtime?.ToString("t", CultureInfo.CurrentCulture) ?? entry.Bedtime.ToString("t", CultureInfo.CurrentCulture);
+                            if (entry.DisplayBedtime is { } bed && DateOnly.FromDateTime(bed.DateTime) != wakeDate)
+                            {
+                                bedClock = bed.ToString("d MMM", CultureInfo.CurrentCulture) + " · " + bedClock;
+                            }
+                            var wakeClock = entry.DisplayWakeTime?.ToString("t", CultureInfo.CurrentCulture) ?? entry.WakeTime.ToString("t", CultureInfo.CurrentCulture);
                             <li class="st-entry @(entry.Id == Model.Form.Id ? "is-editing" : null)">
                                 <div class="st-entry__head">
                                     <div>
                                         <h3 class="st-entry__date">@night</h3>
                                         <p class="st-entry__times">
                                             @Localizer["Bedtime {0} · Wake-up {1}",
-                                                entry.Bedtime.ToString("t", CultureInfo.CurrentCulture), entry.WakeTime.ToString("t", CultureInfo.CurrentCulture)]
+                                                bedClock, wakeClock]
                                         </p>
                                     </div>
                                     <div class="st-entry__actions">

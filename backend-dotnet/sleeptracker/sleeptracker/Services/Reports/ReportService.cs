@@ -150,7 +150,18 @@ public sealed class ReportService(
         return ReportEmailStatus.Queued;
     }
 
-    public async Task<ReportFileDto?> GetPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default)
+    public Task<bool?> IsReadyAsync(string userId, int reportId, CancellationToken cancellationToken = default) =>
+        db.Reports.AsNoTracking().Where(r => r.Id == reportId && r.UserId == userId)
+            .Select(r => (bool?)(r.PdfPath != null)).SingleOrDefaultAsync(cancellationToken);
+
+    public Task<ReportFileDto?> GetPreviewPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default) =>
+        ReadPdfAsync(userId, reportId, auditDownload: false, cancellationToken);
+
+    public Task<ReportFileDto?> GetPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default) =>
+        ReadPdfAsync(userId, reportId, auditDownload: true, cancellationToken);
+
+    private async Task<ReportFileDto?> ReadPdfAsync(
+        string userId, int reportId, bool auditDownload, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         var report = await db.Reports.AsNoTracking()
@@ -165,8 +176,11 @@ public sealed class ReportService(
             logger.LogWarning("Fichier PDF absent pour le rapport {ReportId}.", reportId);
             return null;
         }
-        AuditTrail.Add(db, userId, AuditAction.DownloadReport, AuditCategory.Report, new { ReportId = reportId }, time.GetUtcNow().UtcDateTime);
-        await db.SaveChangesAsync(cancellationToken);
+        if (auditDownload)
+        {
+            AuditTrail.Add(db, userId, AuditAction.DownloadReport, AuditCategory.Report, new { ReportId = reportId }, time.GetUtcNow().UtcDateTime);
+            await db.SaveChangesAsync(cancellationToken);
+        }
         return new ReportFileDto(content, string.Create(CultureInfo.InvariantCulture,
             $"sleeptrack-report-{report.DateRangeStart:yyyy-MM-dd}-{report.DateRangeEnd:yyyy-MM-dd}.pdf"));
     }

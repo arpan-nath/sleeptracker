@@ -20,24 +20,27 @@ public class HabitService(
     // Violation d'un index unique SQL Server (UserId + Date)
     private static readonly int[] UniqueViolationNumbers = [2601, 2627];
 
-    public async Task<IReadOnlyList<HabitEntryDto>> GetEntriesAsync(string userId, CancellationToken cancellationToken = default) =>
-        await WithScore(userId, db.HabitEntries.AsNoTracking()
+    public async Task<IReadOnlyList<HabitEntryDto>> GetEntriesAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        var rows = await WithScore(userId, db.HabitEntries.AsNoTracking()
                 .Where(h => h.UserId == userId)
                 .OrderByDescending(h => h.Date))
             .ToListAsync(cancellationToken);
+        var zone = await EntryTime.ProfileZoneAsync(db, userId, cancellationToken);
+        return rows.Select(row => ToDto(row, zone)).ToList();
+    }
 
-    public async Task<HabitEntryDto?> GetEntryAsync(string userId, int id, CancellationToken cancellationToken = default) =>
-        await WithScore(userId, db.HabitEntries.AsNoTracking()
+    public async Task<HabitEntryDto?> GetEntryAsync(string userId, int id, CancellationToken cancellationToken = default)
+    {
+        var row = await WithScore(userId, db.HabitEntries.AsNoTracking()
                 .Where(h => h.UserId == userId && h.Id == id))
             .FirstOrDefaultAsync(cancellationToken);
+        return row is null ? null : ToDto(row, await EntryTime.ProfileZoneAsync(db, userId, cancellationToken));
+    }
 
     public async Task<SaveResult<HabitEntrySaveResult>> SaveAsync(string userId, SaveHabitEntryCommand command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var errors = HabitEntryValidator.Validate(command, await userClock.GetTodayAsync(userId, cancellationToken));
-        if (errors.Count > 0)
-            return new(HabitEntrySaveResult.InvalidInput, errors);
-
         var date = command.Date;
 
         HabitEntry? entry = null;
@@ -48,6 +51,13 @@ public class HabitService(
                 return HabitEntrySaveResult.NotFound;
         }
 
+        var today = await userClock.GetTodayAsync(userId, cancellationToken);
+        // Une entrée déjà enregistrée reste modifiable le jour où le nouveau fuseau est encore à la veille.
+        if (entry is not null && entry.Date > today) today = entry.Date;
+        var errors = HabitEntryValidator.Validate(command, today);
+        if (errors.Count > 0)
+            return new(HabitEntrySaveResult.InvalidInput, errors);
+
         // Vérification préalable ; l'index unique (UserId, Date) couvre aussi deux envois simultanés
         if (await db.HabitEntries.AnyAsync(h => h.UserId == userId && h.Date == date && h.Id != (command.Id ?? 0), cancellationToken))
             return HabitEntrySaveResult.DuplicateDate;
@@ -55,7 +65,8 @@ public class HabitService(
         var previousDate = entry?.Date;
         if (entry is null)
         {
-            entry = new HabitEntry { UserId = userId };
+            var zone = await EntryTime.ProfileZoneAsync(db, userId, cancellationToken);
+            entry = new HabitEntry { UserId = userId, RecordedTimeZoneId = zone.Id };
             db.HabitEntries.Add(entry);
         }
 
@@ -98,22 +109,34 @@ public class HabitService(
         return true;
     }
 
+    private sealed record EntryWithScore(HabitEntry Entry, int? HabitScore);
+
     // Ajoute le HabitScore de la même date (SleepScores, UserId + Date), ou null s'il n'est pas encore calculé
-    private IQueryable<HabitEntryDto> WithScore(string userId, IQueryable<HabitEntry> entries) =>
-        entries.Select(h => new HabitEntryDto
+    private IQueryable<EntryWithScore> WithScore(string userId, IQueryable<HabitEntry> entries) =>
+        entries.Select(h => new EntryWithScore(h, db.SleepScores
+            .Where(s => s.UserId == userId && s.Date == h.Date)
+            .Select(s => (int?)s.HabitScore)
+            .FirstOrDefault()));
+
+    private static HabitEntryDto ToDto(EntryWithScore row, TimeZoneInfo zone)
+    {
+        var entry = row.Entry;
+        var origin = EntryTime.Zone(entry.RecordedTimeZoneId);
+        return new HabitEntryDto
         {
-            Id = h.Id,
-            Date = h.Date,
-            CaffeineLastTime = h.CaffeineLastTime,
-            AlcoholDrinks = h.AlcoholDrinks,
-            ScreenMinutesBeforeBed = h.ScreenMinutesBeforeBed,
-            ExerciseMinutes = h.ExerciseMinutes,
-            StressLevel = h.StressLevel,
-            NapMinutes = h.NapMinutes,
-            Notes = h.Notes,
-            HabitScore = db.SleepScores
-                .Where(s => s.UserId == userId && s.Date == h.Date)
-                .Select(s => (int?)s.HabitScore)
-                .FirstOrDefault()
-        });
+            Id = entry.Id,
+            Date = entry.Date,
+            RecordedTimeZoneId = origin.Id,
+            CaffeineLastTime = entry.CaffeineLastTime,
+            DisplayCaffeineLastTime = entry.CaffeineLastTime is { } caffeine
+                ? EntryTime.Display(entry.Date, caffeine, origin, zone) : null,
+            AlcoholDrinks = entry.AlcoholDrinks,
+            ScreenMinutesBeforeBed = entry.ScreenMinutesBeforeBed,
+            ExerciseMinutes = entry.ExerciseMinutes,
+            StressLevel = entry.StressLevel,
+            NapMinutes = entry.NapMinutes,
+            Notes = entry.Notes,
+            HabitScore = row.HabitScore
+        };
+    }
 }

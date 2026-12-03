@@ -23,6 +23,11 @@ public interface IReportService
     /// </summary>
     Task<ReportEmailStatus> SendByEmailAsync(string userId, int reportId, CancellationToken cancellationToken = default);
 
+    /// <summary>Vrai si prêt, faux si en cours, null si introuvable pour cet utilisateur.</summary>
+    Task<bool?> IsReadyAsync(string userId, int reportId, CancellationToken cancellationToken = default);
+
+    Task<ReportFileDto?> GetPreviewPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default);
+
     /// <summary>PDF d'un rapport terminé de l'utilisateur ; null s'il n'existe pas, est en cours ou appartient à un autre.</summary>
     Task<ReportFileDto?> GetPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default);
 }

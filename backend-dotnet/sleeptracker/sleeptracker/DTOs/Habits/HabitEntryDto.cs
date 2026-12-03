@@ -5,6 +5,8 @@ public sealed record HabitEntryDto
 {
     public int Id { get; init; }
     public DateOnly Date { get; init; }
+    public string RecordedTimeZoneId { get; init; } = "UTC";
+    public DateTimeOffset? DisplayCaffeineLastTime { get; init; }
     /// <summary>Heure de la dernière caféine ; null = pas de caféine ce jour-là.</summary>
     public TimeOnly? CaffeineLastTime { get; init; }
     public int AlcoholDrinks { get; init; }

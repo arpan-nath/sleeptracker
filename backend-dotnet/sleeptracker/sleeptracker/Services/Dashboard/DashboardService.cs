@@ -25,9 +25,10 @@ public sealed class DashboardService(
 
         var user = await db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u => new { u.TargetSleepHours, u.Goal })
+            .Select(u => new { u.TargetSleepHours, u.Goal, u.Timezone })
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw new InvalidOperationException($"Utilisateur introuvable : {userId}.");
+        var zone = EntryTime.Zone(user.Timezone);
         var targetHours = user.TargetSleepHours ?? throw new InvalidOperationException("Profil personnel incomplet.");
         var targetMinutes = (int)Math.Round(targetHours * 60);
 
@@ -40,7 +41,7 @@ public sealed class DashboardService(
         var recentRows = await WithScore(userId, nights.OrderByDescending(e => e.Date).Take(RecentNightCount))
             .ToListAsync(cancellationToken);
 
-        var periodNights = periodRows.Select(r => ToNight(r, routine.DayStartHour)).ToList();
+        var periodNights = periodRows.Select(r => ToNight(r, routine.DayStartHour, zone)).ToList();
 
         var latestScore = await db.SleepScores.AsNoTracking()
             .Where(s => s.UserId == userId)
@@ -54,6 +55,20 @@ public sealed class DashboardService(
                 (h, s) => new { h.Date, s.HabitScore })
             .OrderByDescending(x => x.Date)
             .FirstOrDefaultAsync(cancellationToken);
+
+        // Série et défis (#53) : dates de toutes les nuits (la série peut dépasser la période) et heures des derniers jours
+        var dates = await nights.Select(e => e.Date).ToListAsync(cancellationToken);
+        var challengeFrom = today.AddDays(-(Math.Max(routine.WindowDays, RegularityChallenges.WindowDays) - 1));
+        var challengeNights = await nights
+            .Where(e => e.Date >= challengeFrom && e.Date <= today)
+            .Select(e => new { e.Date, e.Bedtime, e.WakeTime, e.RecordedTimeZoneId })
+            .ToListAsync(cancellationToken);
+        var challengeTimes = challengeNights.Select(e =>
+        {
+            var display = EntryTime.DisplayNight(e.Date, e.Bedtime, e.WakeTime, e.RecordedTimeZoneId, zone);
+            return new RegularityChallenges.NightTimes(e.Date, TimeOnly.FromDateTime(display.Bedtime.DateTime),
+                TimeOnly.FromDateTime(display.WakeTime.DateTime));
+        }).ToList();
 
         var creditBalance = await db.CreditTransactions.AsNoTracking()
             .Where(c => c.UserId == userId)
@@ -72,36 +87,45 @@ public sealed class DashboardService(
             LatestHabitScore = latestHabit is null ? null : new LatestHabitScoreDto(latestHabit.Date, latestHabit.HabitScore),
             Summary = Summarize(periodNights, targetMinutes),
             Nights = periodNights,
-            RecentNights = recentRows.Select(r => ToNight(r, routine.DayStartHour)).ToList(),
+            RecentNights = recentRows.Select(r => ToNight(r, routine.DayStartHour, zone)).ToList(),
             TargetSleepHours = targetHours,
             TargetSleepMinutes = targetMinutes,
             Goal = string.IsNullOrWhiteSpace(user.Goal) ? null : user.Goal,
             CreditBalance = creditBalance,
             RoutineWindowDays = routine.WindowDays,
-            DayStartHour = routine.DayStartHour
+            DayStartHour = routine.DayStartHour,
+            Streak = RegularityChallenges.Streak(dates, today),
+            Challenges = RegularityChallenges.Challenges(challengeTimes, today, routine)
         };
     }
 
     private sealed record NightRow(
         int Id, DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepOnsetMinutes, int Awakenings,
-        int QualityRating, int? TotalScore);
+        int QualityRating, string RecordedTimeZoneId, int? TotalScore);
 
     // Ajoute le TotalScore de la même date (SleepScores, UserId + Date), ou null s'il n'est pas encore calculé
     private IQueryable<NightRow> WithScore(string userId, IQueryable<Models.SleepEntry> entries) =>
         entries.Select(e => new NightRow(
-            e.Id, e.Date, e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings, e.QualityRating,
+            e.Id, e.Date, e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings, e.QualityRating, e.RecordedTimeZoneId,
             db.SleepScores
                 .Where(s => s.UserId == userId && s.Date == e.Date)
                 .Select(s => (int?)s.TotalScore)
                 .FirstOrDefault()));
 
-    private static DashboardNightDto ToNight(NightRow r, int dayStartHour) => new(
-        r.Id, r.Date, r.Bedtime, r.WakeTime,
-        SinceDayStart(r.Bedtime, dayStartHour),
-        SinceDayStart(r.WakeTime, dayStartHour),
-        SleepDurationRules.ActualSleepMinutes(r.Bedtime, r.WakeTime, r.SleepOnsetMinutes, r.Awakenings),
-        r.QualityRating,
-        r.TotalScore);
+    private static DashboardNightDto ToNight(NightRow row, int dayStartHour, TimeZoneInfo zone)
+    {
+        var display = EntryTime.DisplayNight(row.Date, row.Bedtime, row.WakeTime, row.RecordedTimeZoneId, zone);
+        var bedtime = TimeOnly.FromDateTime(display.Bedtime.DateTime);
+        var wakeTime = TimeOnly.FromDateTime(display.WakeTime.DateTime);
+        return new DashboardNightDto(row.Id, row.Date, bedtime, wakeTime,
+            SinceDayStart(bedtime, dayStartHour), SinceDayStart(wakeTime, dayStartHour),
+            SleepDurationRules.ActualSleepMinutes(row.Bedtime, row.WakeTime, row.SleepOnsetMinutes, row.Awakenings),
+            row.QualityRating, row.TotalScore)
+        {
+            DisplayBedtime = display.Bedtime,
+            DisplayWakeTime = display.WakeTime
+        };
+    }
 
     /// <summary>Minutes depuis l'heure de début de la « journée » (18 h) : 23 h → 300, 1 h → 420, 7 h → 780.</summary>
     private static int SinceDayStart(TimeOnly time, int dayStartHour) =>

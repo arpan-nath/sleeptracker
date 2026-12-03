@@ -178,6 +178,60 @@ public sealed class EntryValidationTests : IDisposable
         Assert.Equal(HabitEntrySaveResult.Saved, (await habits.SaveAsync("tokyo", Day with { Date = tomorrow })).Status);
     }
 
+    [Theory]
+    [InlineData(1, 20)]
+    [InlineData(7, 19)]
+    public async Task Les_historiques_suivent_le_fuseau_du_profil_sans_modifier_les_saisies(int month, int wakeHour)
+    {
+        var date = new DateOnly(2026, month, 2);
+        var day = Day with { Date = date, CaffeineLastTime = new(16, 0) };
+        var night = Night with { Date = date };
+
+        Assert.Equal(SleepEntrySaveResult.Saved, (await sleep.SaveAsync("toronto", night)).Status);
+        Assert.Equal(HabitEntrySaveResult.Saved, (await habits.SaveAsync("toronto", day)).Status);
+        var user = (await db.Users.FindAsync("toronto"))!;
+        user.Timezone = "Asia/Shanghai";
+        await db.SaveChangesAsync();
+
+        var savedNight = Assert.Single(await sleep.GetEntriesAsync("toronto"));
+        var savedHabit = Assert.Single(await habits.GetEntriesAsync("toronto"));
+        Assert.Equal("America/Toronto", savedNight.RecordedTimeZoneId);
+        Assert.Equal("America/Toronto", savedHabit.RecordedTimeZoneId);
+        Assert.Equal(new DateTimeOffset(2026, month, 2, wakeHour, 0, 0, TimeSpan.FromHours(8)), savedNight.DisplayWakeTime);
+        Assert.Equal(date, DateOnly.FromDateTime(savedNight.DisplayBedtime!.Value.DateTime));
+        Assert.Equal(date.AddDays(1), DateOnly.FromDateTime(savedHabit.DisplayCaffeineLastTime!.Value.DateTime));
+        Assert.Equal(month == 1 ? 5 : 4, savedHabit.DisplayCaffeineLastTime.Value.Hour);
+        Assert.Equal(new TimeOnly(7, 0), savedNight.WakeTime);
+        Assert.Equal(new TimeOnly(16, 0), savedHabit.CaffeineLastTime);
+        Assert.Equal(480, savedNight.ActualSleepMinutes);
+
+        Assert.Equal(SleepEntrySaveResult.Saved, (await sleep.SaveAsync("toronto", night with { Id = savedNight.Id, Notes = "Modifiée" })).Status);
+        Assert.Equal(HabitEntrySaveResult.Saved, (await habits.SaveAsync("toronto", day with { Id = savedHabit.Id, Notes = "Modifiée" })).Status);
+        user.Timezone = "America/Toronto";
+        await db.SaveChangesAsync();
+
+        Assert.Equal(7, (await sleep.GetEntryAsync("toronto", savedNight.Id))!.DisplayWakeTime!.Value.Hour);
+        Assert.Equal(16, (await habits.GetEntryAsync("toronto", savedHabit.Id))!.DisplayCaffeineLastTime!.Value.Hour);
+    }
+
+    [Theory]
+    [InlineData(3, 8, 4, 11)]
+    [InlineData(11, 1, 3, 12)]
+    public async Task Les_deux_heures_d_une_nuit_utilisent_leur_decalage_lors_du_changement_d_heure(
+        int month, int day, int bedUtcHour, int wakeUtcHour)
+    {
+        var date = new DateOnly(2026, month, day);
+        Assert.Equal(SleepEntrySaveResult.Saved, (await sleep.SaveAsync("toronto", Night with { Date = date })).Status);
+        (await db.Users.FindAsync("toronto"))!.Timezone = "UTC";
+        await db.SaveChangesAsync();
+
+        var night = Assert.Single(await sleep.GetEntriesAsync("toronto"));
+        Assert.Equal(date, DateOnly.FromDateTime(night.DisplayBedtime!.Value.DateTime));
+        Assert.Equal(bedUtcHour, night.DisplayBedtime.Value.Hour);
+        Assert.Equal(wakeUtcHour, night.DisplayWakeTime!.Value.Hour);
+        Assert.Equal(480, night.ActualSleepMinutes);
+    }
+
     [Fact]
     public async Task Bornes_inclusives_et_notes_de_1000_caracteres_acceptees()
     {

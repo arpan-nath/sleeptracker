@@ -58,6 +58,7 @@ Les clés de configuration s'écrivent avec `__` à la place de `:` (`Smtp:Host`
 | `Reports__StorageDirectory` | Non | Dossier des PDF des rapports, `/home/app/reports` par défaut dans l'image : y monter un volume persistant, sinon les PDF disparaissent au redéploiement (voir [rapports.md](rapports.md)). |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__Username`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Non | Envoi de courriels. Sans `Smtp__Host`, l'envoi est désactivé (voir [setup-courriel.md](setup-courriel.md)). |
 | `PasswordReset__PublicBaseUrl` | Pour « mot de passe oublié » | Adresse publique de l'app (ex. `https://sleeptrack.example`), base du lien de réinitialisation envoyé par courriel. Sans elle, aucun lien n'est envoyé hors développement (voir [compte.md](compte.md)). |
+| `Stripe__PublicBaseUrl` | Pour l'achat de crédits | Adresse publique HTTPS de l'app, base des retours de Stripe Checkout. Sans elle, l'achat est indisponible hors développement (voir [stripe-mode-test.md](stripe-mode-test.md)). |
 | `IdentityServer__ReactOrigins__0`… | Si le client React est servi | Origines du client React (adresse de retour `<origine>/app/callback`). Voir [authentification.md](authentification.md). |
 | `IdentityServer__KeyPath` | Non | Clés de signature des jetons, `/home/app/keys/identityserver` par défaut dans l'image : sur le même volume persistant que les clés de chiffrement. |
 | `IdentityServer__McpClientSecret` | Non | Secret du client MCP. Sans lui, le client MCP n'existe pas. |

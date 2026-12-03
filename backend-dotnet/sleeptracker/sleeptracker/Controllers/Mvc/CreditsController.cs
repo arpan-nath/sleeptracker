@@ -9,7 +9,7 @@ using sleeptracker.Services.Payments;
 namespace sleeptracker.Controllers;
 
 [Authorize(Policy = "UserSpace")]
-public sealed class CreditsController(ICreditService credits, IOptions<StripeOptions> stripe) : Controller
+public sealed class CreditsController(ICreditService credits, IOptions<StripeOptions> stripe, IHostEnvironment environment) : Controller
 {
     public const string ErrorKey = "CreditsError";
 
@@ -18,7 +18,7 @@ public sealed class CreditsController(ICreditService credits, IOptions<StripeOpt
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
-        var available = true;
+        var available = stripe.Value.ReturnBaseUrl(environment.IsDevelopment(), $"{Request.Scheme}://{Request.Host}{Request.PathBase}") is not null;
         try { stripe.Value.ValidateCheckout(); stripe.Value.ValidateWebhook(); }
         catch (PaymentConfigurationException) { available = false; }
 

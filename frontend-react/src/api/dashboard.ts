@@ -33,6 +33,8 @@ export interface PeriodSummary {
 
 export interface DashboardNight {
   id: number
+  displayBedtime?: string | null
+  displayWakeTime?: string | null
   date: string
   /** « 23:00:00 » */
   bedtime: string
@@ -42,6 +44,32 @@ export interface DashboardNight {
   actualSleepMinutes: number
   qualityRating: number
   totalScore: number | null
+}
+
+/** Série de saisie (évolution #53) : jours consécutifs jusqu'à aujourd'hui, ou hier si la nuit du jour manque. */
+export interface EntryStreak {
+  current: number
+  best: number
+  recordedToday: boolean
+}
+
+/** Défi de régularité fixé par le serveur ; progression déjà plafonnée à l'objectif. */
+export interface RegularityChallenge {
+  key: 'bedtime' | 'wake' | 'weekend'
+  progress: number
+  goal: number
+  completed: boolean
+  /** Heure habituelle « 23:15:00 », null tant qu'il n'y a pas assez de nuits. */
+  reference: string | null
+}
+
+export interface RegularityChallenges {
+  ready: boolean
+  windowDays: number
+  toleranceMinutes: number
+  minimumNights: number
+  referenceDays: number
+  items: RegularityChallenge[]
 }
 
 export interface Dashboard {
@@ -62,6 +90,8 @@ export interface Dashboard {
   creditBalance: number
   routineWindowDays: number
   dayStartHour: number
+  streak: EntryStreak
+  challenges: RegularityChallenges
 }
 
 export function getDashboard(period: number, signal?: AbortSignal): Promise<Dashboard> {

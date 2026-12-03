@@ -6,6 +6,9 @@ public sealed record SleepEntryDto
     public int Id { get; init; }
     /// <summary>Date du réveil.</summary>
     public DateOnly Date { get; init; }
+    public string RecordedTimeZoneId { get; init; } = "UTC";
+    public DateTimeOffset? DisplayBedtime { get; init; }
+    public DateTimeOffset? DisplayWakeTime { get; init; }
     public TimeOnly Bedtime { get; init; }
     public TimeOnly WakeTime { get; init; }
     public int SleepOnsetMinutes { get; init; }

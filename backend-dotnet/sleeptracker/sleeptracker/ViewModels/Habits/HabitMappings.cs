@@ -9,7 +9,9 @@ public static class HabitMappings
     {
         Id = entry.Id,
         Date = entry.Date,
+        RecordedTimeZoneId = entry.RecordedTimeZoneId,
         CaffeineLastTime = entry.CaffeineLastTime,
+        DisplayCaffeineLastTime = entry.DisplayCaffeineLastTime,
         AlcoholDrinks = entry.AlcoholDrinks,
         ScreenMinutesBeforeBed = entry.ScreenMinutesBeforeBed,
         ExerciseMinutes = entry.ExerciseMinutes,

@@ -17,6 +17,7 @@ import { ChartIcon, EditIcon, MoonIcon, TrashIcon } from '../forms/icons'
 import Rating from '../forms/Rating'
 import HabitLinks from './HabitLinks'
 import { useI18n } from '../i18n/context'
+import { localDate, localTime } from '../i18n/format'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
 import { usePageStyles } from '../usePageStyles'
@@ -309,6 +310,8 @@ export default function Habits() {
 
   const isEditing = form.id !== null
   const list = entries.status === 'ready' ? entries.list : []
+  const editedEntry = list.find((entry) => entry.id === form.id)
+  const formMaxDate = editedEntry && (!today || editedEntry.date > today) ? editedEntry.date : today
   const latest = list.find((e) => e.habitScore !== null) ?? null
   const editedDay = isEditing && form.date ? dayLong(form.date) : null
   const hasErrors = errors.form.length > 0 || Object.keys(errors.fields).length > 0
@@ -367,6 +370,10 @@ export default function Habits() {
             {editedDay === null ? t('New entry') : t('Edit the day of {0}', editedDay)}
           </h2>
 
+          {editedEntry?.recordedTimeZoneId && (
+            <p className="st-help">{t('Time zone for this entry: {0}', editedEntry.recordedTimeZoneId)}</p>
+          )}
+
           {hasErrors && (
             <div className="st-status st-status--error" role="alert" tabIndex={-1} data-st-form-error>
               {errors.form.map((message) => <p className="m-0" key={message}>{message}</p>)}
@@ -378,7 +385,7 @@ export default function Habits() {
               <div className="st-field">
                 <label className="form-label" htmlFor="st-date">{t('Date')}</label>
                 <input className="form-control" type="date" id="st-date" name="date" required
-                       value={form.date} max={today ?? undefined} onChange={(e) => set('date', e.target.value)}
+                       value={form.date} max={formMaxDate ?? undefined} onChange={(e) => set('date', e.target.value)}
                        aria-invalid={invalid('date')} aria-describedby={describedBy('date', 'st-date-error')} />
                 {errorText('date', 'st-date-error')}
               </div>
@@ -536,6 +543,8 @@ function Entry({ entry, editing, onEdit, onDelete }: {
     const [h, m] = value.split(':').map(Number)
     return time.format(new Date(2000, 0, 1, h, m))
   }
+  const caffeineDate = localDate(entry.displayCaffeineLastTime, entry.date)
+  const caffeineTime = entry.caffeineLastTime ? clock(localTime(entry.displayCaffeineLastTime, entry.caffeineLastTime)) : null
   const minutes = (value: number, none: MessageKey) => (value === 0 ? t(none) : duration(value))
   const drinks = entry.alcoholDrinks === 0
     ? t('No drinks')
@@ -569,7 +578,7 @@ function Entry({ entry, editing, onEdit, onDelete }: {
         </div>
         <div>
           <dt>{t('Last caffeine')}</dt>
-          <dd>{entry.caffeineLastTime ? clock(entry.caffeineLastTime) : t('No caffeine')}</dd>
+          <dd>{caffeineTime === null ? t('No caffeine') : caffeineDate === entry.date ? caffeineTime : dayLong(caffeineDate) + ' · ' + caffeineTime}</dd>
         </div>
         <div><dt>{t('Alcohol')}</dt><dd>{drinks}</dd></div>
         <div><dt>{t('Screens before bed')}</dt><dd>{minutes(entry.screenMinutesBeforeBed, 'None')}</dd></div>

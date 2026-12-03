@@ -27,6 +27,7 @@ Code :
 **Export** (`ExportAsync`) : un fichier JSON avec toutes les données de l'utilisateur, et seulement les siennes :
 - compte, préférences ;
 - nuits (notes comprises), habitudes, scores avec leur détail ;
+- expérience personnelle en cours ou la dernière (évolution #56) ;
 - rapports terminés, avec chiffres et recommandations ;
 - transactions de crédits, commandes ;
 - commentaires et mentions « j'aime ».
@@ -37,7 +38,7 @@ Chaque export est inscrit dans `AuditLog` (`ExportUserData`).
 
 | Données | Sort |
 |---|---|
-| Compte, préférences, nuits, habitudes, scores, rapports, commentaires, « j'aime », rôles et données Identity | Supprimés (cascade) |
+| Compte, préférences, nuits, habitudes, scores, expérience personnelle, rapports, commentaires, « j'aime », rôles et données Identity | Supprimés (cascade) |
 | PDF des rapports | Fichiers supprimés |
 | `Order`, `CreditTransaction` | Gardés pour la comptabilité, `UserId` mis à null |
 | `AuditLog` (auteur ou utilisateur visé) | Gardés, `PerformedByUserId` et `AffectedUserId` mis à null avant la suppression |

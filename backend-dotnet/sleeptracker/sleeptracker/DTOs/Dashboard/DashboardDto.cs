@@ -33,7 +33,36 @@ public sealed record DashboardDto
     public int RoutineWindowDays { get; init; }
     /// <summary>Heure de début de la « journée » de la régularité (Routine.DayStartHour).</summary>
     public int DayStartHour { get; init; }
+
+    /// <summary>Série de jours consécutifs saisis (évolution #53).</summary>
+    public EntryStreakDto Streak { get; init; } = new(0, 0, false);
+    /// <summary>Défis de régularité des 7 derniers jours (évolution #53), fixés dans le code.</summary>
+    public RegularityChallengesDto Challenges { get; init; } = new(false, 0, 0, 0, 0, []);
 }
+
+/// <summary>
+/// Série de saisie : <paramref name="Current"/> jours consécutifs jusqu'à aujourd'hui (ou hier si la nuit d'aujourd'hui
+/// n'est pas encore saisie), <paramref name="Best"/> = plus longue série.
+/// </summary>
+public sealed record EntryStreakDto(int Current, int Best, bool RecordedToday);
+
+/// <summary>
+/// Défis de régularité sur <paramref name="WindowDays"/> jours. <paramref name="Ready"/> = au moins
+/// <paramref name="MinimumNights"/> nuits sur les <paramref name="ReferenceDays"/> derniers jours pour calculer l'heure habituelle.
+/// </summary>
+public sealed record RegularityChallengesDto(
+    bool Ready,
+    int WindowDays,
+    int ToleranceMinutes,
+    int MinimumNights,
+    int ReferenceDays,
+    IReadOnlyList<RegularityChallengeDto> Items);
+
+/// <summary>
+/// Un défi : <paramref name="Key"/> (« bedtime », « wake », « weekend »), progression plafonnée à <paramref name="Goal"/>,
+/// <paramref name="Reference"/> = heure habituelle (null tant qu'il n'y a pas assez de nuits).
+/// </summary>
+public sealed record RegularityChallengeDto(string Key, int Progress, int Goal, bool Completed, TimeOnly? Reference);
 
 /// <summary>Décomposition du dernier score. Les parts de la qualité viennent du détail enregistré (ComponentsJson).</summary>
 public sealed record LatestScoreDto(
@@ -74,4 +103,8 @@ public sealed record DashboardNightDto(
     int WakeTimeMinutes,
     int ActualSleepMinutes,
     int QualityRating,
-    int? TotalScore);
+    int? TotalScore)
+{
+    public DateTimeOffset? DisplayBedtime { get; init; }
+    public DateTimeOffset? DisplayWakeTime { get; init; }
+}

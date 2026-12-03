@@ -14,6 +14,8 @@ export const habitLimits = {
 
 export interface HabitEntry {
   id: number
+  recordedTimeZoneId?: string
+  displayCaffeineLastTime?: string | null
   /** « 2026-11-26 » */
   date: string
   /** Heure de la dernière caféine, « 15:30:00 » ; null = pas de caféine ce jour-là. */

@@ -77,6 +77,23 @@ public sealed class DashboardServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Serie_et_defis_viennent_de_toutes_les_nuits_de_l_utilisateur()
+    {
+        // Série de 10 jours jusqu'à hier (plus longue que la période de 7 jours) ; nuits d'un autre utilisateur ignorées
+        await AddAsync(Enumerable.Range(1, 10).Select(d => (object)Night(Day.AddDays(-d))).ToArray());
+        var other = Night(Day);
+        other.UserId = OtherUserId;
+        await AddAsync(other);
+
+        var dash = await GetAsync(7);
+
+        Assert.Equal((10, 10, false), (dash.Streak.Current, dash.Streak.Best, dash.Streak.RecordedToday));
+        Assert.True(dash.Challenges.Ready);
+        // 6 nuits sur les 7 jours, toutes à 23:00 → 07:00 : coucher et lever réussis, week-end (samedi 10, dimanche 11) aussi
+        Assert.Equal([(5, true), (5, true), (2, true)], dash.Challenges.Items.Select(i => (i.Progress, i.Completed)));
+    }
+
+    [Fact]
     public async Task La_periode_compte_les_jours_jusqu_a_aujourd_hui_inclus()
     {
         // Day, Day−6 : dans les 7 jours ; Day−7 : seulement dans les 30 jours
@@ -128,9 +145,10 @@ public sealed class DashboardServiceTests : IDisposable
     {
         // Nuit 1 : 23:00 → 07:00, 0 min, 0 réveil → 480 min ; coucher 300 min depuis 18 h, lever 780
         // Nuit 2 : 00:00 → 07:00, 10 min, 2 réveils → 420 − 10 − 10 = 400 min ; coucher 360, lever 780
-        await AddAsync(
-            Night(Day.AddDays(-1), quality: 8),
-            Night(Day, bedtime: "00:00", sleepOnsetMinutes: 10, awakenings: 2, quality: 5));
+        var first = Night(Day.AddDays(-1), quality: 8);
+        var second = Night(Day, bedtime: "00:00", sleepOnsetMinutes: 10, awakenings: 2, quality: 5);
+        first.RecordedTimeZoneId = second.RecordedTimeZoneId = "America/Toronto";
+        await AddAsync(first, second);
 
         var summary = (await GetAsync(7)).Summary;
 

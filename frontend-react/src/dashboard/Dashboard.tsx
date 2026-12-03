@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import { ApiError } from '../api/apiFetch'
 import { defaultPeriod, getDashboard, periods, type Dashboard as DashboardData } from '../api/dashboard'
 import { useI18n } from '../i18n/context'
+import { localDate } from '../i18n/format'
 import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css?inline'
 import { appRoutes, followLink } from '../router'
 import { usePageStyles } from '../usePageStyles'
 import { buildCharts } from './charts'
+import Experiments from './Experiments'
 import { backendRoutes } from './routes'
 import { useScoreLive } from './useScoreLive'
 
@@ -103,7 +105,11 @@ export default function Dashboard() {
       )}
       {state.status === 'ready' && (state.data.totalNights > 0
         ? <Content data={state.data} liveMessage={liveMessage} />
-        : <Empty />)}
+        : <>
+            <Empty />
+            {/* Expérience en cours alors que toutes les nuits ont été supprimées : la carte reste pour pouvoir l'arrêter */}
+            <Experiments refreshKey={state.data} onlyIfStarted />
+          </>)}
 
       <p className="st-dash__disclaimer">{t('SleepTrack provides tracking and information, never a medical diagnosis.')}</p>
     </div>
@@ -394,6 +400,8 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
         </div>
       )}
 
+      <Streaks data={data} />
+
       <div className="st-grid st-grid--8-4">
         {/* ===================== DERNIÈRES NUITS ===================== */}
         <section className="st-card" aria-labelledby="st-history-title">
@@ -404,18 +412,23 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
             </a>
           </div>
           <ul className="st-nights list-unstyled">
-            {data.recentNights.map((night) => (
-              <li className="st-night" key={night.id}>
-                <a href={appRoutes.editNight(night.id)} onClick={(e) => followLink(e, appRoutes.editNight(night.id))}
-                   aria-label={t('Edit the night of {0}', dayLong(night.date))}>
-                  <span className="st-night__date">{dayShort(night.date)}</span>
-                  <span className="st-night__time">{clock(night.bedtime)} → {clock(night.wakeTime)}</span>
-                  <span className="st-night__dur">{duration(night.actualSleepMinutes)}</span>
-                  <span className="st-night__q">{t('Quality {0}/10', night.qualityRating)}</span>
-                  <span className="st-night__score">{night.totalScore ?? '—'}</span>
-                </a>
-              </li>
-            ))}
+            {data.recentNights.map((night) => {
+              const wakeDate = localDate(night.displayWakeTime, night.date)
+              const bedtimeDate = localDate(night.displayBedtime, wakeDate)
+              const bedtime = (bedtimeDate === wakeDate ? '' : dayShort(bedtimeDate) + ' · ') + clock(night.bedtime)
+              return (
+                <li className="st-night" key={night.id}>
+                  <a href={appRoutes.editNight(night.id)} onClick={(e) => followLink(e, appRoutes.editNight(night.id))}
+                     aria-label={t('Edit the night of {0}', dayLong(wakeDate))}>
+                    <span className="st-night__date">{dayShort(wakeDate)}</span>
+                    <span className="st-night__time">{bedtime} → {clock(night.wakeTime)}</span>
+                    <span className="st-night__dur">{duration(night.actualSleepMinutes)}</span>
+                    <span className="st-night__q">{t('Quality {0}/10', night.qualityRating)}</span>
+                    <span className="st-night__score">{night.totalScore ?? '—'}</span>
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </section>
 
@@ -444,7 +457,96 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
           </section>
         </div>
       </div>
+
+      {/* ===================== EXPÉRIENCES PERSONNELLES (évolution #56) ===================== */}
+      <Experiments refreshKey={data} />
     </>
+  )
+}
+
+/** Série de saisie et défis de régularité (évolution #53) : mêmes textes et classes que la vue Razor. */
+function Streaks({ data }: { data: DashboardData }) {
+  const { t, clock } = useI18n()
+  const { streak, challenges } = data
+  const texts = {
+    bedtime: {
+      title: t('Regular bedtime'),
+      text: (goal: number) => t('In bed within {0} min of your usual bedtime, {1} nights out of the last {2} days.',
+        challenges.toleranceMinutes, goal, challenges.windowDays),
+      count: (progress: number, goal: number) => t('{0}/{1} nights', progress, goal),
+    },
+    wake: {
+      title: t('Regular wake-up'),
+      text: (goal: number) => t('Up within {0} min of your usual wake-up time, {1} mornings out of the last {2} days.',
+        challenges.toleranceMinutes, goal, challenges.windowDays),
+      count: (progress: number, goal: number) => t('{0}/{1} mornings', progress, goal),
+    },
+    weekend: {
+      title: t('Steady weekend'),
+      text: () => t('Up within {0} min of your usual wake-up time on Saturday and Sunday.', challenges.toleranceMinutes),
+      count: (progress: number, goal: number) => t('{0}/{1} mornings', progress, goal),
+    },
+  }
+
+  return (
+    <section className="st-card st-streaks" aria-labelledby="st-streaks-title">
+      <h2 className="st-card__title" id="st-streaks-title">{t('Streak and routine challenges')}</h2>
+      <div className="st-streaks__body">
+        <div className="st-streak">
+          <h3 className="st-streaks__h3">{t('Current streak')}</h3>
+          <p className="st-streak__value">
+            <strong>{streak.current}</strong>
+            <span>{streak.current === 1 ? t('consecutive day') : t('consecutive days')}</span>
+          </p>
+          <p className="st-streak__note">
+            {streak.current === 0 ? t('No streak in progress. Record a night to start one.')
+              : streak.recordedToday ? t("Today's night is recorded.")
+              : t("Record today's night to keep it going.")}
+          </p>
+          {streak.best > 0 && (
+            <p className="st-streak__best">
+              {t('Best: {0}', streak.best === 1 ? t('{0} day', 1) : t('{0} days', streak.best))}
+            </p>
+          )}
+        </div>
+
+        <div className="st-challenges">
+          <h3 className="st-streaks__h3">{t("This week's challenges")}</h3>
+          {!challenges.ready && (
+            <p className="st-challenges__wait">
+              {t('Record at least {0} nights over the last {1} days to start the challenges.',
+                challenges.minimumNights, challenges.referenceDays)}
+            </p>
+          )}
+          <ul className="st-challenges__list list-unstyled" role="list">
+            {challenges.items.map((c) => {
+              const text = texts[c.key] ?? texts.weekend
+              const pct = c.goal > 0 ? Math.min(100, Math.max(0, Math.round((c.progress * 1000) / c.goal) / 10)) : 0
+              return (
+                <li className="st-challenge" key={c.key}>
+                  <div className="st-challenge__head">
+                    <h4 className="st-challenge__title">{text.title}</h4>
+                    {c.completed && <span className="st-chip st-chip--done">{t('Achieved')}</span>}
+                  </div>
+                  <p className="st-challenge__text">{text.text(c.goal)}</p>
+                  <div className="st-challenge__progress">
+                    <span className="st-meter" aria-hidden="true">
+                      <span style={{ '--st-meter': `${pct}%` } as CSSProperties} />
+                    </span>
+                    <span className="st-challenge__count">{text.count(c.progress, c.goal)}</span>
+                  </div>
+                  {c.reference && <p className="st-challenge__usual">{t('Usual time: {0}', clock(c.reference))}</p>}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+      <p className="st-card__note mb-0">
+        {t('Usual time: average of the last {0} days. These challenges help you keep a steady rhythm; they are not medical advice.',
+          challenges.referenceDays)}
+      </p>
+    </section>
   )
 }
 

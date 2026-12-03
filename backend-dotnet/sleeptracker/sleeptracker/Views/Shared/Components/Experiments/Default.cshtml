@@ -1,0 +1,188 @@
+@* Views/Shared/Components/Experiments/Default.cshtml — carte « Expériences personnelles » du tableau de bord
+   (évolution #56). Aucun calcul ici : moyennes, écart et nuits viennent de IExperimentService (ExperimentsDto).
+   Simple comparaison de moyennes : jamais présentée comme une cause ni comme un avis médical. *@
+@using System.Globalization
+@using sleeptracker.Controllers
+@using sleeptracker.DTOs.Experiments
+@using sleeptracker.Services.Experiments
+@using sleeptracker.ViewComponents
+@model ExperimentsCardModel
+@inject sleeptracker.Services.Navigation.RouteAvailability Routes
+@{
+    var data = Model.Data;
+    var current = data.Current;
+    var running = current is { Status: ExperimentStatus.InProgress };
+    var hasHabits = Routes.Exists("Habits");
+
+    string DayLong(DateOnly date) => date.ToString("dddd d MMMM", CultureInfo.CurrentCulture);
+    string DayShort(DateOnly date) => date.ToString("ddd d MMM", CultureInfo.CurrentCulture);
+    string Nights(int count) => count == 1 ? Localizer["{0} night", count] : Localizer["{0} nights", count];
+    string Title(string key) => ExperimentCatalog.Find(key) is { } e ? Localizer[e.TitleKey] : key;
+    string Description(string key) => ExperimentCatalog.Find(key) is { } e ? Localizer[e.DescriptionKey] : "";
+    // Écart signé (« +6 », « −3 ») : signe moins typographique, chiffres de la culture
+    string Points(int value)
+    {
+        var number = Math.Abs(value).ToString(CultureInfo.CurrentCulture);
+        var signed = value > 0 ? $"+{number}" : value < 0 ? $"−{number}" : number;
+        return Math.Abs(value) == 1 ? Localizer["{0} point", signed] : Localizer["{0} points", signed];
+    }
+}
+
+@* Après « Commencer » ou « Arrêter », le retour sur #st-exp donne le focus à la carte : le message en est la
+   description, lue avec le titre (une région role="status" déjà présente au chargement n'est pas annoncée). *@
+<section class="st-card st-exp" id="@ExperimentsController.Anchor" aria-labelledby="st-exp-title" tabindex="-1"
+         aria-describedby="@(Model.Status is null ? null : "st-exp-status")">
+    <div class="st-card__head">
+        <h2 class="st-card__title" id="st-exp-title">@Localizer["Personal experiments"]</h2>
+        @if (current is not null)
+        {
+            <span class="st-chip">@(current.Status switch
+            {
+                ExperimentStatus.InProgress => Localizer["In progress"],
+                ExperimentStatus.Completed => Localizer["Completed"],
+                _ => Localizer["Stopped"]
+            })</span>
+        }
+    </div>
+
+    @if (Model.Status is { } status)
+    {
+        <p class="st-exp__status" id="st-exp-status" role="status">@Localizer[status]</p>
+    }
+
+    @if (current is not null)
+    {
+        <div class="st-exp__current">
+            <div class="st-exp__about">
+                <h3 class="st-exp__name">@Title(current.Key)</h3>
+                <p class="st-exp__rule">@Description(current.Key)</p>
+                <p class="st-exp__progress">
+                    @if (current.Status == ExperimentStatus.InProgress && current.NightsElapsed == 0)
+                    {
+                        @Localizer["Starts tonight: first night on {0}.", DayLong(current.FirstNight)]
+                    }
+                    else if (current.Status == ExperimentStatus.InProgress)
+                    {
+                        @Localizer["Night {0} of {1} · last night on {2}.", current.NightsElapsed, current.DurationNights, DayLong(current.LastNight)]
+                    }
+                    else if (current.Status == ExperimentStatus.Completed)
+                    {
+                        @Localizer["Completed on {0}.", DayLong(current.LastNight)]
+                    }
+                    else if (current.NightsElapsed == 0)
+                    {
+                        @Localizer["Stopped on {0}, before the first night.", DayLong(current.StoppedOn!.Value)]
+                    }
+                    else if (current.NightsElapsed == 1)
+                    {
+                        @Localizer["Stopped on {0}, after 1 of {1} nights.", DayLong(current.StoppedOn!.Value), current.DurationNights]
+                    }
+                    else
+                    {
+                        @Localizer["Stopped on {0}, after {1} of {2} nights.", DayLong(current.StoppedOn!.Value), current.NightsElapsed, current.DurationNights]
+                    }
+                </p>
+                <span class="st-meter st-exp__meter" aria-hidden="true">
+                    <span style="--st-meter: @((current.NightsElapsed * 100m / current.DurationNights).ToString("0.#", CultureInfo.InvariantCulture))%"></span>
+                </span>
+                <p class="st-card__note">
+                    @if (current.HabitDays == 1)
+                    {
+                        @(current.HabitDaysFollowed == 1
+                            ? Localizer["Experiment followed on the 1 day with habits recorded."]
+                            : Localizer["Experiment not followed on the 1 day with habits recorded."])
+                    }
+                    else if (current.HabitDays > 1 && current.HabitDaysFollowed == 0)
+                    {
+                        @Localizer["Experiment followed on 0 of {0} days with habits recorded.", current.HabitDays]
+                    }
+                    else if (current.HabitDays > 1 && current.HabitDaysFollowed == 1)
+                    {
+                        @Localizer["Experiment followed on 1 of {0} days with habits recorded.", current.HabitDays]
+                    }
+                    else if (current.HabitDays > 0)
+                    {
+                        @Localizer["Experiment followed on {0} of {1} days with habits recorded.", current.HabitDaysFollowed, current.HabitDays]
+                    }
+                    else
+                    {
+                        @Localizer["Note your habits each day to see whether the experiment was followed."]
+                    }
+                    @if (hasHabits)
+                    {
+                        <a class="st-link" href="~/Tracking/Habits">@Localizer["My habits"]</a>
+                    }
+                </p>
+                @if (running)
+                {
+                    <form method="post" asp-controller="Experiments" asp-action="Stop" class="st-exp__stop">
+                        @* Expérience affichée : un autre onglet a pu l'arrêter et en commencer une autre entre-temps *@
+                        <input type="hidden" name="key" value="@current.Key"/>
+                        <input type="hidden" name="startDate" value="@current.StartDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"/>
+                        <input type="hidden" name="period" value="@Model.Period"/>
+                        <button type="submit" class="btn btn-st-ghost" data-st-focus="experiment-stop">@Localizer["Stop the experiment"]</button>
+                    </form>
+                }
+            </div>
+
+            <div class="st-exp__result">
+                <dl class="st-exp__compare">
+                    <div class="st-exp__cell">
+                        <dt>@Localizer["Before"]</dt>
+                        <dd class="st-exp__value">@if (current.Before.AverageScore is { } before) { @before<small>/100</small> } else { @("—") }</dd>
+                        <dd class="st-exp__sub">@Nights(current.Before.Nights) · @Localizer["{0} to {1}", DayShort(current.Before.From), DayShort(current.Before.To)]</dd>
+                    </div>
+                    <div class="st-exp__cell">
+                        <dt>@Localizer["During"]</dt>
+                        <dd class="st-exp__value">@if (current.During.AverageScore is { } during) { @during<small>/100</small> } else { @("—") }</dd>
+                        <dd class="st-exp__sub">
+                            @if (current.During.To < current.During.From)
+                            {
+                                @Localizer["No night yet"]
+                            }
+                            else
+                            {
+                                @Nights(current.During.Nights) @(" · ") @Localizer["{0} to {1}", DayShort(current.During.From), DayShort(current.During.To)]
+                            }
+                        </dd>
+                    </div>
+                    <div class="st-exp__cell st-exp__cell--diff">
+                        <dt>@Localizer["Difference"]</dt>
+                        <dd class="st-exp__value">@(current.Difference is { } diff ? Points(diff) : "—")</dd>
+                        <dd class="st-exp__sub">@Localizer["Average Sleep Score"]</dd>
+                    </div>
+                </dl>
+                @if (current.Difference is null)
+                {
+                    <p class="st-card__note">@Localizer["Not enough nights to compare yet: at least {0} scored nights are needed before and during the experiment.", data.MinimumNights]</p>
+                }
+                <p class="st-card__note">@Localizer["A simple comparison of averages: other factors can explain the difference. It is not a medical diagnosis."]</p>
+            </div>
+        </div>
+    }
+
+    @if (!running)
+    {
+        <div class="st-exp__choose">
+            <h3 class="st-exp__h3">@(current is null ? Localizer["Choose an experiment"] : Localizer["Start another experiment"])</h3>
+            <p class="st-exp__intro">@Localizer["Change one habit for 7 nights: your average Sleep Score during the experiment is compared with the {0} days before.", data.ReferenceDays]</p>
+            <ul class="st-exp__list list-unstyled">
+                @foreach (var experiment in data.Catalog)
+                {
+                    <li class="st-exp__item">
+                        <h4 class="st-exp__item-title">@Title(experiment.Key)</h4>
+                        <p class="st-exp__item-rule">@Description(experiment.Key)</p>
+                        <form method="post" asp-controller="Experiments" asp-action="Start">
+                            <input type="hidden" name="key" value="@experiment.Key"/>
+                            <input type="hidden" name="period" value="@Model.Period"/>
+                            @* Nom accessible complet (quatre boutons « Commencer ») qui contient le texte visible (WCAG 2.5.3) *@
+                            <button type="submit" class="btn btn-st-ghost st-exp__start"
+                                    aria-label="@Localizer["Start the experiment “{0}”", Title(experiment.Key)]"
+                                    data-st-focus="experiment-@experiment.Key">@Localizer["Start"]</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</section>
