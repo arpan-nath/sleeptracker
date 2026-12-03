@@ -67,8 +67,10 @@ public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptio
                 - Préserver des horaires de coucher et de lever réguliers.
                 - Réserver suffisamment de temps au repos selon l'objectif personnel.
                 - Favoriser une chambre calme, sombre et confortable.
-                - Seulement si habitLinks contient une habitude au status lower : essayer quelques soirs sans cette
-                  habitude et comparer dans SleepTrack, en rappelant qu'il s'agit d'une association, pas d'une cause.
+                - Seulement si habitLinks contient au status lower une habitude du soir (caffeine after…, alcohol…
+                  ou screens… before bed) : essayer quelques soirs sans cette habitude et comparer dans SleepTrack, en
+                  rappelant qu'il s'agit d'une association, pas d'une cause. Pour les autres habitudes (exercise,
+                  stress, nap), aucun conseil : l'écart peut seulement être cité dans le résumé.
                 Présente ces conseils comme des pistes générales, sans promettre d'effet ni supposer une habitude
                 absente de habitLinks.
                 Ne pose aucun diagnostic, ne prescris aucun traitement ni médicament.

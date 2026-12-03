@@ -218,15 +218,15 @@ public sealed class ExperimentServiceTests : IDisposable
     public async Task Les_habitudes_disent_si_la_consigne_a_ete_suivie()
     {
         await StartAsync("no-screens", Day);
-        // Nuits écoulées : Day+1 à Day+3. Chaque nuit est précédée de la journée d'habitudes de la veille (HabitNight) :
-        // Day, Day+1 et Day+2 comptent (0, 45, 0 min → 2 sur 3). La veille du lancement et aujourd'hui (nuit pas encore
-        // passée) sont ignorés.
-        await HabitsAsync(Habit(Day.AddDays(-1), 45), Habit(Day, 0), Habit(Day.AddDays(1), 45), Habit(Day.AddDays(2), 0),
+        // Nuits écoulées : Day+1 à Day+3, chacune précédée de la journée de la veille (HabitNight). Comptent Day+1 et
+        // Day+2 (45 puis 0 min → 1 sur 2). Ignorés : la veille du lancement, le jour du lancement (l'expérience commence
+        // le soir : 45 min d'écrans ce jour-là ne sont pas un écart) et aujourd'hui (nuit pas encore passée).
+        await HabitsAsync(Habit(Day.AddDays(-1), 45), Habit(Day, 45), Habit(Day.AddDays(1), 45), Habit(Day.AddDays(2), 0),
             Habit(Day.AddDays(3), 45));
 
         var current = (await GetAsync(Day.AddDays(3))).Current!;
 
-        Assert.Equal((3, 2), (current.HabitDays, current.HabitDaysFollowed));
+        Assert.Equal((2, 1), (current.HabitDays, current.HabitDaysFollowed));
     }
 
     [Theory]

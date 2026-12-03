@@ -811,11 +811,11 @@
   <data name="Nap over {0} min" xml:space="preserve">
     <value>Nap over {0} min</value>
   </data>
-  <data name="On days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than on other days ({3}/100)." xml:space="preserve">
-    <value>On days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than on other days ({3}/100).</value>
+  <data name="After days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than after other days ({3}/100)." xml:space="preserve">
+    <value>After days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than after other days ({3}/100).</value>
   </data>
-  <data name="On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100)." xml:space="preserve">
-    <value>On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100).</value>
+  <data name="After days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than after other days ({3}/100)." xml:space="preserve">
+    <value>After days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than after other days ({3}/100).</value>
   </data>
   <data name="None of the compared habits goes with a difference of {0} points or more in your average Sleep Score." xml:space="preserve">
     <value>None of the compared habits goes with a difference of {0} points or more in your average Sleep Score.</value>

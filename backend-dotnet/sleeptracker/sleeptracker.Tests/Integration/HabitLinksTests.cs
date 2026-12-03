@@ -42,7 +42,7 @@ public sealed partial class HabitLinksTests(ApiFactory factory) : IClassFixture<
 
         Assert.Contains("Alcool (1 verre ou plus)", html);
         Assert.Contains("20 points de moins", html);
-        Assert.Contains("Les jours marqués « Alcool (1 verre ou plus) », votre Score de sommeil moyen est de 70,0/100", html);
+        Assert.Contains("Après les jours marqués « Alcool (1 verre ou plus) », votre Score de sommeil moyen est de 70,0/100", html);
         Assert.Contains("data-st-links-url=\"/Tracking/Habits/Links/Narrative\"", html);
         // Les notes ne sont jamais reprises dans la carte (seulement dans l'historique)
         var start = html.IndexOf("id=\"st-links\"", StringComparison.Ordinal);
@@ -72,7 +72,7 @@ public sealed partial class HabitLinksTests(ApiFactory factory) : IClassFixture<
         Assert.Equal("lower", alcohol.GetProperty("status").GetString());
         Assert.Equal(-20m, alcohol.GetProperty("difference").GetDecimal());
         Assert.True(body.GetProperty("canFormulate").GetBoolean());
-        Assert.StartsWith("On days marked “Alcohol (1 drink or more)”", body.GetProperty("text").GetString());
+        Assert.StartsWith("After days marked “Alcohol (1 drink or more)”", body.GetProperty("text").GetString());
 
         var narrativeResponse = await client.GetAsync("/api/habit-links/narrative");
         Assert.Equal(HttpStatusCode.OK, narrativeResponse.StatusCode);
@@ -82,9 +82,9 @@ public sealed partial class HabitLinksTests(ApiFactory factory) : IClassFixture<
 
         // La langue du client React passe avant celle de la requête ; une langue inconnue est ignorée
         var spanish = await client.GetFromJsonAsync<JsonElement>("/api/habit-links/narrative?lang=es");
-        Assert.StartsWith("Los días marcados «Alcohol (1 bebida o más)»", spanish.GetProperty("text").GetString());
+        Assert.StartsWith("Después de los días marcados «Alcohol (1 bebida o más)»", spanish.GetProperty("text").GetString());
         var unknown = await client.GetFromJsonAsync<JsonElement>("/api/habit-links?lang=de");
-        Assert.StartsWith("On days marked", unknown.GetProperty("text").GetString());
+        Assert.StartsWith("After days marked", unknown.GetProperty("text").GetString());
 
         // Un autre utilisateur ne voit pas ces chiffres
         using var other = factory.ClientFor(ApiFactory.UserA);

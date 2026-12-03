@@ -141,9 +141,9 @@ public sealed class HabitLinksServiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData("fr", "Les jours marqués « Alcool (1 verre ou plus) », votre Score de sommeil moyen est de 70,0/100, soit 20 points de moins que les autres jours (90,0/100).")]
-    [InlineData("en", "On days marked “Alcohol (1 drink or more)”, your average Sleep Score is 70.0/100, 20 points lower than on other days (90.0/100).")]
-    [InlineData("es", "Los días marcados «Alcohol (1 bebida o más)», su puntuación de sueño media es de 70,0/100, 20 puntos menos que los demás días (90,0/100).")]
+    [InlineData("fr", "Après les jours marqués « Alcool (1 verre ou plus) », votre Score de sommeil moyen est de 70,0/100, soit 20 points de moins qu’après les autres jours (90,0/100).")]
+    [InlineData("en", "After days marked “Alcohol (1 drink or more)”, your average Sleep Score is 70.0/100, 20 points lower than after other days (90.0/100).")]
+    [InlineData("es", "Después de los días marcados «Alcohol (1 bebida o más)», su puntuación de sueño media es de 70,0/100, 20 puntos menos que después de los demás días (90,0/100).")]
     public async Task Texte_sans_ia_traduit_avec_les_chiffres_calcules(string culture, string expected)
     {
         await AddComparableAsync();

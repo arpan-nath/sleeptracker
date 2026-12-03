@@ -45,8 +45,8 @@ public static class HabitLinksText
             .Where(h => h.Status is HabitLinkStatus.Higher or HabitLinkStatus.Lower)
             .Take(MaxHighlights)
             .Select(h => localizer[h.Status == HabitLinkStatus.Higher
-                    ? "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than on other days ({3}/100)."
-                    : "On days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than on other days ({3}/100).",
+                    ? "After days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than after other days ({3}/100)."
+                    : "After days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than after other days ({3}/100).",
                 Label(localizer, h), Score(h.AverageWith), Points(h.Difference), Score(h.AverageWithout)].Value)
             .ToList();
 

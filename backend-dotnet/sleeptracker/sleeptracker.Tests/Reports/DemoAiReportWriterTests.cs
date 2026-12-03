@@ -66,7 +66,7 @@ public class DemoAiReportWriterTests
 
         var habits = text.Items[^1];
         Assert.Equal("Regardez ce qui accompagne vos nuits.", habits.Title);
-        Assert.Contains("70,0/100, soit 20 points de moins que les autres jours (90,0/100)", habits.Text);
+        Assert.Contains("70,0/100, soit 20 points de moins qu’après les autres jours (90,0/100)", habits.Text);
         Assert.Contains("pas d’une cause", habits.Text);
         Assert.True(text.IsValid());
     }

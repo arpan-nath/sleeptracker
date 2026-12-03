@@ -58,7 +58,7 @@ public sealed record CurrentExperimentDto
     /// <summary>During − Before, en points ; null s'il manque des nuits d'un côté (voir MinimumNights).</summary>
     public int? Difference { get; init; }
 
-    /// <summary>Journées d'habitudes saisies avant les nuits écoulées de l'expérience (la veille de chacune), et celles qui respectent la consigne.</summary>
+    /// <summary>Journées d'habitudes saisies entre le lendemain du lancement et la veille de la dernière nuit écoulée, et celles qui respectent la consigne.</summary>
     public int HabitDays { get; init; }
     public int HabitDaysFollowed { get; init; }
 }
