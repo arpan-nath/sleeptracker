@@ -1,4 +1,6 @@
 // ViewModels/Tracking/SleepTrackingViewModel.cs — page Tracking/Index
+using sleeptracker.DTOs.Common;
+
 namespace sleeptracker.Models.ViewModels.Tracking;
 
 public class SleepTrackingViewModel
@@ -8,8 +10,12 @@ public class SleepTrackingViewModel
     /// <summary>Aperçu de la durée réelle pour les valeurs du formulaire ; null s'il manque le coucher ou le lever.</summary>
     public SleepDurationViewModel? Duration { get; init; }
 
-    /// <summary>Nuits de l'utilisateur, de la plus récente à la plus ancienne.</summary>
+    /// <summary>Nuits de la page courante, de la plus récente à la plus ancienne.</summary>
     public IReadOnlyList<SleepEntryViewModel> Entries { get; init; } = [];
+
+    public HistoryPage History { get; init; } = HistoryPage.From(1, 0);
+
+    public SleepEntryViewModel? EditedEntry { get; init; }
 
     /// <summary>Nuit la plus récente dont le score est calculé ; null s'il n'y en a aucune.</summary>
     public SleepEntryViewModel? LatestScored { get; init; }

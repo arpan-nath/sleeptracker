@@ -39,11 +39,11 @@ public sealed partial class ExperimentsTests(ApiFactory factory) : IClassFixture
         Assert.Equal("/Dashboard?period=30#st-exp", started.Headers.Location!.ToString());
 
         html = await PageAsync(client);
-        Assert.Contains("Expérience commencée.", html);
+        Assert.Contains("Expérience lancée.", html);
         // Message lu avec le titre quand le focus revient sur la carte (#st-exp)
         Assert.Contains("aria-describedby=\"st-exp-status\"", html);
         Assert.Contains("7 soirs sans écran", html);
-        Assert.Contains("Commence ce soir", html);
+        Assert.Contains("Première nuit comptée", html);
         Assert.Contains("Arrêter l’expérience", html);
         // Pendant l'expérience, le catalogue n'est plus proposé
         Assert.Empty(StartButtons().Matches(html));

@@ -8,10 +8,15 @@ namespace sleeptracker.Services.Experiments;
 /// <param name="Key">Identifiant stable, stocké dans UserExperiment.ExperimentKey.</param>
 /// <param name="TitleKey">Titre (clé de localisation).</param>
 /// <param name="DescriptionKey">Consigne à suivre (clé de localisation).</param>
-/// <param name="DurationNights">Nombre de nuits de l'expérience, à partir du lendemain du lancement.</param>
+/// <param name="DurationNights">Nombre de nuits de l'expérience.</param>
 /// <param name="IsFollowed">La journée d'habitudes respecte-t-elle la consigne ?</param>
+/// <param name="CountsLaunchEvening">
+/// La consigne ne porte que sur la soirée (écrans avant le coucher) : la journée du lancement compte, puisque
+/// l'expérience commence ce soir-là. Sinon, cette journée, saisie en entier, ne dit rien du suivi depuis le lancement.
+/// </param>
 public sealed record ExperimentDefinition(
-    string Key, string TitleKey, string DescriptionKey, int DurationNights, Func<HabitEntry, bool> IsFollowed);
+    string Key, string TitleKey, string DescriptionKey, int DurationNights, Func<HabitEntry, bool> IsFollowed,
+    bool CountsLaunchEvening = false);
 
 public static class ExperimentCatalog
 {
@@ -22,7 +27,7 @@ public static class ExperimentCatalog
     {
         new ExperimentDefinition("no-screens", "7 evenings without screens",
             "No screen time before bed for 7 nights.", 7,
-            h => h.ScreenMinutesBeforeBed == 0),
+            h => h.ScreenMinutesBeforeBed == 0, CountsLaunchEvening: true),
         new ExperimentDefinition("no-late-caffeine", "No caffeine after 2 p.m.",
             "Your last coffee, tea or energy drink at 2 p.m. at the latest, for 7 days.", 7,
             h => h.CaffeineLastTime is null || h.CaffeineLastTime <= CaffeineCutoff),

@@ -15,6 +15,9 @@ import {
 } from '../forms/formUtils'
 import { ChartIcon, EditIcon, MoonIcon, TrashIcon } from '../forms/icons'
 import Rating from '../forms/Rating'
+import HabitLinks from './HabitLinks'
+import Pagination from '../Pagination'
+import { usePagination } from '../usePagination'
 import { useI18n } from '../i18n/context'
 import { localDate, localTime } from '../i18n/format'
 import type { MessageKey } from '../i18n/messages'
@@ -116,6 +119,9 @@ export default function Habits() {
   const { t, dayLong } = i18n
 
   const [entries, setEntries] = useState<Entries>({ status: 'loading' })
+  const historyPageSize = 7
+  const list = entries.status === 'ready' ? entries.list : []
+  const history = usePagination(list.length, historyPageSize)
   const [reload, setReload] = useState(0)
   const [today, setToday] = useState<string | null>(null)
   const [form, setForm] = useState<FormValues>(() => emptyForm(browserToday()))
@@ -251,6 +257,7 @@ export default function Habits() {
       setForm(emptyForm(today ?? browserToday()))
       if (updated) navigate(appRoutes.habits, { replace: true })
       setReload((n) => n + 1)
+      if (!updated) history.setPage(1)
       announce(updated ? 'Day updated.' : 'Day saved.')
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
@@ -308,7 +315,6 @@ export default function Habits() {
   // ---------- Rendu ----------
 
   const isEditing = form.id !== null
-  const list = entries.status === 'ready' ? entries.list : []
   const editedEntry = list.find((entry) => entry.id === form.id)
   const formMaxDate = editedEntry && (!today || editedEntry.date > today) ? editedEntry.date : today
   const latest = list.find((e) => e.habitScore !== null) ?? null
@@ -461,6 +467,9 @@ export default function Habits() {
             )}
           </section>
 
+          {/* ===================== LIENS HABITUDES → SCORE (évolution #55) ===================== */}
+          <HabitLinks version={reload} />
+
           {/* ===================== HISTORIQUE ===================== */}
           <section className="st-card st-history" aria-labelledby="st-history-title">
             <div className="st-card__head">
@@ -469,6 +478,8 @@ export default function Habits() {
                 <span className="st-chip">{list.length === 1 ? t('{0} day', 1) : t('{0} days', list.length)}</span>
               )}
             </div>
+
+            <Pagination page={history.page} pageCount={history.pageCount} setPage={history.setPage} />
 
             {entries.status === 'loading' && <p className="st-habits__state" role="status">{t('Loading your days…')}</p>}
             {entries.status === 'error' && (
@@ -494,7 +505,7 @@ export default function Habits() {
             )}
             {list.length > 0 && (
               <ol className="st-entries list-unstyled">
-                {list.map((entry) => (
+                {list.slice(history.offset, history.offset + historyPageSize).map((entry) => (
                   <Entry key={entry.id} entry={entry} editing={entry.id === form.id}
                          onEdit={showForm} onDelete={() => askDelete(entry)} />
                 ))}

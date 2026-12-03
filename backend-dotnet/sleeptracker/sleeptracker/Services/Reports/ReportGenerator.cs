@@ -1,5 +1,5 @@
 // Services/Reports/ReportGenerator.cs — génération d'un rapport en arrière-plan (tâche « report-pdf »).
-// 1. Chiffres calculés par l'app (ReportScoresBuilder) ; 2. texte rédigé par IAiReportWriter à partir de ces chiffres ;
+// 1. Chiffres calculés par l'app (ReportScoresBuilder, et HabitScoreLinks pour les liens habitudes → score) ; 2. texte rédigé par IAiReportWriter à partir de ces chiffres ;
 // 3. PDF ; 4. dans une même transaction : rapport terminé et débit de 1 crédit.
 // Au moindre échec (IA, réponse invalide, PDF, solde), le rapport en cours est retiré : aucun crédit n'est débité,
 // l'erreur est journalisée avec l'identifiant du rapport et l'utilisateur est prévenu.
@@ -10,10 +10,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using sleeptracker.Data;
+using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Enums;
 using sleeptracker.Models;
 using sleeptracker.Models.ViewModels.Tracking;
+using sleeptracker.Services.Habits;
 using sleeptracker.Services.Reports.Ai;
 using sleeptracker.Services.Reports.Pdf;
 using sleeptracker.Services.Scoring;
@@ -98,8 +100,23 @@ public sealed class ReportGenerator(
             throw new InvalidOperationException("Plus aucune nuit dans la plage du rapport.");
         var scores = ReportScoresBuilder.Build(start, end, nights, targetMinutes, scoring.Value.Routine.DayStartHour);
         var recorded = nights.ToDictionary(night => night.Date);
+        // Liens habitudes → score sur les nuits de la plage (#55) : même calcul que la page Habitudes, avec les scores
+        // déjà lus pour ce rapport (une seule lecture : la section ne peut pas contredire le reste du rapport)
+        var scoredNights = nights.Where(n => n.Score is not null).ToDictionary(n => n.Date, n => n.Score!.TotalScore);
+        var habitPairs = HabitScoreLinks.Pair(
+            await HabitLinksService.LoadHabitDaysAsync(db, userId, start, end, cancellationToken), scoredNights);
+        // Inclut la veille du début pour la première nuit. La moyenne reste celle des jours de la plage.
+        var firstHabitDate = start == DateOnly.MinValue ? start : HabitNight.HabitDayBefore(start);
+        var habitScores = await HabitDayScores.ForUser(db, userId)
+            .Where(h => h.Date >= firstHabitDate && h.Date <= end)
+            .ToDictionaryAsync(h => h.Date, h => h.Score, cancellationToken);
+        var periodHabitScores = habitScores.Where(h => h.Key >= start).Select(h => h.Value).ToList();
         return scores with
         {
+            Version = ReportScoresDto.NightlyHabitScoresVersion,
+            HabitScore = new ReportHabitScoreDto(periodHabitScores.Count,
+                periodHabitScores.Count == 0 ? null : decimal.Round(periodHabitScores.Average(score => (decimal)score), 1, MidpointRounding.AwayFromZero)),
+            HabitLinks = HabitScoreLinks.Compute(habitPairs, scoring.Value.Habits, start, end),
             NightList = scores.NightList.Select(night =>
             {
                 var input = recorded[night.Date];
@@ -112,7 +129,10 @@ public sealed class ReportGenerator(
                     WakeTime = TimeOnly.FromDateTime(display.WakeTime.DateTime),
                     DisplayBedtimeDate = bedtimeDate != EntryTime.BedtimeDate(input.Date, input.Bedtime, input.WakeTime)
                         ? bedtimeDate : null,
-                    DisplayWakeDate = wakeDate != input.Date ? wakeDate : null
+                    DisplayWakeDate = wakeDate != input.Date ? wakeDate : null,
+                    PreviousHabitScore = night.Date != DateOnly.MinValue
+                        && habitScores.TryGetValue(HabitNight.HabitDayBefore(night.Date), out var habitScore)
+                        ? habitScore : null
                 };
             }).ToList()
         };
@@ -188,6 +208,37 @@ public sealed class ReportGenerator(
             ? changedDate.ToString("d MMM", CultureInfo.CurrentCulture) + " · " + time.ToString("t", CultureInfo.CurrentCulture)
             : time.ToString("HH:mm", CultureInfo.InvariantCulture);
 
+    // Mêmes textes que la section « Vos habitudes et votre score » de la page du rapport
+    private ReportPdfHabits? HabitsPdf(ReportScoresDto scores)
+    {
+        if (scores.HabitLinks is not { } links) return null;
+        string Nights(int count) => count == 1 ? localizer["{0} night", count] : localizer["{0} nights", count];
+        var rows = links.Habits
+            .Where(h => h.Status != HabitLinkStatus.Insufficient)
+            .Select(h => new ReportPdfHabitRow(
+                HabitLinksText.Label(localizer, h),
+                h.Status switch
+                {
+                    HabitLinkStatus.Higher => localizer["{0} points higher", HabitLinksText.Points(h.Difference)].Value,
+                    HabitLinkStatus.Lower => localizer["{0} points lower", HabitLinksText.Points(h.Difference)].Value,
+                    _ => localizer["No clear difference"].Value
+                },
+                localizer["With this habit {0}/100 ({1}) · without {2}/100 ({3})",
+                    HabitLinksText.Score(h.AverageWith), Nights(h.NightsWith),
+                    HabitLinksText.Score(h.AverageWithout), Nights(h.NightsWithout)].Value))
+            .ToList();
+        return new ReportPdfHabits(
+            localizer["Habits and the following night"].Value,
+            ReportText.HabitScore(localizer, scores.HabitScore),
+            rows,
+            rows.Count == 0
+                ? localizer["Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day.",
+                    links.MinimumNightsPerSide].Value
+                : null,
+            $"{localizer["The comparison uses your Sleep Score the following night."]} {localizer[HabitLinksText.AssociationNoticeKey]}",
+            ReportText.HabitSuggestion(localizer, links));
+    }
+
     private ReportPdfModel PdfModel(ReportScoresDto scores, ReportRecommendationsDto recommendations, DateTime created)
     {
         string Duration(int minutes) => DurationText.Format(localizer, minutes);
@@ -229,7 +280,8 @@ public sealed class ReportGenerator(
             PartsNote = localizer["Averages over the period. Actual sleep: time in bed, minus the time to fall asleep and 5 minutes per awakening. Regularity: standard deviation of ± {0} min at bedtime and ± {1} min at wake-up.",
                 scores.BedtimeStdDevMinutes, scores.WakeTimeStdDevMinutes],
             NightsTitle = localizer["Night by night"],
-            NightHeaders = [localizer["Night"], localizer["Bedtime"], localizer["Wake-up time"], localizer["Actual sleep time"], localizer["Quality"], localizer["Score"]],
+            NightHeaders = [localizer["Night"], localizer["Bedtime"], localizer["Wake-up time"], localizer["Actual sleep time"], localizer["Quality"], localizer["Sleep Score"],
+                localizer["Previous day's Habit Score"]],
             NightRows = scores.NightList.Select(n => (IReadOnlyList<string>)
             [
                 n.Date.ToString("ddd d MMM", CultureInfo.CurrentCulture),
@@ -237,8 +289,10 @@ public sealed class ReportGenerator(
                 PdfClock(n.WakeTime, n.DisplayWakeDate),
                 Duration(n.SleepMinutes),
                 localizer["{0}/{1}", n.QualityRating, 10],
-                n.Score is { } score ? $"{score}/100" : "—"
+                n.Score is { } score ? $"{score}/100" : "—",
+                n.PreviousHabitScore is { } habitScore ? $"{habitScore}/100" : "—"
             ]).ToList(),
+            Habits = HabitsPdf(scores),
             AdviceTitle = localizer["Summary and recommendations"],
             AdviceSource = ReportText.Source(localizer, recommendations.Source),
             Summary = recommendations.Summary,

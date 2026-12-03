@@ -158,6 +158,44 @@
 .st-habit-score__pending { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--st-muted); }
 .st-habit-score .st-card__note { margin-bottom: 6px; }
 
+/* ---------- Liens habitudes → score (évolution #55) ----------
+   Comparaison neutre : la barre « avec » prend la couleur des données, la barre « sans » reste discrète.
+   Aucun vert ni rouge, pour ne pas présenter une habitude comme bonne ou mauvaise. */
+.st-links__summary { margin-bottom: 18px; }
+.st-links__text { margin: 0; max-width: 65ch; text-wrap: pretty; }
+.st-links__source { margin: 6px 0 0; font-size: .85rem; color: var(--st-muted); }
+.st-links__list { margin: 0; }
+.st-link-row { padding: 14px 0; border-top: 1px solid var(--bs-border-color); }
+.st-link-row:first-child { padding-top: 0; border-top: 0; }
+.st-link-row__head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 4px 12px; margin-bottom: 10px;
+}
+.st-link-row__label { margin: 0; font-size: 1rem; font-weight: 700; }
+.st-link-row__diff { font-size: .9rem; font-weight: 600; color: var(--st-muted); font-variant-numeric: tabular-nums; }
+.st-link-row__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 10px 20px; margin: 0; }
+.st-link-row__figures dt { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
+.st-link-row__figures dd { margin: 2px 0 0; }
+.st-link-row__value { display: block; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.st-link-row__value small { font-size: .8rem; font-weight: 600; color: var(--st-muted); }
+.st-link-row .st-meter { display: block; height: 8px; border-radius: 99px; background: var(--st-track); overflow: hidden; }
+.st-link-row .st-meter > span {
+    display: block; inline-size: var(--st-meter); block-size: 100%; border-radius: inherit;
+    background: var(--st-subtle);
+}
+.st-link-row__side--with .st-meter > span { background: var(--st-data); }
+
+.st-links__empty-title { margin: 0 0 6px; font-weight: 700; }
+.st-links__pending { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--bs-border-color); }
+.st-links__empty-title + .st-links__pending { margin-top: 0; padding-top: 0; border-top: 0; }
+.st-links__why { margin: 0 0 10px; font-size: .9rem; color: var(--st-muted); text-wrap: pretty; }
+.st-links__pending-list { display: grid; gap: 6px; margin: 0; font-size: .9rem; }
+.st-links__pending-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.st-links__pending-label { font-weight: 600; }
+.st-links__pending-count { color: var(--st-muted); font-variant-numeric: tabular-nums; }
+.st-links__note { margin-bottom: 0; }
+.st-links__note strong { font-weight: 600; color: var(--bs-body-color); }
+
 /* ---------- Historique ---------- */
 /* Les nuits sont séparées par un simple filet : pas de cadre dans le cadre de la carte */
 .st-entries { margin: 0; }

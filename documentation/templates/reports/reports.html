@@ -147,12 +147,12 @@
                     <p class="st-report__meta">7 nuits analysées · généré le 17 octobre 2026</p>
                 </div>
                 <div class="st-report__actions">
-                    <a class="btn btn-st" href="/Reports/Download/12">
+                    <a class="btn btn-st" href="/Reports/Pdf/12/sleeptrack-report-2026-10-10-2026-10-16.pdf" target="_blank" rel="noopener">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                            <path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6" />
                         </svg>
-                        Télécharger le PDF
+                        Ouvrir le PDF dans un nouvel onglet
                     </a>
                     <!-- Dans l'app : POST /Reports/Email/12 avec @Html.AntiForgeryToken() -->
                     <form method="post" action="/Reports/Email/12">
@@ -217,6 +217,47 @@
                     </div>
                 </section>
             </div>
+
+            <details class="mt-3">
+                <summary>Afficher les données</summary>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <caption>Nuit par nuit</caption>
+                        <thead>
+                            <tr><th scope="col">Nuit</th><th scope="col">Score de sommeil</th><th scope="col">Score d’habitudes de la veille</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">10 oct.</th><td>88/100</td><td>85/100</td></tr>
+                            <tr><th scope="row">11 oct.</th><td>82/100</td><td>76/100</td></tr>
+                            <tr><th scope="row">12 oct.</th><td>86/100</td><td>92/100</td></tr>
+                            <tr><th scope="row">13 oct.</th><td>72/100</td><td>—</td></tr>
+                            <tr><th scope="row">14 oct.</th><td>87/100</td><td>81/100</td></tr>
+                            <tr><th scope="row">15 oct.</th><td>76/100</td><td>64/100</td></tr>
+                            <tr><th scope="row">16 oct.</th><td>82/100</td><td>72/100</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+
+            <!-- Liens habitudes → score (évolution #55, hors cahier des charges) : calculés par l'app, chaque journée
+                 d'habitudes comparée à la nuit qui suit. Sur 7 nuits, le minimum de 5 nuits avec et 5 sans n'est jamais
+                 atteint : la section affiche la phrase ci-dessous. Variante avec des habitudes comparables (30 nuits) :
+                 <ul class="st-habits__list list-unstyled" role="list">
+                     <li class="st-habits__row">
+                         <span class="st-habits__label">Écrans 30 min ou plus avant le coucher</span>
+                         <span class="st-habits__diff">8,4 points de moins</span>
+                         <span class="st-habits__figures">Avec cette habitude 71,2/100 (12 nuits) · sans 79,6/100 (17 nuits)</span>
+                     </li>
+                 </ul> -->
+            <section class="st-habits" aria-labelledby="st-habits-title">
+                <h3 class="st-report__h3" id="st-habits-title">Vos habitudes et la nuit qui suit</h3>
+                <p class="mb-2 fw-semibold">Score d’habitudes moyen de 78,3/100 sur 6 jours saisis.</p>
+                <p class="st-card__note mt-0 mb-2">
+                    La comparaison porte sur votre Score de sommeil de la nuit suivante.
+                    Il s’agit d’une association observée dans vos propres saisies, pas d’une cause ni d’un diagnostic médical.
+                </p>
+                <p class="st-habits__empty">Pas assez de nuits sur cette période pour comparer une habitude : il faut au moins 5 nuits avec et 5 nuits sans, chacune précédée d’une journée d’habitudes.</p>
+            </section>
 
             <!-- Résumé et recommandations (texte produit par l'IA à partir des scores déjà calculés, section I) -->
             <section class="st-advice" aria-labelledby="st-advice-title">

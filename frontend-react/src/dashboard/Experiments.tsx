@@ -155,7 +155,7 @@ export default function Experiments({ refreshKey, onlyIfStarted = false }: { ref
                   {/* Nom accessible complet (quatre boutons « Commencer ») qui contient le texte visible (WCAG 2.5.3) */}
                   <button type="button" className="btn btn-st-ghost st-exp__start" disabled={busy}
                           aria-label={t('Start the experiment “{0}”', t(texts.title))}
-                          onClick={() => act(() => startExperiment(experiment.key), 'Experiment started. Your first night counts from tonight.')}>
+                          onClick={() => act(() => startExperiment(experiment.key), 'Experiment started.')}>
                     {t('Start')}
                   </button>
                 </li>
@@ -182,7 +182,7 @@ function Current({ experiment, minimumNights, running, busy, onStop }: {
 
   let progress: string
   if (experiment.status === 'InProgress' && experiment.nightsElapsed === 0)
-    progress = t('Starts tonight: first night on {0}.', dayLong(experiment.firstNight))
+    progress = t('First night counted: {0} (wake-up date).', dayLong(experiment.firstNight))
   else if (experiment.status === 'InProgress')
     progress = t('Night {0} of {1} · last night on {2}.', experiment.nightsElapsed, experiment.durationNights, dayLong(experiment.lastNight))
   else if (experiment.status === 'Completed')

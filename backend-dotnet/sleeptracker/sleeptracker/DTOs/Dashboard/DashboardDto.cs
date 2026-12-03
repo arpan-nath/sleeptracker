@@ -22,6 +22,8 @@ public sealed record DashboardDto
     public PeriodSummaryDto Summary { get; init; } = new();
     /// <summary>Nuits de la période, de la plus ancienne à la plus récente (graphiques).</summary>
     public IReadOnlyList<DashboardNightDto> Nights { get; init; } = [];
+    /// <summary>Scores par date de réveil, avec une entrée par jour et le score d'habitudes de la veille.</summary>
+    public IReadOnlyList<DashboardScorePointDto> ScoreTrend { get; init; } = [];
     /// <summary>Cinq nuits les plus récentes, toutes périodes confondues.</summary>
     public IReadOnlyList<DashboardNightDto> RecentNights { get; init; } = [];
 
@@ -76,6 +78,8 @@ public sealed record LatestScoreDto(
     decimal? RefreshmentPoints);
 
 public sealed record LatestHabitScoreDto(DateOnly Date, int HabitScore);
+
+public sealed record DashboardScorePointDto(DateOnly Date, int? SleepScore, DateOnly HabitDate, int? HabitScore);
 
 /// <summary>Moyennes et régularité des nuits de la période ; null quand la période n'a aucune nuit.</summary>
 public sealed record PeriodSummaryDto

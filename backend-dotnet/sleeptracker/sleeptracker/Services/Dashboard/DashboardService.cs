@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Dashboard;
+using sleeptracker.Services.Habits;
 using sleeptracker.Services.Scoring;
 
 namespace sleeptracker.Services;
@@ -48,13 +49,20 @@ public sealed class DashboardService(
             .OrderByDescending(s => s.Date)
             .FirstOrDefaultAsync(cancellationToken);
 
-        // Score d'habitudes : seulement pour une journée d'habitudes qui a aussi une nuit (donc un SleepScore)
-        var latestHabit = await db.HabitEntries.AsNoTracking()
-            .Where(h => h.UserId == userId)
-            .Join(db.SleepScores.Where(s => s.UserId == userId), h => h.Date, s => s.Date,
-                (h, s) => new { h.Date, s.HabitScore })
-            .OrderByDescending(x => x.Date)
-            .FirstOrDefaultAsync(cancellationToken);
+        var habitScores = HabitDayScores.ForUser(db, userId);
+        var latestHabit = await habitScores.OrderByDescending(x => x.Date).FirstOrDefaultAsync(cancellationToken);
+        var firstHabitDate = HabitNight.HabitDayBefore(from);
+        var lastHabitDate = HabitNight.HabitDayBefore(today);
+        var periodHabitScores = await habitScores.Where(h => h.Date >= firstHabitDate && h.Date <= lastHabitDate)
+            .ToDictionaryAsync(h => h.Date, h => (int?)h.Score, cancellationToken);
+        var sleepScores = periodNights.ToDictionary(n => n.Date, n => n.TotalScore);
+        var scoreTrend = Enumerable.Range(0, period).Select(offset =>
+        {
+            var date = from.AddDays(offset);
+            var habitDate = HabitNight.HabitDayBefore(date);
+            return new DashboardScorePointDto(date, sleepScores.GetValueOrDefault(date), habitDate,
+                periodHabitScores.GetValueOrDefault(habitDate));
+        }).ToList();
 
         // Série et défis (#53) : dates de toutes les nuits (la série peut dépasser la période) et heures des derniers jours
         var dates = await nights.Select(e => e.Date).ToListAsync(cancellationToken);
@@ -84,9 +92,10 @@ public sealed class DashboardService(
             LastNightDate = lastNight,
             LatestScore = latestScore is null ? null : ToLatestScore(latestScore.Date, latestScore.TotalScore,
                 latestScore.DurationScore, latestScore.QualityScore, latestScore.RoutineScore, latestScore.ComponentsJson),
-            LatestHabitScore = latestHabit is null ? null : new LatestHabitScoreDto(latestHabit.Date, latestHabit.HabitScore),
+            LatestHabitScore = latestHabit is null ? null : new LatestHabitScoreDto(latestHabit.Date, latestHabit.Score),
             Summary = Summarize(periodNights, targetMinutes),
             Nights = periodNights,
+            ScoreTrend = scoreTrend,
             RecentNights = recentRows.Select(r => ToNight(r, routine.DayStartHour, zone)).ToList(),
             TargetSleepHours = targetHours,
             TargetSleepMinutes = targetMinutes,

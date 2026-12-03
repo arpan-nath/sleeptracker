@@ -1,7 +1,9 @@
 // Texte de démonstration (aucun fournisseur d'IA choisi) : traduit, valide, déterministe, composante la plus faible d'abord.
 using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
+using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
+using sleeptracker.Services.Reports;
 using sleeptracker.Services.Reports.Ai;
 
 namespace sleeptracker.Tests.Reports;
@@ -16,13 +18,13 @@ public class DemoAiReportWriterTests
         BedtimeStdDevMinutes = 37, WakeTimeStdDevMinutes = 31
     };
 
-    private static async Task<ReportRecommendationsDto> WriteIn(string culture)
+    private static async Task<ReportRecommendationsDto> WriteIn(string culture, ReportScoresDto? scores = null)
     {
         var previous = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(culture);
         try
         {
-            return await new DemoAiReportWriter(ReportServiceTests.Localizer(), NullLogger<DemoAiReportWriter>.Instance).WriteAsync(Scores);
+            return await new DemoAiReportWriter(ReportServiceTests.Localizer(), NullLogger<DemoAiReportWriter>.Instance).WriteAsync(scores ?? Scores);
         }
         finally
         {
@@ -53,5 +55,22 @@ public class DemoAiReportWriterTests
             text.Items.Select(i => i.Title));
         Assert.Contains("± 37 min", text.Items[0].Text);
         Assert.Equal(text, await WriteIn("fr") with { Items = text.Items });
+    }
+
+    [Theory]
+    [InlineData("alcohol", HabitLinkStatus.Lower, true)]
+    [InlineData("alcohol", HabitLinkStatus.Higher, false)]
+    [InlineData("alcohol", HabitLinkStatus.Similar, false)]
+    [InlineData("alcohol", HabitLinkStatus.Insufficient, false)]
+    [InlineData("exercise", HabitLinkStatus.Lower, false)]
+    public void Le_rapport_propose_une_piste_seulement_si_la_comparaison_la_soutient(
+        string key, string status, bool hasSuggestion)
+    {
+        var links = new HabitLinksDto(Scores.Start, Scores.End, 12, 12, 5, 3m,
+            [new(key, "1", 5, 7, 70m, 90m, -20m, status)]);
+
+        var suggestion = ReportText.HabitSuggestion(ReportServiceTests.Localizer(), links);
+
+        Assert.Equal(hasSuggestion, suggestion is not null);
     }
 }

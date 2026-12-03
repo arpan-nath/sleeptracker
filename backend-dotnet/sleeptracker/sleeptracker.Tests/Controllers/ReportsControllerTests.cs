@@ -104,7 +104,10 @@ public sealed class ReportsControllerTests
         var controller = Controller(new Reports { File = file, Ready = true });
 
         var preview = Assert.IsType<FileContentResult>(await controller.Preview(7, CancellationToken.None));
-        Assert.Equal("inline", controller.Response.Headers.ContentDisposition.ToString());
+        var disposition = controller.Response.GetTypedHeaders().ContentDisposition!;
+        Assert.Equal("inline", disposition.DispositionType.Value);
+        Assert.Equal(file.FileName, disposition.FileNameStar.Value);
+        Assert.True(preview.EnableRangeProcessing);
         Assert.Equal("application/pdf", preview.ContentType);
         Assert.Equal(file.Content, preview.FileContents);
         Assert.Empty(preview.FileDownloadName);
@@ -135,7 +138,7 @@ public sealed class ReportsControllerTests
             .Email(7, CancellationToken.None));
 
     [Fact]
-    public async Task Demande_acceptee_redirige_avec_le_message_de_generation()
+    public async Task Demande_acceptee_redirige_vers_le_suivi_du_rapport()
     {
         var service = new Reports();
         var controller = Controller(service);
@@ -144,8 +147,7 @@ public sealed class ReportsControllerTests
             new ReportRequestForm { DateRangeStart = Today.AddDays(-6), DateRangeEnd = Today }, CancellationToken.None));
 
         Assert.Equal(nameof(ReportsController.Index), redirect.ActionName);
-        Assert.Equal(1, redirect.RouteValues!["previewId"]);
-        Assert.Equal("queued", controller.TempData[ReportsController.StatusKey]);
+        Assert.Equal(1, redirect.RouteValues!["requestId"]);
         Assert.All(service.Users, u => Assert.Equal("alice", u));
     }
 

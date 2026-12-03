@@ -10,6 +10,7 @@
     // Rendu serveur du contenu affiché, relevé avant toute modification (graphiques, animations) : une relecture
     // identique (ex. habitudes notées sans nuit) ne remplace rien et n'annonce rien
     let renderedHtml = dash.innerHTML;
+    window.stTablePagination?.init(dash);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const asDate = (iso) => new Date(iso + "T00:00:00");
@@ -45,13 +46,31 @@
     // ---------- Une instance du tableau de bord (remplacée à chaque mise à jour) ----------
     let charts = [];
     let rebuild = () => {};
+    let showHabitScore = true;
 
     function destroyCharts() {
         charts.forEach((chart) => chart.destroy());
         charts = [];
     }
 
+    // Les détails restent utilisables avec leur résumé natif sans JavaScript.
+    function initChartTables(root) {
+        for (const pair of root.querySelectorAll("[data-st-chart-pair]")) {
+            for (const toggle of pair.querySelectorAll("[data-st-chart-table-toggle]")) {
+                const table = pair.querySelector("#" + CSS.escape(toggle.getAttribute("aria-controls")));
+                const sync = () => toggle.setAttribute("aria-expanded", String(table.open));
+                sync();
+                toggle.addEventListener("click", () => {
+                    table.open = !table.open;
+                    sync();
+                });
+            }
+            pair.classList.add("st-chart-pair--enhanced");
+        }
+    }
+
     function init(root, first) {
+        initChartTables(root);
         const TEXT = readJson(root, "st-dash-text");
         const DATA = readJson(root, "st-dash-data");
         rebuild = () => {};
@@ -99,6 +118,7 @@
             const v = (name) => css.getPropertyValue(name).trim();
             return {
                 data: v("--st-data"),
+                habits: v("--bs-link-color"),
                 grid: v("--st-chart-grid"),
                 text: v("--st-muted"),
                 ink: getComputedStyle(document.body).color,
@@ -156,6 +176,15 @@
         }
 
         const thin = nights.length > 30;
+        const habitToggle = root.querySelector("[data-st-habit-toggle]");
+        const score = root.querySelector("#st-chart-score");
+        habitToggle?.addEventListener("change", () => {
+            showHabitScore = habitToggle.checked;
+            const chart = Chart.getChart(score);
+            chart.setDatasetVisibility(1, showHabitScore);
+            chart.update("none");
+        });
+
         function build() {
             destroyCharts();
             if (typeof window.Chart === "undefined" || !root.isConnected) return;
@@ -184,20 +213,35 @@
                 }));
             }
 
-            const score = root.querySelector("#st-chart-score");
             if (score) {
+                const points = DATA.scoreTrend;
                 const o = baseOptions(c);
                 o.scales.y.min = 0; o.scales.y.max = 100; o.scales.y.ticks.stepSize = 25;
-                o.plugins.tooltip.callbacks.label = (i) => tr("tipScore", i.raw);
+                o.plugins.tooltip.callbacks.title = (items) => tr("tipWakeDate", dayLong.format(asDate(points[items[0].dataIndex].date)));
+                o.plugins.tooltip.callbacks.label = (i) => i.datasetIndex === 0
+                    ? tr("tipSleepScore", i.raw)
+                    : tr("tipHabitScore", dayLong.format(asDate(points[i.dataIndex].habitDate)), i.raw);
+                const line = {
+                    spanGaps: false, borderWidth: 2, tension: 0.25,
+                    pointRadius: points.length > 30 ? 2 : 4, pointHoverRadius: 6,
+                    pointBorderColor: c.surface, pointBorderWidth: 1
+                };
+                const datasets = [{
+                    ...line, data: points.map((n) => n.score),
+                    borderColor: c.data, pointBackgroundColor: c.data
+                }];
+                if (habitToggle) {
+                    datasets.push({
+                        ...line, data: points.map((n) => n.habitScore), hidden: !showHabitScore,
+                        borderColor: c.habits, pointBackgroundColor: c.habits, borderDash: [5, 4],
+                        pointStyle: "rectRot"
+                    });
+                    habitToggle.checked = showHabitScore;
+                    habitToggle.closest("[data-st-habit-series]").hidden = false;
+                }
                 charts.push(new Chart(score, {
                     type: "line",
-                    data: { labels, datasets: [{
-                        data: nights.map((n) => n.score),
-                        spanGaps: true,
-                        borderColor: c.data, borderWidth: 2, tension: 0.3,
-                        pointRadius: thin ? 0 : 4, pointHoverRadius: 6,
-                        pointBackgroundColor: c.data, pointBorderColor: c.surface, pointBorderWidth: 2
-                    }] },
+                    data: { labels: points.map((n) => (points.length <= 7 ? dayShort : dayMonth).format(asDate(n.date))), datasets },
                     options: o
                 }));
             }
@@ -355,23 +399,21 @@
         reveal(title);
     }
 
-    // Tableaux « Afficher les données » ouverts (repérés par le titre de leur carte) : s'ils n'ont pas changé, le nœud
-    // affiché est gardé tel quel dans la nouvelle version (position de lecture, sélection) ; sinon le nouveau tableau
-    // est ouvert à sa place.
+    // Restaurer la page et l’état des tableaux après une mise à jour. Si le contenu est identique,
+    // le nœud lui-même est conservé (position de lecture, sélection).
     // Renvoie une fonction à appeler une fois le nouveau contenu dans la page : elle rétablit le défilement horizontal
     // des tableaux remplacés (lecture d'une colonne éloignée sur un écran étroit ou zoomé).
     function keepOpenTables(oldRoot, newRoot) {
         const scrolls = [];
-        oldRoot.querySelectorAll("details[open]").forEach((old) => {
-            const key = sectionOf(old)?.getAttribute("aria-labelledby");
-            if (!key) return;
-            const fresh = newRoot.querySelector(`[aria-labelledby="${CSS.escape(key)}"] details`);
+        oldRoot.querySelectorAll("details[id]:is([open], [data-st-table-page])").forEach((old) => {
+            const fresh = newRoot.querySelector("#" + CSS.escape(old.id));
             if (!fresh) return;
+            window.stTablePagination?.show(fresh, Number(old.dataset.stTablePage ?? 1));
             if (fresh.innerHTML === old.innerHTML) {
                 fresh.replaceWith(old);
                 return;
             }
-            fresh.open = true;
+            fresh.open = old.open;
             const before = old.querySelector("[data-st-scroll]");
             const after = fresh.querySelector("[data-st-scroll]");
             if (before && after && before.scrollLeft > 0) scrolls.push([after, before.scrollLeft]);
@@ -638,6 +680,7 @@
             destroyCharts();
             dash.replaceWith(next);
             dash = next;
+            window.stTablePagination?.init(dash);
             restoreScroll();
             init(dash, false);
             const message = messageFor(dash, requestAt);

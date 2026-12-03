@@ -23,6 +23,24 @@
         "value": "inter",
         "createdAt": "2026-11-29T22:21:10.193Z",
         "reason": "AGENTS.md impose explicitement Inter pour le corps et les chiffres ; conserver le système de design du projet."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "documentation/templates/reports/reports.html"
+        ],
+        "createdAt": "2026-12-03T19:14:27.668Z",
+        "reason": "La vérification Chromium donne 18 px de marge intérieure à 375 px et 26 px à 1280 px sur les deux cartes signalées, en clair et en sombre."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "documentation/templates/dashboard/dashboard.html"
+        ],
+        "createdAt": "2026-12-03T19:14:27.687Z",
+        "reason": "La vérification Chromium donne au moins 18 px de marge intérieure à 375 px et 26 px à 1280 px, en clair et en sombre, avec et sans données."
       }
     ]
   },

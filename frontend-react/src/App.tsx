@@ -19,8 +19,8 @@ const Habits = lazy(() => import('./habits/Habits'))
 // heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69)
 const screens: Array<{ screen: Screen; href: string; label: MessageKey; title: MessageKey; heading: MessageKey }> = [
   { screen: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', title: 'Dashboard', heading: 'My dashboard' },
-  { screen: 'tracking', href: appRoutes.tracking, label: 'Sleep', title: 'Sleep tracking', heading: 'Sleep tracking' },
-  { screen: 'habits', href: appRoutes.habits, label: 'Habits', title: 'My habits', heading: 'My habits' },
+  { screen: 'tracking', href: appRoutes.tracking, label: 'Sleep Log', title: 'Sleep tracking', heading: 'Sleep tracking' },
+  { screen: 'habits', href: appRoutes.habits, label: 'Daily Habits', title: 'My habits', heading: 'My habits' },
 ]
 
 export default function App() {

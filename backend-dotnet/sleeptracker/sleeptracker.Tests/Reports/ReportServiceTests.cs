@@ -15,6 +15,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Email;
+using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Enums;
 using sleeptracker.Models;
@@ -185,6 +186,57 @@ public sealed class ReportServiceTests : IDisposable
     }
 
     // ---------- Génération ----------
+
+    [Fact]
+    public async Task Rapport_compare_les_habitudes_de_la_veille_avec_les_nuits_de_la_plage()
+    {
+        Grant("alice", 10);
+        // Nuits du jour -9 au jour 0 : les 5 premières (score 60) suivent une journée avec alcool, les 5 autres (80) non
+        AddNights("alice", Today.AddDays(-9), 10, scores: [60, 60, 60, 60, 60, 80, 80, 80, 80, 80]);
+        for (var d = 10; d >= 1; d--)
+            db.HabitEntries.Add(new HabitEntry { UserId = "alice", Date = Today.AddDays(-d), AlcoholDrinks = d > 5 ? 2 : 0, StressLevel = 1 });
+        // Ignorées : la journée d'aujourd'hui (sa nuit n'est pas dans la plage) et celle d'un autre utilisateur
+        db.HabitEntries.Add(new HabitEntry { UserId = "alice", Date = Today, AlcoholDrinks = 5, StressLevel = 1 });
+        db.HabitEntries.Add(new HabitEntry { UserId = "bob", Date = Today.AddDays(-3), AlcoholDrinks = 5, StressLevel = 1 });
+        db.SaveChanges();
+
+        var result = await service.RequestAsync("alice", Today.AddDays(-9), Today);
+        await RunQueueAsync();
+
+        var report = Assert.Single(db.Reports);
+        var links = JsonSerializer.Deserialize<ReportScoresDto>(report.ScoresJson, ReportJson.Options)!.HabitLinks!;
+        Assert.Equal((Today.AddDays(-9), Today, 10, 10), (links.Start, links.End, links.WindowDays, links.PairedNights));
+        var alcohol = links.Habits.Single(h => h.Key == "alcohol");
+        Assert.Equal((5, 5, 60m, 80m, HabitLinkStatus.Lower),
+            (alcohol.NightsWith, alcohol.NightsWithout, alcohol.AverageWith!.Value, alcohol.AverageWithout!.Value, alcohol.Status));
+        Assert.Equal(links.PairedNights, writer.Received!.HabitLinks!.PairedNights);
+        var file = await service.GetPdfAsync("alice", result.ReportId!.Value);
+        Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(file!.Content, 0, 4));
+    }
+
+    [Fact]
+    public async Task Le_score_d_habitudes_moyen_compte_les_jours_saisis_et_un_vrai_zero()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-4), 5, scores: [65, 65, 65, 65, 65]);
+        db.SleepScores.Single(s => s.UserId == "alice" && s.Date == Today.AddDays(-2)).HabitScore = 75;
+        db.SleepScores.Add(new SleepScore { UserId = "alice", Date = Today.AddDays(-5), HabitScore = 100, ComponentsJson = "{}" });
+        db.SleepScores.Add(new SleepScore { UserId = "bob", Date = Today, HabitScore = 100, ComponentsJson = "{}" });
+        db.HabitEntries.AddRange(
+            new HabitEntry { UserId = "alice", Date = Today.AddDays(-5), StressLevel = 1 },
+            new HabitEntry { UserId = "alice", Date = Today.AddDays(-4), StressLevel = 1 },
+            new HabitEntry { UserId = "alice", Date = Today.AddDays(-2), StressLevel = 1 },
+            new HabitEntry { UserId = "bob", Date = Today, StressLevel = 1 });
+        db.SaveChanges();
+
+        await service.RequestAsync("alice", Today.AddDays(-4), Today);
+        await RunQueueAsync();
+
+        var scores = (await service.GetPageAsync("alice", null)).Selected!.Scores;
+        Assert.Equal(new ReportHabitScoreDto(2, 37.5m), scores.HabitScore);
+        Assert.Equal(ReportScoresDto.NightlyHabitScoresVersion, scores.Version);
+        Assert.Equal(new int?[] { 100, 0, null, 75, null }, scores.NightList.Select(n => n.PreviousHabitScore));
+    }
 
     [Fact]
     public async Task Rapport_genere_contient_les_chiffres_de_l_app_et_un_PDF()
@@ -431,7 +483,7 @@ public sealed class ReportServiceTests : IDisposable
             invalidJson ? LocalAiReportWriterTests.Envelope("invalide")
                 : new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable))));
         using var context = NewContext();
-        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions())),
+        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions()), Localizer()),
             new QuestPdfReportRenderer(), storage, notifier, Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
         await generator.GenerateAsync(request.ReportId!.Value, "fr");
         Assert.Empty(db.Reports);
@@ -452,7 +504,7 @@ public sealed class ReportServiceTests : IDisposable
         var request = await service.RequestAsync("alice", Today.AddDays(-2), Today);
         using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         using var context = NewContext();
-        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions())),
+        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions()), Localizer()),
             new QuestPdfReportRenderer(), storage, notifier, Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
         var started = System.Diagnostics.Stopwatch.StartNew();
         await generator.GenerateAsync(request.ReportId!.Value, culture);

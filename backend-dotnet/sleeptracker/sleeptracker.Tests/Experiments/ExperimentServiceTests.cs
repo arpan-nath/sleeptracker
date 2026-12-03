@@ -218,13 +218,44 @@ public sealed class ExperimentServiceTests : IDisposable
     public async Task Les_habitudes_disent_si_la_consigne_a_ete_suivie()
     {
         await StartAsync("no-screens", Day);
-        // Le 15 (avant) est ignoré ; pendant : 0 min, 45 min, 0 min → 2 jours sur 3
-        await HabitsAsync(Habit(Day, 0), Habit(Day.AddDays(1), 0), Habit(Day.AddDays(2), 45), Habit(Day.AddDays(3), 0));
+        // Nuits écoulées : Day+1 à Day+3, chacune précédée de la journée de la veille (HabitNight). Consigne du soir
+        // (écrans avant le coucher) : le soir du lancement compte. Day, Day+1 et Day+2 : 45, 0, 45 min → 1 sur 3.
+        // Ignorés : la veille du lancement et aujourd'hui (nuit pas encore passée).
+        await HabitsAsync(Habit(Day.AddDays(-1), 0), Habit(Day, 45), Habit(Day.AddDays(1), 0), Habit(Day.AddDays(2), 45),
+            Habit(Day.AddDays(3), 0));
 
         var current = (await GetAsync(Day.AddDays(3))).Current!;
 
-        Assert.Equal((3, 2), (current.HabitDays, current.HabitDaysFollowed));
+        Assert.Equal((3, 1), (current.HabitDays, current.HabitDaysFollowed));
     }
+
+    [Fact]
+    public async Task Une_consigne_sur_toute_la_journee_exclut_la_nuit_qui_suit_le_lancement()
+    {
+        await StartAsync("no-alcohol", Day);
+        // Le verre du midi et la nuit suivante ne comptent pas. Les deux journées suivantes sont sans alcool.
+        await HabitsAsync(Alcohol(Day, 1), Alcohol(Day.AddDays(1), 0), Alcohol(Day.AddDays(2), 0));
+        await ScoresAsync(UserId, (Day, 70), (Day.AddDays(1), 10), (Day.AddDays(2), 80), (Day.AddDays(3), 90),
+            (Day.AddDays(8), 75));
+
+        var waiting = (await GetAsync(Day.AddDays(1))).Current!;
+        Assert.Equal((0, 0), (waiting.NightsElapsed, waiting.During.Nights));
+
+        var current = (await GetAsync(Day.AddDays(3))).Current!;
+        Assert.Equal((Day.AddDays(2), Day.AddDays(8)), (current.FirstNight, current.LastNight));
+        Assert.Equal((1, (int?)70), (current.Before.Nights, current.Before.AverageScore));
+        Assert.Equal((2, 2, (int?)85), (current.NightsElapsed, current.During.Nights, current.During.AverageScore));
+        Assert.Equal((2, 2), (current.HabitDays, current.HabitDaysFollowed));
+
+        Assert.Equal(ExperimentStatus.InProgress, (await GetAsync(Day.AddDays(7))).Current!.Status);
+        var completed = (await GetAsync(Day.AddDays(8))).Current!;
+        Assert.Equal((ExperimentStatus.Completed, 7, 3), (completed.Status, completed.NightsElapsed, completed.During.Nights));
+    }
+
+    private static HabitEntry Alcohol(DateOnly date, int drinks) => new()
+    {
+        UserId = UserId, Date = date, AlcoholDrinks = drinks, StressLevel = 3
+    };
 
     [Theory]
     [InlineData("no-late-caffeine", true)]

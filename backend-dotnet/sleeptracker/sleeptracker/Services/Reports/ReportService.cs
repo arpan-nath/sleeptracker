@@ -181,8 +181,7 @@ public sealed class ReportService(
             AuditTrail.Add(db, userId, AuditAction.DownloadReport, AuditCategory.Report, new { ReportId = reportId }, time.GetUtcNow().UtcDateTime);
             await db.SaveChangesAsync(cancellationToken);
         }
-        return new ReportFileDto(content, string.Create(CultureInfo.InvariantCulture,
-            $"sleeptrack-report-{report.DateRangeStart:yyyy-MM-dd}-{report.DateRangeEnd:yyyy-MM-dd}.pdf"));
+        return new ReportFileDto(content, ReportText.FileName(report.DateRangeStart, report.DateRangeEnd));
     }
 
     /// <summary>Règles de la plage : dates présentes, début ≤ fin, fin pas dans le futur, au plus 90 jours.</summary>

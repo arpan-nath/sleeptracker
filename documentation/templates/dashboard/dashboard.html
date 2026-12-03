@@ -34,10 +34,12 @@
             "hoursMinutes": "{0} h {1}",
             "nights": "Sur {0} nuits",
             "tipDuration": "{0} de sommeil",
-            "tipScore": "Score : {0}/100",
+            "tipScore": "Score de sommeil de {0}/100",
+            "tipHabitScore": "{0} · Score d’habitudes de {1}/100",
+            "tipWakeDate": "Nuit qui se termine le {0}",
             "tipRoutine": "Coucher {0} → lever {1}",
             "tableCaption": "Données des graphiques, {0} dernières nuits",
-            "tableHead": ["Nuit", "Coucher", "Lever", "Durée", "Qualité", "Score"],
+            "tableHead": ["Nuit", "Coucher", "Lever", "Durée", "Qualité", "Score de sommeil", "Score d’habitudes de la veille"],
             "updated": "Score mis à jour : {0} sur 100"
         }
     </script>
@@ -178,9 +180,21 @@
                 <h2 class="st-card__title" id="st-trend-title">Évolution du score</h2>
                 <span class="st-chip">Moyenne : <span data-st-kpi="score-avg">82</span>/100</span>
             </div>
+            <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 mb-2 small">
+                <span class="d-inline-flex align-items-center gap-2">
+                    <span class="st-score-key" aria-hidden="true"></span>Score de sommeil
+                </span>
+                <div data-st-habit-series hidden>
+                    <label class="d-inline-flex flex-wrap align-items-center gap-2">
+                        <input class="form-check-input st-score-toggle mt-0" type="checkbox" checked
+                               aria-controls="st-chart-score" data-st-habit-toggle/>
+                        <span class="st-score-key st-score-key--habit" aria-hidden="true"></span>
+                        <span>Score d’habitudes de la veille</span>
+                    </label>
+                </div>
+            </div>
             <div class="st-chart">
-                <canvas id="st-chart-score" role="img"
-                        aria-label="Score de sommeil par nuit, sur 100"></canvas>
+                <canvas id="st-chart-score" role="img" aria-label="Scores sur 100 par date de réveil."></canvas>
             </div>
         </section>
 

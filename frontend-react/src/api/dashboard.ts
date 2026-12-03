@@ -72,6 +72,13 @@ export interface RegularityChallenges {
   items: RegularityChallenge[]
 }
 
+export interface DashboardScorePoint {
+  date: string
+  sleepScore: number | null
+  habitDate: string
+  habitScore: number | null
+}
+
 export interface Dashboard {
   period: number
   today: string
@@ -82,6 +89,8 @@ export interface Dashboard {
   summary: PeriodSummary
   /** Nuits de la période, de la plus ancienne à la plus récente. */
   nights: DashboardNight[]
+  /** Scores alignés par date de réveil, avec une entrée par jour. */
+  scoreTrend: DashboardScorePoint[]
   /** Cinq nuits les plus récentes, toutes périodes confondues. */
   recentNights: DashboardNight[]
   targetSleepHours: number

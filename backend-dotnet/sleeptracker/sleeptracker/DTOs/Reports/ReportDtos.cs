@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using sleeptracker.DTOs.Common;
+using sleeptracker.DTOs.Habits;
 
 namespace sleeptracker.DTOs.Reports;
 
@@ -50,6 +51,7 @@ public sealed record ReportRequestResult(ReportRequestStatus Status, int? Report
 /// <summary>Chiffres du rapport, tous calculés par l'app (jamais par l'IA).</summary>
 public sealed record ReportScoresDto
 {
+    public const int NightlyHabitScoresVersion = 2;
     public int Version { get; init; } = 1;
     public DateOnly Start { get; init; }
     public DateOnly End { get; init; }
@@ -74,12 +76,24 @@ public sealed record ReportScoresDto
     public int BedtimeStdDevMinutes { get; init; }
     public int WakeTimeStdDevMinutes { get; init; }
     public IReadOnlyList<ReportNightDto> NightList { get; init; } = [];
+
+    /// <summary>
+    /// Liens habitudes → score sur les nuits de la plage (évolution #55) : chaque nuit est associée à la journée
+    /// d'habitudes de la veille. Null dans les rapports générés avant cette évolution.
+    /// </summary>
+    public HabitLinksDto? HabitLinks { get; init; }
+
+    /// <summary>Score d’habitudes sur les jours saisis dans la plage. Absent des rapports plus anciens.</summary>
+    public ReportHabitScoreDto? HabitScore { get; init; }
 }
+
+public sealed record ReportHabitScoreDto(int ScoredDays, decimal? AverageScore);
 
 public sealed record ReportNightDto(DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepMinutes, int QualityRating, int? Score)
 {
     public DateOnly? DisplayBedtimeDate { get; init; }
     public DateOnly? DisplayWakeDate { get; init; }
+    public int? PreviousHabitScore { get; init; }
 }
 
 /// <summary>Texte rédigé à partir des chiffres : résumé et recommandations.</summary>

@@ -4,6 +4,9 @@
 @using System.Globalization
 @using sleeptracker.Models.ViewModels.Habits
 @using sleeptracker.Models.ViewModels.Tracking
+@using sleeptracker.Controllers
+@using sleeptracker.DTOs.Habits
+@using sleeptracker.Services.Habits
 @model HabitsViewModel
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
@@ -31,8 +34,9 @@
     var hasErrors = !ViewData.ModelState.IsValid;
     var status = TempData["HabitsStatus"] as string;
     var editedDay = Model.IsEditing && Model.Form.Date is { } d ? DayOf(d) : null;
-    var editedEntry = Model.Entries.FirstOrDefault(entry => entry.Id == Model.Form.Id);
-    var formMaxDate = editedEntry is not null && editedEntry.Date > Model.Today ? editedEntry.Date : Model.Today;
+    var editedEntry = Model.EditedEntry;
+    var formMaxDate = editedEntry?.Date is { } original && original > Model.Today ? original : Model.Today;
+    var historyPage = Model.History.Number > 1 ? Model.History.Number : (int?)null;
     var today = IsoDate(formMaxDate);
 
     // Liens vers le tableau de bord masqués tant que son contrôleur n'existe pas (pas de 404).
@@ -94,7 +98,7 @@
                 <p class="st-status st-status--error" role="alert">@Localizer["The day was not saved. Check the fields marked below."]</p>
             }
 
-            <form method="post" asp-controller="Habits" asp-action="Save" novalidate data-st-habit-form>
+            <form method="post" asp-controller="Habits" asp-action="Save" asp-route-historyPage="@historyPage" novalidate data-st-habit-form>
                 <input type="hidden" asp-for="Form.Id"/>
 
                 <div class="st-fields">
@@ -195,7 +199,7 @@
                     <button type="submit" class="btn btn-st">@(Model.IsEditing ? Localizer["Save changes"] : Localizer["Save this day"])</button>
                     @if (Model.IsEditing)
                     {
-                        <a class="btn btn-st-ghost" asp-controller="Habits" asp-action="Index">@Localizer["Cancel"]</a>
+                        <a class="btn btn-st-ghost" asp-controller="Habits" asp-action="Index" asp-route-historyPage="@historyPage">@Localizer["Cancel"]</a>
                     }
                 </div>
             </form>
@@ -231,15 +235,109 @@
                 }
             </section>
 
+            @* ===================== LIENS HABITUDES → SCORE (évolution #55) =====================
+               Chiffres calculés en C# (HabitScoreLinks) ; texte sans IA rendu ici, remplacé par la formulation IA
+               (ou de démonstration) que habits.js demande après l'affichage. Aucun vert ni rouge : pas de jugement. *@
+            @if (Model.Links is { } links)
+            {
+                var comparable = links.Habits.Where(h => h.Status != HabitLinkStatus.Insufficient).ToList();
+                var pending = links.Habits.Where(h => h.Status == HabitLinkStatus.Insufficient).ToList();
+                string Percent(decimal? score) => (score ?? 0).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+                string Nights(int count) => count == 1 ? Localizer["{0} night", 1].Value : Localizer["{0} nights", count].Value;
+                <section class="st-card st-links" id="st-links" aria-labelledby="st-links-title">
+                    <div class="st-card__head">
+                        <h2 class="st-card__title" id="st-links-title">@Localizer["Habits and your score"]</h2>
+                        <span class="st-chip">@Localizer["Last {0} days", links.WindowDays]</span>
+                    </div>
+
+                    @if (comparable.Count > 0)
+                    {
+                        <div class="st-links__summary" data-st-links
+                             data-st-links-url="@(Model.CanFormulateLinks ? Url.Action(nameof(HabitsController.LinksNarrative), "Habits") : null)">
+                            <p class="st-links__text" data-st-links-text>@Model.LinksText</p>
+                            <p class="st-links__source" data-st-links-source hidden></p>
+                        </div>
+
+                        <ul class="st-links__list list-unstyled" role="list">
+                            @foreach (var link in comparable)
+                            {
+                                <li class="st-link-row">
+                                    <div class="st-link-row__head">
+                                        <h3 class="st-link-row__label">@HabitLinksText.Label(Localizer, link)</h3>
+                                        <span class="st-link-row__diff">
+                                            @(link.Status switch
+                                            {
+                                                HabitLinkStatus.Higher => Localizer["{0} points higher", HabitLinksText.Points(link.Difference)],
+                                                HabitLinkStatus.Lower => Localizer["{0} points lower", HabitLinksText.Points(link.Difference)],
+                                                _ => Localizer["No clear difference"]
+                                            })
+                                        </span>
+                                    </div>
+                                    <dl class="st-link-row__figures">
+                                        <div class="st-link-row__side st-link-row__side--with">
+                                            <dt>@Localizer["With this habit"]</dt>
+                                            <dd>
+                                                <span class="st-link-row__value"><strong>@HabitLinksText.Score(link.AverageWith)<small>/100</small></strong> · @Nights(link.NightsWith)</span>
+                                                <span class="st-meter" aria-hidden="true"><span style="--st-meter: @Percent(link.AverageWith)"></span></span>
+                                            </dd>
+                                        </div>
+                                        <div class="st-link-row__side">
+                                            <dt>@Localizer["Without"]</dt>
+                                            <dd>
+                                                <span class="st-link-row__value"><strong>@HabitLinksText.Score(link.AverageWithout)<small>/100</small></strong> · @Nights(link.NightsWithout)</span>
+                                                <span class="st-meter" aria-hidden="true"><span style="--st-meter: @Percent(link.AverageWithout)"></span></span>
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="st-links__empty-title">@Localizer["Not enough nights to compare yet"]</p>
+                    }
+
+                    @if (pending.Count > 0)
+                    {
+                        <div class="st-links__pending">
+                            <p class="st-links__why">
+                                @Localizer["To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each preceded by a habits day.", links.MinimumNightsPerSide, links.WindowDays]
+                                @if (comparable.Count == 0)
+                                {
+                                    @Localizer["Nights with a habits day: {0}.", links.PairedNights]
+                                }
+                            </p>
+                            <ul class="st-links__pending-list list-unstyled" role="list">
+                                @foreach (var link in pending)
+                                {
+                                    <li>
+                                        <span class="st-links__pending-label">@HabitLinksText.Label(Localizer, link)</span>
+                                        <span class="st-links__pending-count">@Localizer["{0} with · {1} without", link.NightsWith, link.NightsWithout]</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <p class="st-card__note st-links__note">
+                        @Localizer["Each habits day is compared with the Sleep Score of the night that follows it, dated the next day."]
+                        <strong>@Localizer[HabitLinksText.AssociationNoticeKey]</strong>
+                    </p>
+                </section>
+            }
+
             @* ===================== HISTORIQUE ===================== *@
-            <section class="st-card st-history" aria-labelledby="st-history-title">
+            <section class="st-card st-history" id="st-history" aria-labelledby="st-history-title">
                 <div class="st-card__head">
                     <h2 class="st-card__title" id="st-history-title">@Localizer["History"]</h2>
                     @if (Model.Entries.Count > 0)
                     {
-                        <span class="st-chip">@(Model.Entries.Count == 1 ? Localizer["{0} day", 1] : Localizer["{0} days", Model.Entries.Count])</span>
+                        <span class="st-chip">@(Model.History.TotalCount == 1 ? Localizer["{0} day", 1] : Localizer["{0} days", Model.History.TotalCount])</span>
                     }
                 </div>
+
+                <partial name="_HistoryPagination" model="Model.History" />
 
                 @if (Model.Entries.Count == 0)
                 {
@@ -265,13 +363,13 @@
                                 <div class="st-entry__head">
                                     <h3 class="st-entry__date">@day</h3>
                                     <div class="st-entry__actions">
-                                        <a class="btn st-entry__btn" asp-controller="Habits" asp-action="Index" asp-route-edit="@entry.Id"
+                                        <a class="btn st-entry__btn" asp-controller="Habits" asp-action="Index" asp-route-edit="@entry.Id" asp-route-historyPage="@historyPage"
                                            asp-fragment="st-form-card" aria-label="@Localizer["Edit the day of {0}", day]">
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                                             @Localizer["Edit"]
                                         </a>
-                                        <form method="post" asp-controller="Habits" asp-action="Delete" data-st-delete data-st-day="@day">
+                                        <form method="post" asp-controller="Habits" asp-action="Delete" asp-route-historyPage="@historyPage" data-st-delete data-st-day="@day">
                                             <input type="hidden" name="id" value="@entry.Id"/>
                                             <button type="submit" class="btn st-entry__btn st-entry__btn--danger"
                                                     aria-label="@Localizer["Delete the day of {0}", day]">
@@ -335,7 +433,12 @@
     </dialog>
 
     <script type="application/json" id="st-habits-text">
-        @Html.Raw(Json.Serialize(new { deleteText = Localizer["The entry of {0} will be permanently deleted."].Value }))
+        @Html.Raw(Json.Serialize(new
+        {
+            deleteText = Localizer["The entry of {0} will be permanently deleted."].Value,
+            linksAi = Localizer["Worded by AI from your averages only."].Value,
+            linksDemo = Localizer["Demo text: no AI provider is configured yet."].Value
+        }))
     </script>
 </div>
 

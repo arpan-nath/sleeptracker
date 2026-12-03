@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using sleeptracker.Services.Habits.Ai;
 
 namespace sleeptracker.Services.Reports.Ai;
 
@@ -32,14 +33,25 @@ public static class ReportAiRegistration
                 "Reports:Ai:Model doit désigner un modèle local.")
             .ValidateOnStart();
 
+        // Même choix de fournisseur pour les rapports et pour les liens habitudes → score (#55).
         var provider = configuration[$"{LocalAiOptions.SectionName}:Provider"] ?? "Auto";
         if (provider == "Ollama")
+        {
             services.AddHttpClient<IAiReportWriter, LocalAiReportWriter>(client => client.Timeout = Timeout.InfiniteTimeSpan)
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            services.AddHttpClient<IHabitLinksWriter, LocalAiHabitLinksWriter>(client => client.Timeout = Timeout.InfiniteTimeSpan)
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        }
         else if (provider == "Auto" && (environment.IsDevelopment() || environment.IsEnvironment("Testing")))
+        {
             services.AddScoped<IAiReportWriter, DemoAiReportWriter>();
+            services.AddScoped<IHabitLinksWriter, DemoHabitLinksWriter>();
+        }
         else
+        {
             services.AddSingleton<IAiReportWriter, UnavailableAiReportWriter>();
+            services.AddSingleton<IHabitLinksWriter, UnavailableHabitLinksWriter>();
+        }
         return services;
     }
 }

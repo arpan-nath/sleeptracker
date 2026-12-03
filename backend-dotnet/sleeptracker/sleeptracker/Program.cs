@@ -205,6 +205,10 @@ builder.Services.AddScoped<IAccountAccessService, AccountAccessService>();
 // Services métier (EF Core, filtrés par utilisateur)
 builder.Services.AddScoped<ISleepTrackingService, SleepTrackingService>();
 builder.Services.AddScoped<IHabitService, HabitService>();
+// Liens habitudes → score (#55) : formulation IA mise en cache par utilisateur, langue et chiffres
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<sleeptracker.Services.Habits.HabitLinksAiGate>();
+builder.Services.AddScoped<sleeptracker.Services.Habits.IHabitLinksService, sleeptracker.Services.Habits.HabitLinksService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IUserClock, UserClock>();
 builder.Services.AddScoped<IArticleService, ArticleService>();

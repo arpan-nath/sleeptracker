@@ -1,4 +1,6 @@
 (function () {
+    // Scores d'habitudes fictifs pour illustrer la comparaison avec la nuit suivante.
+    const habitScores = [76, 84, 74, null, 80, 88, 69, 83, 75, 91, 82, 79];
     const NIGHTS = [
         ["2026-07-19","23:00","05:45",10,2,7,23,21,30], ["2026-07-20","23:00","05:15",25,2,4,17,12,28], ["2026-07-21","22:45","05:15",15,1,6,20,18,26], ["2026-07-22","23:00","05:15",15,0,8,17,24,27],
         ["2026-07-23","22:00","04:15",25,2,4,17,12,21], ["2026-07-24","23:15","07:00",20,2,4,37,12,18], ["2026-07-25","22:45","05:15",5,1,8,20,24,19], ["2026-07-26","23:15","05:30",10,1,8,17,24,19],
@@ -23,14 +25,17 @@
         ["2026-10-07","22:45","06:30",5,0,7,37,21,21], ["2026-10-08","22:30","07:00",10,2,8,33,24,21], ["2026-10-09","23:30","06:30",10,2,6,27,18,21], ["2026-10-10","23:30","07:30",10,2,9,40,27,21],
         ["2026-10-11","23:00","06:45",15,1,8,37,24,21], ["2026-10-12","22:30","06:30",15,1,8,40,24,22], ["2026-10-13","00:00","07:30",30,3,6,33,18,21], ["2026-10-14","22:00","06:00",10,0,9,40,27,20],
         ["2026-10-15","23:15","07:00",25,2,6,37,18,21], ["2026-10-16","22:45","06:30",15,1,8,37,24,21]
-    ].map(([date, bed, wake, onset, awakenings, quality, dScore, qScore, rScore]) => ({
+    ].map(([date, bed, wake, onset, awakenings, quality, dScore, qScore, rScore], index) => ({
         date: new Date(date + "T00:00:00"),
         bed: toNightMinutes(bed),
         wake: toNightMinutes(wake),
         onset, awakenings, quality,
-        score: dScore + qScore + rScore
+        score: dScore + qScore + rScore,
+        habitDate: new Date(date + "T00:00:00"),
+        previousHabitScore: index > 0 ? habitScores[(index - 1) % habitScores.length] : null
     }));
 
+    NIGHTS.forEach(night => night.habitDate.setDate(night.habitDate.getDate() - 1));
     const root = document.documentElement;
     const dash = document.querySelector(".st-dash");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -171,6 +176,12 @@
     };
 
     let charts = {};
+    const habitToggle = dash.querySelector("[data-st-habit-toggle]");
+    habitToggle.closest("[data-st-habit-series]").hidden = false;
+    habitToggle.addEventListener("change", () => {
+        charts.score.setDatasetVisibility(1, habitToggle.checked);
+        charts.score.update("none");
+    });
     function build(nights) {
         Object.values(charts).forEach(ch => ch.destroy());
         const c = palette();
@@ -195,15 +206,25 @@
 
         const o2 = baseOptions(c);
         o2.scales.y.min = 0; o2.scales.y.max = 100; o2.scales.y.ticks.stepSize = 25;
-        o2.plugins.tooltip.callbacks = { title: titleFor(nights), label: (i) => tr("tipScore", i.raw) };
+        o2.plugins.tooltip.callbacks = {
+            title: (items) => tr("tipWakeDate", dayLong.format(nights[items[0].dataIndex].date)),
+            label: (i) => i.datasetIndex === 0
+                ? tr("tipScore", i.raw)
+                : tr("tipHabitScore", dayLong.format(nights[i.dataIndex].habitDate), i.raw)
+        };
+        const habitColor = getComputedStyle(root).getPropertyValue("--bs-link-color").trim();
         charts.score = new Chart(document.getElementById("st-chart-score"), {
             type: "line",
             data: { labels: labels(nights), datasets: [{
                 data: nights.map(n => n.score),
-                borderColor: c.bar, borderWidth: 2, tension: .3,
-                pointRadius: thin ? 0 : 4, pointHoverRadius: 6,
-                pointBackgroundColor: c.bar, pointBorderColor: c.surface, pointBorderWidth: 2,
-                fill: false
+                borderColor: c.bar, borderWidth: 2, tension: .25,
+                pointRadius: thin ? 2 : 4, pointHoverRadius: 6,
+                pointBackgroundColor: c.bar, pointBorderColor: c.surface, pointBorderWidth: 1
+            }, {
+                data: nights.map(n => n.previousHabitScore),
+                hidden: !habitToggle.checked, spanGaps: false, borderDash: [5, 4],
+                borderColor: habitColor, pointBackgroundColor: habitColor, borderWidth: 2, tension: .25,
+                pointRadius: thin ? 2 : 4, pointHoverRadius: 6, pointStyle: "rectRot"
             }] },
             options: o2
         });
@@ -239,7 +260,7 @@
     function writeTables(nights) {
         const rows = nights.map(n =>
             `<tr><th scope="row">${dayLong.format(n.date)}</th><td>${clock(n.bed)}</td><td>${clock(n.wake)}</td>` +
-            `<td>${hoursText(duration(n))}</td><td>${n.quality}/10</td><td>${n.score}/100</td></tr>`).join("");
+            `<td>${hoursText(duration(n))}</td><td>${n.quality}/10</td><td>${n.score}/100</td><td>${n.previousHabitScore === null ? "—" : n.previousHabitScore + "/100"}</td></tr>`).join("");
 
         let box = document.getElementById("st-chart-data");
         if (!box) {

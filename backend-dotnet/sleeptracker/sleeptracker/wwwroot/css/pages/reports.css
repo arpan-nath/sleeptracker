@@ -184,11 +184,11 @@ a.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, v
 .st-kpi__value small { margin-left: 2px; font-size: 1rem; font-weight: 600; color: var(--st-muted); letter-spacing: 0; }
 
 .st-report__grid {
-    display: grid; gap: 28px;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px;
     padding: 24px 0; border-block: 1px solid var(--bs-border-color);
 }
 @media (min-width: 768px) {
-    .st-report__grid { grid-template-columns: 5fr 7fr; }
+    .st-report__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 }
 .st-report__h3 { margin: 0 0 16px; font-size: 1rem; font-weight: 700; }
 
@@ -216,6 +216,24 @@ a.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, v
 .st-data__table { margin: 8px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .st-data__table caption { caption-side: top; padding-top: 0; color: var(--st-subtle); font-size: .85rem; }
 .st-data__table th[scope="row"] { font-weight: 500; }
+
+/* Liens habitudes → score (#55) : une ligne par habitude comparable, sans vert ni rouge (association, pas un verdict) */
+.st-habits { padding: 24px 0; border-bottom: 1px solid var(--bs-border-color); }
+.st-habits__list { display: grid; gap: 10px; margin: 0; }
+/* Mobile : habitude, écart et chiffres empilés ; dès 576 px, l'écart passe à droite de l'habitude */
+.st-habits__row {
+    display: grid; gap: 2px 16px;
+    padding: 12px 16px; border-radius: 12px; background: var(--st-soft);
+}
+.st-habits__label { font-weight: 600; }
+.st-habits__diff { font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-habits__figures { font-size: .875rem; color: var(--st-muted); font-variant-numeric: tabular-nums; }
+@media (min-width: 576px) {
+    .st-habits__row { grid-template-columns: 1fr auto; }
+    .st-habits__diff { text-align: right; }
+    .st-habits__figures { grid-column: 1 / -1; }
+}
+.st-habits__empty { margin: 0; color: var(--st-muted); max-width: 46rem; }
 
 /* Résumé et recommandations */
 .st-advice { padding-top: 24px; }
@@ -268,32 +286,3 @@ a.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, v
     .st-report__actions .btn { width: 100%; justify-content: center; }
     .st-dates { grid-template-columns: 1fr; }
 }
-
-.st-report-preview {
-    width: min(58rem, calc(100% - 1.5rem));
-    max-height: calc(100dvh - 1.5rem);
-    padding: 1rem;
-    color: var(--bs-body-color);
-    background: var(--bs-body-bg);
-    border: 1px solid var(--bs-border-color);
-    border-radius: 1rem;
-}
-.st-report-preview::backdrop { background: rgba(var(--bs-black-rgb), .5); }
-.st-report-preview__heading, .st-report-preview__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .5rem 1rem;
-}
-.st-report-preview__heading { justify-content: space-between; }
-.st-report-preview__heading h2 { margin: 0; font-size: 1.2rem; }
-.st-report-preview__status { margin: 1rem 0 .5rem; }
-.st-report-preview__frame {
-    width: 100%;
-    height: min(30rem, 62dvh);
-    margin-block: .75rem;
-    border: 1px solid var(--bs-border-color);
-    border-radius: .5rem;
-}
-.st-report-preview__actions { justify-content: flex-end; }
-.st-report-preview [hidden] { display: none; }

@@ -59,7 +59,7 @@
                 <p class="st-exp__progress">
                     @if (current.Status == ExperimentStatus.InProgress && current.NightsElapsed == 0)
                     {
-                        @Localizer["Starts tonight: first night on {0}.", DayLong(current.FirstNight)]
+                        @Localizer["First night counted: {0} (wake-up date).", DayLong(current.FirstNight)]
                     }
                     else if (current.Status == ExperimentStatus.InProgress)
                     {

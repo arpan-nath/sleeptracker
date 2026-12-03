@@ -19,6 +19,12 @@
   <data name="Habits" xml:space="preserve">
     <value>Hábitos</value>
   </data>
+  <data name="Sleep Log" xml:space="preserve">
+    <value>Diario de sueño</value>
+  </data>
+  <data name="Daily Habits" xml:space="preserve">
+    <value>Hábitos diarios</value>
+  </data>
   <data name="Reports" xml:space="preserve">
     <value>Informes</value>
   </data>
@@ -226,8 +232,8 @@
   <data name="Stopped" xml:space="preserve">
     <value>Detenido</value>
   </data>
-  <data name="Starts tonight: first night on {0}." xml:space="preserve">
-    <value>Empieza esta noche: primera noche el {0}.</value>
+  <data name="First night counted: {0} (wake-up date)." xml:space="preserve">
+    <value>Primera noche contabilizada al despertar el {0}.</value>
   </data>
   <data name="Night {0} of {1} · last night on {2}." xml:space="preserve">
     <value>Noche {0} de {1} · última noche el {2}.</value>
@@ -310,8 +316,8 @@
   <data name="Start" xml:space="preserve">
     <value>Empezar</value>
   </data>
-  <data name="Experiment started. Your first night counts from tonight." xml:space="preserve">
-    <value>Experimento iniciado. La primera noche cuenta desde esta noche.</value>
+  <data name="Experiment started." xml:space="preserve">
+    <value>Experimento iniciado.</value>
   </data>
   <data name="An experiment is already in progress. Stop it before starting another one." xml:space="preserve">
     <value>Ya hay un experimento en curso. Detenlo antes de empezar otro.</value>
@@ -787,6 +793,84 @@
   <data name="It does not count in your Sleep Score." xml:space="preserve">
     <value>No cuenta en su puntuación de sueño.</value>
   </data>
+  <data name="Habits and your score" xml:space="preserve">
+    <value>Sus hábitos y su puntuación</value>
+  </data>
+  <data name="Last {0} days" xml:space="preserve">
+    <value>Últimos {0} días</value>
+  </data>
+  <data name="Caffeine after {0}" xml:space="preserve">
+    <value>Cafeína después de las {0}</value>
+  </data>
+  <data name="Alcohol (1 drink or more)" xml:space="preserve">
+    <value>Alcohol (1 bebida o más)</value>
+  </data>
+  <data name="Screens {0} min or more before bed" xml:space="preserve">
+    <value>Pantallas {0} min o más antes de dormir</value>
+  </data>
+  <data name="Exercise {0} min or more" xml:space="preserve">
+    <value>Ejercicio {0} min o más</value>
+  </data>
+  <data name="Stress {0}/10 or more" xml:space="preserve">
+    <value>Estrés de {0}/10 o más</value>
+  </data>
+  <data name="Nap over {0} min" xml:space="preserve">
+    <value>Siesta de más de {0} min</value>
+  </data>
+  <data name="After days marked “{0}”, your average Sleep Score is {1}/100, {2} points higher than after other days ({3}/100)." xml:space="preserve">
+    <value>Después de los días marcados «{0}», su puntuación de sueño media es de {1}/100, {2} puntos más que después de los demás días ({3}/100).</value>
+  </data>
+  <data name="After days marked “{0}”, your average Sleep Score is {1}/100, {2} points lower than after other days ({3}/100)." xml:space="preserve">
+    <value>Después de los días marcados «{0}», su puntuación de sueño media es de {1}/100, {2} puntos menos que después de los demás días ({3}/100).</value>
+  </data>
+  <data name="None of the compared habits goes with a difference of {0} points or more in your average Sleep Score." xml:space="preserve">
+    <value>Ninguno de los hábitos comparados va acompañado de una diferencia de {0} puntos o más en su puntuación de sueño media.</value>
+  </data>
+  <data name="This is an association observed in your own entries, not a cause or a medical diagnosis." xml:space="preserve">
+    <value>Se trata de una asociación observada en sus propios registros, no de una causa ni de un diagnóstico médico.</value>
+  </data>
+  <data name="{0} points higher" xml:space="preserve">
+    <value>{0} puntos más</value>
+  </data>
+  <data name="{0} points lower" xml:space="preserve">
+    <value>{0} puntos menos</value>
+  </data>
+  <data name="No clear difference" xml:space="preserve">
+    <value>Sin diferencia clara</value>
+  </data>
+  <data name="With this habit" xml:space="preserve">
+    <value>Con este hábito</value>
+  </data>
+  <data name="Without" xml:space="preserve">
+    <value>Sin él</value>
+  </data>
+  <data name="Not enough nights to compare yet" xml:space="preserve">
+    <value>Todavía no hay suficientes noches para comparar</value>
+  </data>
+  <data name="To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each preceded by a habits day." xml:space="preserve">
+    <value>Para comparar un hábito, se necesitan al menos {0} noches con él y {0} sin él en los últimos {1} días, cada una precedida de un día de hábitos.</value>
+  </data>
+  <data name="Nights with a habits day: {0}." xml:space="preserve">
+    <value>Noches con un día de hábitos: {0}.</value>
+  </data>
+  <data name="{0} with · {1} without" xml:space="preserve">
+    <value>{0} con · {1} sin</value>
+  </data>
+  <data name="Each habits day is compared with the Sleep Score of the night that follows it, dated the next day." xml:space="preserve">
+    <value>Cada día de hábitos se compara con la puntuación de sueño de la noche siguiente, con fecha del día después.</value>
+  </data>
+  <data name="With this habit {0}/100 ({1}) · without {2}/100 ({3})" xml:space="preserve">
+    <value>Con este hábito {0}/100 ({1}) · sin él {2}/100 ({3})</value>
+  </data>
+  <data name="Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day." xml:space="preserve">
+    <value>No hay suficientes noches en este periodo para comparar un hábito: se necesitan al menos {0} noches con él y {0} sin él, cada una precedida de un día de hábitos.</value>
+  </data>
+  <data name="Worded by AI from your averages only." xml:space="preserve">
+    <value>Redactado por la IA solo a partir de sus promedios.</value>
+  </data>
+  <data name="Demo text: no AI provider is configured yet." xml:space="preserve">
+    <value>Texto de demostración: todavía no hay ningún proveedor de IA configurado.</value>
+  </data>
   <data name="{0} day" xml:space="preserve">
     <value>{0} día</value>
   </data>
@@ -1131,6 +1215,9 @@
   </data>
   <data name="Show the data" xml:space="preserve">
     <value>Mostrar los datos</value>
+  </data>
+  <data name="Hide the data" xml:space="preserve">
+    <value>Ocultar los datos</value>
   </data>
   <data name="Sleep Score" xml:space="preserve">
     <value>Puntuación de sueño</value>
@@ -1599,9 +1686,6 @@
   </data>
   <data name="The report is being sent to {0}. It should arrive in a few minutes." xml:space="preserve">
     <value>El informe se está enviando a {0}. Debería llegar en unos minutos.</value>
-  </data>
-  <data name="Sending by email is not available at the moment. Download the PDF instead." xml:space="preserve">
-    <value>El envío por correo no está disponible en este momento. Descargue el PDF en su lugar.</value>
   </data>
   <data name="Send by email" xml:space="preserve">
     <value>Enviar por correo</value>
@@ -2163,7 +2247,8 @@
   <data name="Emails" xml:space="preserve"><value>Correos</value></data>
   <data name="Receives your email address and the message, only for the emails you ask for." xml:space="preserve"><value>Recibe su correo electrónico y el mensaje, solo para los correos que pide.</value></data>
   <data name="AI provider" xml:space="preserve"><value>Proveedor de IA</value></data>
-  <data name="To write a report's text, it receives only the report's aggregated figures: averages, dates, times, durations and scores. Never your name, your email, your notes or your identifier. The provider is enabled in the app's configuration, for example a model served by Ollama. When none is enabled, nothing is sent: depending on the configuration, the report uses a sample text in development, or cannot be generated." xml:space="preserve"><value>Para redactar el texto de un informe, recibe solo las cifras agregadas del informe: promedios, fechas, horas, duraciones y puntuaciones. Nunca su nombre, su correo, sus notas ni su identificador. El proveedor se activa en la configuración de la aplicación, por ejemplo un modelo servido por Ollama. Si no hay ninguno activado, no se envía nada: según la configuración, el informe usa un texto de demostración en desarrollo, o no puede generarse.</value></data>
+  <data name="Reports and habit links" xml:space="preserve"><value>Informes y vínculos de hábitos</value></data>
+  <data name="To write a report's text or summarize the links between your habits and your score, it receives only aggregated figures: averages, counts, scores and, for reports, period dates, times and durations. Never your name, your email, your notes or your identifier. The provider is enabled in the app's configuration, for example a model served by Ollama. When none is enabled, nothing is sent: depending on the configuration, reports use a sample text in development or cannot be generated, and habit links keep a text written without AI." xml:space="preserve"><value>Para redactar el texto de un informe o formular los vínculos entre sus hábitos y su puntuación, recibe solo cifras agregadas: promedios, número de noches, puntuaciones y, para los informes, fechas del período, horas y duraciones. Nunca su nombre, su correo, sus notas ni su identificador. El proveedor se activa en la configuración de la aplicación, por ejemplo un modelo servido por Ollama. Si no hay ninguno activado, no se envía nada: según la configuración, los informes usan un texto de demostración en desarrollo o no pueden generarse, y los vínculos de hábitos conservan un texto redactado sin IA.</value></data>
   <data name="Session" xml:space="preserve"><value>Sesión</value></data>
   <data name="Keeps you signed in." xml:space="preserve"><value>Mantiene su sesión iniciada.</value></data>
   <data name="Trusted device" xml:space="preserve"><value>Dispositivo de confianza</value></data>
@@ -2341,9 +2426,69 @@
   <data name="Remove {0}" xml:space="preserve"><value>Quitar {0}</value></data>
   <data name="Your other browser sessions will end. This session will stay signed in." xml:space="preserve"><value>Se cerrarán tus otras sesiones del navegador. Seguirás conectado en esta sesión.</value></data>
   <data name="It will keep access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Esta cuenta conservará el acceso al espacio de usuario (seguimiento del sueño, informes y créditos).</value></data>
-  <data name="Preview PDF" xml:space="preserve"><value>Vista previa del PDF</value></data>
-  <data name="Close preview" xml:space="preserve"><value>Cerrar vista previa</value></data>
   <data name="Open PDF in a new tab" xml:space="preserve"><value>Abrir el PDF en otra pestaña</value></data>
-  <data name="The report is no longer available. Refresh your reports or generate it again." xml:space="preserve"><value>El informe ya no está disponible. Actualiza tus informes o vuelve a generarlo.</value></data>
   <data name="Time zone for this entry: {0}" xml:space="preserve"><value>Zona horaria de este registro: {0}</value></data>
+  <data name="Sending by email is not available at the moment. You can still open the PDF." xml:space="preserve">
+    <value>El envío por correo no está disponible por el momento. Aún puedes abrir el PDF.</value>
+  </data>
+  <data name="your average Habit Score and how your habits relate to the following night;" xml:space="preserve">
+    <value>tu puntuación media de hábitos y cómo se relacionan con la noche siguiente;</value>
+  </data>
+  <data name="Habits and the following night" xml:space="preserve">
+    <value>Tus hábitos y la noche siguiente</value>
+  </data>
+  <data name="The comparison uses your Sleep Score the following night." xml:space="preserve">
+    <value>La comparación se basa en tu puntuación de sueño de la noche siguiente.</value>
+  </data>
+  <data name="No Habit Score is available for this period." xml:space="preserve">
+    <value>No hay puntuación de hábitos para este período.</value>
+  </data>
+  <data name="Average Habit Score: {0}/100 from 1 logged day." xml:space="preserve">
+    <value>Puntuación media de hábitos de {0}/100 en 1 día registrado.</value>
+  </data>
+  <data name="Average Habit Score: {0}/100 from {1} logged days." xml:space="preserve">
+    <value>Puntuación media de hábitos de {0}/100 en {1} días registrados.</value>
+  </data>
+  <data name="Try avoiding caffeine after {0} for a few days, then compare your Sleep Scores in SleepTrack." xml:space="preserve">
+    <value>Prueba a evitar la cafeína después de las {0} durante unos días y compara tus puntuaciones de sueño en SleepTrack.</value>
+  </data>
+  <data name="Try a few days without alcohol, then compare your Sleep Scores in SleepTrack." xml:space="preserve">
+    <value>Prueba a pasar unos días sin alcohol y compara tus puntuaciones de sueño en SleepTrack.</value>
+  </data>
+  <data name="Try keeping screen time before bed below {0} minutes for a few days, then compare your Sleep Scores in SleepTrack." xml:space="preserve">
+    <value>Prueba a usar pantallas menos de {0} minutos antes de acostarte durante unos días y compara tus puntuaciones de sueño en SleepTrack.</value>
+  </data>
+  <data name="Aim for consistent bedtimes and wake-up times." xml:space="preserve">
+    <value>Procura acostarte y levantarte a horas regulares.</value>
+  </data>
+  <data name="Leave enough time in bed to meet your sleep goal." xml:space="preserve">
+    <value>Reserva suficiente tiempo en la cama para alcanzar tu objetivo de sueño.</value>
+  </data>
+  <data name="Make your bedroom comfortable." xml:space="preserve">
+    <value>Prepara una habitación cómoda.</value>
+  </data>
+  <data name="Keep your bedroom quiet, dark and comfortable." xml:space="preserve">
+    <value>Mantén tu habitación tranquila, oscura y cómoda.</value>
+  </data>
+  <data name="Previous day's Habit Score" xml:space="preserve">
+    <value>Puntuación de hábitos del día anterior</value>
+  </data>
+  <data name="Scores out of 100 by wake-up date." xml:space="preserve">
+    <value>Puntuaciones sobre 100 por fecha de despertar.</value>
+  </data>
+  <data name="Scores by wake-up date, last {0} days" xml:space="preserve">
+    <value>Puntuaciones por fecha de despertar, últimos {0} días</value>
+  </data>
+  <data name="Wake-up date" xml:space="preserve">
+    <value>Fecha de despertar</value>
+  </data>
+  <data name="Night ending on {0}" xml:space="preserve">
+    <value>Noche que termina el {0}</value>
+  </data>
+  <data name="Sleep Score: {0}/100" xml:space="preserve">
+    <value>Puntuación de sueño de {0}/100</value>
+  </data>
+  <data name="{0} · Habit Score: {1}/100" xml:space="preserve">
+    <value>{0} · Puntuación de hábitos de {1}/100</value>
+  </data>
 </root>

@@ -1,6 +1,7 @@
 // Services/Reports/Ai/DemoAiReportWriter.cs — texte de démonstration, sans IA, en développement et dans les tests
 // seulement (fournisseur d'IA à décider, issue #51). Déterministe : il reformule les chiffres du rapport et classe
-// les trois composantes de la plus faible à la plus forte. Le rapport l'indique (« Texte de démonstration »).
+// les trois composantes de la plus faible à la plus forte.
+// Le rapport l'indique (« Texte de démonstration »).
 using Microsoft.Extensions.Localization;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Models.ViewModels.Tracking;

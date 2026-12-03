@@ -26,6 +26,7 @@
     var hasData = Model.TotalNights > 0;
     var hasPeriodNights = Model.Summary.Nights > 0;
     var latest = Model.LatestScore;
+    var hasHabitScores = Model.ScoreTrend.Any(point => point.HabitScore is not null);
     var target = Duration(Model.TargetSleepMinutes);
 
     var hasHabits = Routes.Exists("Habits");
@@ -48,8 +49,14 @@
             date = IsoDate(n.Date),
             bed = n.BedtimeMinutes,
             wake = n.WakeTimeMinutes,
-            sleep = n.ActualSleepMinutes,
-            score = n.TotalScore
+            sleep = n.ActualSleepMinutes
+        }),
+        scoreTrend = Model.ScoreTrend.Select(point => new
+        {
+            date = IsoDate(point.Date),
+            score = point.SleepScore,
+            habitDate = IsoDate(point.HabitDate),
+            habitScore = point.HabitScore
         })
     });
     var text = JsonSerializer.Serialize(new
@@ -58,12 +65,26 @@
         hours = Localizer["{0} h"].Value,
         hoursMinutes = Localizer["{0} h {1:00}"].Value.Replace("{1:00}", "{1}"),
         tipDuration = Localizer["{0} of sleep"].Value,
-        tipScore = Localizer["Score: {0}/100"].Value,
+        tipSleepScore = Localizer["Sleep Score: {0}/100"].Value,
+        tipHabitScore = Localizer["{0} · Habit Score: {1}/100"].Value,
+        tipWakeDate = Localizer["Night ending on {0}"].Value,
         tipRoutine = Localizer["Bedtime {0} · Wake-up {1}"].Value,
         updatedAt = Localizer["Score updated at {0}."].Value,
         // Chargé à la volée si la première nuit arrive en direct (état vide sans graphiques)
         chartJs = ChartJsUrl
     });
+
+    void RenderChartDataToggle(string chartId)
+    {
+        <div class="st-chart-pair__actions mt-auto pt-3">
+            <button class="btn btn-st-ghost" type="button" id="@(chartId + "-toggle")"
+                    aria-controls="@(chartId + "-data")" aria-describedby="@(chartId + "-title")"
+                    aria-expanded="false" data-st-chart-table-toggle>
+                <span class="st-chart-pair__show">@Localizer["Show the data"]</span>
+                <span class="st-chart-pair__hide">@Localizer["Hide the data"]</span>
+            </button>
+        </div>
+    }
 }
 
 @section Styles {
@@ -215,7 +236,7 @@
             </div>
         </section>
 
-        <div class="st-grid st-grid--4-8">
+        <div class="st-grid st-grid--4-8 st-chart-pair" data-st-chart-pair>
             @* ===================== DERNIER SCORE ===================== *@
             <section class="st-card st-score" aria-labelledby="st-score-title" data-st-latest
                      data-st-date="@(latest is null ? null : IsoDate(latest.Date))">
@@ -287,32 +308,38 @@
                                 aria-label="@Localizer["Actual sleep time per night, in hours, compared with your goal of {0}.", target]"></canvas>
                     </div>
                     <p class="st-card__note">@Localizer["Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening."]</p>
-                    <details class="st-data">
-                        <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive" data-st-scroll>
-                            <table class="table table-sm st-data__table">
-                                <caption>@Localizer["Actual sleep time, last {0} days", Model.Period]</caption>
-                                <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Actual sleep time"]</th></tr></thead>
-                                <tbody>
-                                    @foreach (var night in Model.Nights)
-                                    {
-                                        <tr data-st-row="@IsoDate(night.Date)"><th scope="row">@DayLong(night.Date)</th><td>@Duration(night.ActualSleepMinutes)</td></tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </details>
+                    RenderChartDataToggle("st-duration");
                 }
                 else
                 {
                     <p class="st-card__note">@Localizer["No night in the last {0} days.", Model.Period]</p>
                 }
             </section>
+            @if (hasPeriodNights)
+            {
+                <details class="st-card st-data st-chart-pair__table" id="st-duration-data"
+                         aria-labelledby="st-duration-data-title" data-st-paged-table>
+                    <summary id="st-duration-data-title">@Localizer["Sleep duration"]</summary>
+                    <partial name="_TablePagination" />
+                    <div class="table-responsive" data-st-scroll>
+                        <table class="table table-sm st-data__table">
+                            <caption>@Localizer["Actual sleep time, last {0} days", Model.Period]</caption>
+                            <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Actual sleep time"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var night in Model.Nights)
+                                {
+                                    <tr data-st-row="@IsoDate(night.Date)"><th scope="row">@DayLong(night.Date)</th><td>@Duration(night.ActualSleepMinutes)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            }
         </div>
 
         @if (hasPeriodNights)
         {
-            <div class="st-grid st-grid--6-6">
+            <div class="st-grid st-grid--6-6 st-chart-pair" data-st-chart-pair>
                 @* ===================== ÉVOLUTION DU SCORE ===================== *@
                 <section class="st-card st-chart-card" aria-labelledby="st-trend-title">
                     <div class="st-card__head">
@@ -322,28 +349,55 @@
                             <span class="st-chip">@Localizer["Average: {0}/100", average]</span>
                         }
                     </div>
-                    <div class="st-chart">
-                        <canvas id="st-chart-score" role="img" aria-label="@Localizer["Sleep Score per night, out of 100."]"></canvas>
+                    <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 mb-2 small">
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <span class="st-score-key" aria-hidden="true"></span>@Localizer["Sleep Score"]
+                        </span>
+                        @if (hasHabitScores)
+                        {
+                            <div data-st-habit-series hidden>
+                                <label class="d-inline-flex flex-wrap align-items-center gap-2">
+                                    <input class="form-check-input st-score-toggle mt-0" type="checkbox" checked
+                                           aria-controls="st-chart-score" data-st-habit-toggle />
+                                    <span class="st-score-key st-score-key--habit" aria-hidden="true"></span>
+                                    <span>@Localizer["Previous day's Habit Score"]</span>
+                                </label>
+                            </div>
+                        }
                     </div>
-                    <details class="st-data">
-                        <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive" data-st-scroll>
-                            <table class="table table-sm st-data__table">
-                                <caption>@Localizer["Sleep Score, last {0} days", Model.Period]</caption>
-                                <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Night score"]</th></tr></thead>
-                                <tbody>
-                                    @foreach (var night in Model.Nights)
-                                    {
-                                        <tr data-st-row="@IsoDate(night.Date)">
-                                            <th scope="row">@DayLong(night.Date)</th>
-                                            <td>@(night.TotalScore is { } score ? $"{score}/100" : Localizer["Not calculated yet"].Value)</td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </details>
+                    <div class="st-chart">
+                        <canvas id="st-chart-score" role="img" aria-label="@Localizer["Scores out of 100 by wake-up date."]"></canvas>
+                    </div>
+                    @{ RenderChartDataToggle("st-trend"); }
                 </section>
+
+                <details class="st-card st-data st-chart-pair__table" id="st-trend-data"
+                         aria-labelledby="st-trend-data-title" data-st-paged-table>
+                    <summary id="st-trend-data-title">@Localizer["Score trend"]</summary>
+                    <partial name="_TablePagination" />
+                    <div class="table-responsive" data-st-scroll>
+                        <table class="table table-sm st-data__table">
+                            <caption>@Localizer["Scores by wake-up date, last {0} days", Model.Period]</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@Localizer["Wake-up date"]</th>
+                                    <th scope="col">@Localizer["Sleep Score"]</th>
+                                    <th scope="col">@Localizer["Previous day's Habit Score"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var point in Model.ScoreTrend)
+                                {
+                                    <tr data-st-row="@IsoDate(point.Date)">
+                                        <th scope="row">@DayLong(point.Date)</th>
+                                        <td>@(point.SleepScore is { } sleepScore ? $"{sleepScore}/100" : "—")</td>
+                                        <td>@(point.HabitScore is { } habitScore ? $"{habitScore}/100" : "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
 
                 @* ===================== RÉGULARITÉ ===================== *@
                 <section class="st-card st-chart-card" aria-labelledby="st-routine-title">
@@ -356,22 +410,26 @@
                         <canvas id="st-chart-routine" role="img" aria-label="@Localizer["Bedtime and wake-up time of each night."]"></canvas>
                     </div>
                     <p class="st-card__note">@Localizer["Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine."]</p>
-                    <details class="st-data">
-                        <summary>@Localizer["Show the data"]</summary>
-                        <div class="table-responsive" data-st-scroll>
-                            <table class="table table-sm st-data__table">
-                                <caption>@Localizer["Bedtime and wake-up times, last {0} days", Model.Period]</caption>
-                                <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Bedtime"]</th><th scope="col">@Localizer["Wake-up time"]</th></tr></thead>
-                                <tbody>
-                                    @foreach (var night in Model.Nights)
-                                    {
-                                        <tr data-st-row="@IsoDate(night.Date)"><th scope="row">@DayLong(night.Date)</th><td>@Clock(night.Bedtime)</td><td>@Clock(night.WakeTime)</td></tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </details>
+                    @{ RenderChartDataToggle("st-routine"); }
                 </section>
+
+                <details class="st-card st-data st-chart-pair__table" id="st-routine-data"
+                         aria-labelledby="st-routine-data-title" data-st-paged-table>
+                    <summary id="st-routine-data-title">@Localizer["Bedtime and wake-up times"]</summary>
+                    <partial name="_TablePagination" />
+                    <div class="table-responsive" data-st-scroll>
+                        <table class="table table-sm st-data__table">
+                            <caption>@Localizer["Bedtime and wake-up times, last {0} days", Model.Period]</caption>
+                            <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Bedtime"]</th><th scope="col">@Localizer["Wake-up time"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var night in Model.Nights)
+                                {
+                                    <tr data-st-row="@IsoDate(night.Date)"><th scope="row">@DayLong(night.Date)</th><td>@Clock(night.Bedtime)</td><td>@Clock(night.WakeTime)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
             </div>
         }
 
@@ -537,6 +595,7 @@
     {
         <script src="@ChartJsUrl" crossorigin="anonymous"></script>
     }
+    <script src="~/js/table-pagination.js" asp-append-version="true"></script>
     <script src="~/js/pages/dashboard.js" asp-append-version="true"></script>
     <partial name="_ScoreLive"/>
 }

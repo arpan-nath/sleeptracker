@@ -15,6 +15,8 @@ public sealed record ReportPdfModel
     public required string NightsTitle { get; init; }
     public required IReadOnlyList<string> NightHeaders { get; init; }
     public required IReadOnlyList<IReadOnlyList<string>> NightRows { get; init; }
+    /// <summary>Liens habitudes → score (#55) ; null pour un rapport sans ces chiffres.</summary>
+    public ReportPdfHabits? Habits { get; init; }
     public required string AdviceTitle { get; init; }
     public required string AdviceSource { get; init; }
     public required string Summary { get; init; }
@@ -30,3 +32,9 @@ public sealed record ReportPdfKpi(string Label, string Value);
 public sealed record ReportPdfPart(string Label, string Value, decimal? Ratio, string? Detail);
 
 public sealed record ReportPdfAdvice(string Title, string Text);
+
+/// <param name="Empty">Phrase affichée à la place des lignes quand aucune habitude n'est comparable.</param>
+/// <param name="Note">Rappel de la convention de date et de l'association (pas une cause).</param>
+public sealed record ReportPdfHabits(string Title, string? Score, IReadOnlyList<ReportPdfHabitRow> Rows, string? Empty, string Note, string? Suggestion);
+
+public sealed record ReportPdfHabitRow(string Label, string Difference, string Figures);

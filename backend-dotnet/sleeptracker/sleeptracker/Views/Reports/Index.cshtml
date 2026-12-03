@@ -3,9 +3,11 @@
    Le graphique (Chart.js) lit ses données dans #st-report-data et a aussi son tableau de données. *@
 @using System.Globalization
 @using System.Text.Json
+@using sleeptracker.DTOs.Habits
 @using sleeptracker.DTOs.Reports
 @using sleeptracker.Models.ViewModels.Reports
 @using sleeptracker.Models.ViewModels.Tracking
+@using sleeptracker.Services.Habits
 @using sleeptracker.Services.Reports
 @using sleeptracker.Services.Scoring
 @model ReportsViewModel
@@ -15,14 +17,7 @@
     var page = Model.Page;
     var report = page.Selected;
     var scores = report?.Scores;
-    var previewId = Model.PreviewId;
-    var previewReady = Model.PreviewReady == true;
-    var previewPending = Model.PreviewReady == false;
-    var previewUnavailable = previewId is not null && Model.PreviewReady is null;
-    var previewError = Localizer["The report is no longer available. Refresh your reports or generate it again."].Value;
-    var previewStatus = previewPending ? Localizer["Being generated…"].Value : previewUnavailable ? previewError : "";
-    var previewUrl = previewReady ? Url.Action("Preview", new { id = previewId }) : null;
-    var downloadUrl = previewReady ? Url.Action("Download", new { id = previewId }) : null;
+    var pendingRequestId = Model.PendingRequestId;
 
     string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     string Short(DateOnly date) => date.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
@@ -57,11 +52,7 @@
         locale = CultureInfo.CurrentUICulture.Name,
         hubUrl = Url.Content("~/hubs/score"),
         pending,
-        previewId,
-        previewStatusUrl = previewPending ? Url.Action("PreviewStatus", new { id = previewId }) : null,
-        previewReadyUrl = previewPending ? Url.Action("Index", new { previewId }) : null,
-        reportReadyUrl = previewPending ? Url.Action("Index", new { id = previewId }) : null,
-        previewError,
+        requestStatusUrl = pendingRequestId is { } requested ? Url.Action("PreviewStatus", new { id = requested }) : null,
         maxDays = ReportOptions.MaxRangeDays,
         oneNight = Localizer["Up to 1 night will be analysed."].Value,
         nights = Localizer["Up to {0} nights will be analysed."].Value,
@@ -100,13 +91,14 @@
     @{
         var statusText = Model.Status switch
         {
-            "queued" when previewPending => Localizer["Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready."].Value,
+            _ when pendingRequestId is not null => Localizer["Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready."].Value,
             "emailed" => Localizer["The report is being sent to {0}. It should arrive in a few minutes.", page.MaskedEmail ?? ""].Value,
-            "email-unavailable" => Localizer["Sending by email is not available at the moment. Download the PDF instead."].Value,
-            _ => previewUnavailable ? previewError : null
+            "email-unavailable" => Localizer["Sending by email is not available at the moment. You can still open the PDF."].Value,
+            "request-failed" => Localizer["The report could not be generated. No credit was used. Please try again."].Value,
+            _ => null
         };
     }
-    <p class="st-status @(Model.Status == "email-unavailable" || previewUnavailable ? "st-status--error" : null)" role="status" data-st-report-live hidden="@(statusText is null)">@statusText</p>
+    <p class="st-status @(Model.Status is "email-unavailable" or "request-failed" ? "st-status--error" : null)" role="status" data-st-report-live hidden="@(statusText is null)">@statusText</p>
 
     <div class="st-reports__layout">
         <div class="st-reports__side">
@@ -202,7 +194,7 @@
                                         <span class="st-history__range">@range</span>
                                         <span class="st-history__meta">
                                             @Localizer["Being generated…"]
-                                            <a class="st-link" asp-action="Index" asp-route-previewId="@(item.Id == previewId ? previewId : null)">@Localizer["Refresh"]</a>
+                                            <a class="st-link" asp-action="Index" asp-route-requestId="@item.Id">@Localizer["Refresh"]</a>
                                         </span>
                                     </div>
                                 }
@@ -237,6 +229,7 @@
                     <li>@Localizer["your average Sleep Score, duration and quality over the period;"]</li>
                     <li>@Localizer["the breakdown of the score: duration, quality and routine;"]</li>
                     <li>@Localizer["your score night by night;"]</li>
+                    <li>@Localizer["your average Habit Score and how your habits relate to the following night;"]</li>
                     <li>@Localizer["a summary and recommendations written from these figures;"]</li>
                     <li>@Localizer["a PDF to download."]</li>
                 </ul>
@@ -253,17 +246,13 @@
                         <p class="st-report__meta">@Localizer["Nights analysed: {0} · generated on {1}", scores.Nights, ReportText.LongDate(Localizer, report.CreatedAt)]</p>
                     </div>
                     <div class="st-report__actions">
-                        <a class="btn btn-st-ghost" asp-action="Preview" asp-route-id="@report.Id"
-                           target="_blank" rel="noopener" data-st-open-report-preview
-                           data-st-download-url="@Url.Action("Download", new { id = report.Id })">
-                            @Localizer["Preview PDF"]
-                        </a>
-                        <a class="btn btn-st" asp-action="Download" asp-route-id="@report.Id">
+                        <a class="btn btn-st" asp-route="ReportPdf" asp-route-id="@report.Id"
+                           asp-route-fileName="@ReportText.FileName(scores.Start, scores.End)" target="_blank" rel="noopener">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6" />
                             </svg>
-                            @Localizer["Download the PDF"]
+                            @Localizer["Open PDF in a new tab"]
                         </a>
                         @if (page.EmailAvailable)
                         {
@@ -331,35 +320,91 @@
                         <div class="st-chart">
                             <canvas id="st-chart-report" role="img" aria-label="@Localizer["Sleep Score per night, out of 100."]"></canvas>
                         </div>
-                        <details class="st-data">
-                            <summary>@Localizer["Show the data"]</summary>
-                            <div class="table-responsive">
-                                <table class="table table-sm st-data__table">
-                                    <caption>@Localizer["Night by night"]</caption>
-                                    <thead>
-                                    <tr>
-                                        <th scope="col">@Localizer["Night"]</th>
-                                        <th scope="col" class="text-end">@Localizer["Actual sleep time"]</th>
-                                        <th scope="col" class="text-end">@Localizer["Quality"]</th>
-                                        <th scope="col" class="text-end">@Localizer["Score"]</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    @foreach (var night in scores.NightList)
-                                    {
-                                        <tr>
-                                            <th scope="row">@Day(night.Date)</th>
-                                            <td class="text-end">@Duration(night.SleepMinutes)</td>
-                                            <td class="text-end">@night.QualityRating/10</td>
-                                            <td class="text-end">@(night.Score is { } s ? $"{s}/100" : Localizer["Not calculated yet"].Value)</td>
-                                        </tr>
-                                    }
-                                    </tbody>
-                                </table>
-                            </div>
-                        </details>
                     </section>
                 </div>
+
+                <details class="st-data" data-st-paged-table>
+                    <summary>@Localizer["Show the data"]</summary>
+                    <partial name="_TablePagination" />
+                    <div class="table-responsive">
+                        <table class="table table-sm st-data__table">
+                            <caption>@Localizer["Night by night"]</caption>
+                            <thead>
+                            <tr>
+                                <th scope="col">@Localizer["Night"]</th>
+                                <th scope="col" class="text-end">@Localizer["Actual sleep time"]</th>
+                                <th scope="col" class="text-end">@Localizer["Quality"]</th>
+                                <th scope="col" class="text-end">@Localizer["Sleep Score"]</th>
+                                @if (scores.Version >= ReportScoresDto.NightlyHabitScoresVersion)
+                                {
+                                    <th scope="col" class="text-end">@Localizer["Previous day's Habit Score"]</th>
+                                }
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var night in scores.NightList)
+                            {
+                                <tr>
+                                    <th scope="row">@Day(night.Date)</th>
+                                    <td class="text-end">@Duration(night.SleepMinutes)</td>
+                                    <td class="text-end">@night.QualityRating/10</td>
+                                    <td class="text-end">@(night.Score is { } s ? $"{s}/100" : Localizer["Not calculated yet"].Value)</td>
+                                    @if (scores.Version >= ReportScoresDto.NightlyHabitScoresVersion)
+                                    {
+                                        <td class="text-end">@(night.PreviousHabitScore is { } habit ? $"{habit}/100" : "—")</td>
+                                    }
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+
+                @if (scores.HabitLinks is { } habitLinks)
+                {
+                    var comparableHabits = habitLinks.Habits.Where(h => h.Status != HabitLinkStatus.Insufficient).ToList();
+                    <section class="st-habits" aria-labelledby="st-habits-title">
+                        <h3 class="st-report__h3" id="st-habits-title">@Localizer["Habits and the following night"]</h3>
+                        @if (ReportText.HabitScore(Localizer, scores.HabitScore) is { } habitScore)
+                        {
+                            <p class="mb-2 fw-semibold">@habitScore</p>
+                        }
+                        <p class="st-card__note mt-0 mb-2">
+                            @Localizer["The comparison uses your Sleep Score the following night."]
+                            @Localizer[HabitLinksText.AssociationNoticeKey]
+                        </p>
+                        @if (comparableHabits.Count > 0)
+                        {
+                            <ul class="st-habits__list list-unstyled" role="list">
+                                @foreach (var link in comparableHabits)
+                                {
+                                    <li class="st-habits__row">
+                                        <span class="st-habits__label">@HabitLinksText.Label(Localizer, link)</span>
+                                        <span class="st-habits__diff">
+                                            @(link.Status switch
+                                            {
+                                                HabitLinkStatus.Higher => Localizer["{0} points higher", HabitLinksText.Points(link.Difference)],
+                                                HabitLinkStatus.Lower => Localizer["{0} points lower", HabitLinksText.Points(link.Difference)],
+                                                _ => Localizer["No clear difference"]
+                                            })
+                                        </span>
+                                        <span class="st-habits__figures">@Localizer["With this habit {0}/100 ({1}) · without {2}/100 ({3})",
+                                            HabitLinksText.Score(link.AverageWith), Nights(link.NightsWith),
+                                            HabitLinksText.Score(link.AverageWithout), Nights(link.NightsWithout)]</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="st-habits__empty">@Localizer["Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day.", habitLinks.MinimumNightsPerSide]</p>
+                        }
+                        @if (ReportText.HabitSuggestion(Localizer, habitLinks) is { } suggestion)
+                        {
+                            <p class="mb-0 mt-2">@suggestion</p>
+                        }
+                    </section>
+                }
 
                 <section class="st-advice" aria-labelledby="st-advice-title">
                     <div class="st-advice__head">
@@ -378,25 +423,6 @@
             </article>
         }
     </div>
-    <dialog class="st-report-preview" aria-labelledby="st-report-preview-title" data-st-report-preview>
-        <div class="st-report-preview__heading">
-            <h2 id="st-report-preview-title">@Localizer["Preview PDF"]</h2>
-            <form method="dialog">
-                <button class="btn btn-st-ghost" autofocus>@Localizer["Close preview"]</button>
-            </form>
-        </div>
-        <p class="st-report-preview__status" role="status" data-st-preview-status hidden="@(previewStatus.Length == 0)">@previewStatus</p>
-        <iframe class="st-report-preview__frame" data-st-preview-frame src="@previewUrl" title="@Localizer["Preview PDF"]" tabindex="-1"
-                hidden="@(!previewReady)"></iframe>
-        <div class="st-report-preview__actions" data-st-preview-actions hidden="@(!previewReady)">
-            <a class="btn btn-st-ghost" href="@previewUrl" target="_blank" rel="noopener" data-st-preview-pdf>@Localizer["Open PDF in a new tab"]</a>
-            <a class="btn btn-st" href="@downloadUrl" data-st-preview-download>@Localizer["Download the PDF"]</a>
-        </div>
-        @if (previewPending)
-        {
-            <a class="st-link" asp-action="Index" asp-route-previewId="@previewId" data-st-preview-refresh>@Localizer["Refresh"]</a>
-        }
-    </dialog>
 </div>
 @section Scripts {
     <script type="application/json" id="st-reports-text">@Html.Raw(text)</script>
@@ -405,9 +431,10 @@
         <script type="application/json" id="st-report-data">@Html.Raw(chartData)</script>
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
     }
-    @if (pending > 0)
+    @if (pending > 0 && pendingRequestId is null)
     {
         <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js" crossorigin="anonymous"></script>
     }
+    <script src="~/js/table-pagination.js" asp-append-version="true"></script>
     <script src="~/js/pages/reports.js" asp-append-version="true"></script>
 }
