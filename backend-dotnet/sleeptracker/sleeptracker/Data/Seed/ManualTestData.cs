@@ -52,11 +52,11 @@ public static class ManualTestData
                 for (var day = 1; day <= 30; day++)
                 {
                     var date = today.AddDays(-day);
-                    db.SleepEntries.Add(new() { UserId = id, Date = date, Bedtime = new(21 + (i + day) % 3, day % 4 * 15),
+                    db.SleepEntries.Add(new() { UserId = id, Date = date, RecordedTimeZoneId = "America/Toronto", Bedtime = new(21 + (i + day) % 3, day % 4 * 15),
                         WakeTime = new(6 + (i + day) % 2, day % 3 * 15), SleepOnsetMinutes = 5 + day % 5 * 5,
                         Awakenings = day % 4, QualityRating = 5 + day % 6, RefreshmentRating = 4 + day % 7,
                         Notes = "Démonstration — nuit fictive", CreatedAt = date.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc) });
-                    db.HabitEntries.Add(new() { UserId = id, Date = date, CaffeineLastTime = new(12 + day % 5, 0),
+                    db.HabitEntries.Add(new() { UserId = id, Date = date, RecordedTimeZoneId = "America/Toronto", CaffeineLastTime = new(12 + day % 5, 0),
                         AlcoholDrinks = day % 7 == 0 ? 1 : 0, ScreenMinutesBeforeBed = day % 5 * 15,
                         ExerciseMinutes = day % 4 * 20, StressLevel = 2 + day % 7, NapMinutes = day % 6 == 0 ? 20 : 0,
                         Notes = "Démonstration — habitudes fictives" });

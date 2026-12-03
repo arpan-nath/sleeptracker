@@ -220,6 +220,29 @@ public sealed class ReportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Le_pdf_utilise_le_fuseau_du_profil_a_la_generation()
+    {
+        Grant("alice", 10);
+        var date = Today.AddDays(-1);
+        AddNights("alice", date, 1);
+        var entry = Assert.Single(db.SleepEntries);
+        entry.RecordedTimeZoneId = "America/Toronto";
+        (await db.Users.FindAsync("alice"))!.Timezone = "Asia/Shanghai";
+        await db.SaveChangesAsync();
+
+        var request = await service.RequestAsync("alice", date, date);
+        await RunQueueAsync();
+
+        var night = Assert.Single((await service.GetPageAsync("alice", request.ReportId)).Selected!.Scores.NightList);
+        Assert.Equal(new TimeOnly(20, 0), night.WakeTime);
+        Assert.Equal(new TimeOnly(12, 0), night.Bedtime);
+        Assert.Equal(date, night.DisplayBedtimeDate);
+        var pdf = (await service.GetPreviewPdfAsync("alice", request.ReportId!.Value))!;
+        using var document = UglyToad.PdfPig.PdfDocument.Open(pdf.Content);
+        Assert.Contains("20:00", string.Concat(document.GetPages().Select(page => page.Text)));
+    }
+
+    [Fact]
     public async Task Si_l_IA_echoue_le_rapport_est_retire_sans_debit_et_l_erreur_est_journalisee()
     {
         Grant("alice", 10);

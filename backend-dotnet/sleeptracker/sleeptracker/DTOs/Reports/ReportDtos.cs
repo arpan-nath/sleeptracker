@@ -76,7 +76,11 @@ public sealed record ReportScoresDto
     public IReadOnlyList<ReportNightDto> NightList { get; init; } = [];
 }
 
-public sealed record ReportNightDto(DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepMinutes, int QualityRating, int? Score);
+public sealed record ReportNightDto(DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepMinutes, int QualityRating, int? Score)
+{
+    public DateOnly? DisplayBedtimeDate { get; init; }
+    public DateOnly? DisplayWakeDate { get; init; }
+}
 
 /// <summary>Texte rédigé à partir des chiffres : résumé et recommandations.</summary>
 public sealed record ReportRecommendationsDto(string Source, string Summary, IReadOnlyList<ReportRecommendationDto> Items)

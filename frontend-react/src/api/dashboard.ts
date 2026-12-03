@@ -33,6 +33,8 @@ export interface PeriodSummary {
 
 export interface DashboardNight {
   id: number
+  displayBedtime?: string | null
+  displayWakeTime?: string | null
   date: string
   /** « 23:00:00 » */
   bedtime: string

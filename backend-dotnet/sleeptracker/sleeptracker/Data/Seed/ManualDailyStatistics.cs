@@ -56,11 +56,11 @@ public static class ManualDailyStatistics
                             db.AccountActivityDays.Add(new() { UserId = id, Date = date.AddDays(offset) });
                     for (var night = 1; night <= 7; night++)
                     {
-                        db.SleepEntries.Add(new() { UserId = id, Date = date.AddDays(-night), Bedtime = new(22 + slot % 2, night % 4 * 15),
+                        db.SleepEntries.Add(new() { UserId = id, Date = date.AddDays(-night), RecordedTimeZoneId = "America/Toronto", Bedtime = new(22 + slot % 2, night % 4 * 15),
                             WakeTime = new(6 + night % 3, 0), SleepOnsetMinutes = 10 + night % 3 * 5, Awakenings = night % 3,
                             QualityRating = 5 + (day + night) % 6, RefreshmentRating = 4 + (day + night) % 7,
                             Notes = "Démonstration — saisie rétrospective fictive", CreatedAt = at.AddMinutes(6) });
-                        db.HabitEntries.Add(new() { UserId = id, Date = date.AddDays(-night), CaffeineLastTime = new(14, 0),
+                        db.HabitEntries.Add(new() { UserId = id, Date = date.AddDays(-night), RecordedTimeZoneId = "America/Toronto", CaffeineLastTime = new(14, 0),
                             ScreenMinutesBeforeBed = night % 4 * 20, ExerciseMinutes = night % 3 * 15, StressLevel = 3 + night % 5,
                             Notes = "Démonstration — saisie rétrospective fictive" });
                     }

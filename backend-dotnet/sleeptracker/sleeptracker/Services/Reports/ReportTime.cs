@@ -4,18 +4,7 @@ namespace sleeptracker.Services.Reports;
 
 internal static class ReportTime
 {
-    public static TimeZoneInfo Zone(string? timezone)
-    {
-        if (string.IsNullOrWhiteSpace(timezone)) return TimeZoneInfo.Utc;
-        try
-        {
-            return TimeZoneInfo.FindSystemTimeZoneById(timezone);
-        }
-        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
-        {
-            return TimeZoneInfo.Utc;
-        }
-    }
+    public static TimeZoneInfo Zone(string? timezone) => EntryTime.Zone(timezone);
 
     public static DateTime ToLocal(DateTime utc, TimeZoneInfo zone) =>
         TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone);

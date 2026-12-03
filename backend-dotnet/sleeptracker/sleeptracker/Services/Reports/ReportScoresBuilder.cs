@@ -12,7 +12,10 @@ public static class ReportScoresBuilder
 
     public sealed record NightInput(
         DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepOnsetMinutes, int Awakenings, int QualityRating,
-        ScoreInput? Score);
+        ScoreInput? Score)
+    {
+        public string RecordedTimeZoneId { get; init; } = "UTC";
+    }
 
     public sealed record ScoreInput(int TotalScore, int DurationScore, int QualityScore, int RoutineScore, string ComponentsJson);
 

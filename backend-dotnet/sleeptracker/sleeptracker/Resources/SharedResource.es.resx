@@ -2345,4 +2345,5 @@
   <data name="Close preview" xml:space="preserve"><value>Cerrar vista previa</value></data>
   <data name="Open PDF in a new tab" xml:space="preserve"><value>Abrir el PDF en otra pestaña</value></data>
   <data name="The report is no longer available. Refresh your reports or generate it again." xml:space="preserve"><value>El informe ya no está disponible. Actualiza tus informes o vuelve a generarlo.</value></data>
+  <data name="Time zone for this entry: {0}" xml:space="preserve"><value>Zona horaria de este registro: {0}</value></data>
 </root>

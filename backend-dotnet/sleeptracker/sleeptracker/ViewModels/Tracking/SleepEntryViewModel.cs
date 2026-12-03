@@ -5,6 +5,9 @@ public class SleepEntryViewModel
 {
     public int Id { get; init; }
     public DateOnly Date { get; init; }
+    public string? RecordedTimeZoneId { get; init; }
+    public DateTimeOffset? DisplayBedtime { get; init; }
+    public DateTimeOffset? DisplayWakeTime { get; init; }
     public TimeOnly Bedtime { get; init; }
     public TimeOnly WakeTime { get; init; }
     public int SleepOnsetMinutes { get; init; }

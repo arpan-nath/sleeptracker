@@ -151,6 +151,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     {
         var entity = modelBuilder.Entity<SleepEntry>();
 
+        entity.Property(x => x.RecordedTimeZoneId).HasMaxLength(100);
+
         entity.HasIndex(x => new { x.UserId, x.Date })
             .IsUnique();
 
@@ -183,6 +185,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     private static void ConfigureHabitEntry(ModelBuilder modelBuilder)
     {
         var entity = modelBuilder.Entity<HabitEntry>();
+
+        entity.Property(x => x.RecordedTimeZoneId).HasMaxLength(100);
 
         entity.HasIndex(x => new { x.UserId, x.Date })
             .IsUnique();

@@ -26,7 +26,8 @@ public class SleepTrackingService(
                 .Where(e => e.UserId == userId)
                 .OrderByDescending(e => e.Date))
             .ToListAsync(cancellationToken);
-        return rows.Select(r => ToDto(r.Entry, r.TotalScore)).ToList();
+        var zone = await EntryTime.ProfileZoneAsync(db, userId, cancellationToken);
+        return rows.Select(r => ToDto(r.Entry, r.TotalScore, zone)).ToList();
     }
 
     public async Task<SleepEntryDto?> GetEntryAsync(string userId, int id, CancellationToken cancellationToken = default)
@@ -34,17 +35,12 @@ public class SleepTrackingService(
         var row = await WithScore(userId, db.SleepEntries.AsNoTracking()
                 .Where(e => e.UserId == userId && e.Id == id))
             .FirstOrDefaultAsync(cancellationToken);
-        return row is null ? null : ToDto(row.Entry, row.TotalScore);
+        return row is null ? null : ToDto(row.Entry, row.TotalScore, await EntryTime.ProfileZoneAsync(db, userId, cancellationToken));
     }
 
     public async Task<SaveResult<SleepEntrySaveResult>> SaveAsync(string userId, SaveSleepEntryCommand command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var errors = SleepEntryValidator.Validate(command, await userClock.GetTodayAsync(userId, cancellationToken));
-        if (errors.Count > 0)
-            return new(errors.Count == 1 && errors[0].Code == "invalid_duration"
-                ? SleepEntrySaveResult.InvalidDuration : SleepEntrySaveResult.InvalidInput, errors);
-
         var date = command.Date;
         var bedtime = command.Bedtime;
         var wakeTime = command.WakeTime;
@@ -59,6 +55,14 @@ public class SleepTrackingService(
                 return SleepEntrySaveResult.NotFound;
         }
 
+        var today = await userClock.GetTodayAsync(userId, cancellationToken);
+        // Une entrée déjà enregistrée reste modifiable le jour où le nouveau fuseau est encore à la veille.
+        if (entry is not null && entry.Date > today) today = entry.Date;
+        var errors = SleepEntryValidator.Validate(command, today);
+        if (errors.Count > 0)
+            return new(errors.Count == 1 && errors[0].Code == "invalid_duration"
+                ? SleepEntrySaveResult.InvalidDuration : SleepEntrySaveResult.InvalidInput, errors);
+
         // Vérification préalable ; l'index unique (UserId, Date) couvre aussi deux envois simultanés
         if (await db.SleepEntries.AnyAsync(e => e.UserId == userId && e.Date == date && e.Id != (command.Id ?? 0), cancellationToken))
             return SleepEntrySaveResult.DuplicateDate;
@@ -66,7 +70,8 @@ public class SleepTrackingService(
         var previousDate = entry?.Date;
         if (entry is null)
         {
-            entry = new SleepEntry { UserId = userId, CreatedAt = DateTime.UtcNow };
+            var zone = await EntryTime.ProfileZoneAsync(db, userId, cancellationToken);
+            entry = new SleepEntry { UserId = userId, CreatedAt = DateTime.UtcNow, RecordedTimeZoneId = zone.Id };
             db.SleepEntries.Add(entry);
         }
 
@@ -106,7 +111,7 @@ public class SleepTrackingService(
         var previous = hasPreviousDate ? rows.FirstOrDefault(r => r.Entry.Date == previousDate) : null;
         return new ExpressEntryDto(
             date,
-            previous is null ? null : ToDto(previous.Entry, previous.TotalScore),
+            previous is null ? null : ToDto(previous.Entry, previous.TotalScore, await EntryTime.ProfileZoneAsync(db, userId, cancellationToken)),
             rows.Any(r => r.Entry.Date == date));
     }
 
@@ -164,18 +169,25 @@ public class SleepTrackingService(
                 .FirstOrDefault()
         });
 
-    private static SleepEntryDto ToDto(SleepEntry e, int? totalScore) => new()
+    private static SleepEntryDto ToDto(SleepEntry e, int? totalScore, TimeZoneInfo zone)
     {
-        Id = e.Id,
-        Date = e.Date,
-        Bedtime = e.Bedtime,
-        WakeTime = e.WakeTime,
-        SleepOnsetMinutes = e.SleepOnsetMinutes,
-        Awakenings = e.Awakenings,
-        QualityRating = e.QualityRating,
-        RefreshmentRating = e.RefreshmentRating,
-        Notes = e.Notes,
-        ActualSleepMinutes = SleepDurationRules.ActualSleepMinutes(e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings),
-        TotalScore = totalScore
-    };
+        var display = EntryTime.DisplayNight(e.Date, e.Bedtime, e.WakeTime, e.RecordedTimeZoneId, zone);
+        return new SleepEntryDto
+        {
+            Id = e.Id,
+            Date = e.Date,
+            RecordedTimeZoneId = EntryTime.Zone(e.RecordedTimeZoneId).Id,
+            DisplayBedtime = display.Bedtime,
+            DisplayWakeTime = display.WakeTime,
+            Bedtime = e.Bedtime,
+            WakeTime = e.WakeTime,
+            SleepOnsetMinutes = e.SleepOnsetMinutes,
+            Awakenings = e.Awakenings,
+            QualityRating = e.QualityRating,
+            RefreshmentRating = e.RefreshmentRating,
+            Notes = e.Notes,
+            ActualSleepMinutes = SleepDurationRules.ActualSleepMinutes(e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings),
+            TotalScore = totalScore
+        };
+    }
 }
