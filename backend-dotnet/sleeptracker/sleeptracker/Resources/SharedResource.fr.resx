@@ -1384,6 +1384,36 @@
   <data name="Balance" xml:space="preserve">
     <value>Solde</value>
   </data>
+  <data name="Referral reward" xml:space="preserve">
+    <value>Récompense de parrainage</value>
+  </data>
+  <data name="Refer a friend" xml:space="preserve">
+    <value>Parrainer un ami</value>
+  </data>
+  <data name="Earn one credit when a friend signs up with your link and logs {0} different nights after signing up. You can earn up to {1} referral credits." xml:space="preserve">
+    <value>Gagnez un crédit quand un ami s’inscrit avec votre lien et saisit {0} nuits différentes à partir de son inscription. Vous pouvez gagner jusqu’à {1} crédits de parrainage.</value>
+  </data>
+  <data name="Your referral link" xml:space="preserve">
+    <value>Votre lien de parrainage</value>
+  </data>
+  <data name="Copy link" xml:space="preserve">
+    <value>Copier le lien</value>
+  </data>
+  <data name="Referral link copied." xml:space="preserve">
+    <value>Lien de parrainage copié.</value>
+  </data>
+  <data name="Select and copy the referral link." xml:space="preserve">
+    <value>Sélectionnez et copiez le lien de parrainage.</value>
+  </data>
+  <data name="You have earned all {0} referral credits." xml:space="preserve">
+    <value>Vous avez gagné les {0} crédits de parrainage disponibles.</value>
+  </data>
+  <data name="The person who invited you can earn a credit after you log {0} nights." xml:space="preserve">
+    <value>La personne qui vous a invité peut gagner un crédit lorsque vous aurez saisi {0} nuits.</value>
+  </data>
+  <data name="Credit transactions, package bought, amount and payment status. If you sign up with an invitation, we record the referral and its reward status." xml:space="preserve">
+    <value>Transactions de crédits, forfait acheté, montant et état du paiement. Si vous vous inscrivez avec une invitation, nous enregistrons le parrainage et l’état de sa récompense.</value>
+  </data>
   <data name="Welcome credits" xml:space="preserve">
     <value>Crédits de bienvenue</value>
   </data>

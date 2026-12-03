@@ -120,6 +120,8 @@ public sealed class AccountService(
                 .OrderBy(t => t.CreatedAt).ThenBy(t => t.Id)
                 .Select(t => new { type = t.Type.ToString(), t.Amount, t.Balance, t.ReferenceId, t.CreatedAt })
                 .ToListAsync(cancellationToken),
+            referral = await db.Referrals.AsNoTracking().Where(r => r.ReferredUserId == userId)
+                .Select(r => new { r.FirstEligibleDate, r.RewardedAt }).SingleOrDefaultAsync(cancellationToken),
             orders = await db.Orders.AsNoTracking().Where(o => o.UserId == userId).OrderBy(o => o.CreatedAt)
                 .Select(o => new { o.StripeSessionId, o.AmountUsd, status = o.Status.ToString(), o.CreditsGranted, o.CreatedAt })
                 .ToListAsync(cancellationToken),
@@ -170,6 +172,8 @@ public sealed class AccountService(
 
                 await db.WriterApplications.Where(a => a.ReviewedByUserId == userId)
                     .ExecuteUpdateAsync(s => s.SetProperty(a => a.ReviewedByUserId, (string?)null), cancellationToken);
+
+                await db.Referrals.Where(r => r.ReferrerUserId == userId).ExecuteDeleteAsync(cancellationToken);
 
                 // La candidature et son CV privé sont supprimés en cascade avec le compte.
                 // Nuits, habitudes, scores, rapports, préférences, commentaires, j'aime et données Identity : en cascade

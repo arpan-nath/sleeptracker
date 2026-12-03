@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Credits;
+using sleeptracker.Enums;
 
 namespace sleeptracker.Services;
 
-public sealed class CreditService(ApplicationDbContext db) : ICreditService
+public sealed class CreditService(ApplicationDbContext db, ReferralService referrals) : ICreditService
 {
     public async Task<CreditOverviewDto> GetAsync(string userId, CancellationToken cancellationToken = default)
     {
@@ -20,8 +21,11 @@ public sealed class CreditService(ApplicationDbContext db) : ICreditService
 
         // Même convention que le tableau de bord : dernier solde enregistré, départagé par Id.
         // Le solde et l'historique proviennent de la même lecture, même si un paiement arrive ensuite.
-        return new CreditOverviewDto(transactions.FirstOrDefault()?.Balance ?? 0,
-            transactions.AsReadOnly(), packages);
+        var earned = transactions.Count(t => t.Type == CreditTransactionType.ReferralReward);
+        return new CreditOverviewDto(transactions.FirstOrDefault()?.Balance ?? 0, transactions.AsReadOnly(), packages)
+        {
+            ReferralCode = earned < ReferralService.RewardLimit ? referrals.CreateCode(userId) : null
+        };
     }
 
     public async Task<IReadOnlyList<CreditPackageDto>> GetActivePackagesAsync(CancellationToken cancellationToken = default) =>

@@ -61,6 +61,36 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
         Assert.Contains("st-credits__balance-value mb-0\">10<", await client.GetStringAsync("/Credits"));
     }
 
+    [Fact]
+    public async Task Le_lien_de_parrainage_des_credits_est_repris_par_l_inscription()
+    {
+        var (referrer, referrerId) = await SignedInAsync();
+        using var referrerClient = referrer;
+        var creditsPage = await referrerClient.GetStringAsync("/Credits");
+        var link = Regex.Match(creditsPage, "id=\"st-referral-link\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        var registration = new Uri(WebUtility.HtmlDecode(link));
+
+        using var guest = Browser();
+        var page = await guest.GetStringAsync(registration.PathAndQuery);
+        var code = Regex.Match(page, "name=\"Input.ReferralCode\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.NotEmpty(code);
+        var email = $"filleul-{Guid.NewGuid():N}@test.local";
+        var response = await guest.PostAsync("/Identity/Account/Register", Form(page, new()
+        {
+            ["Input.Email"] = email, ["Input.Password"] = Password, ["Input.ConfirmPassword"] = Password,
+            ["Input.DateOfBirth"] = "2000-01-01", ["Input.Timezone"] = "America/Toronto", ["Input.TargetSleepHours"] = "8",
+            ["Input.Goal"] = "Dormir régulièrement", ["Input.AcceptSleepDataProcessing"] = "true", ["Input.ReferralCode"] = code
+        }));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        await using var db = factory.NewDb();
+        var referred = await db.Users.SingleAsync(u => u.Email == email);
+        var referral = await db.Referrals.SingleAsync(r => r.ReferredUserId == referred.Id);
+        Assert.Equal(referrerId, referral.ReferrerUserId);
+        Assert.Null(referral.RewardedAt);
+        Assert.False(await db.CreditTransactions.AnyAsync(t => t.UserId == referrerId && t.Type == CreditTransactionType.ReferralReward));
+    }
+
     // ---------- Isolation entre utilisateurs ----------
 
     [Fact]

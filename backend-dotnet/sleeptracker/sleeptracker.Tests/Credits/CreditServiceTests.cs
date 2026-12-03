@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
@@ -25,7 +26,7 @@ public sealed class CreditServiceTests : IDisposable
             db.Users.Add(new AppUser { Id = id, Timezone = "America/Toronto", TargetSleepHours = 8,
                 Goal = "Test", DateOfBirth = new(2000, 1, 1) });
         db.SaveChanges();
-        service = new CreditService(db);
+        service = new CreditService(db, new ReferralService(db, new EphemeralDataProtectionProvider(), TimeProvider.System));
     }
 
     public void Dispose()

@@ -1,6 +1,7 @@
 @using System.Globalization
 @using System.Text.Json
 @using sleeptracker.Enums
+@using sleeptracker.Services
 @model sleeptracker.Models.ViewModels.Credits.CreditsViewModel
 @{
     ViewData["Title"] = Localizer["My credits"].Value;
@@ -10,9 +11,16 @@
         CreditTransactionType.FreeGrant => "Welcome credits",
         CreditTransactionType.Purchase => "Purchase",
         CreditTransactionType.Spend => "Report",
+        CreditTransactionType.ReferralReward => "Referral reward",
         _ => "Other transaction"
     }].Value;
-    var text = JsonSerializer.Serialize(new { redirecting = Localizer["Opening Stripe…"].Value });
+    var referralsEarned = Model.Overview.Transactions.Count(t => t.Type == CreditTransactionType.ReferralReward);
+    var text = JsonSerializer.Serialize(new
+    {
+        redirecting = Localizer["Opening Stripe…"].Value,
+        copied = Localizer["Referral link copied."].Value,
+        copyManually = Localizer["Select and copy the referral link."].Value
+    });
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/pages/credits.css" asp-append-version="true" />
@@ -77,6 +85,29 @@
         }
         <p data-st-checkout-status class="st-credits__muted mt-2 mb-0" role="status" aria-live="polite"></p>
     </section>
+
+    @if (Model.ReferralUrl is not null || referralsEarned >= ReferralService.RewardLimit)
+    {
+        <section aria-labelledby="st-referral-title">
+            <h2 id="st-referral-title" class="st-credits__heading">@Localizer["Refer a friend"]</h2>
+            <div class="st-credits__panel">
+                @if (Model.ReferralUrl is { } referralUrl)
+                {
+                    <p class="st-credits__muted">@Localizer["Earn one credit when a friend signs up with your link and logs {0} different nights after signing up. You can earn up to {1} referral credits.", ReferralService.NightsRequired, ReferralService.RewardLimit]</p>
+                    <label class="form-label fw-semibold" for="st-referral-link">@Localizer["Your referral link"]</label>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <input class="form-control" id="st-referral-link" value="@referralUrl" readonly />
+                        <button class="btn btn-st-ghost flex-shrink-0" type="button" data-st-copy-referral hidden>@Localizer["Copy link"]</button>
+                    </div>
+                    <p class="st-credits__muted mt-2 mb-0" data-st-referral-status role="status"></p>
+                }
+                else
+                {
+                    <p class="st-credits__muted mb-0">@Localizer["You have earned all {0} referral credits.", ReferralService.RewardLimit]</p>
+                }
+            </div>
+        </section>
+    }
 
     <section aria-labelledby="st-history-title">
         <h2 id="st-history-title" class="st-credits__heading">@Localizer["Transaction history"]</h2>

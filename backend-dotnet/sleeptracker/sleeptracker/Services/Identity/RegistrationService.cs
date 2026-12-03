@@ -11,7 +11,7 @@ using sleeptracker.Services.Validation;
 namespace sleeptracker.Services.Identity;
 
 public sealed class RegistrationService(ApplicationDbContext db, UserManager<AppUser> users,
-    TimeProvider time, ILogger<RegistrationService> logger) : IRegistrationService
+    ReferralService referrals, TimeProvider time, ILogger<RegistrationService> logger) : IRegistrationService
 {
     public async Task<RegistrationResult> RegisterAsync(RegisterAccountCommand command, CancellationToken cancellationToken = default)
     {
@@ -42,6 +42,17 @@ public sealed class RegistrationService(ApplicationDbContext db, UserManager<App
                     cancellationToken.ThrowIfCancellationRequested();
                     var role = await users.AddToRoleAsync(user, RegistrationRules.UserRole);
                     if (!role.Succeeded) return FromIdentity(role);
+                    var referrer = await referrals.FindReferrerAsync(input.ReferralCode, user.NormalizedEmail, cancellationToken);
+                    if (referrer is not null)
+                    {
+                        var signupDate = TimeZoneInfo.ConvertTimeFromUtc(now, EntryTime.Zone(input.Timezone));
+                        db.Referrals.Add(new Referral
+                        {
+                            ReferrerUserId = referrer,
+                            ReferredUserId = user.Id,
+                            FirstEligibleDate = DateOnly.FromDateTime(signupDate)
+                        });
+                    }
                     db.CreditTransactions.Add(new CreditTransaction
                     {
                         UserId = user.Id, Type = CreditTransactionType.FreeGrant,

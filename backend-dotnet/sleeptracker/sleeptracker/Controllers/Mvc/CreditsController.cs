@@ -25,6 +25,12 @@ public sealed class CreditsController(ICreditService credits, IOptions<StripeOpt
         // Ces paramètres signalent seulement le retour du navigateur, jamais un paiement vérifié.
         var notice = TempData[ErrorKey] is string error && error is "unavailable" or "package"
             ? error : payment switch { "returned" => "returned", "canceled" => "canceled", _ => null };
-        return View(new CreditsViewModel(await credits.GetAsync(userId, cancellationToken), available, notice));
+        var overview = await credits.GetAsync(userId, cancellationToken);
+        return View(new CreditsViewModel(overview, available, notice)
+        {
+            ReferralUrl = overview.ReferralCode is { } code
+                ? Url.Page("/Account/Register", pageHandler: null, values: new { area = "Identity", referral = code }, protocol: Request.Scheme)
+                : null
+        });
     }
 }

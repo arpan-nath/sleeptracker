@@ -870,6 +870,41 @@ namespace sleeptracker.Migrations
                         });
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.Referral", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("FirstEligibleDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ReferredUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ReferrerUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("RewardedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReferredUserId")
+                        .IsUnique();
+
+                    b.HasIndex("ReferrerUserId");
+
+                    b.ToTable("Referrals", t =>
+                        {
+                            t.HasCheckConstraint("CK_Referral_DifferentAccounts", "ReferrerUserId <> ReferredUserId");
+                        });
+                });
+
             modelBuilder.Entity("sleeptracker.Models.Report", b =>
                 {
                     b.Property<int>("Id")
@@ -1418,6 +1453,21 @@ namespace sleeptracker.Migrations
                     b.Navigation("CreditPackage");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.Referral", b =>
+                {
+                    b.HasOne("sleeptracker.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReferredUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("sleeptracker.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReferrerUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("sleeptracker.Models.Report", b =>

@@ -23,6 +23,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<CreditTransaction> CreditTransactions => Set<CreditTransaction>();
     public DbSet<CreditPackage> CreditPackages => Set<CreditPackage>();
+    public DbSet<Referral> Referrals => Set<Referral>();
     public DbSet<Order> Orders => Set<Order>();
 
     public DbSet<ArticleType> ArticleTypes => Set<ArticleType>();
@@ -68,6 +69,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         ConfigureReport(modelBuilder);
         ConfigureCreditTransaction(modelBuilder);
         ConfigureCreditPackage(modelBuilder);
+        ConfigureReferral(modelBuilder);
         ConfigureOrder(modelBuilder);
 
         ConfigureArticleType(modelBuilder);
@@ -324,6 +326,16 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
                 "CK_CreditTransaction_Balance",
                 "Balance >= 0");
         });
+    }
+
+    private static void ConfigureReferral(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<Referral>();
+        entity.HasIndex(r => r.ReferredUserId).IsUnique();
+        entity.HasOne<AppUser>().WithMany().HasForeignKey(r => r.ReferredUserId).OnDelete(DeleteBehavior.Cascade);
+        // Les liens sortants sont retirés par AccountService pour garder un seul chemin de cascade.
+        entity.HasOne<AppUser>().WithMany().HasForeignKey(r => r.ReferrerUserId).OnDelete(DeleteBehavior.NoAction);
+        entity.ToTable(table => table.HasCheckConstraint("CK_Referral_DifferentAccounts", "ReferrerUserId <> ReferredUserId"));
     }
 
     private static void ConfigureCreditPackage(ModelBuilder modelBuilder)

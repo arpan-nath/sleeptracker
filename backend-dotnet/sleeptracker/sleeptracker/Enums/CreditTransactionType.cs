@@ -4,5 +4,6 @@ public enum CreditTransactionType
 {
     FreeGrant = 0,
     Purchase = 1,
-    Spend = 2
+    Spend = 2,
+    ReferralReward = 3
 }
