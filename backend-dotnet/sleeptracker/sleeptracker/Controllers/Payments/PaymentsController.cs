@@ -1,12 +1,14 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Payments;
 using sleeptracker.Services.Payments;
 
 namespace sleeptracker.Controllers;
 
-public sealed class PaymentsController(IPaymentService payments, ILogger<PaymentsController> logger) : Controller
+public sealed class PaymentsController(IPaymentService payments, IOptions<StripeOptions> stripe, IHostEnvironment environment,
+    ILogger<PaymentsController> logger) : Controller
 {
     [Authorize(Policy = "UserSpace")]
     [HttpPost("Credits/Checkout")]
@@ -38,11 +40,12 @@ public sealed class PaymentsController(IPaymentService payments, ILogger<Payment
         }
     }
 
-    // Retour sur l'adresse et le port réellement utilisés par le navigateur (profil http ou https),
-    // au lieu d'une URL fixe qui ne répond pas quand l'application tourne sur un autre port.
+    // Retour sur Stripe:PublicBaseUrl ; en développement, sur l'adresse et le port utilisés par le navigateur.
     private CheckoutReturnUrls ReturnUrls()
     {
-        var credits = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/Credits";
+        var baseUrl = stripe.Value.ReturnBaseUrl(environment.IsDevelopment(), $"{Request.Scheme}://{Request.Host}{Request.PathBase}")
+            ?? throw new PaymentConfigurationException();
+        var credits = $"{baseUrl}/Credits";
         return new($"{credits}?payment=returned", $"{credits}?payment=canceled");
     }
 

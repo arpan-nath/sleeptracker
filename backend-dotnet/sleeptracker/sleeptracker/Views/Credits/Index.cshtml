@@ -70,7 +70,7 @@
                                 aria-describedby="@(!Model.CheckoutAvailable ? "st-checkout-unavailable" : null)">
                             @Localizer["Buy {0} credits", Number(package.Credits)]
                         </button>
-                        <p class="st-credits__muted st-credits__payment-note mt-2 mb-0">@Localizer["Checkout is handled by Stripe, in your local currency."]</p>
+                        <p class="st-credits__muted st-credits__payment-note mt-2 mb-0">@Localizer["Checkout is handled by Stripe, in your local currency when available."]</p>
                     </form>
                 </div>
             }

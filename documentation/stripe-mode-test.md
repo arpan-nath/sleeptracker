@@ -10,10 +10,11 @@ Depuis `backend-dotnet/sleeptracker/`, configurer les valeurs suivantes dans les
 | --- | --- |
 | `Stripe:SecretKey` | Clé secrète de test du compte Stripe, préfixe `sk_test_` ou `rk_test_`. |
 | `Stripe:WebhookSecret` | Secret de signature `whsec_…` fourni par le listener local ou par la destination webhook. |
+| `Stripe:PublicBaseUrl` | Hors développement seulement : adresse publique HTTPS de l’app (ex. `https://sleeptrack.example`), base des retours de Checkout. Facultative en local. |
 
-Utiliser `dotnet user-secrets set <clé> <valeur> --project sleeptracker`. Ne pas mettre les secrets dans `appsettings.json`, les logs ou le dépôt. En environnement hébergé, utiliser les variables `Stripe__SecretKey` et `Stripe__WebhookSecret`.
+Utiliser `dotnet user-secrets set <clé> <valeur> --project sleeptracker`. Ne pas mettre les secrets dans `appsettings.json`, les logs ou le dépôt. En environnement hébergé, utiliser les variables `Stripe__SecretKey`, `Stripe__WebhookSecret` et `Stripe__PublicBaseUrl`.
 
-Les URL de retour (`/Credits?payment=returned` et `/Credits?payment=canceled`) sont construites par le serveur à partir de l’adresse de la requête qui lance l’achat : le retour fonctionne donc avec le profil `http` (port 5175) comme avec `https` (port 7073). Les anciennes clés `Stripe:SuccessUrl` et `Stripe:CancelUrl` ne sont plus lues et peuvent être retirées des user-secrets. HTTPS est exigé, sauf HTTP sur l’adresse de boucle locale. Les clés réelles et les événements `livemode=true` sont refusés par cette intégration de test. Le reste de l’application fonctionne sans configuration Stripe ; les endpoints de paiement renvoient alors 503 lorsqu’ils ont besoin d’une valeur manquante.
+Les URL de retour (`/Credits?payment=returned` et `/Credits?payment=canceled`) partent de `Stripe:PublicBaseUrl`. En développement, sans cette valeur, elles reprennent l’adresse de la requête qui lance l’achat : le retour fonctionne donc avec le profil `http` (port 5175) comme avec `https` (port 7073). Hors développement, l’en-tête `Host` n’est jamais utilisé (derrière un proxy, il peut viser une adresse interne) : sans `Stripe:PublicBaseUrl`, l’achat est indisponible. Les anciennes clés `Stripe:SuccessUrl` et `Stripe:CancelUrl` ne sont plus lues et peuvent être retirées des user-secrets. HTTPS est exigé, sauf HTTP sur l’adresse de boucle locale. Les clés réelles et les événements `livemode=true` sont refusés par cette intégration de test. Le reste de l’application fonctionne sans configuration Stripe ; les endpoints de paiement renvoient alors 503 lorsqu’ils ont besoin d’une valeur manquante.
 
 Le SDK installé est `Stripe.net` 53.2.0, associé à l’API `2026-11-18.endive`. Configurer la destination webhook avec cette version. Une incompatibilité de version peut produire un refus 400, même si la signature est valide. Vérifier cette version lors d’une mise à jour du SDK.
 
@@ -30,6 +31,8 @@ Le retour arrière rétablit la liste de types 0, 1 et 2 : il échouera si de no
 Le prix des forfaits reste enregistré en USD (`PriceUsd`, `AmountUsd`). La session Checkout active l’Adaptive Pricing de Stripe (`adaptive_pricing.enabled=true`) : Stripe détermine la localisation du client et affiche puis facture le montant converti dans sa devise (CAD au Canada, EUR dans la zone euro…). Les frais de conversion (2 à 4 %) sont inclus dans le prix converti et payés par le client ; l’application ne paie aucun frais supplémentaire. Une session non admissible reste affichée en USD.
 
 Avec l’API `2026-11-18.endive`, la session et le webhook gardent la devise et le montant d’origine (`currency=usd`, `amount_total=1000`) ; la devise payée apparaît dans `presentment_details`. Les contrôles du webhook restent donc en USD.
+
+Prérequis : Stripe n’applique l’Adaptive Pricing que si la devise du prix (USD) fait partie des devises de règlement du compte. Un compte qui ne règle qu’en CAD garde l’affichage en USD même avec l’option activée ; vérifier ce point dans le Dashboard Stripe avant d’interpréter le test.
 
 Vérification : depuis le Canada, la page Checkout doit afficher le prix en CAD. Stripe documente aussi la simulation d’un pays en mode test avec un courriel `test+location_FR@example.com` transmis comme `customer_email` à la création de la session ; l’application ne transmet pas ce champ, cette simulation demande donc un changement local temporaire.
 
