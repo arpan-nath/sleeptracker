@@ -139,3 +139,28 @@
 body > main {
     width: 100%;
 }
+
+/* Pagination des historiques et des tableaux de données */
+.st-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-block: .5rem .75rem;
+}
+
+.st-pagination[hidden] { display: none; }
+.st-pagination .btn { display: inline-flex; align-items: center; min-height: var(--st-touch); }
+.st-pagination [aria-disabled="true"] { opacity: .6; cursor: default; pointer-events: none; }
+.st-pagination__status {
+    color: var(--st-muted);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+    .st-pagination__status { order: -1; flex-basis: 100%; }
+}
+
+.st-history[id] { scroll-margin-top: 88px; }

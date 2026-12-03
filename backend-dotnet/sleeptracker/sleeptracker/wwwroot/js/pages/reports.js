@@ -189,3 +189,5 @@
         }, 5000);
     }).catch(() => { /* hub injoignable : le lien « Actualiser » reste disponible */ });
 })();
+
+window.stTablePagination?.init(document);

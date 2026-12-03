@@ -10,6 +10,7 @@
     // Rendu serveur du contenu affiché, relevé avant toute modification (graphiques, animations) : une relecture
     // identique (ex. habitudes notées sans nuit) ne remplace rien et n'annonce rien
     let renderedHtml = dash.innerHTML;
+    window.stTablePagination?.init(dash);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const asDate = (iso) => new Date(iso + "T00:00:00");
@@ -52,7 +53,24 @@
         charts = [];
     }
 
+    // Les détails restent utilisables avec leur résumé natif sans JavaScript.
+    function initChartTables(root) {
+        for (const pair of root.querySelectorAll("[data-st-chart-pair]")) {
+            for (const toggle of pair.querySelectorAll("[data-st-chart-table-toggle]")) {
+                const table = pair.querySelector("#" + CSS.escape(toggle.getAttribute("aria-controls")));
+                const sync = () => toggle.setAttribute("aria-expanded", String(table.open));
+                sync();
+                toggle.addEventListener("click", () => {
+                    table.open = !table.open;
+                    sync();
+                });
+            }
+            pair.classList.add("st-chart-pair--enhanced");
+        }
+    }
+
     function init(root, first) {
+        initChartTables(root);
         const TEXT = readJson(root, "st-dash-text");
         const DATA = readJson(root, "st-dash-data");
         rebuild = () => {};
@@ -381,23 +399,21 @@
         reveal(title);
     }
 
-    // Tableaux « Afficher les données » ouverts (repérés par le titre de leur carte) : s'ils n'ont pas changé, le nœud
-    // affiché est gardé tel quel dans la nouvelle version (position de lecture, sélection) ; sinon le nouveau tableau
-    // est ouvert à sa place.
+    // Restaurer la page et l’état des tableaux après une mise à jour. Si le contenu est identique,
+    // le nœud lui-même est conservé (position de lecture, sélection).
     // Renvoie une fonction à appeler une fois le nouveau contenu dans la page : elle rétablit le défilement horizontal
     // des tableaux remplacés (lecture d'une colonne éloignée sur un écran étroit ou zoomé).
     function keepOpenTables(oldRoot, newRoot) {
         const scrolls = [];
-        oldRoot.querySelectorAll("details[open]").forEach((old) => {
-            const key = sectionOf(old)?.getAttribute("aria-labelledby");
-            if (!key) return;
-            const fresh = newRoot.querySelector(`[aria-labelledby="${CSS.escape(key)}"] details`);
+        oldRoot.querySelectorAll("details[id]:is([open], [data-st-table-page])").forEach((old) => {
+            const fresh = newRoot.querySelector("#" + CSS.escape(old.id));
             if (!fresh) return;
+            window.stTablePagination?.show(fresh, Number(old.dataset.stTablePage ?? 1));
             if (fresh.innerHTML === old.innerHTML) {
                 fresh.replaceWith(old);
                 return;
             }
-            fresh.open = true;
+            fresh.open = old.open;
             const before = old.querySelector("[data-st-scroll]");
             const after = fresh.querySelector("[data-st-scroll]");
             if (before && after && before.scrollLeft > 0) scrolls.push([after, before.scrollLeft]);
@@ -664,6 +680,7 @@
             destroyCharts();
             dash.replaceWith(next);
             dash = next;
+            window.stTablePagination?.init(dash);
             restoreScroll();
             init(dash, false);
             const message = messageFor(dash, requestAt);

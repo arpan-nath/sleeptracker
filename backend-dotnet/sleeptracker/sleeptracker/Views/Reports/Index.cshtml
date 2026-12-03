@@ -323,8 +323,9 @@
                     </section>
                 </div>
 
-                <details class="st-data">
+                <details class="st-data" data-st-paged-table>
                     <summary>@Localizer["Show the data"]</summary>
+                    <partial name="_TablePagination" />
                     <div class="table-responsive">
                         <table class="table table-sm st-data__table">
                             <caption>@Localizer["Night by night"]</caption>
@@ -434,5 +435,6 @@
     {
         <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js" crossorigin="anonymous"></script>
     }
+    <script src="~/js/table-pagination.js" asp-append-version="true"></script>
     <script src="~/js/pages/reports.js" asp-append-version="true"></script>
 }

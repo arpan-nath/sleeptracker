@@ -31,8 +31,9 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
     /// <param name="edit">Nuit à modifier.</param>
     /// <param name="express">Saisie express : formulaire prérempli avec les valeurs de la veille, modifiables avant l'enregistrement.</param>
     /// <param name="date">Nuit visée par la saisie express (celle de la carte « Comme hier ? ») ; aujourd'hui par défaut.</param>
+    /// <param name="historyPage">Page de l’historique, en commençant par les nuits les plus récentes.</param>
     [HttpGet]
-    public async Task<IActionResult> Index(int? edit, bool express = false, DateOnly? date = null)
+    public async Task<IActionResult> Index(int? edit, bool express = false, DateOnly? date = null, int historyPage = 1)
     {
         var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
         SleepEntryInputModel form;
@@ -86,15 +87,16 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
             };
         }
 
-        return View(await BuildPageAsync(form, today, prefilledFrom));
+        return View(await BuildPageAsync(form, today, historyPage, prefilledFrom));
     }
 
     /// <param name="form">Nuit saisie ; pour la saisie express, les valeurs de la veille telles qu'affichées sur la carte.</param>
     /// <param name="prefilledFrom">Saisie express : date de la nuit reprise, pour garder le rappel si l'enregistrement est refusé.</param>
     /// <param name="express">Enregistrement en un clic depuis la carte « Comme hier ? » (message de confirmation dédié).</param>
+    /// <param name="historyPage">Page de l’historique à retrouver après une modification.</param>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] SleepEntryInputModel form, DateOnly? prefilledFrom = null, bool express = false)
+    public async Task<IActionResult> Save([Bind(Prefix = FormPrefix)] SleepEntryInputModel form, DateOnly? prefilledFrom = null, bool express = false, int historyPage = 1)
     {
         // Date utilisée au réaffichage ; la validation de la date appartient au service.
         var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
@@ -104,6 +106,7 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         if (form.Id is not null)
             (prefilledFrom, express) = (null, false);
 
+        ModelState.Remove(nameof(historyPage));
         if (ModelState.IsValid)
         {
             var result = await sleepTracking.SaveAsync(UserId, form.ToCommand(), HttpContext.RequestAborted);
@@ -118,11 +121,11 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
                 case SleepEntrySaveResult.Saved:
                     TempData[StatusKey] = express ? "Night saved with yesterday's values."
                         : form.Id is null ? "Night saved." : "Night updated.";
-                    return RedirectToAction(nameof(Index));
+                    return BackToHistory(form.Id is null ? 1 : historyPage);
 
                 case SleepEntrySaveResult.NotFound:
                     TempData[StatusKey] = "This night no longer exists.";
-                    return RedirectToAction(nameof(Index));
+                    return BackToHistory(historyPage);
 
                 case SleepEntrySaveResult.DuplicateDate:
                     ModelState.AddModelError($"{FormPrefix}.{nameof(form.Date)}", DuplicateDateKey);
@@ -133,16 +136,16 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
 
         // Saisie express refusée (date déjà saisie, date future) : formulaire prérempli avec l'erreur, à corriger
         Response.StatusCode = StatusCodes.Status400BadRequest;
-        return View(nameof(Index), await BuildPageAsync(form, today, prefilledFrom));
+        return View(nameof(Index), await BuildPageAsync(form, today, historyPage, prefilledFrom));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(int id, int historyPage = 1)
     {
         var deleted = await sleepTracking.DeleteAsync(UserId, id, HttpContext.RequestAborted);
         TempData[StatusKey] = deleted ? "Night deleted." : "This night no longer exists.";
-        return RedirectToAction(nameof(Index));
+        return BackToHistory(historyPage);
     }
 
     /// <summary>Aperçu « Durée réelle » recalculé par le service pendant la saisie (fragment HTML).</summary>
@@ -154,9 +157,17 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
         return PartialView("_Duration", await CalculateDurationAsync(bedtime, wakeTime, sleepOnsetMinutes, awakenings));
     }
 
-    private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form, DateOnly today, DateOnly? prefilledFrom = null)
+    private RedirectToActionResult BackToHistory(int historyPage) => historyPage > 1
+        ? RedirectToAction(nameof(Index), new { historyPage })
+        : RedirectToAction(nameof(Index));
+
+    private async Task<SleepTrackingViewModel> BuildPageAsync(SleepEntryInputModel form, DateOnly today, int historyPage, DateOnly? prefilledFrom = null)
     {
-        var entries = (await sleepTracking.GetEntriesAsync(UserId, HttpContext.RequestAborted)).Select(e => e.ToViewModel()).ToList();
+        var history = await sleepTracking.GetHistoryAsync(UserId, historyPage, HttpContext.RequestAborted);
+        var editedEntry = form.Id is { } id
+            ? (history.Items.FirstOrDefault(e => e.Id == id)
+               ?? await sleepTracking.GetEntryAsync(UserId, id, HttpContext.RequestAborted))?.ToViewModel()
+            : null;
 
         // Saisie express proposée pour une nouvelle nuit, tant que la nuit du jour n'est pas enregistrée
         ExpressEntryViewModel? express = null;
@@ -173,8 +184,10 @@ public class TrackingController(ISleepTrackingService sleepTracking, IUserClock 
             PrefilledFrom = prefilledFrom,
             Form = form,
             Duration = await CalculateDurationAsync(form.Bedtime, form.WakeTime, form.SleepOnsetMinutes, form.Awakenings),
-            Entries = entries,
-            LatestScored = entries.FirstOrDefault(e => e.TotalScore is not null),
+            Entries = history.Items.Select(e => e.ToViewModel()).ToList(),
+            History = history.Page,
+            EditedEntry = editedEntry,
+            LatestScored = history.LatestScored?.ToViewModel(),
             Today = today
         };
     }

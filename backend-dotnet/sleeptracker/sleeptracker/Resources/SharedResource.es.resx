@@ -1216,6 +1216,9 @@
   <data name="Show the data" xml:space="preserve">
     <value>Mostrar los datos</value>
   </data>
+  <data name="Hide the data" xml:space="preserve">
+    <value>Ocultar los datos</value>
+  </data>
   <data name="Sleep Score" xml:space="preserve">
     <value>Puntuación de sueño</value>
   </data>

@@ -35,8 +35,9 @@
     var status = TempData["TrackingStatus"] as string;
     var editedDate = Model.IsEditing && Model.Form.Date is { } d ? NightOf(d) : null;
     // « Aujourd'hui » de l'utilisateur (son fuseau), le même que la date par défaut et la validation serveur
-    var editedEntry = Model.Entries.FirstOrDefault(entry => entry.Id == Model.Form.Id);
-    var formMaxDate = editedEntry is not null && editedEntry.Date > Model.Today ? editedEntry.Date : Model.Today;
+    var editedEntry = Model.EditedEntry;
+    var formMaxDate = editedEntry?.Date is { } original && original > Model.Today ? original : Model.Today;
+    var historyPage = Model.History.Number > 1 ? Model.History.Number : (int?)null;
     var today = IsoDate(formMaxDate);
 
     // Liens vers des pages pas encore construites : masqués tant que leur contrôleur n'existe pas (pas de 404).
@@ -134,7 +135,7 @@
                         </dl>
                         <div class="st-express__actions">
                             @* Envoie les valeurs affichées ci-dessus (sans les notes), pas une relecture de la veille *@
-                            <form method="post" asp-controller="Tracking" asp-action="Save" data-st-express-form>
+                            <form method="post" asp-controller="Tracking" asp-action="Save" asp-route-historyPage="@historyPage" data-st-express-form>
                                 <input type="hidden" name="express" value="true"/>
                                 <input type="hidden" name="prefilledFrom" value="@IsoDate(previous.Date)"/>
                                 <input type="hidden" name="Form.Date" value="@IsoDate(express.Date)"/>
@@ -159,7 +160,7 @@
                 }
             }
 
-            <form method="post" asp-controller="Tracking" asp-action="Save" novalidate data-st-sleep-form
+            <form method="post" asp-controller="Tracking" asp-action="Save" asp-route-historyPage="@historyPage" novalidate data-st-sleep-form
                   data-st-duration-url="@Url.Action("Duration", "Tracking")">
                 <input type="hidden" asp-for="Form.Id"/>
                 @if (Model.PrefilledFrom is { } prefilledDate)
@@ -277,7 +278,7 @@
                     <button type="submit" class="btn btn-st">@(Model.IsEditing ? Localizer["Save changes"] : Localizer["Save this night"])</button>
                     @if (Model.IsEditing)
                     {
-                        <a class="btn btn-st-ghost" asp-controller="Tracking" asp-action="Index">@Localizer["Cancel"]</a>
+                        <a class="btn btn-st-ghost" asp-controller="Tracking" asp-action="Index" asp-route-historyPage="@historyPage">@Localizer["Cancel"]</a>
                     }
                 </div>
             </form>
@@ -308,14 +309,16 @@
             }
 
             @* ===================== HISTORIQUE ===================== *@
-            <section class="st-card st-history" aria-labelledby="st-history-title">
+            <section class="st-card st-history" id="st-history" aria-labelledby="st-history-title">
                 <div class="st-card__head">
                     <h2 class="st-card__title" id="st-history-title">@Localizer["History"]</h2>
                     @if (Model.Entries.Count > 0)
                     {
-                        <span class="st-chip">@(Model.Entries.Count == 1 ? Localizer["{0} night", 1] : Localizer["{0} nights", Model.Entries.Count])</span>
+                        <span class="st-chip">@(Model.History.TotalCount == 1 ? Localizer["{0} night", 1] : Localizer["{0} nights", Model.History.TotalCount])</span>
                     }
                 </div>
+
+                <partial name="_HistoryPagination" model="Model.History" />
 
                 @if (Model.Entries.Count == 0)
                 {
@@ -351,13 +354,13 @@
                                         </p>
                                     </div>
                                     <div class="st-entry__actions">
-                                        <a class="btn st-entry__btn" asp-controller="Tracking" asp-action="Index" asp-route-edit="@entry.Id"
+                                        <a class="btn st-entry__btn" asp-controller="Tracking" asp-action="Index" asp-route-edit="@entry.Id" asp-route-historyPage="@historyPage"
                                            asp-fragment="st-form-card" aria-label="@Localizer["Edit the night of {0}", night]">
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                                             @Localizer["Edit"]
                                         </a>
-                                        <form method="post" asp-controller="Tracking" asp-action="Delete" data-st-delete data-st-night="@night">
+                                        <form method="post" asp-controller="Tracking" asp-action="Delete" asp-route-historyPage="@historyPage" data-st-delete data-st-night="@night">
                                             <input type="hidden" name="id" value="@entry.Id"/>
                                             <button type="submit" class="btn st-entry__btn st-entry__btn--danger"
                                                     aria-label="@Localizer["Delete the night of {0}", night]">

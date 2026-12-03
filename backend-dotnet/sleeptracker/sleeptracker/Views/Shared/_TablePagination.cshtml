@@ -1,0 +1,8 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<sleeptracker.SharedResource> Localizer
+
+<div class="st-pagination" data-st-table-pagination
+     data-st-page-label="@Localizer["Page {0} of {1}"]" role="group" aria-label="@Localizer["Pagination"]" hidden>
+    <button class="btn btn-st-ghost" type="button" data-st-table-step="-1">@Localizer["Previous page"]</button>
+    <span class="st-pagination__status" data-st-page-status aria-live="polite"></span>
+    <button class="btn btn-st-ghost" type="button" data-st-table-step="1">@Localizer["Next page"]</button>
+</div>

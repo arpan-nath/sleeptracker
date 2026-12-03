@@ -30,6 +30,28 @@ public class SleepTrackingService(
         return rows.Select(r => ToDto(r.Entry, r.TotalScore, zone)).ToList();
     }
 
+    public async Task<EntryHistory<SleepEntryDto>> GetHistoryAsync(string userId, int page, CancellationToken cancellationToken = default)
+    {
+        var entries = db.SleepEntries.AsNoTracking().Where(entry => entry.UserId == userId);
+        var pagination = HistoryPage.From(page, await entries.CountAsync(cancellationToken));
+        var rows = await WithScore(userId, entries.OrderByDescending(entry => entry.Date)
+            .Skip(pagination.Offset).Take(HistoryPage.PageSize)).ToListAsync(cancellationToken);
+
+        // La carte de score résume tout l'historique, quelle que soit la page affichée.
+        var latest = pagination.Number == 1 ? rows.FirstOrDefault(row => row.TotalScore is not null) : null;
+        if (latest is null && pagination.TotalCount > rows.Count)
+        {
+            var scoredEntries = entries.Where(entry =>
+                db.SleepScores.Any(score => score.UserId == userId && score.Date == entry.Date));
+            latest = await WithScore(userId, scoredEntries.OrderByDescending(entry => entry.Date))
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        var zone = await EntryTime.ProfileZoneAsync(db, userId, cancellationToken);
+        SleepEntryDto Convert(EntryWithScore row) => ToDto(row.Entry, row.TotalScore, zone);
+        return new EntryHistory<SleepEntryDto>(pagination, rows.Select(Convert).ToList(), latest is null ? null : Convert(latest));
+    }
+
     public async Task<SleepEntryDto?> GetEntryAsync(string userId, int id, CancellationToken cancellationToken = default)
     {
         var row = await WithScore(userId, db.SleepEntries.AsNoTracking()

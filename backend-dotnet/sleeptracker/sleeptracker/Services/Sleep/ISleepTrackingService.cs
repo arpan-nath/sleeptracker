@@ -9,6 +9,8 @@ public interface ISleepTrackingService
     /// <summary>Nuits de l'utilisateur, de la plus récente à la plus ancienne.</summary>
     Task<IReadOnlyList<SleepEntryDto>> GetEntriesAsync(string userId, CancellationToken cancellationToken = default);
 
+    Task<EntryHistory<SleepEntryDto>> GetHistoryAsync(string userId, int page, CancellationToken cancellationToken = default);
+
     Task<SleepEntryDto?> GetEntryAsync(string userId, int id, CancellationToken cancellationToken = default);
 
     /// <summary>Crée l'entrée (Id vide) ou la modifie. Valide la commande côté service avant toute écriture ; renvoie les erreurs par champ.</summary>

@@ -132,7 +132,8 @@
 
 /* ---------- Graphiques et données ---------- */
 .st-chart-card { display: flex; flex-direction: column; }
-.st-chart { position: relative; flex: 1; min-height: 260px; }
+/* Chart.js prend la taille de ce conteneur, indépendamment du tableau déplié. */
+.st-chart { position: relative; flex: none; height: 260px; }
 .st-score-key {
     display: inline-block;
     width: 1.25rem;
@@ -147,6 +148,22 @@
     font-weight: 600; color: var(--bs-link-color); cursor: pointer;
 }
 .st-data summary:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; border-radius: 6px; }
+/* Les graphiques occupent la première rangée sur ordinateur. Chaque tableau
+   déplié occupe sa propre rangée, juste après son graphique sur mobile. */
+.st-chart-pair > .st-card { min-width: 0; }
+.st-chart-pair .st-chart-pair__table { grid-column: 1 / -1; margin: 0; }
+.st-chart-pair__actions .btn { min-height: var(--st-touch); }
+.st-chart-pair:not(.st-chart-pair--enhanced) .st-chart-pair__actions,
+.st-chart-pair--enhanced details.st-chart-pair__table:not([open]),
+.st-chart-pair--enhanced .st-chart-pair__table > summary,
+.st-chart-pair__table[hidden],
+.st-chart-pair__actions [aria-expanded="true"] .st-chart-pair__show,
+.st-chart-pair__actions [aria-expanded="false"] .st-chart-pair__hide { display: none; }
+
+@media (min-width: 992px) {
+    .st-chart-pair > .st-card:not(.st-chart-pair__table) { grid-row: 1; }
+}
+
 .st-data__table { margin: 8px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .st-data__table caption { caption-side: top; padding-top: 0; color: var(--st-subtle); font-size: .85rem; }
 .st-data__table th[scope="row"] { font-weight: 500; }
@@ -273,7 +290,7 @@
     .st-period__link { flex: 1; }
     .st-dash__cta { width: 100%; justify-content: center; }
     .st-kpis { gap: 12px; }
-    .st-chart { min-height: 220px; }
+    .st-chart { height: 220px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .st-meter > span, .st-night a { transition: none; }

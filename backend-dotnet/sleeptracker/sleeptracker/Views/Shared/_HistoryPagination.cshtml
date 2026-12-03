@@ -1,0 +1,29 @@
+@model sleeptracker.DTOs.Common.HistoryPage
+@inject Microsoft.Extensions.Localization.IStringLocalizer<sleeptracker.SharedResource> Localizer
+
+@if (Model.PageCount > 1)
+{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var previousPage = Model.Number > 2 ? Model.Number - 1 : (int?)null;
+    <nav class="st-pagination" aria-label="@Localizer["Pagination"]">
+        @if (Model.Number > 1)
+        {
+            <a class="btn btn-st-ghost" asp-controller="@controller" asp-action="Index"
+               asp-route-historyPage="@previousPage" asp-fragment="st-history" rel="prev">@Localizer["Previous page"]</a>
+        }
+        else
+        {
+            <span class="btn btn-st-ghost" aria-disabled="true">@Localizer["Previous page"]</span>
+        }
+        <span class="st-pagination__status">@Localizer["Page {0} of {1}", Model.Number, Model.PageCount]</span>
+        @if (Model.Number < Model.PageCount)
+        {
+            <a class="btn btn-st-ghost" asp-controller="@controller" asp-action="Index"
+               asp-route-historyPage="@(Model.Number + 1)" asp-fragment="st-history" rel="next">@Localizer["Next page"]</a>
+        }
+        else
+        {
+            <span class="btn btn-st-ghost" aria-disabled="true">@Localizer["Next page"]</span>
+        }
+    </nav>
+}

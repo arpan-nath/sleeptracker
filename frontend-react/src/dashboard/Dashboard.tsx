@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { defaultPeriod, getDashboard, periods, type Dashboard as DashboardData } from '../api/dashboard'
+import Pagination from '../Pagination'
+import { usePagination } from '../usePagination'
 import { useI18n } from '../i18n/context'
 import { localDate } from '../i18n/format'
 import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css?inline'
@@ -196,6 +198,12 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
   const noNight = t('No night in the last {0} days.', data.period)
   const scoreTrend = data.scoreTrend ?? data.nights.map(n => ({ date: n.date, sleepScore: n.totalScore, habitScore: null }))
   const hasHabitScores = scoreTrend.some(n => n.habitScore !== null)
+  const [expandedTables, setExpandedTables] = useState({ duration: false, trend: false, routine: false })
+
+  function toggleTable(table: keyof typeof expandedTables) {
+    setExpandedTables((previous) => ({ ...previous, [table]: !previous[table] }))
+  }
+
   const habitToggleRef = useRef<HTMLInputElement>(null)
 
   const durationRef = useRef<HTMLCanvasElement>(null)
@@ -290,7 +298,7 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
         </div>
       </section>
 
-      <div className="st-grid st-grid--4-8">
+      <div className="st-grid st-grid--4-8 st-chart-pair st-chart-pair--enhanced">
         {/* ===================== DERNIER SCORE ===================== */}
         <section className="st-card st-score" aria-labelledby="st-score-title">
           <h2 className="st-card__title" id="st-score-title">{t('Latest score')}</h2>
@@ -353,18 +361,23 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
               <p className="st-card__note">
                 {t('Actual sleep time: time in bed, minus the time to fall asleep and 5 minutes per awakening.')}
               </p>
-              <DataTable caption={t('Actual sleep time, last {0} days', data.period)}
-                         columns={[t('Actual sleep time')]}
-                         rows={data.nights.map((n) => ({ key: n.id, head: dayLong(n.date), cells: [duration(n.actualSleepMinutes)] }))} />
+              <ChartDataToggle chartId="st-duration" expanded={expandedTables.duration}
+                               onClick={() => toggleTable('duration')} />
             </>
           ) : (
             <p className="st-card__note">{noNight}</p>
           )}
         </section>
+        {hasPeriodNights && (
+          <DataTable key={data.period} chartId="st-duration" expanded={expandedTables.duration}
+                     caption={t('Actual sleep time, last {0} days', data.period)}
+                     columns={[t('Actual sleep time')]}
+                     rows={data.nights.map((n) => ({ key: n.id, head: dayLong(n.date), cells: [duration(n.actualSleepMinutes)] }))} />
+        )}
       </div>
 
       {hasPeriodNights && (
-        <div className="st-grid st-grid--6-6">
+        <div className="st-grid st-grid--6-6 st-chart-pair st-chart-pair--enhanced">
           {/* ===================== ÉVOLUTION DU SCORE ===================== */}
           <section className="st-card st-chart-card" aria-labelledby="st-trend-title">
             <div className="st-card__head">
@@ -387,14 +400,18 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
             <div className="st-chart">
               <canvas ref={scoreRef} id="st-chart-score" role="img" aria-label={t('Scores out of 100 by wake-up date.')} />
             </div>
-            <DataTable caption={t('Scores by wake-up date, last {0} days', data.period)}
-                       dateHeading={t('Wake-up date')} columns={[t('Sleep Score'), t("Previous day's Habit Score")]}
-                       rows={scoreTrend.map((point) => ({
-                         key: point.date, head: dayLong(point.date),
-                         cells: [point.sleepScore === null ? '—' : `${point.sleepScore}/100`,
-                                 point.habitScore === null ? '—' : `${point.habitScore}/100`],
-                       }))} />
+            <ChartDataToggle chartId="st-trend" expanded={expandedTables.trend}
+                             onClick={() => toggleTable('trend')} />
           </section>
+
+          <DataTable key={`trend-${data.period}`} chartId="st-trend" expanded={expandedTables.trend}
+                     caption={t('Scores by wake-up date, last {0} days', data.period)}
+                     dateHeading={t('Wake-up date')} columns={[t('Sleep Score'), t("Previous day's Habit Score")]}
+                     rows={scoreTrend.map((point) => ({
+                       key: point.date, head: dayLong(point.date),
+                       cells: [point.sleepScore === null ? '—' : `${point.sleepScore}/100`,
+                               point.habitScore === null ? '—' : `${point.habitScore}/100`],
+                     }))} />
 
           {/* ===================== RÉGULARITÉ ===================== */}
           <section className="st-card st-chart-card" aria-labelledby="st-routine-title">
@@ -410,10 +427,14 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
             <p className="st-card__note">
               {t('Shaded areas: average bedtime and wake-up time, plus or minus the standard deviation. The narrower they are, the more regular your routine.')}
             </p>
-            <DataTable caption={t('Bedtime and wake-up times, last {0} days', data.period)}
-                       columns={[t('Bedtime'), t('Wake-up time')]}
-                       rows={data.nights.map((n) => ({ key: n.id, head: dayLong(n.date), cells: [clock(n.bedtime), clock(n.wakeTime)] }))} />
+            <ChartDataToggle chartId="st-routine" expanded={expandedTables.routine}
+                             onClick={() => toggleTable('routine')} />
           </section>
+
+          <DataTable key={`routine-${data.period}`} chartId="st-routine" expanded={expandedTables.routine}
+                     caption={t('Bedtime and wake-up times, last {0} days', data.period)}
+                     columns={[t('Bedtime'), t('Wake-up time')]}
+                     rows={data.nights.map((n) => ({ key: n.id, head: dayLong(n.date), cells: [clock(n.bedtime), clock(n.wakeTime)] }))} />
         </div>
       )}
 
@@ -567,17 +588,39 @@ function Streaks({ data }: { data: DashboardData }) {
   )
 }
 
-/** Tableau de données accessible sous chaque graphique (« Afficher les données »). */
-function DataTable({ caption, columns, rows, dateHeading }: {
+function ChartDataToggle({ chartId, expanded, onClick }: {
+  chartId: string
+  expanded: boolean
+  onClick: () => void
+}) {
+  const { t } = useI18n()
+  return (
+    <div className="st-chart-pair__actions mt-auto pt-3">
+      <button className="btn btn-st-ghost" type="button" id={`${chartId}-toggle`}
+              aria-controls={`${chartId}-data`} aria-describedby={`${chartId}-title`}
+              aria-expanded={expanded} onClick={onClick}>
+        {t(expanded ? 'Hide the data' : 'Show the data')}
+      </button>
+    </div>
+  )
+}
+
+/** Tableau accessible associé au graphique, sur une rangée dédiée. */
+function DataTable({ chartId, expanded, caption, columns, rows, dateHeading }: {
+  chartId: string
+  expanded: boolean
   caption: string
   columns: string[]
   dateHeading?: string
   rows: Array<{ key: number | string; head: string; cells: string[] }>
 }) {
   const { t } = useI18n()
+  const pageSize = 10
+  const { page, pageCount, offset, setPage } = usePagination(rows.length, pageSize)
   return (
-    <details className="st-data">
-      <summary>{t('Show the data')}</summary>
+    <section className="st-card st-data st-chart-pair__table" id={`${chartId}-data`}
+             aria-labelledby={`${chartId}-title`} hidden={!expanded}>
+      <Pagination page={page} pageCount={pageCount} setPage={setPage} />
       <div className="table-responsive">
         <table className="table table-sm st-data__table">
           <caption>{caption}</caption>
@@ -588,7 +631,7 @@ function DataTable({ caption, columns, rows, dateHeading }: {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {rows.slice(offset, offset + pageSize).map((row) => (
               <tr key={row.key}>
                 <th scope="row">{row.head}</th>
                 {row.cells.map((cell, i) => <td key={i}>{cell}</td>)}
@@ -597,6 +640,6 @@ function DataTable({ caption, columns, rows, dateHeading }: {
           </tbody>
         </table>
       </div>
-    </details>
+    </section>
   )
 }

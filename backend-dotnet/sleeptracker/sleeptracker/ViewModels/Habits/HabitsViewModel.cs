@@ -1,4 +1,5 @@
 // ViewModels/Habits/HabitsViewModel.cs — page Tracking/Habits
+using sleeptracker.DTOs.Common;
 using sleeptracker.DTOs.Habits;
 
 namespace sleeptracker.Models.ViewModels.Habits;
@@ -7,8 +8,12 @@ public class HabitsViewModel
 {
     public HabitEntryInputModel Form { get; init; } = new();
 
-    /// <summary>Journées de l'utilisateur, de la plus récente à la plus ancienne.</summary>
+    /// <summary>Journées de la page courante, de la plus récente à la plus ancienne.</summary>
     public IReadOnlyList<HabitEntryViewModel> Entries { get; init; } = [];
+
+    public HistoryPage History { get; init; } = HistoryPage.From(1, 0);
+
+    public HabitEntryViewModel? EditedEntry { get; init; }
 
     /// <summary>Journée la plus récente dont le score d'habitudes est calculé ; null s'il n'y en a aucune.</summary>
     public HabitEntryViewModel? LatestScored { get; init; }

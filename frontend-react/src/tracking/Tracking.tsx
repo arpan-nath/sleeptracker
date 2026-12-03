@@ -15,6 +15,8 @@ import {
 } from '../forms/formUtils'
 import { CalendarIcon, ChartIcon, EditIcon, TrashIcon } from '../forms/icons'
 import Rating from '../forms/Rating'
+import Pagination from '../Pagination'
+import { usePagination } from '../usePagination'
 import { useI18n } from '../i18n/context'
 import { localDate, localTime } from '../i18n/format'
 import type { MessageKey } from '../i18n/messages'
@@ -146,6 +148,9 @@ export default function Tracking() {
   const { t, dayLong } = i18n
 
   const [entries, setEntries] = useState<Entries>({ status: 'loading' })
+  const historyPageSize = 7
+  const list = entries.status === 'ready' ? entries.list : []
+  const history = usePagination(list.length, historyPageSize)
   const [reload, setReload] = useState(0)
   const [today, setToday] = useState<string | null>(null)
   const [form, setForm] = useState<FormValues>(() => emptyForm(browserToday()))
@@ -363,6 +368,7 @@ export default function Tracking() {
       setForm(emptyForm(todayRef.current ?? browserToday()))
       if (updated) navigate(appRoutes.tracking, { replace: true })
       setReload((n) => n + 1)
+      if (!updated) history.setPage(1)
       announce(updated ? 'Night updated.' : 'Night saved.')
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
@@ -439,6 +445,7 @@ export default function Tracking() {
           formEl.current?.querySelector<HTMLInputElement>('input[name="date"]')?.focus({ preventScroll: true })
       }
       setReload((n) => n + 1)
+      history.setPage(1)
       announce("Night saved with yesterday's values.")
     } catch (error) {
       // Date déjà saisie (autre onglet) : l'historique est rechargé pour afficher la nuit et retirer la carte
@@ -500,7 +507,6 @@ export default function Tracking() {
   // ---------- Rendu ----------
 
   const isEditing = form.id !== null
-  const list = entries.status === 'ready' ? entries.list : []
   const editedEntry = list.find((entry) => entry.id === form.id)
   const formMaxDate = editedEntry && (!today || editedEntry.date > today) ? editedEntry.date : today
   const latest = list.find((e) => e.totalScore !== null) ?? null
@@ -700,6 +706,8 @@ export default function Tracking() {
               )}
             </div>
 
+            <Pagination page={history.page} pageCount={history.pageCount} setPage={history.setPage} />
+
             {entries.status === 'loading' && <p className="st-track__state" role="status">{t('Loading your nights…')}</p>}
             {entries.status === 'error' && (
               <div className="st-track__state st-track__state--error" role="alert">
@@ -724,7 +732,7 @@ export default function Tracking() {
             )}
             {list.length > 0 && (
               <ol className="st-entries list-unstyled">
-                {list.map((entry) => (
+                {list.slice(history.offset, history.offset + historyPageSize).map((entry) => (
                   <Entry key={entry.id} entry={entry} editing={entry.id === form.id}
                          onEdit={showForm} onDelete={() => askDelete(entry)} />
                 ))}
