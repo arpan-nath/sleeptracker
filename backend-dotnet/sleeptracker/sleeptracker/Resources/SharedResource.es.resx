@@ -853,6 +853,12 @@
   <data name="Each habits day is compared with the Sleep Score of the night that follows it, dated the next day." xml:space="preserve">
     <value>Cada día de hábitos se compara con la puntuación de sueño de la noche siguiente, con fecha del día después.</value>
   </data>
+  <data name="With this habit {0}/100 ({1}) · without {2}/100 ({3})" xml:space="preserve">
+    <value>Con este hábito {0}/100 ({1}) · sin él {2}/100 ({3})</value>
+  </data>
+  <data name="Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day." xml:space="preserve">
+    <value>No hay suficientes noches en este periodo para comparar un hábito: se necesitan al menos {0} noches con él y {0} sin él, cada una precedida de un día de hábitos.</value>
+  </data>
   <data name="Worded by AI from your averages only." xml:space="preserve">
     <value>Redactado por la IA solo a partir de sus promedios.</value>
   </data>
@@ -1561,6 +1567,9 @@
   <data name="your score night by night;" xml:space="preserve">
     <value>su puntuación noche a noche;</value>
   </data>
+  <data name="the habits that go with higher or lower scores, when you have logged enough of them;" xml:space="preserve">
+    <value>los hábitos que acompañan una puntuación más alta o más baja, si ha anotado suficientes;</value>
+  </data>
   <data name="a summary and recommendations written from these figures;" xml:space="preserve">
     <value>un resumen y recomendaciones redactados a partir de estas cifras;</value>
   </data>
@@ -1641,6 +1650,9 @@
   </data>
   <data name="Watch your sleep quality." xml:space="preserve">
     <value>Vigile la calidad de su sueño.</value>
+  </data>
+  <data name="Look at what goes with your nights." xml:space="preserve">
+    <value>Observe lo que acompaña a sus noches.</value>
   </data>
   <data name="You rate your nights {0}/10 on average. Log your evening habits to spot what sets your best nights apart." xml:space="preserve">
     <value>Califica sus noches con {0}/10 de media. Registre sus hábitos de la noche para detectar qué distingue a sus mejores noches.</value>

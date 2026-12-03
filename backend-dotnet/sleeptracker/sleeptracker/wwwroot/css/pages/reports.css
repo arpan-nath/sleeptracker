@@ -217,6 +217,24 @@ a.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, v
 .st-data__table caption { caption-side: top; padding-top: 0; color: var(--st-subtle); font-size: .85rem; }
 .st-data__table th[scope="row"] { font-weight: 500; }
 
+/* Liens habitudes → score (#55) : une ligne par habitude comparable, sans vert ni rouge (association, pas un verdict) */
+.st-habits { padding: 24px 0; border-bottom: 1px solid var(--bs-border-color); }
+.st-habits__list { display: grid; gap: 10px; margin: 0; }
+/* Mobile : habitude, écart et chiffres empilés ; dès 576 px, l'écart passe à droite de l'habitude */
+.st-habits__row {
+    display: grid; gap: 2px 16px;
+    padding: 12px 16px; border-radius: 12px; background: var(--st-soft);
+}
+.st-habits__label { font-weight: 600; }
+.st-habits__diff { font-weight: 700; font-variant-numeric: tabular-nums; }
+.st-habits__figures { font-size: .875rem; color: var(--st-muted); font-variant-numeric: tabular-nums; }
+@media (min-width: 576px) {
+    .st-habits__row { grid-template-columns: 1fr auto; }
+    .st-habits__diff { text-align: right; }
+    .st-habits__figures { grid-column: 1 / -1; }
+}
+.st-habits__empty { margin: 0; color: var(--st-muted); max-width: 46rem; }
+
 /* Résumé et recommandations */
 .st-advice { padding-top: 24px; }
 .st-advice__head {

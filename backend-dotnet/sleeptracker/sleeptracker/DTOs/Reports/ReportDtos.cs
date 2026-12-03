@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using sleeptracker.DTOs.Common;
+using sleeptracker.DTOs.Habits;
 
 namespace sleeptracker.DTOs.Reports;
 
@@ -74,6 +75,12 @@ public sealed record ReportScoresDto
     public int BedtimeStdDevMinutes { get; init; }
     public int WakeTimeStdDevMinutes { get; init; }
     public IReadOnlyList<ReportNightDto> NightList { get; init; } = [];
+
+    /// <summary>
+    /// Liens habitudes → score sur les nuits de la plage (évolution #55) : chaque nuit est associée à la journée
+    /// d'habitudes de la veille. Null dans les rapports générés avant cette évolution.
+    /// </summary>
+    public HabitLinksDto? HabitLinks { get; init; }
 }
 
 public sealed record ReportNightDto(DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepMinutes, int QualityRating, int? Score)

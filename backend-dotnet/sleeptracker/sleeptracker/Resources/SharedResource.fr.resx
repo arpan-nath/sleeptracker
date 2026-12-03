@@ -853,6 +853,12 @@
   <data name="Each habits day is compared with the Sleep Score of the night that follows it, dated the next day." xml:space="preserve">
     <value>Chaque journée d’habitudes est comparée au Score de sommeil de la nuit qui la suit, datée du lendemain.</value>
   </data>
+  <data name="With this habit {0}/100 ({1}) · without {2}/100 ({3})" xml:space="preserve">
+    <value>Avec cette habitude {0}/100 ({1}) · sans {2}/100 ({3})</value>
+  </data>
+  <data name="Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day." xml:space="preserve">
+    <value>Pas assez de nuits sur cette période pour comparer une habitude : il faut au moins {0} nuits avec et {0} nuits sans, chacune précédée d’une journée d’habitudes.</value>
+  </data>
   <data name="Worded by AI from your averages only." xml:space="preserve">
     <value>Formulé par l’IA à partir de vos moyennes seulement.</value>
   </data>
@@ -1561,6 +1567,9 @@
   <data name="your score night by night;" xml:space="preserve">
     <value>votre score nuit par nuit ;</value>
   </data>
+  <data name="the habits that go with higher or lower scores, when you have logged enough of them;" xml:space="preserve">
+    <value>les habitudes qui vont avec un score plus haut ou plus bas, si vous en avez noté assez ;</value>
+  </data>
   <data name="a summary and recommendations written from these figures;" xml:space="preserve">
     <value>un résumé et des recommandations rédigés à partir de ces chiffres ;</value>
   </data>
@@ -1641,6 +1650,9 @@
   </data>
   <data name="Watch your sleep quality." xml:space="preserve">
     <value>Surveillez la qualité de votre sommeil.</value>
+  </data>
+  <data name="Look at what goes with your nights." xml:space="preserve">
+    <value>Regardez ce qui accompagne vos nuits.</value>
   </data>
   <data name="You rate your nights {0}/10 on average. Log your evening habits to spot what sets your best nights apart." xml:space="preserve">
     <value>Vous notez vos nuits {0}/10 en moyenne. Notez vos habitudes du soir pour repérer ce qui distingue vos meilleures nuits.</value>

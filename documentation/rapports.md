@@ -142,6 +142,12 @@ C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** 
   exercice ≥ 30 min, stress ≥ 6/10, sieste > `NapMaxMinutes`), on compare le score moyen avec et sans l'habitude.
   Il faut au moins 5 nuits de chaque côté ; sinon aucune moyenne n'est donnée et la carte explique pourquoi.
   Un écart de moins de 3 points est affiché « pas de différence nette ». Aucun vert ni rouge.
+- **Dans les rapports** : `ReportGenerator` fait le même calcul sur les nuits de la plage du rapport
+  (`ReportScoresDto.HabitLinks`, null dans les rapports plus anciens). La page du rapport et le PDF ont une section
+  « Vos habitudes et votre score » ; sur une plage trop courte (7 nuits, par exemple), elle explique qu'il faut au moins
+  5 nuits avec et 5 sans. Le rédacteur IA du rapport reçoit seulement les habitudes comparables, décrites de façon
+  générique (sans dates ni notes), et ne peut parler d'habitude que s'il y a un écart net, comme d'une association. Le
+  texte de démonstration ajoute alors une recommandation avec les mêmes phrases que la page Habitudes.
 - **Formulation** : `IHabitLinksWriter`, choisi par `Reports:Ai:Provider` comme les rapports (Ollama, démonstration en
   Development/Testing, indisponible ailleurs). L'appel commun à Ollama est dans `Services/Reports/Ai/OllamaJsonChat.cs`.
   Seuls des chiffres agrégés sont envoyés (description générique de l'habitude, nombres de nuits, moyennes, écarts) :

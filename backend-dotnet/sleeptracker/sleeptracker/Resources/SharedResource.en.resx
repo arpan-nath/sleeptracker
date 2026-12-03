@@ -853,6 +853,12 @@
   <data name="Each habits day is compared with the Sleep Score of the night that follows it, dated the next day." xml:space="preserve">
     <value>Each habits day is compared with the Sleep Score of the night that follows it, dated the next day.</value>
   </data>
+  <data name="With this habit {0}/100 ({1}) · without {2}/100 ({3})" xml:space="preserve">
+    <value>With this habit {0}/100 ({1}) · without {2}/100 ({3})</value>
+  </data>
+  <data name="Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day." xml:space="preserve">
+    <value>Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day.</value>
+  </data>
   <data name="Worded by AI from your averages only." xml:space="preserve">
     <value>Worded by AI from your averages only.</value>
   </data>
@@ -1561,6 +1567,9 @@
   <data name="your score night by night;" xml:space="preserve">
     <value>your score night by night;</value>
   </data>
+  <data name="the habits that go with higher or lower scores, when you have logged enough of them;" xml:space="preserve">
+    <value>the habits that go with higher or lower scores, when you have logged enough of them;</value>
+  </data>
   <data name="a summary and recommendations written from these figures;" xml:space="preserve">
     <value>a summary and recommendations written from these figures;</value>
   </data>
@@ -1641,6 +1650,9 @@
   </data>
   <data name="Watch your sleep quality." xml:space="preserve">
     <value>Watch your sleep quality.</value>
+  </data>
+  <data name="Look at what goes with your nights." xml:space="preserve">
+    <value>Look at what goes with your nights.</value>
   </data>
   <data name="You rate your nights {0}/10 on average. Log your evening habits to spot what sets your best nights apart." xml:space="preserve">
     <value>You rate your nights {0}/10 on average. Log your evening habits to spot what sets your best nights apart.</value>

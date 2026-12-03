@@ -3,9 +3,11 @@
    Le graphique (Chart.js) lit ses données dans #st-report-data et a aussi son tableau de données. *@
 @using System.Globalization
 @using System.Text.Json
+@using sleeptracker.DTOs.Habits
 @using sleeptracker.DTOs.Reports
 @using sleeptracker.Models.ViewModels.Reports
 @using sleeptracker.Models.ViewModels.Tracking
+@using sleeptracker.Services.Habits
 @using sleeptracker.Services.Reports
 @using sleeptracker.Services.Scoring
 @model ReportsViewModel
@@ -237,6 +239,7 @@
                     <li>@Localizer["your average Sleep Score, duration and quality over the period;"]</li>
                     <li>@Localizer["the breakdown of the score: duration, quality and routine;"]</li>
                     <li>@Localizer["your score night by night;"]</li>
+                    <li>@Localizer["the habits that go with higher or lower scores, when you have logged enough of them;"]</li>
                     <li>@Localizer["a summary and recommendations written from these figures;"]</li>
                     <li>@Localizer["a PDF to download."]</li>
                 </ul>
@@ -360,6 +363,44 @@
                         </details>
                     </section>
                 </div>
+
+                @if (scores.HabitLinks is { } habitLinks)
+                {
+                    var comparableHabits = habitLinks.Habits.Where(h => h.Status != HabitLinkStatus.Insufficient).ToList();
+                    <section class="st-habits" aria-labelledby="st-habits-title">
+                        <h3 class="st-report__h3" id="st-habits-title">@Localizer["Habits and your score"]</h3>
+                        @if (comparableHabits.Count > 0)
+                        {
+                            <ul class="st-habits__list list-unstyled">
+                                @foreach (var link in comparableHabits)
+                                {
+                                    <li class="st-habits__row">
+                                        <span class="st-habits__label">@HabitLinksText.Label(Localizer, link)</span>
+                                        <span class="st-habits__diff">
+                                            @(link.Status switch
+                                            {
+                                                HabitLinkStatus.Higher => Localizer["{0} points higher", HabitLinksText.Points(link.Difference)],
+                                                HabitLinkStatus.Lower => Localizer["{0} points lower", HabitLinksText.Points(link.Difference)],
+                                                _ => Localizer["No clear difference"]
+                                            })
+                                        </span>
+                                        <span class="st-habits__figures">@Localizer["With this habit {0}/100 ({1}) · without {2}/100 ({3})",
+                                            HabitLinksText.Score(link.AverageWith), Nights(link.NightsWith),
+                                            HabitLinksText.Score(link.AverageWithout), Nights(link.NightsWithout)]</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="st-habits__empty">@Localizer["Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day.", habitLinks.MinimumNightsPerSide]</p>
+                        }
+                        <p class="st-card__note">
+                            @Localizer["Each habits day is compared with the Sleep Score of the night that follows it, dated the next day."]
+                            @Localizer[HabitLinksText.AssociationNoticeKey]
+                        </p>
+                    </section>
+                }
 
                 <section class="st-advice" aria-labelledby="st-advice-title">
                     <div class="st-advice__head">

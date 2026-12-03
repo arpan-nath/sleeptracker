@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Services.Reports.Ai;
 
@@ -41,8 +42,10 @@ public sealed class LocalAiReportWriterTests
                 Assert.Equal(new[] { "start", "end", "nights", "scoredNights", "averageScore", "averageDurationScore",
                     "averageQualityScore", "averageRoutineScore", "averageSubjectivePoints", "averageEfficiencyPoints",
                     "averageRefreshmentPoints", "averageSleepMinutes", "targetSleepMinutes", "averageGapMinutes",
-                    "averageQuality", "bedtimeStdDevMinutes", "wakeTimeStdDevMinutes" },
+                    "averageQuality", "bedtimeStdDevMinutes", "wakeTimeStdDevMinutes", "habitLinks" },
                     data.RootElement.EnumerateObject().Select(p => p.Name));
+                // Aucun lien habitudes → score : rien à dire sur les habitudes
+                Assert.Equal(JsonValueKind.Null, data.RootElement.GetProperty("habitLinks").ValueKind);
                 return Envelope(Valid);
             });
             using var client = new HttpClient(handler);
@@ -55,6 +58,37 @@ public sealed class LocalAiReportWriterTests
             Assert.Equal("ollama:qwen3:8b", result.Source);
         }
         finally { CultureInfo.CurrentUICulture = previous; }
+    }
+
+    [Fact]
+    public async Task Transmet_les_liens_habitudes_comparables_sans_dates()
+    {
+        string? payload = null;
+        using var handler = new Handler(async (request, ct) =>
+        {
+            using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
+            payload = body.RootElement.GetProperty("messages")[1].GetProperty("content").GetString();
+            return Envelope(Valid);
+        });
+        using var client = new HttpClient(handler);
+        var links = new HabitLinksDto(new(2026, 10, 1), new(2026, 10, 30), 30, 12, 5, 3m,
+        [
+            new("alcohol", "1", 5, 7, 70m, 90m, -20m, HabitLinkStatus.Lower),
+            new("screens", "30", 2, 10, null, null, null, HabitLinkStatus.Insufficient)
+        ]);
+
+        await Writer(client).WriteAsync(new ReportScoresDto { AverageScore = 65, Nights = 12, HabitLinks = links });
+
+        using var data = JsonDocument.Parse(payload!);
+        var habitLinks = data.RootElement.GetProperty("habitLinks");
+        Assert.Equal(new[] { "minimumNightsPerSide", "similarThreshold", "habits" }, habitLinks.EnumerateObject().Select(p => p.Name));
+        var habit = Assert.Single(habitLinks.GetProperty("habits").EnumerateArray());
+        Assert.Equal("alcohol (1 drink or more)", habit.GetProperty("habit").GetString());
+        Assert.Equal(-20m, habit.GetProperty("difference").GetDecimal());
+        Assert.Equal("lower", habit.GetProperty("status").GetString());
+        // Ni dates ni habitudes sans comparaison dans les liens transmis
+        Assert.DoesNotContain("2026", habitLinks.GetRawText());
+        Assert.DoesNotContain("screens", habitLinks.GetRawText());
     }
 
     [Theory]

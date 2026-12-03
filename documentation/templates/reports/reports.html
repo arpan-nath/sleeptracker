@@ -218,6 +218,25 @@
                 </section>
             </div>
 
+            <!-- Liens habitudes → score (évolution #55, hors cahier des charges) : calculés par l'app, chaque journée
+                 d'habitudes comparée à la nuit qui suit. Sur 7 nuits, le minimum de 5 nuits avec et 5 sans n'est jamais
+                 atteint : la section affiche la phrase ci-dessous. Variante avec des habitudes comparables (30 nuits) :
+                 <ul class="st-habits__list list-unstyled">
+                     <li class="st-habits__row">
+                         <span class="st-habits__label">Écrans 30 min ou plus avant le coucher</span>
+                         <span class="st-habits__diff">8,4 points de moins</span>
+                         <span class="st-habits__figures">Avec cette habitude 71,2/100 (12 nuits) · sans 79,6/100 (17 nuits)</span>
+                     </li>
+                 </ul> -->
+            <section class="st-habits" aria-labelledby="st-habits-title">
+                <h3 class="st-report__h3" id="st-habits-title">Vos habitudes et votre score</h3>
+                <p class="st-habits__empty">Pas assez de nuits sur cette période pour comparer une habitude : il faut au moins 5 nuits avec et 5 nuits sans, chacune précédée d’une journée d’habitudes.</p>
+                <p class="st-card__note">
+                    Chaque journée d’habitudes est comparée au Score de sommeil de la nuit qui la suit, datée du lendemain.
+                    Il s’agit d’une association observée dans vos propres saisies, pas d’une cause ni d’un diagnostic médical.
+                </p>
+            </section>
+
             <!-- Résumé et recommandations (texte produit par l'IA à partir des scores déjà calculés, section I) -->
             <section class="st-advice" aria-labelledby="st-advice-title">
                 <div class="st-advice__head">

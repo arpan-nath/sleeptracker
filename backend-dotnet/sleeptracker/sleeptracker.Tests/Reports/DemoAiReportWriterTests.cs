@@ -1,6 +1,7 @@
 // Texte de démonstration (aucun fournisseur d'IA choisi) : traduit, valide, déterministe, composante la plus faible d'abord.
 using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
+using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Services.Reports.Ai;
 
@@ -16,13 +17,13 @@ public class DemoAiReportWriterTests
         BedtimeStdDevMinutes = 37, WakeTimeStdDevMinutes = 31
     };
 
-    private static async Task<ReportRecommendationsDto> WriteIn(string culture)
+    private static async Task<ReportRecommendationsDto> WriteIn(string culture, ReportScoresDto? scores = null)
     {
         var previous = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(culture);
         try
         {
-            return await new DemoAiReportWriter(ReportServiceTests.Localizer(), NullLogger<DemoAiReportWriter>.Instance).WriteAsync(Scores);
+            return await new DemoAiReportWriter(ReportServiceTests.Localizer(), NullLogger<DemoAiReportWriter>.Instance).WriteAsync(scores ?? Scores);
         }
         finally
         {
@@ -53,5 +54,31 @@ public class DemoAiReportWriterTests
             text.Items.Select(i => i.Title));
         Assert.Contains("± 37 min", text.Items[0].Text);
         Assert.Equal(text, await WriteIn("fr") with { Items = text.Items });
+    }
+
+    [Fact]
+    public async Task Liens_habitudes_repris_avec_le_rappel_association()
+    {
+        var links = new HabitLinksDto(Scores.Start, Scores.End, 7, 12, 5, 3m,
+            [new("alcohol", "1", 5, 7, 70m, 90m, -20m, HabitLinkStatus.Lower)]);
+
+        var text = await WriteIn("fr", Scores with { HabitLinks = links });
+
+        var habits = text.Items[^1];
+        Assert.Equal("Regardez ce qui accompagne vos nuits.", habits.Title);
+        Assert.Contains("70,0/100, soit 20 points de moins que les autres jours (90,0/100)", habits.Text);
+        Assert.Contains("pas d’une cause", habits.Text);
+        Assert.True(text.IsValid());
+    }
+
+    [Fact]
+    public async Task Sans_habitude_comparable_aucune_recommandation_sur_les_habitudes()
+    {
+        var links = new HabitLinksDto(Scores.Start, Scores.End, 7, 3, 5, 3m,
+            [new("alcohol", "1", 1, 2, null, null, null, HabitLinkStatus.Insufficient)]);
+
+        var text = await WriteIn("fr", Scores with { HabitLinks = links });
+
+        Assert.Equal(3, text.Items.Count);
     }
 }

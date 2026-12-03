@@ -112,6 +112,31 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                         });
                     });
 
+                    if (model.Habits is { } habits)
+                    {
+                        // Titre gardé avec au moins une ligne
+                        content.Item().EnsureSpace(90).Column(h =>
+                        {
+                            h.Spacing(6);
+                            h.Item().Text(habits.Title).FontSize(12).SemiBold();
+                            if (habits.Empty is not null)
+                                h.Item().Text(habits.Empty).FontColor(Muted);
+                            foreach (var row in habits.Rows)
+                            {
+                                h.Item().ShowEntire().Background(Soft).PaddingVertical(6).PaddingHorizontal(10).Column(c =>
+                                {
+                                    c.Item().Row(r =>
+                                    {
+                                        r.RelativeItem().Text(row.Label).SemiBold();
+                                        r.AutoItem().Text(row.Difference).Bold();
+                                    });
+                                    c.Item().Text(row.Figures).FontColor(Muted).FontSize(9);
+                                });
+                            }
+                            h.Item().Text(habits.Note).FontColor(Muted).FontSize(9);
+                        });
+                    }
+
                     // Résumé et recommandations : pas de titre seul en bas de page (bloc reporté s'il reste moins de 220 pt)
                     content.Item().EnsureSpace(220).Background(Soft).Padding(14).Column(advice =>
                     {

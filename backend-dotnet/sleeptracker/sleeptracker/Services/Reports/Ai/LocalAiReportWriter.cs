@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
+using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
+using sleeptracker.Services.Habits.Ai;
 
 namespace sleeptracker.Services.Reports.Ai;
 
@@ -28,7 +30,8 @@ public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptio
                 scores.AverageDurationScore, scores.AverageQualityScore, scores.AverageRoutineScore,
                 scores.AverageSubjectivePoints, scores.AverageEfficiencyPoints, scores.AverageRefreshmentPoints,
                 scores.AverageSleepMinutes, scores.TargetSleepMinutes, scores.AverageGapMinutes,
-                scores.AverageQuality, scores.BedtimeStdDevMinutes, scores.WakeTimeStdDevMinutes
+                scores.AverageQuality, scores.BedtimeStdDevMinutes, scores.WakeTimeStdDevMinutes,
+                HabitLinks = HabitLinksAggregates(scores)
             };
             var schema = Schema();
             var prompt = $"""
@@ -50,12 +53,24 @@ public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptio
                 de sommeil réparateur, de privation, ni de profondeur du sommeil : ces faits ne sont pas mesurés.
                 bedtimeStdDevMinutes et wakeTimeStdDevMinutes = dispersion des horaires en minutes.
                 Zéro indique des horaires stables ; cela ne justifie JAMAIS de les faire varier.
+                habitLinks (null s'il n'y a rien à comparer) = liens habitudes → score déjà calculés : habit =
+                habitude notée la veille d'une nuit, avec son seuil ; nightsWith / nightsWithout = nuits précédées ou
+                non de l'habitude ; averageWith / averageWithout = Score de Sommeil moyen sur 100 de ces nuits ;
+                difference = averageWith moins averageWithout, en points ; status = higher (moyenne plus haute avec
+                l'habitude), lower (plus basse) ou similar (écart inférieur à similarThreshold, pas de différence nette).
+                Si une habitude a le status higher ou lower, le résumé peut citer l'écart le plus grand avec ses deux
+                moyennes sur 100, comme une association observée dans les données de l'utilisateur. N'écris JAMAIS
+                qu'une habitude cause, provoque, améliore ou dégrade le sommeil. Sans higher ni lower, ne parle
+                d'aucune habitude.
                 Résume uniquement les observations chiffrées disponibles en 2 à 3 phrases factuelles.
                 Propose 1 à 3 conseils parmi ces pistes seulement, reformulés dans la langue demandée :
                 - Préserver des horaires de coucher et de lever réguliers.
                 - Réserver suffisamment de temps au repos selon l'objectif personnel.
                 - Favoriser une chambre calme, sombre et confortable.
-                Présente ces conseils comme des pistes générales, sans promettre d'effet ni supposer une habitude.
+                - Seulement si habitLinks contient une habitude au status lower : essayer quelques soirs sans cette
+                  habitude et comparer dans SleepTrack, en rappelant qu'il s'agit d'une association, pas d'une cause.
+                Présente ces conseils comme des pistes générales, sans promettre d'effet ni supposer une habitude
+                absente de habitLinks.
                 Ne pose aucun diagnostic, ne prescris aucun traitement ni médicament.
                 Réponds uniquement avec le JSON demandé, sans Markdown. Garde le résumé sous 1000 caractères,
                 les titres sous 100 et chaque conseil sous 450. Schéma : {schema.GetRawText()}
@@ -68,6 +83,26 @@ public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptio
             return result;
         });
     }
+
+    /// <summary>
+    /// Liens habitudes → score comparables seulement, décrits de façon générique (sans dates ni notes) ; null s'il n'y
+    /// en a aucun, pour que l'IA ne parle pas d'habitudes.
+    /// </summary>
+    internal static object? HabitLinksAggregates(ReportScoresDto scores) =>
+        scores.HabitLinks is { HasComparisons: true } links
+            ? new
+            {
+                links.MinimumNightsPerSide, links.SimilarThreshold,
+                Habits = links.Habits
+                    .Where(h => h.Status != HabitLinkStatus.Insufficient)
+                    .Select(h => new
+                    {
+                        Habit = LocalAiHabitLinksWriter.Describe(h), h.NightsWith, h.NightsWithout, h.AverageWith,
+                        h.AverageWithout, h.Difference, h.Status
+                    })
+                    .ToList()
+            }
+            : null;
 
     private sealed record Narrative(string Summary, IReadOnlyList<ReportRecommendationDto> Items);
 
