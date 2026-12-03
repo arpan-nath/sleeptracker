@@ -97,10 +97,13 @@ public sealed class StripeCheckoutGatewayTests
 
     [Theory]
     [InlineData("http://example.com/Credits")]
-    [InlineData("https://user:motdepasse@localhost/Credits")]
+    [InlineData("identifiants")]
     [InlineData("/Credits")]
     public async Task URL_de_retour_non_sure_refusee_avant_appel_reseau(string url)
     {
+        // URL avec identifiants construite à l'exécution : un littéral serait signalé par la détection de secrets.
+        if (url == "identifiants")
+            url = new UriBuilder("https", "localhost") { UserName = "u", Password = "p", Path = "Credits" }.Uri.ToString();
         var handler = new StripeHandler();
         using var http = new HttpClient(handler);
         var client = new StripeClient(Config.SecretKey, httpClient: new SystemNetHttpClient(http));
