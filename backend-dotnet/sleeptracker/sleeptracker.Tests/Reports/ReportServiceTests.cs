@@ -215,6 +215,30 @@ public sealed class ReportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Le_score_d_habitudes_moyen_compte_les_jours_saisis_et_un_vrai_zero()
+    {
+        Grant("alice", 10);
+        AddNights("alice", Today.AddDays(-4), 5, scores: [65, 65, 65, 65, 65]);
+        db.SleepScores.Single(s => s.UserId == "alice" && s.Date == Today.AddDays(-2)).HabitScore = 75;
+        db.SleepScores.Add(new SleepScore { UserId = "alice", Date = Today.AddDays(-5), HabitScore = 100, ComponentsJson = "{}" });
+        db.SleepScores.Add(new SleepScore { UserId = "bob", Date = Today, HabitScore = 100, ComponentsJson = "{}" });
+        db.HabitEntries.AddRange(
+            new HabitEntry { UserId = "alice", Date = Today.AddDays(-5), StressLevel = 1 },
+            new HabitEntry { UserId = "alice", Date = Today.AddDays(-4), StressLevel = 1 },
+            new HabitEntry { UserId = "alice", Date = Today.AddDays(-2), StressLevel = 1 },
+            new HabitEntry { UserId = "bob", Date = Today, StressLevel = 1 });
+        db.SaveChanges();
+
+        await service.RequestAsync("alice", Today.AddDays(-4), Today);
+        await RunQueueAsync();
+
+        var scores = (await service.GetPageAsync("alice", null)).Selected!.Scores;
+        Assert.Equal(new ReportHabitScoreDto(2, 37.5m), scores.HabitScore);
+        Assert.Equal(ReportScoresDto.NightlyHabitScoresVersion, scores.Version);
+        Assert.Equal(new int?[] { 100, 0, null, 75, null }, scores.NightList.Select(n => n.PreviousHabitScore));
+    }
+
+    [Fact]
     public async Task Rapport_genere_contient_les_chiffres_de_l_app_et_un_PDF()
     {
         Grant("alice", 10);
@@ -459,7 +483,7 @@ public sealed class ReportServiceTests : IDisposable
             invalidJson ? LocalAiReportWriterTests.Envelope("invalide")
                 : new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable))));
         using var context = NewContext();
-        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions())),
+        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions()), Localizer()),
             new QuestPdfReportRenderer(), storage, notifier, Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
         await generator.GenerateAsync(request.ReportId!.Value, "fr");
         Assert.Empty(db.Reports);
@@ -480,7 +504,7 @@ public sealed class ReportServiceTests : IDisposable
         var request = await service.RequestAsync("alice", Today.AddDays(-2), Today);
         using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         using var context = NewContext();
-        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions())),
+        var generator = new ReportGenerator(context, new LocalAiReportWriter(client, Options.Create(new LocalAiOptions()), Localizer()),
             new QuestPdfReportRenderer(), storage, notifier, Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
         var started = System.Diagnostics.Stopwatch.StartNew();
         await generator.GenerateAsync(request.ReportId!.Value, culture);

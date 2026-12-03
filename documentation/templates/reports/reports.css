@@ -196,11 +196,11 @@
 .st-kpi__value small { margin-left: 2px; font-family: var(--st-font); font-size: 1rem; font-weight: 600; color: var(--st-muted); letter-spacing: 0; }
 
 .st-report__grid {
-    display: grid; gap: 28px;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px;
     padding: 24px 0; border-block: 1px solid var(--bs-border-color);
 }
 @media (min-width: 768px) {
-    .st-report__grid { grid-template-columns: 5fr 7fr; }
+    .st-report__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 }
 .st-report__h3 { margin: 0 0 16px; font-size: 1rem; font-weight: 700; }
 

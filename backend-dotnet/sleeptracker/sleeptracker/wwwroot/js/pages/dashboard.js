@@ -45,6 +45,7 @@
     // ---------- Une instance du tableau de bord (remplacée à chaque mise à jour) ----------
     let charts = [];
     let rebuild = () => {};
+    let showHabitScore = true;
 
     function destroyCharts() {
         charts.forEach((chart) => chart.destroy());
@@ -99,6 +100,7 @@
             const v = (name) => css.getPropertyValue(name).trim();
             return {
                 data: v("--st-data"),
+                habits: v("--bs-link-color"),
                 grid: v("--st-chart-grid"),
                 text: v("--st-muted"),
                 ink: getComputedStyle(document.body).color,
@@ -156,6 +158,15 @@
         }
 
         const thin = nights.length > 30;
+        const habitToggle = root.querySelector("[data-st-habit-toggle]");
+        const score = root.querySelector("#st-chart-score");
+        habitToggle?.addEventListener("change", () => {
+            showHabitScore = habitToggle.checked;
+            const chart = Chart.getChart(score);
+            chart.setDatasetVisibility(1, showHabitScore);
+            chart.update("none");
+        });
+
         function build() {
             destroyCharts();
             if (typeof window.Chart === "undefined" || !root.isConnected) return;
@@ -184,20 +195,35 @@
                 }));
             }
 
-            const score = root.querySelector("#st-chart-score");
             if (score) {
+                const points = DATA.scoreTrend;
                 const o = baseOptions(c);
                 o.scales.y.min = 0; o.scales.y.max = 100; o.scales.y.ticks.stepSize = 25;
-                o.plugins.tooltip.callbacks.label = (i) => tr("tipScore", i.raw);
+                o.plugins.tooltip.callbacks.title = (items) => tr("tipWakeDate", dayLong.format(asDate(points[items[0].dataIndex].date)));
+                o.plugins.tooltip.callbacks.label = (i) => i.datasetIndex === 0
+                    ? tr("tipSleepScore", i.raw)
+                    : tr("tipHabitScore", dayLong.format(asDate(points[i.dataIndex].habitDate)), i.raw);
+                const line = {
+                    spanGaps: false, borderWidth: 2, tension: 0.25,
+                    pointRadius: points.length > 30 ? 2 : 4, pointHoverRadius: 6,
+                    pointBorderColor: c.surface, pointBorderWidth: 1
+                };
+                const datasets = [{
+                    ...line, data: points.map((n) => n.score),
+                    borderColor: c.data, pointBackgroundColor: c.data
+                }];
+                if (habitToggle) {
+                    datasets.push({
+                        ...line, data: points.map((n) => n.habitScore), hidden: !showHabitScore,
+                        borderColor: c.habits, pointBackgroundColor: c.habits, borderDash: [5, 4],
+                        pointStyle: "rectRot"
+                    });
+                    habitToggle.checked = showHabitScore;
+                    habitToggle.closest("[data-st-habit-series]").hidden = false;
+                }
                 charts.push(new Chart(score, {
                     type: "line",
-                    data: { labels, datasets: [{
-                        data: nights.map((n) => n.score),
-                        spanGaps: true,
-                        borderColor: c.data, borderWidth: 2, tension: 0.3,
-                        pointRadius: thin ? 0 : 4, pointHoverRadius: 6,
-                        pointBackgroundColor: c.data, pointBorderColor: c.surface, pointBorderWidth: 2
-                    }] },
+                    data: { labels: points.map((n) => (points.length <= 7 ? dayShort : dayMonth).format(asDate(n.date))), datasets },
                     options: o
                 }));
             }

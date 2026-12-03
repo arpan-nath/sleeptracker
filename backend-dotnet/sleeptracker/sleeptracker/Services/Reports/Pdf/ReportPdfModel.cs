@@ -35,6 +35,6 @@ public sealed record ReportPdfAdvice(string Title, string Text);
 
 /// <param name="Empty">Phrase affichée à la place des lignes quand aucune habitude n'est comparable.</param>
 /// <param name="Note">Rappel de la convention de date et de l'association (pas une cause).</param>
-public sealed record ReportPdfHabits(string Title, IReadOnlyList<ReportPdfHabitRow> Rows, string? Empty, string Note);
+public sealed record ReportPdfHabits(string Title, string? Score, IReadOnlyList<ReportPdfHabitRow> Rows, string? Empty, string Note, string? Suggestion);
 
 public sealed record ReportPdfHabitRow(string Label, string Difference, string Figures);

@@ -90,28 +90,6 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                         parts.Item().Text(model.PartsNote).FontColor(Muted).FontSize(9);
                     });
 
-                    content.Item().Column(nights =>
-                    {
-                        nights.Spacing(6);
-                        nights.Item().Text(model.NightsTitle).FontSize(12).SemiBold();
-                        nights.Item().Table(table =>
-                        {
-                            table.ColumnsDefinition(columns =>
-                            {
-                                columns.RelativeColumn(2.2f);
-                                for (var i = 1; i < model.NightHeaders.Count; i++) columns.RelativeColumn();
-                            });
-                            table.Header(h =>
-                            {
-                                for (var i = 0; i < model.NightHeaders.Count; i++)
-                                    Cell(h.Cell(), i).Text(model.NightHeaders[i]).FontColor(Muted).FontSize(9).SemiBold();
-                            });
-                            foreach (var cells in model.NightRows)
-                                for (var i = 0; i < cells.Count; i++)
-                                    Cell(table.Cell(), i).Text(cells[i]);
-                        });
-                    });
-
                     if (model.Habits is { } habits)
                     {
                         // Titre gardé avec au moins une ligne
@@ -119,6 +97,9 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                         {
                             h.Spacing(6);
                             h.Item().Text(habits.Title).FontSize(12).SemiBold();
+                            if (habits.Score is { } score)
+                                h.Item().Text(score).SemiBold();
+                            h.Item().Text(habits.Note).FontColor(Muted).FontSize(9);
                             if (habits.Empty is not null)
                                 h.Item().Text(habits.Empty).FontColor(Muted);
                             foreach (var row in habits.Rows)
@@ -133,9 +114,33 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                                     c.Item().Text(row.Figures).FontColor(Muted).FontSize(9);
                                 });
                             }
-                            h.Item().Text(habits.Note).FontColor(Muted).FontSize(9);
+                            if (habits.Suggestion is { } suggestion)
+                                h.Item().Text(suggestion);
                         });
                     }
+
+                    content.Item().Column(nights =>
+                    {
+                        nights.Spacing(6);
+                        nights.Item().Text(model.NightsTitle).FontSize(12).SemiBold();
+                        nights.Item().Table(table =>
+                        {
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(1.65f);
+                                for (var i = 1; i < model.NightHeaders.Count - 1; i++) columns.RelativeColumn();
+                                columns.RelativeColumn(1.65f);
+                            });
+                            table.Header(h =>
+                            {
+                                for (var i = 0; i < model.NightHeaders.Count; i++)
+                                    Cell(h.Cell(), i).Text(model.NightHeaders[i]).FontColor(Muted).FontSize(9).SemiBold();
+                            });
+                            foreach (var cells in model.NightRows)
+                                for (var i = 0; i < cells.Count; i++)
+                                    Cell(table.Cell(), i).Text(cells[i]);
+                        });
+                    });
 
                     // Résumé et recommandations : pas de titre seul en bas de page (bloc reporté s'il reste moins de 220 pt)
                     content.Item().EnsureSpace(220).Background(Soft).Padding(14).Column(advice =>
@@ -177,7 +182,7 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
 
     private static IContainer Cell(IContainer cell, int column)
     {
-        var padded = cell.BorderBottom(0.5f).BorderColor(Line).PaddingVertical(4);
+        var padded = cell.BorderBottom(0.5f).BorderColor(Line).PaddingVertical(4).PaddingHorizontal(3);
         return column == 0 ? padded : padded.AlignRight();
     }
 

@@ -8,7 +8,7 @@ namespace sleeptracker.Services.Experiments;
 /// <param name="Key">Identifiant stable, stocké dans UserExperiment.ExperimentKey.</param>
 /// <param name="TitleKey">Titre (clé de localisation).</param>
 /// <param name="DescriptionKey">Consigne à suivre (clé de localisation).</param>
-/// <param name="DurationNights">Nombre de nuits de l'expérience, à partir du lendemain du lancement.</param>
+/// <param name="DurationNights">Nombre de nuits de l'expérience.</param>
 /// <param name="IsFollowed">La journée d'habitudes respecte-t-elle la consigne ?</param>
 /// <param name="CountsLaunchEvening">
 /// La consigne ne porte que sur la soirée (écrans avant le coucher) : la journée du lancement compte, puisque

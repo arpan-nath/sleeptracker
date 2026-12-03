@@ -4,6 +4,7 @@ Un rapport analyse les nuits d'une période choisie et coûte 1 crédit (cahier 
 - le Score de Sommeil moyen, la durée et la qualité moyennes ;
 - la décomposition du score (durée, qualité, régularité) ;
 - le score nuit par nuit ;
+- le Score d’habitudes moyen et le lien observé entre les habitudes saisies et la nuit suivante ;
 - un résumé et des recommandations ;
 - un PDF à télécharger.
 
@@ -20,10 +21,10 @@ Page : `/Reports` (« Mes rapports »). Un rapport terminé peut aussi être env
    Si tout est bon, un `Report` est créé, avec `PdfPath` vide (« en cours »), et la génération est mise dans la file de tâches (`report-pdf`). Ces vérifications se font dans une transaction sérialisable.
 2. **Génération** (`ReportGenerator`, en arrière-plan) :
    1. Les chiffres viennent des nuits et des `SleepScore` déjà calculés (`ReportScoresBuilder`, pur et déterministe). Ils sont enregistrés dans `Report.ScoresJson`.
-   2. `IAiReportWriter` rédige le résumé et les recommandations à partir de ces chiffres seulement, enregistrés dans `Report.RecommendationsJson`.
+   2. `IAiReportWriter` produit un résumé à partir des chiffres de sommeil et des recommandations encadrées. Le résultat est enregistré dans `Report.RecommendationsJson`.
    3. QuestPDF produit le PDF, enregistré hors de `wwwroot`.
    4. Dans une même transaction, le rapport est terminé et 1 crédit est débité : transaction `Spend`, montant −1, référence `report:{id}`.
-3. **Fin** : le hub `/hubs/score` envoie `ReportUpdated` (`ready` ou `failed`) et la page se recharge. Sans SignalR, un lien « Actualiser » reste affiché.
+3. **Fin** : le rapport demandé est suivi sur la page jusqu’à ce qu’il soit prêt ou en échec. Une vérification périodique actualise la demande en cours. SignalR actualise aussi l’historique quand une demande lancée ailleurs se termine. Un lien « Actualiser » reste disponible pendant la génération.
 
 **Le crédit n'est débité que si tout a réussi.** Si l'IA échoue, si sa réponse est invalide, si le PDF échoue ou si le solde ne suffit plus :
 - le rapport en cours est retiré et son fichier supprimé ;
@@ -96,9 +97,9 @@ Ce ticket ne met pas en place un hébergement permanent en production.
   Réponse HTTP limitée à 64 Kio, y compris sans Content-Length ; réponse interrompue/tronquée refusée.
 - **Erreurs** : délai, annulation, HTTP en échec, JSON ou texte invalide font échouer le rapport sans débit.
   Les corps de réponses et les exceptions externes ne sont pas repris dans les messages d'erreur journalisés.
-- **Score et contenu** : l'IA ne calcule jamais le score. Les consignes interdisent les faits inventés,
-  diagnostics et prescriptions. La validation automatique contrôle le format, pas la vérité médicale ni la
-  fidélité sémantique : une revue humaine d'échantillons reste nécessaire lors d'un changement de modèle.
+- **Score et contenu** : le modèle rédige le résumé et sélectionne des identifiants de conseils généraux.
+  C# contrôle ces identifiants et fournit les textes traduits. Les pistes sur les habitudes sont calculées dans
+  SleepTrack. Le résumé reste en texte libre, avec les limites de fidélité que cela implique.
 - **Langue** : FR / EN / ES selon la demande ; le texte stocké n'est pas retraduit lors d'un changement de langue ultérieur.
 - **Exécution** : la file existante traite les tâches une à une. Une génération lente retarde les autres tâches ;
   le délai est borné et aucune relance automatique n'est ajoutée.
@@ -142,12 +143,15 @@ C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** 
   exercice ≥ 30 min, stress ≥ 6/10, sieste > `NapMaxMinutes`), on compare le score moyen avec et sans l'habitude.
   Il faut au moins 5 nuits de chaque côté ; sinon aucune moyenne n'est donnée et la carte explique pourquoi.
   Un écart de moins de 3 points est affiché « pas de différence nette ». Aucun vert ni rouge.
-- **Dans les rapports** : `ReportGenerator` fait le même calcul sur les nuits de la plage du rapport
-  (`ReportScoresDto.HabitLinks`, null dans les rapports plus anciens). La page du rapport et le PDF ont une section
-  « Vos habitudes et votre score » ; sur une plage trop courte (7 nuits, par exemple), elle explique qu'il faut au moins
-  5 nuits avec et 5 sans. Le rédacteur IA du rapport reçoit seulement les habitudes comparables, décrites de façon
-  générique (sans dates ni notes), et ne peut parler d'habitude que s'il y a un écart net, comme d'une association. Le
-  texte de démonstration ajoute alors une recommandation avec les mêmes phrases que la page Habitudes.
+- **Dans les rapports** : la section « Vos habitudes et la nuit qui suit » présente le Score d’habitudes
+  moyen sur les jours saisis et scorés de la période, puis les mêmes comparaisons que la page Habitudes sur les
+  nuits du rapport. Les dates des scores d’habitudes restent celles des journées saisies. Les comparaisons
+  associent ces journées aux nuits qui les suivent. Si le Score de sommeil moyen est plus bas avec la
+  caféine tardive, l’alcool ou des écrans au-dessus du seuil, SleepTrack propose d’essayer quelques jours
+  en ajustant l’habitude qui présente le plus grand écart défavorable. La piste reprend le seuil mesuré.
+  Le tableau « Nuit par nuit » des nouveaux rapports indique le Score d’habitudes de la veille à côté du
+  Score de sommeil. Un tiret indique que le score de la veille est indisponible. Le rapport conserve
+  les scores calculés au moment de la génération. Les anciens PDF gardent leur contenu d’origine.
 - **Formulation** : `IHabitLinksWriter`, choisi par `Reports:Ai:Provider` comme les rapports (Ollama, démonstration en
   Development/Testing, indisponible ailleurs). L'appel commun à Ollama est dans `Services/Reports/Ai/OllamaJsonChat.cs`.
   Seuls des chiffres agrégés sont envoyés (description générique de l'habitude, nombres de nuits, moyennes, écarts) :
@@ -170,7 +174,10 @@ C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** 
 - **Licence** : licence Community de QuestPDF, gratuite pour les projets éducatifs et les organisations sous un seuil de revenus (voir le site de QuestPDF). Elle est déclarée dans le code.
 - **Polices** : Inter et Fraunces sont intégrées à l'app (`Assets/Fonts`, licence OFL, fichiers de licence à côté). Le PDF a donc la typographie de l'app, même dans l'image Docker sans polices système.
 - **Couleurs** : celles du thème clair de `wwwroot/css/variables.css`, puisqu'un PDF n'a pas de thème sombre.
-- **Téléchargement** : `GET /Reports/Download/{id}`. Le service vérifie le propriétaire. Un rapport d'un autre utilisateur, en cours ou inexistant donne 404.
+- **Ouverture** : « Ouvrir le PDF dans un nouvel onglet » utilise `GET /Reports/Pdf/{id}/{fileName}`. Le lecteur
+  du navigateur affiche le PDF et propose le téléchargement. L’adresse directe `GET /Reports/Download/{id}`
+  sert aussi le fichier en pièce jointe. Le service vérifie le propriétaire. Un rapport d’un autre utilisateur,
+  en cours ou inexistant donne 404.
 
 ## Envoi par courriel (issue #35)
 

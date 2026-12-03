@@ -23,9 +23,9 @@
 /* Titre rendu focalisable (retour de focus après une suppression) : pas de contour au clic */
 .st-history .st-card__title:focus:not(:focus-visible) { outline: none; }
 
-/* En-tête du client React : liens « Tableau de bord », « Sommeil » et « Habitudes » à côté du logo ; sur téléphone, sur
-   une seconde ligne pour laisser la place à la langue et au thème (textes EN / ES plus longs). */
-.st-app-header__nav { gap: 4px; }
+/* En-tête du client React : liens à côté du logo ou en dessous sur téléphone.
+   Autorise le retour à la ligne entre les liens quand les libellés dépassent la largeur disponible. */
+.st-app-header__nav { flex-wrap: wrap; gap: 4px; }
 @media (max-width: 575.98px) {
     .st-app-header__nav { order: 3; width: 100%; padding-top: 4px; }
 }

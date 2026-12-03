@@ -157,6 +157,17 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
             .Where(t => t.UserId == userId && t.Type == CreditTransactionType.Spend).ToListAsync());
         Assert.Equal((-1, 2, $"report:{report.Id}"), (spend.Amount, spend.Balance, spend.ReferenceId));
         var pdf = await client.GetAsync($"/Reports/Download/{report.Id}");
+        var fileName = pdf.Content.Headers.ContentDisposition!.FileNameStar;
+        Assert.EndsWith(".pdf", fileName);
+        var inlineUrl = $"/Reports/Pdf/{report.Id}/{fileName}";
+        var reportPage = await client.GetStringAsync($"/Reports?id={report.Id}");
+        Assert.Contains($"href=\"{inlineUrl}\"", reportPage);
+        Assert.Contains("target=\"_blank\"", reportPage);
+        var inlinePdf = await client.GetAsync(inlineUrl);
+        Assert.Equal(HttpStatusCode.OK, inlinePdf.StatusCode);
+        Assert.Equal("application/pdf", inlinePdf.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("inline", inlinePdf.Content.Headers.ContentDisposition!.DispositionType);
+        Assert.Equal(await pdf.Content.ReadAsByteArrayAsync(), await inlinePdf.Content.ReadAsByteArrayAsync());
         Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
     }
 

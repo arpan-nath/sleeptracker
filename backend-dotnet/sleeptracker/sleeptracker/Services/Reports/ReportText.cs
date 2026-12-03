@@ -1,12 +1,17 @@
 // Services/Reports/ReportText.cs — libellés communs à la page « Mes rapports » et au PDF, pour qu'ils disent la même chose.
 using System.Globalization;
 using Microsoft.Extensions.Localization;
+using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
+using sleeptracker.Services.Habits;
 
 namespace sleeptracker.Services.Reports;
 
 public static class ReportText
 {
+    public static string FileName(DateOnly start, DateOnly end) =>
+        string.Create(CultureInfo.InvariantCulture, $"sleeptrack-report-{start:yyyy-MM-dd}-{end:yyyy-MM-dd}.pdf");
+
     /// <summary>« Du 10 au 16 octobre 2026 ».</summary>
     public static string Range(IStringLocalizer localizer, DateOnly start, DateOnly end) =>
         localizer["From {0} to {1}", LongDate(localizer, start), LongDate(localizer, end)];
@@ -17,6 +22,31 @@ public static class ReportText
 
     public static string LongDate(IStringLocalizer localizer, DateOnly date) =>
         date.ToString(localizer["d MMMM yyyy"].Value, CultureInfo.CurrentCulture);
+
+    public static string? HabitScore(IStringLocalizer localizer, ReportHabitScoreDto? score) => score switch
+    {
+        null => null,
+        { AverageScore: null } => localizer["No Habit Score is available for this period."].Value,
+        { ScoredDays: 1 } => localizer["Average Habit Score: {0}/100 from 1 logged day.", HabitLinksText.Score(score.AverageScore)].Value,
+        _ => localizer["Average Habit Score: {0}/100 from {1} logged days.", HabitLinksText.Score(score.AverageScore), score.ScoredDays].Value
+    };
+
+    /// <summary>Propose une seule expérience, d'après l'écart le plus défavorable parmi les habitudes testables.</summary>
+    public static string? HabitSuggestion(IStringLocalizer localizer, HabitLinksDto links)
+    {
+        var habit = links.Habits.Where(h => h.Status == HabitLinkStatus.Lower
+                && h.Key is HabitScoreLinks.LateCaffeine or HabitScoreLinks.Alcohol or HabitScoreLinks.Screens)
+            .MinBy(h => h.Difference);
+        return habit?.Key switch
+        {
+            HabitScoreLinks.LateCaffeine => localizer["Try avoiding caffeine after {0} for a few days, then compare your Sleep Scores in SleepTrack.",
+                HabitLinksText.Clock(habit.Threshold)].Value,
+            HabitScoreLinks.Alcohol => localizer["Try a few days without alcohol, then compare your Sleep Scores in SleepTrack."].Value,
+            HabitScoreLinks.Screens => localizer["Try keeping screen time before bed below {0} minutes for a few days, then compare your Sleep Scores in SleepTrack.",
+                habit.Threshold].Value,
+            _ => null
+        };
+    }
 
     /// <summary>Origine du texte : rédigé par l'IA, ou texte de démonstration (aucun fournisseur d'IA configuré).</summary>
     public static string Source(IStringLocalizer localizer, string source) =>

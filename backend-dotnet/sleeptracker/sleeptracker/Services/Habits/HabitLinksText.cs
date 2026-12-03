@@ -57,7 +57,7 @@ public static class HabitLinksText
         return string.Join(' ', highlights);
     }
 
-    private static string Clock(string threshold) =>
+    internal static string Clock(string threshold) =>
         TimeOnly.TryParseExact(threshold, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
             ? time.ToString("t", CultureInfo.CurrentCulture)
             : threshold;

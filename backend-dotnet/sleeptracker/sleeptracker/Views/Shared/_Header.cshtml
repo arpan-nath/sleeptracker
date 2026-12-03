@@ -13,8 +13,8 @@
     if (sleeptracker.Services.AdminAccess.HasUserSpace(User) && !isAdmin)
     {
         navLinks.Add(("Dashboard", "/Dashboard", L["Dashboard"]));
-        navLinks.Add(("Tracking", "/Tracking", L["Sleep"]));
-        navLinks.Add(("Habits", "/Tracking/Habits", L["Habits"]));
+        navLinks.Add(("Tracking", "/Tracking", L["Sleep Log"]));
+        navLinks.Add(("Habits", "/Tracking/Habits", L["Daily Habits"]));
         navLinks.Add(("Reports", "/Reports", L["Reports"]));
     }
     if (!isAdmin)

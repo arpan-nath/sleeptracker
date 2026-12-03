@@ -107,6 +107,33 @@ public sealed class DashboardServiceTests : IDisposable
         Assert.Equal((3, Day), (week.TotalNights, week.LastNightDate));
     }
 
+    [Fact]
+    public async Task La_tendance_aligne_les_habitudes_de_la_veille_et_preserve_les_jours_manquants()
+    {
+        var first = Day.AddDays(-6);
+        var lastHabitDate = Day.AddDays(-1);
+        await AddAsync(Night(first), Night(Day),
+            new HabitEntry { UserId = UserId, Date = first.AddDays(-1), StressLevel = 1 },
+            new HabitEntry { UserId = UserId, Date = lastHabitDate, StressLevel = 1 },
+            new HabitEntry { UserId = OtherUserId, Date = first, StressLevel = 1 },
+            new SleepScore { UserId = UserId, Date = first.AddDays(-1), HabitScore = 86 },
+            new SleepScore { UserId = UserId, Date = lastHabitDate, HabitScore = 0 },
+            new SleepScore { UserId = UserId, Date = first, TotalScore = 78, HabitScore = 99 },
+            new SleepScore { UserId = OtherUserId, Date = first, HabitScore = 34 });
+
+        var scores = (await GetAsync(7)).ScoreTrend;
+
+        Assert.Equal(7, scores.Count);
+        Assert.Equal((first, (int?)78, first.AddDays(-1), (int?)86),
+            (scores[0].Date, scores[0].SleepScore, scores[0].HabitDate, scores[0].HabitScore));
+        Assert.All(scores.Skip(1).Take(5), point =>
+        {
+            Assert.Null(point.SleepScore);
+            Assert.Null(point.HabitScore);
+        });
+        Assert.Equal((Day, lastHabitDate, (int?)0), (scores[^1].Date, scores[^1].HabitDate, scores[^1].HabitScore));
+    }
+
     [Theory]
     [InlineData(7)]
     [InlineData(30)]

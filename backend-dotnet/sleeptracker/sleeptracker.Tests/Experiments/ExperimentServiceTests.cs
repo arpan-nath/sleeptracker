@@ -230,15 +230,26 @@ public sealed class ExperimentServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Une_consigne_sur_toute_la_journee_ignore_le_jour_du_lancement()
+    public async Task Une_consigne_sur_toute_la_journee_exclut_la_nuit_qui_suit_le_lancement()
     {
         await StartAsync("no-alcohol", Day);
-        // Un verre au midi du lancement ne compte pas ; Day+1 et Day+2 sans alcool → 2 sur 2
+        // Le verre du midi et la nuit suivante ne comptent pas. Les deux journées suivantes sont sans alcool.
         await HabitsAsync(Alcohol(Day, 1), Alcohol(Day.AddDays(1), 0), Alcohol(Day.AddDays(2), 0));
+        await ScoresAsync(UserId, (Day, 70), (Day.AddDays(1), 10), (Day.AddDays(2), 80), (Day.AddDays(3), 90),
+            (Day.AddDays(8), 75));
+
+        var waiting = (await GetAsync(Day.AddDays(1))).Current!;
+        Assert.Equal((0, 0), (waiting.NightsElapsed, waiting.During.Nights));
 
         var current = (await GetAsync(Day.AddDays(3))).Current!;
-
+        Assert.Equal((Day.AddDays(2), Day.AddDays(8)), (current.FirstNight, current.LastNight));
+        Assert.Equal((1, (int?)70), (current.Before.Nights, current.Before.AverageScore));
+        Assert.Equal((2, 2, (int?)85), (current.NightsElapsed, current.During.Nights, current.During.AverageScore));
         Assert.Equal((2, 2), (current.HabitDays, current.HabitDaysFollowed));
+
+        Assert.Equal(ExperimentStatus.InProgress, (await GetAsync(Day.AddDays(7))).Current!.Status);
+        var completed = (await GetAsync(Day.AddDays(8))).Current!;
+        Assert.Equal((ExperimentStatus.Completed, 7, 3), (completed.Status, completed.NightsElapsed, completed.During.Nights));
     }
 
     private static HabitEntry Alcohol(DateOnly date, int drinks) => new()

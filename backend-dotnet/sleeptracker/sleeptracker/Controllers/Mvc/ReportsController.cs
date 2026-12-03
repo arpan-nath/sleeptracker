@@ -3,6 +3,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Models.ViewModels.Reports;
 using sleeptracker.Services.Reports;
@@ -19,15 +20,15 @@ public sealed class ReportsController(IReportService reports) : Controller
         : throw new InvalidOperationException("Utilisateur connecté sans identifiant (claim NameIdentifier absent).");
 
     [HttpGet]
-    public async Task<IActionResult> Index(int? id, CancellationToken cancellationToken, int? previewId = null)
+    public async Task<IActionResult> Index(int? id, CancellationToken cancellationToken, int? requestId = null)
     {
-        var page = await reports.GetPageAsync(UserId, previewId ?? id, cancellationToken);
-        if (previewId is null && id is not null && page.Selected?.Id != id) return NotFound();
-        var preview = page.Reports.FirstOrDefault(item => item.Id == previewId);
-        return View(ReportsViewModel.From(page, new ReportRequestForm(), TempData[StatusKey] as string) with
+        var page = await reports.GetPageAsync(UserId, requestId ?? id, cancellationToken);
+        if (requestId is null && id is not null && page.Selected?.Id != id) return NotFound();
+        var request = page.Reports.FirstOrDefault(item => item.Id == requestId);
+        var status = requestId is not null && request is null ? "request-failed" : TempData[StatusKey] as string;
+        return View(ReportsViewModel.From(page, new ReportRequestForm(), status) with
         {
-            PreviewId = previewId,
-            PreviewReady = preview is null ? null : !preview.IsPending
+            PendingRequestId = request is { IsPending: true } ? request.Id : null
         });
     }
 
@@ -39,8 +40,7 @@ public sealed class ReportsController(IReportService reports) : Controller
         switch (result.Status)
         {
             case ReportRequestStatus.Queued:
-                TempData[StatusKey] = "queued";
-                return RedirectToAction(nameof(Index), new { previewId = result.ReportId });
+                return RedirectToAction(nameof(Index), new { requestId = result.ReportId });
             case ReportRequestStatus.InvalidRange:
                 foreach (var error in result.Errors)
                     ModelState.AddModelError($"{nameof(ReportsViewModel.Form)}.{error.Field}", error.MessageKey);
@@ -79,13 +79,16 @@ public sealed class ReportsController(IReportService reports) : Controller
         return ready is null ? NotFound() : Json(new { ready });
     }
 
-    [HttpGet]
+    [HttpGet("Reports/Preview/{id:int?}")]
+    [HttpGet("Reports/Pdf/{id:int}/{fileName}", Name = "ReportPdf")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public async Task<IActionResult> Preview(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Preview(int id, CancellationToken cancellationToken, string? fileName = null)
     {
         var file = await reports.GetPreviewPdfAsync(UserId, id, cancellationToken);
-        if (file is null) return NotFound();
-        Response.Headers.ContentDisposition = "inline";
+        if (file is null || (fileName is not null && fileName != file.FileName)) return NotFound();
+        var disposition = new ContentDispositionHeaderValue("inline");
+        disposition.SetHttpFileName(file.FileName);
+        Response.GetTypedHeaders().ContentDisposition = disposition;
         return File(file.Content, "application/pdf", enableRangeProcessing: true);
     }
 

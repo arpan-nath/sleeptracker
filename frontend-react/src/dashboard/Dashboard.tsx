@@ -9,7 +9,7 @@ import { localDate } from '../i18n/format'
 import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css?inline'
 import { appRoutes, followLink } from '../router'
 import { usePageStyles } from '../usePageStyles'
-import { buildCharts } from './charts'
+import { buildCharts, setHabitSeriesVisible } from './charts'
 import Experiments from './Experiments'
 import { backendRoutes } from './routes'
 import { useScoreLive } from './useScoreLive'
@@ -194,6 +194,9 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
   const hasPeriodNights = summary.nights > 0
   const target = duration(data.targetSleepMinutes)
   const noNight = t('No night in the last {0} days.', data.period)
+  const scoreTrend = data.scoreTrend ?? data.nights.map(n => ({ date: n.date, sleepScore: n.totalScore, habitScore: null }))
+  const hasHabitScores = scoreTrend.some(n => n.habitScore !== null)
+  const habitToggleRef = useRef<HTMLInputElement>(null)
 
   const durationRef = useRef<HTMLCanvasElement>(null)
   const scoreRef = useRef<HTMLCanvasElement>(null)
@@ -201,10 +204,10 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
 
   // Graphiques : reconstruits quand les données, la langue ou le thème (data-bs-theme) changent
   useEffect(() => {
-    let destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n)
+    let destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n, habitToggleRef.current?.checked ?? true)
     const observer = new MutationObserver(() => {
       destroy()
-      destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n)
+      destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n, habitToggleRef.current?.checked ?? true)
     })
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] })
     return () => {
@@ -368,14 +371,28 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
               <h2 className="st-card__title" id="st-trend-title">{t('Score trend')}</h2>
               {summary.averageScore !== null && <span className="st-chip">{t('Average: {0}/100', summary.averageScore)}</span>}
             </div>
-            <div className="st-chart">
-              <canvas ref={scoreRef} role="img" aria-label={t('Sleep Score per night, out of 100.')} />
+            <div className="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 mb-2 small">
+              <span className="d-inline-flex align-items-center gap-2">
+                <span className="st-score-key" aria-hidden="true" />{t('Sleep Score')}
+              </span>
+              {hasHabitScores && (
+                <label className="d-inline-flex flex-wrap align-items-center gap-2">
+                  <input className="form-check-input st-score-toggle mt-0" type="checkbox" ref={habitToggleRef} defaultChecked
+                         aria-controls="st-chart-score" onChange={(event) => setHabitSeriesVisible(scoreRef.current, event.currentTarget.checked)} />
+                  <span className="st-score-key st-score-key--habit" aria-hidden="true" />
+                  <span>{t("Previous day's Habit Score")}</span>
+                </label>
+              )}
             </div>
-            <DataTable caption={t('Sleep Score, last {0} days', data.period)}
-                       columns={[t('Night score')]}
-                       rows={data.nights.map((n) => ({
-                         key: n.id, head: dayLong(n.date),
-                         cells: [n.totalScore !== null ? `${n.totalScore}/100` : t('Not calculated yet')],
+            <div className="st-chart">
+              <canvas ref={scoreRef} id="st-chart-score" role="img" aria-label={t('Scores out of 100 by wake-up date.')} />
+            </div>
+            <DataTable caption={t('Scores by wake-up date, last {0} days', data.period)}
+                       dateHeading={t('Wake-up date')} columns={[t('Sleep Score'), t("Previous day's Habit Score")]}
+                       rows={scoreTrend.map((point) => ({
+                         key: point.date, head: dayLong(point.date),
+                         cells: [point.sleepScore === null ? '—' : `${point.sleepScore}/100`,
+                                 point.habitScore === null ? '—' : `${point.habitScore}/100`],
                        }))} />
           </section>
 
@@ -551,10 +568,11 @@ function Streaks({ data }: { data: DashboardData }) {
 }
 
 /** Tableau de données accessible sous chaque graphique (« Afficher les données »). */
-function DataTable({ caption, columns, rows }: {
+function DataTable({ caption, columns, rows, dateHeading }: {
   caption: string
   columns: string[]
-  rows: Array<{ key: number; head: string; cells: string[] }>
+  dateHeading?: string
+  rows: Array<{ key: number | string; head: string; cells: string[] }>
 }) {
   const { t } = useI18n()
   return (
@@ -565,7 +583,7 @@ function DataTable({ caption, columns, rows }: {
           <caption>{caption}</caption>
           <thead>
             <tr>
-              <th scope="col">{t('Night')}</th>
+              <th scope="col">{dateHeading ?? t('Night')}</th>
               {columns.map((c) => <th scope="col" key={c}>{c}</th>)}
             </tr>
           </thead>

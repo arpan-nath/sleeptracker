@@ -51,6 +51,7 @@ public sealed record ReportRequestResult(ReportRequestStatus Status, int? Report
 /// <summary>Chiffres du rapport, tous calculés par l'app (jamais par l'IA).</summary>
 public sealed record ReportScoresDto
 {
+    public const int NightlyHabitScoresVersion = 2;
     public int Version { get; init; } = 1;
     public DateOnly Start { get; init; }
     public DateOnly End { get; init; }
@@ -81,12 +82,18 @@ public sealed record ReportScoresDto
     /// d'habitudes de la veille. Null dans les rapports générés avant cette évolution.
     /// </summary>
     public HabitLinksDto? HabitLinks { get; init; }
+
+    /// <summary>Score d’habitudes sur les jours saisis dans la plage. Absent des rapports plus anciens.</summary>
+    public ReportHabitScoreDto? HabitScore { get; init; }
 }
+
+public sealed record ReportHabitScoreDto(int ScoredDays, decimal? AverageScore);
 
 public sealed record ReportNightDto(DateOnly Date, TimeOnly Bedtime, TimeOnly WakeTime, int SleepMinutes, int QualityRating, int? Score)
 {
     public DateOnly? DisplayBedtimeDate { get; init; }
     public DateOnly? DisplayWakeDate { get; init; }
+    public int? PreviousHabitScore { get; init; }
 }
 
 /// <summary>Texte rédigé à partir des chiffres : résumé et recommandations.</summary>

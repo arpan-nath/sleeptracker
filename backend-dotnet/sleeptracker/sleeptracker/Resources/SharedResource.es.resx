@@ -19,6 +19,12 @@
   <data name="Habits" xml:space="preserve">
     <value>Hábitos</value>
   </data>
+  <data name="Sleep Log" xml:space="preserve">
+    <value>Diario de sueño</value>
+  </data>
+  <data name="Daily Habits" xml:space="preserve">
+    <value>Hábitos diarios</value>
+  </data>
   <data name="Reports" xml:space="preserve">
     <value>Informes</value>
   </data>
@@ -226,8 +232,8 @@
   <data name="Stopped" xml:space="preserve">
     <value>Detenido</value>
   </data>
-  <data name="Starts tonight: first night on {0}." xml:space="preserve">
-    <value>Empieza esta noche: primera noche el {0}.</value>
+  <data name="First night counted: {0} (wake-up date)." xml:space="preserve">
+    <value>Primera noche contabilizada al despertar el {0}.</value>
   </data>
   <data name="Night {0} of {1} · last night on {2}." xml:space="preserve">
     <value>Noche {0} de {1} · última noche el {2}.</value>
@@ -310,8 +316,8 @@
   <data name="Start" xml:space="preserve">
     <value>Empezar</value>
   </data>
-  <data name="Experiment started. Your first night counts from tonight." xml:space="preserve">
-    <value>Experimento iniciado. La primera noche cuenta desde esta noche.</value>
+  <data name="Experiment started." xml:space="preserve">
+    <value>Experimento iniciado.</value>
   </data>
   <data name="An experiment is already in progress. Stop it before starting another one." xml:space="preserve">
     <value>Ya hay un experimento en curso. Detenlo antes de empezar otro.</value>
@@ -1567,9 +1573,6 @@
   <data name="your score night by night;" xml:space="preserve">
     <value>su puntuación noche a noche;</value>
   </data>
-  <data name="the habits that go with higher or lower scores, when you have logged enough of them;" xml:space="preserve">
-    <value>los hábitos que acompañan una puntuación más alta o más baja, si ha anotado suficientes;</value>
-  </data>
   <data name="a summary and recommendations written from these figures;" xml:space="preserve">
     <value>un resumen y recomendaciones redactados a partir de estas cifras;</value>
   </data>
@@ -1651,9 +1654,6 @@
   <data name="Watch your sleep quality." xml:space="preserve">
     <value>Vigile la calidad de su sueño.</value>
   </data>
-  <data name="Look at what goes with your nights." xml:space="preserve">
-    <value>Observe lo que acompaña a sus noches.</value>
-  </data>
   <data name="You rate your nights {0}/10 on average. Log your evening habits to spot what sets your best nights apart." xml:space="preserve">
     <value>Califica sus noches con {0}/10 de media. Registre sus hábitos de la noche para detectar qué distingue a sus mejores noches.</value>
   </data>
@@ -1683,9 +1683,6 @@
   </data>
   <data name="The report is being sent to {0}. It should arrive in a few minutes." xml:space="preserve">
     <value>El informe se está enviando a {0}. Debería llegar en unos minutos.</value>
-  </data>
-  <data name="Sending by email is not available at the moment. Download the PDF instead." xml:space="preserve">
-    <value>El envío por correo no está disponible en este momento. Descargue el PDF en su lugar.</value>
   </data>
   <data name="Send by email" xml:space="preserve">
     <value>Enviar por correo</value>
@@ -2426,9 +2423,69 @@
   <data name="Remove {0}" xml:space="preserve"><value>Quitar {0}</value></data>
   <data name="Your other browser sessions will end. This session will stay signed in." xml:space="preserve"><value>Se cerrarán tus otras sesiones del navegador. Seguirás conectado en esta sesión.</value></data>
   <data name="It will keep access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Esta cuenta conservará el acceso al espacio de usuario (seguimiento del sueño, informes y créditos).</value></data>
-  <data name="Preview PDF" xml:space="preserve"><value>Vista previa del PDF</value></data>
-  <data name="Close preview" xml:space="preserve"><value>Cerrar vista previa</value></data>
   <data name="Open PDF in a new tab" xml:space="preserve"><value>Abrir el PDF en otra pestaña</value></data>
-  <data name="The report is no longer available. Refresh your reports or generate it again." xml:space="preserve"><value>El informe ya no está disponible. Actualiza tus informes o vuelve a generarlo.</value></data>
   <data name="Time zone for this entry: {0}" xml:space="preserve"><value>Zona horaria de este registro: {0}</value></data>
+  <data name="Sending by email is not available at the moment. You can still open the PDF." xml:space="preserve">
+    <value>El envío por correo no está disponible por el momento. Aún puedes abrir el PDF.</value>
+  </data>
+  <data name="your average Habit Score and how your habits relate to the following night;" xml:space="preserve">
+    <value>tu puntuación media de hábitos y cómo se relacionan con la noche siguiente;</value>
+  </data>
+  <data name="Habits and the following night" xml:space="preserve">
+    <value>Tus hábitos y la noche siguiente</value>
+  </data>
+  <data name="The comparison uses your Sleep Score the following night." xml:space="preserve">
+    <value>La comparación se basa en tu puntuación de sueño de la noche siguiente.</value>
+  </data>
+  <data name="No Habit Score is available for this period." xml:space="preserve">
+    <value>No hay puntuación de hábitos para este período.</value>
+  </data>
+  <data name="Average Habit Score: {0}/100 from 1 logged day." xml:space="preserve">
+    <value>Puntuación media de hábitos de {0}/100 en 1 día registrado.</value>
+  </data>
+  <data name="Average Habit Score: {0}/100 from {1} logged days." xml:space="preserve">
+    <value>Puntuación media de hábitos de {0}/100 en {1} días registrados.</value>
+  </data>
+  <data name="Try avoiding caffeine after {0} for a few days, then compare your Sleep Scores in SleepTrack." xml:space="preserve">
+    <value>Prueba a evitar la cafeína después de las {0} durante unos días y compara tus puntuaciones de sueño en SleepTrack.</value>
+  </data>
+  <data name="Try a few days without alcohol, then compare your Sleep Scores in SleepTrack." xml:space="preserve">
+    <value>Prueba a pasar unos días sin alcohol y compara tus puntuaciones de sueño en SleepTrack.</value>
+  </data>
+  <data name="Try keeping screen time before bed below {0} minutes for a few days, then compare your Sleep Scores in SleepTrack." xml:space="preserve">
+    <value>Prueba a usar pantallas menos de {0} minutos antes de acostarte durante unos días y compara tus puntuaciones de sueño en SleepTrack.</value>
+  </data>
+  <data name="Aim for consistent bedtimes and wake-up times." xml:space="preserve">
+    <value>Procura acostarte y levantarte a horas regulares.</value>
+  </data>
+  <data name="Leave enough time in bed to meet your sleep goal." xml:space="preserve">
+    <value>Reserva suficiente tiempo en la cama para alcanzar tu objetivo de sueño.</value>
+  </data>
+  <data name="Make your bedroom comfortable." xml:space="preserve">
+    <value>Prepara una habitación cómoda.</value>
+  </data>
+  <data name="Keep your bedroom quiet, dark and comfortable." xml:space="preserve">
+    <value>Mantén tu habitación tranquila, oscura y cómoda.</value>
+  </data>
+  <data name="Previous day's Habit Score" xml:space="preserve">
+    <value>Puntuación de hábitos del día anterior</value>
+  </data>
+  <data name="Scores out of 100 by wake-up date." xml:space="preserve">
+    <value>Puntuaciones sobre 100 por fecha de despertar.</value>
+  </data>
+  <data name="Scores by wake-up date, last {0} days" xml:space="preserve">
+    <value>Puntuaciones por fecha de despertar, últimos {0} días</value>
+  </data>
+  <data name="Wake-up date" xml:space="preserve">
+    <value>Fecha de despertar</value>
+  </data>
+  <data name="Night ending on {0}" xml:space="preserve">
+    <value>Noche que termina el {0}</value>
+  </data>
+  <data name="Sleep Score: {0}/100" xml:space="preserve">
+    <value>Puntuación de sueño de {0}/100</value>
+  </data>
+  <data name="{0} · Habit Score: {1}/100" xml:space="preserve">
+    <value>{0} · Puntuación de hábitos de {1}/100</value>
+  </data>
 </root>

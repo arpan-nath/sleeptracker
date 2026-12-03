@@ -31,7 +31,7 @@ public class ExperimentsController(IExperimentService experiments, IUserClock us
         var today = await userClock.GetTodayAsync(UserId, HttpContext.RequestAborted);
         TempData[StatusKey] = await experiments.StartAsync(UserId, key, today, HttpContext.RequestAborted) switch
         {
-            ExperimentStartResult.Started => "Experiment started. Your first night counts from tonight.",
+            ExperimentStartResult.Started => "Experiment started.",
             ExperimentStartResult.AlreadyRunning => "An experiment is already in progress. Stop it before starting another one.",
             _ => "This experiment does not exist."
         };

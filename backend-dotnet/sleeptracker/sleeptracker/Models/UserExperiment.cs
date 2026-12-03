@@ -13,7 +13,7 @@ public class UserExperiment
     /// <summary>Clé d'une expérience de ExperimentCatalog (ex. « no-screens »).</summary>
     public string ExperimentKey { get; set; } = string.Empty;
 
-    /// <summary>Jour du lancement (fuseau de l'utilisateur) ; la première nuit de l'expérience est celle du lendemain.</summary>
+    /// <summary>Jour du lancement (fuseau de l'utilisateur).</summary>
     public DateOnly StartDate { get; set; }
 
     /// <summary>Jour de l'arrêt avant la fin prévue ; null si l'expérience n'a pas été arrêtée.</summary>

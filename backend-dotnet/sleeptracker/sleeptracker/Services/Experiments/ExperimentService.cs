@@ -104,8 +104,11 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
         && ExperimentCatalog.Find(row.ExperimentKey) is { } definition
         && today < LastNight(row.StartDate, definition);
 
-    private static DateOnly LastNight(DateOnly start, ExperimentDefinition definition) =>
-        start.AddDays(definition.DurationNights);
+    private static DateOnly FirstHabitDay(DateOnly launch, ExperimentDefinition definition) =>
+        definition.CountsLaunchEvening ? launch : launch.AddDays(1);
+
+    private static DateOnly LastNight(DateOnly launch, ExperimentDefinition definition) =>
+        FirstHabitDay(launch, definition).AddDays(definition.DurationNights);
 
     private async Task<CurrentExperimentDto?> DescribeAsync(
         string userId, UserExperiment row, DateOnly today, CancellationToken cancellationToken)
@@ -117,8 +120,10 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
             return null;
         }
 
-        // Les nuits portent la date du réveil (SleepEntry.Date) : la nuit qui suit le lancement est datée du lendemain
-        var firstNight = row.StartDate.AddDays(1);
+        // Une consigne valable toute la journée commence le lendemain du lancement. La nuit au réveil de
+        // ce lendemain est exclue des deux moyennes : elle suit une journée partiellement hors expérience.
+        var firstHabitDay = FirstHabitDay(row.StartDate, definition);
+        var firstNight = HabitNight.NightAfter(firstHabitDay);
         var lastNight = LastNight(row.StartDate, definition);
         var status = row.StoppedOn is not null ? ExperimentStatus.Stopped
             : today >= lastNight ? ExperimentStatus.Completed
@@ -136,11 +141,7 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
         var before = Average(referenceFrom, row.StartDate, scores.Where(s => s.Date <= row.StartDate).Select(s => s.TotalScore));
         var during = Average(firstNight, end, scores.Where(s => s.Date >= firstNight).Select(s => s.TotalScore));
 
-        // Journées d'habitudes qui précèdent les nuits écoulées (HabitNight), jusqu'à la veille de la dernière.
-        // L'expérience commence le soir du lancement : ce jour-là ne compte que pour une consigne du soir (écrans
-        // avant le coucher). Pour les autres, la saisie de la journée entière (un verre au midi, du sport le matin)
-        // ne dit pas si la consigne a été suivie depuis le lancement.
-        var firstHabitDay = definition.CountsLaunchEvening ? row.StartDate : row.StartDate.AddDays(1);
+        // Le suivi des habitudes couvre exactement les jours précédant les nuits de l'expérience déjà écoulées.
         var lastHabitDay = HabitNight.HabitDayBefore(end);
         var habits = await db.HabitEntries.AsNoTracking()
             .Where(h => h.UserId == userId && h.Date >= firstHabitDay && h.Date <= lastHabitDay)
@@ -153,7 +154,7 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
             StartDate = row.StartDate,
             StoppedOn = row.StoppedOn,
             DurationNights = definition.DurationNights,
-            NightsElapsed = Math.Clamp(end.DayNumber - row.StartDate.DayNumber, 0, definition.DurationNights),
+            NightsElapsed = Math.Clamp(end.DayNumber - firstHabitDay.DayNumber, 0, definition.DurationNights),
             FirstNight = firstNight,
             LastNight = lastNight,
             Before = before,

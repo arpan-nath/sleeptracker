@@ -11,6 +11,7 @@ import {
   LineElement,
   PointElement,
   Tooltip,
+  type ChartDataset,
   type ChartOptions,
   type ChartType,
   type Plugin,
@@ -79,6 +80,7 @@ function palette(card: Element | null) {
   const v = (name: string) => css.getPropertyValue(name).trim()
   return {
     data: v('--st-data'),
+    habits: v('--bs-link-color'),
     grid: v('--st-chart-grid'),
     text: v('--st-muted'),
     ink: getComputedStyle(document.body).color,
@@ -87,7 +89,7 @@ function palette(card: Element | null) {
 }
 
 /** Construit les trois graphiques ; renvoie la fonction qui les détruit. */
-export function buildCharts(canvases: ChartCanvases, data: Dashboard, i18n: I18n): () => void {
+export function buildCharts(canvases: ChartCanvases, data: Dashboard, i18n: I18n, showHabitScore: boolean): () => void {
   const nights = data.nights
   if (nights.length === 0) return () => {}
 
@@ -182,30 +184,35 @@ export function buildCharts(canvases: ChartCanvases, data: Dashboard, i18n: I18n
   }
 
   if (canvases.score) {
+    // Le repli sert quand le client est chargé avant la nouvelle version de l'API.
+    const points = data.scoreTrend ?? nights.map(n => ({ date: n.date, sleepScore: n.totalScore, habitDate: n.date, habitScore: null }))
     const o = baseOptions<'line'>()
     Object.assign(o.scales!.y!, { min: 0, max: 100 })
     Object.assign(o.scales!.y!.ticks!, { stepSize: 25 })
-    o.plugins!.tooltip!.callbacks!.label = (i) => t('Score: {0}/100', Number(i.raw))
+    o.plugins!.tooltip!.callbacks!.title = (items) => t('Night ending on {0}', i18n.dayLong(points[items[0].dataIndex].date))
+    o.plugins!.tooltip!.callbacks!.label = (i) => i.datasetIndex === 0
+      ? t('Sleep Score: {0}/100', Number(i.raw))
+      : t('{0} · Habit Score: {1}/100', i18n.dayLong(points[i.dataIndex].habitDate), Number(i.raw))
+    const line = {
+      spanGaps: false, borderWidth: 2, tension: 0.25,
+      pointRadius: points.length > 30 ? 2 : 4, pointHoverRadius: 6,
+      pointBorderColor: c.surface, pointBorderWidth: 1,
+    }
+    const datasets: ChartDataset<'line', Array<number | null>>[] = [{
+      ...line, data: points.map(n => n.sleepScore),
+      borderColor: c.data, pointBackgroundColor: c.data,
+    }]
+    if (points.some(n => n.habitScore !== null)) {
+      datasets.push({
+        ...line, data: points.map(n => n.habitScore), hidden: !showHabitScore,
+        borderColor: c.habits, pointBackgroundColor: c.habits, borderDash: [5, 4],
+        pointStyle: 'rectRot',
+      })
+    }
     charts.push(
       new Chart(canvases.score, {
         type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              data: nights.map((n) => n.totalScore),
-              spanGaps: true,
-              borderColor: c.data,
-              borderWidth: 2,
-              tension: 0.3,
-              pointRadius: thin ? 0 : 4,
-              pointHoverRadius: 6,
-              pointBackgroundColor: c.data,
-              pointBorderColor: c.surface,
-              pointBorderWidth: 2,
-            },
-          ],
-        },
+        data: { labels: points.map(n => (points.length <= 7 ? dayShort : dayMonth).format(asDate(n.date))), datasets },
         options: o,
       }),
     )
@@ -258,4 +265,12 @@ export function buildCharts(canvases: ChartCanvases, data: Dashboard, i18n: I18n
   }
 
   return () => charts.forEach((chart) => chart.destroy())
+}
+
+/** Affiche ou masque le score d'habitudes sans reconstruire les autres graphiques. */
+export function setHabitSeriesVisible(canvas: HTMLCanvasElement | null, visible: boolean): void {
+  const chart = canvas ? Chart.getChart(canvas) : undefined
+  if (!chart || chart.data.datasets.length < 2) return
+  chart.setDatasetVisibility(1, visible)
+  chart.update('none')
 }

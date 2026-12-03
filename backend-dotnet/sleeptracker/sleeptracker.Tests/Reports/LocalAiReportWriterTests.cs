@@ -13,7 +13,7 @@ namespace sleeptracker.Tests.Reports;
 
 public sealed class LocalAiReportWriterTests
 {
-    private const string Valid = """{"summary":"Résumé du suivi.","items":[{"title":"Horaires","text":"Gardez des horaires réguliers."}]}""";
+    private const string Valid = """{"summary":"Résumé du suivi.","items":["regular-hours"]}""";
 
     [Theory]
     [InlineData("fr", "français")]
@@ -42,10 +42,8 @@ public sealed class LocalAiReportWriterTests
                 Assert.Equal(new[] { "start", "end", "nights", "scoredNights", "averageScore", "averageDurationScore",
                     "averageQualityScore", "averageRoutineScore", "averageSubjectivePoints", "averageEfficiencyPoints",
                     "averageRefreshmentPoints", "averageSleepMinutes", "targetSleepMinutes", "averageGapMinutes",
-                    "averageQuality", "bedtimeStdDevMinutes", "wakeTimeStdDevMinutes", "habitLinks" },
+                    "averageQuality", "bedtimeStdDevMinutes", "wakeTimeStdDevMinutes" },
                     data.RootElement.EnumerateObject().Select(p => p.Name));
-                // Aucun lien habitudes → score : rien à dire sur les habitudes
-                Assert.Equal(JsonValueKind.Null, data.RootElement.GetProperty("habitLinks").ValueKind);
                 return Envelope(Valid);
             });
             using var client = new HttpClient(handler);
@@ -61,34 +59,27 @@ public sealed class LocalAiReportWriterTests
     }
 
     [Fact]
-    public async Task Transmet_les_liens_habitudes_comparables_sans_dates()
+    public async Task Ne_transmet_ni_score_d_habitudes_ni_comparaisons_au_modele()
     {
-        string? payload = null;
         using var handler = new Handler(async (request, ct) =>
         {
             using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
-            payload = body.RootElement.GetProperty("messages")[1].GetProperty("content").GetString();
+            using var data = JsonDocument.Parse(body.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!);
+            Assert.False(data.RootElement.TryGetProperty("habitScore", out _));
+            Assert.False(data.RootElement.TryGetProperty("habitLinks", out _));
             return Envelope(Valid);
         });
         using var client = new HttpClient(handler);
         var links = new HabitLinksDto(new(2026, 10, 1), new(2026, 10, 30), 30, 12, 5, 3m,
-        [
-            new("alcohol", "1", 5, 7, 70m, 90m, -20m, HabitLinkStatus.Lower),
-            new("screens", "30", 2, 10, null, null, null, HabitLinkStatus.Insufficient)
-        ]);
+            [new("alcohol", "1", 5, 7, 70m, 90m, -20m, HabitLinkStatus.Lower)]);
 
-        await Writer(client).WriteAsync(new ReportScoresDto { AverageScore = 65, Nights = 12, HabitLinks = links });
+        var result = await Writer(client).WriteAsync(new ReportScoresDto
+        {
+            AverageScore = 65, Nights = 12, HabitScore = new(12, 70m), HabitLinks = links
+        });
 
-        using var data = JsonDocument.Parse(payload!);
-        var habitLinks = data.RootElement.GetProperty("habitLinks");
-        Assert.Equal(new[] { "minimumNightsPerSide", "similarThreshold", "habits" }, habitLinks.EnumerateObject().Select(p => p.Name));
-        var habit = Assert.Single(habitLinks.GetProperty("habits").EnumerateArray());
-        Assert.Equal("alcohol (1 drink or more)", habit.GetProperty("habit").GetString());
-        Assert.Equal(-20m, habit.GetProperty("difference").GetDecimal());
-        Assert.Equal("lower", habit.GetProperty("status").GetString());
-        // Ni dates ni habitudes sans comparaison dans les liens transmis
-        Assert.DoesNotContain("2026", habitLinks.GetRawText());
-        Assert.DoesNotContain("screens", habitLinks.GetRawText());
+        var localizer = ReportServiceTests.Localizer();
+        Assert.Equal(localizer["Aim for consistent bedtimes and wake-up times."].Value, Assert.Single(result.Items).Text);
     }
 
     [Theory]
@@ -98,6 +89,9 @@ public sealed class LocalAiReportWriterTests
     [InlineData("{\"summary\":\"Résumé\",\"items\":[]}")]
     [InlineData("{\"summary\":\"Résumé\",\"items\":[null]}")]
     [InlineData("{\"source\":\"demo\",\"summary\":\"Résumé\",\"items\":[]}")]
+    [InlineData("""{"summary":"Résumé","items":["no-alcohol"]}""")]
+    [InlineData("""{"summary":"Résumé","items":["regular-hours","regular-hours"]}""")]
+    [InlineData("""{"summary":"Résumé","items":[{"title":"Horaires","text":"Texte libre"}]}""")]
     public async Task Refuse_le_contenu_invalide_sans_le_reprendre_dans_les_erreurs(string content)
     {
         using var client = new HttpClient(new Handler((_, _) => Task.FromResult(Envelope(content))));
@@ -134,7 +128,7 @@ public sealed class LocalAiReportWriterTests
     public async Task Refuse_une_reponse_trop_longue_et_un_texte_hors_limites()
     {
         foreach (var content in new[] { new string('a', 70000), JsonSerializer.Serialize(new
-            { summary = new string('a', 1501), items = new[] { new { title = "Titre", text = "Texte" } } }) })
+            { summary = new string('a', 1501), items = new[] { "regular-hours" } }) })
         {
             using var client = new HttpClient(new Handler((_, _) => Task.FromResult(Envelope(content))));
             await Assert.ThrowsAsync<InvalidOperationException>(() => Writer(client).WriteAsync(new()));
@@ -207,7 +201,7 @@ public sealed class LocalAiReportWriterTests
     }
 
     private static LocalAiReportWriter Writer(HttpClient client, int seconds = 120) =>
-        new(client, Options.Create(new LocalAiOptions { TimeoutSeconds = seconds }));
+        new(client, Options.Create(new LocalAiOptions { TimeoutSeconds = seconds }), ReportServiceTests.Localizer());
     internal static HttpResponseMessage Envelope(string content) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(JsonSerializer.Serialize(new { done = true, done_reason = "stop", message = new { content } }))

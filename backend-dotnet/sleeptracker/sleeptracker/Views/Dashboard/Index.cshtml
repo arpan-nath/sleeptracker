@@ -26,6 +26,7 @@
     var hasData = Model.TotalNights > 0;
     var hasPeriodNights = Model.Summary.Nights > 0;
     var latest = Model.LatestScore;
+    var hasHabitScores = Model.ScoreTrend.Any(point => point.HabitScore is not null);
     var target = Duration(Model.TargetSleepMinutes);
 
     var hasHabits = Routes.Exists("Habits");
@@ -48,8 +49,14 @@
             date = IsoDate(n.Date),
             bed = n.BedtimeMinutes,
             wake = n.WakeTimeMinutes,
-            sleep = n.ActualSleepMinutes,
-            score = n.TotalScore
+            sleep = n.ActualSleepMinutes
+        }),
+        scoreTrend = Model.ScoreTrend.Select(point => new
+        {
+            date = IsoDate(point.Date),
+            score = point.SleepScore,
+            habitDate = IsoDate(point.HabitDate),
+            habitScore = point.HabitScore
         })
     });
     var text = JsonSerializer.Serialize(new
@@ -58,7 +65,9 @@
         hours = Localizer["{0} h"].Value,
         hoursMinutes = Localizer["{0} h {1:00}"].Value.Replace("{1:00}", "{1}"),
         tipDuration = Localizer["{0} of sleep"].Value,
-        tipScore = Localizer["Score: {0}/100"].Value,
+        tipSleepScore = Localizer["Sleep Score: {0}/100"].Value,
+        tipHabitScore = Localizer["{0} · Habit Score: {1}/100"].Value,
+        tipWakeDate = Localizer["Night ending on {0}"].Value,
         tipRoutine = Localizer["Bedtime {0} · Wake-up {1}"].Value,
         updatedAt = Localizer["Score updated at {0}."].Value,
         // Chargé à la volée si la première nuit arrive en direct (état vide sans graphiques)
@@ -322,21 +331,44 @@
                             <span class="st-chip">@Localizer["Average: {0}/100", average]</span>
                         }
                     </div>
+                    <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 mb-2 small">
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <span class="st-score-key" aria-hidden="true"></span>@Localizer["Sleep Score"]
+                        </span>
+                        @if (hasHabitScores)
+                        {
+                            <div data-st-habit-series hidden>
+                                <label class="d-inline-flex flex-wrap align-items-center gap-2">
+                                    <input class="form-check-input st-score-toggle mt-0" type="checkbox" checked
+                                           aria-controls="st-chart-score" data-st-habit-toggle />
+                                    <span class="st-score-key st-score-key--habit" aria-hidden="true"></span>
+                                    <span>@Localizer["Previous day's Habit Score"]</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
                     <div class="st-chart">
-                        <canvas id="st-chart-score" role="img" aria-label="@Localizer["Sleep Score per night, out of 100."]"></canvas>
+                        <canvas id="st-chart-score" role="img" aria-label="@Localizer["Scores out of 100 by wake-up date."]"></canvas>
                     </div>
                     <details class="st-data">
                         <summary>@Localizer["Show the data"]</summary>
                         <div class="table-responsive" data-st-scroll>
                             <table class="table table-sm st-data__table">
-                                <caption>@Localizer["Sleep Score, last {0} days", Model.Period]</caption>
-                                <thead><tr><th scope="col">@Localizer["Night"]</th><th scope="col">@Localizer["Night score"]</th></tr></thead>
+                                <caption>@Localizer["Scores by wake-up date, last {0} days", Model.Period]</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">@Localizer["Wake-up date"]</th>
+                                        <th scope="col">@Localizer["Sleep Score"]</th>
+                                        <th scope="col">@Localizer["Previous day's Habit Score"]</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
-                                    @foreach (var night in Model.Nights)
+                                    @foreach (var point in Model.ScoreTrend)
                                     {
-                                        <tr data-st-row="@IsoDate(night.Date)">
-                                            <th scope="row">@DayLong(night.Date)</th>
-                                            <td>@(night.TotalScore is { } score ? $"{score}/100" : Localizer["Not calculated yet"].Value)</td>
+                                        <tr data-st-row="@IsoDate(point.Date)">
+                                            <th scope="row">@DayLong(point.Date)</th>
+                                            <td>@(point.SleepScore is { } sleepScore ? $"{sleepScore}/100" : "—")</td>
+                                            <td>@(point.HabitScore is { } habitScore ? $"{habitScore}/100" : "—")</td>
                                         </tr>
                                     }
                                 </tbody>
