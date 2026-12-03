@@ -60,10 +60,19 @@ public sealed class ReportsControllerTests
             return Task.FromResult(EmailStatus);
         }
 
+        public ReportFileDto? File { get; init; }
+        public bool? Ready { get; init; }
+
+        public Task<bool?> IsReadyAsync(string userId, int reportId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Ready);
+
+        public Task<ReportFileDto?> GetPreviewPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(File);
+
         public Task<ReportFileDto?> GetPdfAsync(string userId, int reportId, CancellationToken cancellationToken = default)
         {
             Users.Add(userId);
-            return Task.FromResult<ReportFileDto?>(null);
+            return Task.FromResult(File);
         }
     }
 
@@ -84,6 +93,25 @@ public sealed class ReportsControllerTests
 
         Assert.IsType<NotFoundResult>(await controller.Index(42, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await controller.Download(42, CancellationToken.None));
+        Assert.IsType<NotFoundResult>(await controller.Preview(42, CancellationToken.None));
+        Assert.IsType<NotFoundResult>(await controller.PreviewStatus(42, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Le_PDF_s_affiche_en_ligne_et_le_telechargement_garde_son_nom()
+    {
+        var file = new ReportFileDto([1, 2, 3], "sleeptrack.pdf");
+        var controller = Controller(new Reports { File = file, Ready = true });
+
+        var preview = Assert.IsType<FileContentResult>(await controller.Preview(7, CancellationToken.None));
+        Assert.Equal("inline", controller.Response.Headers.ContentDisposition.ToString());
+        Assert.Equal("application/pdf", preview.ContentType);
+        Assert.Equal(file.Content, preview.FileContents);
+        Assert.Empty(preview.FileDownloadName);
+
+        var download = Assert.IsType<FileContentResult>(await controller.Download(7, CancellationToken.None));
+        Assert.Equal(file.FileName, download.FileDownloadName);
+        Assert.Equal(file.Content, download.FileContents);
     }
 
     [Theory]
@@ -116,6 +144,7 @@ public sealed class ReportsControllerTests
             new ReportRequestForm { DateRangeStart = Today.AddDays(-6), DateRangeEnd = Today }, CancellationToken.None));
 
         Assert.Equal(nameof(ReportsController.Index), redirect.ActionName);
+        Assert.Equal(1, redirect.RouteValues!["previewId"]);
         Assert.Equal("queued", controller.TempData[ReportsController.StatusKey]);
         Assert.All(service.Users, u => Assert.Equal("alice", u));
     }

@@ -15,6 +15,14 @@
     var page = Model.Page;
     var report = page.Selected;
     var scores = report?.Scores;
+    var previewId = Model.PreviewId;
+    var previewReady = Model.PreviewReady == true;
+    var previewPending = Model.PreviewReady == false;
+    var previewUnavailable = previewId is not null && Model.PreviewReady is null;
+    var previewError = Localizer["The report is no longer available. Refresh your reports or generate it again."].Value;
+    var previewStatus = previewPending ? Localizer["Being generated…"].Value : previewUnavailable ? previewError : "";
+    var previewUrl = previewReady ? Url.Action("Preview", new { id = previewId }) : null;
+    var downloadUrl = previewReady ? Url.Action("Download", new { id = previewId }) : null;
 
     string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     string Short(DateOnly date) => date.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
@@ -48,7 +56,12 @@
     {
         locale = CultureInfo.CurrentUICulture.Name,
         hubUrl = Url.Content("~/hubs/score"),
-        pending = page.Reports.Count(r => r.IsPending),
+        pending,
+        previewId,
+        previewStatusUrl = previewPending ? Url.Action("PreviewStatus", new { id = previewId }) : null,
+        previewReadyUrl = previewPending ? Url.Action("Index", new { previewId }) : null,
+        reportReadyUrl = previewPending ? Url.Action("Index", new { id = previewId }) : null,
+        previewError,
         maxDays = ReportOptions.MaxRangeDays,
         oneNight = Localizer["Up to 1 night will be analysed."].Value,
         nights = Localizer["Up to {0} nights will be analysed."].Value,
@@ -68,7 +81,7 @@
 <div class="container-xxl st-reports">
     <header class="st-reports__head">
         <div>
-            <h1 class="st-reports__title">@Localizer["Sleep reports"]</h1>
+            <h1 class="st-reports__title" tabindex="-1">@Localizer["Sleep reports"]</h1>
             <p class="st-reports__sub">@Localizer["An analysis of your nights over the period of your choice, as a PDF."]</p>
         </div>
         <div class="st-balance">
@@ -87,13 +100,13 @@
     @{
         var statusText = Model.Status switch
         {
-            "queued" => Localizer["Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready."].Value,
+            "queued" when previewPending => Localizer["Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready."].Value,
             "emailed" => Localizer["The report is being sent to {0}. It should arrive in a few minutes.", page.MaskedEmail ?? ""].Value,
             "email-unavailable" => Localizer["Sending by email is not available at the moment. Download the PDF instead."].Value,
-            _ => null
+            _ => previewUnavailable ? previewError : null
         };
     }
-    <p class="st-status @(Model.Status == "email-unavailable" ? "st-status--error" : null)" role="status" data-st-report-live hidden="@(statusText is null)">@statusText</p>
+    <p class="st-status @(Model.Status == "email-unavailable" || previewUnavailable ? "st-status--error" : null)" role="status" data-st-report-live hidden="@(statusText is null)">@statusText</p>
 
     <div class="st-reports__layout">
         <div class="st-reports__side">
@@ -189,7 +202,7 @@
                                         <span class="st-history__range">@range</span>
                                         <span class="st-history__meta">
                                             @Localizer["Being generated…"]
-                                            <a class="st-link" asp-action="Index">@Localizer["Refresh"]</a>
+                                            <a class="st-link" asp-action="Index" asp-route-previewId="@(item.Id == previewId ? previewId : null)">@Localizer["Refresh"]</a>
                                         </span>
                                     </div>
                                 }
@@ -240,6 +253,11 @@
                         <p class="st-report__meta">@Localizer["Nights analysed: {0} · generated on {1}", scores.Nights, ReportText.LongDate(Localizer, report.CreatedAt)]</p>
                     </div>
                     <div class="st-report__actions">
+                        <a class="btn btn-st-ghost" asp-action="Preview" asp-route-id="@report.Id"
+                           target="_blank" rel="noopener" data-st-open-report-preview
+                           data-st-download-url="@Url.Action("Download", new { id = report.Id })">
+                            @Localizer["Preview PDF"]
+                        </a>
                         <a class="btn btn-st" asp-action="Download" asp-route-id="@report.Id">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -360,6 +378,25 @@
             </article>
         }
     </div>
+    <dialog class="st-report-preview" aria-labelledby="st-report-preview-title" data-st-report-preview>
+        <div class="st-report-preview__heading">
+            <h2 id="st-report-preview-title">@Localizer["Preview PDF"]</h2>
+            <form method="dialog">
+                <button class="btn btn-st-ghost" autofocus>@Localizer["Close preview"]</button>
+            </form>
+        </div>
+        <p class="st-report-preview__status" role="status" data-st-preview-status hidden="@(previewStatus.Length == 0)">@previewStatus</p>
+        <iframe class="st-report-preview__frame" data-st-preview-frame src="@previewUrl" title="@Localizer["Preview PDF"]" tabindex="-1"
+                hidden="@(!previewReady)"></iframe>
+        <div class="st-report-preview__actions" data-st-preview-actions hidden="@(!previewReady)">
+            <a class="btn btn-st-ghost" href="@previewUrl" target="_blank" rel="noopener" data-st-preview-pdf>@Localizer["Open PDF in a new tab"]</a>
+            <a class="btn btn-st" href="@downloadUrl" data-st-preview-download>@Localizer["Download the PDF"]</a>
+        </div>
+        @if (previewPending)
+        {
+            <a class="st-link" asp-action="Index" asp-route-previewId="@previewId" data-st-preview-refresh>@Localizer["Refresh"]</a>
+        }
+    </dialog>
 </div>
 @section Scripts {
     <script type="application/json" id="st-reports-text">@Html.Raw(text)</script>

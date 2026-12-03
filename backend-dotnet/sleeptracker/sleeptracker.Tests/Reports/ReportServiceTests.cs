@@ -202,8 +202,13 @@ public sealed class ReportServiceTests : IDisposable
         Assert.Equal(480, scores.TargetSleepMinutes);
         Assert.Equal(scores.AverageScore, writer.Received!.AverageScore);
 
-        var file = await service.GetPdfAsync("alice", result.ReportId!.Value);
+        var id = result.ReportId!.Value;
+        Assert.True(await service.IsReadyAsync("alice", id));
+        var preview = Assert.IsType<ReportFileDto>(await service.GetPreviewPdfAsync("alice", id));
+        Assert.DoesNotContain(db.AuditLogs, audit => audit.Action == AuditAction.DownloadReport);
+        var file = await service.GetPdfAsync("alice", id);
         Assert.NotNull(file);
+        Assert.Equal(file.Content, preview.Content);
         Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(file.Content, 0, 4));
         Assert.Equal($"sleeptrack-report-{Today.AddDays(-2):yyyy-MM-dd}-{Today:yyyy-MM-dd}.pdf", file.FileName);
         Assert.Equal((result.ReportId.Value, true), Assert.Single(notifier.Sent));
@@ -239,10 +244,11 @@ public sealed class ReportServiceTests : IDisposable
         AddNights("alice", Today.AddDays(-6), 7);
         writer.Response = new ReportRecommendationsDto("test", " ", [new("Titre", "Texte")]);
 
-        await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
         await RunQueueAsync();
 
         Assert.Empty(db.Reports);
+        Assert.Null(await service.IsReadyAsync("alice", result.ReportId!.Value));
         Assert.Equal(10, await Balance("alice"));
     }
 
@@ -255,6 +261,8 @@ public sealed class ReportServiceTests : IDisposable
         await RunQueueAsync();
 
         Assert.Null(await service.GetPdfAsync("bob", result.ReportId!.Value));
+        Assert.Null(await service.GetPreviewPdfAsync("bob", result.ReportId.Value));
+        Assert.Null(await service.IsReadyAsync("bob", result.ReportId.Value));
         Assert.Null((await service.GetPageAsync("bob", result.ReportId)).Selected);
         Assert.Empty((await service.GetPageAsync("bob", null)).Reports);
     }
@@ -267,6 +275,8 @@ public sealed class ReportServiceTests : IDisposable
         var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
 
         Assert.Null(await service.GetPdfAsync("alice", result.ReportId!.Value));
+        Assert.Null(await service.GetPreviewPdfAsync("alice", result.ReportId.Value));
+        Assert.False(await service.IsReadyAsync("alice", result.ReportId.Value));
         var item = Assert.Single((await service.GetPageAsync("alice", null)).Reports);
         Assert.True(item.IsPending);
     }

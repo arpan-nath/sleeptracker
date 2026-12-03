@@ -14,6 +14,44 @@
     const isoDate = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
     const format = (template, ...values) => values.reduce((s, v, i) => s.replace(`{${i}}`, v), template);
 
+    const preview = page.querySelector("[data-st-report-preview]");
+    const previewStatus = preview.querySelector("[data-st-preview-status]");
+    const previewFrame = preview.querySelector("[data-st-preview-frame]");
+    const previewActions = preview.querySelector("[data-st-preview-actions]");
+    const previewRefresh = preview.querySelector("[data-st-preview-refresh]");
+    let previewTrigger = null;
+    let showingRequestedReport = false;
+
+    function openPreview(trigger, requested) {
+        if (typeof preview.showModal !== "function") return;
+        previewTrigger = trigger;
+        showingRequestedReport = requested;
+        if (!preview.open) preview.showModal();
+    }
+
+    preview.addEventListener("close", () => {
+        showingRequestedReport = false;
+        previewTrigger?.focus();
+    });
+
+    page.querySelectorAll("[data-st-open-report-preview]").forEach(link => {
+        link.addEventListener("click", event => {
+            if (typeof preview.showModal !== "function" || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            previewFrame.src = link.href;
+            preview.querySelector("[data-st-preview-pdf]").href = link.href;
+            preview.querySelector("[data-st-preview-download]").href = link.dataset.stDownloadUrl;
+            previewFrame.hidden = previewActions.hidden = false;
+            previewStatus.hidden = true;
+            if (previewRefresh) previewRefresh.hidden = true;
+            openPreview(link, false);
+        });
+    });
+
+    if (text.previewId !== null) {
+        openPreview(page.querySelector("[data-st-report-submit]:not([disabled]), [data-st-open-report-preview], h1"), true);
+    }
+
     // --- Formulaire : période rapide, contrôle des dates (le serveur valide aussi), un seul envoi ---
     const form = document.querySelector("[data-st-report-form]");
     if (form) {
@@ -64,6 +102,11 @@
             submit.disabled = true;
             submit.setAttribute("aria-busy", "true");
             msg.textContent = text.submitting;
+            previewFrame.hidden = previewActions.hidden = true;
+            if (previewRefresh) previewRefresh.hidden = true;
+            previewStatus.textContent = text.submitting;
+            previewStatus.hidden = false;
+            openPreview(submit, false);
         });
     }
 
@@ -135,6 +178,41 @@
     // --- Rapport en cours : rechargement quand il est prêt (ou message s'il a échoué) ---
     const live = document.querySelector("[data-st-report-live]");
     const RETRY_KEY = "st-report-retries";
+    let checkingPreview = false;
+    let previewFinished = false;
+
+    async function checkPreview() {
+        if (checkingPreview || previewFinished) return;
+        checkingPreview = true;
+        try {
+            const response = await fetch(text.previewStatusUrl, { headers: { Accept: "application/json" }, cache: "no-store" });
+            if (response.status === 404) {
+                previewFinished = true;
+                if (showingRequestedReport) {
+                    previewStatus.textContent = text.failed;
+                    previewRefresh.hidden = true;
+                }
+                live.textContent = text.failed;
+                live.classList.add("st-status--error");
+                live.hidden = false;
+                // Le rechargement rend la réservation de crédit et l'historique de nouveau disponibles.
+                if (showingRequestedReport) preview.addEventListener("close", () => window.location.replace(window.location.pathname), { once: true });
+                else window.setTimeout(() => window.location.replace(window.location.pathname), 2500);
+            } else if (response.ok && (await response.json()).ready) {
+                previewFinished = true;
+                window.location.replace(showingRequestedReport ? text.previewReadyUrl : text.reportReadyUrl);
+            }
+        } catch { /* La prochaine vérification et le lien Actualiser restent disponibles. */ }
+        finally { checkingPreview = false; }
+    }
+
+    if (text.previewStatusUrl) {
+        const poll = window.setInterval(() => {
+            if (previewFinished) { window.clearInterval(poll); return; }
+            checkPreview();
+        }, 2500);
+        checkPreview();
+    }
     if (!text.pending) {
         try { window.sessionStorage.removeItem(RETRY_KEY); } catch { /* stockage indisponible */ }
         return;
@@ -146,6 +224,11 @@
         .configureLogging(window.signalR.LogLevel.Warning)
         .build();
     connection.on("ReportUpdated", (update) => {
+        if (text.previewStatusUrl) {
+            if (update?.reportId === text.previewId) checkPreview();
+            return;
+        }
+        if (preview.open) return;
         if (live) {
             live.classList.toggle("st-status--error", update?.status !== "ready");
             live.hidden = false;
@@ -158,8 +241,9 @@
     // recharge, au plus quelques fois (un rapport interrompu est retiré au prochain démarrage de l'app).
     const retries =() => { try { return Number(window.sessionStorage.getItem(RETRY_KEY)) || 0; } catch { return 99; } };
     connection.start().then(() => {
+        if (text.previewStatusUrl) return;
         window.setTimeout(() => {
-            if (retries() >= 6) return;
+            if (preview.open || retries() >= 6) return;
             try { window.sessionStorage.setItem(RETRY_KEY, String(retries() + 1)); } catch { return; }
             window.location.assign(window.location.pathname);
         }, 5000);

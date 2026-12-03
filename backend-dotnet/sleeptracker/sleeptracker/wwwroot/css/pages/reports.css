@@ -268,3 +268,32 @@ a.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, v
     .st-report__actions .btn { width: 100%; justify-content: center; }
     .st-dates { grid-template-columns: 1fr; }
 }
+
+.st-report-preview {
+    width: min(58rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    padding: 1rem;
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem;
+}
+.st-report-preview::backdrop { background: rgba(var(--bs-black-rgb), .5); }
+.st-report-preview__heading, .st-report-preview__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+}
+.st-report-preview__heading { justify-content: space-between; }
+.st-report-preview__heading h2 { margin: 0; font-size: 1.2rem; }
+.st-report-preview__status { margin: 1rem 0 .5rem; }
+.st-report-preview__frame {
+    width: 100%;
+    height: min(30rem, 62dvh);
+    margin-block: .75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .5rem;
+}
+.st-report-preview__actions { justify-content: flex-end; }
+.st-report-preview [hidden] { display: none; }

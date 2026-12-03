@@ -2341,4 +2341,8 @@
   <data name="Remove {0}" xml:space="preserve"><value>Quitar {0}</value></data>
   <data name="Your other browser sessions will end. This session will stay signed in." xml:space="preserve"><value>Se cerrarán tus otras sesiones del navegador. Seguirás conectado en esta sesión.</value></data>
   <data name="It will keep access to the user space (sleep tracking, reports, credits)." xml:space="preserve"><value>Esta cuenta conservará el acceso al espacio de usuario (seguimiento del sueño, informes y créditos).</value></data>
+  <data name="Preview PDF" xml:space="preserve"><value>Vista previa del PDF</value></data>
+  <data name="Close preview" xml:space="preserve"><value>Cerrar vista previa</value></data>
+  <data name="Open PDF in a new tab" xml:space="preserve"><value>Abrir el PDF en otra pestaña</value></data>
+  <data name="The report is no longer available. Refresh your reports or generate it again." xml:space="preserve"><value>El informe ya no está disponible. Actualiza tus informes o vuelve a generarlo.</value></data>
 </root>

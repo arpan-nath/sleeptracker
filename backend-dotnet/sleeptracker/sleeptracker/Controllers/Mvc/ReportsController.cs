@@ -19,11 +19,16 @@ public sealed class ReportsController(IReportService reports) : Controller
         : throw new InvalidOperationException("Utilisateur connecté sans identifiant (claim NameIdentifier absent).");
 
     [HttpGet]
-    public async Task<IActionResult> Index(int? id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(int? id, CancellationToken cancellationToken, int? previewId = null)
     {
-        var page = await reports.GetPageAsync(UserId, id, cancellationToken);
-        if (id is not null && page.Selected?.Id != id) return NotFound();
-        return View(ReportsViewModel.From(page, new ReportRequestForm(), TempData[StatusKey] as string));
+        var page = await reports.GetPageAsync(UserId, previewId ?? id, cancellationToken);
+        if (previewId is null && id is not null && page.Selected?.Id != id) return NotFound();
+        var preview = page.Reports.FirstOrDefault(item => item.Id == previewId);
+        return View(ReportsViewModel.From(page, new ReportRequestForm(), TempData[StatusKey] as string) with
+        {
+            PreviewId = previewId,
+            PreviewReady = preview is null ? null : !preview.IsPending
+        });
     }
 
     [HttpPost]
@@ -35,7 +40,7 @@ public sealed class ReportsController(IReportService reports) : Controller
         {
             case ReportRequestStatus.Queued:
                 TempData[StatusKey] = "queued";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index), new { previewId = result.ReportId });
             case ReportRequestStatus.InvalidRange:
                 foreach (var error in result.Errors)
                     ModelState.AddModelError($"{nameof(ReportsViewModel.Form)}.{error.Field}", error.MessageKey);
@@ -64,6 +69,24 @@ public sealed class ReportsController(IReportService reports) : Controller
         if (status == ReportEmailStatus.NotFound) return NotFound();
         TempData[StatusKey] = status == ReportEmailStatus.Queued ? "emailed" : "email-unavailable";
         return RedirectToAction(nameof(Index), new { id });
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> PreviewStatus(int id, CancellationToken cancellationToken)
+    {
+        var ready = await reports.IsReadyAsync(UserId, id, cancellationToken);
+        return ready is null ? NotFound() : Json(new { ready });
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Preview(int id, CancellationToken cancellationToken)
+    {
+        var file = await reports.GetPreviewPdfAsync(UserId, id, cancellationToken);
+        if (file is null) return NotFound();
+        Response.Headers.ContentDisposition = "inline";
+        return File(file.Content, "application/pdf", enableRangeProcessing: true);
     }
 
     [HttpGet]
