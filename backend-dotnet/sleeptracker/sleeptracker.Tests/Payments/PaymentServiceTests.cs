@@ -18,6 +18,7 @@ public sealed class PaymentServiceTests : IDisposable
     private readonly Gateway gateway = new();
     private readonly FailingSave failure = new();
     private readonly PaymentService service;
+    private static readonly CheckoutReturnUrls Urls = new("https://localhost/Credits?payment=returned", "https://localhost/Credits?payment=canceled");
     private static readonly DateTime Now = new(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
 
     public PaymentServiceTests()
@@ -41,7 +42,7 @@ public sealed class PaymentServiceTests : IDisposable
     {
         public CreditPackageDto? Requested { get; private set; }
         public StripeCheckoutEvent? Event { get; set; } = Paid;
-        public Task<CheckoutDto> CreateAsync(CreditPackageDto package, CancellationToken cancellationToken = default)
+        public Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default)
         {
             Requested = package;
             cancellationToken.ThrowIfCancellationRequested();
@@ -63,7 +64,7 @@ public sealed class PaymentServiceTests : IDisposable
     private async Task CreateAsync()
     {
         var package = await db.CreditPackages.SingleAsync(p => p.IsActive);
-        Assert.NotNull(await service.CreateCheckoutAsync("alice", package.Id));
+        Assert.NotNull(await service.CreateCheckoutAsync("alice", package.Id, Urls));
     }
     private Task<WebhookResult> DeliverAsync() => service.HandleWebhookAsync("payload", "signature");
 
@@ -81,11 +82,11 @@ public sealed class PaymentServiceTests : IDisposable
     public async Task Forfait_retire_et_utilisateur_inconnu_ne_creent_pas_de_session()
     {
         var package = await db.CreditPackages.SingleAsync(p => p.IsActive);
-        Assert.Null(await service.CreateCheckoutAsync("absent", package.Id));
-        Assert.Null(await service.CreateCheckoutAsync("alice", -1));
+        Assert.Null(await service.CreateCheckoutAsync("absent", package.Id, Urls));
+        Assert.Null(await service.CreateCheckoutAsync("alice", -1, Urls));
         package.IsActive = false;
         await db.SaveChangesAsync();
-        Assert.Null(await service.CreateCheckoutAsync("alice", package.Id));
+        Assert.Null(await service.CreateCheckoutAsync("alice", package.Id, Urls));
         Assert.Null(gateway.Requested);
         Assert.Empty(await db.Orders.ToListAsync());
     }

@@ -1,12 +1,14 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Payments;
 using sleeptracker.Services.Payments;
 
 namespace sleeptracker.Controllers;
 
-public sealed class PaymentsController(IPaymentService payments, ILogger<PaymentsController> logger) : Controller
+public sealed class PaymentsController(IPaymentService payments, IOptions<StripeOptions> stripe, IHostEnvironment environment,
+    ILogger<PaymentsController> logger) : Controller
 {
     [Authorize(Policy = "UserSpace")]
     [HttpPost("Credits/Checkout")]
@@ -17,7 +19,7 @@ public sealed class PaymentsController(IPaymentService payments, ILogger<Payment
         if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
         try
         {
-            var checkout = await payments.CreateCheckoutAsync(userId, packageId, cancellationToken);
+            var checkout = await payments.CreateCheckoutAsync(userId, packageId, ReturnUrls(), cancellationToken);
             if (checkout is null)
             {
                 TempData[CreditsController.ErrorKey] = "package";
@@ -36,6 +38,15 @@ public sealed class PaymentsController(IPaymentService payments, ILogger<Payment
             TempData[CreditsController.ErrorKey] = "unavailable";
             return RedirectToAction("Index", "Credits");
         }
+    }
+
+    // Retour sur Stripe:PublicBaseUrl ; en développement, sur l'adresse et le port utilisés par le navigateur.
+    private CheckoutReturnUrls ReturnUrls()
+    {
+        var baseUrl = stripe.Value.ReturnBaseUrl(environment.IsDevelopment(), $"{Request.Scheme}://{Request.Host}{Request.PathBase}")
+            ?? throw new PaymentConfigurationException();
+        var credits = $"{baseUrl}/Credits";
+        return new($"{credits}?payment=returned", $"{credits}?payment=canceled");
     }
 
     [AllowAnonymous]

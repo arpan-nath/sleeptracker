@@ -9,6 +9,6 @@ public sealed record StripeCheckoutEvent(string Type, string SessionId, string P
 
 public interface IStripeCheckoutGateway
 {
-    Task<CheckoutDto> CreateAsync(CreditPackageDto package, CancellationToken cancellationToken = default);
+    Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default);
     StripeCheckoutEvent? Verify(string payload, string signature);
 }
