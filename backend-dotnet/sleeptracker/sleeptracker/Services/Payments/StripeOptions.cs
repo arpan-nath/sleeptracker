@@ -6,7 +6,7 @@ public sealed class StripeOptions
     public string WebhookSecret { get; set; } = "";
     // Adresse publique de l'app (ex. https://sleeptrack.example), base des URL de retour de Checkout.
     // Jamais déduite de l'en-tête Host hors développement : derrière un proxy, il peut viser une adresse interne.
-    public string PublicBaseUrl { get; set; } = "";
+    public string? PublicBaseUrl { get; set; }
 
     public void ValidateCheckout()
     {
@@ -24,7 +24,7 @@ public sealed class StripeOptions
     // Null si aucune base sûre : la page désactive alors l'achat et Checkout n'est pas lancé.
     public string? ReturnBaseUrl(bool development, string requestBaseUrl)
     {
-        var configured = PublicBaseUrl.TrimEnd('/');
+        var configured = (PublicBaseUrl ?? "").Trim().TrimEnd('/');
         if (IsValidBaseUrl(configured, development)) return configured;
         return development && IsValidBaseUrl(requestBaseUrl, true) ? requestBaseUrl : null;
     }

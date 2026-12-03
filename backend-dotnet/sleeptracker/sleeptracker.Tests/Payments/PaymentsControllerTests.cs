@@ -43,8 +43,10 @@ public sealed class PaymentsControllerTests
     [InlineData("http", "localhost:5175", "", "", "http://localhost:5175/Credits")]
     [InlineData("https", "localhost:7073", "/app", "", "https://localhost:7073/app/Credits")]
     [InlineData("http", "sleeptracker:8080", "", "https://sleeptrack.example/", "https://sleeptrack.example/Credits")]
+    [InlineData("http", "sleeptracker:8080", "", " https://sleeptrack.example/ ", "https://sleeptrack.example/Credits")]
+    [InlineData("http", "localhost:5175", "", null, "http://localhost:5175/Credits")]
     public async Task Checkout_revient_sur_l_adresse_publique_ou_celle_du_navigateur_en_developpement(
-        string scheme, string host, string pathBase, string publicBaseUrl, string expected)
+        string scheme, string host, string pathBase, string? publicBaseUrl, string expected)
     {
         var service = new RecordingService(WebhookResult.Processed);
         var context = new DefaultHttpContext
