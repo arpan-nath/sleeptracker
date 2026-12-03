@@ -227,6 +227,8 @@ builder.Services.AddOptions<WriterApplicationOptions>().BindConfiguration(Writer
     .Validate(o => o.MaxApplications is >= 1 and <= 20, "WriterApplications:MaxApplications doit être compris entre 1 et 20.").ValidateOnStart();
 builder.Services.AddScoped<IWriterApplicationService, WriterApplicationService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
+builder.Services.AddScoped<ReferralService>();
+builder.Services.AddHostedService<ReferralWorker>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
 builder.Services.AddScoped<SiteActivityRecorder>();
 builder.Services.AddScoped<AdminStatisticsService>();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using sleeptracker.Data;
 using sleeptracker.DTOs.Identity;
 using sleeptracker.Enums;
 using sleeptracker.Models;
+using sleeptracker.Services;
 using sleeptracker.Services.Identity;
 using sleeptracker.Tests.Scoring;
 
@@ -33,6 +35,8 @@ public sealed class RegistrationServiceTests : IDisposable
         services.AddLogging();
         services.AddScoped<ApplicationDbContext>(_ => new SqliteApplicationDbContext(options));
         services.AddSingleton<TimeProvider>(new FixedTime());
+        services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+        services.AddScoped<ReferralService>();
         services.AddIdentityCore<AppUser>(o => { o.User.RequireUniqueEmail = true; o.Password.RequiredLength = 8; })
             .AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>();
         services.AddScoped<IRegistrationService, RegistrationService>();
@@ -84,6 +88,63 @@ public sealed class RegistrationServiceTests : IDisposable
         var preferences = await db.UserPreferences.SingleAsync();
         Assert.Equal("es", preferences.PreferredLanguage);
         Assert.True(preferences.AutomaticTheme);
+    }
+
+    [Fact]
+    public async Task Le_parrainage_exige_sept_nuits_depuis_l_inscription_et_respecte_le_plafond()
+    {
+        var referrals = scope.ServiceProvider.GetRequiredService<ReferralService>();
+        var referrer = await Service.RegisterAsync(Valid);
+        var code = referrals.CreateCode(referrer.UserId!);
+        Assert.Null(await referrals.FindReferrerAsync(code, Valid.Email.ToUpperInvariant(), default));
+
+        var invalid = await Service.RegisterAsync(Valid with { Email = "invalide@example.com", ReferralCode = "!" });
+        Assert.True(invalid.Succeeded);
+        Assert.Empty(await db.Referrals.ToListAsync());
+
+        var first = await Service.RegisterAsync(Valid with { Email = "filleul@example.com", ReferralCode = code });
+        var second = await Service.RegisterAsync(Valid with { Email = "filleul2@example.com", ReferralCode = code });
+        Assert.True(first.Succeeded);
+        Assert.True(second.Succeeded);
+        var start = new DateOnly(2026, 11, 24); // 25 novembre UTC, encore le 24 à Toronto.
+        Assert.All(await db.Referrals.ToListAsync(), r => Assert.Equal(start, r.FirstEligibleDate));
+
+        void AddNight(string userId, DateOnly date) => db.SleepEntries.Add(new SleepEntry
+        {
+            UserId = userId, Date = date, Bedtime = new(23, 0), WakeTime = new(7, 0),
+            QualityRating = 7, RefreshmentRating = 7, CreatedAt = Now.UtcDateTime, RecordedTimeZoneId = "America/Toronto"
+        });
+        AddNight(first.UserId!, start.AddDays(-1));
+        for (var day = 0; day < ReferralService.NightsRequired - 1; day++)
+            AddNight(first.UserId!, start.AddDays(day));
+        await db.SaveChangesAsync();
+        await referrals.AwardDueAsync(default);
+        Assert.False(await db.CreditTransactions.AnyAsync(t => t.Type == CreditTransactionType.ReferralReward));
+
+        for (var number = 1; number < ReferralService.RewardLimit; number++)
+        {
+            db.CreditTransactions.Add(new CreditTransaction
+            {
+                UserId = referrer.UserId, Type = CreditTransactionType.ReferralReward, Amount = 1,
+                Balance = RegistrationRules.FreeCredits + number, ReferenceId = $"ancien-parrainage:{number}", CreatedAt = Now.UtcDateTime
+            });
+        }
+        AddNight(first.UserId!, start.AddDays(ReferralService.NightsRequired - 1));
+        for (var day = 0; day < ReferralService.NightsRequired; day++)
+            AddNight(second.UserId!, start.AddDays(day));
+        await db.SaveChangesAsync();
+
+        await referrals.AwardDueAsync(default);
+        await referrals.AwardDueAsync(default);
+
+        var rewards = await db.CreditTransactions.Where(t => t.Type == CreditTransactionType.ReferralReward)
+            .OrderBy(t => t.Id).ToListAsync();
+        Assert.Equal(ReferralService.RewardLimit, rewards.Count);
+        Assert.All(rewards, reward => Assert.Equal(referrer.UserId, reward.UserId));
+        Assert.Equal(RegistrationRules.FreeCredits + ReferralService.RewardLimit, rewards[^1].Balance);
+        var credited = await db.Referrals.SingleAsync(r => r.RewardedAt != null);
+        Assert.Equal(first.UserId, credited.ReferredUserId);
+        Assert.Null(await referrals.FindReferrerAsync(code, "nouveau@example.com", default));
     }
 
     public static IEnumerable<object[]> InvalidCommands()

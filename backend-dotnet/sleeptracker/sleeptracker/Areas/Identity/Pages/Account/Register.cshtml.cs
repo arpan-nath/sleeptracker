@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using sleeptracker.Models;
 using sleeptracker.DTOs.Identity;
+using sleeptracker.Services;
 using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Areas.Identity.Pages.Account;
@@ -96,12 +97,15 @@ public class RegisterModel(
         [Range(typeof(bool), "true", "true",
             ErrorMessage = "You must accept that your sleep data is processed to create an account.")]
         public bool AcceptSleepDataProcessing { get; set; }
+
+        public string? ReferralCode { get; set; }
     }
 
-    public IActionResult OnGet()
+    public IActionResult OnGet(string? referral = null)
     {
         if (signInManager.IsSignedIn(User))
             return LocalRedirect(AccountRedirect.Home(Url, User));
+        Input.ReferralCode = referral?.Length <= ReferralService.MaxCodeLength ? referral : null;
         return Page();
     }
 
@@ -125,7 +129,7 @@ public class RegisterModel(
         var result = await registration.RegisterAsync(new RegisterAccountCommand(
             Input.Email, Input.Password, Input.ConfirmPassword, Input.DateOfBirth, Input.Timezone,
             hours, Input.Goal, Input.AcceptSleepDataProcessing,
-            CultureInfo.CurrentUICulture.TwoLetterISOLanguageName), cancellationToken);
+            CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Input.ReferralCode), cancellationToken);
 
         if (!result.Succeeded)
         {

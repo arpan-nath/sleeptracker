@@ -2,6 +2,7 @@
 @* Areas/Identity/Pages/Account/Register.cshtml — inscription. Structure reprise de documentation/templates/inscription/,
    migrée vers les tokens --st-* / --bs-* (wwwroot/css/pages/auth.css). *@
 @using System.Globalization
+@using sleeptracker.Services
 @model RegisterModel
 @{
     ViewData["Title"] = Localizer["Sign up"].Value;
@@ -60,6 +61,12 @@
 
         <form method="post" novalidate data-st-auth-form>
             <h2 class="st-auth__section" id="st-account-title">@Localizer["Your account"]</h2>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Input.ReferralCode) && Model.Input.ReferralCode.Length <= ReferralService.MaxCodeLength)
+            {
+                <input type="hidden" asp-for="Input.ReferralCode" />
+                <p class="st-help">@Localizer["The person who invited you can earn a credit after you log {0} nights.", ReferralService.NightsRequired]</p>
+            }
 
             <div class="st-field">
                 <label class="form-label" asp-for="Input.Email">@Localizer["Email address"]</label>

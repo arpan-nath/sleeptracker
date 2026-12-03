@@ -1384,6 +1384,36 @@
   <data name="Balance" xml:space="preserve">
     <value>Balance</value>
   </data>
+  <data name="Referral reward" xml:space="preserve">
+    <value>Referral reward</value>
+  </data>
+  <data name="Refer a friend" xml:space="preserve">
+    <value>Refer a friend</value>
+  </data>
+  <data name="Earn one credit when a friend signs up with your link and logs {0} different nights after signing up. You can earn up to {1} referral credits." xml:space="preserve">
+    <value>Earn one credit when a friend signs up with your link and logs {0} different nights after signing up. You can earn up to {1} referral credits.</value>
+  </data>
+  <data name="Your referral link" xml:space="preserve">
+    <value>Your referral link</value>
+  </data>
+  <data name="Copy link" xml:space="preserve">
+    <value>Copy link</value>
+  </data>
+  <data name="Referral link copied." xml:space="preserve">
+    <value>Referral link copied.</value>
+  </data>
+  <data name="Select and copy the referral link." xml:space="preserve">
+    <value>Select and copy the referral link.</value>
+  </data>
+  <data name="You have earned all {0} referral credits." xml:space="preserve">
+    <value>You have earned all {0} referral credits.</value>
+  </data>
+  <data name="The person who invited you can earn a credit after you log {0} nights." xml:space="preserve">
+    <value>The person who invited you can earn a credit after you log {0} nights.</value>
+  </data>
+  <data name="Credit transactions, package bought, amount and payment status. If you sign up with an invitation, we record the referral and its reward status." xml:space="preserve">
+    <value>Credit transactions, package bought, amount and payment status. If you sign up with an invitation, we record the referral and its reward status.</value>
+  </data>
   <data name="Welcome credits" xml:space="preserve">
     <value>Welcome credits</value>
   </data>
