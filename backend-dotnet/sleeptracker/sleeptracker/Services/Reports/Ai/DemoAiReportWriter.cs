@@ -3,6 +3,7 @@
 // les trois composantes de la plus faible à la plus forte, puis reprend les liens habitudes → score s'il y en a.
 // Le rapport l'indique (« Texte de démonstration »).
 using Microsoft.Extensions.Localization;
+using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Models.ViewModels.Tracking;
 using sleeptracker.Services.Habits;
@@ -38,8 +39,11 @@ public sealed class DemoAiReportWriter(IStringLocalizer<SharedResource> localize
             .Select(p => Item(p.Key, scores, sleep, target))
             .ToList();
 
-        // Liens habitudes → score (#55) : mêmes phrases que la page Habitudes, avec le rappel « association »
-        if (scores.HabitLinks is { } links && HabitLinksText.Fallback(localizer, links) is { } habits)
+        // Liens habitudes → score (#55) : seulement s'il y a un écart net, avec les mêmes phrases que la page
+        // Habitudes et le rappel « association »
+        if (scores.HabitLinks is { } links
+            && links.Habits.Any(h => h.Status is HabitLinkStatus.Higher or HabitLinkStatus.Lower)
+            && HabitLinksText.Fallback(localizer, links) is { } habits)
             items.Add(new(localizer["Look at what goes with your nights."], $"{habits} {localizer[HabitLinksText.AssociationNoticeKey]}"));
 
         return Task.FromResult(new ReportRecommendationsDto(ReportRecommendationsDto.DemoSource, summary, items));

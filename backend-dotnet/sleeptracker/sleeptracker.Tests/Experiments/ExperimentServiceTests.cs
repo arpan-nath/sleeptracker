@@ -218,16 +218,33 @@ public sealed class ExperimentServiceTests : IDisposable
     public async Task Les_habitudes_disent_si_la_consigne_a_ete_suivie()
     {
         await StartAsync("no-screens", Day);
-        // Nuits écoulées : Day+1 à Day+3, chacune précédée de la journée de la veille (HabitNight). Comptent Day+1 et
-        // Day+2 (45 puis 0 min → 1 sur 2). Ignorés : la veille du lancement, le jour du lancement (l'expérience commence
-        // le soir : 45 min d'écrans ce jour-là ne sont pas un écart) et aujourd'hui (nuit pas encore passée).
-        await HabitsAsync(Habit(Day.AddDays(-1), 45), Habit(Day, 45), Habit(Day.AddDays(1), 45), Habit(Day.AddDays(2), 0),
-            Habit(Day.AddDays(3), 45));
+        // Nuits écoulées : Day+1 à Day+3, chacune précédée de la journée de la veille (HabitNight). Consigne du soir
+        // (écrans avant le coucher) : le soir du lancement compte. Day, Day+1 et Day+2 : 45, 0, 45 min → 1 sur 3.
+        // Ignorés : la veille du lancement et aujourd'hui (nuit pas encore passée).
+        await HabitsAsync(Habit(Day.AddDays(-1), 0), Habit(Day, 45), Habit(Day.AddDays(1), 0), Habit(Day.AddDays(2), 45),
+            Habit(Day.AddDays(3), 0));
 
         var current = (await GetAsync(Day.AddDays(3))).Current!;
 
-        Assert.Equal((2, 1), (current.HabitDays, current.HabitDaysFollowed));
+        Assert.Equal((3, 1), (current.HabitDays, current.HabitDaysFollowed));
     }
+
+    [Fact]
+    public async Task Une_consigne_sur_toute_la_journee_ignore_le_jour_du_lancement()
+    {
+        await StartAsync("no-alcohol", Day);
+        // Un verre au midi du lancement ne compte pas ; Day+1 et Day+2 sans alcool → 2 sur 2
+        await HabitsAsync(Alcohol(Day, 1), Alcohol(Day.AddDays(1), 0), Alcohol(Day.AddDays(2), 0));
+
+        var current = (await GetAsync(Day.AddDays(3))).Current!;
+
+        Assert.Equal((2, 2), (current.HabitDays, current.HabitDaysFollowed));
+    }
+
+    private static HabitEntry Alcohol(DateOnly date, int drinks) => new()
+    {
+        UserId = UserId, Date = date, AlcoholDrinks = drinks, StressLevel = 3
+    };
 
     [Theory]
     [InlineData("no-late-caffeine", true)]

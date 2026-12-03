@@ -72,6 +72,17 @@ public class DemoAiReportWriterTests
     }
 
     [Fact]
+    public async Task Sans_ecart_net_aucune_recommandation_sur_les_habitudes()
+    {
+        var links = new HabitLinksDto(Scores.Start, Scores.End, 7, 12, 5, 3m,
+            [new("alcohol", "1", 5, 7, 80m, 81m, -1m, HabitLinkStatus.Similar)]);
+
+        var text = await WriteIn("fr", Scores with { HabitLinks = links });
+
+        Assert.Equal(3, text.Items.Count);
+    }
+
+    [Fact]
     public async Task Sans_habitude_comparable_aucune_recommandation_sur_les_habitudes()
     {
         var links = new HabitLinksDto(Scores.Start, Scores.End, 7, 3, 5, 3m,
