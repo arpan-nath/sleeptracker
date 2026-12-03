@@ -301,7 +301,7 @@
                     {
                         <div class="st-links__pending">
                             <p class="st-links__why">
-                                @Localizer["To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date.", links.MinimumNightsPerSide, links.WindowDays]
+                                @Localizer["To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each preceded by a habits day.", links.MinimumNightsPerSide, links.WindowDays]
                                 @if (comparable.Count == 0)
                                 {
                                     @Localizer["Nights with a habits day: {0}.", links.PairedNights]
@@ -320,7 +320,7 @@
                     }
 
                     <p class="st-card__note st-links__note">
-                        @Localizer["Each habits day is compared with the Sleep Score of the night recorded on the same date."]
+                        @Localizer["Each habits day is compared with the Sleep Score of the night that follows it, dated the next day."]
                         <strong>@Localizer[HabitLinksText.AssociationNoticeKey]</strong>
                     </p>
                 </section>

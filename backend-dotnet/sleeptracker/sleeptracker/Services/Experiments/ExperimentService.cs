@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Experiments;
 using sleeptracker.Models;
+using sleeptracker.Services.Habits;
 
 namespace sleeptracker.Services.Experiments;
 
@@ -135,8 +136,12 @@ public sealed class ExperimentService(ApplicationDbContext db, TimeProvider time
         var before = Average(referenceFrom, row.StartDate, scores.Where(s => s.Date <= row.StartDate).Select(s => s.TotalScore));
         var during = Average(firstNight, end, scores.Where(s => s.Date >= firstNight).Select(s => s.TotalScore));
 
+        // Journées d'habitudes qui précèdent les nuits de l'expérience (HabitNight) : de la veille de la première
+        // nuit, soit le jour du lancement, à la veille de la dernière nuit écoulée.
+        var firstHabitDay = HabitNight.HabitDayBefore(firstNight);
+        var lastHabitDay = HabitNight.HabitDayBefore(end);
         var habits = await db.HabitEntries.AsNoTracking()
-            .Where(h => h.UserId == userId && h.Date >= firstNight && h.Date <= end)
+            .Where(h => h.UserId == userId && h.Date >= firstHabitDay && h.Date <= lastHabitDay)
             .ToListAsync(cancellationToken);
 
         return new CurrentExperimentDto

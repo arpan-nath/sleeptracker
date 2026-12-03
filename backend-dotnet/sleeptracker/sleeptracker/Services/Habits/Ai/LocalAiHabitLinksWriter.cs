@@ -37,7 +37,7 @@ public sealed partial class LocalAiHabitLinksWriter(HttpClient client, IOptions<
                 n'invente aucun chiffre, aucune habitude ni aucune information absente des données.
                 Dictionnaire des données :
                 habit = habitude notée dans la journée, avec son seuil ; nightsWith / nightsWithout = nombre de nuits
-                dont la journée de même date présente ou non l'habitude ; averageWith / averageWithout = Score de
+                dont la journée d'habitudes de la veille présente ou non l'habitude ; averageWith / averageWithout = Score de
                 Sommeil moyen sur 100 de ces nuits ; difference = averageWith moins averageWithout, en points ;
                 status = higher (score moyen plus haut avec l'habitude), lower (plus bas) ou similar (écart inférieur
                 à similarThreshold points, pas de différence nette).

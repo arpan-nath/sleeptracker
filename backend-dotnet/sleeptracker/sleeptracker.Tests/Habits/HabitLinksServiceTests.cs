@@ -56,7 +56,7 @@ public sealed class HabitLinksServiceTests : IDisposable
     private HabitLinksService Service(ApplicationDbContext db, IHabitLinksWriter writer) =>
         new(db, Options.Create(new ScoringOptions()), writer, _cache, _gate, Localizer(), NullLogger<HabitLinksService>.Instance);
 
-    /// <summary>Journée d'habitudes et score de la nuit de même date.</summary>
+    /// <summary>Journée d'habitudes et score de la nuit qui suit (datée du lendemain, HabitNight).</summary>
     private async Task AddDayAsync(DateOnly date, int score, int alcohol = 0, string userId = UserId, bool withScore = true)
     {
         await using var db = NewDb();
@@ -67,7 +67,7 @@ public sealed class HabitLinksServiceTests : IDisposable
         if (withScore)
             db.SleepScores.Add(new SleepScore
             {
-                UserId = userId, Date = date, DurationScore = Math.Min(40, score), QualityScore = Math.Clamp(score - 40, 0, 30),
+                UserId = userId, Date = date.AddDays(1), DurationScore = Math.Min(40, score), QualityScore = Math.Clamp(score - 40, 0, 30),
                 RoutineScore = Math.Max(0, score - 70),
                 TotalScore = score, HabitScore = 80, ComponentsJson = "{}"
             });
@@ -77,18 +77,33 @@ public sealed class HabitLinksServiceTests : IDisposable
     /// <summary>5 jours avec alcool (score 60) et 5 sans (score 80), avant <see cref="TestData.Day"/>.</summary>
     private async Task AddComparableAsync(string userId = UserId)
     {
-        for (var d = 0; d < 10; d++)
-            await AddDayAsync(Day.AddDays(-d), d < 5 ? 70 : 90, alcohol: d < 5 ? 2 : 0, userId: userId);
+        for (var d = 1; d <= 10; d++)
+            await AddDayAsync(Day.AddDays(-d), d <= 5 ? 70 : 90, alcohol: d <= 5 ? 2 : 0, userId: userId);
     }
 
     [Fact]
-    public async Task Associe_la_journee_et_la_nuit_de_meme_date_dans_la_fenetre()
+    public async Task Associe_la_journee_a_la_nuit_qui_suit_dans_la_fenetre()
     {
         await AddComparableAsync();
-        // Ignorés : journée sans nuit notée, journée hors fenêtre (90 jours), journée d'un autre utilisateur
+        // Ignorés : journée sans nuit notée, journée dont la nuit sort de la fenêtre (90 nuits), journée d'aujourd'hui
+        // (sa nuit n'est pas encore passée), journée d'un autre utilisateur
         await AddDayAsync(Day.AddDays(-20), 10, alcohol: 3, withScore: false);
-        await AddDayAsync(Day.AddDays(-90), 10, alcohol: 3);
-        await AddDayAsync(Day.AddDays(-1), 10, alcohol: 3, userId: OtherUserId);
+        await AddDayAsync(Day.AddDays(-91), 10, alcohol: 3);
+        await AddDayAsync(Day, 10, alcohol: 3);
+        await AddDayAsync(Day.AddDays(-12), 10, alcohol: 3, userId: OtherUserId);
+        // Score rangé à la même date que la journée, sans nuit le lendemain : ne compte pas
+        await using (var seed = NewDb())
+        {
+            var sameDay = Habit(Day.AddDays(-30), alcohol: 3, exercise: 0);
+            sameDay.UserId = UserId;
+            seed.HabitEntries.Add(sameDay);
+            seed.SleepScores.Add(new SleepScore
+            {
+                UserId = UserId, Date = Day.AddDays(-30), DurationScore = 10, QualityScore = 0, RoutineScore = 0,
+                TotalScore = 10, HabitScore = 80, ComponentsJson = "{}"
+            });
+            await seed.SaveChangesAsync();
+        }
 
         await using var db = NewDb();
         var links = await Service(db, new FakeWriter()).GetAsync(UserId, Day);
@@ -152,7 +167,7 @@ public sealed class HabitLinksServiceTests : IDisposable
         Assert.Equal(10, writer.Received!.PairedNights);
 
         // Nouvelle journée comparable : les chiffres changent, nouvelle formulation
-        await AddDayAsync(Day.AddDays(-10), 90);
+        await AddDayAsync(Day.AddDays(-11), 90);
         await using (var db = NewDb())
             await Service(db, writer).GetNarrativeAsync(UserId, Day);
         Assert.Equal(2, writer.Calls);

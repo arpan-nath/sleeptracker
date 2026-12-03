@@ -841,8 +841,8 @@
   <data name="Not enough nights to compare yet" xml:space="preserve">
     <value>Not enough nights to compare yet</value>
   </data>
-  <data name="To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date." xml:space="preserve">
-    <value>To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date.</value>
+  <data name="To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each preceded by a habits day." xml:space="preserve">
+    <value>To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each preceded by a habits day.</value>
   </data>
   <data name="Nights with a habits day: {0}." xml:space="preserve">
     <value>Nights with a habits day: {0}.</value>
@@ -850,8 +850,8 @@
   <data name="{0} with · {1} without" xml:space="preserve">
     <value>{0} with · {1} without</value>
   </data>
-  <data name="Each habits day is compared with the Sleep Score of the night recorded on the same date." xml:space="preserve">
-    <value>Each habits day is compared with the Sleep Score of the night recorded on the same date.</value>
+  <data name="Each habits day is compared with the Sleep Score of the night that follows it, dated the next day." xml:space="preserve">
+    <value>Each habits day is compared with the Sleep Score of the night that follows it, dated the next day.</value>
   </data>
   <data name="Worded by AI from your averages only." xml:space="preserve">
     <value>Worded by AI from your averages only.</value>

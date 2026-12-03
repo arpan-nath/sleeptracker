@@ -1,7 +1,7 @@
 // Services/Habits/HabitScoreLinks.cs — liens habitudes → score (évolution #55). Calcul pur et déterministe :
 // pour chaque habitude, Score de Sommeil moyen des nuits avec et sans l'habitude, avec un minimum de nuits de chaque
-// côté. Une journée d'habitudes D est associée à la nuit de même date D (convention du score d'habitudes,
-// SleepScoreCalculator, et des expériences personnelles #56). Il s'agit d'une association, jamais d'une cause.
+// côté. Une journée d'habitudes D est associée à la nuit qui suit, datée D + 1 (HabitNight, comme les expériences
+// personnelles #56). Il s'agit d'une association, jamais d'une cause.
 using System.Globalization;
 using sleeptracker.DTOs.Habits;
 using sleeptracker.Models;
@@ -58,12 +58,31 @@ public static class HabitScoreLinks
         ];
     }
 
-    /// <summary>Premier jour de la fenêtre qui se termine <paramref name="today"/>.</summary>
+    /// <summary>Première nuit de la fenêtre qui se termine <paramref name="today"/>.</summary>
     public static DateOnly WindowStart(DateOnly today) => today.AddDays(-(WindowDays - 1));
 
-    /// <param name="nights">Journées d'habitudes et Score de Sommeil (0-100) de la nuit de même date, dans la fenêtre.</param>
+    /// <summary>Fenêtre de la page Habitudes : les <see cref="WindowDays"/> nuits jusqu'à <paramref name="today"/>.</summary>
     public static HabitLinksDto Compute(
-        IReadOnlyCollection<(HabitEntry Habit, int Score)> nights, HabitScoringOptions habits, DateOnly today)
+        IReadOnlyCollection<(HabitEntry Habit, int Score)> nights, HabitScoringOptions habits, DateOnly today) =>
+        Compute(nights, habits, WindowStart(today), today);
+
+    /// <summary>
+    /// Associe chaque journée d'habitudes au score de la nuit qui suit (<see cref="HabitNight.NightAfter"/>).
+    /// Une journée sans nuit notée le lendemain est ignorée.
+    /// </summary>
+    public static List<(HabitEntry Habit, int Score)> Pair(
+        IEnumerable<HabitEntry> habitDays, IReadOnlyDictionary<DateOnly, int> scoresByNight) =>
+        habitDays
+            .Where(h => scoresByNight.ContainsKey(HabitNight.NightAfter(h.Date)))
+            .Select(h => (h, scoresByNight[HabitNight.NightAfter(h.Date)]))
+            .ToList();
+
+    /// <param name="nights">Journées d'habitudes et Score de Sommeil (0-100) de la nuit qui suit, nuits dans la fenêtre.</param>
+    /// <param name="firstNight">Première nuit de la fenêtre (date du réveil).</param>
+    /// <param name="lastNight">Dernière nuit de la fenêtre (date du réveil).</param>
+    public static HabitLinksDto Compute(
+        IReadOnlyCollection<(HabitEntry Habit, int Score)> nights, HabitScoringOptions habits,
+        DateOnly firstNight, DateOnly lastNight)
     {
         var links = Definitions(habits)
             .Select((definition, index) => (Link: Compare(definition, nights), Index: index))
@@ -73,8 +92,8 @@ public static class HabitScoreLinks
             .Select(x => x.Link)
             .ToList();
 
-        return new HabitLinksDto(WindowStart(today), today, WindowDays, nights.Count, MinimumNightsPerSide,
-            SimilarThreshold, links);
+        return new HabitLinksDto(firstNight, lastNight, lastNight.DayNumber - firstNight.DayNumber + 1, nights.Count,
+            MinimumNightsPerSide, SimilarThreshold, links);
     }
 
     private static HabitLinkDto Compare(HabitLinkDefinition definition, IReadOnlyCollection<(HabitEntry Habit, int Score)> nights)

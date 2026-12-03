@@ -21,6 +21,27 @@ public sealed class HabitScoreLinksTests
     private static HabitLinkDto Link(HabitLinksDto links, string key) => links.Habits.Single(h => h.Key == key);
 
     [Fact]
+    public void Chaque_journee_est_associee_a_la_nuit_qui_suit()
+    {
+        // Nuits datées du réveil : la journée du 10 va avec la nuit du 11. La journée du 12 n'a pas de nuit le 13 :
+        // ignorée, même si un score existe à sa propre date.
+        var habits = new[] { Plain(3), Plain(2), Plain(1) };
+        var scores = new Dictionary<DateOnly, int> { [Day.AddDays(-2)] = 70, [Day.AddDays(-1)] = 80, [Day.AddDays(-5)] = 10 };
+
+        var pairs = HabitScoreLinks.Pair(habits, scores);
+
+        Assert.Equal([(Day.AddDays(-3), 70), (Day.AddDays(-2), 80)], pairs.Select(p => (p.Habit.Date, p.Score)));
+    }
+
+    [Fact]
+    public void Fenetre_d_un_rapport_donne_le_nombre_de_nuits_de_la_plage()
+    {
+        var links = HabitScoreLinks.Compute([], Options, Day.AddDays(-29), Day);
+
+        Assert.Equal((Day.AddDays(-29), Day, 30), (links.Start, links.End, links.WindowDays));
+    }
+
+    [Fact]
     public void Sous_le_minimum_de_nuits_aucune_moyenne_n_est_donnee()
     {
         // 4 nuits avec alcool (une de moins que le minimum), 10 sans

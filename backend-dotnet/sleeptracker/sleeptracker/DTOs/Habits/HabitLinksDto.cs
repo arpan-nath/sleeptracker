@@ -17,8 +17,8 @@ public static class HabitLinkStatus
 
 /// <param name="Key">Identifiant stable : late-caffeine, alcohol, screens, exercise, high-stress, long-nap.</param>
 /// <param name="Threshold">Seuil de l'habitude, en texte invariant : « 14:00 » (caféine) ou un nombre (minutes, verres, niveau).</param>
-/// <param name="NightsWith">Nuits notées dont la journée d'habitudes de même date présente l'habitude.</param>
-/// <param name="NightsWithout">Nuits notées dont la journée d'habitudes de même date ne la présente pas.</param>
+/// <param name="NightsWith">Nuits notées dont la journée d'habitudes de la veille présente l'habitude.</param>
+/// <param name="NightsWithout">Nuits notées dont la journée d'habitudes de la veille ne la présente pas.</param>
 /// <param name="AverageWith">Score moyen sur 100 (une décimale) ; null si <see cref="Status"/> est « insufficient ».</param>
 /// <param name="AverageWithout">Score moyen sur 100 (une décimale) ; null si <see cref="Status"/> est « insufficient ».</param>
 /// <param name="Difference">AverageWith − AverageWithout (une décimale) ; null si <see cref="Status"/> est « insufficient ».</param>
@@ -33,10 +33,10 @@ public sealed record HabitLinkDto(
     decimal? Difference,
     string Status);
 
-/// <param name="Start">Premier jour de la fenêtre (inclus).</param>
-/// <param name="End">Dernier jour de la fenêtre : aujourd'hui dans le fuseau de l'utilisateur.</param>
-/// <param name="WindowDays">Nombre de jours de la fenêtre.</param>
-/// <param name="PairedNights">Nuits notées qui ont une journée d'habitudes à la même date.</param>
+/// <param name="Start">Première nuit de la fenêtre (date du réveil, incluse).</param>
+/// <param name="End">Dernière nuit de la fenêtre : aujourd'hui (page Habitudes) ou fin de la plage (rapport).</param>
+/// <param name="WindowDays">Nombre de nuits de la fenêtre.</param>
+/// <param name="PairedNights">Nuits notées qui ont une journée d'habitudes la veille.</param>
 /// <param name="MinimumNightsPerSide">Nuits exigées avec ET sans l'habitude pour comparer.</param>
 /// <param name="SimilarThreshold">Écart (points sur 100) sous lequel la différence n'est pas jugée nette.</param>
 /// <param name="Habits">Habitudes comparables d'abord (écart le plus grand en premier), puis les autres.</param>

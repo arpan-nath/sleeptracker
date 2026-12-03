@@ -140,7 +140,8 @@ public sealed partial class HabitLinksTests(ApiFactory factory) : IClassFixture<
             });
             db.SleepScores.Add(new SleepScore
             {
-                UserId = userId, Date = date, DurationScore = 40, QualityScore = 30, RoutineScore = withAlcohol ? 0 : 20,
+                // Nuit qui suit la journée d'habitudes (datée du lendemain, HabitNight)
+                UserId = userId, Date = date.AddDays(1), DurationScore = 40, QualityScore = 30, RoutineScore = withAlcohol ? 0 : 20,
                 TotalScore = withAlcohol ? 70 : 90, HabitScore = 80, ComponentsJson = "{}"
             });
         }

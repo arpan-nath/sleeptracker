@@ -1,5 +1,5 @@
 // Services/Habits/HabitLinksService.cs — liens habitudes → score (évolution #55) : lit les journées d'habitudes et
-// les SleepScore de même date (filtrés par userId), délègue le calcul à HabitScoreLinks et la formulation à
+// le SleepScore de la nuit qui suit (HabitNight, filtrés par userId), délègue le calcul à HabitScoreLinks et la formulation à
 // IHabitLinksWriter. Sans fournisseur d'IA, ou si l'IA échoue, le texte sans IA (HabitLinksText) est gardé.
 // Aucun crédit n'est débité (seuls les rapports premium en consomment, cahier des charges 4.F).
 using System.Globalization;
@@ -55,14 +55,26 @@ public sealed class HabitLinksService(
     public async Task<HabitLinksDto> GetAsync(string userId, DateOnly today, CancellationToken cancellationToken = default)
     {
         var start = HabitScoreLinks.WindowStart(today);
-        // Journée d'habitudes D ↔ nuit de même date D (convention du score d'habitudes et des expériences #56)
-        var rows = await db.HabitEntries.AsNoTracking()
-            .Where(h => h.UserId == userId && h.Date >= start && h.Date <= today)
-            .Join(db.SleepScores.AsNoTracking().Where(s => s.UserId == userId),
-                h => h.Date, s => s.Date, (h, s) => new { Habit = h, s.TotalScore })
-            .ToListAsync(cancellationToken);
+        var nights = await LoadPairsAsync(db, userId, start, today, cancellationToken);
+        return HabitScoreLinks.Compute(nights, options.Value.Habits, start, today);
+    }
 
-        return HabitScoreLinks.Compute(rows.Select(r => (r.Habit, r.TotalScore)).ToList(), options.Value.Habits, today);
+    /// <summary>
+    /// Journées d'habitudes et Score de Sommeil de la nuit qui suit (HabitNight), pour les nuits datées de
+    /// <paramref name="firstNight"/> à <paramref name="lastNight"/>. Filtré par utilisateur. Sert aussi aux rapports.
+    /// </summary>
+    public static async Task<List<(Models.HabitEntry Habit, int Score)>> LoadPairsAsync(
+        ApplicationDbContext db, string userId, DateOnly firstNight, DateOnly lastNight, CancellationToken cancellationToken)
+    {
+        var scores = await db.SleepScores.AsNoTracking()
+            .Where(s => s.UserId == userId && s.Date >= firstNight && s.Date <= lastNight)
+            .ToDictionaryAsync(s => s.Date, s => s.TotalScore, cancellationToken);
+        var firstDay = HabitNight.HabitDayBefore(firstNight);
+        var lastDay = HabitNight.HabitDayBefore(lastNight);
+        var habits = await db.HabitEntries.AsNoTracking()
+            .Where(h => h.UserId == userId && h.Date >= firstDay && h.Date <= lastDay)
+            .ToListAsync(cancellationToken);
+        return HabitScoreLinks.Pair(habits, scores);
     }
 
     public string? FallbackText(HabitLinksDto links) => HabitLinksText.Fallback(localizer, links);

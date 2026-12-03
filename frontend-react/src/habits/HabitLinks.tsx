@@ -165,7 +165,7 @@ export default function HabitLinks({ version }: { version: number }) {
       {pending.length > 0 && (
         <div className="st-links__pending">
           <p className="st-links__why">
-            {t('To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each with a habits day on the same date.',
+            {t('To compare a habit, you need at least {0} nights with it and {0} without over the last {1} days, each preceded by a habits day.',
               links.minimumNightsPerSide, links.windowDays)}
             {comparable.length === 0 && <> {t('Nights with a habits day: {0}.', links.pairedNights)}</>}
           </p>
@@ -181,7 +181,7 @@ export default function HabitLinks({ version }: { version: number }) {
       )}
 
       <p className="st-card__note st-links__note">
-        {t('Each habits day is compared with the Sleep Score of the night recorded on the same date.')}{' '}
+        {t('Each habits day is compared with the Sleep Score of the night that follows it, dated the next day.')}{' '}
         <strong>{t('This is an association observed in your own entries, not a cause or a medical diagnosis.')}</strong>
       </p>
     </section>

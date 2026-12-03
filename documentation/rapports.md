@@ -134,8 +134,10 @@ Références : [API chat](https://docs.ollama.com/api/chat),
 La page Habitudes (`/Tracking/Habits`, et `/app/habits` en React) montre une carte « Vos habitudes et votre score ».
 C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** (seuls les rapports premium en consomment).
 
-- **Calcul en C#** (`Services/Habits/HabitScoreLinks.cs`, pur et déterministe) : sur les 90 derniers jours, chaque journée
-  d'habitudes D est associée au `SleepScore` de la nuit de même date D (même convention que le score d'habitudes).
+- **Calcul en C#** (`Services/Habits/HabitScoreLinks.cs`, pur et déterministe) : sur les 90 dernières nuits, chaque journée
+  d'habitudes D est associée au `SleepScore` de la nuit qui suit, datée D + 1 (`Services/Habits/HabitNight.cs`) : les
+  habitudes du jour (caféine, écrans du soir…) précèdent cette nuit-là. Les expériences personnelles (#56) suivent la même
+  règle. Le score d'habitudes, qui ne dépend que des habitudes, reste rangé avec le `SleepScore` de même date.
   Pour six habitudes (caféine après `Scoring:Habits:CaffeineCutoff`, alcool, écrans ≥ `ScreenModerateMinMinutes`,
   exercice ≥ 30 min, stress ≥ 6/10, sieste > `NapMaxMinutes`), on compare le score moyen avec et sans l'habitude.
   Il faut au moins 5 nuits de chaque côté ; sinon aucune moyenne n'est donnée et la carte explique pourquoi.
