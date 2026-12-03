@@ -73,7 +73,7 @@ public static class HabitScoreLinks
     public static List<(HabitEntry Habit, int Score)> Pair(
         IEnumerable<HabitEntry> habitDays, IReadOnlyDictionary<DateOnly, int> scoresByNight) =>
         habitDays
-            .Where(h => scoresByNight.ContainsKey(HabitNight.NightAfter(h.Date)))
+            .Where(h => h.Date < DateOnly.MaxValue && scoresByNight.ContainsKey(HabitNight.NightAfter(h.Date)))
             .Select(h => (h, scoresByNight[HabitNight.NightAfter(h.Date)]))
             .ToList();
 

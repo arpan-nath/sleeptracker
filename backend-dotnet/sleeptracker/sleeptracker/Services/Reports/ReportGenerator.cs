@@ -100,8 +100,11 @@ public sealed class ReportGenerator(
             throw new InvalidOperationException("Plus aucune nuit dans la plage du rapport.");
         var scores = ReportScoresBuilder.Build(start, end, nights, targetMinutes, scoring.Value.Routine.DayStartHour);
         var recorded = nights.ToDictionary(night => night.Date);
-        // Liens habitudes → score sur les nuits de la plage (#55) : même calcul que la page Habitudes
-        var habitPairs = await HabitLinksService.LoadPairsAsync(db, userId, start, end, cancellationToken);
+        // Liens habitudes → score sur les nuits de la plage (#55) : même calcul que la page Habitudes, avec les scores
+        // déjà lus pour ce rapport (une seule lecture : la section ne peut pas contredire le reste du rapport)
+        var scoredNights = nights.Where(n => n.Score is not null).ToDictionary(n => n.Date, n => n.Score!.TotalScore);
+        var habitPairs = HabitScoreLinks.Pair(
+            await HabitLinksService.LoadHabitDaysAsync(db, userId, start, end, cancellationToken), scoredNights);
         return scores with
         {
             HabitLinks = HabitScoreLinks.Compute(habitPairs, scoring.Value.Habits, start, end),

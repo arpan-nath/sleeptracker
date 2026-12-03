@@ -257,7 +257,7 @@
                             <p class="st-links__source" data-st-links-source hidden></p>
                         </div>
 
-                        <ul class="st-links__list list-unstyled">
+                        <ul class="st-links__list list-unstyled" role="list">
                             @foreach (var link in comparable)
                             {
                                 <li class="st-link-row">
@@ -307,7 +307,7 @@
                                     @Localizer["Nights with a habits day: {0}.", links.PairedNights]
                                 }
                             </p>
-                            <ul class="st-links__pending-list list-unstyled">
+                            <ul class="st-links__pending-list list-unstyled" role="list">
                                 @foreach (var link in pending)
                                 {
                                     <li>

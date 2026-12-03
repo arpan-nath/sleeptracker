@@ -117,6 +117,17 @@ public sealed class HabitLinksServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Plage_commencant_a_la_premiere_date_representable_ne_plante_pas()
+    {
+        await AddComparableAsync();
+        await using var db = NewDb();
+
+        var pairs = await HabitLinksService.LoadPairsAsync(db, UserId, DateOnly.MinValue, Day, CancellationToken.None);
+
+        Assert.Equal(10, pairs.Count);
+    }
+
+    [Fact]
     public async Task Sans_habitude_comparable_aucune_formulation_et_aucun_appel_a_l_ia()
     {
         await AddDayAsync(Day, 80, alcohol: 1);

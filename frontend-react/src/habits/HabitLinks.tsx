@@ -119,7 +119,7 @@ export default function HabitLinks({ version }: { version: number }) {
               </p>
             )}
           </div>
-          <ul className="st-links__list list-unstyled">
+          <ul className="st-links__list list-unstyled" role="list">
             {comparable.map((link) => (
               <li className="st-link-row" key={link.key}>
                 <div className="st-link-row__head">
@@ -169,7 +169,7 @@ export default function HabitLinks({ version }: { version: number }) {
               links.minimumNightsPerSide, links.windowDays)}
             {comparable.length === 0 && <> {t('Nights with a habits day: {0}.', links.pairedNights)}</>}
           </p>
-          <ul className="st-links__pending-list list-unstyled">
+          <ul className="st-links__pending-list list-unstyled" role="list">
             {pending.map((link) => (
               <li key={link.key}>
                 <span className="st-links__pending-label">{label(link, i18n)}</span>

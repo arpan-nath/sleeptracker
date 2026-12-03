@@ -34,6 +34,14 @@ public sealed class HabitScoreLinksTests
     }
 
     [Fact]
+    public void Journee_a_la_derniere_date_representable_ignoree_sans_erreur()
+    {
+        var last = Habit(DateOnly.MaxValue, exercise: 0);
+
+        Assert.Empty(HabitScoreLinks.Pair([last], new Dictionary<DateOnly, int> { [DateOnly.MaxValue] = 80 }));
+    }
+
+    [Fact]
     public void Fenetre_d_un_rapport_donne_le_nombre_de_nuits_de_la_plage()
     {
         var links = HabitScoreLinks.Compute([], Options, Day.AddDays(-29), Day);
