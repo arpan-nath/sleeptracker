@@ -4,13 +4,10 @@ public sealed class StripeOptions
 {
     public string SecretKey { get; set; } = "";
     public string WebhookSecret { get; set; } = "";
-    public string SuccessUrl { get; set; } = "";
-    public string CancelUrl { get; set; } = "";
 
     public void ValidateCheckout()
     {
-        if (!(SecretKey.StartsWith("sk_test_", StringComparison.Ordinal) || SecretKey.StartsWith("rk_test_", StringComparison.Ordinal))
-            || !ValidUrl(SuccessUrl) || !ValidUrl(CancelUrl))
+        if (!(SecretKey.StartsWith("sk_test_", StringComparison.Ordinal) || SecretKey.StartsWith("rk_test_", StringComparison.Ordinal)))
             throw new PaymentConfigurationException();
     }
 
@@ -20,7 +17,8 @@ public sealed class StripeOptions
             throw new PaymentConfigurationException();
     }
 
-    private static bool ValidUrl(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri)
+    // HTTPS exigé, sauf HTTP sur l'adresse de boucle locale (développement).
+    public static bool IsValidReturnUrl(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri)
         && (uri.Scheme == "https" || uri.Scheme == "http" && uri.IsLoopback)
         && string.IsNullOrEmpty(uri.UserInfo);
 }

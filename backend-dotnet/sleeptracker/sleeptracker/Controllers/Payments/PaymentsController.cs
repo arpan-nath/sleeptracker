@@ -17,7 +17,7 @@ public sealed class PaymentsController(IPaymentService payments, ILogger<Payment
         if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
         try
         {
-            var checkout = await payments.CreateCheckoutAsync(userId, packageId, cancellationToken);
+            var checkout = await payments.CreateCheckoutAsync(userId, packageId, ReturnUrls(), cancellationToken);
             if (checkout is null)
             {
                 TempData[CreditsController.ErrorKey] = "package";
@@ -36,6 +36,14 @@ public sealed class PaymentsController(IPaymentService payments, ILogger<Payment
             TempData[CreditsController.ErrorKey] = "unavailable";
             return RedirectToAction("Index", "Credits");
         }
+    }
+
+    // Retour sur l'adresse et le port réellement utilisés par le navigateur (profil http ou https),
+    // au lieu d'une URL fixe qui ne répond pas quand l'application tourne sur un autre port.
+    private CheckoutReturnUrls ReturnUrls()
+    {
+        var credits = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/Credits";
+        return new($"{credits}?payment=returned", $"{credits}?payment=canceled");
     }
 
     [AllowAnonymous]

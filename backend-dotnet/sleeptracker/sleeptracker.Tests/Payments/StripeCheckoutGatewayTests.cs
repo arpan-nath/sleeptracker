@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Credits;
+using sleeptracker.DTOs.Payments;
 using sleeptracker.Services.Payments;
 using Stripe;
 
@@ -15,9 +16,10 @@ public sealed class StripeCheckoutGatewayTests
     private const string Secret = "whsec_signature_locale_de_test";
     private static StripeOptions Config => new()
     {
-        SecretKey = "sk_test_cle_locale_factice", WebhookSecret = Secret,
-        SuccessUrl = "https://localhost:7073/Dashboard", CancelUrl = "https://localhost:7073/Dashboard"
+        SecretKey = "sk_test_cle_locale_factice", WebhookSecret = Secret
     };
+    private static readonly CheckoutReturnUrls Urls =
+        new("http://localhost:5175/Credits?payment=returned", "http://localhost:5175/Credits?payment=canceled");
     private static string Payload => JsonSerializer.Serialize(new
     {
         id = "evt_test", @object = "event", api_version = StripeConfiguration.ApiVersion,
@@ -56,19 +58,21 @@ public sealed class StripeCheckoutGatewayTests
     }
 
     [Fact]
-    public async Task Requete_Checkout_utilise_USD_prix_serveur_et_cle_idempotence()
+    public async Task Requete_Checkout_utilise_USD_devise_locale_retour_et_cle_idempotence()
     {
         var handler = new StripeHandler();
         using var http = new HttpClient(handler);
         var client = new StripeClient(Config.SecretKey, httpClient: new SystemNetHttpClient(http));
         var gateway = new StripeCheckoutGateway(Options.Create(Config), client);
-        var result = await gateway.CreateAsync(new CreditPackageDto(1, "30 crédits", 30, 10m));
+        var result = await gateway.CreateAsync(new CreditPackageDto(1, "30 crédits", 30, 10m), Urls);
         Assert.Equal("cs_test_checkout", result.SessionId);
         Assert.Contains("line_items[0][price_data][unit_amount]=1000", handler.Body);
         Assert.Contains("line_items[0][price_data][currency]=usd", handler.Body);
         Assert.Contains("line_items[0][quantity]=1", handler.Body);
         Assert.Contains("allowed_payment_method_types[0]=card", handler.Body);
-        Assert.Contains("adaptive_pricing[enabled]=false", handler.Body);
+        Assert.Contains("adaptive_pricing[enabled]=true", handler.Body);
+        Assert.Contains("success_url=http://localhost:5175/Credits?payment=returned", handler.Body);
+        Assert.Contains("cancel_url=http://localhost:5175/Credits?payment=canceled", handler.Body);
         Assert.False(string.IsNullOrWhiteSpace(handler.IdempotencyKey));
     }
 
@@ -78,7 +82,7 @@ public sealed class StripeCheckoutGatewayTests
         var config = Config;
         config.SecretKey = "sk_live_cle_factice";
         var gateway = new StripeCheckoutGateway(Options.Create(config));
-        await Assert.ThrowsAsync<PaymentConfigurationException>(() => gateway.CreateAsync(new(1, "Forfait", 30, 10)));
+        await Assert.ThrowsAsync<PaymentConfigurationException>(() => gateway.CreateAsync(new(1, "Forfait", 30, 10), Urls));
         Assert.Throws<PaymentConfigurationException>(() => new StripeCheckoutGateway(Options.Create(new StripeOptions())).Verify("", ""));
     }
 
@@ -88,7 +92,21 @@ public sealed class StripeCheckoutGatewayTests
         var config = Config;
         config.WebhookSecret = "";
         await Assert.ThrowsAsync<PaymentConfigurationException>(() =>
-            new StripeCheckoutGateway(Options.Create(config)).CreateAsync(new(1, "Forfait", 30, 10)));
+            new StripeCheckoutGateway(Options.Create(config)).CreateAsync(new(1, "Forfait", 30, 10), Urls));
+    }
+
+    [Theory]
+    [InlineData("http://example.com/Credits")]
+    [InlineData("https://user:motdepasse@localhost/Credits")]
+    [InlineData("/Credits")]
+    public async Task URL_de_retour_non_sure_refusee_avant_appel_reseau(string url)
+    {
+        var handler = new StripeHandler();
+        using var http = new HttpClient(handler);
+        var client = new StripeClient(Config.SecretKey, httpClient: new SystemNetHttpClient(http));
+        await Assert.ThrowsAsync<PaymentConfigurationException>(() =>
+            new StripeCheckoutGateway(Options.Create(Config), client).CreateAsync(new(1, "Forfait", 30, 10), new(url, url)));
+        Assert.Equal("", handler.Body);
     }
 
     private sealed class StripeHandler : HttpMessageHandler

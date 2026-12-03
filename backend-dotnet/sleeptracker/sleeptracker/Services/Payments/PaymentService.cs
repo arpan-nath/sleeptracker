@@ -10,7 +10,7 @@ namespace sleeptracker.Services.Payments;
 
 public sealed class PaymentService(ApplicationDbContext db, IStripeCheckoutGateway stripe, TimeProvider time) : IPaymentService
 {
-    public async Task<CheckoutDto?> CreateCheckoutAsync(string userId, int packageId, CancellationToken cancellationToken = default)
+    public async Task<CheckoutDto?> CreateCheckoutAsync(string userId, int packageId, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         if (!await db.Users.AnyAsync(u => u.Id == userId && u.Status == AccountStatus.Active, cancellationToken))
@@ -23,7 +23,7 @@ public sealed class PaymentService(ApplicationDbContext db, IStripeCheckoutGatew
         if (package.PriceUsd <= 0 || package.Credits <= 0 || decimal.Round(package.PriceUsd, 2) != package.PriceUsd)
             throw new InvalidOperationException("Forfait payant invalide.");
 
-        var checkout = await stripe.CreateAsync(package, cancellationToken);
+        var checkout = await stripe.CreateAsync(package, returnUrls, cancellationToken);
         db.Orders.Add(new Order
         {
             UserId = userId, CreditPackageId = package.Id, StripeSessionId = checkout.SessionId,

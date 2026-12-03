@@ -1273,8 +1273,8 @@
   <data name="Buy {0} credits" xml:space="preserve">
     <value>Acheter {0} crédits</value>
   </data>
-  <data name="Checkout is handled by Stripe." xml:space="preserve">
-    <value>Paiement pris en charge par Stripe.</value>
+  <data name="Checkout is handled by Stripe, in your local currency." xml:space="preserve">
+    <value>Paiement pris en charge par Stripe, dans votre devise locale.</value>
   </data>
   <data name="Transaction history" xml:space="preserve">
     <value>Historique des transactions</value>

@@ -8,19 +8,23 @@ namespace sleeptracker.Services.Payments;
 
 public sealed class StripeCheckoutGateway(IOptions<StripeOptions> options, IStripeClient? client = null) : IStripeCheckoutGateway
 {
-    public async Task<CheckoutDto> CreateAsync(CreditPackageDto package, CancellationToken cancellationToken = default)
+    public async Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default)
     {
         var config = options.Value;
         config.ValidateCheckout();
         config.ValidateWebhook();
+        if (!StripeOptions.IsValidReturnUrl(returnUrls.SuccessUrl) || !StripeOptions.IsValidReturnUrl(returnUrls.CancelUrl))
+            throw new PaymentConfigurationException();
         var sessions = new SessionService(client ?? new StripeClient(config.SecretKey));
         var session = await sessions.CreateAsync(new SessionCreateOptions
         {
             Mode = "payment",
             AllowedPaymentMethodTypes = ["card"],
-            AdaptivePricing = new SessionAdaptivePricingOptions { Enabled = false },
-            SuccessUrl = config.SuccessUrl,
-            CancelUrl = config.CancelUrl,
+            // Prix fixé en USD ; Stripe l'affiche et le facture dans la devise locale du client
+            // (CAD, EUR…) selon sa localisation. La session et le webhook restent en USD.
+            AdaptivePricing = new SessionAdaptivePricingOptions { Enabled = true },
+            SuccessUrl = returnUrls.SuccessUrl,
+            CancelUrl = returnUrls.CancelUrl,
             LineItems = [new SessionLineItemOptions
             {
                 Quantity = 1,

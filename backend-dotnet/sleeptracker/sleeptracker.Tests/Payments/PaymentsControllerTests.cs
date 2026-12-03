@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -35,13 +36,39 @@ public sealed class PaymentsControllerTests
         Assert.Equal(source.Token, service.Token);
     }
 
+    [Theory]
+    [InlineData("http", "localhost:5175", "", "http://localhost:5175/Credits")]
+    [InlineData("https", "localhost:7073", "/app", "https://localhost:7073/app/Credits")]
+    public async Task Checkout_revient_sur_l_adresse_utilisee_par_le_navigateur(string scheme, string host, string pathBase, string expected)
+    {
+        var service = new RecordingService(WebhookResult.Processed);
+        var context = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "alice")], "Test"))
+        };
+        context.Request.Scheme = scheme;
+        context.Request.Host = new HostString(host);
+        context.Request.PathBase = pathBase;
+        var controller = new PaymentsController(service, NullLogger<PaymentsController>.Instance)
+            { ControllerContext = new ControllerContext { HttpContext = context } };
+
+        var redirect = Assert.IsType<RedirectResult>(await controller.Checkout(1, default));
+
+        Assert.Equal("https://checkout.stripe.com/test", redirect.Url);
+        Assert.Equal(new CheckoutReturnUrls($"{expected}?payment=returned", $"{expected}?payment=canceled"), service.ReturnUrls);
+    }
+
     private sealed class RecordingService(WebhookResult result) : IPaymentService
     {
         public string? Payload { get; private set; }
         public string? Signature { get; private set; }
         public CancellationToken Token { get; private set; }
-        public Task<CheckoutDto?> CreateCheckoutAsync(string userId, int packageId, CancellationToken cancellationToken = default)
-            => throw new NotSupportedException();
+        public CheckoutReturnUrls? ReturnUrls { get; private set; }
+        public Task<CheckoutDto?> CreateCheckoutAsync(string userId, int packageId, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default)
+        {
+            ReturnUrls = returnUrls;
+            return Task.FromResult<CheckoutDto?>(new("cs_test_checkout", "https://checkout.stripe.com/test"));
+        }
         public Task<WebhookResult> HandleWebhookAsync(string payload, string signature, CancellationToken cancellationToken = default)
         {
             Payload = payload;

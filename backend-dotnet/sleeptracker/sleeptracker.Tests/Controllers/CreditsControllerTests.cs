@@ -44,8 +44,7 @@ public sealed class CreditsControllerTests
         public Task<IReadOnlyList<CreditPackageDto>> GetActivePackagesAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<CreditPackageDto>>([new(1, "30 crédits", 30, 10)]);
     }
-    private static StripeOptions Ready => new() { SecretKey = "sk_test_factice", WebhookSecret = "whsec_factice",
-        SuccessUrl = "https://localhost/Credits", CancelUrl = "https://localhost/Credits" };
+    private static StripeOptions Ready => new() { SecretKey = "sk_test_factice", WebhookSecret = "whsec_factice" };
 
     [Theory]
     [InlineData("returned", "returned")]
@@ -99,7 +98,7 @@ public sealed class CreditsControllerTests
     }
     private sealed class Payments(bool configurationError) : IPaymentService
     {
-        public Task<CheckoutDto?> CreateCheckoutAsync(string userId, int packageId, CancellationToken cancellationToken = default)
+        public Task<CheckoutDto?> CreateCheckoutAsync(string userId, int packageId, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default)
         {
             Assert.Equal("alice", userId);
             if (configurationError) throw new PaymentConfigurationException();
