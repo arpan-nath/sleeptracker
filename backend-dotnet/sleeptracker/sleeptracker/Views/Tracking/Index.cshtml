@@ -35,7 +35,9 @@
     var status = TempData["TrackingStatus"] as string;
     var editedDate = Model.IsEditing && Model.Form.Date is { } d ? NightOf(d) : null;
     // « Aujourd'hui » de l'utilisateur (son fuseau), le même que la date par défaut et la validation serveur
-    var today = Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var editedEntry = Model.Entries.FirstOrDefault(entry => entry.Id == Model.Form.Id);
+    var formMaxDate = editedEntry is not null && editedEntry.Date > Model.Today ? editedEntry.Date : Model.Today;
+    var today = IsoDate(formMaxDate);
 
     // Liens vers des pages pas encore construites : masqués tant que leur contrôleur n'existe pas (pas de 404).
     var hasHabits = Routes.Exists("Habits");
@@ -92,6 +94,11 @@
             <h2 class="st-card__title" id="st-form-title">
                 @(editedDate is null ? Localizer["New entry"] : Localizer["Edit the night of {0}", editedDate])
             </h2>
+
+            @if (editedEntry?.RecordedTimeZoneId is { } recordedZone)
+            {
+                <p class="st-help">@Localizer["Time zone for this entry: {0}", recordedZone]</p>
+            }
 
             @if (hasErrors)
             {
@@ -326,14 +333,21 @@
                     <ol class="st-entries list-unstyled">
                         @foreach (var entry in Model.Entries)
                         {
-                            var night = NightOf(entry.Date);
+                            var wakeDate = entry.DisplayWakeTime is { } wake ? DateOnly.FromDateTime(wake.DateTime) : entry.Date;
+                            var night = NightOf(wakeDate);
+                            var bedClock = entry.DisplayBedtime?.ToString("t", CultureInfo.CurrentCulture) ?? entry.Bedtime.ToString("t", CultureInfo.CurrentCulture);
+                            if (entry.DisplayBedtime is { } bed && DateOnly.FromDateTime(bed.DateTime) != wakeDate)
+                            {
+                                bedClock = bed.ToString("d MMM", CultureInfo.CurrentCulture) + " · " + bedClock;
+                            }
+                            var wakeClock = entry.DisplayWakeTime?.ToString("t", CultureInfo.CurrentCulture) ?? entry.WakeTime.ToString("t", CultureInfo.CurrentCulture);
                             <li class="st-entry @(entry.Id == Model.Form.Id ? "is-editing" : null)">
                                 <div class="st-entry__head">
                                     <div>
                                         <h3 class="st-entry__date">@night</h3>
                                         <p class="st-entry__times">
                                             @Localizer["Bedtime {0} · Wake-up {1}",
-                                                entry.Bedtime.ToString("t", CultureInfo.CurrentCulture), entry.WakeTime.ToString("t", CultureInfo.CurrentCulture)]
+                                                bedClock, wakeClock]
                                         </p>
                                     </div>
                                     <div class="st-entry__actions">

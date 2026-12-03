@@ -6,6 +6,7 @@ public class SleepEntry
     public string UserId { get; set; } = string.Empty;
     public AppUser User { get; set; } = null!;
     public DateOnly Date { get; set; }
+    public string RecordedTimeZoneId { get; set; } = "UTC";
     public TimeOnly Bedtime { get; set; }
     public TimeOnly WakeTime { get; set; }
     public int SleepOnsetMinutes { get; set; }

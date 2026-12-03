@@ -6,6 +6,7 @@ export const languages = ['fr', 'en', 'es'] as const
 export type Language = (typeof languages)[number]
 
 const fr = {
+  'Time zone for this entry: {0}': 'Fuseau horaire de cette saisie : {0}',
   "Admin": "Admin",
   "Dashboard": "Tableau de bord",
   "My dashboard": "Mon tableau de bord",
@@ -284,6 +285,7 @@ const fr = {
 export type MessageKey = keyof typeof fr
 
 const en: Record<MessageKey, string> = {
+  'Time zone for this entry: {0}': 'Time zone for this entry: {0}',
   "Admin": "Admin",
   "Dashboard": "Dashboard",
   "My dashboard": "My dashboard",
@@ -560,6 +562,7 @@ const en: Record<MessageKey, string> = {
 }
 
 const es: Record<MessageKey, string> = {
+  'Time zone for this entry: {0}': 'Zona horaria de este registro: {0}',
   "Admin": "Admin",
   "Dashboard": "Panel",
   "My dashboard": "Mi panel",

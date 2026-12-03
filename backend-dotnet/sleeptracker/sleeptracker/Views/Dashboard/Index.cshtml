@@ -464,11 +464,17 @@
                 <ul class="st-nights list-unstyled">
                     @foreach (var night in Model.RecentNights)
                     {
+                        var wakeDate = night.DisplayWakeTime is { } wake ? DateOnly.FromDateTime(wake.DateTime) : night.Date;
+                        var bedtime = Clock(night.Bedtime);
+                        if (night.DisplayBedtime is { } bed && DateOnly.FromDateTime(bed.DateTime) != wakeDate)
+                        {
+                            bedtime = bed.ToString("d MMM", CultureInfo.CurrentCulture) + " · " + bedtime;
+                        }
                         <li class="st-night">
                             <a href="@Url.Action("Index", "Tracking", new { edit = night.Id })"
-                               aria-label="@Localizer["Edit the night of {0}", DayLong(night.Date)]">
-                                <span class="st-night__date">@DayShort(night.Date)</span>
-                                <span class="st-night__time">@Clock(night.Bedtime) → @Clock(night.WakeTime)</span>
+                               aria-label="@Localizer["Edit the night of {0}", DayLong(wakeDate)]">
+                                <span class="st-night__date">@DayShort(wakeDate)</span>
+                                <span class="st-night__time">@bedtime → @Clock(night.WakeTime)</span>
                                 <span class="st-night__dur">@Duration(night.ActualSleepMinutes)</span>
                                 <span class="st-night__q">@Localizer["Quality {0}/10", night.QualityRating]</span>
                                 <span class="st-night__score" data-st-score="total" data-st-score-format="plain"

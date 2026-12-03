@@ -12,6 +12,9 @@ export const sleepLimits = {
 
 export interface SleepEntry {
   id: number
+  recordedTimeZoneId?: string
+  displayBedtime?: string | null
+  displayWakeTime?: string | null
   /** Date du réveil, « 2026-11-26 ». */
   date: string
   /** « 23:00:00 » */

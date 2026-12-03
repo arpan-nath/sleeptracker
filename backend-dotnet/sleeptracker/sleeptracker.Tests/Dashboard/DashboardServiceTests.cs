@@ -145,9 +145,10 @@ public sealed class DashboardServiceTests : IDisposable
     {
         // Nuit 1 : 23:00 → 07:00, 0 min, 0 réveil → 480 min ; coucher 300 min depuis 18 h, lever 780
         // Nuit 2 : 00:00 → 07:00, 10 min, 2 réveils → 420 − 10 − 10 = 400 min ; coucher 360, lever 780
-        await AddAsync(
-            Night(Day.AddDays(-1), quality: 8),
-            Night(Day, bedtime: "00:00", sleepOnsetMinutes: 10, awakenings: 2, quality: 5));
+        var first = Night(Day.AddDays(-1), quality: 8);
+        var second = Night(Day, bedtime: "00:00", sleepOnsetMinutes: 10, awakenings: 2, quality: 5);
+        first.RecordedTimeZoneId = second.RecordedTimeZoneId = "America/Toronto";
+        await AddAsync(first, second);
 
         var summary = (await GetAsync(7)).Summary;
 

@@ -10,8 +10,11 @@ public static class TrackingMappings
     {
         Id = entry.Id,
         Date = entry.Date,
+        RecordedTimeZoneId = entry.RecordedTimeZoneId,
         Bedtime = entry.Bedtime,
         WakeTime = entry.WakeTime,
+        DisplayBedtime = entry.DisplayBedtime,
+        DisplayWakeTime = entry.DisplayWakeTime,
         SleepOnsetMinutes = entry.SleepOnsetMinutes,
         Awakenings = entry.Awakenings,
         QualityRating = entry.QualityRating,

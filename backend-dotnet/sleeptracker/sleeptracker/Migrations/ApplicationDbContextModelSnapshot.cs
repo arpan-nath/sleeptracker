@@ -778,6 +778,11 @@ namespace sleeptracker.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RecordedTimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("ScreenMinutesBeforeBed")
                         .HasColumnType("int");
 
@@ -939,6 +944,11 @@ namespace sleeptracker.Migrations
 
                     b.Property<int>("QualityRating")
                         .HasColumnType("int");
+
+                    b.Property<string>("RecordedTimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("RefreshmentRating")
                         .HasColumnType("int");

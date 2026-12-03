@@ -6,6 +6,7 @@ public class HabitEntry
     public string UserId { get; set; } = string.Empty;
     public AppUser User { get; set; } = null!;
     public DateOnly Date { get; set; }
+    public string RecordedTimeZoneId { get; set; } = "UTC";
     public TimeOnly? CaffeineLastTime { get; set; }
     public int AlcoholDrinks { get; set; }
     public int ScreenMinutesBeforeBed { get; set; }

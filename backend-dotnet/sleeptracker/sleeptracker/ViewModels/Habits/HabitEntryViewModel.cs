@@ -5,6 +5,8 @@ public class HabitEntryViewModel
 {
     public int Id { get; init; }
     public DateOnly Date { get; init; }
+    public string? RecordedTimeZoneId { get; init; }
+    public DateTimeOffset? DisplayCaffeineLastTime { get; init; }
     public TimeOnly? CaffeineLastTime { get; init; }
     public int AlcoholDrinks { get; init; }
     public int ScreenMinutesBeforeBed { get; init; }

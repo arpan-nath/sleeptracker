@@ -56,13 +56,14 @@ public sealed class ReportGenerator(
         {
             CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
 
+            var zone = ReportTime.Zone(report.Timezone);
             var scores = await ScoresAsync(report.UserId, report.DateRangeStart, report.DateRangeEnd,
-                (int)Math.Round((report.TargetSleepHours ?? throw new InvalidOperationException("Profil personnel incomplet.")) * 60), cancellationToken);
+                (int)Math.Round((report.TargetSleepHours ?? throw new InvalidOperationException("Profil personnel incomplet.")) * 60), zone, cancellationToken);
             var recommendations = await writer.WriteAsync(scores, cancellationToken);
             if (!recommendations.IsValid())
                 throw new InvalidOperationException("Réponse du rédacteur IA invalide (texte vide ou trop long).");
 
-            var created = ReportTime.ToLocal(report.CreatedAt, ReportTime.Zone(report.Timezone));
+            var created = ReportTime.ToLocal(report.CreatedAt, zone);
             var pdf = renderer.Render(PdfModel(scores, recommendations, created));
             fileName = await storage.SaveAsync(reportId, pdf, cancellationToken);
 
@@ -84,18 +85,37 @@ public sealed class ReportGenerator(
         }
     }
 
-    private async Task<ReportScoresDto> ScoresAsync(string userId, DateOnly start, DateOnly end, int targetMinutes, CancellationToken cancellationToken)
+    private async Task<ReportScoresDto> ScoresAsync(string userId, DateOnly start, DateOnly end, int targetMinutes, TimeZoneInfo zone, CancellationToken cancellationToken)
     {
         var nights = await db.SleepEntries.AsNoTracking()
             .Where(e => e.UserId == userId && e.Date >= start && e.Date <= end)
             .Select(e => new ReportScoresBuilder.NightInput(e.Date, e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings, e.QualityRating,
                 db.SleepScores.Where(s => s.UserId == userId && s.Date == e.Date)
                     .Select(s => new ReportScoresBuilder.ScoreInput(s.TotalScore, s.DurationScore, s.QualityScore, s.RoutineScore, s.ComponentsJson))
-                    .FirstOrDefault()))
+                    .FirstOrDefault()) { RecordedTimeZoneId = e.RecordedTimeZoneId })
             .ToListAsync(cancellationToken);
         if (nights.Count == 0)
             throw new InvalidOperationException("Plus aucune nuit dans la plage du rapport.");
-        return ReportScoresBuilder.Build(start, end, nights, targetMinutes, scoring.Value.Routine.DayStartHour);
+        var scores = ReportScoresBuilder.Build(start, end, nights, targetMinutes, scoring.Value.Routine.DayStartHour);
+        var recorded = nights.ToDictionary(night => night.Date);
+        return scores with
+        {
+            NightList = scores.NightList.Select(night =>
+            {
+                var input = recorded[night.Date];
+                var display = EntryTime.DisplayNight(input.Date, input.Bedtime, input.WakeTime, input.RecordedTimeZoneId, zone);
+                var bedtimeDate = DateOnly.FromDateTime(display.Bedtime.DateTime);
+                var wakeDate = DateOnly.FromDateTime(display.WakeTime.DateTime);
+                return night with
+                {
+                    Bedtime = TimeOnly.FromDateTime(display.Bedtime.DateTime),
+                    WakeTime = TimeOnly.FromDateTime(display.WakeTime.DateTime),
+                    DisplayBedtimeDate = bedtimeDate != EntryTime.BedtimeDate(input.Date, input.Bedtime, input.WakeTime)
+                        ? bedtimeDate : null,
+                    DisplayWakeDate = wakeDate != input.Date ? wakeDate : null
+                };
+            }).ToList()
+        };
     }
 
     private async Task<bool> CompleteAsync(int reportId, string userId, ReportScoresDto scores,
@@ -163,6 +183,11 @@ public sealed class ReportGenerator(
         }
     }
 
+    private static string PdfClock(TimeOnly time, DateOnly? date) =>
+        date is { } changedDate
+            ? changedDate.ToString("d MMM", CultureInfo.CurrentCulture) + " · " + time.ToString("t", CultureInfo.CurrentCulture)
+            : time.ToString("HH:mm", CultureInfo.InvariantCulture);
+
     private ReportPdfModel PdfModel(ReportScoresDto scores, ReportRecommendationsDto recommendations, DateTime created)
     {
         string Duration(int minutes) => DurationText.Format(localizer, minutes);
@@ -208,8 +233,8 @@ public sealed class ReportGenerator(
             NightRows = scores.NightList.Select(n => (IReadOnlyList<string>)
             [
                 n.Date.ToString("ddd d MMM", CultureInfo.CurrentCulture),
-                n.Bedtime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                n.WakeTime.ToString("HH:mm", CultureInfo.InvariantCulture),
+                PdfClock(n.Bedtime, n.DisplayBedtimeDate),
+                PdfClock(n.WakeTime, n.DisplayWakeDate),
                 Duration(n.SleepMinutes),
                 localizer["{0}/{1}", n.QualityRating, 10],
                 n.Score is { } score ? $"{score}/100" : "—"

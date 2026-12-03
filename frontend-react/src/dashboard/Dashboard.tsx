@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import { ApiError } from '../api/apiFetch'
 import { defaultPeriod, getDashboard, periods, type Dashboard as DashboardData } from '../api/dashboard'
 import { useI18n } from '../i18n/context'
+import { localDate } from '../i18n/format'
 import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css?inline'
 import { appRoutes, followLink } from '../router'
 import { usePageStyles } from '../usePageStyles'
@@ -411,18 +412,23 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
             </a>
           </div>
           <ul className="st-nights list-unstyled">
-            {data.recentNights.map((night) => (
-              <li className="st-night" key={night.id}>
-                <a href={appRoutes.editNight(night.id)} onClick={(e) => followLink(e, appRoutes.editNight(night.id))}
-                   aria-label={t('Edit the night of {0}', dayLong(night.date))}>
-                  <span className="st-night__date">{dayShort(night.date)}</span>
-                  <span className="st-night__time">{clock(night.bedtime)} → {clock(night.wakeTime)}</span>
-                  <span className="st-night__dur">{duration(night.actualSleepMinutes)}</span>
-                  <span className="st-night__q">{t('Quality {0}/10', night.qualityRating)}</span>
-                  <span className="st-night__score">{night.totalScore ?? '—'}</span>
-                </a>
-              </li>
-            ))}
+            {data.recentNights.map((night) => {
+              const wakeDate = localDate(night.displayWakeTime, night.date)
+              const bedtimeDate = localDate(night.displayBedtime, wakeDate)
+              const bedtime = (bedtimeDate === wakeDate ? '' : dayShort(bedtimeDate) + ' · ') + clock(night.bedtime)
+              return (
+                <li className="st-night" key={night.id}>
+                  <a href={appRoutes.editNight(night.id)} onClick={(e) => followLink(e, appRoutes.editNight(night.id))}
+                     aria-label={t('Edit the night of {0}', dayLong(wakeDate))}>
+                    <span className="st-night__date">{dayShort(wakeDate)}</span>
+                    <span className="st-night__time">{bedtime} → {clock(night.wakeTime)}</span>
+                    <span className="st-night__dur">{duration(night.actualSleepMinutes)}</span>
+                    <span className="st-night__q">{t('Quality {0}/10', night.qualityRating)}</span>
+                    <span className="st-night__score">{night.totalScore ?? '—'}</span>
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </section>
 

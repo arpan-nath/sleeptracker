@@ -59,7 +59,7 @@ public static class ManualTestHistory
                     var rhythm = (int)Math.Round(2 * Math.Sin(day / 12.0 + i));
                     if (dates.Add(date)) db.SleepEntries.Add(new()
                     {
-                        UserId = id, Date = date, Bedtime = new(22 + (day + i) % 2, day % 4 * 15),
+                        UserId = id, Date = date, RecordedTimeZoneId = user.Timezone ?? "UTC", Bedtime = new(22 + (day + i) % 2, day % 4 * 15),
                         WakeTime = new(6 + (day / 9 + i) % 3, day % 3 * 15), SleepOnsetMinutes = 10 + (day + i) % 5 * 5,
                         Awakenings = (day + i) % 4, QualityRating = Math.Clamp(7 + rhythm, 1, 10), RefreshmentRating = Math.Clamp(6 + rhythm, 1, 10),
                         Notes = "Démonstration — historique fictif",
@@ -68,7 +68,7 @@ public static class ManualTestHistory
                     });
                     if (habits.Add(date)) db.HabitEntries.Add(new()
                     {
-                        UserId = id, Date = date, CaffeineLastTime = new(12 + day % 6, 0), AlcoholDrinks = day % 8 == 0 ? 1 : 0,
+                        UserId = id, Date = date, RecordedTimeZoneId = user.Timezone ?? "UTC", CaffeineLastTime = new(12 + day % 6, 0), AlcoholDrinks = day % 8 == 0 ? 1 : 0,
                         ScreenMinutesBeforeBed = (day + i) % 6 * 15, ExerciseMinutes = day % 5 * 15,
                         StressLevel = Math.Clamp(5 - rhythm, 1, 10), NapMinutes = day % 7 == 0 ? 25 : 0, Notes = "Démonstration — historique fictif"
                     });

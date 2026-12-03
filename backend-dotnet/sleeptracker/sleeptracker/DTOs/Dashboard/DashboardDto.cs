@@ -103,4 +103,8 @@ public sealed record DashboardNightDto(
     int WakeTimeMinutes,
     int ActualSleepMinutes,
     int QualityRating,
-    int? TotalScore);
+    int? TotalScore)
+{
+    public DateTimeOffset? DisplayBedtime { get; init; }
+    public DateTimeOffset? DisplayWakeTime { get; init; }
+}

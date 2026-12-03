@@ -202,8 +202,13 @@ public sealed class ReportServiceTests : IDisposable
         Assert.Equal(480, scores.TargetSleepMinutes);
         Assert.Equal(scores.AverageScore, writer.Received!.AverageScore);
 
-        var file = await service.GetPdfAsync("alice", result.ReportId!.Value);
+        var id = result.ReportId!.Value;
+        Assert.True(await service.IsReadyAsync("alice", id));
+        var preview = Assert.IsType<ReportFileDto>(await service.GetPreviewPdfAsync("alice", id));
+        Assert.DoesNotContain(db.AuditLogs, audit => audit.Action == AuditAction.DownloadReport);
+        var file = await service.GetPdfAsync("alice", id);
         Assert.NotNull(file);
+        Assert.Equal(file.Content, preview.Content);
         Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(file.Content, 0, 4));
         Assert.Equal($"sleeptrack-report-{Today.AddDays(-2):yyyy-MM-dd}-{Today:yyyy-MM-dd}.pdf", file.FileName);
         Assert.Equal((result.ReportId.Value, true), Assert.Single(notifier.Sent));
@@ -212,6 +217,29 @@ public sealed class ReportServiceTests : IDisposable
         Assert.Equal(9, page.CreditBalance);
         Assert.Equal(result.ReportId, page.Selected?.Id);
         Assert.Equal(75, Assert.Single(page.Reports).AverageScore);
+    }
+
+    [Fact]
+    public async Task Le_pdf_utilise_le_fuseau_du_profil_a_la_generation()
+    {
+        Grant("alice", 10);
+        var date = Today.AddDays(-1);
+        AddNights("alice", date, 1);
+        var entry = Assert.Single(db.SleepEntries);
+        entry.RecordedTimeZoneId = "America/Toronto";
+        (await db.Users.FindAsync("alice"))!.Timezone = "Asia/Shanghai";
+        await db.SaveChangesAsync();
+
+        var request = await service.RequestAsync("alice", date, date);
+        await RunQueueAsync();
+
+        var night = Assert.Single((await service.GetPageAsync("alice", request.ReportId)).Selected!.Scores.NightList);
+        Assert.Equal(new TimeOnly(20, 0), night.WakeTime);
+        Assert.Equal(new TimeOnly(12, 0), night.Bedtime);
+        Assert.Equal(date, night.DisplayBedtimeDate);
+        var pdf = (await service.GetPreviewPdfAsync("alice", request.ReportId!.Value))!;
+        using var document = UglyToad.PdfPig.PdfDocument.Open(pdf.Content);
+        Assert.Contains("20:00", string.Concat(document.GetPages().Select(page => page.Text)));
     }
 
     [Fact]
@@ -239,10 +267,11 @@ public sealed class ReportServiceTests : IDisposable
         AddNights("alice", Today.AddDays(-6), 7);
         writer.Response = new ReportRecommendationsDto("test", " ", [new("Titre", "Texte")]);
 
-        await service.RequestAsync("alice", Today.AddDays(-6), Today);
+        var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
         await RunQueueAsync();
 
         Assert.Empty(db.Reports);
+        Assert.Null(await service.IsReadyAsync("alice", result.ReportId!.Value));
         Assert.Equal(10, await Balance("alice"));
     }
 
@@ -255,6 +284,8 @@ public sealed class ReportServiceTests : IDisposable
         await RunQueueAsync();
 
         Assert.Null(await service.GetPdfAsync("bob", result.ReportId!.Value));
+        Assert.Null(await service.GetPreviewPdfAsync("bob", result.ReportId.Value));
+        Assert.Null(await service.IsReadyAsync("bob", result.ReportId.Value));
         Assert.Null((await service.GetPageAsync("bob", result.ReportId)).Selected);
         Assert.Empty((await service.GetPageAsync("bob", null)).Reports);
     }
@@ -267,6 +298,8 @@ public sealed class ReportServiceTests : IDisposable
         var result = await service.RequestAsync("alice", Today.AddDays(-6), Today);
 
         Assert.Null(await service.GetPdfAsync("alice", result.ReportId!.Value));
+        Assert.Null(await service.GetPreviewPdfAsync("alice", result.ReportId.Value));
+        Assert.False(await service.IsReadyAsync("alice", result.ReportId.Value));
         var item = Assert.Single((await service.GetPageAsync("alice", null)).Reports);
         Assert.True(item.IsPending);
     }

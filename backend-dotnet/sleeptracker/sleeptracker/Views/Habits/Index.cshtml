@@ -31,7 +31,9 @@
     var hasErrors = !ViewData.ModelState.IsValid;
     var status = TempData["HabitsStatus"] as string;
     var editedDay = Model.IsEditing && Model.Form.Date is { } d ? DayOf(d) : null;
-    var today = Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var editedEntry = Model.Entries.FirstOrDefault(entry => entry.Id == Model.Form.Id);
+    var formMaxDate = editedEntry is not null && editedEntry.Date > Model.Today ? editedEntry.Date : Model.Today;
+    var today = IsoDate(formMaxDate);
 
     // Liens vers le tableau de bord masqués tant que son contrôleur n'existe pas (pas de 404).
     var hasDashboard = Routes.Exists("Dashboard");
@@ -81,6 +83,11 @@
             <h2 class="st-card__title" id="st-form-title">
                 @(editedDay is null ? Localizer["New entry"] : Localizer["Edit the day of {0}", editedDay])
             </h2>
+
+            @if (editedEntry?.RecordedTimeZoneId is { } recordedZone)
+            {
+                <p class="st-help">@Localizer["Time zone for this entry: {0}", recordedZone]</p>
+            }
 
             @if (hasErrors)
             {
@@ -251,6 +258,9 @@
                         @foreach (var entry in Model.Entries)
                         {
                             var day = DayOf(entry.Date);
+                            var caffeineTime = entry.DisplayCaffeineLastTime is { } drink
+                                ? drink.ToString(DateOnly.FromDateTime(drink.DateTime) == entry.Date ? "t" : "d MMM · HH:mm", CultureInfo.CurrentCulture)
+                                : entry.CaffeineLastTime?.ToString("t", CultureInfo.CurrentCulture);
                             <li class="st-entry @(entry.Id == Model.Form.Id ? "is-editing" : null)">
                                 <div class="st-entry__head">
                                     <h3 class="st-entry__date">@day</h3>
@@ -288,7 +298,7 @@
                                     </div>
                                     <div>
                                         <dt>@Localizer["Last caffeine"]</dt>
-                                        <dd>@(entry.CaffeineLastTime is { } caffeine ? caffeine.ToString("t", CultureInfo.CurrentCulture) : Localizer["No caffeine"])</dd>
+                                        <dd>@(caffeineTime ?? Localizer["No caffeine"].Value)</dd>
                                     </div>
                                     <div>
                                         <dt>@Localizer["Alcohol"]</dt>

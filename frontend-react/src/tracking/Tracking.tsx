@@ -16,6 +16,7 @@ import {
 import { CalendarIcon, ChartIcon, EditIcon, TrashIcon } from '../forms/icons'
 import Rating from '../forms/Rating'
 import { useI18n } from '../i18n/context'
+import { localDate, localTime } from '../i18n/format'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
 import { usePageStyles } from '../usePageStyles'
@@ -500,6 +501,8 @@ export default function Tracking() {
 
   const isEditing = form.id !== null
   const list = entries.status === 'ready' ? entries.list : []
+  const editedEntry = list.find((entry) => entry.id === form.id)
+  const formMaxDate = editedEntry && (!today || editedEntry.date > today) ? editedEntry.date : today
   const latest = list.find((e) => e.totalScore !== null) ?? null
   const editedDate = isEditing && form.date ? dayLong(form.date) : null
   const hasErrors = errors.form.length > 0 || Object.keys(errors.fields).length > 0
@@ -553,6 +556,10 @@ export default function Tracking() {
             {editedDate === null ? t('New entry') : t('Edit the night of {0}', editedDate)}
           </h2>
 
+          {editedEntry?.recordedTimeZoneId && (
+            <p className="st-help">{t('Time zone for this entry: {0}', editedEntry.recordedTimeZoneId)}</p>
+          )}
+
           {hasErrors && (
             <div className="st-status st-status--error" role="alert" tabIndex={-1} data-st-form-error>
               {errors.form.map((message) => <p className="m-0" key={message}>{message}</p>)}
@@ -590,7 +597,7 @@ export default function Tracking() {
             <div className="st-field">
               <label className="form-label" htmlFor="st-date">{t('Date')}</label>
               <input className="form-control" type="date" id="st-date" name="date" required
-                     value={form.date} max={today ?? undefined} onChange={(e) => set('date', e.target.value)}
+                     value={form.date} max={formMaxDate ?? undefined} onChange={(e) => set('date', e.target.value)}
                      aria-invalid={invalid('date')} aria-describedby={describedBy('date', 'st-date-error')} />
               {errorText('date', 'st-date-error')}
             </div>
@@ -849,15 +856,19 @@ function Entry({ entry, editing, onEdit, onDelete }: {
   onDelete: () => void
 }) {
   const { t, duration, dayLong } = useI18n()
-  const night = dayLong(entry.date)
+  const wakeDate = localDate(entry.displayWakeTime, entry.date)
+  const bedtimeDate = localDate(entry.displayBedtime, wakeDate)
+  const night = dayLong(wakeDate)
   const clock = useClock()
+  const bedtime = clock(localTime(entry.displayBedtime, entry.bedtime))
+  const wakeTime = clock(localTime(entry.displayWakeTime, entry.wakeTime))
   const editUrl = appRoutes.editNight(entry.id)
   return (
     <li className={`st-entry${editing ? ' is-editing' : ''}`}>
       <div className="st-entry__head">
         <div>
           <h3 className="st-entry__date">{night}</h3>
-          <p className="st-entry__times">{t('Bedtime {0} · Wake-up {1}', clock(entry.bedtime), clock(entry.wakeTime))}</p>
+          <p className="st-entry__times">{t('Bedtime {0} · Wake-up {1}', bedtimeDate === wakeDate ? bedtime : dayLong(bedtimeDate) + ' · ' + bedtime, wakeTime)}</p>
         </div>
         <div className="st-entry__actions">
           <a className="btn st-entry__btn" href={editUrl} aria-label={t('Edit the night of {0}', night)}
