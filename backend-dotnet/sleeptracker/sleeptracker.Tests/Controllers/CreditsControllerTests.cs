@@ -19,6 +19,8 @@ public sealed class CreditsControllerTests
     private static DefaultHttpContext Context(bool authenticated = true)
     {
         var context = new DefaultHttpContext();
+        context.Request.Scheme = "https";
+        context.Request.Host = new HostString("localhost:7073");
         if (authenticated) context.User = new ClaimsPrincipal(new ClaimsIdentity(
             [new Claim(ClaimTypes.NameIdentifier, "alice")], "test"));
         return context;
@@ -79,6 +81,8 @@ public sealed class CreditsControllerTests
     [InlineData("", false)]
     [InlineData("http://sleeptrack.example", false)]
     [InlineData("https://sleeptrack.example?x=1", false)]
+    [InlineData("https://localhost:7073", false)]
+    [InlineData("http://localhost:5175", false)]
     [InlineData("https://sleeptrack.example/", true)]
     public async Task Hors_developpement_achat_exige_une_adresse_publique_https(string publicBaseUrl, bool expected)
     {
@@ -86,6 +90,19 @@ public sealed class CreditsControllerTests
         options.PublicBaseUrl = publicBaseUrl;
         var controller = new CreditsController(new Credits(), Options.Create(options), TestHostEnvironment.Production);
         Prepare(controller);
+        var model = Assert.IsType<CreditsViewModel>(Assert.IsType<ViewResult>(await controller.Index(null)).Model);
+        Assert.Equal(expected, model.CheckoutAvailable);
+    }
+
+    [Theory]
+    [InlineData("localhost:5175", true)]
+    [InlineData("192.168.1.20:5175", false)]
+    public async Task En_developpement_achat_disponible_seulement_si_le_retour_est_valide(string host, bool expected)
+    {
+        var controller = new CreditsController(new Credits(), Options.Create(Ready), TestHostEnvironment.Development);
+        Prepare(controller);
+        controller.HttpContext.Request.Scheme = "http";
+        controller.HttpContext.Request.Host = new HostString(host);
         var model = Assert.IsType<CreditsViewModel>(Assert.IsType<ViewResult>(await controller.Index(null)).Model);
         Assert.Equal(expected, model.CheckoutAvailable);
     }

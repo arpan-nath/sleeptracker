@@ -21,13 +21,19 @@ public sealed class StripeOptions
     }
 
     // Adresse configurée ; en développement seulement, celle de la requête (profil http ou https).
-    public string? ReturnBaseUrl(bool development, string requestBaseUrl) =>
-        IsValidBaseUrl(PublicBaseUrl) ? PublicBaseUrl.TrimEnd('/') : development ? requestBaseUrl : null;
+    // Null si aucune base sûre : la page désactive alors l'achat et Checkout n'est pas lancé.
+    public string? ReturnBaseUrl(bool development, string requestBaseUrl)
+    {
+        var configured = PublicBaseUrl.TrimEnd('/');
+        if (IsValidBaseUrl(configured, development)) return configured;
+        return development && IsValidBaseUrl(requestBaseUrl, true) ? requestBaseUrl : null;
+    }
 
-    public bool HasReturnBaseUrl(bool development) => development || IsValidBaseUrl(PublicBaseUrl);
-
-    private static bool IsValidBaseUrl(string value) => IsValidReturnUrl(value)
-        && Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Query.Length == 0 && uri.Fragment.Length == 0;
+    // Hors développement : HTTPS seulement, jamais l'adresse de boucle locale (le client y serait renvoyé).
+    private static bool IsValidBaseUrl(string value, bool development) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var uri)
+        && (development ? IsValidReturnUrl(value) : uri.Scheme == "https" && !uri.IsLoopback)
+        && string.IsNullOrEmpty(uri.UserInfo) && uri.Query.Length == 0 && uri.Fragment.Length == 0;
 
     // HTTPS exigé, sauf HTTP sur l'adresse de boucle locale (développement).
     public static bool IsValidReturnUrl(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri)
