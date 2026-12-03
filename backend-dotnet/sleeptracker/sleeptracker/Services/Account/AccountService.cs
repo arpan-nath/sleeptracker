@@ -95,6 +95,7 @@ public sealed class AccountService(
             preferences = user.UserPreference is { } p
                 ? new { p.PreferredLanguage, theme = p.Theme.ToString(), p.AutomaticTheme }
                 : null,
+            weeklySummary = new { user.WeeklySummaryEmail, user.LastWeeklySummaryWeek },
             sleepEntries = await db.SleepEntries.AsNoTracking().Where(e => e.UserId == userId).OrderBy(e => e.Date)
                 .Select(e => new { e.Date, e.Bedtime, e.WakeTime, e.SleepOnsetMinutes, e.Awakenings, e.QualityRating,
                     e.RefreshmentRating, e.Notes, e.CreatedAt })

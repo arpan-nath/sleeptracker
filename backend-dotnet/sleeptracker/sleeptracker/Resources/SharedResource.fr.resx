@@ -2491,4 +2491,46 @@
   <data name="{0} · Habit Score: {1}/100" xml:space="preserve">
     <value>{0} · Score d’habitudes de {1}/100</value>
   </data>
+  <data name="Weekly summary by email" xml:space="preserve">
+    <value>Résumé hebdomadaire par courriel</value>
+  </data>
+  <data name="Each week with recorded scores, get your average sleep score and its change from the previous week." xml:space="preserve">
+    <value>Recevez votre score de sommeil moyen et son évolution par rapport à la semaine précédente pour chaque semaine avec des scores enregistrés.</value>
+  </data>
+  <data name="Weekly summary enabled." xml:space="preserve">
+    <value>Résumé hebdomadaire activé.</value>
+  </data>
+  <data name="Weekly summary disabled." xml:space="preserve">
+    <value>Résumé hebdomadaire désactivé.</value>
+  </data>
+  <data name="The weekly summary could not be enabled. Check your email address or try again later." xml:space="preserve">
+    <value>Le résumé hebdomadaire n’a pas pu être activé. Vérifiez votre adresse courriel ou réessayez plus tard.</value>
+  </data>
+  <data name="Sending to {0}" xml:space="preserve">
+    <value>Envoi à {0}</value>
+  </data>
+  <data name="Disable weekly summary" xml:space="preserve">
+    <value>Désactiver le résumé hebdomadaire</value>
+  </data>
+  <data name="Enable for {0}" xml:space="preserve">
+    <value>Activer pour {0}</value>
+  </data>
+  <data name="Your weekly SleepTrack summary" xml:space="preserve">
+    <value>Votre résumé hebdomadaire SleepTrack</value>
+  </data>
+  <data name="Average sleep score from {0:d} to {1:d}: {2:0.#}/100." xml:space="preserve">
+    <value>Score de sommeil moyen du {0:d} au {1:d} : {2:0.#}/100.</value>
+  </data>
+  <data name="Change from the previous week: {0:+0.#;-0.#;0} points." xml:space="preserve">
+    <value>Évolution par rapport à la semaine précédente : {0:+0.#;-0.#;0} points.</value>
+  </data>
+  <data name="The previous week has no scores for comparison." xml:space="preserve">
+    <value>Aucun score n’est disponible pour la semaine précédente.</value>
+  </data>
+  <data name="Open Reports or manage your weekly summary: {0}" xml:space="preserve">
+    <value>Ouvrez vos rapports ou gérez votre résumé hebdomadaire : {0}</value>
+  </data>
+  <data name="Sending the emails you ask for: password reset, a report sent by email or a weekly summary you enable in Reports." xml:space="preserve">
+    <value>Envoi des courriels que vous demandez, pour réinitialiser votre mot de passe, recevoir un rapport ou obtenir le résumé hebdomadaire que vous activez dans Rapports.</value>
+  </data>
 </root>

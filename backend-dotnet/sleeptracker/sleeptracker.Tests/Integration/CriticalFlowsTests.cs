@@ -97,6 +97,37 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
         Assert.True(await check.SleepEntries.AnyAsync(e => e.Id == bobNight));
     }
 
+    [Fact]
+    public async Task Le_resume_hebdomadaire_s_active_et_se_desactive_depuis_les_rapports()
+    {
+        using var app = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Smtp:Host", "localhost");
+            builder.UseSetting("PasswordReset:PublicBaseUrl", "https://sleeptrack.example");
+        });
+        var (client, userId) = await SignedInAsync(app: app);
+        using var reports = client;
+        var page = await reports.GetStringAsync("/Reports");
+        Assert.Contains("name=\"enabled\" value=\"true\"", page);
+
+        var rejected = await reports.PostAsync("/Reports/WeeklySummary", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["enabled"] = "true"
+        }));
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+        var enabled = await reports.PostAsync("/Reports/WeeklySummary", Form(page, new() { ["enabled"] = "true" }));
+        Assert.Equal(HttpStatusCode.Redirect, enabled.StatusCode);
+        page = await reports.GetStringAsync(enabled.Headers.Location);
+        Assert.Contains("name=\"enabled\" value=\"false\"", page);
+        await using var db = factory.NewDb();
+        var user = await db.Users.AsNoTracking().SingleAsync(u => u.Id == userId);
+        Assert.Equal(user.Email, user.WeeklySummaryEmail);
+
+        var disabled = await reports.PostAsync("/Reports/WeeklySummary", Form(page, new() { ["enabled"] = "false" }));
+        Assert.Equal(HttpStatusCode.Redirect, disabled.StatusCode);
+        Assert.Null(await db.Users.Where(u => u.Id == userId).Select(u => u.WeeklySummaryEmail).SingleAsync());
+    }
+
     // ---------- Recalcul du score ----------
 
     [Fact]

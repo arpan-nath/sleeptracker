@@ -2491,4 +2491,46 @@
   <data name="{0} · Habit Score: {1}/100" xml:space="preserve">
     <value>{0} · Habit Score: {1}/100</value>
   </data>
+  <data name="Weekly summary by email" xml:space="preserve">
+    <value>Weekly summary by email</value>
+  </data>
+  <data name="Each week with recorded scores, get your average sleep score and its change from the previous week." xml:space="preserve">
+    <value>Each week with recorded scores, get your average sleep score and its change from the previous week.</value>
+  </data>
+  <data name="Weekly summary enabled." xml:space="preserve">
+    <value>Weekly summary enabled.</value>
+  </data>
+  <data name="Weekly summary disabled." xml:space="preserve">
+    <value>Weekly summary disabled.</value>
+  </data>
+  <data name="The weekly summary could not be enabled. Check your email address or try again later." xml:space="preserve">
+    <value>The weekly summary could not be enabled. Check your email address or try again later.</value>
+  </data>
+  <data name="Sending to {0}" xml:space="preserve">
+    <value>Sending to {0}</value>
+  </data>
+  <data name="Disable weekly summary" xml:space="preserve">
+    <value>Disable weekly summary</value>
+  </data>
+  <data name="Enable for {0}" xml:space="preserve">
+    <value>Enable for {0}</value>
+  </data>
+  <data name="Your weekly SleepTrack summary" xml:space="preserve">
+    <value>Your weekly SleepTrack summary</value>
+  </data>
+  <data name="Average sleep score from {0:d} to {1:d}: {2:0.#}/100." xml:space="preserve">
+    <value>Average sleep score from {0:d} to {1:d}: {2:0.#}/100.</value>
+  </data>
+  <data name="Change from the previous week: {0:+0.#;-0.#;0} points." xml:space="preserve">
+    <value>Change from the previous week: {0:+0.#;-0.#;0} points.</value>
+  </data>
+  <data name="The previous week has no scores for comparison." xml:space="preserve">
+    <value>The previous week has no scores for comparison.</value>
+  </data>
+  <data name="Open Reports or manage your weekly summary: {0}" xml:space="preserve">
+    <value>Open Reports or manage your weekly summary: {0}</value>
+  </data>
+  <data name="Sending the emails you ask for: password reset, a report sent by email or a weekly summary you enable in Reports." xml:space="preserve">
+    <value>Sending the emails you ask for: password reset, a report sent by email or a weekly summary you enable in Reports.</value>
+  </data>
 </root>

@@ -202,6 +202,9 @@ namespace sleeptracker.Migrations
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateOnly?>("LastWeeklySummaryWeek")
+                        .HasColumnType("date");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -246,6 +249,10 @@ namespace sleeptracker.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("WeeklySummaryEmail")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 

@@ -257,6 +257,8 @@ builder.Services.AddOptions<SmtpOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<IEmailSender, MailKitEmailSender>();
 builder.Services.AddHostedService<SmtpStatusLogger>();
+builder.Services.AddScoped<WeeklySummaryService>();
+builder.Services.AddHostedService<WeeklySummaryWorker>();
 // Tâches en arrière-plan : file en mémoire, exécutée hors de la requête HTTP, une portée DI par tâche
 builder.Services.AddSingleton<BackgroundTaskQueue>();
 builder.Services.AddSingleton<IBackgroundTaskQueue>(sp => sp.GetRequiredService<BackgroundTaskQueue>());

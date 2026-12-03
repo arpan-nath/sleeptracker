@@ -13,6 +13,9 @@ public class AppUser : IdentityUser
     public DateTime UpdatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
     public AccountStatus Status { get; set; }
+    // Le consentement vaut pour l'adresse choisie. Un changement d'adresse suspend les envois.
+    public string? WeeklySummaryEmail { get; set; }
+    public DateOnly? LastWeeklySummaryWeek { get; set; }
 
     public UserPreference? UserPreference { get; set; }
 

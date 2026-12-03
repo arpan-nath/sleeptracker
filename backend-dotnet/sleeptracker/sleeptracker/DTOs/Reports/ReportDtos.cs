@@ -139,6 +139,7 @@ public sealed record ReportsPageDto
     public bool EmailAvailable { get; init; }
     /// <summary>Adresse du compte, masquée (« a•••@exemple.com »).</summary>
     public string? MaskedEmail { get; init; }
+    public bool WeeklySummarySubscribed { get; init; }
     public IReadOnlyList<ReportListItemDto> Reports { get; init; } = [];
     public ReportDetailDto? Selected { get; init; }
 }
