@@ -3,6 +3,7 @@
    Le graphique (Chart.js) lit ses données dans #st-report-data et a aussi son tableau de données. *@
 @using System.Globalization
 @using System.Text.Json
+@using sleeptracker.Controllers
 @using sleeptracker.DTOs.Habits
 @using sleeptracker.DTOs.Reports
 @using sleeptracker.Models.ViewModels.Reports
@@ -12,6 +13,7 @@
 @using sleeptracker.Services.Scoring
 @model ReportsViewModel
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
+@inject WeeklySummaryService WeeklySummary
 @{
     ViewData["Title"] = Localizer["My reports"].Value;
     var page = Model.Page;
@@ -173,6 +175,42 @@
                     }
                 </form>
             </section>
+
+            @if (page.WeeklySummarySubscribed || (WeeklySummary.IsAvailable && page.MaskedEmail is not null)
+                || TempData.Peek(ReportsController.WeeklySummaryStatusKey) is not null)
+            {
+                var summaryStatus = TempData[ReportsController.WeeklySummaryStatusKey] as string;
+                var summaryMessage = summaryStatus switch
+                {
+                    "enabled" => Localizer["Weekly summary enabled."].Value,
+                    "disabled" => Localizer["Weekly summary disabled."].Value,
+                    "unavailable" => Localizer["The weekly summary could not be enabled. Check your email address or try again later."].Value,
+                    _ => null
+                };
+
+                <section id="weekly-summary" class="st-card" aria-labelledby="st-weekly-summary-title">
+                    <h2 class="st-card__title" id="st-weekly-summary-title">@Localizer["Weekly summary by email"]</h2>
+                    <p class="st-card__intro">@Localizer["Each week with recorded scores, get your average sleep score and its change from the previous week."]</p>
+                    @if (summaryMessage is not null)
+                    {
+                        <p class="st-status @(summaryStatus == "unavailable" ? "st-status--error" : null)" role="status">@summaryMessage</p>
+                    }
+                    @if (page.WeeklySummarySubscribed || (WeeklySummary.IsAvailable && page.MaskedEmail is not null))
+                    {
+                        <form class="st-new" method="post" asp-action="WeeklySummary" asp-route-id="@report?.Id">
+                            @if (page.WeeklySummarySubscribed)
+                            {
+                                <p class="st-card__intro mb-0">@Localizer["Sending to {0}", page.MaskedEmail ?? ""]</p>
+                                <button type="submit" class="btn btn-st-ghost" name="enabled" value="false">@Localizer["Disable weekly summary"]</button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-st-ghost" name="enabled" value="true">@Localizer["Enable for {0}", page.MaskedEmail ?? ""]</button>
+                            }
+                        </form>
+                    }
+                </section>
+            }
 
             @* ===================== MES RAPPORTS ===================== *@
             <section class="st-card" aria-labelledby="st-history-title">

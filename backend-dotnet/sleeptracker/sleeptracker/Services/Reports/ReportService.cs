@@ -32,7 +32,8 @@ public sealed class ReportService(
     public async Task<ReportsPageDto> GetPageAsync(string userId, int? selectedId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        var account = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => new { u.Timezone, u.Email })
+        var account = await db.Users.AsNoTracking().Where(u => u.Id == userId)
+            .Select(u => new { u.Timezone, u.Email, u.WeeklySummaryEmail })
             .SingleOrDefaultAsync(cancellationToken);
         var zone = ReportTime.Zone(account?.Timezone);
         var balance = await BalanceAsync(userId, cancellationToken);
@@ -71,6 +72,8 @@ public sealed class ReportService(
             GenerationAvailable = writer.IsAvailable,
             EmailAvailable = email.IsEnabled && !string.IsNullOrWhiteSpace(account?.Email),
             MaskedEmail = EmailMask.Mask(account?.Email),
+            WeeklySummarySubscribed = account?.Email is not null
+                && string.Equals(account.Email, account.WeeklySummaryEmail, StringComparison.OrdinalIgnoreCase),
             Reports = reports,
             Selected = selected
         };

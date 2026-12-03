@@ -59,6 +59,8 @@ Si Mailpit ne tourne pas, ce test est marqué « ignoré » au lieu d'échouer. 
 
 ## Paramètres
 
+Le résumé hebdomadaire utilise aussi `PasswordReset:PublicBaseUrl` pour le lien vers Rapports. Lorsque cette adresse et le SMTP sont configurés, les usagers peuvent activer l’envoi depuis Rapports. Le résumé couvre la dernière semaine complète, du lundi au dimanche, et part à partir du lundi à 8 h dans le fuseau de l’usager si cette semaine contient des scores.
+
 Section `Smtp`. Dans les user-secrets, les clés s'écrivent `Smtp:Host` ; en variables d'environnement (déploiement, conteneur), `Smtp__Host`. Une clé mal orthographiée (ex. `Smtp__Hots`) bloque le démarrage avec un message qui la nomme.
 
 | Clé | Défaut | Rôle |

@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MailKit.Security;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,7 @@ using sleeptracker.Models;
 using sleeptracker.Services;
 using sleeptracker.Services.Background;
 using sleeptracker.Services.Email;
+using sleeptracker.Services.Identity;
 using sleeptracker.Services.Reports;
 using sleeptracker.Services.Reports.Ai;
 using sleeptracker.Services.Reports.Pdf;
@@ -66,6 +68,43 @@ public sealed class ReportServiceTests : IDisposable
         db.Dispose();
         connection.Dispose();
         if (Directory.Exists(storageDirectory)) Directory.Delete(storageDirectory, recursive: true);
+    }
+
+    [Fact]
+    public async Task Le_resume_compare_les_semaines_completes_et_ne_part_qu_une_fois()
+    {
+        var role = new IdentityRole("User");
+        db.Roles.Add(role);
+        db.UserRoles.AddRange(
+            new IdentityUserRole<string> { UserId = "alice", RoleId = role.Id },
+            new IdentityUserRole<string> { UserId = "bob", RoleId = role.Id });
+        db.SaveChanges();
+
+        // Vendredi 20 novembre : la semaine complète la plus récente est du 9 au 15.
+        AddNights("alice", new(2026, 11, 8), 3, [50, 60, 70]);
+        AddNights("alice", new(2026, 11, 16), 1, [80]);
+        AddNights("bob", new(2026, 11, 10), 1, [79]);
+
+        var summary = new WeeklySummaryService(db, mail, Options.Create(new PasswordResetOptions
+        {
+            PublicBaseUrl = "https://sleeptrack.example/app/"
+        }), Localizer(), new Clock());
+        Assert.True(await summary.SetSubscriptionAsync("alice", true, default));
+
+        mail.Result = EmailSendStatus.Failed;
+        await summary.SendDueAsync(default);
+        mail.Result = EmailSendStatus.Sent;
+        await summary.SendDueAsync(default);
+        await summary.SendDueAsync(default);
+
+        var message = Assert.Single(mail.Sent);
+        Assert.Equal("alice@exemple.com", message.ToAddress);
+        Assert.Contains("65/100", message.TextBody);
+        Assert.Contains("+15 points", message.TextBody);
+        Assert.Contains("https://sleeptrack.example/app/Reports", message.TextBody);
+        Assert.True((await service.GetPageAsync("alice", null)).WeeklySummarySubscribed);
+        Assert.True(await summary.SetSubscriptionAsync("alice", false, default));
+        Assert.False((await service.GetPageAsync("alice", null)).WeeklySummarySubscribed);
     }
 
     // ---------- Demande ----------
@@ -628,13 +667,14 @@ public sealed class ReportServiceTests : IDisposable
     private sealed class Mail : IEmailSender
     {
         public bool Enabled { get; set; } = true;
+        public EmailSendStatus Result { get; set; } = EmailSendStatus.Sent;
         public List<EmailMessage> Sent { get; } = [];
         public bool IsEnabled => Enabled;
 
         public Task<EmailSendStatus> SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
         {
-            Sent.Add(message);
-            return Task.FromResult(EmailSendStatus.Sent);
+            if (Result == EmailSendStatus.Sent) Sent.Add(message);
+            return Task.FromResult(Result);
         }
     }
 

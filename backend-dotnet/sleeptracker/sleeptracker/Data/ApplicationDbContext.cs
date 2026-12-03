@@ -104,6 +104,8 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         entity.Property(x => x.Timezone)
             .HasMaxLength(100);
 
+        entity.Property(x => x.WeeklySummaryEmail).HasMaxLength(256);
+
         entity.Property(x => x.TargetSleepHours)
             .HasPrecision(4, 2);
 

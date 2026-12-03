@@ -14,6 +14,7 @@ namespace sleeptracker.Controllers;
 public sealed class ReportsController(IReportService reports) : Controller
 {
     public const string StatusKey = "ReportsStatus";
+    public const string WeeklySummaryStatusKey = "WeeklySummaryStatus";
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } id
         ? id
@@ -69,6 +70,17 @@ public sealed class ReportsController(IReportService reports) : Controller
         if (status == ReportEmailStatus.NotFound) return NotFound();
         TempData[StatusKey] = status == ReportEmailStatus.Queued ? "emailed" : "email-unavailable";
         return RedirectToAction(nameof(Index), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> WeeklySummary(bool? enabled, int? id,
+        [FromServices] WeeklySummaryService summary, CancellationToken cancellationToken)
+    {
+        if (enabled is null) return BadRequest();
+        var saved = await summary.SetSubscriptionAsync(UserId, enabled.Value, cancellationToken);
+        TempData[WeeklySummaryStatusKey] = saved ? (enabled.Value ? "enabled" : "disabled") : "unavailable";
+        return RedirectToAction(nameof(Index), null, new { id }, "weekly-summary");
     }
 
     [HttpGet]
