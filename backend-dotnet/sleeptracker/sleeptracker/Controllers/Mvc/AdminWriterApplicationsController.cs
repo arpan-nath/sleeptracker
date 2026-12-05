@@ -9,6 +9,7 @@ namespace sleeptracker.Controllers;
 
 [Authorize(Policy=WriterReviewAccess.Policy)]
 [Route("Admin/WriterApplications")]
+[sleeptracker.Filters.AdminListContext("search", "status", "page")]
 [ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public sealed class AdminWriterApplicationsController(IWriterApplicationService applications,IStringLocalizer<SharedResource> localizer) : Controller
 {

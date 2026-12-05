@@ -99,6 +99,42 @@ public sealed class AdminListContextTests(ApiFactory factory) : IClassFixture<Ap
         Assert.False(await db.Equipment.AnyAsync(e=>e.Id==id));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Candidatures_conservent_contexte_confirmation_et_decision(bool accepted)
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "AdminUtilisateur");
+        var applicant = await TestAccounts.CreateAsync(factory, "User");
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var application = new WriterApplication { UserId=applicant.Id, Motivation="Motivation de test", SubmittedAt=DateTime.UtcNow,
+            Status=WriterApplicationStatus.Pending, CvContent=[1,2,3] };
+        db.WriterApplications.Add(application);
+        await db.SaveChangesAsync();
+        using var client = await TestAccounts.LoginAsync(factory,actor);
+        var list = "/Admin/WriterApplications?search="+applicant.Email!.Split('@')[0]+"&status=Pending&page=2";
+        var html = await client.GetStringAsync(list);
+        var details = await client.GetStringAsync(Link(html,$"/Admin/WriterApplications/{application.Id}"));
+        Assert.Contains(WebUtility.HtmlEncode(list),details);
+        var invalid = await client.PostAsync(Form(details,$"/Admin/WriterApplications/{application.Id}/decision"),Fields(details,("accepted","false")));
+        Assert.Equal(HttpStatusCode.BadRequest,invalid.StatusCode);
+        Assert.Contains(WebUtility.HtmlEncode(list),await invalid.Content.ReadAsStringAsync());
+        if (accepted)
+        {
+            details = await client.GetStringAsync(Link(details,$"/Admin/WriterApplications/{application.Id}/accept"));
+            Assert.Contains(Uri.EscapeDataString(list),Link(details,$"/Admin/WriterApplications/{application.Id}"));
+        }
+        var decision = await client.PostAsync(Form(details,$"/Admin/WriterApplications/{application.Id}/decision"),
+            Fields(details,("accepted",accepted.ToString()),("reason","Une raison valide")));
+        Assert.Equal(HttpStatusCode.Redirect,decision.StatusCode);
+        Assert.Contains(Uri.EscapeDataString(list),decision.Headers.Location!.OriginalString);
+        var after = await client.GetStringAsync(decision.Headers.Location);
+        Assert.Contains(WebUtility.HtmlEncode(list),after);
+        Assert.Equal(accepted?WriterApplicationStatus.Accepted:WriterApplicationStatus.Rejected,
+            await db.WriterApplications.Where(a=>a.Id==application.Id).Select(a=>a.Status).SingleAsync());
+    }
+
     internal static string Link(string html, string path) => Attribute(html, "href", path);
     internal static string Form(string html, string path) => Attribute(html, "action", path);
     private static string Attribute(string html, string attribute, string path)
