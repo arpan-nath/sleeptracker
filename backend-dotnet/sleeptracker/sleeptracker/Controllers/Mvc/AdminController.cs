@@ -66,6 +66,25 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
         catch (UnauthorizedAccessException) { return StatusCode(403); }
     }
 
+    [HttpGet]
+    public async Task<IActionResult> SummaryPdf(DateTimeOffset? generatedAt,
+        [FromServices] sleeptracker.Services.Reports.Pdf.AdminReportPdf pdf, CancellationToken ct)
+    {
+        if (!ModelState.IsValid || generatedAt is null) return BadRequest();
+        var actor = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(actor)) return Forbid();
+        try
+        {
+            var report = await summary.LatestAsync(actor,null,null,null,ct);
+            if (report is null || report.GeneratedAt != generatedAt.Value.UtcDateTime) return StatusCode(410);
+            var bytes = pdf.Render(report);
+            // Recontrôler les droits avant la restitution d'un document potentiellement long à composer.
+            if (await summary.LatestAsync(actor,null,null,null,ct) != report) return StatusCode(410);
+            return File(bytes,"application/pdf");
+        }
+        catch (UnauthorizedAccessException) { return StatusCode(403); }
+    }
+
     private void AddDateError(string field, DateOnly? value, string message)
     {
         if (!Request.Query.ContainsKey(field) || value.HasValue) return;

@@ -9,6 +9,8 @@
     const status = panel.querySelector('[data-st-ai-status]');
     const result = panel.querySelector('[data-st-ai-result]');
     const expand = panel.querySelector('[data-st-ai-expand]');
+    const pdfButton = panel.querySelector('[data-st-ai-pdf]');
+    let generatedAt, pdfRequest, pdfObjectUrl, opener;
     const reader = document.querySelector('[data-st-ai-modal]');
     const readerBody = reader.querySelector('[data-st-ai-modal-body]');
     // Sortir du conteneur latéral sticky pour éviter son découpage et son contexte d’empilement.
@@ -24,15 +26,51 @@
         const content = document.createElement('div');
         content.append(dates, copy);
         readerBody.replaceChildren(content);
-        modal.show(expand);
+        opener = expand; modal.show(expand);
+    });
+    function clearPdf() {
+        pdfRequest?.abort(); pdfRequest = null;
+        if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+        pdfObjectUrl = null;
+    }
+    pdfButton.addEventListener('click', async () => {
+        if (!modal || result.hidden) return;
+        clearPdf(); const request = new AbortController(); pdfRequest = request;
+        const notice = document.createElement('p'); notice.setAttribute('role','status'); notice.textContent = text.pdfLoading;
+        readerBody.replaceChildren(notice); opener = pdfButton; modal.show(pdfButton);
+        try {
+            const url = new URL(pdfButton.dataset.pdfUrl, location.origin); url.searchParams.set('generatedAt', generatedAt);
+            const response = await fetch(url, {credentials:'same-origin',cache:'no-store',signal:request.signal});
+            if (pdfRequest !== request) return;
+            if (!response.ok || response.redirected) {
+                notice.textContent = response.status === 410 ? text.pdfExpired
+                    : response.status === 403 || response.redirected ? text.forbidden : text.unavailable;
+                return;
+            }
+            if (!response.headers.get('Content-Type')?.includes('application/pdf')) throw new Error('PDF invalide');
+            const blob = await response.blob();
+            if (pdfRequest !== request) return;
+            pdfObjectUrl = URL.createObjectURL(blob);
+            const frame = document.createElement('iframe'); frame.className = 'st-admin-report-modal__pdf';
+            frame.title = text.pdfPreview; frame.src = pdfObjectUrl;
+            const actions = document.createElement('p'); actions.className = 'd-flex flex-wrap gap-3 align-items-center';
+            const download = document.createElement('a'); download.className = 'btn btn-st';
+            download.textContent = text.pdfDownload; download.href = pdfObjectUrl;
+            download.download = `sleeptrack-admin-${form.elements.namedItem('from').value}-${form.elements.namedItem('to').value}.pdf`;
+            const open = document.createElement('a'); open.textContent = text.pdfOpen; open.href = pdfObjectUrl; open.target = '_blank'; open.rel = 'noopener';
+            actions.append(download,open); readerBody.replaceChildren(actions,frame);
+        } catch (error) {
+            if (error.name !== 'AbortError' && pdfRequest === request) notice.textContent = text.unavailable;
+        }
     });
     reader.addEventListener('hidden.bs.modal', () => {
         readerBody.replaceChildren();
-        if (!expand.hidden) expand.focus();
+        clearPdf();
+        if (opener && !opener.hidden) opener.focus();
     });
     function hideReport() {
         modal?.hide(); readerBody.replaceChildren();
-        result.hidden = true; expand.hidden = true;
+        clearPdf(); result.hidden = true; expand.hidden = true; pdfButton.hidden = true;
     }
     let pending;
     button.hidden = false;
@@ -82,6 +120,7 @@
         form.elements.namedItem('from').value = data.data.from;
         form.elements.namedItem('to').value = data.data.to;
         form.elements.namedItem('period').value = data.period;
+        generatedAt = data.generatedAt; pdfButton.hidden = !modal;
         result.hidden = false; expand.hidden = !modal; button.textContent = text.refresh;
     }
     async function restore() {

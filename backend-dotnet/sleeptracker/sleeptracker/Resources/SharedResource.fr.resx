@@ -2618,4 +2618,9 @@
   <data name="View the equipment catalog" xml:space="preserve"><value>Voir le catalogue matériel</value></data>
   <data name="Expand report" xml:space="preserve"><value>Agrandir le rapport</value></data>
   <data name="Close report" xml:space="preserve"><value>Fermer le rapport</value></data>
+  <data name="Preview PDF" xml:space="preserve"><value>Aperçu PDF</value></data>
+  <data name="Preparing the PDF preview…" xml:space="preserve"><value>Préparation de l’aperçu PDF…</value></data>
+  <data name="Download PDF" xml:space="preserve"><value>Télécharger le PDF</value></data>
+  <data name="Open PDF preview in a new tab" xml:space="preserve"><value>Ouvrir l’aperçu PDF dans un nouvel onglet</value></data>
+  <data name="This report has expired or was replaced. Refresh the report before exporting it." xml:space="preserve"><value>Ce rapport a expiré ou a été remplacé. Actualisez-le avant de l’exporter.</value></data>
 </root>

@@ -37,6 +37,8 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
         return true;
     }, LazyThreadSafetyMode.ExecutionAndPublication);
 
+    internal static void EnsureFonts() => _ = Setup.Value;
+
     public byte[] Render(ReportPdfModel model)
     {
         _ = Setup.Value;

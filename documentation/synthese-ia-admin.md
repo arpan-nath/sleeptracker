@@ -69,3 +69,9 @@ Chaque section propose les liens correspondant à ses compteurs autorisés non n
 ## Lecture agrandie
 
 Après génération ou restauration, « Agrandir le rapport » ouvre le même contenu dans une fenêtre de lecture large, plein écran sur petit mobile. Les dates, les limites et les liens restent disponibles sans nouvel appel à Ollama. Le bouton de fermeture et Échap ramènent le focus sur le bouton d’ouverture. Un changement de période ou une actualisation ferme et vide cette copie pour éviter un rapport périmé dans la fenêtre.
+
+## Aperçu et export PDF
+
+« Aperçu PDF » compose un PDF à partir du rapport conservé, sans nouvel appel IA. Le document contient la période, l'heure de génération, les chiffres de référence, les constats et les limites. Ses libellés suivent la langue active du rapport. La pagination et les polices embarquées prennent en charge les accents FR/EN/ES.
+
+`GET /Admin/SummaryPdf` exige la date de génération exacte et revérifie le compte actif et ses rôles avant et après composition. Une version expirée, remplacée ou absente retourne 410. La réponse n'est pas mise en cache HTTP. L'aperçu utilise une URL temporaire du navigateur ; le bouton de téléchargement reprend exactement ces mêmes octets. La fermeture libère cette URL. Un lien permet d'ouvrir l'aperçu dans un nouvel onglet si le lecteur intégré du navigateur n'est pas disponible.
