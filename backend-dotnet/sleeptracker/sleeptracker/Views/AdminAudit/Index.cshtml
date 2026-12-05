@@ -73,9 +73,9 @@
                 </div>
                 }
                 <div class="st-audit__filter-field">
-                    <label class="form-label" for="audit-importance">@Localizer["Event importance"]</label>
+                    <label class="form-label" for="audit-importance">@Localizer["Event type"]</label>
                     <select class="form-select" id="audit-importance" name="importance">
-                        <option value="">@Localizer["All importance levels"]</option>
+                        <option value="">@Localizer["All event types"]</option>
                         @foreach (var importance in new[] { "routine", "change", "sensitive", "deletion" })
                         {
                             <option value="@importance" selected="@(Model.Importance == importance)">@Localizer["AuditImportance." + importance]</option>
@@ -132,7 +132,7 @@
                 <thead role="rowgroup"><tr role="row">
                     <th role="columnheader" scope="col">@Localizer["Date (UTC)"]</th>
                     <th role="columnheader" scope="col">@Localizer["Action"]</th>
-                    <th role="columnheader" scope="col">@Localizer["Event importance"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Event type"]</th>
                     <th role="columnheader" scope="col">@Localizer["Category"]</th>
                     <th role="columnheader" scope="col">@Localizer["Performed by"]</th>
                     <th role="columnheader" scope="col">@Localizer["Affected user"]</th>
@@ -147,7 +147,7 @@
                             <span class="st-admin__name">@Localizer[AdminAuditFormatter.ActionKey(entry.Action)]</span>
                         </td>
                         <td role="cell">
-                            <span class="st-admin__mlabel">@Localizer["Event importance"]: </span>
+                            <span class="st-admin__mlabel">@Localizer["Event type"]: </span>
                             <span class="st-chip st-audit__importance st-audit__importance--@AdminAuditFormatter.Importance(entry.Action)">@Localizer["AuditImportance." + AdminAuditFormatter.Importance(entry.Action)]</span>
                         </td>
                         <td role="cell">

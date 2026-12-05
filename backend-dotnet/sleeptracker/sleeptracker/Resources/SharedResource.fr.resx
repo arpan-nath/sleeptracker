@@ -2648,6 +2648,6 @@
   <data name="AuditImportance.unknown" xml:space="preserve"><value>Non classé</value></data>
   <data name="Audit event legend" xml:space="preserve"><value>Légende des événements</value></data>
   <data name="Colors describe the action’s impact, not an error or a security incident." xml:space="preserve"><value>Les couleurs indiquent la portée de l’action, pas une erreur ou un incident de sécurité.</value></data>
-  <data name="Event importance" xml:space="preserve"><value>Importance de l’événement</value></data>
-  <data name="All importance levels" xml:space="preserve"><value>Toutes les importances</value></data>
+  <data name="Event type" xml:space="preserve"><value>Type d’événement</value></data>
+  <data name="All event types" xml:space="preserve"><value>Tous les types d’événements</value></data>
 </root>

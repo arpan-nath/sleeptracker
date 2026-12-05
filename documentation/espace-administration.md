@@ -176,6 +176,6 @@ Les actions portent un libellé coloré déduit de leur type : bleu pour l’act
 
 Ce classement décrit la portée de l’action, pas sa réussite, sa gravité technique ou un incident de sécurité. Aucun niveau de log n’est ajouté en base et les restrictions d’accès restent inchangées.
 
-Le filtre « Importance de l’événement » reprend ces quatre classes. Il se combine avec les dates, la catégorie, l’action, le rôle et la recherche, avant le calcul du total et la pagination SQL. Son choix est conservé dans les liens de pagination et en cas d’erreur de date. Les changements de sélection actualisent immédiatement la liste ; une importance inconnue dans l’URL est refusée.
+Le filtre « Type d’événement » reprend ces quatre classes. Il se combine avec les dates, la catégorie, l’action, le rôle et la recherche, avant le calcul du total et la pagination SQL. Son choix est conservé dans les liens de pagination et en cas d’erreur de date. Les changements de sélection actualisent immédiatement la liste ; une importance inconnue dans l’URL est refusée.
 
-La liste du journal présente l’importance dans sa propre colonne, distincte de l’action. Les filtres ont des libellés visibles et une grille stable (une colonne sur mobile, deux sur ordinateur). « Effacer les filtres » garde une place réservée près du total, désactivée sans filtre actif, pour éviter de comprimer les menus.
+La liste du journal présente le type d’événement dans sa propre colonne, distincte de l’action. Les filtres ont des libellés visibles et une grille stable (une colonne sur mobile, deux sur ordinateur). « Effacer les filtres » garde une place réservée près du total, désactivée sans filtre actif, pour éviter de comprimer les menus.
