@@ -51,9 +51,15 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
     {
         var known = input.Metrics.SelectMany(m => new decimal?[] { m.Current, m.Previous, m.Difference, m.PercentChange })
             .Where(v => v.HasValue).Select(v => Math.Abs(v!.Value)).ToHashSet();
-        return Number().Matches(summary).All(m => decimal.TryParse(m.Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint,
+        var dates = new[] { input.From, input.To, input.PreviousFrom, input.PreviousTo }
+            .Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).ToHashSet();
+        if (IsoDate().Matches(summary).Any(m => !dates.Contains(m.Value))) return false;
+        var withoutDates = IsoDate().Replace(summary, "");
+        return Number().Matches(withoutDates).All(m => decimal.TryParse(m.Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint,
             CultureInfo.InvariantCulture, out var number) && known.Contains(number));
     }
+    [GeneratedRegex(@"\b\d{4}-\d{2}-\d{2}\b", RegexOptions.CultureInvariant)]
+    private static partial Regex IsoDate();
     [GeneratedRegex(@"\d+(?:[.,]\d+)?", RegexOptions.CultureInvariant)]
     private static partial Regex Number();
     private sealed record Narrative(string Summary);

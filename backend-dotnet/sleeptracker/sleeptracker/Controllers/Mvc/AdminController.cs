@@ -9,7 +9,7 @@ namespace sleeptracker.Controllers;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Policy = AdminAccess.Policy)]
-public sealed class AdminController(IAdminOverviewService overview, AdminStatisticsService statistics) : Controller
+public sealed class AdminController(IAdminOverviewService overview, AdminStatisticsService statistics, sleeptracker.Services.Admin.Ai.AdminSummaryService summary) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken cancellationToken, DateOnly? from = null, DateOnly? to = null, StatisticsPeriod period = StatisticsPeriod.Day)
     {
@@ -35,6 +35,21 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
         Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
         StatisticsPeriod? selected = ModelState.GetFieldValidationState(nameof(period)) == ModelValidationState.Invalid ? null : period;
         return View(model with { Statistics = new(from, to, selected, null) });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("admin-summary")]
+    public async Task<IActionResult> Summary(DateOnly? from, DateOnly? to, StatisticsPeriod period, CancellationToken ct)
+    {
+        if (!ModelState.IsValid || from is null || to is null || statistics.ValidateSelection(from, to, period) is not null)
+            return UnprocessableEntity(new { error = "invalid_selection" });
+        var actor = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(actor)) return Forbid();
+        try { return Json(await summary.GenerateAsync(actor, from.Value, to.Value, period, ct)); }
+        catch (UnauthorizedAccessException) { return StatusCode(403); }
+        catch (ArgumentException) { return UnprocessableEntity(new { error = "invalid_selection" }); }
+        catch (TimeoutException) { return StatusCode(504, new { error = "timeout" }); }
+        catch (InvalidOperationException) { return StatusCode(503, new { error = "unavailable" }); }
     }
 
     private void AddDateError(string field, DateOnly? value, string message)

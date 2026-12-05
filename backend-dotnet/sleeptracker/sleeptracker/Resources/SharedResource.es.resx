@@ -2576,4 +2576,18 @@
   <data name="Use at most {0} characters." xml:space="preserve"><value>Utiliza como máximo {0} caracteres.</value></data>
   <data name="Use at least {0} characters." xml:space="preserve"><value>Utiliza al menos {0} caracteres.</value></data>
   <data name="Enter a valid whole number." xml:space="preserve"><value>Introduce un número entero válido.</value></data>
+  <data name="AI summary of this period" xml:space="preserve"><value>Resumen con IA de este período</value></data>
+  <data name="Only statistics available to your roles are sent to the local AI. Verify its interpretation against the figures above." xml:space="preserve"><value>Solo se envían a la IA local las estadísticas permitidas para tus roles. Comprueba su interpretación con las cifras anteriores.</value></data>
+  <data name="Summarize this period" xml:space="preserve"><value>Resumir este período</value></data>
+  <data name="Enable JavaScript to request an AI summary. The statistics remain available above." xml:space="preserve"><value>Activa JavaScript para solicitar un resumen con IA. Las estadísticas siguen disponibles arriba.</value></data>
+  <data name="Some figures are incomplete. Comparisons for those metrics are unavailable." xml:space="preserve"><value>Algunas cifras están incompletas. Las comparaciones de esos indicadores no están disponibles.</value></data>
+  <data name="AI-generated interpretation, not a verified explanation of the causes." xml:space="preserve"><value>Interpretación generada por IA, sin explicación verificada de las causas.</value></data>
+  <data name="Generating the summary…" xml:space="preserve"><value>Generando el resumen…</value></data>
+  <data name="Summary generated." xml:space="preserve"><value>Resumen generado.</value></data>
+  <data name="Try again" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="The AI is unavailable or its response could not be validated. Try again later." xml:space="preserve"><value>La IA no está disponible o no se pudo validar su respuesta. Inténtalo más tarde.</value></data>
+  <data name="The AI took too long to respond. Try again." xml:space="preserve"><value>La IA tardó demasiado en responder. Inténtalo de nuevo.</value></data>
+  <data name="Your access changed. Reload this page." xml:space="preserve"><value>Tus permisos han cambiado. Recarga esta página.</value></data>
+  <data name="The selected period is invalid. Update the filters." xml:space="preserve"><value>El período seleccionado no es válido. Actualiza los filtros.</value></data>
+  <data name="Too many requests. Wait one minute before trying again." xml:space="preserve"><value>Demasiadas solicitudes. Espera un minuto antes de reintentar.</value></data>
 </root>

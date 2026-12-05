@@ -68,6 +68,36 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
             scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day));
     }
+    [SkippableTheory]
+    [InlineData("fr")]
+    [InlineData("en")]
+    [InlineData("es")]
+    public async Task Ollama_local_produit_une_synthese_sur_des_agregats_fictifs(string culture)
+    {
+        Skip.If(Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_ADMIN_OLLAMA") != "1", "Ollama local requis, essai explicite seulement.");
+        using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        var writer = new LocalAdminSummaryWriter(client, Options.Create(new LocalAiOptions { Provider="Ollama" }));
+        var previous = System.Globalization.CultureInfo.CurrentUICulture;
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            var summary = await writer.WriteAsync(Input, default);
+            Assert.InRange(summary.Length,1,1200);
+            Assert.True(LocalAdminSummaryWriter.KnownFigures(summary, Input));
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = previous; }
+    }
+    [Fact]
+    public async Task Annulation_appelant_et_timeout_restent_distincts()
+    {
+        using var handler=new Handler(async(_,ct)=>{ await Task.Delay(Timeout.Infinite,ct); return new(HttpStatusCode.OK); });
+        using var client=new HttpClient(handler){Timeout=Timeout.InfiniteTimeSpan};
+        var writer=new LocalAdminSummaryWriter(client,Options.Create(new LocalAiOptions {Provider="Ollama",TimeoutSeconds=1}));
+        await Assert.ThrowsAsync<TimeoutException>(()=>writer.WriteAsync(Input,default));
+        using var cancellation=new CancellationTokenSource();cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>writer.WriteAsync(Input,cancellation.Token));
+    }
+
     private static AdminSummaryInput Input => new(new(2026,1,1),new(2026,1,31),new(2025,12,1),new(2025,12,31),
         [new("Registered accounts",12,10,true,true)]);
     private sealed class Handler(Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> send) : HttpMessageHandler
@@ -75,6 +105,8 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
 
     [Theory]
     [InlineData("{\"summary\":\"12 comptes, une hausse de 20%.\"}",true)]
+    [InlineData("{\"summary\":\"Du 2026-01-01 au 2026-01-31 : 12 comptes.\"}",true)]
+    [InlineData("{\"summary\":\"Au 2030-01-01 : 12 comptes.\"}",false)]
     [InlineData("{\"summary\":\"999 comptes.\"}",false)]
     [InlineData("{\"summary\":\"<script>12</script>\"}",false)]
     [InlineData("{\"summary\":\"\"}",false)]

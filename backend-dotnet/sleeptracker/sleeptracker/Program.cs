@@ -108,6 +108,10 @@ builder.Services.AddOptions<DataProtectionTokenProviderOptions>()
 builder.Services.AddScoped<IPasswordResetMailer, PasswordResetMailer>();
 builder.Services.AddRateLimiter(o =>
 {
+    o.AddPolicy("admin-summary", ctx => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous",
+        _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+        { PermitLimit = 2, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.AddPolicy(PasswordResetOptions.RateLimitPolicy, ctx =>
     {
         // Seuls les envois du formulaire comptent ; l'affichage de la page n'est pas limité
@@ -124,6 +128,12 @@ builder.Services.AddRateLimiter(o =>
     o.OnRejected = (context, _) =>
     {
         var http = context.HttpContext;
+        if (http.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>()?.PolicyName == "admin-summary")
+        {
+            http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            http.Response.Headers.RetryAfter = "60";
+            return ValueTask.CompletedTask;
+        }
         http.Response.StatusCode = StatusCodes.Status303SeeOther;
         http.Response.Headers.Location = http.Request.PathBase + "/Identity/Account/ForgotPassword?limited=true";
         return ValueTask.CompletedTask;
@@ -346,8 +356,6 @@ app.UseWhen(ctx => HiddenAccountPages.IsHidden(ctx.Request.Path), hidden => hidd
     return Task.CompletedTask;
 }));
 app.UseRouting();
-// Après UseRouting : les politiques sont lues sur la page (ex. [EnableRateLimiting] de ForgotPassword)
-app.UseRateLimiter();
 
 // Le client JavaScript de SignalR envoie le jeton dans la query string (?access_token=) pour les WebSockets
 app.Use(HubAccessToken.CopyToAuthorizationHeader);
@@ -358,6 +366,8 @@ app.UseMiddleware<AdminSpaceMiddleware>();
 // Après la séparation admin (403 pour un admin), mais avant que MVC ne lise le formulaire multipart
 app.UseMiddleware<WriterUploadLimitMiddleware>();
 app.UseAuthorization();
+// Après authentification : la limite de synthèse est distincte pour chaque compte.
+app.UseRateLimiter();
 app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request) || ctx.Request.Path.StartsWithSegments("/hubs"),
     endpoints => endpoints.UseMiddleware<ApiPersonalProfileMiddleware>());
 app.UseMiddleware<SiteActivityMiddleware>();

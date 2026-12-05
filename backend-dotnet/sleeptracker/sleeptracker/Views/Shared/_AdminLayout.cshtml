@@ -82,6 +82,17 @@
         unique = Localizer["The password must use at least {0} different characters."].Value
     }))</script>
     <script src="~/js/admin-validation.js" asp-append-version="true" defer></script>
+    <script type="application/json" id="st-admin-ai-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        loading = Localizer["Generating the summary…"].Value,
+        done = Localizer["Summary generated."].Value,
+        retry = Localizer["Try again"].Value,
+        unavailable = Localizer["The AI is unavailable or its response could not be validated. Try again later."].Value,
+        timeout = Localizer["The AI took too long to respond. Try again."].Value,
+        forbidden = Localizer["Your access changed. Reload this page."].Value,
+        invalid = Localizer["The selected period is invalid. Update the filters."].Value,
+        limited = Localizer["Too many requests. Wait one minute before trying again."].Value
+    }))</script>
+    <script src="~/js/admin-summary.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-filters.js" asp-append-version="true" defer></script>
     <script>
         // Barre d'onglets défilante (téléphone) : garder l'onglet courant visible, sans toucher au focus ni au défilement vertical
