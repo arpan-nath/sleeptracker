@@ -1,6 +1,6 @@
 // src/shell/UserMenu.tsx — menu du compte du client React (issue #86), comme celui de _Header.cshtml (espace membre) :
 // nom, « Devenir rédacteur », « Mes articles » (rédacteurs), « Mon profil », « Passer à l'administration » (si le compte
-// y a droit), « Se déconnecter ». Les pages du compte restent dans l'app Razor.
+// y a droit), « Se déconnecter ». Les réglages de sécurité et les données personnelles restent dans l'app Razor.
 // Menu déroulant sans Bootstrap JS : mêmes classes que le MVC (dropdown-menu.show pour l'ouvrir), Échap et clic à
 // l'extérieur ferment, flèches haut / bas parcourent les liens.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
@@ -8,6 +8,7 @@ import { apiFetch } from '../api/apiFetch'
 import { signOut } from '../auth/auth'
 import { backendRoutes } from '../dashboard/routes'
 import { useI18n } from '../i18n/context'
+import { appRoutes, followLink } from '../router'
 
 type Access = { canAccessAdministration: boolean; displayName: string; isWriter: boolean }
 
@@ -83,9 +84,9 @@ export default function UserMenu() {
       <ul id={menuId} className={`dropdown-menu dropdown-menu-end st-dropdown${open ? ' show' : ''}`} data-bs-popper="static">
         {/* Rappel du nom : il est masqué dans la barre quand la place manque */}
         {name && <li><span className="dropdown-header text-truncate">{name}</span></li>}
-        <li><a className="dropdown-item" href={backendRoutes.writerApplication}>{t('Become a writer')}</a></li>
+        <li><a className="dropdown-item" href={appRoutes.writerApplication} onClick={(event) => { followLink(event, appRoutes.writerApplication); if (event.defaultPrevented) setOpen(false) }}>{t('Become a writer')}</a></li>
         {access?.isWriter && <li><a className="dropdown-item" href={backendRoutes.writerArticles}>{t('My articles')}</a></li>}
-        <li><a className="dropdown-item" href={backendRoutes.profile}>{t('My profile')}</a></li>
+        <li><a className="dropdown-item" href={appRoutes.profile} onClick={(event) => { followLink(event, appRoutes.profile); if (event.defaultPrevented) setOpen(false) }}>{t('My profile')}</a></li>
         {access?.canAccessAdministration && (
           <li><a className="dropdown-item" href={backendRoutes.admin}>{t('Switch to administration')}</a></li>
         )}

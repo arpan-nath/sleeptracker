@@ -5,6 +5,8 @@ Client React 19, TypeScript et Vite, avec des écrans portés depuis Razor (API 
 - le tableau de bord (issue #44), `/app/`, comme `/Dashboard`, à partir de `GET /api/dashboard` ;
 - le suivi du sommeil (issue #61), `/app/tracking`, comme `/Tracking` : saisie, modification et suppression d'une nuit avec `/api/sleep-entries`, aperçu de la durée avec `/api/sleep-entries/duration`.
 - les rapports, `/app/reports`, comme `/Reports` : demande de génération, suivi en direct, courriel, résumé hebdomadaire et PDF avec `/api/reports`.
+- le profil, `/app/profile`, comme `/Identity/Account/Manage` : profil, fuseau horaire, objectif de sommeil, langue et objectif personnel avec `/api/account/profile`.
+- la candidature rédacteur, `/app/writer-application`, comme `/WriterApplications` : dépôt du CV PDF, état de la candidature et admissibilité avec `/api/writer-applications`.
 
 Le client comprend aussi les écrans Habitudes, Crédits, Articles et Matériel. Les écrans membres gardent leur connexion OpenID Connect ; Matériel reste public, comme l’ancienne page. Depuis Matériel, le menu donne aussi accès au tableau de bord, au suivi, aux habitudes et aux rapports; les pages membres restent protégées par la connexion. La page Rapports charge les données calculées et les rapports enregistrés depuis l’API; la génération, les calculs de scores, les courriels et les PDF restent côté serveur. La page Crédits charge le solde et l’historique depuis l’API, et le serveur crée les sessions Stripe.
 
@@ -44,6 +46,8 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 | Fichier | Rôle |
 |---|---|
 | `src/api/reports.ts` | Contrats et appels authentifiés pour lire, créer et suivre les rapports, envoyer un courriel, gérer le résumé hebdomadaire et ouvrir le PDF. |
+| `src/api/profile.ts`, `src/profile/Profile.tsx` | Profil React et mise à jour via le service de compte, avec les mêmes catalogues de fuseaux et d'objectifs que l'inscription. |
+| `src/api/writerApplications.ts`, `src/writer-application/WriterApplication.tsx` | État et dépôt multipart de la candidature ; la validation du PDF, la confidentialité, les délais et les limites restent contrôlés par le serveur. |
 | `src/reports/Reports.tsx` | Rapports : période, solde et crédits réservés, historique, résumé hebdomadaire, analyse, comparaisons d’habitudes, recommandations et PDF. |
 | `src/reports/ReportChart.tsx` | Graphique des scores par nuit et prise en compte du thème clair/sombre et du mouvement réduit. |
 | `src/reports/useReportLive.ts` | Écoute `ReportUpdated` sur `/hubs/score`; la page relit le rapport et le solde après la génération. |

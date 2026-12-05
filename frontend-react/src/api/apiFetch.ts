@@ -77,7 +77,9 @@ async function authorizedFetch(path: string, init: RequestInit, accept: string):
   if (!headers.has('Accept-Language') && document.documentElement.lang) {
     headers.set('Accept-Language', document.documentElement.lang)
   }
-  if (init.body !== undefined && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  if (init.body !== undefined && !(typeof FormData !== 'undefined' && init.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
   const token = await getAccessToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
@@ -97,7 +99,7 @@ async function authorizedFetch(path: string, init: RequestInit, accept: string):
   if (!response.ok) {
     const problem = await readProblem(response)
     if (response.status === 403 && problem.code === 'profile_incomplete') {
-      window.location.replace('/Identity/Account/Manage')
+      window.location.replace('/app/profile')
       return new Promise<Response>(() => {})
     }
     throw new ApiError(response.status, problem)

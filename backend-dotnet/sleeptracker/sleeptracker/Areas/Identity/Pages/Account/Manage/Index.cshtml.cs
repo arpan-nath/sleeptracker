@@ -7,13 +7,17 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Account;
 using sleeptracker.Services.Account;
 using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Areas.Identity.Pages.Account.Manage;
 
-public class IndexModel(IAccountService account, IStringLocalizer<SharedResource> localizer) : PageModel
+public class IndexModel(
+    IAccountService account,
+    IStringLocalizer<SharedResource> localizer,
+    IOptions<IdentityServerSettings> identityServer) : PageModel
 {
     public const string StatusKey = "AccountStatus";
 
@@ -47,20 +51,8 @@ public class IndexModel(IAccountService account, IStringLocalizer<SharedResource
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
                              ?? throw new InvalidOperationException("Utilisateur connecté sans identifiant.");
 
-    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
-    {
-        var profile = await account.GetProfileAsync(UserId, cancellationToken);
-        if (profile is null) return NotFound();
-        Email = profile.Email;
-        NeedsPersonalProfile = profile.DateOfBirth is null || profile.TargetSleepHours is null || string.IsNullOrWhiteSpace(profile.Timezone) || string.IsNullOrWhiteSpace(profile.Goal);
-        Input = new InputModel
-        {
-            DateOfBirth = profile.DateOfBirth, Timezone = profile.Timezone ?? TimeZoneCatalog.DefaultId,
-            TargetSleepHours = RegisterModel.FormatSleepHours(profile.TargetSleepHours ?? RegistrationRules.DefaultSleepHours), Goal = profile.Goal,
-            PreferredLanguage = profile.PreferredLanguage
-        };
-        return Page();
-    }
+    public Task<IActionResult> OnGetAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IActionResult>(Redirect(ProfileReactUrl()));
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
@@ -85,5 +77,14 @@ public class IndexModel(IAccountService account, IStringLocalizer<SharedResource
                 Secure = Request.IsHttps, SameSite = SameSiteMode.Lax });
         Status = "profile-saved";
         return RedirectToPage();
+    }
+
+    private string ProfileReactUrl()
+    {
+        var reactOrigin = identityServer.Value.ReactOrigins.FirstOrDefault();
+        return Uri.TryCreate(reactOrigin, UriKind.Absolute, out var origin)
+               && (origin.Scheme == Uri.UriSchemeHttp || origin.Scheme == Uri.UriSchemeHttps)
+            ? origin.GetLeftPart(UriPartial.Authority) + ApiAuth.ReactBasePath + "profile"
+            : $"{Request.PathBase}{ApiAuth.ReactBasePath}profile";
     }
 }

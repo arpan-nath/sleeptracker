@@ -1,4 +1,4 @@
-// src/dashboard/routes.ts — pages de l'app Razor vers lesquelles pointe le client React
+// src/dashboard/routes.ts — destinations MVC encore accessibles depuis le client React
 // (les écrans React eux-mêmes sont dans src/router.ts).
 // Même origine que le client (proxy Vite en développement) : chemins relatifs à la racine.
 export const backendRoutes = {
@@ -7,9 +7,10 @@ export const backendRoutes = {
   reports: '/Reports',
   articles: '/Articles',
   equipmentMerchant: (id: number) => '/Equipment/' + id + '/merchant',
-  // Menu du compte et pied de page (issue #86), mêmes liens que _Header.cshtml et _Footer.cshtml
-  profile: '/Identity/Account/Manage',
-  writerApplication: '/WriterApplications',
+  // Réglages non migrés de la section compte
+  accountPassword: '/Identity/Account/Manage/ChangePassword',
+  accountTwoFactor: '/Identity/Account/Manage/TwoFactorAuthentication',
+  accountData: '/Identity/Account/Manage/PersonalData',
   writerArticles: '/Writer/Articles',
   admin: '/Admin',
   privacy: '/Home/Privacy',

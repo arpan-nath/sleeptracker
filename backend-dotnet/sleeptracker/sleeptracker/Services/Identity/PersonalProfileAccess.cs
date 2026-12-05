@@ -6,7 +6,7 @@ namespace sleeptracker.Services.Identity;
 
 internal static class PersonalProfileAccess
 {
-    public static string ProfileUrl(HttpContext context) => context.Request.PathBase + "/Identity/Account/Manage";
+    public static string ProfileUrl(HttpContext context) => context.Request.PathBase + ApiAuth.ReactBasePath + "profile";
 
     public static Task<bool> IsIncompleteAsync(HttpContext context, ApplicationDbContext db)
     {
@@ -25,6 +25,7 @@ public sealed class ApiPersonalProfileMiddleware(RequestDelegate next)
         var path = context.Request.Path;
         if (context.User.Identity?.IsAuthenticated == true && context.GetEndpoint() is not null
             && !path.Equals(new PathString("/api/account/access"), StringComparison.OrdinalIgnoreCase)
+            && !path.Equals(new PathString("/api/account/profile"), StringComparison.OrdinalIgnoreCase)
             && await PersonalProfileAccess.IsIncompleteAsync(context, db))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;

@@ -2,6 +2,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Écrans : tableau de bord (/app/, issue #44), suivi du sommeil (/app/tracking, issue #61) et habitudes (/app/habits, issue #62) ; navigation sans
 <<<<<<< HEAD
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor.
@@ -20,6 +21,9 @@ import { useScreenEntrance } from './glass/useScreenEntrance'
 =======
 // Écrans : tableau de bord, suivi du sommeil, habitudes, rapports, crédits, articles et matériel public ; navigation sans rechargement
 >>>>>>> e70cd92 (feature : migre la liste et le détail des rapports vers le client React (#86))
+=======
+// Écrans : tableau de bord, suivi du sommeil, habitudes, rapports, crédits, profil, candidature, articles et matériel public ; navigation sans rechargement
+>>>>>>> bd1be86 (feature : migre la liste et le détail du profil et de la demande pour devenir rédacteur vers le client React (#86))
 // (src/router.ts). Les pages qui ne sont pas encore migrées restent dans l'app Razor.
 >>>>>>> 3053343 (feature : migre la liste et le détail des matériel vers le client React (#86))
 import { lazy, Suspense, useEffect, useRef } from 'react'
@@ -38,6 +42,8 @@ const Tracking = lazy(() => import('./tracking/Tracking'))
 const Habits = lazy(() => import('./habits/Habits'))
 const Reports = lazy(() => import('./reports/Reports'))
 const Credits = lazy(() => import('./credits/Credits'))
+const Profile = lazy(() => import('./profile/Profile'))
+const WriterApplication = lazy(() => import('./writer-application/WriterApplication'))
 const ArticleList = lazy(() => import('./articles/ArticleList'))
 const ArticleDetail = lazy(() => import('./articles/ArticleDetail'))
 const Equipment = lazy(() => import('./equipment/Equipment'))
@@ -50,6 +56,8 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'habits', title: 'My habits', heading: 'My habits' },
   { screen: 'reports', title: 'My reports', heading: 'Sleep reports' },
   { screen: 'credits', title: 'My credits', heading: 'My credits' },
+  { screen: 'profile', title: 'My profile', heading: 'My profile' },
+  { screen: 'writerApplication', title: 'Become a writer', heading: 'Become a writer' },
   { screen: 'articles', title: 'Articles', heading: 'Articles' },
   { screen: 'equipment', title: 'Equipment for better sleep', heading: 'Equipment for better sleep' },
   // Le titre de l'onglet devient celui de l'article une fois chargé (ArticleDetail)
@@ -62,6 +70,8 @@ function ScreenContent({ screen }: { screen: Screen }) {
     case 'habits': return <Habits />
     case 'reports': return <Reports />
     case 'credits': return <Credits />
+    case 'profile': return <Profile />
+    case 'writerApplication': return <WriterApplication />
     case 'articles': return <ArticleList />
     case 'article': return <ArticleDetail />
     case 'equipment': return <Equipment />
