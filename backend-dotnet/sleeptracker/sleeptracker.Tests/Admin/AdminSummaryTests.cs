@@ -20,10 +20,11 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
     {
         public AdminSummaryInput? Input;
         public Func<Task>? During;
-        public async Task<string> WriteAsync(AdminSummaryInput input, CancellationToken ct)
-        { Input=input; if(During is not null) await During(); return "Résumé de test."; }
+        public async Task<AdminReportNarrative> WriteAsync(AdminSummaryInput input, CancellationToken ct)
+        { Input=input; if(During is not null) await During(); return new("Bilan",[],"Limites"); }
     }
     [Theory]
+    [InlineData("AdminMateriel",0)]
     [InlineData("SuperAdmin",5)]
     [InlineData("AdminUtilisateur",3)]
     [InlineData("AdminArticle",1)]
@@ -34,16 +35,23 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         using var scope=factory.Services.CreateScope();
         var writer=new Writer();
         var service=new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
-            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System);
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>());
         var result=await service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day);
         Assert.Equal(count,writer.Input!.Metrics.Count);
+        var expectedSections = role switch {
+            "SuperAdmin" => new[] { "accounts", "reports", "credits", "articles", "equipment" },
+            "AdminUtilisateur" => ["accounts", "reports"],
+            "AdminArticle" => ["articles"],
+            "AdminMateriel" => ["equipment"],
+            _ => ["accounts"]
+        };
+        Assert.Equal(expectedSections, writer.Input.Sections!.Select(s => s.Key));
         Assert.Equal(writer.Input,result.Data);
         if(role!="SuperAdmin") Assert.DoesNotContain(writer.Input.Metrics,m=>m.Label=="Credits sold");
         Assert.DoesNotContain(actor.Id,JsonSerializer.Serialize(writer.Input));
         Assert.DoesNotContain(actor.Email!,JsonSerializer.Serialize(writer.Input));
     }
     [Theory]
-    [InlineData("AdminMateriel")]
     [InlineData("User")]
     [InlineData("Redacteur")]
     public async Task Aucun_appel_ia_sans_statistiques_autorisees(string role)
@@ -51,7 +59,7 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         var actor=await TestAccounts.CreateAsync(factory,role);
         using var scope=factory.Services.CreateScope();var writer=new Writer();
         var service=new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
-            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System);
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day));
         Assert.Null(writer.Input);
     }
@@ -65,7 +73,7 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
             Assert.True((await users.RemoveFromRoleAsync((await users.FindByIdAsync(actor.Id))!,"SuperAdmin")).Succeeded);
         };
         var service=new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
-            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System);
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day));
     }
     [SkippableTheory]
@@ -75,17 +83,36 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
     public async Task Ollama_local_produit_une_synthese_sur_des_agregats_fictifs(string culture)
     {
         Skip.If(Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_ADMIN_OLLAMA") != "1", "Ollama local requis, essai explicite seulement.");
-        using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        using var client = new HttpClient() { Timeout = Timeout.InfiniteTimeSpan };
         var writer = new LocalAdminSummaryWriter(client, Options.Create(new LocalAiOptions { Provider="Ollama" }));
         var previous = System.Globalization.CultureInfo.CurrentUICulture;
         System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(culture);
         try
         {
             var summary = await writer.WriteAsync(Input, default);
-            Assert.InRange(summary.Length,1,1200);
-            Assert.True(LocalAdminSummaryWriter.KnownFigures(summary, Input));
+            Assert.NotEmpty(summary.Overview);
+            Assert.Single(summary.Sections);
+            Assert.NotEmpty(summary.Sections[0].Assessment);
         }
         finally { System.Globalization.CultureInfo.CurrentUICulture = previous; }
+    }
+    [SkippableFact]
+    public async Task Ollama_local_produit_une_synthese_complete_sur_une_periode_partielle()
+    {
+        Skip.If(Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_ADMIN_OLLAMA") != "1", "Ollama local requis, essai explicite seulement.");
+        using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        var writer = new LocalAdminSummaryWriter(client, Options.Create(new LocalAiOptions { Provider="Ollama" }));
+        var input = Input with {
+            Metrics = [new("Registered accounts",120,100,false,true), new("Completed reports",80,70,false,true),
+                new("Credits sold",3450,2100,false,true), new("Article views",7888,6200,false,true)],
+            Sections = [new("accounts",[new("All registered accounts",200),new("Pending writer applications",24)]),
+                new("reports",[new("All completed reports",900)]), new("credits",[new("All purchased credits",12000)]),
+                new("articles",[new("Pending articles",8),new("Published articles",45)]),
+                new("equipment",[new("Catalog products",16),new("All affiliate clicks",2500)])]
+        };
+        var report = await writer.WriteAsync(input, default);
+        Assert.Equal(input.Sections.Select(s=>s.Key).Order(), report.Sections.Select(s=>s.Key).Order());
+        Assert.All(report.Sections,s=>Assert.NotEmpty(s.Assessment));
     }
     [Fact]
     public async Task Annulation_appelant_et_timeout_restent_distincts()
@@ -99,34 +126,45 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     private static AdminSummaryInput Input => new(new(2026,1,1),new(2026,1,31),new(2025,12,1),new(2025,12,31),
-        [new("Registered accounts",12,10,true,true)]);
+        [new("Registered accounts",12,10,true,true)], [new("accounts",[new("All registered accounts",200),new("Pending writer applications",24)])]);
     private sealed class Handler(Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> send) : HttpMessageHandler
     { protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct)=>send(request,ct); }
 
     [Theory]
-    [InlineData("{\"summary\":\"12 comptes, une hausse de 20%.\"}",true)]
-    [InlineData("{\"summary\":\"Du 2026-01-01 au 2026-01-31 : 12 comptes.\"}",true)]
-    [InlineData("{\"summary\":\"Au 2030-01-01 : 12 comptes.\"}",false)]
-    [InlineData("{\"summary\":\"999 comptes.\"}",false)]
-    [InlineData("{\"summary\":\"<script>12</script>\"}",false)]
-    [InlineData("{\"summary\":\"\"}",false)]
-    [InlineData("{\"summary\":\"12 comptes\",\"extra\":true}",false)]
-    [InlineData("not-json",false)]
-    public async Task Contrat_ollama_et_reponses_invalides(string content,bool valid)
+    [InlineData("12 comptes, une hausse de 20%.","accounts",true)]
+    [InlineData("Du 2026-01-01 au 2026-01-31 : 12 comptes.","accounts",true)]
+    [InlineData("200 comptes au total, 24 candidatures en attente.","accounts",true)]
+    [InlineData("Au 2030-01-01 : 12 comptes.","accounts",false)]
+    [InlineData("999 comptes.","accounts",false)]
+    [InlineData("<script>12</script>","accounts",false)]
+    [InlineData("","accounts",false)]
+    [InlineData("12 comptes","equipment",false)]
+    public async Task Contrat_ollama_et_reponses_invalides(string assessment,string key,bool valid)
     {
+        var content=JsonSerializer.Serialize(new { overview="Bilan disponible.",sections=new[]{new {key,assessment,attention="Examiner les candidatures."}},limitations="Aucune causalité démontrée." });
         using var handler=new Handler(async(request,ct)=>{
             using var json=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
             var root=json.RootElement;
             Assert.False(root.TryGetProperty("tools",out _));
             Assert.False(root.GetProperty("stream").GetBoolean());
             using var data=JsonDocument.Parse(root.GetProperty("messages")[1].GetProperty("content").GetString()!);
-            Assert.Equal(new[]{"from","to","previousFrom","previousTo","metrics"},data.RootElement.EnumerateObject().Select(p=>p.Name));
+            Assert.Equal(new[]{"language","evidence"},data.RootElement.EnumerateObject().Select(p=>p.Name));
             return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new {done=true,done_reason="stop",message=new {content}}))};
         });
         using var http=new HttpClient(handler);
         var writer=new LocalAdminSummaryWriter(http,Options.Create(new LocalAiOptions {Provider="Ollama"}));
-        if(valid) Assert.Contains("12",await writer.WriteAsync(Input,default));
+        if(valid) Assert.Equal(assessment,(await writer.WriteAsync(Input,default)).Sections[0].Assessment);
         else await Assert.ThrowsAsync<InvalidOperationException>(()=>writer.WriteAsync(Input,default));
+    }
+    [Fact]
+    public void Periode_partielle_ne_transmet_aucun_total_precedent_au_modele()
+    {
+        var input = Input with { Metrics = [new("Registered accounts",12,987654,false,true)] };
+        var evidence = JsonSerializer.Serialize(LocalAdminSummaryWriter.Evidence(input));
+        Assert.DoesNotContain("987654",evidence);
+        Assert.False(LocalAdminSummaryWriter.KnownFigures("987654",input));
+        Assert.Contains("Comparison unavailable",evidence);
+        Assert.Contains("12",evidence);
     }
     [Fact]
     public async Task Fournisseur_desactive_ne_contacte_pas_ollama()
