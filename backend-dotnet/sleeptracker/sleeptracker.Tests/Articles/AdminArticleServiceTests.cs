@@ -34,6 +34,21 @@ public sealed class AdminArticleServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Publier_un_article_planifie_le_rend_visible_immediatement_une_seule_fois()
+    {
+        var article = new Article { AuthorUserId="auteur", TypeId=1, Title="Planifié", Slug="planifie-maintenant",
+            Summary="s", Body="b", Status=sleeptracker.Enums.ArticleStatus.Published, PublishedAt=clock.Now.UtcDateTime.AddDays(3) };
+        db.Articles.Add(article);
+        await db.SaveChangesAsync();
+        Assert.Null(await publications.GetBySlugAsync(article.Slug));
+        Assert.True(await admin.SetPublishedAsync(article.Id,true,actorId:"auteur"));
+        Assert.Equal(clock.Now.UtcDateTime,article.PublishedAt);
+        Assert.NotNull(await publications.GetBySlugAsync(article.Slug));
+        Assert.True(await admin.SetPublishedAsync(article.Id,true,actorId:"auteur"));
+        Assert.Equal(1,await db.AuditLogs.CountAsync(a=>a.Action==sleeptracker.Enums.AuditAction.PublishArticle));
+    }
+
+    [Fact]
     public async Task Brouillon_tags_dedupliques_et_absence_des_pages_publiques()
     {
         Assert.Equal(ArticleSaveStatus.Saved,(await admin.SaveAsync("auteur",Draft)).Status);

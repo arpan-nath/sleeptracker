@@ -135,10 +135,12 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         if (article is null) return false;
         // Une publication de rédacteur passe exclusivement par l'examen explicite.
         if (article.RequiresReview && (published || article.Status != ArticleStatus.Published)) return false;
-        if ((article.Status == ArticleStatus.Published) == published) return true;
+        var now = time.GetUtcNow().UtcDateTime;
+        // Un article planifié porte déjà Published mais n’est pas encore visible : Publier doit avancer sa date.
+        if (published && article.Status == ArticleStatus.Published && article.PublishedAt <= now) return true;
+        if (!published && article.Status != ArticleStatus.Published) return true;
         article.Status = published ? ArticleStatus.Published : ArticleStatus.Draft;
         article.RejectionReason = null;
-        var now = time.GetUtcNow().UtcDateTime;
         if (!published) article.PublishedAt = null;
         else if (article.PublishedAt is null || article.PublishedAt > now) article.PublishedAt = now;
         AuditTrail.Add(db, actorId, published ? AuditAction.PublishArticle : AuditAction.UnpublishArticle,
