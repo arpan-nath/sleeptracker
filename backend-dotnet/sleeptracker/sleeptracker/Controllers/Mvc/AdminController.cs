@@ -7,6 +7,7 @@ using sleeptracker.Services;
 
 namespace sleeptracker.Controllers;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Policy = AdminAccess.Policy)]
 public sealed class AdminController(IAdminOverviewService overview, AdminStatisticsService statistics) : Controller
 {

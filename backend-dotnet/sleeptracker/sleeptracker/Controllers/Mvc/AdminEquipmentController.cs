@@ -7,6 +7,7 @@ using sleeptracker.Models.ViewModels.AdminEquipment;
 using sleeptracker.Services;
 namespace sleeptracker.Controllers;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Policy = AdminEquipmentAccess.Policy)]
 [Route("Admin/Equipment")]
 public sealed class AdminEquipmentController(IAdminEquipmentService equipment, IStringLocalizer<SharedResource> localizer) : Controller

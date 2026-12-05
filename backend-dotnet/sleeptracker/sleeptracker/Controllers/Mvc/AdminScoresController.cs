@@ -9,6 +9,7 @@ using sleeptracker.Services.Scoring;
 
 namespace sleeptracker.Controllers;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Roles = SuperAdminRole)]
 [Route("Admin/Scores")]
 public class AdminScoresController(ISleepScoreService scores, UserManager<AppUser> users) : Controller

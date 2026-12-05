@@ -9,6 +9,7 @@ using sleeptracker.Models.ViewModels.Admin;
 using sleeptracker.Models;
 namespace sleeptracker.Controllers;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Policy = AdminUserAccess.Policy)]
 [Route("Admin/Users")]
 public sealed class AdminUsersController(IAdminUserService users, IDataProtectionProvider protection,
