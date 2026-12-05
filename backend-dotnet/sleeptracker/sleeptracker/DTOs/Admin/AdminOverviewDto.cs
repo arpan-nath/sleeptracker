@@ -10,9 +10,9 @@ public sealed record AdminOverviewQueuesDto(
 
 /// <summary>Totaux sur toute la base : comptes conservés, rapports enregistrés, crédits achetés et aperçus autorisés.</summary>
 public sealed record AdminOverviewDto(
-    long Registrations,
-    long GeneratedReports,
-    long SoldCredits,
+    long? Registrations,
+    long? GeneratedReports,
+    long? SoldCredits,
     AdminOverviewQueuesDto? Queues = null,
     IReadOnlyList<AdminAuditEntryDto>? RecentAudit = null,
     bool CanViewAudit = false,

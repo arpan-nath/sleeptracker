@@ -68,30 +68,39 @@
 
 
 <div class="row g-3 st-admin__metrics">
+    @if (Model.Registrations.HasValue)
+    {
     <div class="col-12 col-md-4">
         <div class="st-admin__metric">
             <h2>@Localizer["Registered accounts"]</h2>
-            <p class="st-admin__number">@Model.Registrations.ToString("N0")</p>
+            <p class="st-admin__number">@Model.Registrations.Value.ToString("N0")</p>
             <p>@Localizer["Accounts currently stored, including administrators."]</p>
         </div>
     </div>
+    }
+    @if (Model.GeneratedReports.HasValue)
+    {
     <div class="col-12 col-md-4">
         <div class="st-admin__metric">
             <h2>@Localizer["Generated reports"]</h2>
-            <p class="st-admin__number">@Model.GeneratedReports.ToString("N0")</p>
+            <p class="st-admin__number">@Model.GeneratedReports.Value.ToString("N0")</p>
             <p>@Localizer["Reports saved in SleepTrack."]</p>
         </div>
     </div>
+    }
+    @if (Model.SoldCredits.HasValue)
+    {
     <div class="col-12 col-md-4">
         <div class="st-admin__metric">
             <h2>@Localizer["Credits sold"]</h2>
-            <p class="st-admin__number">@Model.SoldCredits.ToString("N0")</p>
+            <p class="st-admin__number">@Model.SoldCredits.Value.ToString("N0")</p>
             <p>@Localizer["Confirmed purchases, excluding free credits."]</p>
         </div>
     </div>
+    }
 </div>
 
-@if (Model.Statistics is { } statistics)
+@if (Model.Statistics is { } statistics && statistics.Results?.Access?.HasPeriodStatistics != false)
 {
     <partial name="_Statistics" model="statistics" />
 }

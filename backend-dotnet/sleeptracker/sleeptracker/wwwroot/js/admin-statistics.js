@@ -7,6 +7,7 @@
         const canvas = document.querySelector('[data-st-stats-chart]');
         if (!source || !canvas || !window.Chart) return;
         const data = JSON.parse(source.textContent);
+        selectedMetric = Math.max(0, Math.min(selectedMetric, data.series.length - 1));
         const select = document.querySelector('[data-st-stats-metric]');
         select.value = String(selectedMetric);
         const metric = selectedMetric;

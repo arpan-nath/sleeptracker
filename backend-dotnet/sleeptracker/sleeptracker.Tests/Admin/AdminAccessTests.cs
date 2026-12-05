@@ -58,7 +58,7 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
         {
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var html = await response.Content.ReadAsStringAsync();
-            Assert.Contains("st-admin__number", html);
+            Assert.Equal(role is "SuperAdmin" or "AdminUtilisateur" or "GestionnaireAdministrateur", html.Contains("st-admin__number"));
             Assert.Contains("href=\"/Admin\"", html);
             Assert.Single(Regex.Matches(html, "<main[ >]"));
             foreach (var href in new[] { "/Dashboard", "/Tracking", "/Reports", "/Articles", "/Equipment", "/WriterApplications", "/Writer/Articles" })

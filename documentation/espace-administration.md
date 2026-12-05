@@ -135,3 +135,17 @@ Les candidatures de rédacteurs disposent d’une recherche par courriel (Recher
 Les totaux de l’accueil et les graphiques utilisent les mêmes définitions : comptes encore conservés (tous statuts et rôles), rapports terminés avec PDF enregistré, crédits issus de transactions Purchase confirmées (y compris anonymisées). Les totaux de l’accueil restent sur toute la base, les graphiques sur les dates sélectionnées ; ils ne doivent coïncider que si la sélection couvre toutes les données. Les données de démonstration restent incluses et signalées.
 
 Le compteur des articles publiés exige aussi une date de publication non nulle et atteinte en UTC, selon TimeProvider, comme le catalogue public. Un article planifié pour plus tard n’est pas encore compté comme publié.
+
+## Statistiques autorisées par rôle — #83
+
+| Rôle | Comptes inscrits et actifs | Rapports terminés | Crédits vendus | Consultations et classement des articles |
+|---|---|---|---|---|
+| SuperAdmin | Oui | Oui | Oui | Oui |
+| AdminUtilisateur | Oui | Oui | Non | Non |
+| GestionnaireAdministrateur | Oui | Non | Non | Non |
+| AdminArticle | Non | Non | Non | Oui |
+| AdminMateriel | Non | Non | Non | Non |
+
+Les rôles se cumulent. AdminMateriel conserve son compteur de catalogue et ses accès opérationnels ; aucune série temporelle de clics affiliés n’est inventée. Les comptes actifs restent définis sur tous les comptes conservés, y compris administratifs, et non comme un sous-ensemble attribué à un administrateur.
+
+Les services publics exigent l’identifiant d’un administrateur actif et relisent ses rôles en base. Les totaux et points non autorisés valent `null` (jamais zéro), les classements interdits sont vides et le navigateur ne reçoit que les séries permises. Les méthodes internes de calcul complet servent aux tests et ne sont plus accessibles par l’interface du service d’accueil. Les contrôleurs ne peuvent plus basculer vers les statistiques complètes lorsqu’un identifiant est absent.
