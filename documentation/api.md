@@ -1,6 +1,6 @@
 # Web API (`/api`)
 
-L'app expose sous `/api` les nuits, les habitudes, les crédits et le tableau de bord de l'utilisateur connecté, pour le client React. Les contrôleurs (`Controllers/Api/`) ne contiennent aucun calcul : ils appellent les mêmes services que les pages Razor (`ISleepTrackingService`, `IHabitService`, `ICreditService`, `IDashboardService`) et traduisent leurs résultats en codes HTTP.
+L'app expose sous `/api` les nuits, les habitudes, les rapports, les crédits et le tableau de bord de l'utilisateur connecté, pour le client React. Les contrôleurs (`Controllers/Api/`) ne contiennent aucun calcul : ils appellent les mêmes services que les pages Razor (`ISleepTrackingService`, `IHabitService`, `IReportService`, `ICreditService`, `IDashboardService`) et traduisent leurs résultats en codes HTTP.
 
 ## Documentation interactive (Swagger)
 
@@ -34,6 +34,13 @@ Pour essayer l'API dans Swagger, il faut un jeton : le plus simple est de passer
 | `GET /api/dashboard?period=7` | Tableau de bord sur 7, 30 ou 90 jours (toute autre valeur devient 7 ; `period` de la réponse donne la période utilisée). | 200 |
 | `GET /api/credits` | Solde, forfaits disponibles, historique et lien de parrainage de l'utilisateur connecté. | 200 |
 | `POST /api/credits/checkout` | Crée une session Checkout Stripe pour un forfait disponible ; le corps JSON contient `packageId`. Les crédits restent attribués par le webhook Stripe confirmé. | 200, 404 ou 503 |
+| `GET /api/reports?id=12&start=2026-11-01&end=2026-11-07` | Solde, rapports de l'utilisateur, rapport sélectionné et dates proposées; `requestId` suit une génération, `status` et `weeklyStatus` affichent les retours MVC existants. | 200, 404 |
+| `POST /api/reports` | Demande un rapport; le corps contient `dateRangeStart` et `dateRangeEnd`. La réponse `202` contient son `id`; le crédit est débité seulement si la génération réussit. | 202, 409, 422 ou 503 |
+| `GET /api/reports/{id}/status` | Indique si le rapport demandé est prêt (`ready`). | 200, 404 |
+| `GET /api/reports/{id}/pdf` | Ouvre le PDF en ligne, sans inscrire de téléchargement dans l'historique. | 200, 404 |
+| `GET /api/reports/{id}/pdf/download` | Télécharge le PDF et inscrit l'action dans l'historique d'audit. | 200, 404 |
+| `POST /api/reports/{id}/email` | Met l'envoi du PDF à l'adresse du compte en file. | 200, 404 |
+| `POST /api/reports/weekly-summary` | Active ou désactive le résumé hebdomadaire; le corps contient `enabled`. | 200, 400 |
 | `GET /api/sleep-entries` | Nuits, de la plus récente à la plus ancienne. | 200 |
 | `GET /api/sleep-entries/{id}` | Une nuit. | 200 |
 | `POST /api/sleep-entries` | Enregistre une nuit (une par date de réveil). | 201 + `Location` |
@@ -78,11 +85,11 @@ Toutes les erreurs sont au format ProblemDetails (RFC 9457, `application/problem
 | 400 | JSON illisible, valeur non convertible (ex. `"date": "demain"`) ou champ obligatoire absent. | `errors` : messages par champ. |
 | 401 | Pas de jeton, ou jeton invalide ou expiré. | — |
 | 403 | Jeton sans la portée `sleeptrack.api`. | — |
-| 404 | Entrée inexistante, appartenant à un autre utilisateur, ou forfait de crédits indisponible. | `title` |
-| 409 | Une autre entrée existe déjà pour cette date. | `title` |
+| 404 | Entrée ou rapport inexistant/appartenant à un autre utilisateur, ou forfait de crédits indisponible. | `title` |
+| 409 | Une autre entrée existe déjà pour cette date, ou un rapport sur la même plage est déjà en cours. | `title` |
 | 415 | Corps qui n'est pas du JSON. | — |
-| 422 | Requête bien formée, mais refusée par les règles métier (date future, valeur hors bornes, durée de sommeil impossible). | `errors` : messages localisés par champ ; `codes` : codes stables par champ. |
-| 503 | Le paiement ne peut pas être ouvert en raison d'une configuration ou d'une indisponibilité de Stripe. | `title` |
+| 422 | Requête bien formée, mais refusée par les règles métier (date future, valeur hors bornes, durée de sommeil impossible, plage de rapport invalide, aucune nuit ou crédit insuffisant). | `errors` : messages localisés par champ ; `codes` : codes stables par champ. |
+| 503 | Paiement ou génération du rapport indisponible en raison de la configuration du service. | `title` |
 
 Exemple de 422 :
 

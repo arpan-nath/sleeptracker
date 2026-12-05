@@ -4,8 +4,9 @@ Client React 19, TypeScript et Vite, avec des écrans portés depuis Razor (API 
 
 - le tableau de bord (issue #44), `/app/`, comme `/Dashboard`, à partir de `GET /api/dashboard` ;
 - le suivi du sommeil (issue #61), `/app/tracking`, comme `/Tracking` : saisie, modification et suppression d'une nuit avec `/api/sleep-entries`, aperçu de la durée avec `/api/sleep-entries/duration`.
+- les rapports, `/app/reports`, comme `/Reports` : demande de génération, suivi en direct, courriel, résumé hebdomadaire et PDF avec `/api/reports`.
 
-Le client comprend aussi les écrans Habitudes, Crédits, Articles et Matériel. Les écrans membres gardent leur connexion OpenID Connect ; Matériel reste public, comme l’ancienne page. Depuis Matériel, le menu donne aussi accès au tableau de bord, au suivi, aux habitudes et aux rapports; les pages membres restent protégées par la connexion. La page Crédits charge le solde et l’historique depuis l’API, et le serveur crée les sessions Stripe.
+Le client comprend aussi les écrans Habitudes, Crédits, Articles et Matériel. Les écrans membres gardent leur connexion OpenID Connect ; Matériel reste public, comme l’ancienne page. Depuis Matériel, le menu donne aussi accès au tableau de bord, au suivi, aux habitudes et aux rapports; les pages membres restent protégées par la connexion. La page Rapports charge les données calculées et les rapports enregistrés depuis l’API; la génération, les calculs de scores, les courriels et les PDF restent côté serveur. La page Crédits charge le solde et l’historique depuis l’API, et le serveur crée les sessions Stripe.
 
 Les autres pages restent dans l'app Razor.
 
@@ -42,6 +43,10 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 | Fichier | Rôle |
 |---|---|
+| `src/api/reports.ts` | Contrats et appels authentifiés pour lire, créer et suivre les rapports, envoyer un courriel, gérer le résumé hebdomadaire et ouvrir le PDF. |
+| `src/reports/Reports.tsx` | Rapports : période, solde et crédits réservés, historique, résumé hebdomadaire, analyse, comparaisons d’habitudes, recommandations et PDF. |
+| `src/reports/ReportChart.tsx` | Graphique des scores par nuit et prise en compte du thème clair/sombre et du mouvement réduit. |
+| `src/reports/useReportLive.ts` | Écoute `ReportUpdated` sur `/hubs/score`; la page relit le rapport et le solde après la génération. |
 | `src/api/credits.ts` | Contrats et appels authentifiés du solde, de l’historique et de la création d’une session Stripe. |
 | `src/credits/Credits.tsx` | Crédits : solde, forfaits, lien de parrainage, historique et états de retour du paiement. |
 | `src/credits/common.ts` | Charge la feuille de style partagée de l’ancienne page Crédits Razor. |
@@ -51,7 +56,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 | `src/api/dashboard.ts` | Contrat de `DashboardDto` et `getDashboard(period)`. |
 | `src/api/sleepEntries.ts` | Contrats de `SleepEntryDto`, `SleepEntryRequest` et `SleepDurationDto` ; liste, création, modification, suppression et aperçu de la durée. |
 | `src/tracking/Tracking.tsx` | Le suivi du sommeil : formulaire (saisie et modification sur place), aperçu de la durée, dernier score, historique, confirmation de suppression. Erreurs de l'API sous chaque champ : 409 sous la date, 400 et 422 sous le champ nommé, avec les messages localisés du serveur. |
-| `src/router.ts` | Navigation sans rechargement entre le tableau de bord, le suivi, les habitudes, les crédits, les articles et Matériel ; conserve les filtres dans l’adresse. |
+| `src/router.ts` | Navigation sans rechargement entre le tableau de bord, le suivi, les habitudes, les rapports, les crédits, les articles et Matériel ; conserve les filtres et la sélection dans l’adresse. |
 | `src/usePageStyles.ts` | Ajoute la feuille de l’écran affiché seulement, comme `@section Styles` dans Razor. |
 | `src/api/equipment.ts` | Contrat et lecture publique du catalogue via `GET /api/equipment`. |
 | `src/equipment/Equipment.tsx` | Catalogue public, filtres multisélection partageables et liens marchand suivis par MVC. |
@@ -60,7 +65,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 | `src/dashboard/useScoreLive.ts` | Hub SignalR `/hubs/score` (jeton dans `?access_token=`) : à chaque `ScoreUpdated`, la page relit ses chiffres auprès du serveur et annonce « Score mis à jour à HH:MM ». |
 | `src/i18n/` | Langue (FR par défaut, EN, ES ; choix gardé dans `localStorage["st-lang"]`), formats (« 7 h 25 », « samedi 21 novembre ») et textes. |
 | `src/App.tsx`, `src/theme.ts`, `src/shell/` | Coque React, navigation membre ou publique, langue et thème clair / sombre via `data-bs-theme` et `localStorage["st-theme"]`. |
-| `src/App.tsx`, `src/ScreenLoadError.tsx` | Chaque écran est chargé à la demande (`React.lazy`, issue #69) : le premier chargement ne contient que la coque, Chart.js n'arrive qu'avec le tableau de bord. Si le fichier d'un écran ne se télécharge pas, un message propose de recharger la page. |
+| `src/App.tsx`, `src/ScreenLoadError.tsx` | Chaque écran est chargé à la demande (`React.lazy`, issue #69) : le premier chargement ne contient que la coque, Chart.js et SignalR ne sont ajoutés que sur les écrans qui les utilisent. Si le fichier d'un écran ne se télécharge pas, un message propose de recharger la page. |
 
 ## Règles suivies
 
@@ -75,5 +80,4 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 ## Hors périmètre
 
-- Lien « Générer un rapport » : reste à ajouter avec la page de l'issue #20.
 - Hébergement de `dist/` en production.

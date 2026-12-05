@@ -1501,6 +1501,9 @@
   <data name="My reports" xml:space="preserve">
     <value>My reports</value>
   </data>
+  <data name="This report does not exist." xml:space="preserve">
+    <value>This report does not exist.</value>
+  </data>
   <data name="Up to 1 night will be analysed." xml:space="preserve">
     <value>Up to 1 night will be analysed.</value>
   </data>

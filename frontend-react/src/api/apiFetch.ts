@@ -69,9 +69,9 @@ async function readProblem(response: Response): Promise<Partial<ProblemBody>> {
  * Appelle l'API et renvoie le corps JSON. Sans jeton valide (401), lance la connexion et ne se résout jamais.
  * Toute autre erreur HTTP lève une ApiError ; une panne réseau lève l'erreur de fetch (TypeError).
  */
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function authorizedFetch(path: string, init: RequestInit, accept: string): Promise<Response> {
   const headers = new Headers(init.headers)
-  headers.set('Accept', 'application/json')
+  headers.set('Accept', accept)
   // Langue des messages d'erreur de l'API : celle du client (posée sur <html lang> par I18nProvider).
   // Le cookie de culture de l'app Razor, s'il existe, reste prioritaire côté serveur.
   if (!headers.has('Accept-Language') && document.documentElement.lang) {
@@ -85,25 +85,36 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   if (response.status === 401) {
     void unauthorizedHandler()
-    return new Promise<T>(() => {})
+    return new Promise<Response>(() => {})
   }
   // Ces API appartiennent exclusivement à l'espace usager. Un compte administratif
   // (y compris après un changement de rôles) doit quitter le client React. Le serveur
   // marque ce refus d'un en-tête : les autres 403 (ex. compte suspendu) restent des ApiError.
   if (response.status === 403 && response.headers.get('X-SleepTrack-Space') === 'admin') {
     window.location.replace('/Admin')
-    return new Promise<T>(() => {})
+    return new Promise<Response>(() => {})
   }
   if (!response.ok) {
     const problem = await readProblem(response)
     if (response.status === 403 && problem.code === 'profile_incomplete') {
       window.location.replace('/Identity/Account/Manage')
-      return new Promise<T>(() => {})
+      return new Promise<Response>(() => {})
     }
     throw new ApiError(response.status, problem)
   }
+  return response
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await authorizedFetch(path, init, 'application/json')
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
+}
+
+/** Lecture authentifiée d'un fichier binaire (PDF) avec les mêmes règles 401/403 que l'API JSON. */
+export async function apiBlobFetch(path: string, init: RequestInit = {}): Promise<Blob> {
+  const response = await authorizedFetch(path, init, 'application/pdf')
+  return response.blob()
 }
 
 /** Appelle une lecture publique sans identité de session et sans redirection vers la connexion sur 401. */

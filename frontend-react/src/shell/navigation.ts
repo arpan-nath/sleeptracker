@@ -20,7 +20,7 @@ export const navItems: NavItem[] = [
   { key: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', footerLabel: 'Dashboard', screens: ['dashboard'] },
   { key: 'tracking', href: appRoutes.tracking, label: 'Sleep Log', footerLabel: 'Sleep', screens: ['tracking'] },
   { key: 'habits', href: appRoutes.habits, label: 'Daily Habits', footerLabel: 'Habits', screens: ['habits'] },
-  { key: 'reports', href: backendRoutes.reports, label: 'Reports', footerLabel: 'Reports' },
+  { key: 'reports', href: appRoutes.reports, label: 'Reports', footerLabel: 'Reports', screens: ['reports'] },
   { key: 'articles', href: appRoutes.articles, label: 'Articles', footerLabel: 'Articles', screens: ['articles', 'article'] },
   { key: 'equipment', href: appRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment', screens: ['equipment'] },
 ]
@@ -30,7 +30,7 @@ export const publicNavItems: NavItem[] = [
   { key: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', footerLabel: 'Dashboard' },
   { key: 'tracking', href: appRoutes.tracking, label: 'Sleep Log', footerLabel: 'Sleep' },
   { key: 'habits', href: appRoutes.habits, label: 'Daily Habits', footerLabel: 'Habits' },
-  { key: 'reports', href: backendRoutes.reports, label: 'Reports', footerLabel: 'Reports' },
+  { key: 'reports', href: appRoutes.reports, label: 'Reports', footerLabel: 'Reports' },
   { key: 'articles', href: backendRoutes.articles, label: 'Articles', footerLabel: 'Articles' },
   { key: 'equipment', href: appRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment', screens: ['equipment'] },
 ]
