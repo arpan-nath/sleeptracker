@@ -5,8 +5,8 @@ Base : branche locale issue des trois commits de #83, non encore intégrés à m
 ## Constats et corrections
 
 1. Les raccourcis « articles en attente » et « candidatures en attente » ouvraient les listes générales. Correction : transmettre respectivement `state=Submitted` et `status=Pending` ; test HTTP des liens et des destinations.
-2. Les écrans articles et candidatures interdisaient déjà le cache, mais cette règle manquait à l’accueil, aux utilisateurs, au matériel et au journal d’audit. Harmoniser les en-têtes HTTP pour les réponses administratives ; cela ne remplace pas les autorisations.
-3. Les catalogues d’articles et de matériel chargeaient l’ensemble des résultats. Ajouter une pagination côté base, avec filtres conservés et ordre stable.
+2. Les écrans articles et candidatures interdisaient déjà le cache, mais cette règle manquait à l’accueil, aux utilisateurs, au matériel et au journal d’audit. Correction : harmonisation des en-têtes HTTP pour les réponses administratives ; cela ne remplace pas les autorisations.
+3. Les catalogues d’articles et de matériel chargeaient l’ensemble des résultats. Correction : pagination de 20 éléments côté base, avec filtres conservés, pages bornées et ordre stable.
 
 ## Couvertures déjà présentes
 

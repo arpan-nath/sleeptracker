@@ -1,5 +1,7 @@
 @model sleeptracker.Models.ViewModels.AdminEquipment.EquipmentListViewModel
 @{
+    string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
+        new Dictionary<string, string?> { ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture), ["search"] = Model.Search.Length > 0 ? Model.Search : null, ["categoryId"] = Model.CategoryId?.ToString() }.Where(p => p.Value is not null));
     var hasFilters = Model.Search.Length > 0 || Model.CategoryId.HasValue;
     Layout = "_AdminLayout";
     ViewData["Title"] = Localizer["Manage equipment"].Value;
@@ -33,7 +35,7 @@
                 </div>
             </div>
             @if (hasFilters) { <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear filters"]</a> }
-            <p class="st-admin__count">@Localizer["{0} results", Model.Products.Count]</p>
+            <p class="st-admin__count">@Localizer["{0} results", Model.Total]</p>
         </form>
     @if (Model.Products.Count == 0)
     {
@@ -71,5 +73,12 @@
                 </tbody>
             </table>
     }
+        <nav class="st-admin__pager" aria-label="@Localizer["Pagination"]">
+            <span class="st-admin__count">@Localizer["Page {0} of {1}", Model.Page, Model.PageCount]</span>
+            <div class="st-admin__pager-links">
+                @if (Model.Page > 1) { <a class="btn btn-st-ghost" data-st-live-page href="@PageUrl(Model.Page - 1)">@Localizer["Previous page"]</a> }
+                @if (Model.Page < Model.PageCount) { <a class="btn btn-st-ghost" data-st-live-page href="@PageUrl(Model.Page + 1)">@Localizer["Next page"]</a> }
+            </div>
+        </nav>
     </section>
 </div>
