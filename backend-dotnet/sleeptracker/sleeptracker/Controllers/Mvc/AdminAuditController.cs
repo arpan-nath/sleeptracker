@@ -21,8 +21,10 @@ public sealed class AdminAuditController(IAdminAuditService audit) : Controller
         [FromQuery(Name = "action")] AuditAction? auditAction,
         string? search,
         int page = 1,
-        CancellationToken ct = default, DateOnly? from = null, DateOnly? to = null, string? roleFilter = null)
+        CancellationToken ct = default, DateOnly? from = null, DateOnly? to = null, string? roleFilter = null, string? importance = null)
     {
+        importance = string.IsNullOrWhiteSpace(importance) ? null : importance.Trim();
+        if (importance is not null && importance is not ("routine" or "change" or "sensitive" or "deletion")) return BadRequest();
         SetDateError(nameof(from), "Enter a valid start date.");
         SetDateError(nameof(to), "Enter a valid end date.");
         if (from.HasValue && to.HasValue && from > to)
@@ -34,9 +36,9 @@ public sealed class AdminAuditController(IAdminAuditService audit) : Controller
                 return BadRequest();
             Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
             return View(new AdminAuditPageDto([], AdminAuditAccess.CanViewAllCategories(User), category, auditAction,
-                search ?? "", 1, 1, 0, from, to, roleFilter));
+                search ?? "", 1, 1, 0, from, to, roleFilter, importance));
         }
-        return View(await audit.SearchAsync(ActorId, new AdminAuditQuery(category, auditAction, search, page, from, to, roleFilter), ct));
+        return View(await audit.SearchAsync(ActorId, new AdminAuditQuery(category, auditAction, search, page, from, to, roleFilter, importance), ct));
     }
 
     private void SetDateError(string field, string message)

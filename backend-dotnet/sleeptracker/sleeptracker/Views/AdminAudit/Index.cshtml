@@ -9,7 +9,7 @@
     var fromError = Error("from");
     var toError = Error("to");
     var filtersValid = ViewData.ModelState.IsValid;
-    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue || Model.From.HasValue || Model.To.HasValue || Model.RoleFilter is not null;
+    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue || Model.From.HasValue || Model.To.HasValue || Model.RoleFilter is not null || Model.Importance is not null;
     // Pas de asp-route-page : « page » est réservé par Razor Pages (#75).
     string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
         new Dictionary<string, string?>
@@ -17,6 +17,7 @@
             ["search"] = Model.Search.Length > 0 ? Model.Search : null,
             ["category"] = Model.Category?.ToString(),
             ["roleFilter"] = Model.RoleFilter,
+            ["importance"] = Model.Importance,
             ["action"] = Model.Action?.ToString(),
             ["from"] = Model.From?.ToString("yyyy-MM-dd"),
             ["to"] = Model.To?.ToString("yyyy-MM-dd"),
@@ -67,6 +68,14 @@
                         }
                     </select>
                 }
+                <label class="visually-hidden" for="audit-importance">@Localizer["Event importance"]</label>
+                <select class="form-select" id="audit-importance" name="importance">
+                    <option value="">@Localizer["All importance levels"]</option>
+                    @foreach (var importance in new[] { "routine", "change", "sensitive", "deletion" })
+                    {
+                        <option value="@importance" selected="@(Model.Importance == importance)">@Localizer["AuditImportance." + importance]</option>
+                    }
+                </select>
                 <label class="visually-hidden" for="audit-action">@Localizer["Action"]</label>
                 <select class="form-select" id="audit-action" name="action">
                     <option value="">@Localizer["All actions"]</option>
