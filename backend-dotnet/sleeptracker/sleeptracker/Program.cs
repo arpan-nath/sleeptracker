@@ -242,6 +242,7 @@ builder.Services.AddHostedService<ReferralWorker>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
 builder.Services.AddScoped<SiteActivityRecorder>();
 builder.Services.AddScoped<AdminStatisticsService>();
+builder.Services.AddSingleton<sleeptracker.Services.Admin.Ai.AdminReportCache>();
 builder.Services.AddScoped<sleeptracker.Services.Admin.Ai.AdminSummaryService>();
 builder.Services.AddHttpClient<sleeptracker.Services.Admin.Ai.IAdminSummaryWriter, sleeptracker.Services.Admin.Ai.LocalAdminSummaryWriter>(client => client.Timeout = Timeout.InfiniteTimeSpan)
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });

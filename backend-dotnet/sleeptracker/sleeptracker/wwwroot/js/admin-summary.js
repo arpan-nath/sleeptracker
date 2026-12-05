@@ -16,7 +16,66 @@
         for (const key of ['from', 'to', 'period']) form.elements.namedItem(key).value = selection.dataset[key];
         panel.querySelector('[data-st-ai-dates]').textContent = `${selection.dataset.from} — ${selection.dataset.to} (UTC)`;
     }
+    function render(data) {
+        const report = data.report;
+        if (!report || typeof report.overview !== 'string' || !Array.isArray(report.sections)
+            || typeof report.limitations !== 'string') throw new Error('Rapport invalide');
+        const fragment = document.createDocumentFragment();
+        for (const section of report.sections) {
+            if (!Object.hasOwn(text.sections, section.key) || typeof section.assessment !== 'string'
+                || typeof section.attention !== 'string') throw new Error('Section invalide');
+            const title = document.createElement('h3'); title.className = 'st-admin__h2'; title.textContent = text.sections[section.key];
+            const assessment = document.createElement('p'); assessment.textContent = section.assessment;
+            const attention = document.createElement('p');
+            const label = document.createElement('strong'); label.textContent = text.attention + ' : ';
+            attention.append(label, document.createTextNode(section.attention));
+            const facts = document.createElement('ul'); facts.className = 'st-admin__count';
+            for (const fact of data.data?.sections?.find(item => item.key === section.key)?.currentState || []) {
+                if (!Object.hasOwn(text.facts, fact.label) || typeof fact.value !== 'number') continue;
+                const item = document.createElement('li');
+                item.textContent = `${text.facts[fact.label]} : ${fact.value.toLocaleString(document.documentElement.lang)}`;
+                facts.append(item);
+            }
+            fragment.append(title, facts, assessment, attention);
+        }
+        panel.querySelector('[data-st-ai-overview]').textContent = report.overview;
+        panel.querySelector('[data-st-ai-sections]').replaceChildren(fragment);
+        panel.querySelector('[data-st-ai-limitations]').textContent = report.limitations;
+        panel.querySelector('[data-st-ai-partial]').hidden = !(data.data?.metrics || []).some(metric => !metric.currentComplete || !metric.previousComplete);
+        const generated = new Date(data.generatedAt);
+        panel.querySelector('[data-st-ai-generated]').textContent = text.generated + ' ' + generated.toLocaleString(document.documentElement.lang, { timeZone: 'UTC' }) + ' (UTC)';
+        panel.querySelector('[data-st-ai-dates]').textContent = `${data.data.from} — ${data.data.to} (UTC)`;
+        form.elements.namedItem('from').value = data.data.from;
+        form.elements.namedItem('to').value = data.data.to;
+        form.elements.namedItem('period').value = data.period;
+        result.hidden = false; button.textContent = text.refresh;
+    }
+    async function restore() {
+        pending?.abort(); const request = new AbortController(); pending = request;
+        button.disabled = true; result.hidden = true;
+        const url = new URL(panel.dataset.latestUrl, location.origin);
+        const selection = document.querySelector('[data-st-ai-selection]');
+        if (selection) for (const key of ['from','to','period']) url.searchParams.set(key, selection.dataset[key]);
+        try {
+            const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: request.signal });
+            if (pending !== request) return;
+            if (response.status === 204) { status.textContent = ''; return; }
+            if (!response.ok || response.redirected) {
+                status.textContent = response.status === 403 || response.redirected ? text.forbidden : text.unavailable;
+                return;
+            }
+            const data = await response.json();
+            if (pending !== request) return;
+            render(data); status.textContent = text.saved;
+        } catch (error) {
+            if (error.name !== 'AbortError' && pending === request) status.textContent = text.unavailable;
+        } finally {
+            if (pending === request) button.disabled = false;
+        }
+    }
     synchronize();
+    restore();
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
     document.addEventListener('st:results-updated', () => {
         pending?.abort(); pending = null;
         button.disabled = false; panel.removeAttribute('aria-busy'); result.hidden = true;
@@ -40,37 +99,12 @@
             }
             const data = await response.json();
             if (pending !== request) return;
-            const report = data.report;
-            if (!report || typeof report.overview !== 'string' || !Array.isArray(report.sections)
-                || typeof report.limitations !== 'string') throw new Error('Rapport invalide');
-            const fragment = document.createDocumentFragment();
-            for (const section of report.sections) {
-                if (!Object.hasOwn(text.sections, section.key) || typeof section.assessment !== 'string'
-                    || typeof section.attention !== 'string') throw new Error('Section invalide');
-                const title = document.createElement('h3'); title.className = 'st-admin__h2'; title.textContent = text.sections[section.key];
-                const assessment = document.createElement('p'); assessment.textContent = section.assessment;
-                const attention = document.createElement('p');
-                const label = document.createElement('strong'); label.textContent = text.attention + ' : ';
-                attention.append(label, document.createTextNode(section.attention));
-                const facts = document.createElement('ul'); facts.className = 'st-admin__count';
-                for (const fact of data.data?.sections?.find(item => item.key === section.key)?.currentState || []) {
-                    if (!Object.hasOwn(text.facts, fact.label) || typeof fact.value !== 'number') continue;
-                    const item = document.createElement('li');
-                    item.textContent = `${text.facts[fact.label]} : ${fact.value.toLocaleString(document.documentElement.lang)}`;
-                    facts.append(item);
-                }
-                fragment.append(title, facts, assessment, attention);
-            }
-            panel.querySelector('[data-st-ai-overview]').textContent = report.overview;
-            panel.querySelector('[data-st-ai-sections]').replaceChildren(fragment);
-            panel.querySelector('[data-st-ai-limitations]').textContent = report.limitations;
-            panel.querySelector('[data-st-ai-partial]').hidden = !(data.data?.metrics || []).some(metric => !metric.currentComplete || !metric.previousComplete);
-            result.hidden = false; status.textContent = text.done;
+            render(data); status.textContent = text.done;
         } catch (error) {
             if (error.name !== 'AbortError' && pending === request) status.textContent = text.unavailable;
         } finally {
             if (pending === request) {
-                button.disabled = false; button.textContent = text.retry; panel.removeAttribute('aria-busy');
+                button.disabled = false; button.textContent = result.hidden ? text.retry : text.refresh; panel.removeAttribute('aria-busy');
             }
         }
     });

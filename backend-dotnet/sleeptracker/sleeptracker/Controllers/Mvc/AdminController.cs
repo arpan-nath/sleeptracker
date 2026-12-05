@@ -52,6 +52,20 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
         catch (InvalidOperationException) { return StatusCode(503, new { error = "unavailable" }); }
     }
 
+    [HttpGet]
+    public async Task<IActionResult> LatestSummary(DateOnly? from, DateOnly? to, StatisticsPeriod? period, CancellationToken ct)
+    {
+        if (!ModelState.IsValid || (period.HasValue && !Enum.IsDefined(period.Value))) return BadRequest();
+        var actor = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(actor)) return Forbid();
+        try
+        {
+            var report = await summary.LatestAsync(actor,from,to,period,ct);
+            return report is null ? NoContent() : Json(report);
+        }
+        catch (UnauthorizedAccessException) { return StatusCode(403); }
+    }
+
     private void AddDateError(string field, DateOnly? value, string message)
     {
         if (!Request.Query.ContainsKey(field) || value.HasValue) return;

@@ -55,3 +55,9 @@ SLEEPTRACK_TEST_ADMIN_OLLAMA=1 dotnet test --filter FullyQualifiedName~Ollama_lo
 L’essai Ollama couvre les trois langues et un rapport de cinq sections avec une période partielle et de grands compteurs. Il vérifie le contrat, pas la justesse sémantique de chaque phrase. Qwen peut encore confondre les portées temporelles ou qualifier une tendance sans preuve : les chiffres serveur et l’avertissement restent nécessaires. Aucun ignore impeccable ajouté.
 
 Vérification visuelle du panneau Razor sous la navigation, génération réelle sur les données fictives locales, affichage mobile à 375 px et bureau à 1280 px, clair et sombre. Le rapport complet conserve un défilement interne pour limiter sa hauteur.
+
+## Conservation du dernier rapport
+
+Le serveur conserve au plus 200 derniers rapports en mémoire, un par compte et langue, pendant 30 minutes sans prolongation à la lecture. Un redémarrage ou une éviction du cache les efface. Aucun rapport n’est stocké dans localStorage ni dans la base.
+
+`GET /Admin/LatestSummary` relit les droits et le statut du compte avant toute restitution, avec `Cache-Control: no-store`. Un changement de rôles invalide l’entrée. Sur la vue d’ensemble, le rapport doit correspondre aux dates et au regroupement sélectionnés ; sur les autres pages, sa période d’origine est affichée. Sa date de génération et un avertissement indiquent que les données peuvent avoir changé. « Actualiser mon rapport » reste une action manuelle, soumise à la limite existante.

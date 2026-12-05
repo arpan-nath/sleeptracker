@@ -35,7 +35,7 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         using var scope=factory.Services.CreateScope();
         var writer=new Writer();
         var service=new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
-            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>());
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(),scope.ServiceProvider.GetRequiredService<AdminReportCache>());
         var result=await service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day);
         Assert.Equal(count,writer.Input!.Metrics.Count);
         var expectedSections = role switch {
@@ -47,6 +47,14 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         };
         Assert.Equal(expectedSections, writer.Input.Sections!.Select(s => s.Key));
         Assert.Equal(writer.Input,result.Data);
+        Assert.Equal(result, await service.LatestAsync(actor.Id,null,null,null,default));
+        if (role == "AdminMateriel")
+        {
+            var database=scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            (await database.Users.FindAsync(actor.Id))!.Status=sleeptracker.Enums.AccountStatus.Suspended;
+            await database.SaveChangesAsync();
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.LatestAsync(actor.Id,null,null,null,default));
+        }
         if(role!="SuperAdmin") Assert.DoesNotContain(writer.Input.Metrics,m=>m.Label=="Credits sold");
         Assert.DoesNotContain(actor.Id,JsonSerializer.Serialize(writer.Input));
         Assert.DoesNotContain(actor.Email!,JsonSerializer.Serialize(writer.Input));
@@ -59,7 +67,7 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         var actor=await TestAccounts.CreateAsync(factory,role);
         using var scope=factory.Services.CreateScope();var writer=new Writer();
         var service=new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
-            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>());
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(),scope.ServiceProvider.GetRequiredService<AdminReportCache>());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day));
         Assert.Null(writer.Input);
     }
@@ -73,7 +81,7 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
             Assert.True((await users.RemoveFromRoleAsync((await users.FindByIdAsync(actor.Id))!,"SuperAdmin")).Succeeded);
         };
         var service=new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
-            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>());
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(),scope.ServiceProvider.GetRequiredService<AdminReportCache>());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day));
     }
     [SkippableTheory]

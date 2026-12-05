@@ -84,6 +84,9 @@
     }))</script>
     <script src="~/js/admin-validation.js" asp-append-version="true" defer></script>
     <script type="application/json" id="st-admin-ai-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        generated = Localizer["Generated on"].Value,
+        saved = Localizer["Last report restored. It is kept for 30 minutes."].Value,
+        refresh = Localizer["Refresh my report"].Value,
         loading = Localizer["Preparing your administrative report…"].Value,
         changed = Localizer["The period changed. Generate a new report."].Value,
         assessment = Localizer["Findings"].Value,

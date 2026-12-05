@@ -2607,4 +2607,8 @@
   <data name="Catalog products" xml:space="preserve"><value>Catalog products</value></data>
   <data name="Lifetime affiliate clicks" xml:space="preserve"><value>Lifetime affiliate clicks</value></data>
   <data name="Enable JavaScript to request the administrative report." xml:space="preserve"><value>Enable JavaScript to request the administrative report.</value></data>
+  <data name="Generated on" xml:space="preserve"><value>Generated on</value></data>
+  <data name="Last report restored. It is kept for 30 minutes." xml:space="preserve"><value>Last report restored. It is kept for 30 minutes.</value></data>
+  <data name="Refresh my report" xml:space="preserve"><value>Refresh my report</value></data>
+  <data name="This report reflects its generation time. Refresh it to include recent changes." xml:space="preserve"><value>This report reflects its generation time. Refresh it to include recent changes.</value></data>
 </root>

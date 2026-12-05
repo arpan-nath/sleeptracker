@@ -6,6 +6,16 @@ namespace sleeptracker.Tests.Admin;
 public sealed class AdminSummaryHttpTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
+    public async Task Lecture_du_dernier_rapport_sans_cache_http_et_sans_generation()
+    {
+        var actor=await TestAccounts.CreateAsync(factory,"SuperAdmin");
+        using var client=await TestAccounts.LoginAsync(factory,actor);
+        var response=await client.GetAsync("/Admin/LatestSummary");
+        Assert.Equal(HttpStatusCode.NoContent,response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.Equal(HttpStatusCode.BadRequest,(await client.GetAsync("/Admin/LatestSummary?from=invalide")).StatusCode);
+    }
+    [Fact]
     public async Task Antiforgery_selection_et_indisponibilite_protegent_le_point_entree()
     {
         var actor=await TestAccounts.CreateAsync(factory,"SuperAdmin");

@@ -11,15 +11,23 @@ public sealed record AdminSummaryInput(DateOnly From, DateOnly To, DateOnly Prev
     IReadOnlyList<AdminMetricComparison> Metrics, IReadOnlyList<AdminSectionFacts>? Sections = null);
 public sealed record AdminReportSection(string Key, string Assessment, string Attention);
 public sealed record AdminReportNarrative(string Overview, IReadOnlyList<AdminReportSection> Sections, string Limitations);
-public sealed record AdminSummaryResult(AdminSummaryInput Data, AdminReportNarrative Report, DateTime GeneratedAt);
+public sealed record AdminSummaryResult(AdminSummaryInput Data, AdminReportNarrative Report, DateTime GeneratedAt, StatisticsPeriod Period = StatisticsPeriod.Day);
 public interface IAdminSummaryWriter
 {
     Task<AdminReportNarrative> WriteAsync(AdminSummaryInput input, CancellationToken ct);
 }
 
 public sealed class AdminSummaryService(AdminStatisticsService statistics, ApplicationDbContext db,
-    IAdminSummaryWriter writer, TimeProvider time, IAdminOverviewService overview)
+    IAdminSummaryWriter writer, TimeProvider time, IAdminOverviewService overview, AdminReportCache cache)
 {
+    public async Task<AdminSummaryResult?> LatestAsync(string actorId, DateOnly? from, DateOnly? to,
+        StatisticsPeriod? period, CancellationToken ct)
+    {
+        await AdminStatisticsAccess.ForAsync(db,actorId,ct);
+        var roles = await AdminAuditService.RolesAsync(db,actorId,ct);
+        return cache.Read(actorId,System.Globalization.CultureInfo.CurrentUICulture.Name,roles,from,to,period);
+    }
+
     public async Task<AdminSummaryResult> GenerateAsync(string actorId, DateOnly from, DateOnly to,
         StatisticsPeriod period, CancellationToken ct = default)
     {
@@ -48,6 +56,8 @@ public sealed class AdminSummaryService(AdminStatisticsService statistics, Appli
         var currentAccess = await AdminStatisticsAccess.ForAsync(db,actorId,ct);
         var currentRoles = await AdminAuditService.RolesAsync(db,actorId,ct);
         if (currentAccess != result.Access || !roles.Order().SequenceEqual(currentRoles.Order())) throw new UnauthorizedAccessException();
-        return new(input,report,time.GetUtcNow().UtcDateTime);
+        var resultReport = new AdminSummaryResult(input,report,time.GetUtcNow().UtcDateTime,period);
+        cache.Save(actorId,System.Globalization.CultureInfo.CurrentUICulture.Name,currentRoles,resultReport);
+        return resultReport;
     }
 }
