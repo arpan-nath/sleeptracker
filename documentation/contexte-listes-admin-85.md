@@ -15,3 +15,21 @@ La pagination existante ramène une page devenue vide à la dernière page valid
 - Styles, libellés FR/EN/ES et contrôles natifs conservés. Aucun ignore impeccable ajouté.
 
 Hors périmètre : gestion des comptes, journal d’audit et statistiques. Aucun schéma de données modifié.
+
+## Candidatures fictives pour les tests manuels
+
+Depuis `backend-dotnet/sleeptracker/`, en Development :
+
+```bash
+dotnet run --project sleeptracker -- --seed-manual-writer-applications
+```
+
+La commande ponctuelle ajoute jusqu’à 60 comptes dédiés, puis quitte :
+
+- `candidature-001@sleeptracker.example` à `candidature-024@sleeptracker.example` : en attente, avec CV PDF fictif.
+- `candidature-025@sleeptracker.example` à `candidature-048@sleeptracker.example` : refusées, avec motifs variés et date de décision.
+- `candidature-049@sleeptracker.example` à `candidature-060@sleeptracker.example` : acceptées, rôle User + Redacteur, CV supprimé.
+
+Mot de passe de développement : `SleepTracker123!`. Les dates de candidature sont réparties sur les 90 jours précédant la première exécution ; les dates de création des comptes et de décision restent cohérentes. Les événements fictifs sont identifiés dans le journal d’audit. Rechercher `candidature-` dans l’administration pour isoler ce jeu. Les 24 candidatures en attente et les 24 refusées permettent de vérifier deux pages pour chaque filtre.
+
+Un compte déjà présent est ignoré : une réexécution ne réinitialise ni ses dates ni les décisions prises pendant les tests. La commande est interdite hors Development et exige un SuperAdmin actif. Elle ne génère pas de rapports et ne contacte pas l’IA.
