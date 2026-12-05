@@ -92,6 +92,13 @@
         assessment = Localizer["Findings"].Value,
         attention = Localizer["Items to review"].Value,
         limitations = Localizer["Report limitations"].Value,
+        reviewLinks = new Dictionary<string,object> {
+            ["Pending writer applications"] = new { label = Localizer["Review pending writer applications"].Value, url = Url.Action("Index", "AdminWriterApplications", new { status = "Pending" }) },
+            ["Suspended accounts"] = new { label = Localizer["View suspended accounts"].Value, url = Url.Action("Index", "AdminUsers", new { status = "Suspended" }) },
+            ["Pending articles"] = new { label = Localizer["Review submitted articles"].Value, url = Url.Action("Index", "AdminArticles", new { state = "Submitted" }) },
+            ["Published articles"] = new { label = Localizer["View published articles"].Value, url = Url.Action("Index", "AdminArticles", new { state = "Published" }) },
+            ["Catalog products"] = new { label = Localizer["View the equipment catalog"].Value, url = Url.Action("Index", "AdminEquipment") }
+        },
         facts = new Dictionary<string,string> {
             ["All registered accounts"]=Localizer["Total registered accounts"].Value,
             ["Suspended accounts"]=Localizer["Suspended accounts"].Value,

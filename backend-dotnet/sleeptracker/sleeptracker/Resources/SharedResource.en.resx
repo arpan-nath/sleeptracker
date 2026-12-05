@@ -2611,4 +2611,9 @@
   <data name="Last report restored. It is kept for 30 minutes." xml:space="preserve"><value>Last report restored. It is kept for 30 minutes.</value></data>
   <data name="Refresh my report" xml:space="preserve"><value>Refresh my report</value></data>
   <data name="This report reflects its generation time. Refresh it to include recent changes." xml:space="preserve"><value>This report reflects its generation time. Refresh it to include recent changes.</value></data>
+  <data name="Review pending writer applications" xml:space="preserve"><value>Review pending writer applications</value></data>
+  <data name="View suspended accounts" xml:space="preserve"><value>View suspended accounts</value></data>
+  <data name="Review submitted articles" xml:space="preserve"><value>Review submitted articles</value></data>
+  <data name="View published articles" xml:space="preserve"><value>View published articles</value></data>
+  <data name="View the equipment catalog" xml:space="preserve"><value>View the equipment catalog</value></data>
 </root>

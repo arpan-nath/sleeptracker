@@ -30,13 +30,21 @@
             const label = document.createElement('strong'); label.textContent = text.attention + ' : ';
             attention.append(label, document.createTextNode(section.attention));
             const facts = document.createElement('ul'); facts.className = 'st-admin__count';
+            const links = document.createElement('ul');
             for (const fact of data.data?.sections?.find(item => item.key === section.key)?.currentState || []) {
                 if (!Object.hasOwn(text.facts, fact.label) || typeof fact.value !== 'number') continue;
                 const item = document.createElement('li');
                 item.textContent = `${text.facts[fact.label]} : ${fact.value.toLocaleString(document.documentElement.lang)}`;
                 facts.append(item);
+                // Les destinations sont définies par Razor, jamais par le modèle.
+                if (fact.value > 0 && Object.hasOwn(text.reviewLinks, fact.label)) {
+                    const target = text.reviewLinks[fact.label];
+                    const link = document.createElement('a'); link.href = target.url; link.textContent = target.label;
+                    const entry = document.createElement('li'); entry.append(link); links.append(entry);
+                }
             }
             fragment.append(title, facts, assessment, attention);
+            if (links.childElementCount) fragment.append(links);
         }
         panel.querySelector('[data-st-ai-overview]').textContent = report.overview;
         panel.querySelector('[data-st-ai-sections]').replaceChildren(fragment);

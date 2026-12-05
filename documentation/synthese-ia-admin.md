@@ -61,3 +61,7 @@ Vérification visuelle du panneau Razor sous la navigation, génération réelle
 Le serveur conserve au plus 200 derniers rapports en mémoire, un par compte et langue, pendant 30 minutes sans prolongation à la lecture. Un redémarrage ou une éviction du cache les efface. Aucun rapport n’est stocké dans localStorage ni dans la base.
 
 `GET /Admin/LatestSummary` relit les droits et le statut du compte avant toute restitution, avec `Cache-Control: no-store`. Un changement de rôles invalide l’entrée. Sur la vue d’ensemble, le rapport doit correspondre aux dates et au regroupement sélectionnés ; sur les autres pages, sa période d’origine est affichée. Sa date de génération et un avertissement indiquent que les données peuvent avoir changé. « Actualiser mon rapport » reste une action manuelle, soumise à la limite existante.
+
+## Passer du constat à la liste
+
+Chaque section propose les liens correspondant à ses compteurs autorisés non nuls : candidatures en attente, comptes suspendus, articles soumis/publiés et catalogue matériel. Les liens utilisent les filtres des pages existantes. Leurs destinations viennent de Razor, jamais de Qwen. Ils ouvrent uniquement des listes ; toute décision et toute modification restent manuelles et soumises aux autorisations des contrôleurs.
