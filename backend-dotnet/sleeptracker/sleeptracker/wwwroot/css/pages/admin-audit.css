@@ -38,11 +38,12 @@
 @media (min-width: 768px) {
     .st-admin__table.st-audit__table { table-layout: fixed; }
     .st-admin__table.st-audit__table th, .st-admin__table.st-audit__table td { padding: .75rem; }
-    .st-audit__table th:nth-child(1) { width: 16%; }
-    .st-audit__table th:nth-child(2) { width: 18%; }
-    .st-audit__table th:nth-child(3) { width: 16%; }
-    .st-audit__table th:nth-child(4), .st-audit__table th:nth-child(5) { width: 18%; }
-    .st-audit__table th:nth-child(6) { width: 14%; }
+    .st-audit__table th:nth-child(1) { width: 14%; }
+    .st-audit__table th:nth-child(2) { width: 16%; }
+    .st-audit__table th:nth-child(3) { width: 14%; }
+    .st-audit__table th:nth-child(4) { width: 13%; }
+    .st-audit__table th:nth-child(5), .st-audit__table th:nth-child(6) { width: 15%; }
+    .st-audit__table th:nth-child(7) { width: 13%; }
 }
 @media (max-width: 767.98px) {
     .st-admin__table.st-audit__table td:nth-child(n+4) { flex-basis: 100%; }
@@ -68,9 +69,19 @@
 .st-audit__legend p { flex-basis: 100%; }
 .st-audit__importance { white-space: normal; }
 .st-audit__table .st-admin__name { display: block; }
-.st-audit__table .st-audit__importance { margin-top: .375rem; }
+
 .st-audit__importance--routine { color: var(--bs-info-text-emphasis); background: var(--bs-info-bg-subtle); border-color: var(--bs-info-border-subtle); }
 .st-audit__importance--change { color: var(--bs-success-text-emphasis); background: var(--bs-success-bg-subtle); border-color: var(--bs-success-border-subtle); }
 .st-audit__importance--sensitive { color: var(--bs-warning-text-emphasis); background: var(--bs-warning-bg-subtle); border-color: var(--bs-warning-border-subtle); }
 .st-audit__importance--deletion { color: var(--bs-danger-text-emphasis); background: var(--bs-danger-bg-subtle); border-color: var(--bs-danger-border-subtle); }
 .st-audit__importance--unknown { color: var(--st-muted); background: var(--st-soft); border-color: var(--st-control-border); }
+
+/* Les choix gardent leur largeur lors de l'activation ou de l'effacement des filtres. */
+.st-audit__filter-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; width: 100%; }
+.st-audit__filter-field { min-width: 0; }
+.st-audit__filter-field .form-select { width: 100%; }
+.st-audit__filter-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; padding-top: .5rem; }
+.st-audit__filter-footer .btn { margin-inline-start: auto; }
+@media (min-width: 768px) {
+    .st-audit__filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
