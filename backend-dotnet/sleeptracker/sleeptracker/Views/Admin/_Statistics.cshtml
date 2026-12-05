@@ -92,28 +92,7 @@
         {
             <p>@Localizer["A previous period of equal duration is unavailable at the start of the calendar."]</p>
         }
-        @if (results.Comparison is not null && access.HasPeriodStatistics)
-        {
-            <section class="mb-4" data-st-ai-summary aria-labelledby="admin-ai-title">
-                <h3 class="st-admin__h2" id="admin-ai-title">@Localizer["AI summary of this period"]</h3>
-                <p class="st-admin__count">@Localizer["Only statistics available to your roles are sent to the local AI. Verify its interpretation against the figures above."]</p>
-                <form asp-controller="Admin" asp-action="Summary" method="post" data-st-ai-form>
-                    <input type="hidden" name="from" value="@Iso(results.From)" />
-                    <input type="hidden" name="to" value="@Iso(results.To)" />
-                    <input type="hidden" name="period" value="@results.Period" />
-                    <button class="btn btn-st" type="submit" data-st-ai-button hidden>@Localizer["Summarize this period"]</button>
-                    <noscript><p>@Localizer["Enable JavaScript to request an AI summary. The statistics remain available above."]</p></noscript>
-                </form>
-                <p class="st-admin__count mt-2" data-st-ai-status role="status" aria-live="polite"></p>
-                <div data-st-ai-result hidden>
-                    <p class="st-admin__count">@Localizer["Selected period"]: <time>@Iso(results.From)</time> — <time>@Iso(results.To)</time> (UTC)</p>
-                    <p data-st-ai-text></p>
-                    @if (results.Comparison.Metrics.Any(m => !m.CurrentComplete || !m.PreviousComplete))
-                    { <p class="st-admin__count">@Localizer["Some figures are incomplete. Comparisons for those metrics are unavailable."]</p> }
-                    <p class="st-admin__count">@Localizer["AI-generated interpretation, not a verified explanation of the causes."]</p>
-                </div>
-            </section>
-        }
+        <span hidden data-st-ai-selection data-from="@Iso(results.From)" data-to="@Iso(results.To)" data-period="@results.Period"></span>
         <div class="st-admin__card p-3">
             <label class="form-label" for="stats-metric">@Localizer["Chart metric"]</label>
             <select id="stats-metric" class="form-select" data-st-stats-metric>

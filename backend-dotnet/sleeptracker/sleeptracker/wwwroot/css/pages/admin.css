@@ -265,3 +265,11 @@
 
 /* Création de comptes : cases à cocher aux couleurs du système. */
 .st-user-create .form-check-input:checked { background-color: var(--st-brand-strong); border-color: var(--st-brand-strong); }
+
+/* Rapport dans l'espace sous la navigation ; son texte reste lisible sans agrandir toute la colonne. */
+.st-admin-report__body { max-height: 50vh; overflow-y: auto; overflow-wrap: anywhere; padding-inline-end: .5rem; }
+.st-admin-report__body h3 { margin-top: 1.5rem; }
+.st-admin-report__body p { line-height: 1.6; }
+@media (min-width: 992px) {
+    .st-admin__aside { max-height: calc(100dvh - 6.5rem); overflow-y: auto; }
+}

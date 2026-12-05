@@ -50,6 +50,7 @@
                     <a class="st-admin__link" href="~/Dashboard">@Icon("DashboardLink")<span>@Localizer["Switch to user space"]</span></a>
                 }
             </nav>
+            <partial name="_AdminAiReport" />
         </aside>
         <div class="col-12 col-lg-9 st-admin__content">
             @RenderBody()
@@ -83,7 +84,25 @@
     }))</script>
     <script src="~/js/admin-validation.js" asp-append-version="true" defer></script>
     <script type="application/json" id="st-admin-ai-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
-        loading = Localizer["Generating the summary…"].Value,
+        loading = Localizer["Preparing your administrative report…"].Value,
+        changed = Localizer["The period changed. Generate a new report."].Value,
+        assessment = Localizer["Findings"].Value,
+        attention = Localizer["Items to review"].Value,
+        limitations = Localizer["Report limitations"].Value,
+        facts = new Dictionary<string,string> {
+            ["All registered accounts"]=Localizer["Total registered accounts"].Value,
+            ["Suspended accounts"]=Localizer["Suspended accounts"].Value,
+            ["Pending writer applications"]=Localizer["Pending writer applications"].Value,
+            ["All completed reports"]=Localizer["Total completed reports"].Value,
+            ["All purchased credits"]=Localizer["Total purchased credits"].Value,
+            ["Pending articles"]=Localizer["Pending articles"].Value,
+            ["Published articles"]=Localizer["Published articles"].Value,
+            ["Catalog products"]=Localizer["Catalog products"].Value,
+            ["All affiliate clicks"]=Localizer["Lifetime affiliate clicks"].Value },
+        sections = new Dictionary<string,string> {
+            ["accounts"]=Localizer["Accounts and applications"].Value,
+            ["reports"]=Localizer["Reports"].Value, ["credits"]=Localizer["Credits"].Value,
+            ["articles"]=Localizer["Articles"].Value,["equipment"]=Localizer["Equipment"].Value },
         done = Localizer["Summary generated."].Value,
         retry = Localizer["Try again"].Value,
         unavailable = Localizer["The AI is unavailable or its response could not be validated. Try again later."].Value,

@@ -1,10 +1,22 @@
 # Synthèse IA des statistiques admin — #87
 
-Une seule vue d’ensemble s’adapte aux rôles cumulés. Le bouton « Résumer cette période » se trouve sous la comparaison des périodes. Les administrateurs disposant de statistiques temporelles peuvent le demander ; AdminMateriel seul n’a pas de synthèse temporelle, faute d’historique daté des clics affiliés.
+Le panneau « Rapport IA administratif » se trouve sous la navigation latérale de toutes les pages admin. Il fournit un bilan général, un constat et des éléments à examiner pour chaque section autorisée, puis les limites du rapport. Les chiffres de référence sont affichés directement à partir de la réponse du serveur, indépendamment du texte généré.
+
+Sur la vue d’ensemble, le rapport suit la période sélectionnée. Sur les autres pages, il utilise les 30 derniers jours UTC, indiqués avant la génération. Un changement de filtres invalide le rapport affiché. Le panneau reste dans la colonne de navigation sur ordinateur et rejoint le flux normal sur mobile ; le résultat long est défilant au clavier.
+
+| Rôle | Sections du rapport |
+|---|---|
+| SuperAdmin | Comptes, rapports, crédits, articles et matériel |
+| AdminUtilisateur | Comptes et rapports |
+| GestionnaireAdministrateur | Comptes |
+| AdminArticle | Articles |
+| AdminMateriel | Matériel |
+
+Les rôles cumulés réunissent leurs périmètres. AdminMateriel reçoit un bilan du catalogue et des clics cumulés, sans inventer une évolution temporelle des clics.
 
 ## Données et droits
 
-Le serveur recalcule les statistiques à partir du compte connecté et relit ses rôles dans SQL. L’appel à Ollama contient uniquement les bornes des deux périodes et les lignes de comparaison autorisées : libellé technique constant, totaux, état complet/partiel, différence et pourcentage déjà calculés. Ni identifiant de compte, ni courriel, ni titre d’article, ni notes, ni contenu utilisateur. Aucun outil/MCP ni accès SQL pour le modèle.
+Le serveur recalcule les statistiques à partir du compte connecté et relit ses rôles dans SQL. L’appel à Ollama contient uniquement la langue et des énoncés factuels regroupés par section autorisée : totaux observés, différences et pourcentages calculés quand la comparaison est valide, puis les compteurs autorisés des sections : comptes enregistrés/suspendus, candidatures en attente, rapports terminés, crédits achetés, articles en attente/publiés, produits et clics affiliés cumulés. Les dates sont affichées par l’application sans être envoyées au modèle. Les états actuels et les totaux historiques sont distincts des chiffres de période. Pour une comparaison incomplète, le total précédent et les écarts ne sont ni envoyés au modèle ni admis par la validation numérique (sauf si le même nombre figure ailleurs parmi les données autorisées). Ni identifiant de compte, ni courriel, ni titre d’article, ni notes, ni contenu utilisateur. Aucun outil/MCP ni accès SQL pour le modèle.
 
 Les droits sont relus après l’appel : si le périmètre a changé ou si le compte est suspendu, le résultat n’est pas exposé. Les agrégats ne constituent pas un instantané transactionnel global ; une activité concurrente peut faire différer légèrement la synthèse des chiffres chargés précédemment sur la page.
 
@@ -24,7 +36,7 @@ Ollama doit être lancé et le modèle installé. L’interface fonctionne en FR
 
 - POST `/Admin/Summary`, antiforgery, politique admin, absence de cache et deux requêtes par minute par compte.
 - Les seules entrées client sont les dates et le regroupement ; aucun total ni prompt transmis par le navigateur n’est utilisé.
-- Réponse Ollama non diffusée en streaming, JSON strict, 1 200 caractères maximum ; limite de transport existante à 64 Kio, délai et annulation propagée, redirections HTTP désactivées.
+- Réponse Ollama non diffusée en streaming, JSON structuré strict, une section exactement par périmètre autorisé ; limites de 1 000 caractères pour le bilan, 1 400 pour chaque constat, 800 pour chaque piste et 1 200 pour les limites ; limite de transport existante à 64 Kio, délai et annulation propagée, redirections HTTP désactivées.
 - Les chiffres et dates cités doivent être présents dans les agrégats. Le HTML est rejeté et l’interface affiche le texte avec `textContent`.
 - Ce contrôle ne prouve pas le sens des phrases : un chiffre autorisé peut être mal interprété. Le texte reste explicitement une interprétation à vérifier, sans causalité garantie. Les périodes partielles ont aussi un avertissement indépendant du modèle.
 - Un changement de statistiques abandonne la réponse en cours. Les erreurs 422/403/429/503/504 ont un message localisé et une nouvelle tentative ; aucune exception brute n’est exposée.
@@ -40,4 +52,6 @@ Essai local explicite avec de vrais appels à Qwen et des agrégats fictifs :
 SLEEPTRACK_TEST_ADMIN_OLLAMA=1 dotnet test --filter FullyQualifiedName~Ollama_local_produit_une_synthese
 ```
 
-Vérification Chrome sur les pages Razor de test, en FR/EN/ES, à 375 px sombre et 1280 px clair : chargement, erreurs, nouvelle tentative, texte échappé, abandon d’une réponse tardive, absence de débordement et d’erreur JavaScript. Les réponses du navigateur étaient simulées pour exercer ces états ; les appels réels sont couverts séparément par le test Ollama. Aucun ignore impeccable ajouté.
+L’essai Ollama couvre les trois langues et un rapport de cinq sections avec une période partielle et de grands compteurs. Il vérifie le contrat, pas la justesse sémantique de chaque phrase. Qwen peut encore confondre les portées temporelles ou qualifier une tendance sans preuve : les chiffres serveur et l’avertissement restent nécessaires. Aucun ignore impeccable ajouté.
+
+Vérification visuelle du panneau Razor sous la navigation, génération réelle sur les données fictives locales, affichage mobile à 375 px et bureau à 1280 px, clair et sombre. Le rapport complet conserve un défilement interne pour limiter sa hauteur.

@@ -35,13 +35,13 @@ public sealed class AdminSummaryHttpTests(ApiFactory factory) : IClassFixture<Ap
             AdminListContextTests.Fields(await second.GetStringAsync("/Admin")))).StatusCode);
     }
     [Fact]
-    public async Task Materiel_sans_statistiques_ne_peut_pas_generer()
+    public async Task Materiel_peut_demander_un_bilan_de_catalogue()
     {
         var actor=await TestAccounts.CreateAsync(factory,"AdminMateriel");
         using var client=await TestAccounts.LoginAsync(factory,actor);
         var html=await client.GetStringAsync("/Admin");
-        Assert.DoesNotContain("data-st-ai-form",html);
-        Assert.Equal(HttpStatusCode.Forbidden,(await client.PostAsync("/Admin/Summary",AdminListContextTests.Fields(html,
+        Assert.Contains("data-st-ai-form",html);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.PostAsync("/Admin/Summary",AdminListContextTests.Fields(html,
             ("from","2026-01-01"),("to","2026-01-31"),("period","Day")))).StatusCode);
     }
 }

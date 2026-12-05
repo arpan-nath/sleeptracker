@@ -2590,4 +2590,21 @@
   <data name="Your access changed. Reload this page." xml:space="preserve"><value>Vos accès ont changé. Rechargez cette page.</value></data>
   <data name="The selected period is invalid. Update the filters." xml:space="preserve"><value>La période sélectionnée est invalide. Modifiez les filtres.</value></data>
   <data name="Too many requests. Wait one minute before trying again." xml:space="preserve"><value>Trop de demandes. Attendez une minute avant de réessayer.</value></data>
+  <data name="Administrative AI report" xml:space="preserve"><value>Rapport IA administratif</value></data>
+  <data name="A detailed review of your authorized sections and the selected period." xml:space="preserve"><value>Un bilan détaillé de vos sections autorisées et de la période sélectionnée.</value></data>
+  <data name="Generate my report" xml:space="preserve"><value>Générer mon rapport</value></data>
+  <data name="Preparing your administrative report…" xml:space="preserve"><value>Préparation de votre rapport administratif…</value></data>
+  <data name="The period changed. Generate a new report." xml:space="preserve"><value>La période a changé. Générez un nouveau rapport.</value></data>
+  <data name="Findings" xml:space="preserve"><value>Constats</value></data>
+  <data name="Items to review" xml:space="preserve"><value>Points à examiner</value></data>
+  <data name="Report limitations" xml:space="preserve"><value>Limites du rapport</value></data>
+  <data name="Accounts and applications" xml:space="preserve"><value>Comptes et candidatures</value></data>
+  <data name="Total registered accounts" xml:space="preserve"><value>Total des comptes inscrits</value></data>
+  <data name="Total completed reports" xml:space="preserve"><value>Total des rapports terminés</value></data>
+  <data name="Total purchased credits" xml:space="preserve"><value>Total des crédits achetés</value></data>
+  <data name="Pending articles" xml:space="preserve"><value>Articles en attente</value></data>
+  <data name="Published articles" xml:space="preserve"><value>Articles publiés</value></data>
+  <data name="Catalog products" xml:space="preserve"><value>Produits au catalogue</value></data>
+  <data name="Lifetime affiliate clicks" xml:space="preserve"><value>Clics affiliés cumulés</value></data>
+  <data name="Enable JavaScript to request the administrative report." xml:space="preserve"><value>Activez JavaScript pour demander le rapport administratif.</value></data>
 </root>
