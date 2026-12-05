@@ -16,7 +16,7 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         a.Id, a.Title, a.Slug, a.TypeId, a.Summary, a.Body, a.CoverImageUrl, a.PublishedAt,
         a.ArticleTags.OrderBy(t => t.Tag.Name).Select(t => t.Tag.Name).ToList(), a.Status, a.RequiresReview, a.RejectionReason, a.AuthorUserId, a.SubmissionToken);
 
-    public async Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default, string? search = null, string? state = null, int? typeId = null)
+    private IQueryable<Article> Filtered(string? search = null, string? state = null, int? typeId = null)
     {
         var term = (search ?? "").Trim().ToUpperInvariant();
         var query = db.Articles.AsNoTracking();
@@ -29,7 +29,20 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
             query = query.Where(a => a.Status == status);
             if (status == ArticleStatus.Published) query = query.Where(a => a.PublishedAt <= now);
         }
-        return await query.OrderBy(a => a.Title).ThenBy(a => a.Id).Select(Projection).ToListAsync(cancellationToken);
+        return query;
+    }
+
+    public async Task<IReadOnlyList<AdminArticleDto>> GetListAsync(CancellationToken cancellationToken = default, string? search = null, string? state = null, int? typeId = null) =>
+        await Filtered(search, state, typeId).OrderBy(a => a.Title).ThenBy(a => a.Id).Select(Projection).ToListAsync(cancellationToken);
+
+    public async Task<AdminCatalogPage<AdminArticleDto>> GetPageAsync(int page, CancellationToken ct = default, string? search = null, string? state = null, int? typeId = null)
+    {
+        var query = Filtered(search, state, typeId);
+        var total = await query.CountAsync(ct);
+        var pages = Math.Max(1, (int)Math.Ceiling(total / 20d));
+        page = Math.Clamp(page, 1, pages);
+        var items = await query.OrderBy(a => a.Title).ThenBy(a => a.Id).Skip((page - 1) * 20).Take(20).Select(Projection).ToListAsync(ct);
+        return new(items, page, pages, total);
     }
 
     public Task<AdminArticleDto?> GetAsync(int id, CancellationToken cancellationToken = default) =>
@@ -122,10 +135,12 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         if (article is null) return false;
         // Une publication de rédacteur passe exclusivement par l'examen explicite.
         if (article.RequiresReview && (published || article.Status != ArticleStatus.Published)) return false;
-        if ((article.Status == ArticleStatus.Published) == published) return true;
+        var now = time.GetUtcNow().UtcDateTime;
+        // Un article planifié porte déjà Published mais n’est pas encore visible : Publier doit avancer sa date.
+        if (published && article.Status == ArticleStatus.Published && article.PublishedAt <= now) return true;
+        if (!published && article.Status != ArticleStatus.Published) return true;
         article.Status = published ? ArticleStatus.Published : ArticleStatus.Draft;
         article.RejectionReason = null;
-        var now = time.GetUtcNow().UtcDateTime;
         if (!published) article.PublishedAt = null;
         else if (article.PublishedAt is null || article.PublishedAt > now) article.PublishedAt = now;
         AuditTrail.Add(db, actorId, published ? AuditAction.PublishArticle : AuditAction.UnpublishArticle,

@@ -8,6 +8,7 @@ using sleeptracker.Services;
 
 namespace sleeptracker.Controllers;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Policy = AdminAuditAccess.Policy)]
 [Route("Admin/Audit")]
 public sealed class AdminAuditController(IAdminAuditService audit) : Controller

@@ -11,14 +11,28 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
 {
     private static readonly Expression<Func<Equipment, AdminEquipmentDto>> Projection = e => new(
         e.Id, e.Name, e.Description, e.ImageUrl, e.AffiliateUrl, e.CategoryId, e.Category.Name, e.DisplayOrder, e.AffiliateClickCount);
-    public async Task<IReadOnlyList<AdminEquipmentDto>> GetListAsync(CancellationToken ct = default, string? search = null, int? categoryId = null)
+    private IQueryable<Equipment> Filtered(string? search = null, int? categoryId = null)
     {
         var term = (search ?? "").Trim().ToUpperInvariant();
         var query = db.Equipment.AsNoTracking();
         if (term.Length > 0) query = query.Where(e => e.Name.ToUpper().Contains(term));
         if (categoryId.HasValue) query = query.Where(e => e.CategoryId == categoryId);
-        return await query.OrderBy(e => e.DisplayOrder).ThenBy(e => e.Name).ThenBy(e => e.Id).Select(Projection).ToListAsync(ct);
+        return query;
     }
+
+    public async Task<IReadOnlyList<AdminEquipmentDto>> GetListAsync(CancellationToken ct = default, string? search = null, int? categoryId = null) =>
+        await Filtered(search, categoryId).OrderBy(e => e.DisplayOrder).ThenBy(e => e.Name).ThenBy(e => e.Id).Select(Projection).ToListAsync(ct);
+
+    public async Task<AdminCatalogPage<AdminEquipmentDto>> GetPageAsync(int page, CancellationToken ct = default, string? search = null, int? categoryId = null)
+    {
+        var query = Filtered(search, categoryId);
+        var total = await query.CountAsync(ct);
+        var pages = Math.Max(1, (int)Math.Ceiling(total / 20d));
+        page = Math.Clamp(page, 1, pages);
+        var items = await query.OrderBy(e => e.DisplayOrder).ThenBy(e => e.Name).ThenBy(e => e.Id).Skip((page - 1) * 20).Take(20).Select(Projection).ToListAsync(ct);
+        return new(items, page, pages, total);
+    }
+
     public Task<AdminEquipmentDto?> GetAsync(int id, CancellationToken ct = default) =>
         db.Equipment.AsNoTracking().Where(e => e.Id == id).Select(Projection).SingleOrDefaultAsync(ct);
     public async Task<IReadOnlyList<EquipmentCategoryDto>> GetCategoriesAsync(CancellationToken ct = default) =>

@@ -15,13 +15,14 @@ public sealed class AdminArticlesController(IAdminArticleService articles, IWrit
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct, string? search = null, string? state = null, int? typeId = null)
+    public async Task<IActionResult> Index(CancellationToken ct, string? search = null, string? state = null, int? typeId = null, int page = 1)
     {
         search = (search ?? "").Trim();
         if (!ModelState.IsValid || search.Length > 200 || (state is not null && state != "" && state != "Scheduled"
             && !Enum.GetNames<sleeptracker.Enums.ArticleStatus>().Contains(state))) return BadRequest();
-        return View(new AdminArticleListViewModel(await articles.GetListAsync(ct, search, state, typeId),
-            time.GetUtcNow().UtcDateTime, search, state, typeId, await articles.GetTypesAsync(ct)));
+        var result = await articles.GetPageAsync(page, ct, search, state, typeId);
+        return View(new AdminArticleListViewModel(result.Items,
+            time.GetUtcNow().UtcDateTime, search, state, typeId, await articles.GetTypesAsync(ct), result.Page, result.PageCount, result.Total));
     }
 
     [HttpGet("new")]
