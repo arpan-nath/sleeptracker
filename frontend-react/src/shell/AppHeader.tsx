@@ -7,11 +7,12 @@ import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
 import { followLink, type Screen } from '../router'
 import { currentTheme, setTheme, type Theme } from '../theme'
-import { navItems } from './navigation'
+import { navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
 
-export default function AppHeader({ screen }: { screen: Screen }) {
+export default function AppHeader({ screen, publicMode = false }: { screen: Screen; publicMode?: boolean }) {
   const { t } = useI18n()
+  const links = publicMode ? publicNavItems : navItems
   const [theme, setThemeState] = useState<Theme>(currentTheme)
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
@@ -64,7 +65,15 @@ export default function AppHeader({ screen }: { screen: Screen }) {
             <div className="d-none d-sm-flex align-items-center gap-2">
               <Preferences selectId="st-lang-select" theme={theme} onToggleTheme={toggleTheme} />
             </div>
-            <UserMenu />
+            {publicMode ? (
+              <>
+                <a className="btn btn-st-ghost d-none d-md-inline-flex"
+                   href={'/Identity/Account/Login?ReturnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>
+                  {t('Log in')}
+                </a>
+                <a className="btn btn-st" href="/Identity/Account/Register">{t('Sign up')}</a>
+              </>
+            ) : <UserMenu />}
             <button ref={toggler} className="navbar-toggler st-icon-btn" type="button"
                     aria-controls={navId} aria-expanded={menuOpen} aria-label={t('Menu')}
                     onClick={() => setMenuOpen((open) => !open)}>
@@ -74,7 +83,7 @@ export default function AppHeader({ screen }: { screen: Screen }) {
 
           <div className={`collapse navbar-collapse${menuOpen ? ' show' : ''}`} id={navId}>
             <ul className="navbar-nav mx-auto">
-              {navItems.map((item) => {
+              {links.map((item) => {
                 const active = !!item.screens?.includes(screen)
                 return (
                   <li className="nav-item" key={item.key}>

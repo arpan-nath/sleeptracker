@@ -1,6 +1,6 @@
-/* wwwroot/css/pages/equipment.css — matériel pour mieux dormir (Equipment/Index).
+/* wwwroot/css/pages/equipment.css — écran Matériel du client React (/app/equipment).
    Tokens seulement (var(--st-*), var(--bs-*)) : aucune couleur en dur. Mêmes cartes que le tableau de bord.
-   Chargé via @section Styles. */
+   Injecté à l’affichage par src/equipment/common.ts. */
 
 .st-equipment { padding-block: clamp(24px, 4vw, 40px) 48px; }
 

@@ -140,6 +140,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 // Identity (/Identity/Account/Login) ; les pages Razor gardent le cookie. Voir documentation/authentification.md.
 var identityServer = builder.Configuration.GetSection(IdentityServerSettings.SectionName).Get<IdentityServerSettings>()
                      ?? new IdentityServerSettings();
+builder.Services.Configure<IdentityServerSettings>(builder.Configuration.GetSection(IdentityServerSettings.SectionName));
 builder.Services
     .AddIdentityServer(o =>
     {

@@ -15,6 +15,8 @@ Swagger n’est exposé qu’en développement (et dans les tests d’intégrati
 
 ## Authentification
 
+Le catalogue de matériel est une exception publique en lecture seule : les visiteurs peuvent appeler GET /api/equipment comme la page Matériel.
+
 `/api` n'accepte que les **jetons d'accès** (JWT) émis par Duende IdentityServer avec la portée `sleeptrack.api`, obtenus par le client React par authorization code + PKCE (voir [authentification.md](authentification.md)). Le cookie de session des pages Razor ne suffit pas.
 
 - Sans jeton, ou avec un jeton invalide ou expiré : **401** en ProblemDetails.
@@ -28,6 +30,7 @@ Pour essayer l'API dans Swagger, il faut un jeton : le plus simple est de passer
 
 | Méthode et route | Rôle | Succès |
 |---|---|---|
+| GET /api/equipment?categoryIds=1&categoryIds=2&lang=fr | Catalogue public affilié, filtrable par plusieurs catégories ; la réponse ne contient pas l’URL marchande. | 200 |
 | `GET /api/dashboard?period=7` | Tableau de bord sur 7, 30 ou 90 jours (toute autre valeur devient 7 ; `period` de la réponse donne la période utilisée). | 200 |
 | `GET /api/sleep-entries` | Nuits, de la plus récente à la plus ancienne. | 200 |
 | `GET /api/sleep-entries/{id}` | Une nuit. | 200 |

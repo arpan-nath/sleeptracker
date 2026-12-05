@@ -1,6 +1,7 @@
 // src/api/apiFetch.ts — appel commun à l'API (/api) : jeton d'accès, 401, erreurs ProblemDetails par champ.
 // /api n'accepte que les jetons d'accès (issue #45) : src/auth/auth.ts branche le jeton avec setAccessTokenProvider
-// (« Authorization: Bearer ») et la reconnexion avec setUnauthorizedHandler.
+// (« Authorization: Bearer ») et la reconnexion avec setUnauthorizedHandler. publicApiFetch est réservé aux lectures
+// publiques, sans jeton ni cookie.
 
 /** Fournit le jeton d'accès courant, ou null sans jeton (session par cookie). */
 export type AccessTokenProvider = () => Promise<string | null> | string | null
@@ -101,6 +102,20 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     }
     throw new ApiError(response.status, problem)
   }
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}
+
+/** Appelle une lecture publique sans identité de session et sans redirection vers la connexion sur 401. */
+export async function publicApiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  headers.set('Accept', 'application/json')
+  if (!headers.has('Accept-Language') && document.documentElement.lang) {
+    headers.set('Accept-Language', document.documentElement.lang)
+  }
+
+  const response = await fetch(path, { ...init, headers, credentials: 'omit' })
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

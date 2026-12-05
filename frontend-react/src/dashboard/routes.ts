@@ -6,7 +6,7 @@ export const backendRoutes = {
   habits: '/Tracking/Habits',
   reports: '/Reports',
   articles: '/Articles',
-  equipment: '/Equipment',
+  equipmentMerchant: (id: number) => '/Equipment/' + id + '/merchant',
   // Menu du compte et pied de page (issue #86), mêmes liens que _Header.cshtml et _Footer.cshtml
   profile: '/Identity/Account/Manage',
   writerApplication: '/WriterApplications',

@@ -22,5 +22,11 @@ export const navItems: NavItem[] = [
   { key: 'habits', href: appRoutes.habits, label: 'Daily Habits', footerLabel: 'Habits', screens: ['habits'] },
   { key: 'reports', href: backendRoutes.reports, label: 'Reports', footerLabel: 'Reports' },
   { key: 'articles', href: appRoutes.articles, label: 'Articles', footerLabel: 'Articles', screens: ['articles', 'article'] },
-  { key: 'equipment', href: backendRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment' },
+  { key: 'equipment', href: appRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment', screens: ['equipment'] },
+]
+
+/** Navigation exposée aux visiteurs sur les écrans publics du client React. */
+export const publicNavItems: NavItem[] = [
+  { key: 'articles', href: backendRoutes.articles, label: 'Articles', footerLabel: 'Articles' },
+  { key: 'equipment', href: appRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment', screens: ['equipment'] },
 ]

@@ -1,4 +1,5 @@
 // src/App.tsx — coque du client React : en-tête (src/shell/AppHeader.tsx), l'écran courant et le pied de page.
+<<<<<<< HEAD
 // Écrans : tableau de bord (/app/, issue #44), suivi du sommeil (/app/tracking, issue #61) et habitudes (/app/habits, issue #62) ; navigation sans
 <<<<<<< HEAD
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor.
@@ -9,6 +10,10 @@ import SkyBackdrop from './glass/SkyBackdrop'
 import { useScreenEntrance } from './glass/useScreenEntrance'
 =======
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor, liées depuis le menu et le pied de page (issue #86).
+=======
+// Écrans : tableau de bord, suivi du sommeil, habitudes, articles et matériel public ; navigation sans rechargement
+// (src/router.ts). Les pages qui ne sont pas encore migrées restent dans l'app Razor.
+>>>>>>> 3053343 (feature : migre la liste et le détail des matériel vers le client React (#86))
 import { lazy, Suspense, useEffect, useRef } from 'react'
 >>>>>>> 32ed48f (Migration du menu de compte, liens Rapports, Articles, Matériel et pied de page)
 import { useI18n } from './i18n/context'
@@ -25,6 +30,7 @@ const Tracking = lazy(() => import('./tracking/Tracking'))
 const Habits = lazy(() => import('./habits/Habits'))
 const ArticleList = lazy(() => import('./articles/ArticleList'))
 const ArticleDetail = lazy(() => import('./articles/ArticleDetail'))
+const Equipment = lazy(() => import('./equipment/Equipment'))
 
 // title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
 // Les liens du menu sont dans src/shell/navigation.ts.
@@ -33,6 +39,7 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'tracking', title: 'Sleep tracking', heading: 'Sleep tracking' },
   { screen: 'habits', title: 'My habits', heading: 'My habits' },
   { screen: 'articles', title: 'Articles', heading: 'Articles' },
+  { screen: 'equipment', title: 'Equipment for better sleep', heading: 'Equipment for better sleep' },
   // Le titre de l'onglet devient celui de l'article une fois chargé (ArticleDetail)
   { screen: 'article', title: 'Articles', heading: 'Articles' },
 ]
@@ -43,11 +50,12 @@ function ScreenContent({ screen }: { screen: Screen }) {
     case 'habits': return <Habits />
     case 'articles': return <ArticleList />
     case 'article': return <ArticleDetail />
+    case 'equipment': return <Equipment />
     default: return <Dashboard />
   }
 }
 
-export default function App() {
+export default function App({ publicMode = false }: { publicMode?: boolean }) {
   const { t } = useI18n()
   const { pathname } = useLocation()
   const screen = screenOf(pathname)
@@ -76,9 +84,13 @@ export default function App() {
   return (
     <>
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
+<<<<<<< HEAD
       {/* Essai « verre » (option B) : fond photo selon l'heure, commun aux écrans ; .st-glass sur <main> (glass/glass.css) */}
       <SkyBackdrop />
       <AppHeader screen={screen} />
+=======
+      <AppHeader screen={screen} publicMode={publicMode} />
+>>>>>>> 3053343 (feature : migre la liste et le détail des matériel vers le client React (#86))
       {/* Annonce « Chargement… » d'un écran chargé à la demande (remplie par ScreenLoading) */}
       <p id={appStatusId} className="visually-hidden" role="status" />
       <main id="main" className="st-glass" tabIndex={-1} ref={mainRef}>
@@ -89,7 +101,7 @@ export default function App() {
           </Suspense>
         </ScreenLoadError>
       </main>
-      <AppFooter />
+      <AppFooter publicMode={publicMode} />
     </>
   )
 }

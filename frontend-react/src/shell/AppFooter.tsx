@@ -4,10 +4,11 @@
 import { backendRoutes } from '../dashboard/routes'
 import { useI18n } from '../i18n/context'
 import { followLink } from '../router'
-import { navItems } from './navigation'
+import { navItems, publicNavItems } from './navigation'
 
-export default function AppFooter() {
+export default function AppFooter({ publicMode = false }: { publicMode?: boolean }) {
   const { t } = useI18n()
+  const links = publicMode ? publicNavItems : navItems
   return (
     <footer className="st-footer">
       <div className="container-xxl">
@@ -30,7 +31,7 @@ export default function AppFooter() {
           <nav className="col-6 col-lg-3" aria-labelledby="st-footer-nav">
             <h2 className="st-footer__title" id="st-footer-nav">{t('Navigate')}</h2>
             <ul className="list-unstyled st-footer__links">
-              {navItems.map((item) => (
+              {links.map((item) => (
                 <li key={item.key}>
                   <a href={item.href} onClick={item.screens ? (e) => followLink(e, item.href) : undefined}>
                     {t(item.footerLabel)}

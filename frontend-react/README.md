@@ -1,9 +1,11 @@
 # Client React de SleepTrack
 
-Deux écrans en React 19, TypeScript et Vite, avec les mêmes contenus, chiffres et textes que leurs pages Razor (API : voir [documentation/api.md](../documentation/api.md)) :
+Client React 19, TypeScript et Vite, avec des écrans portés depuis Razor (API : voir [documentation/api.md](../documentation/api.md)) :
 
 - le tableau de bord (issue #44), `/app/`, comme `/Dashboard`, à partir de `GET /api/dashboard` ;
 - le suivi du sommeil (issue #61), `/app/tracking`, comme `/Tracking` : saisie, modification et suppression d'une nuit avec `/api/sleep-entries`, aperçu de la durée avec `/api/sleep-entries/duration`.
+
+Le client comprend aussi les écrans Habitudes, Articles et Matériel. Les écrans membres gardent leur connexion OpenID Connect ; Matériel reste public, comme l’ancienne page.
 
 Les autres pages restent dans l'app Razor.
 
@@ -36,26 +38,31 @@ La CI GitLab lance `npm ci`, `npm run lint` et `npm run build` (job `frontend_bu
 
 ## Organisation
 
+L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue passe par GET /api/equipment ; ses filtres multisélection restent dans l’adresse et les clics marchand passent par la route MVC de suivi.
+
 | Fichier | Rôle |
 |---|---|
+| src/equipment/Equipment.tsx | Catalogue public, filtre multisélection partageable et liens marchand suivis. |
 | `src/auth/auth.ts` | Connexion OpenID Connect (`oidc-client-ts`) : authorization code + PKCE, retour sur `/app/callback`, jeton en mémoire seulement. |
 | `src/api/apiFetch.ts` | Appel commun à l'API : `Authorization: Bearer <jeton>`, reconnexion sur 401, `ApiError` avec les erreurs par champ (`fieldErrors`) et leurs codes (`codes`). |
 | `src/api/dashboard.ts` | Contrat de `DashboardDto` et `getDashboard(period)`. |
 | `src/api/sleepEntries.ts` | Contrats de `SleepEntryDto`, `SleepEntryRequest` et `SleepDurationDto` ; liste, création, modification, suppression et aperçu de la durée. |
 | `src/tracking/Tracking.tsx` | Le suivi du sommeil : formulaire (saisie et modification sur place), aperçu de la durée, dernier score, historique, confirmation de suppression. Erreurs de l'API sous chaque champ : 409 sous la date, 400 et 422 sous le champ nommé, avec les messages localisés du serveur. |
-| `src/router.ts` | Navigation entre les deux écrans sans rechargement (`history.pushState`), `?edit=<id>` pour modifier une nuit. |
-| `src/usePageStyles.ts` | Feuille de l'écran affiché seulement (`dashboard.css` ou `tracking.css`), comme `@section Styles` dans Razor : les deux définissent `.st-empty`, `.st-card__title`… |
+| `src/router.ts` | Navigation sans rechargement entre le tableau de bord, le suivi, les habitudes, les articles et Matériel ; conserve les filtres dans l’adresse. |
+| `src/usePageStyles.ts` | Ajoute la feuille de l’écran affiché seulement, comme `@section Styles` dans Razor. |
+| `src/api/equipment.ts` | Contrat et lecture publique du catalogue via `GET /api/equipment`. |
+| `src/equipment/Equipment.tsx` | Catalogue public, filtres multisélection partageables et liens marchand suivis par MVC. |
 | `src/dashboard/Dashboard.tsx` | La page : en-tête et période, indicateurs, dernier score, graphiques, dernières nuits, objectifs, crédits, état vide, chargement et erreur. |
 | `src/dashboard/charts.ts` | Les trois graphiques Chart.js, portés de `wwwroot/js/pages/dashboard.js`. Couleurs lues dans les tokens, reconstruites au changement de thème. |
 | `src/dashboard/useScoreLive.ts` | Hub SignalR `/hubs/score` (jeton dans `?access_token=`) : à chaque `ScoreUpdated`, la page relit ses chiffres auprès du serveur et annonce « Score mis à jour à HH:MM ». |
 | `src/i18n/` | Langue (FR par défaut, EN, ES ; choix gardé dans `localStorage["st-lang"]`), formats (« 7 h 25 », « samedi 21 novembre ») et textes. |
-| `src/App.tsx`, `src/theme.ts` | En-tête réduit (logo, liens « Tableau de bord » et « Sommeil », langue, thème clair / sombre via `data-bs-theme` et `localStorage["st-theme"]`). |
+| `src/App.tsx`, `src/theme.ts`, `src/shell/` | Coque React, navigation membre ou publique, langue et thème clair / sombre via `data-bs-theme` et `localStorage["st-theme"]`. |
 | `src/App.tsx`, `src/ScreenLoadError.tsx` | Chaque écran est chargé à la demande (`React.lazy`, issue #69) : le premier chargement ne contient que la coque, Chart.js n'arrive qu'avec le tableau de bord. Si le fichier d'un écran ne se télécharge pas, un message propose de recharger la page. |
 
 ## Règles suivies
 
 - **Aucun calcul de score ni de moyenne** dans le client : tout vient du serveur.
-- **Styles** : les feuilles de l'app Razor elles-mêmes : `wwwroot/css/variables.css`, `components.css` et `layout.css`, importées par `src/main.tsx`, puis `pages/dashboard.css` ou `pages/tracking.css` selon l'écran (`usePageStyles`). Il n'y a pas de troisième copie des tokens : un changement de token ou du tableau de bord s'applique aux deux. `src/styles/app.css` ne contient que les états de chargement et d'erreur et les liens de l'en-tête, en tokens seulement.
+- **Styles** : les feuilles de l'app Razor elles-mêmes : `wwwroot/css/variables.css`, `components.css` et `layout.css`, importées par `src/main.tsx`, puis la feuille de l'écran affiché (`usePageStyles`). Il n'y a pas de troisième copie des tokens : un changement de token s'applique aux deux clients. `src/styles/app.css` ne contient que les états de chargement et d'erreur et les liens de l'en-tête, en tokens seulement.
 - **Textes** : `src/i18n/messages.ts` reprend les traductions de `Resources/SharedResource.{fr,en,es}.resx`, avec la même clé (le texte anglais). Pour un nouveau texte présent dans l'app Razor, recopier sa traduction depuis les trois `.resx`. Les textes propres au client sont à la fin de chaque langue.
 - **Accessibilité** : un seul `<h1>`, `<main id="main">`, lien d'évitement, tableau de données sous chaque graphique, statut `role="status"` pour les mises à jour en direct, animations des graphiques coupées avec `prefers-reduced-motion`.
 

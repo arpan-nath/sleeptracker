@@ -1,4 +1,4 @@
-// src/i18n/messages.ts — textes du client React (tableau de bord, suivi du sommeil, habitudes) en FR / EN / ES.
+// src/i18n/messages.ts — textes du client React en FR / EN / ES.
 // Clé = texte anglais, comme dans l'app Razor : les traductions viennent de
 // backend-dotnet/sleeptracker/sleeptracker/Resources/SharedResource.{fr,en,es}.resx (mêmes mots partout).
 // Les quelques textes propres au client React (chargement, erreur réseau) sont ajoutés à la fin de chaque langue.
@@ -233,6 +233,19 @@ const fr = {
   "Daily Habits": "Habitudes de vie",
   "Articles": "Articles",
   "Equipment": "Matériel",
+  "Equipment for better sleep": "Matériel pour mieux dormir",
+  "A selection of everyday products for a darker, quieter and more comfortable bedroom.": "Une sélection de produits du quotidien pour une chambre plus sombre, plus calme et plus confortable.",
+  "Affiliate disclosure": "Divulgation d’affiliation",
+  "Affiliate links: SleepTrack may receive a commission if you buy through these links, at no extra cost to you.": "Liens affiliés : SleepTrack peut recevoir une commission si vous achetez par ces liens, sans frais supplémentaires pour vous.",
+  "Does not replace the advice of a health professional.": "Ne remplace pas l’avis d’un professionnel de la santé.",
+  "Category": "Catégorie",
+  "{0} product": "{0} produit",
+  "{0} products": "{0} produits",
+  "No product in this category.": "Aucun produit dans cette catégorie.",
+  "Show all": "Tout afficher",
+  "See at the merchant": "Voir chez le marchand",
+  "(opens in a new tab)": "(nouvel onglet)",
+  "Sign up": "Inscription",
   "Log in": "Connexion",
   // Habitudes de vie (Views/Habits/Index.cshtml, HabitEntryInputModel)
   "One entry per day: caffeine, alcohol, screens, exercise, stress and naps.": "Une entrée par jour : caféine, alcool, écrans, exercice, stress et siestes.",
@@ -350,6 +363,8 @@ const fr = {
   "Related articles": "Articles liés",
   "This article does not exist.": "Cet article n’existe pas.",
   // Articles : états propres au client React
+  "Loading equipment…": "Chargement du matériel…",
+  "The equipment could not be loaded. Check your connection, then try again.": "Le matériel n’a pas pu être chargé. Vérifiez votre connexion, puis réessayez.",
   "Loading articles…": "Chargement des articles…",
   "The articles could not be loaded. Check your connection, then try again.": "Les articles n’ont pas pu être chargés. Vérifiez votre connexion, puis réessayez.",
   "Loading the article…": "Chargement de l’article…",
@@ -589,6 +604,19 @@ const en: Record<MessageKey, string> = {
   "Daily Habits": "Daily Habits",
   "Articles": "Articles",
   "Equipment": "Equipment",
+  "Equipment for better sleep": "Equipment for better sleep",
+  "A selection of everyday products for a darker, quieter and more comfortable bedroom.": "A selection of everyday products for a darker, quieter and more comfortable bedroom.",
+  "Affiliate disclosure": "Affiliate disclosure",
+  "Affiliate links: SleepTrack may receive a commission if you buy through these links, at no extra cost to you.": "Affiliate links: SleepTrack may receive a commission if you buy through these links, at no extra cost to you.",
+  "Does not replace the advice of a health professional.": "Does not replace the advice of a health professional.",
+  "Category": "Category",
+  "{0} product": "{0} product",
+  "{0} products": "{0} products",
+  "No product in this category.": "No product in this category.",
+  "Show all": "Show all",
+  "See at the merchant": "See at the merchant",
+  "(opens in a new tab)": "(opens in a new tab)",
+  "Sign up": "Sign up",
   "Log in": "Log in",
   // Habitudes de vie (Views/Habits/Index.cshtml, HabitEntryInputModel)
   "One entry per day: caffeine, alcohol, screens, exercise, stress and naps.": "One entry per day: caffeine, alcohol, screens, exercise, stress and naps.",
@@ -706,6 +734,8 @@ const en: Record<MessageKey, string> = {
   "Related articles": "Related articles",
   "This article does not exist.": "This article does not exist.",
   // Articles : états propres au client React
+  "Loading equipment…": "Loading equipment…",
+  "The equipment could not be loaded. Check your connection, then try again.": "The equipment could not be loaded. Check your connection, then try again.",
   "Loading articles…": "Loading articles…",
   "The articles could not be loaded. Check your connection, then try again.": "The articles could not be loaded. Check your connection, then try again.",
   "Loading the article…": "Loading the article…",
@@ -943,6 +973,19 @@ const es: Record<MessageKey, string> = {
   "Daily Habits": "Hábitos diarios",
   "Articles": "Artículos",
   "Equipment": "Equipamiento",
+  "Equipment for better sleep": "Material para dormir mejor",
+  "A selection of everyday products for a darker, quieter and more comfortable bedroom.": "Una selección de productos cotidianos para una habitación más oscura, tranquila y cómoda.",
+  "Affiliate disclosure": "Aviso de afiliación",
+  "Affiliate links: SleepTrack may receive a commission if you buy through these links, at no extra cost to you.": "Enlaces de afiliado: SleepTrack puede recibir una comisión si compras a través de estos enlaces, sin coste adicional para ti.",
+  "Does not replace the advice of a health professional.": "No sustituye el consejo de un profesional de la salud.",
+  "Category": "Categoría",
+  "{0} product": "{0} producto",
+  "{0} products": "{0} productos",
+  "No product in this category.": "Ningún producto en esta categoría.",
+  "Show all": "Mostrar todo",
+  "See at the merchant": "Ver en la tienda",
+  "(opens in a new tab)": "(nueva pestaña)",
+  "Sign up": "Registrarse",
   "Log in": "Iniciar sesión",
   // Habitudes de vie (Views/Habits/Index.cshtml, HabitEntryInputModel)
   "One entry per day: caffeine, alcohol, screens, exercise, stress and naps.": "Una entrada por día: cafeína, alcohol, pantallas, ejercicio, estrés y siestas.",
@@ -1060,6 +1103,8 @@ const es: Record<MessageKey, string> = {
   "Related articles": "Artículos relacionados",
   "This article does not exist.": "Este artículo no existe.",
   // Articles : états propres au client React
+  "Loading equipment…": "Cargando el material…",
+  "The equipment could not be loaded. Check your connection, then try again.": "No se pudo cargar el material. Comprueba tu conexión e inténtalo de nuevo.",
   "Loading articles…": "Cargando los artículos…",
   "The articles could not be loaded. Check your connection, then try again.": "No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo.",
   "Loading the article…": "Cargando el artículo…",

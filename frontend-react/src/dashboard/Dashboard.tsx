@@ -13,7 +13,6 @@ import { appRoutes, followLink } from '../router'
 import { usePageStyles } from '../usePageStyles'
 import { buildCharts, setHabitSeriesVisible } from './charts'
 import Experiments from './Experiments'
-import { backendRoutes } from './routes'
 import { useScoreLive } from './useScoreLive'
 
 type State =
@@ -180,7 +179,7 @@ function Empty() {
           <p className="mb-0">{t('Articles to understand sleep and improve your nights.')}</p>
         </li>
         <li className="st-card">
-          <h3 className="st-empty__h3"><a href={backendRoutes.equipment}>{t('Discover the equipment')}</a></h3>
+          <h3 className="st-empty__h3"><a href={appRoutes.equipment}>{t('Discover the equipment')}</a></h3>
           <p className="mb-0">{t('Our selection of products for better sleep.')}</p>
         </li>
       </ul>
