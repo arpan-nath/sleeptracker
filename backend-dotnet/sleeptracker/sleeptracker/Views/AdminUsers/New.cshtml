@@ -32,22 +32,23 @@
                     <label class="form-check-label" for="role-@role">@Localizer[role]</label>
                 </div>
             }
-            </div><p class="st-user-admin__error mb-0" id="error-Roles">@Error("Roles")</p>
+            </div>
+            <p class="st-user-admin__error mb-0" id="error-Roles">@Error("Roles")</p>
         </fieldset>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Email">@Localizer["Email address"]</label>
-            <input class="form-control" asp-for="Email" required maxlength="@RegistrationRules.MaxEmailLength" type="email" autocomplete="off" aria-describedby="error-Email" aria-invalid="@(Error("Email") is not null ? "true" : "false")" />
+            <input class="form-control" asp-for="Email" data-st-required="@Localizer["Enter the account email address."]" required maxlength="@RegistrationRules.MaxEmailLength" type="email" autocomplete="off" aria-describedby="error-Email" aria-invalid="@(Error("Email") is not null ? "true" : "false")" />
             <p class="st-user-admin__error mb-0" id="error-Email">@Error("Email")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Password">@Localizer["Password"]</label>
-            <input class="form-control" asp-for="Password" required minlength="@RegistrationRules.MinPasswordLength" maxlength="@RegistrationRules.MaxPasswordLength" data-st-password-policy type="password" autocomplete="new-password" aria-describedby="password-help error-Password" aria-invalid="@(Error("Password") is not null ? "true" : "false")" />
-            <p class="st-admin__hint" id="password-help">@Localizer["At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol."]</p>
+            <input class="form-control" asp-for="Password" data-st-required="@Localizer["Choose an initial password for this account."]" required minlength="@RegistrationRules.MinPasswordLength" maxlength="@RegistrationRules.MaxPasswordLength" data-st-password-policy type="password" autocomplete="new-password" aria-describedby="password-help error-Password" aria-invalid="@(Error("Password") is not null ? "true" : "false")" />
             <p class="st-user-admin__error mb-0" id="error-Password">@Error("Password")</p>
+            <p class="st-admin__hint" id="password-help">@Localizer["At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol."]</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="ConfirmPassword">@Localizer["Confirm the password"]</label>
-            <input class="form-control" asp-for="ConfirmPassword" required data-st-match="Password" type="password" autocomplete="new-password" aria-describedby="error-ConfirmPassword" aria-invalid="@(Error("ConfirmPassword") is not null ? "true" : "false")" />
+            <input class="form-control" asp-for="ConfirmPassword" data-st-required="@Localizer["Re-enter the same password to confirm it."]" required data-st-match="Password" type="password" autocomplete="new-password" aria-describedby="error-ConfirmPassword" aria-invalid="@(Error("ConfirmPassword") is not null ? "true" : "false")" />
             <p class="st-user-admin__error mb-0" id="error-ConfirmPassword">@Error("ConfirmPassword")</p>
         </div>
         <div class="col-12">
@@ -57,31 +58,34 @@
                 <div class="row g-3">
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="DateOfBirth">@Localizer["Date of birth"]</label>
-            <input class="form-control" asp-for="DateOfBirth" required="@personal" min="1900-01-01" max="@Clock.GetUtcNow().UtcDateTime.AddDays(-1).ToString("yyyy-MM-dd")" type="date" autocomplete="off" aria-describedby="error-DateOfBirth" aria-invalid="@(Error("DateOfBirth") is not null ? "true" : "false")" />
+            <input class="form-control" asp-for="DateOfBirth" data-st-required="@Localizer["Enter the account holder’s date of birth."]" required="@personal" min="1900-01-01" max="@Clock.GetUtcNow().UtcDateTime.AddDays(-1).ToString("yyyy-MM-dd")" type="date" autocomplete="off" aria-describedby="error-DateOfBirth" aria-invalid="@(Error("DateOfBirth") is not null ? "true" : "false")" />
             <p class="st-user-admin__error mb-0" id="error-DateOfBirth">@Error("DateOfBirth")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Timezone">@Localizer["Time zone"]</label>
-            <select class="form-select" asp-for="Timezone" required="@personal" aria-describedby="error-Timezone" aria-invalid="@(Error("Timezone") is not null ? "true" : "false")">
+            <select class="form-select" asp-for="Timezone" data-st-required="@Localizer["Choose a time zone from the list."]" required="@personal" aria-describedby="error-Timezone" aria-invalid="@(Error("Timezone") is not null ? "true" : "false")">
                 @foreach(var zone in TimeZoneCatalog.All) { <option value="@zone.Id">@zone.Label</option> }
-            </select><p class="st-user-admin__error mb-0" id="error-Timezone">@Error("Timezone")</p>
+            </select>
+            <p class="st-user-admin__error mb-0" id="error-Timezone">@Error("Timezone")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="TargetSleepHours">@Localizer["Sleep goal per night"]</label>
-            <select class="form-select" asp-for="TargetSleepHours" required="@personal" aria-describedby="error-TargetSleepHours" aria-invalid="@(Error("TargetSleepHours") is not null ? "true" : "false")">
+            <select class="form-select" asp-for="TargetSleepHours" data-st-required="@Localizer["Choose your sleep goal, between 4 and 12 hours."]" required="@personal" aria-describedby="error-TargetSleepHours" aria-invalid="@(Error("TargetSleepHours") is not null ? "true" : "false")">
                 @for(decimal hours=4;hours<=12;hours+=0.5m) { <option value="@hours.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)">@hours.ToString("0.#")</option> }
-            </select><p class="st-user-admin__error mb-0" id="error-TargetSleepHours">@Error("TargetSleepHours")</p>
+            </select>
+            <p class="st-user-admin__error mb-0" id="error-TargetSleepHours">@Error("TargetSleepHours")</p>
         </div>
         <div class="col-12">
             <label class="form-label" asp-for="Goal">@Localizer["Personal goal"]</label>
-            <textarea class="form-control" asp-for="Goal" required="@personal" maxlength="500" rows="2" aria-describedby="error-Goal" aria-invalid="@(Error("Goal") is not null ? "true" : "false")"></textarea><p class="st-user-admin__error mb-0" id="error-Goal">@Error("Goal")</p>
+            <textarea class="form-control" asp-for="Goal" data-st-required="@Localizer["Describe the account holder’s personal goal."]" required="@personal" maxlength="500" rows="2" aria-describedby="error-Goal" aria-invalid="@(Error("Goal") is not null ? "true" : "false")"></textarea>
+            <p class="st-user-admin__error mb-0" id="error-Goal">@Error("Goal")</p>
         </div>
                 </div>
             </fieldset>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="PreferredLanguage">@Localizer["Language"]</label>
-            <select class="form-select" asp-for="PreferredLanguage" required aria-describedby="error-PreferredLanguage" aria-invalid="@(Error("PreferredLanguage") is not null ? "true" : "false")">
+            <select class="form-select" asp-for="PreferredLanguage" data-st-required="@Localizer["Choose French, English or Spanish."]" required aria-describedby="error-PreferredLanguage" aria-invalid="@(Error("PreferredLanguage") is not null ? "true" : "false")">
                 <option value="fr">Français</option><option value="en">English</option><option value="es">Español</option>
             </select>
             <p class="st-user-admin__error mb-0" id="error-PreferredLanguage">@Error("PreferredLanguage")</p>

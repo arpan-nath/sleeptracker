@@ -26,19 +26,19 @@
         <p class="st-equipment-admin__help">@Localizer["All fields except the image URL are required."]</p>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.Name">@Localizer["Product name"]</label>
-            <input class="form-control" asp-for="Form.Name" maxlength="200" aria-describedby="Name-help Name-error" aria-invalid="@Invalid("Name")" />
-            <p class="st-equipment-admin__help" id="Name-help">@Localizer["Up to 200 characters."]</p>
+            <input class="form-control" asp-for="Form.Name" data-st-required="@Localizer["Enter the product name."]" maxlength="200" aria-describedby="Name-help Name-error" aria-invalid="@Invalid("Name")" />
             <span class="st-equipment-admin__error" id="Name-error" asp-validation-for="Form.Name"></span>
+            <p class="st-equipment-admin__help" id="Name-help">@Localizer["Up to 200 characters."]</p>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.Description">@Localizer["Product description"]</label>
-            <textarea class="form-control" asp-for="Form.Description" rows="5" aria-describedby="Description-help Description-error" aria-invalid="@Invalid("Description")"></textarea>
-            <p class="st-equipment-admin__help" id="Description-help">@Localizer["Describe the product factually, without health claims or promises of better sleep."]</p>
+            <textarea class="form-control" asp-for="Form.Description" data-st-required="@Localizer["Describe the product."]" rows="5" aria-describedby="Description-help Description-error" aria-invalid="@Invalid("Description")"></textarea>
             <span class="st-equipment-admin__error" id="Description-error" asp-validation-for="Form.Description"></span>
+            <p class="st-equipment-admin__help" id="Description-help">@Localizer["Describe the product factually, without health claims or promises of better sleep."]</p>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.CategoryId">@Localizer["Product category"]</label>
-            <select class="form-select" asp-for="Form.CategoryId"  aria-describedby="CategoryId-error" aria-invalid="@Invalid("CategoryId")">
+            <select class="form-select" asp-for="Form.CategoryId" data-st-required="@Localizer["Choose a product category."]"  aria-describedby="CategoryId-error" aria-invalid="@Invalid("CategoryId")">
                 <option value="">@Localizer["Select a category"]</option>
                 @foreach (var category in Model.Categories) { <option value="@category.Id">@Localizer[category.Name]</option> }
             </select>
@@ -46,21 +46,21 @@
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.DisplayOrder">@Localizer["Display order"]</label>
-            <input class="form-control" asp-for="Form.DisplayOrder" type="number" step="1" min="-2147483648" max="2147483647" aria-describedby="DisplayOrder-help DisplayOrder-error" aria-invalid="@Invalid("DisplayOrder")" />
-            <p class="st-equipment-admin__help" id="DisplayOrder-help">@Localizer["Lower numbers appear first. Products with the same order are sorted by name."]</p>
+            <input class="form-control" asp-for="Form.DisplayOrder" data-st-required="@Localizer["Enter a whole number for the display order."]" type="number" step="1" min="-2147483648" max="2147483647" aria-describedby="DisplayOrder-help DisplayOrder-error" aria-invalid="@Invalid("DisplayOrder")" />
             <span class="st-equipment-admin__error" id="DisplayOrder-error" asp-validation-for="Form.DisplayOrder"></span>
+            <p class="st-equipment-admin__help" id="DisplayOrder-help">@Localizer["Lower numbers appear first. Products with the same order are sorted by name."]</p>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.AffiliateUrl">@Localizer["Affiliate link"]</label>
-            <input class="form-control" asp-for="Form.AffiliateUrl" type="url" maxlength="1000" aria-describedby="AffiliateUrl-help AffiliateUrl-error" aria-invalid="@Invalid("AffiliateUrl")" />
-            <p class="st-equipment-admin__help" id="AffiliateUrl-help">@Localizer["Use a full http:// or https:// merchant URL, without a username or password."]</p>
+            <input class="form-control" asp-for="Form.AffiliateUrl" data-st-required="@Localizer["Enter the merchant link starting with http:// or https://."]" type="url" maxlength="1000" aria-describedby="AffiliateUrl-help AffiliateUrl-error" aria-invalid="@Invalid("AffiliateUrl")" />
             <span class="st-equipment-admin__error" id="AffiliateUrl-error" asp-validation-for="Form.AffiliateUrl"></span>
+            <p class="st-equipment-admin__help" id="AffiliateUrl-help">@Localizer["Use a full http:// or https:// merchant URL, without a username or password."]</p>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.ImageUrl">@Localizer["Cover image URL (optional)"]</label>
             <input class="form-control" asp-for="Form.ImageUrl" type="url" maxlength="1000" aria-describedby="ImageUrl-help ImageUrl-error" aria-invalid="@Invalid("ImageUrl")" />
-            <p class="st-equipment-admin__help" id="ImageUrl-help">@Localizer["Use an absolute http:// or https:// image URL."]</p>
             <span class="st-equipment-admin__error" id="ImageUrl-error" asp-validation-for="Form.ImageUrl"></span>
+            <p class="st-equipment-admin__help" id="ImageUrl-help">@Localizer["Use an absolute http:// or https:// image URL."]</p>
         </div>
         <div class="st-equipment-admin__actions">
             <button class="btn btn-st" type="submit">@Localizer["Save changes"]</button>

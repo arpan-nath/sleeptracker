@@ -10,6 +10,28 @@ namespace sleeptracker.Tests.Admin;
 public sealed class AdminFormValidationTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Theory]
+    [InlineData("fr", "Saisissez le titre de l’article.", "Saisissez le nom du produit.", "Saisissez l’adresse courriel du compte.")]
+    [InlineData("en", "Enter an article title.", "Enter the product name.", "Enter the account email address.")]
+    [InlineData("es", "Introduce el título del artículo.", "Introduce el nombre del producto.", "Introduce el correo electrónico de la cuenta.")]
+    public async Task Champs_vides_affichent_une_erreur_precise_sous_le_champ(string language, string article, string equipment, string account)
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var client = await TestAccounts.LoginAsync(factory, actor);
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
+        foreach (var (route, field, expected) in new[] {
+            ("/Admin/Articles/new", "Form.Title", article),
+            ("/Admin/Equipment/new", "Form.Name", equipment),
+            ("/Admin/Users/new", "Email", account) })
+        {
+            var page = await client.GetStringAsync(route);
+            var response = await client.PostAsync(route, AdminListContextTests.Fields(page, (field, ""), ("Roles", "AdminArticle")));
+            Assert.True(response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity);
+            var body = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+            Assert.Matches("<input[^>]*name=\"" + System.Text.RegularExpressions.Regex.Escape(field) + "\"[^>]*>\\s*<(?:span|p)[^>]*>" + System.Text.RegularExpressions.Regex.Escape(expected), body);
+        }
+    }
+
+    [Theory]
     [InlineData("fr")]
     [InlineData("en")]
     [InlineData("es")]

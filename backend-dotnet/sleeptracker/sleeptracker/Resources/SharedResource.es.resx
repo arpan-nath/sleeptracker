@@ -2627,4 +2627,18 @@
   <data name="Enter a value between {0} and {1}." xml:space="preserve"><value>Introduce un valor entre {0} y {1}.</value></data>
   <data name="Field" xml:space="preserve"><value>Campo</value></data>
   <data name="Choose French, English or Spanish." xml:space="preserve"><value>Elige francés, inglés o español.</value></data>
+  <data name="Enter an article title." xml:space="preserve"><value>Introduce el título del artículo.</value></data>
+  <data name="Choose an article type." xml:space="preserve"><value>Elige el tipo de artículo.</value></data>
+  <data name="Write a short summary of the article." xml:space="preserve"><value>Escribe un breve resumen del artículo.</value></data>
+  <data name="Write the article content." xml:space="preserve"><value>Escribe el contenido del artículo.</value></data>
+  <data name="Enter the product name." xml:space="preserve"><value>Introduce el nombre del producto.</value></data>
+  <data name="Describe the product." xml:space="preserve"><value>Añade una descripción del producto.</value></data>
+  <data name="Enter the merchant link starting with http:// or https://." xml:space="preserve"><value>Introduce el enlace del vendedor que empiece por http:// o https://.</value></data>
+  <data name="Choose a product category." xml:space="preserve"><value>Elige la categoría del producto.</value></data>
+  <data name="Enter a whole number for the display order." xml:space="preserve"><value>Introduce un número entero para el orden de visualización.</value></data>
+  <data name="Enter the account email address." xml:space="preserve"><value>Introduce el correo electrónico de la cuenta.</value></data>
+  <data name="Choose an initial password for this account." xml:space="preserve"><value>Elige una contraseña inicial para esta cuenta.</value></data>
+  <data name="Re-enter the same password to confirm it." xml:space="preserve"><value>Vuelve a introducir la misma contraseña para confirmarla.</value></data>
+  <data name="Enter the account holder’s date of birth." xml:space="preserve"><value>Introduce la fecha de nacimiento del titular de la cuenta.</value></data>
+  <data name="Describe the account holder’s personal goal." xml:space="preserve"><value>Describe el objetivo personal del titular de la cuenta.</value></data>
 </root>

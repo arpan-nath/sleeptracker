@@ -19,7 +19,7 @@
         for (const field of fields.filter(field => field.maxLength > 0 && field.type !== 'password')) {
             const counter = document.createElement('p'); counter.className = 'st-admin__hint';
             counter.id = `${field.id}-counter`;
-            field.insertAdjacentElement('afterend',counter);
+            (errorElement(field) || field).insertAdjacentElement('afterend', counter);
             field.setAttribute('aria-describedby', `${field.getAttribute('aria-describedby') || ''} ${counter.id}`.trim());
             counters.set(field,counter);
         }
@@ -41,7 +41,7 @@
             if (serverError?.value === field.value && serverError.message) return serverError.message;
             serverErrors.delete(field);
             if (field.validity.badInput) return field.type === 'date' ? text.date : text.number;
-            if (field.required && !value) return field.dataset.valRequired || text.required;
+            if (field.required && !value) return field.dataset.stRequired || field.dataset.valRequired || text.required;
             if (!value) return '';
             if (field.maxLength >= 0 && value.length > field.maxLength) return format(text.maximum, field.maxLength);
             if (field.minLength > 0 && value.length < field.minLength) return format(text.minimum, field.minLength);

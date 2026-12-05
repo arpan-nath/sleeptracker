@@ -2627,4 +2627,18 @@
   <data name="Enter a value between {0} and {1}." xml:space="preserve"><value>Enter a value between {0} and {1}.</value></data>
   <data name="Field" xml:space="preserve"><value>Field</value></data>
   <data name="Choose French, English or Spanish." xml:space="preserve"><value>Choose French, English or Spanish.</value></data>
+  <data name="Enter an article title." xml:space="preserve"><value>Enter an article title.</value></data>
+  <data name="Choose an article type." xml:space="preserve"><value>Choose an article type.</value></data>
+  <data name="Write a short summary of the article." xml:space="preserve"><value>Write a short summary of the article.</value></data>
+  <data name="Write the article content." xml:space="preserve"><value>Write the article content.</value></data>
+  <data name="Enter the product name." xml:space="preserve"><value>Enter the product name.</value></data>
+  <data name="Describe the product." xml:space="preserve"><value>Describe the product.</value></data>
+  <data name="Enter the merchant link starting with http:// or https://." xml:space="preserve"><value>Enter the merchant link starting with http:// or https://.</value></data>
+  <data name="Choose a product category." xml:space="preserve"><value>Choose a product category.</value></data>
+  <data name="Enter a whole number for the display order." xml:space="preserve"><value>Enter a whole number for the display order.</value></data>
+  <data name="Enter the account email address." xml:space="preserve"><value>Enter the account email address.</value></data>
+  <data name="Choose an initial password for this account." xml:space="preserve"><value>Choose an initial password for this account.</value></data>
+  <data name="Re-enter the same password to confirm it." xml:space="preserve"><value>Re-enter the same password to confirm it.</value></data>
+  <data name="Enter the account holder’s date of birth." xml:space="preserve"><value>Enter the account holder’s date of birth.</value></data>
+  <data name="Describe the account holder’s personal goal." xml:space="preserve"><value>Describe the account holder’s personal goal.</value></data>
 </root>

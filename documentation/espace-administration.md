@@ -167,3 +167,5 @@ Les formulaires de création des comptes, articles et produits partagent une val
 La saisie vérifie aussi le texte sans HTML des articles, les URL HTTP(S), les limites numériques et la politique de mot de passe existante. Les services conservent la validation finale et les contrôles d’autorisation, même sans JavaScript. La langue d’un nouveau compte doit être `fr`, `en` ou `es` ; une valeur inconnue est refusée avec une erreur traduite. Les champs personnels restent désactivés pour un compte exclusivement administratif.
 
 Vérification : tests HTTP des refus d’un corps HTML et d’une langue inconnue dans les trois cultures, sans création de données invalides ; contrôle dans le navigateur du résumé des champs requis et des compteurs.
+
+Les erreurs de création sont placées immédiatement sous chaque champ, avant les compteurs et les conseils. Les champs obligatoires ont un message propre à leur fonction (titre d’article, catégorie de produit, adresse du compte, etc.), traduit en FR/EN/ES côté navigateur et côté serveur. Les rôles non autorisés sont refusés avant de valider les champs du compte.
