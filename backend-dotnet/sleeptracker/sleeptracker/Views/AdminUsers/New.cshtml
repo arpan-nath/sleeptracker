@@ -81,9 +81,10 @@
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="PreferredLanguage">@Localizer["Language"]</label>
-            <select class="form-select" asp-for="PreferredLanguage">
+            <select class="form-select" asp-for="PreferredLanguage" required aria-describedby="error-PreferredLanguage" aria-invalid="@(Error("PreferredLanguage") is not null ? "true" : "false")">
                 <option value="fr">Français</option><option value="en">English</option><option value="es">Español</option>
             </select>
+            <p class="st-user-admin__error mb-0" id="error-PreferredLanguage">@Error("PreferredLanguage")</p>
         </div>
 
     </div>

@@ -159,3 +159,11 @@ Les lignes sont limitées aux indicateurs autorisés par rôle. Les totaux, éca
 Une sélection incluant aujourd’hui est incomplète : ses totaux provisoires sont montrés, mais aucun écart n’est présenté comme une évolution comparable. Pour l’activité et les vues d’articles, la collecte doit avoir commencé au plus tard au début UTC de chaque période. Une période antérieure à toute collecte est indisponible ; une période partiellement collectée garde son total observé avec un avertissement. Aucune évolution n’est calculée sur ces périodes incomplètes.
 
 Les définitions et limites historiques restent celles des indicateurs existants : suppressions de comptes et rapports pouvant modifier les totaux conservés, données de démonstration incluses et signalées, absence de garantie d’instantané transactionnel entre lectures concurrentes.
+
+### Aide à la création et langue de validation (#87)
+
+Les formulaires de création des comptes, articles et produits partagent une validation immédiate localisée en français, anglais et espagnol. Un résumé cliquable des erreurs ramène au champ concerné ; les champs limités en longueur affichent un compteur de caractères. Les erreurs retournées par le serveur restent affichées tant que leur valeur n’a pas changé, notamment pour les doublons.
+
+La saisie vérifie aussi le texte sans HTML des articles, les URL HTTP(S), les limites numériques et la politique de mot de passe existante. Les services conservent la validation finale et les contrôles d’autorisation, même sans JavaScript. La langue d’un nouveau compte doit être `fr`, `en` ou `es` ; une valeur inconnue est refusée avec une erreur traduite. Les champs personnels restent désactivés pour un compte exclusivement administratif.
+
+Vérification : tests HTTP des refus d’un corps HTML et d’une langue inconnue dans les trois cultures, sans création de données invalides ; contrôle dans le navigateur du résumé des champs requis et des compteurs.

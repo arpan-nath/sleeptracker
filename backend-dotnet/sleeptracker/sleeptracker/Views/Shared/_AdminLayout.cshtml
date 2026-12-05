@@ -64,6 +64,11 @@
         error = Localizer["Unable to update results. Submit the form to retry."].Value
     }))</script>
     <script type="application/json" id="st-admin-validation-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        characters = Localizer["{0} / {1} characters"].Value,
+        range = Localizer["Enter a value between {0} and {1}."].Value,
+        plainText = Localizer["Use plain text, headings and lists, without HTML."].Value,
+        rolesLabel = Localizer["Roles"].Value,
+        field = Localizer["Field"].Value,
         summary = Localizer["Check the highlighted fields before continuing."].Value,
         required = Localizer["A value is required."].Value,
         email = Localizer["Enter a valid email address."].Value,

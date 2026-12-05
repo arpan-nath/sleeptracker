@@ -4,15 +4,30 @@
     if (!resource) return;
     const text = JSON.parse(resource.textContent);
     const policy = JSON.parse(document.getElementById('st-admin-password-policy')?.textContent || '{}');
-    const format = (message, value) => message.replace('{0}', String(value));
+    const format = (message, ...values) => values.reduce((result, value, i) => result.replaceAll(`{${i}}`, String(value)), message);
     for (const form of document.querySelectorAll('[data-st-admin-validate]')) {
         const fields = [...form.querySelectorAll('input:not([type=hidden]):not([type=checkbox]), select, textarea')];
         const roles = [...form.querySelectorAll('[data-st-account-role]')];
-        const summary = document.createElement('p');
+        const summary = document.createElement('div');
         summary.className = 'st-admin__hint';
         summary.setAttribute('role', 'alert');
         summary.hidden = true;
         form.prepend(summary);
+        const serverErrors = new Map(fields.filter(field => field.getAttribute('aria-invalid') === 'true')
+            .map(field => [field, { value: field.value, message: errorElement(field)?.textContent.trim() }]));
+        const counters = new Map();
+        for (const field of fields.filter(field => field.maxLength > 0 && field.type !== 'password')) {
+            const counter = document.createElement('p'); counter.className = 'st-admin__hint';
+            counter.id = `${field.id}-counter`;
+            field.insertAdjacentElement('afterend',counter);
+            field.setAttribute('aria-describedby', `${field.getAttribute('aria-describedby') || ''} ${counter.id}`.trim());
+            counters.set(field,counter);
+        }
+        function updateCounter(field) {
+            const counter = counters.get(field);
+            if (counter) { counter.textContent = format(text.characters, field.value.length, field.maxLength); counter.hidden = field.matches(':disabled'); }
+        }
+        fields.forEach(updateCounter);
         const touched = new Set();
         let submitted = false;
         // Les annotations Required sont déjà localisées par MVC.
@@ -22,7 +37,10 @@
         function message(field) {
             if (field.matches(':disabled')) return '';
             const value = field.type === 'password' ? field.value : field.value.trim();
-            if (field.validity.badInput) return text.number;
+            const serverError = serverErrors.get(field);
+            if (serverError?.value === field.value && serverError.message) return serverError.message;
+            serverErrors.delete(field);
+            if (field.validity.badInput) return field.type === 'date' ? text.date : text.number;
             if (field.required && !value) return field.dataset.valRequired || text.required;
             if (!value) return '';
             if (field.maxLength >= 0 && value.length > field.maxLength) return format(text.maximum, field.maxLength);
@@ -34,11 +52,14 @@
                     if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return text.url;
                 } catch { return text.url; }
             }
-            if (field.type === 'number' && (!Number.isInteger(Number(value)) || field.validity.rangeOverflow
-                || field.validity.rangeUnderflow || field.validity.stepMismatch)) return text.number;
+            if (field.type === 'number') {
+                if (field.validity.rangeOverflow || field.validity.rangeUnderflow) return format(text.range, field.min, field.max);
+                if (!Number.isFinite(Number(value)) || field.validity.stepMismatch) return text.number;
+            }
             if (field.type === 'date' && (field.validity.rangeOverflow || field.validity.rangeUnderflow)) return text.date;
             if (field.dataset.stMatch && value !== form.elements.namedItem(field.dataset.stMatch)?.value) return text.mismatch;
             if (field.name === 'Form.Slug' && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(value)) return text.slug;
+            if (field.name === 'Form.Body' && /<\s*[!/?a-zA-Z][^>]*>/.test(value)) return text.plainText;
             if (field.name === 'Form.TagsText' && value.split(/[,\r\n]/).some(tag => tag.trim().length > 100)) return text.tags;
             if (field.hasAttribute('data-st-password-policy')) {
                 if (value.length < policy.length) return format(text.minimum, policy.length);
@@ -68,13 +89,27 @@
             return !invalid;
         }
         function refreshSummary() {
-            const invalid = form.querySelector('[aria-invalid="true"]');
-            summary.hidden = !invalid;
-            summary.textContent = invalid ? text.summary : '';
+            const invalidFields = fields.filter(field => !field.matches(':disabled') && field.getAttribute('aria-invalid') === 'true');
+            const invalidRoles = roles.length > 0 && !roles.some(role => role.checked);
+            summary.hidden = !invalidFields.length && !invalidRoles;
+            summary.replaceChildren();
+            if (summary.hidden) return;
+            const heading = document.createElement('p'); heading.textContent = text.summary;
+            const list = document.createElement('ul');
+            function add(field, label, message) {
+                const item = document.createElement('li'); const link = document.createElement('a');
+                link.href = '#' + encodeURIComponent(field.id); link.textContent = `${label} : ${message}`;
+                link.addEventListener('click', event => { event.preventDefault(); field.focus(); });
+                item.append(link); list.append(item);
+            }
+            if (invalidRoles) add(roles[0], text.rolesLabel, text.roles);
+            for (const field of invalidFields) add(field, field.labels?.[0]?.textContent.trim() || text.field, errorElement(field)?.textContent || text.required);
+            summary.append(heading,list);
         }
         fields.forEach(field => {
             field.addEventListener('blur', () => { touched.add(field); validate(field); if (submitted) refreshSummary(); });
             field.addEventListener('input', () => {
+                updateCounter(field);
                 if (submitted || touched.has(field)) validate(field);
                 if (field.name === 'Password') {
                     const confirmation = form.elements.namedItem('ConfirmPassword');
@@ -88,6 +123,7 @@
             // Le gestionnaire du profil a fini de masquer/désactiver ses champs avant cette vérification.
             queueMicrotask(() => {
                 validateRoles();
+                fields.forEach(updateCounter);
                 fields.filter(field => field.matches(':disabled') || submitted || touched.has(field)).forEach(validate);
                 if (submitted) refreshSummary();
             });
@@ -105,6 +141,6 @@
         });
         // Après un refus serveur (doublon, droit retiré, règle métier), l'erreur reste visible et ciblée.
         const serverError = fields.find(field => field.getAttribute('aria-invalid') === 'true');
-        if (serverError) { submitted = true; refreshSummary(); serverError.focus(); }
+        if (serverError || roles[0]?.closest('fieldset')?.getAttribute('aria-invalid') === 'true') { submitted = true; refreshSummary(); (serverError || roles[0]).focus(); }
     }
 })();

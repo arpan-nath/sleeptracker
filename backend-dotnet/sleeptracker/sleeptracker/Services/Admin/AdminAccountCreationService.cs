@@ -40,6 +40,8 @@ public sealed class AdminAccountCreationService(ApplicationDbContext db, UserMan
                 var c=command.Account with {Email=command.Account.Email?.Trim() ?? "",Goal=command.Account.Goal?.Trim() ?? ""};
                 var now=time.GetUtcNow().UtcDateTime;
                 var errors=RegistrationService.Validate(c,DateOnly.FromDateTime(now),requireConsent:false,requirePersonalProfile:personal);
+                if (c.PreferredLanguage is not ("fr" or "en" or "es"))
+                    return new(null,false,[..errors,new("PreferredLanguage","invalid_language","Choose French, English or Spanish.")]);
                 if(errors.Count>0) return new(null,false,errors);
                 var user=new AppUser {UserName=c.Email,Email=c.Email,DateOfBirth=personal ? c.DateOfBirth : null,Timezone=personal ? c.Timezone : null,
                     TargetSleepHours=personal ? c.TargetSleepHours : null,Goal=personal ? c.Goal : null,Status=AccountStatus.Active,CreatedAt=now,UpdatedAt=now};

@@ -2623,4 +2623,8 @@
   <data name="Download PDF" xml:space="preserve"><value>Download PDF</value></data>
   <data name="Open PDF preview in a new tab" xml:space="preserve"><value>Open PDF preview in a new tab</value></data>
   <data name="This report has expired or was replaced. Refresh the report before exporting it." xml:space="preserve"><value>This report has expired or was replaced. Refresh the report before exporting it.</value></data>
+  <data name="{0} / {1} characters" xml:space="preserve"><value>{0} / {1} characters</value></data>
+  <data name="Enter a value between {0} and {1}." xml:space="preserve"><value>Enter a value between {0} and {1}.</value></data>
+  <data name="Field" xml:space="preserve"><value>Field</value></data>
+  <data name="Choose French, English or Spanish." xml:space="preserve"><value>Choose French, English or Spanish.</value></data>
 </root>
