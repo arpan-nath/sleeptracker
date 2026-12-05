@@ -14,6 +14,10 @@ public sealed class AdminOverviewTests : IDisposable
     private readonly SqliteConnection connection = new("DataSource=:memory:");
     private readonly ApplicationDbContext db;
     private readonly AdminOverviewService service;
+    private sealed class Clock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(2026, 12, 4, 12, 0, 0, TimeSpan.Zero);
+    }
 
     public AdminOverviewTests()
     {
@@ -21,7 +25,7 @@ public sealed class AdminOverviewTests : IDisposable
         db = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseSqlite(connection).Options);
         db.Database.EnsureCreated();
-        service = new(db);
+        service = new(db, new Clock());
     }
 
     [Fact]
@@ -37,7 +41,8 @@ public sealed class AdminOverviewTests : IDisposable
         db.Users.Add(new AppUser { Id = "demo", DateOfBirth = new(2000, 1, 1),
             Goal = "Test", Timezone = "America/Toronto", TargetSleepHours = 8 });
         db.Reports.Add(new Report { UserId = "demo", DateRangeStart = new(2026, 11, 1),
-            DateRangeEnd = new(2026, 11, 7), ScoresJson = "{}", RecommendationsJson = "{}" });
+            DateRangeEnd = new(2026, 11, 7), ScoresJson = "{}", RecommendationsJson = "{}", PdfPath = "termine.pdf" });
+        db.Reports.Add(new Report { UserId = "demo", DateRangeStart = new(2026, 11, 1), DateRangeEnd = new(2026, 11, 7) });
         db.CreditTransactions.AddRange(
             new CreditTransaction { UserId = "demo", Type = CreditTransactionType.Purchase, Amount = 30, Balance = 30, ReferenceId = "achat" },
             new CreditTransaction { UserId = null, Type = CreditTransactionType.Purchase, Amount = 30, Balance = 30, ReferenceId = "anonyme" },
@@ -96,7 +101,9 @@ public sealed class AdminOverviewTests : IDisposable
         }
         db.Articles.AddRange(
             new Article { AuthorUserId = "SuperAdmin", TypeId = 1, Title = "Attente", Slug = "attente", Summary = "s", Body = "b", Status = ArticleStatus.Submitted, RequiresReview = true },
-            new Article { AuthorUserId = "SuperAdmin", TypeId = 1, Title = "Publie", Slug = "publie", Summary = "s", Body = "b", Status = ArticleStatus.Published, PublishedAt = DateTime.UtcNow.AddDays(-1) });
+            new Article { AuthorUserId = "SuperAdmin", TypeId = 1, Title = "Publie", Slug = "publie", Summary = "s", Body = "b", Status = ArticleStatus.Published, PublishedAt = new Clock().GetUtcNow().UtcDateTime },
+            new Article { AuthorUserId = "SuperAdmin", TypeId = 1, Title = "Planifie", Slug = "planifie", Summary = "s", Body = "b", Status = ArticleStatus.Published, PublishedAt = new Clock().GetUtcNow().UtcDateTime.AddSeconds(1) },
+            new Article { AuthorUserId = "SuperAdmin", TypeId = 1, Title = "Sans date", Slug = "sans-date", Summary = "s", Body = "b", Status = ArticleStatus.Published });
         db.WriterApplications.Add(new WriterApplication { UserId = "User", Motivation = "m", Status = WriterApplicationStatus.Pending, SubmittedAt = DateTime.UtcNow });
         db.Equipment.Add(new sleeptracker.Models.Equipment { CategoryId = 1, Name = "Masque nuit", Description = "d", AffiliateUrl = "https://example.com", DisplayOrder = 1 });
         db.AuditLogs.AddRange(

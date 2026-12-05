@@ -5,7 +5,7 @@
 `IAdminOverviewService.GetAsync(CancellationToken)` retourne `AdminOverviewDto` :
 
 - `Registrations` : nombre de comptes actuellement conservés dans la base, tous rôles et statuts confondus. Ce n’est pas un historique des comptes supprimés.
-- `GeneratedReports` : nombre de rapports enregistrés dans la base.
+- `GeneratedReports` : nombre de rapports terminés, avec un `PdfPath` non nul, comme dans les statistiques par période. Les demandes en cours sans PDF sont exclues.
 - `SoldCredits` : somme des montants des transactions `Purchase`, y compris les achats anonymisés après suppression du compte. Les dons et dépenses sont exclus. Les commandes en attente ou annulées ne créent pas de transaction d’achat et ne sont donc pas comptées.
 
 Les totaux couvrent toute la période disponible, sans filtre de dates. Les requêtes sont exécutées successivement ; elles ne constituent pas un instantané transactionnel si des écritures surviennent pendant leur lecture.
@@ -129,3 +129,33 @@ Le jeu est réservé au développement et réexécutable sans doublons. Il n’a
 Le journal d’audit présente la recherche sur une ligne au-dessus des filtres. Son filtre de rôle (dont Rédacteur) porte sur le rôle **actuel** de l’auteur ou du compte concerné ; il ne reconstitue pas les rôles historiques et ne modifie pas les catégories autorisées. Les recherches attendent toujours Rechercher ou Entrée ; le rôle est appliqué immédiatement et conservé dans la pagination.
 
 Les candidatures de rédacteurs disposent d’une recherche par courriel (Rechercher ou Entrée) et d’un filtre immédiat par statut : en attente, acceptée ou refusée. Ces critères sont combinés avant pagination, conservés dans les liens de pages et restent accessibles lorsque le résultat est vide.
+
+## Harmonisation des compteurs — #83
+
+Les totaux de l’accueil et les graphiques utilisent les mêmes définitions : comptes encore conservés (tous statuts et rôles), rapports terminés avec PDF enregistré, crédits issus de transactions Purchase confirmées (y compris anonymisées). Les totaux de l’accueil restent sur toute la base, les graphiques sur les dates sélectionnées ; ils ne doivent coïncider que si la sélection couvre toutes les données. Les données de démonstration restent incluses et signalées.
+
+Le compteur des articles publiés exige aussi une date de publication non nulle et atteinte en UTC, selon TimeProvider, comme le catalogue public. Un article planifié pour plus tard n’est pas encore compté comme publié.
+
+## Statistiques autorisées par rôle — #83
+
+| Rôle | Comptes inscrits et actifs | Rapports terminés | Crédits vendus | Consultations et classement des articles |
+|---|---|---|---|---|
+| SuperAdmin | Oui | Oui | Oui | Oui |
+| AdminUtilisateur | Oui | Oui | Non | Non |
+| GestionnaireAdministrateur | Oui | Non | Non | Non |
+| AdminArticle | Non | Non | Non | Oui |
+| AdminMateriel | Non | Non | Non | Non |
+
+Les rôles se cumulent. AdminMateriel conserve son compteur de catalogue et ses accès opérationnels ; aucune série temporelle de clics affiliés n’est inventée. Les comptes actifs restent définis sur tous les comptes conservés, y compris administratifs, et non comme un sous-ensemble attribué à un administrateur.
+
+Les services publics exigent l’identifiant d’un administrateur actif et relisent ses rôles en base. Les totaux et points non autorisés valent `null` (jamais zéro), les classements interdits sont vides et le navigateur ne reçoit que les séries permises. Les méthodes internes de calcul complet servent aux tests et ne sont plus accessibles par l’interface du service d’accueil. Les contrôleurs ne peuvent plus basculer vers les statistiques complètes lorsqu’un identifiant est absent.
+
+## Comparaison des périodes — #83
+
+La vue d’ensemble compare automatiquement la sélection à la période immédiatement précédente de même nombre de jours inclusifs, indépendamment du regroupement du graphique. Exemple : du 27 au 28 novembre est comparé au 25–26 novembre. Les dates sont affichées en UTC. À la limite inférieure du calendrier, aucune période précédente tronquée n’est créée.
+
+Les lignes sont limitées aux indicateurs autorisés par rôle. Les totaux, écarts absolus et pourcentages sont calculés dans le backend ; les comptes actifs sont distincts sur chaque période entière, jamais additionnés à partir des jours. Un pourcentage est arrondi à une décimale et absent si la valeur précédente est zéro, y compris si les deux totaux sont nuls. L’écart absolu reste disponible lorsque les deux périodes sont complètes.
+
+Une sélection incluant aujourd’hui est incomplète : ses totaux provisoires sont montrés, mais aucun écart n’est présenté comme une évolution comparable. Pour l’activité et les vues d’articles, la collecte doit avoir commencé au plus tard au début UTC de chaque période. Une période antérieure à toute collecte est indisponible ; une période partiellement collectée garde son total observé avec un avertissement. Aucune évolution n’est calculée sur ces périodes incomplètes.
+
+Les définitions et limites historiques restent celles des indicateurs existants : suppressions de comptes et rapports pouvant modifier les totaux conservés, données de démonstration incluses et signalées, absence de garantie d’instantané transactionnel entre lectures concurrentes.

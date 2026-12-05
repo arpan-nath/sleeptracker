@@ -23,12 +23,11 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
             ModelState.AddModelError(error.Field, error.Message);
 
         var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var model = string.IsNullOrEmpty(actorId)
-            ? await overview.GetAsync(cancellationToken)
-            : await overview.GetAsync(actorId, cancellationToken);
+        if (string.IsNullOrEmpty(actorId)) return Forbid();
+        var model = await overview.GetAsync(actorId, cancellationToken);
         if (ModelState.IsValid)
         {
-            var results = await statistics.GetAsync(from, to, period, cancellationToken);
+            var results = await statistics.GetAsync(actorId, from, to, period, cancellationToken);
             return View(model with { Statistics = new(results.From, results.To, results.Period, results) });
         }
 

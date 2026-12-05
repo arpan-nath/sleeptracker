@@ -42,15 +42,18 @@
     </form>
     @if (Model.Results is { } results)
     {
-        var labels = new[] { "Registered accounts", "Completed reports", "Credits sold", "Active accounts", "Article views" };
+        var access = results.Access!;
+        var metrics = new List<(string Label, Func<AdminStatisticsPoint, long?> Value)>();
+        if (access.Accounts) metrics.Add(("Registered accounts", p => p.Registrations));
+        if (access.Reports) metrics.Add(("Completed reports", p => p.Reports));
+        if (access.Credits) metrics.Add(("Credits sold", p => p.Credits));
+        if (access.Accounts) metrics.Add(("Active accounts", p => p.ActivityMeasured ? p.ActiveAccounts : null));
+        if (access.Articles) metrics.Add(("Article views", p => p.ActivityMeasured ? p.ArticleViews : null));
+        var labels = metrics.Select(m => m.Label).ToArray();
         var chart = JsonSerializer.Serialize(new {
             labels = results.Points.Select(p => p.Start.ToString("d", CultureInfo.CurrentCulture)),
             names = labels.Select(k => Localizer[k].Value),
-            series = new object[] {
-                results.Points.Select(p => (long?)p.Registrations), results.Points.Select(p => (long?)p.Reports),
-                results.Points.Select(p => (long?)p.Credits), results.Points.Select(p => p.ActivityMeasured ? (long?)p.ActiveAccounts : null),
-                results.Points.Select(p => p.ActivityMeasured ? (long?)p.ArticleViews : null)
-            }
+            series = metrics.Select(m => results.Points.Select(m.Value))
         });
         <details class="mb-3 st-stats__method"><summary>@Localizer["About these figures"]</summary>
         @if (results.CollectionStartedAt is { } started)
@@ -61,15 +64,46 @@
         <p class="st-admin__count">@Localizer["Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors."]</p>
         <p class="st-admin__count">@Localizer["Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded."]</p>
         </details>
+        <h3 class="st-admin__h2">@Localizer["Comparison with the previous period"]</h3>
+        @if (results.Comparison is { } comparison)
+        {
+            <p class="st-admin__count">@Localizer["Selected: {0} to {1}. Previous: {2} to {3}. Equal duration, UTC.", results.From.ToString("d"), results.To.ToString("d"), comparison.PreviousFrom.ToString("d"), comparison.PreviousTo.ToString("d")]</p>
+            <p class="st-admin__count" id="stats-comparison-help">@Localizer["Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the previous value is zero."]</p>
+            <div class="st-stats__scroll mb-4" role="region" aria-label="@Localizer["Comparison with the previous period"]" aria-describedby="stats-comparison-help" tabindex="0">
+                <table class="st-stats__table">
+                    <caption class="visually-hidden">@Localizer["Comparison with the previous period"]</caption>
+                    <thead><tr><th scope="col">@Localizer["Chart metric"]</th><th scope="col">@Localizer["Selected period"]</th><th scope="col">@Localizer["Previous period"]</th><th scope="col">@Localizer["Difference"]</th><th scope="col">@Localizer["Change (%)"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var row in comparison.Metrics)
+                    {
+                        <tr>
+                            <th scope="row">@Localizer[row.Label]</th>
+                            <td>@(row.Current?.ToString("N0") ?? "—") @if (!row.CurrentComplete) { <span class="st-admin__sub">(@Localizer["Incomplete period"])</span> }</td>
+                            <td>@(row.Previous?.ToString("N0") ?? "—") @if (!row.PreviousComplete) { <span class="st-admin__sub">(@Localizer["Incomplete period"])</span> }</td>
+                            <td>@(row.Difference?.ToString("+#,0;-#,0;0", CultureInfo.CurrentCulture) ?? "—")</td>
+                            <td>@(row.PercentChange is { } percent ? percent.ToString("+0.#;-0.#;0", CultureInfo.CurrentCulture) + " %" : "—")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p>@Localizer["A previous period of equal duration is unavailable at the start of the calendar."]</p>
+        }
         <div class="st-admin__card p-3">
             <label class="form-label" for="stats-metric">@Localizer["Chart metric"]</label>
             <select id="stats-metric" class="form-select" data-st-stats-metric>
                 @for (var i = 0; i < labels.Length; i++) { <option value="@i">@Localizer[labels[i]]</option> }
             </select>
             <div class="st-stats__chart mt-3"><canvas data-st-stats-chart role="img" aria-label="@Localizer["Activity chart. All values are available in the table below."]"></canvas></div>
+            @if (access.Accounts)
+            {
             <p class="st-admin__count">@Localizer["Distinct active accounts in this selection"]:
-                <strong>@(results.Points.Any(p => p.ActivityMeasured) ? results.ActiveAccounts.ToString("N0") : "—")</strong>
+                <strong>@(results.Points.Any(p => p.ActivityMeasured) ? results.ActiveAccounts?.ToString("N0") : "—")</strong>
             </p>
+            }
         </div>
         <details class="mt-3" open>
             <summary>@Localizer["Data table"]</summary>
@@ -80,12 +114,14 @@
                     <tbody>
                         @foreach(var point in results.Points)
                         {
-                            <tr><th scope="row">@point.Start.ToString("d")</th><td>@point.Registrations.ToString("N0")</td><td>@point.Reports.ToString("N0")</td><td>@point.Credits.ToString("N0")</td><td>@(point.ActivityMeasured ? point.ActiveAccounts.ToString("N0") : "—")</td><td>@(point.ActivityMeasured ? point.ArticleViews.ToString("N0") : "—")</td></tr>
+                            <tr><th scope="row">@point.Start.ToString("d")</th>@foreach (var metric in metrics) { <td>@(metric.Value(point)?.ToString("N0") ?? "—")</td> }</tr>
                         }
                     </tbody>
                 </table>
             </div>
         </details>
+        @if (access.Articles)
+        {
         <h3 class="st-admin__h2 mt-4">@Localizer["Most viewed articles in this selection"]</h3>
         @if (results.Articles.Count == 0) { <p>@Localizer["No article views recorded in this selection."]</p> }
         else
@@ -93,6 +129,7 @@
             <ol class="st-stats__articles">
                 @foreach(var article in results.Articles) { <li><span>@(article.Title ?? Localizer["Deleted article"].Value)</span> <strong>@Localizer["{0} views", article.Views.ToString("N0")]</strong></li> }
             </ol>
+        }
         }
         <script type="application/json" id="st-admin-stats-data">@Html.Raw(chart)</script>
     }
