@@ -5,6 +5,8 @@ import '../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/variables.css
 import '../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/components.css'
 import '../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/layout.css'
 import './styles/app.css'
+// Essai « verre » (option B) : propre au client React, avant les feuilles d'écran mais plus précise qu'elles (.st-glass)
+import './glass/glass.css'
 
 import { StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'

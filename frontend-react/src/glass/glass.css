@@ -1,0 +1,216 @@
+/* src/glass/glass.css — essai « verre » du client React (option B : écrans React seulement, l'app Razor ne change pas).
+   Fond photo selon l'heure (SkyBackdrop.tsx), panneau de verre qui le floute, cartes et menu translucides.
+   App.tsx pose .st-glass sur <main> et .st-header--glass sur l'en-tête. Importé par main.tsx, avant les feuilles des écrans
+   (dashboard.css, tracking.css, habits.css) : chaque règle passe par .st-glass pour l'emporter sur elles.
+   Tokens seulement : les transparences sont des color-mix() sur var(--st-*) et var(--bs-*), aucune couleur en dur.
+   Photos et crédits : backend-dotnet/sleeptracker/sleeptracker/wwwroot/img/fonds/ (CREDITS.md). */
+
+/* ---------- Fond photo ---------- */
+/* Photo nette, fixe derrière toute la page */
+.st-sky {
+    position: fixed; inset: 0; z-index: -2;
+    overflow: hidden;
+    background: var(--bs-body-bg);
+}
+.st-sky__layer {
+    position: absolute; inset: 0;
+    background-repeat: no-repeat; background-size: cover;
+    transition: opacity 1s ease-out;
+}
+/* Cadrage : le sujet de chaque photo reste visible sur téléphone (portrait) */
+.st-sky__layer--morning { background-image: url("/img/fonds/matin.webp"); background-position: 62% 50%; }
+.st-sky__layer--afternoon { background-image: url("/img/fonds/apres-midi.webp"); background-position: 30% 50%; }
+.st-sky__layer--night { background-image: url("/img/fonds/nuit.webp"); background-position: 70% 50%; }
+
+/* Panneau de verre (comme la vidéo de référence) : couvre la page en laissant une marge où la photo reste nette,
+   la floute légèrement et la voile. Voile plus fort en haut, où les titres sont posés directement dessus
+   (jusqu'à 360 px : en-tête replié sur téléphone compris). Il suit la hauteur de la page et défile avec elle. */
+body:has(.st-glass) { position: relative; }
+body:has(.st-glass)::before {
+    content: ""; position: absolute; inset: var(--st-pane-inset); z-index: -1;
+    border: 1px solid var(--st-glass-line);
+    border-radius: var(--st-pane-radius);
+    background: linear-gradient(
+        color-mix(in srgb, var(--bs-body-bg) var(--st-sky-veil-top), transparent) 360px,
+        color-mix(in srgb, var(--bs-body-bg) var(--st-sky-veil), transparent) 520px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+/* Le contenu reste à distance du bord du panneau */
+:is(.st-glass .container-xxl, .st-header--glass .st-app-header) { padding-inline: calc(var(--st-pane-inset) + 16px); }
+.st-header--glass { padding-top: var(--st-pane-inset); }
+/* Navigateur sans :has() : pas de panneau, le voile se pose directement sur la photo */
+@supports not selector(:has(*)) {
+    .st-sky::after {
+        content: ""; position: absolute; inset: 0; z-index: 3;
+        background: color-mix(in srgb, var(--bs-body-bg) var(--st-sky-veil-top), transparent);
+    }
+}
+
+/* ---------- Matières du verre ----------
+   Contraste (WCAG AA) vérifié sur les zones les plus sombres et les plus claires des trois photos : le verre garde
+   assez de la carte opaque pour que le texte secondaire reste ≥ 4,5:1. */
+:is(body:has(.st-glass), .st-glass, .st-header--glass) {
+    --st-pane-inset: 12px;
+    --st-pane-radius: 28px;
+    --st-sky-veil-top: 72%;
+    --st-sky-veil: 45%;
+    --st-glass-bg: color-mix(in srgb, var(--st-card-bg) 62%, transparent);
+    --st-glass-soft: color-mix(in srgb, var(--st-soft) 50%, transparent);
+    --st-glass-line: color-mix(in srgb, var(--st-card-bg) 75%, transparent);
+    --st-glass-blur: blur(20px) saturate(150%);
+    --st-card-radius: 20px;
+    /* Sur le verre, le texte « discret » prend la teinte secondaire plus contrastée */
+    --st-subtle: var(--st-muted);
+}
+/* En sombre : verre plus dense (le feu et la lune de la photo de nuit sont très clairs), bordure en fin reflet */
+[data-bs-theme="dark"] :is(body:has(.st-glass), .st-glass, .st-header--glass) {
+    --st-sky-veil-top: 72%;
+    --st-sky-veil: 60%;
+    --st-glass-bg: color-mix(in srgb, var(--st-card-bg) 72%, transparent);
+    --st-glass-soft: color-mix(in srgb, var(--st-soft) 55%, transparent);
+    --st-glass-line: color-mix(in srgb, var(--bs-body-color) 14%, transparent);
+}
+/* Téléphone : marge et arrondi du panneau plus serrés */
+@media (max-width: 575.98px) {
+    :is(body:has(.st-glass), .st-glass, .st-header--glass) { --st-pane-inset: 6px; --st-pane-radius: 20px; }
+}
+/* En sombre, liens de texte dans l'accent de nuit (6,6:1 sur fond nuit) plutôt que la couleur de marque, trop juste
+   sur le verre. Liens de texte seulement : la période, les lignes de nuits et les boutons gardent leurs couleurs. */
+[data-bs-theme="dark"] .st-glass :is(.st-link, .st-empty__h3 a, .st-data summary) { color: var(--st-night-accent); }
+
+/* ---------- Cartes (les trois écrans, et l'échec de chargement d'un écran) ---------- */
+.st-glass :is(.st-card, .st-app-state--error) {
+    background: var(--st-glass-bg);
+    border-color: var(--st-glass-line);
+    -webkit-backdrop-filter: var(--st-glass-blur);
+    backdrop-filter: var(--st-glass-blur);
+}
+/* Surfaces douces dans les cartes : même verre, plus léger.
+   Tableau de bord : lignes de nuits, pavés d'expérience, pastilles. Suivi et habitudes : durée calculée, saisie
+   express, entrée en cours de modification, icône d'état vide. */
+.st-glass :is(.st-night a, .st-exp__cell, .st-exp__item, .st-exp__status:not(:empty), .st-chip,
+              .st-duration, .st-express:not(.st-express--empty, .st-express--prefilled), .st-entry.is-editing, .st-empty__icon) {
+    background: var(--st-glass-soft);
+}
+.st-glass .st-night a:hover { background: color-mix(in srgb, var(--st-brand) 12%, var(--st-glass-soft)); }
+.st-glass .st-exp__cell--diff { background: color-mix(in srgb, var(--st-data) 8%, var(--st-glass-soft)); }
+.st-glass .st-chip--done { background: color-mix(in srgb, var(--st-data) 18%, var(--st-glass-soft)); }
+/* Les tableaux de données gardent le verre de leur carte */
+.st-glass .table { --bs-table-bg: transparent; }
+
+/* ---------- En-têtes des écrans ---------- */
+/* Sous-titres posés sur la photo : couleur du texte principal plutôt que grisée */
+.st-glass :is(.st-dash__sub, .st-track__sub, .st-habits__sub) { color: var(--bs-body-color); font-weight: 500; }
+/* Liens vers les pages voisines (suivi, habitudes) : boutons secondaires en verre */
+.st-glass :is(.st-track__links, .st-habits__links) .btn-st-ghost {
+    --bs-btn-bg: var(--st-glass-bg);
+    border-radius: 999px;
+    white-space: nowrap; /* une pilule sur deux lignes se lit mal : le bouton passe plutôt à la ligne suivante */
+    -webkit-backdrop-filter: var(--st-glass-blur);
+    backdrop-filter: var(--st-glass-blur);
+}
+/* Période du tableau de bord : pilule de verre, la période affichée en pastille pleine (texte et fond inversés) */
+.st-glass .st-period {
+    border-radius: 999px;
+    background: var(--st-glass-bg);
+    border-color: var(--st-glass-line);
+    -webkit-backdrop-filter: var(--st-glass-blur);
+    backdrop-filter: var(--st-glass-blur);
+}
+.st-glass .st-period__link { border-radius: 999px; color: var(--bs-body-color); }
+.st-glass .st-period__link:hover { background: var(--st-glass-soft); }
+.st-glass .st-period__link[aria-current="page"] {
+    background: var(--bs-body-color); color: var(--bs-body-bg);
+    box-shadow: none;
+}
+.st-glass .st-dash__cta { border-radius: 999px; }
+
+/* Textes hors carte (chargement, mention non médicale) : petite pastille de verre pour rester lisibles sur la photo */
+.st-glass :is(p.st-dash__state, p.st-app-state:not(.st-app-state--error), .st-dash__disclaimer, .st-disclaimer) {
+    width: fit-content; max-width: 100%;
+    padding: 6px 14px; border-radius: 999px;
+    background: var(--st-glass-bg);
+    color: var(--bs-body-color);
+    -webkit-backdrop-filter: var(--st-glass-blur);
+    backdrop-filter: var(--st-glass-blur);
+}
+.st-glass :is(.st-dash__disclaimer, .st-disclaimer) { margin-inline: auto; }
+
+/* ---------- Menu (en-tête du client React) ----------
+   Comme la vidéo de référence : plus de barre, trois îlots de verre posés sur la photo (logo, liens en pilule avec
+   l'écran affiché en pastille pleine, langue et thème). L'en-tête de l'app Razor (layout.css) ne change pas. */
+.st-header--glass { background: none; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.st-header--glass :is(.st-brand, .st-app-header__nav, .st-lang .form-select, .st-icon-btn) {
+    background-color: var(--st-glass-bg);
+    border: 1px solid var(--st-glass-line);
+    box-shadow: var(--st-card-shadow);
+    -webkit-backdrop-filter: var(--st-glass-blur);
+    backdrop-filter: var(--st-glass-blur);
+}
+.st-header--glass .st-brand { padding: 4px 18px 4px 4px; border-radius: 999px; }
+.st-header--glass .st-brand__icon { border-radius: 50%; }
+
+.st-header--glass .st-app-header__nav { flex-wrap: nowrap; gap: 2px; padding: 4px; border-radius: 999px; }
+.st-header--glass .st-app-header__nav .nav-link {
+    display: flex; align-items: center;
+    min-height: var(--st-control-h); padding-block: 0; padding-inline: 16px !important; /* !important : layout.css */
+    border-radius: 999px;
+    font-size: .95rem; color: var(--bs-body-color);
+}
+.st-header--glass .st-app-header__nav .nav-link:not(.active):hover { background: var(--st-glass-soft); }
+.st-header--glass .st-app-header__nav .nav-link.active {
+    background: var(--bs-body-color); color: var(--bs-body-bg); font-weight: 600;
+}
+/* Pastille qui glisse d'un écran à l'autre (App.tsx mesure le lien actif : --st-pill-x, --st-pill-w).
+   Sans mesure (data-st-pill absent), le lien actif garde son propre fond ci-dessus. */
+.st-header--glass .st-app-header__nav { position: relative; }
+.st-header--glass .st-app-header__nav .nav-link { position: relative; transition: color .25s ease-out; }
+.st-header--glass .st-app-header__nav[data-st-pill]::before {
+    content: ""; position: absolute; top: 4px; bottom: 4px; left: 0;
+    width: var(--st-pill-w); transform: translateX(var(--st-pill-x));
+    border-radius: 999px; background: var(--bs-body-color);
+}
+.st-header--glass .st-app-header__nav[data-st-pill="ready"]::before {
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), width .35s cubic-bezier(.22, 1, .36, 1);
+}
+.st-header--glass .st-app-header__nav[data-st-pill] .nav-link.active { background: transparent; }
+
+.st-header--glass .st-lang .form-select { border-radius: 999px; }
+.st-header--glass .st-icon-btn { color: var(--bs-body-color); }
+.st-header--glass .st-icon-btn:hover { background-color: var(--st-glass-soft); color: var(--bs-link-color); }
+
+/* Téléphone : la pilule passe sous le logo (app.css) et défile si les libellés dépassent (FR, ES) */
+@media (max-width: 575.98px) {
+    .st-header--glass .st-app-header__nav {
+        margin-top: 4px; padding: 4px;
+        overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    }
+    .st-header--glass .st-app-header__nav::-webkit-scrollbar { display: none; }
+    .st-header--glass .st-app-header__nav .nav-item { flex: 1 0 auto; }
+    .st-header--glass .st-app-header__nav .nav-link { justify-content: center; padding-inline: 14px !important; }
+}
+
+/* ---------- Sans flou ou transparence réduite : cartes opaques, voile plus fort ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :is(body:has(.st-glass), .st-glass, .st-header--glass),
+    [data-bs-theme="dark"] :is(body:has(.st-glass), .st-glass, .st-header--glass) {
+        --st-glass-bg: var(--st-card-bg);
+        --st-glass-soft: var(--st-soft);
+    }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :is(body:has(.st-glass), .st-glass, .st-header--glass),
+    [data-bs-theme="dark"] :is(body:has(.st-glass), .st-glass, .st-header--glass) {
+        --st-sky-veil-top: 80%;
+        --st-sky-veil: 75%;
+        --st-glass-bg: var(--st-card-bg);
+        --st-glass-soft: var(--st-soft);
+        --st-glass-line: var(--bs-border-color);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .st-sky__layer,
+    .st-header--glass .st-app-header__nav .nav-link,
+    .st-header--glass .st-app-header__nav[data-st-pill="ready"]::before { transition: none; }
+}
