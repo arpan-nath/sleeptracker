@@ -10,6 +10,7 @@ namespace sleeptracker.Controllers;
 
 [Authorize(Policy = AdminArticleAccess.Policy)]
 [Route("Admin/Articles")]
+[sleeptracker.Filters.AdminListContext("search", "state", "typeId", "page")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AdminArticlesController(IAdminArticleService articles, IWriterArticleService workflow, TimeProvider time,
     IStringLocalizer<SharedResource> localizer) : Controller

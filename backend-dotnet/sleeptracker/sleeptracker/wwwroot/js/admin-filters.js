@@ -50,6 +50,10 @@
             const nextSearch = next.querySelector('input[type="search"]');
             if (draft && nextSearch) nextSearch.value = draft.value;
             region().replaceWith(next);
+            // Le bouton de création est hors de la région remplacée, mais doit suivre ses filtres.
+            const create = document.querySelector('[data-st-list-create]');
+            const nextCreate = parsed.querySelector('[data-st-list-create]');
+            if (create && nextCreate) create.setAttribute('href', nextCreate.getAttribute('href'));
             document.querySelectorAll('[data-st-filter-fallback]').forEach(button => button.hidden = true);
             document.dispatchEvent(new Event('st:results-updated'));
             const focused = focusedId && document.getElementById(focusedId);

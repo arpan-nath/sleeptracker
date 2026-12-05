@@ -7,13 +7,13 @@
 <partial name="_ArticleReviewContent" model="Model" />
 @if(Model.Status==sleeptracker.Enums.ArticleStatus.Submitted && Model.AuthorUserId != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value) {
 <section class="st-article-admin__panel mt-4" aria-labelledby="decision-title"><h2 class="st-article-admin__heading" id="decision-title">@Localizer["Review article"]</h2>
-<form method="post" asp-action="Review" asp-route-id="@Model.Id" class="mb-4"><input type="hidden" name="submissionToken" value="@Model.SubmissionToken" /><input type="hidden" name="accepted" value="true" /><button class="btn btn-st" type="submit">@Localizer["Approve and publish"]</button></form>
-<form method="post" asp-action="Review" asp-route-id="@Model.Id" novalidate><input type="hidden" name="submissionToken" value="@Model.SubmissionToken" /><input type="hidden" name="accepted" value="false" />
+<form method="post" asp-action="Review" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" class="mb-4"><input type="hidden" name="submissionToken" value="@Model.SubmissionToken" /><input type="hidden" name="accepted" value="true" /><button class="btn btn-st" type="submit">@Localizer["Approve and publish"]</button></form>
+<form method="post" asp-action="Review" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" novalidate><input type="hidden" name="submissionToken" value="@Model.SubmissionToken" /><input type="hidden" name="accepted" value="false" />
 <label class="form-label" for="Reason">@Localizer["Rejection reason"]</label><textarea class="form-control" id="Reason" name="reason" rows="4" maxlength="2000" required aria-describedby="reason-help reason-error" aria-invalid="@(ViewData.ModelState["Reason"]?.Errors.Count>0 ? "true":"false")">@ViewData["Reason"]</textarea>
 <p class="st-article-admin__help" id="reason-help">@Localizer["Give a rejection reason of 1 to 2000 characters."]</p><span class="st-article-admin__error" id="reason-error">@Html.ValidationMessage("Reason")</span>
 <button class="btn btn-st-ghost mt-3" type="submit">@Localizer["Reject article"]</button></form>
 </section>
 }
 @if(Model.Status==sleeptracker.Enums.ArticleStatus.Submitted && Model.AuthorUserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value) { <p class="mt-4">@Localizer["Another administrator must review your article."]</p> }
-<a class="btn btn-st-ghost mt-4" asp-action="Index">@Localizer["Manage articles"]</a>
+<a class="btn btn-st-ghost mt-4" href="@ViewData["AdminListReturnUrl"]">@Localizer["Manage articles"]</a>
 </div>
