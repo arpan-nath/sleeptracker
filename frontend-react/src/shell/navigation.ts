@@ -25,8 +25,12 @@ export const navItems: NavItem[] = [
   { key: 'equipment', href: appRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment', screens: ['equipment'] },
 ]
 
-/** Navigation exposée aux visiteurs sur les écrans publics du client React. */
+/** Menu de Matériel : les liens membres ouvrent leur route pour laisser main.tsx vérifier la connexion. */
 export const publicNavItems: NavItem[] = [
+  { key: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', footerLabel: 'Dashboard' },
+  { key: 'tracking', href: appRoutes.tracking, label: 'Sleep Log', footerLabel: 'Sleep' },
+  { key: 'habits', href: appRoutes.habits, label: 'Daily Habits', footerLabel: 'Habits' },
+  { key: 'reports', href: backendRoutes.reports, label: 'Reports', footerLabel: 'Reports' },
   { key: 'articles', href: backendRoutes.articles, label: 'Articles', footerLabel: 'Articles' },
   { key: 'equipment', href: appRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment', screens: ['equipment'] },
 ]

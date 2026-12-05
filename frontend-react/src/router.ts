@@ -1,6 +1,6 @@
 // src/router.ts — navigation du client React entre ses écrans, sans rechargement (history.pushState).
-// Écrans : tableau de bord (/app/), suivi (/app/tracking), habitudes (/app/habits), articles (/app/articles),
-// matériel public (/app/equipment) et détail d’article (/app/articles/{slug}).
+// Écrans : tableau de bord (/app/), suivi (/app/tracking), habitudes (/app/habits), crédits (/app/credits),
+// articles (/app/articles), matériel public (/app/equipment) et détail d’article (/app/articles/{slug}).
 import { useEffect, useState, type MouseEvent } from 'react'
 
 const base = import.meta.env.BASE_URL // « /app/ »
@@ -22,6 +22,7 @@ export const appRoutes = {
   editNight: (id: number) => `${base}tracking?edit=${id}`,
   habits: `${base}habits`,
   editDay: (id: number) => `${base}habits?edit=${id}`,
+  credits: `${base}credits`,
   articles: articlesUrl(),
   filteredArticles: articlesUrl,
   article: (slug: string) => `${base}articles/${encodeURIComponent(slug)}`,
@@ -34,12 +35,13 @@ function equipmentUrl(categoryIds: number[] = []): string {
   return appRoutes.equipment + (search ? '?' + search : '')
 }
 
-export type Screen = 'dashboard' | 'tracking' | 'habits' | 'articles' | 'article' | 'equipment'
+export type Screen = 'dashboard' | 'tracking' | 'habits' | 'credits' | 'articles' | 'article' | 'equipment'
 
 export function screenOf(pathname: string): Screen {
   const path = pathname.replace(/\/+$/, '')
   if (path === appRoutes.tracking) return 'tracking'
   if (path === appRoutes.habits) return 'habits'
+  if (path === appRoutes.credits) return 'credits'
   if (path === appRoutes.articles) return 'articles'
   if (path === appRoutes.equipment) return 'equipment'
   if (articleSlugOf(path)) return 'article'

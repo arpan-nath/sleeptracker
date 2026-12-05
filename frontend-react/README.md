@@ -5,7 +5,7 @@ Client React 19, TypeScript et Vite, avec des écrans portés depuis Razor (API 
 - le tableau de bord (issue #44), `/app/`, comme `/Dashboard`, à partir de `GET /api/dashboard` ;
 - le suivi du sommeil (issue #61), `/app/tracking`, comme `/Tracking` : saisie, modification et suppression d'une nuit avec `/api/sleep-entries`, aperçu de la durée avec `/api/sleep-entries/duration`.
 
-Le client comprend aussi les écrans Habitudes, Articles et Matériel. Les écrans membres gardent leur connexion OpenID Connect ; Matériel reste public, comme l’ancienne page.
+Le client comprend aussi les écrans Habitudes, Crédits, Articles et Matériel. Les écrans membres gardent leur connexion OpenID Connect ; Matériel reste public, comme l’ancienne page. Depuis Matériel, le menu donne aussi accès au tableau de bord, au suivi, aux habitudes et aux rapports; les pages membres restent protégées par la connexion. La page Crédits charge le solde et l’historique depuis l’API, et le serveur crée les sessions Stripe.
 
 Les autres pages restent dans l'app Razor.
 
@@ -42,13 +42,16 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 | Fichier | Rôle |
 |---|---|
+| `src/api/credits.ts` | Contrats et appels authentifiés du solde, de l’historique et de la création d’une session Stripe. |
+| `src/credits/Credits.tsx` | Crédits : solde, forfaits, lien de parrainage, historique et états de retour du paiement. |
+| `src/credits/common.ts` | Charge la feuille de style partagée de l’ancienne page Crédits Razor. |
 | src/equipment/Equipment.tsx | Catalogue public, filtre multisélection partageable et liens marchand suivis. |
 | `src/auth/auth.ts` | Connexion OpenID Connect (`oidc-client-ts`) : authorization code + PKCE, retour sur `/app/callback`, jeton en mémoire seulement. |
 | `src/api/apiFetch.ts` | Appel commun à l'API : `Authorization: Bearer <jeton>`, reconnexion sur 401, `ApiError` avec les erreurs par champ (`fieldErrors`) et leurs codes (`codes`). |
 | `src/api/dashboard.ts` | Contrat de `DashboardDto` et `getDashboard(period)`. |
 | `src/api/sleepEntries.ts` | Contrats de `SleepEntryDto`, `SleepEntryRequest` et `SleepDurationDto` ; liste, création, modification, suppression et aperçu de la durée. |
 | `src/tracking/Tracking.tsx` | Le suivi du sommeil : formulaire (saisie et modification sur place), aperçu de la durée, dernier score, historique, confirmation de suppression. Erreurs de l'API sous chaque champ : 409 sous la date, 400 et 422 sous le champ nommé, avec les messages localisés du serveur. |
-| `src/router.ts` | Navigation sans rechargement entre le tableau de bord, le suivi, les habitudes, les articles et Matériel ; conserve les filtres dans l’adresse. |
+| `src/router.ts` | Navigation sans rechargement entre le tableau de bord, le suivi, les habitudes, les crédits, les articles et Matériel ; conserve les filtres dans l’adresse. |
 | `src/usePageStyles.ts` | Ajoute la feuille de l’écran affiché seulement, comme `@section Styles` dans Razor. |
 | `src/api/equipment.ts` | Contrat et lecture publique du catalogue via `GET /api/equipment`. |
 | `src/equipment/Equipment.tsx` | Catalogue public, filtres multisélection partageables et liens marchand suivis par MVC. |
@@ -72,5 +75,5 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 ## Hors périmètre
 
-- Liens « Générer un rapport » et « Acheter des crédits » : ils seront ajoutés avec les pages des issues #20 et #36.
+- Lien « Générer un rapport » : reste à ajouter avec la page de l'issue #20.
 - Hébergement de `dist/` en production.

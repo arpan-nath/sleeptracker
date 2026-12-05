@@ -1,5 +1,6 @@
 // src/App.tsx — coque du client React : en-tête (src/shell/AppHeader.tsx), l'écran courant et le pied de page.
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Écrans : tableau de bord (/app/, issue #44), suivi du sommeil (/app/tracking, issue #61) et habitudes (/app/habits, issue #62) ; navigation sans
 <<<<<<< HEAD
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor.
@@ -12,6 +13,9 @@ import { useScreenEntrance } from './glass/useScreenEntrance'
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor, liées depuis le menu et le pied de page (issue #86).
 =======
 // Écrans : tableau de bord, suivi du sommeil, habitudes, articles et matériel public ; navigation sans rechargement
+=======
+// Écrans : tableau de bord, suivi du sommeil, habitudes, crédits, articles et matériel public ; navigation sans rechargement
+>>>>>>> e9c5109 (feature : migre la liste et le détail des crédit vers le client React (#86) et la correction du menu dans la page matériel)
 // (src/router.ts). Les pages qui ne sont pas encore migrées restent dans l'app Razor.
 >>>>>>> 3053343 (feature : migre la liste et le détail des matériel vers le client React (#86))
 import { lazy, Suspense, useEffect, useRef } from 'react'
@@ -28,6 +32,7 @@ import AppHeader from './shell/AppHeader'
 const Dashboard = lazy(() => import('./dashboard/Dashboard'))
 const Tracking = lazy(() => import('./tracking/Tracking'))
 const Habits = lazy(() => import('./habits/Habits'))
+const Credits = lazy(() => import('./credits/Credits'))
 const ArticleList = lazy(() => import('./articles/ArticleList'))
 const ArticleDetail = lazy(() => import('./articles/ArticleDetail'))
 const Equipment = lazy(() => import('./equipment/Equipment'))
@@ -38,6 +43,7 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'dashboard', title: 'Dashboard', heading: 'My dashboard' },
   { screen: 'tracking', title: 'Sleep tracking', heading: 'Sleep tracking' },
   { screen: 'habits', title: 'My habits', heading: 'My habits' },
+  { screen: 'credits', title: 'My credits', heading: 'My credits' },
   { screen: 'articles', title: 'Articles', heading: 'Articles' },
   { screen: 'equipment', title: 'Equipment for better sleep', heading: 'Equipment for better sleep' },
   // Le titre de l'onglet devient celui de l'article une fois chargé (ArticleDetail)
@@ -48,6 +54,7 @@ function ScreenContent({ screen }: { screen: Screen }) {
   switch (screen) {
     case 'tracking': return <Tracking />
     case 'habits': return <Habits />
+    case 'credits': return <Credits />
     case 'articles': return <ArticleList />
     case 'article': return <ArticleDetail />
     case 'equipment': return <Equipment />

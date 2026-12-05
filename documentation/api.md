@@ -1,6 +1,6 @@
 # Web API (`/api`)
 
-L'app expose sous `/api` les nuits, les habitudes et le tableau de bord de l'utilisateur connecté, pour le client React. Les contrôleurs (`Controllers/Api/`) ne contiennent aucun calcul : ils appellent les mêmes services que les pages Razor (`ISleepTrackingService`, `IHabitService`, `IDashboardService`) et traduisent leurs résultats en codes HTTP.
+L'app expose sous `/api` les nuits, les habitudes, les crédits et le tableau de bord de l'utilisateur connecté, pour le client React. Les contrôleurs (`Controllers/Api/`) ne contiennent aucun calcul : ils appellent les mêmes services que les pages Razor (`ISleepTrackingService`, `IHabitService`, `ICreditService`, `IDashboardService`) et traduisent leurs résultats en codes HTTP.
 
 ## Documentation interactive (Swagger)
 
@@ -32,6 +32,8 @@ Pour essayer l'API dans Swagger, il faut un jeton : le plus simple est de passer
 |---|---|---|
 | GET /api/equipment?categoryIds=1&categoryIds=2&lang=fr | Catalogue public affilié, filtrable par plusieurs catégories ; la réponse ne contient pas l’URL marchande. | 200 |
 | `GET /api/dashboard?period=7` | Tableau de bord sur 7, 30 ou 90 jours (toute autre valeur devient 7 ; `period` de la réponse donne la période utilisée). | 200 |
+| `GET /api/credits` | Solde, forfaits disponibles, historique et lien de parrainage de l'utilisateur connecté. | 200 |
+| `POST /api/credits/checkout` | Crée une session Checkout Stripe pour un forfait disponible ; le corps JSON contient `packageId`. Les crédits restent attribués par le webhook Stripe confirmé. | 200, 404 ou 503 |
 | `GET /api/sleep-entries` | Nuits, de la plus récente à la plus ancienne. | 200 |
 | `GET /api/sleep-entries/{id}` | Une nuit. | 200 |
 | `POST /api/sleep-entries` | Enregistre une nuit (une par date de réveil). | 201 + `Location` |
@@ -61,6 +63,12 @@ Exemple de corps pour une nuit :
 }
 ```
 
+Exemple de corps pour créer une session de paiement :
+
+```json
+{ "packageId": 1 }
+```
+
 ## Erreurs
 
 Toutes les erreurs sont au format ProblemDetails (RFC 9457, `application/problem+json`). Les messages sont localisés selon la culture de la requête (cookie de langue de l'app, sinon `Accept-Language`) : français par défaut, anglais ou espagnol.
@@ -70,10 +78,11 @@ Toutes les erreurs sont au format ProblemDetails (RFC 9457, `application/problem
 | 400 | JSON illisible, valeur non convertible (ex. `"date": "demain"`) ou champ obligatoire absent. | `errors` : messages par champ. |
 | 401 | Pas de jeton, ou jeton invalide ou expiré. | — |
 | 403 | Jeton sans la portée `sleeptrack.api`. | — |
-| 404 | Entrée inexistante ou appartenant à un autre utilisateur. | `title` |
+| 404 | Entrée inexistante, appartenant à un autre utilisateur, ou forfait de crédits indisponible. | `title` |
 | 409 | Une autre entrée existe déjà pour cette date. | `title` |
 | 415 | Corps qui n'est pas du JSON. | — |
 | 422 | Requête bien formée, mais refusée par les règles métier (date future, valeur hors bornes, durée de sommeil impossible). | `errors` : messages localisés par champ ; `codes` : codes stables par champ. |
+| 503 | Le paiement ne peut pas être ouvert en raison d'une configuration ou d'une indisponibilité de Stripe. | `title` |
 
 Exemple de 422 :
 
