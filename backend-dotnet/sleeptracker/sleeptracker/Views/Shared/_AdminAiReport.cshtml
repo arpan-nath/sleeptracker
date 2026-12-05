@@ -19,6 +19,7 @@
         <button class="btn btn-st w-100" type="submit" data-st-ai-button hidden>@Localizer["Generate my report"]</button>
         <noscript><p>@Localizer["Enable JavaScript to request the administrative report."]</p></noscript>
     </form>
+    <button class="btn btn-st-ghost w-100 mt-2" type="button" data-st-ai-expand aria-haspopup="dialog" aria-controls="admin-ai-reader" hidden>@Localizer["Expand report"]</button>
     <p class="st-admin__count mt-2" data-st-ai-status role="status" aria-live="polite"></p>
     <div class="st-admin-report__body" data-st-ai-result hidden tabindex="0" role="region" aria-label="@Localizer["Administrative AI report"]">
         <p class="st-admin__count" data-st-ai-partial hidden>@Localizer["Some figures are incomplete. Comparisons for those metrics are unavailable."]</p>
@@ -31,3 +32,15 @@
         <p class="st-admin__count">@Localizer["AI-generated interpretation, not a verified explanation of the causes."]</p>
     </div>
 </section>
+
+<div class="modal st-admin-report-modal" id="admin-ai-reader" tabindex="-1" aria-labelledby="admin-ai-reader-title" aria-hidden="true" data-st-ai-modal>
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header gap-3">
+                <h2 class="modal-title st-admin__h2" id="admin-ai-reader-title">@Localizer["Administrative AI report"]</h2>
+                <button type="button" class="btn btn-st-ghost flex-shrink-0" data-bs-dismiss="modal">@Localizer["Close report"]</button>
+            </div>
+            <div class="modal-body" data-st-ai-modal-body></div>
+        </div>
+    </div>
+</div>

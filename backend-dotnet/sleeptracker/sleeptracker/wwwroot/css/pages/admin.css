@@ -273,3 +273,10 @@
 @media (min-width: 992px) {
     .st-admin__aside { max-height: calc(100dvh - 6.5rem); overflow-y: auto; }
 }
+
+/* Lecture longue : une seule zone défilante, indépendante de la colonne admin. */
+.st-admin-report-modal .modal-content { background: var(--st-card-bg); color: var(--bs-body-color); }
+.st-admin-report-modal .modal-body { padding: var(--st-card-pad); overflow-wrap: anywhere; }
+.st-admin-report-modal .modal-body > div { max-width: 72ch; margin-inline: auto; }
+.st-admin-report-modal .modal-body h3 { margin-top: 1.5rem; }
+.st-admin-report-modal .modal-body p { line-height: 1.6; }

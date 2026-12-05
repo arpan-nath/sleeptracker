@@ -8,6 +8,32 @@
     const button = panel.querySelector('[data-st-ai-button]');
     const status = panel.querySelector('[data-st-ai-status]');
     const result = panel.querySelector('[data-st-ai-result]');
+    const expand = panel.querySelector('[data-st-ai-expand]');
+    const reader = document.querySelector('[data-st-ai-modal]');
+    const readerBody = reader.querySelector('[data-st-ai-modal-body]');
+    // Sortir du conteneur latéral sticky pour éviter son découpage et son contexte d’empilement.
+    document.body.append(reader);
+    const modal = window.bootstrap?.Modal ? new bootstrap.Modal(reader) : null;
+    expand.addEventListener('click', () => {
+        if (!modal || result.hidden) return;
+        const dates = document.createElement('p'); dates.className = 'st-admin__count';
+        dates.textContent = panel.querySelector('[data-st-ai-dates]').textContent;
+        const copy = result.cloneNode(true);
+        copy.classList.remove('st-admin-report__body');
+        copy.removeAttribute('tabindex');
+        const content = document.createElement('div');
+        content.append(dates, copy);
+        readerBody.replaceChildren(content);
+        modal.show(expand);
+    });
+    reader.addEventListener('hidden.bs.modal', () => {
+        readerBody.replaceChildren();
+        if (!expand.hidden) expand.focus();
+    });
+    function hideReport() {
+        modal?.hide(); readerBody.replaceChildren();
+        result.hidden = true; expand.hidden = true;
+    }
     let pending;
     button.hidden = false;
     function synchronize() {
@@ -56,11 +82,11 @@
         form.elements.namedItem('from').value = data.data.from;
         form.elements.namedItem('to').value = data.data.to;
         form.elements.namedItem('period').value = data.period;
-        result.hidden = false; button.textContent = text.refresh;
+        result.hidden = false; expand.hidden = !modal; button.textContent = text.refresh;
     }
     async function restore() {
         pending?.abort(); const request = new AbortController(); pending = request;
-        button.disabled = true; result.hidden = true;
+        button.disabled = true; hideReport();
         const url = new URL(panel.dataset.latestUrl, location.origin);
         const selection = document.querySelector('[data-st-ai-selection]');
         if (selection) for (const key of ['from','to','period']) url.searchParams.set(key, selection.dataset[key]);
@@ -86,14 +112,14 @@
     window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
     document.addEventListener('st:results-updated', () => {
         pending?.abort(); pending = null;
-        button.disabled = false; panel.removeAttribute('aria-busy'); result.hidden = true;
+        button.disabled = false; panel.removeAttribute('aria-busy'); hideReport();
         synchronize(); status.textContent = text.changed;
     });
     form.addEventListener('submit', async event => {
         event.preventDefault();
         if (button.disabled) return;
         pending?.abort(); const request = new AbortController(); pending = request;
-        button.disabled = true; panel.setAttribute('aria-busy', 'true'); result.hidden = true;
+        button.disabled = true; panel.setAttribute('aria-busy', 'true'); hideReport();
         status.textContent = text.loading;
         try {
             const response = await fetch(form.action, { method: 'POST', body: new FormData(form),

@@ -65,3 +65,7 @@ Le serveur conserve au plus 200 derniers rapports en mémoire, un par compte et 
 ## Passer du constat à la liste
 
 Chaque section propose les liens correspondant à ses compteurs autorisés non nuls : candidatures en attente, comptes suspendus, articles soumis/publiés et catalogue matériel. Les liens utilisent les filtres des pages existantes. Leurs destinations viennent de Razor, jamais de Qwen. Ils ouvrent uniquement des listes ; toute décision et toute modification restent manuelles et soumises aux autorisations des contrôleurs.
+
+## Lecture agrandie
+
+Après génération ou restauration, « Agrandir le rapport » ouvre le même contenu dans une fenêtre de lecture large, plein écran sur petit mobile. Les dates, les limites et les liens restent disponibles sans nouvel appel à Ollama. Le bouton de fermeture et Échap ramènent le focus sur le bouton d’ouverture. Un changement de période ou une actualisation ferme et vide cette copie pour éviter un rapport périmé dans la fenêtre.

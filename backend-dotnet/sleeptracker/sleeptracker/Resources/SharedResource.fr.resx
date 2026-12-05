@@ -2616,4 +2616,6 @@
   <data name="Review submitted articles" xml:space="preserve"><value>Examiner les articles soumis</value></data>
   <data name="View published articles" xml:space="preserve"><value>Voir les articles publiés</value></data>
   <data name="View the equipment catalog" xml:space="preserve"><value>Voir le catalogue matériel</value></data>
+  <data name="Expand report" xml:space="preserve"><value>Agrandir le rapport</value></data>
+  <data name="Close report" xml:space="preserve"><value>Fermer le rapport</value></data>
 </root>
