@@ -32,7 +32,7 @@ export default function AppFooter() {
             <ul className="list-unstyled st-footer__links">
               {navItems.map((item) => (
                 <li key={item.key}>
-                  <a href={item.href} onClick={item.screen ? (e) => followLink(e, item.href) : undefined}>
+                  <a href={item.href} onClick={item.screens ? (e) => followLink(e, item.href) : undefined}>
                     {t(item.footerLabel)}
                   </a>
                 </li>

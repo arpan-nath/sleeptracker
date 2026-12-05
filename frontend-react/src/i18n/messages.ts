@@ -333,7 +333,30 @@ const fr = {
   "Privacy": "Confidentialité",
   "Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.": "Suivez vos habitudes de sommeil, améliorez votre qualité de vie. Rejoignez notre communauté de dormeurs avertis.",
   "All rights reserved.": "Tous droits réservés.",
-  "Made with care for sleepers around the world": "Pensé avec soin pour les dormeurs du monde entier"
+  "Made with care for sleepers around the world": "Pensé avec soin pour les dormeurs du monde entier",
+  // Articles (issue #86), mêmes textes que Views/Articles
+  "Practical guidance to understand sleep and improve your nights.": "Des repères pour comprendre le sommeil et améliorer vos nuits.",
+  "Type": "Type",
+  "All": "Tous",
+  "Tag": "Tag",
+  "All tags": "Tous les tags",
+  "Clear filters": "Effacer les filtres",
+  "{0} article": "{0} article",
+  "{0} articles": "{0} articles",
+  "No article for this filter.": "Aucun article pour ce filtre.",
+  "Breadcrumb": "Fil d’Ariane",
+  "Tags": "Tags",
+  "General information, not medical advice.": "Information générale, pas un avis médical.",
+  "Related articles": "Articles liés",
+  "This article does not exist.": "Cet article n’existe pas.",
+  // Articles : états propres au client React
+  "Loading articles…": "Chargement des articles…",
+  "The articles could not be loaded. Check your connection, then try again.": "Les articles n’ont pas pu être chargés. Vérifiez votre connexion, puis réessayez.",
+  "Loading the article…": "Chargement de l’article…",
+  "This article could not be loaded. Check your connection, then try again.": "Cet article n’a pas pu être chargé. Vérifiez votre connexion, puis réessayez.",
+  "Article not found": "Article introuvable",
+  "It may have been unpublished or its address may have changed.": "Il a peut-être été dépublié, ou son adresse a changé.",
+  "Back to articles": "Retour aux articles"
 } as const
 
 export type MessageKey = keyof typeof fr
@@ -666,7 +689,30 @@ const en: Record<MessageKey, string> = {
   "Privacy": "Privacy",
   "Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.": "Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.",
   "All rights reserved.": "All rights reserved.",
-  "Made with care for sleepers around the world": "Made with care for sleepers around the world"
+  "Made with care for sleepers around the world": "Made with care for sleepers around the world",
+  // Articles (issue #86), mêmes textes que Views/Articles
+  "Practical guidance to understand sleep and improve your nights.": "Practical guidance to understand sleep and improve your nights.",
+  "Type": "Type",
+  "All": "All",
+  "Tag": "Tag",
+  "All tags": "All tags",
+  "Clear filters": "Clear filters",
+  "{0} article": "{0} article",
+  "{0} articles": "{0} articles",
+  "No article for this filter.": "No article for this filter.",
+  "Breadcrumb": "Breadcrumb",
+  "Tags": "Tags",
+  "General information, not medical advice.": "General information, not medical advice.",
+  "Related articles": "Related articles",
+  "This article does not exist.": "This article does not exist.",
+  // Articles : états propres au client React
+  "Loading articles…": "Loading articles…",
+  "The articles could not be loaded. Check your connection, then try again.": "The articles could not be loaded. Check your connection, then try again.",
+  "Loading the article…": "Loading the article…",
+  "This article could not be loaded. Check your connection, then try again.": "This article could not be loaded. Check your connection, then try again.",
+  "Article not found": "Article not found",
+  "It may have been unpublished or its address may have changed.": "It may have been unpublished or its address may have changed.",
+  "Back to articles": "Back to articles"
 }
 
 const es: Record<MessageKey, string> = {
@@ -997,7 +1043,30 @@ const es: Record<MessageKey, string> = {
   "Privacy": "Privacidad",
   "Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.": "Sigue tus hábitos de sueño y mejora tu calidad de vida. Únete a nuestra comunidad de personas que duermen mejor.",
   "All rights reserved.": "Todos los derechos reservados.",
-  "Made with care for sleepers around the world": "Hecho con cariño para quienes duermen en todo el mundo"
+  "Made with care for sleepers around the world": "Hecho con cariño para quienes duermen en todo el mundo",
+  // Articles (issue #86), mêmes textes que Views/Articles
+  "Practical guidance to understand sleep and improve your nights.": "Pautas para entender el sueño y mejorar tus noches.",
+  "Type": "Tipo",
+  "All": "Todos",
+  "Tag": "Etiqueta",
+  "All tags": "Todas las etiquetas",
+  "Clear filters": "Borrar los filtros",
+  "{0} article": "{0} artículo",
+  "{0} articles": "{0} artículos",
+  "No article for this filter.": "Ningún artículo para este filtro.",
+  "Breadcrumb": "Ruta de navegación",
+  "Tags": "Etiquetas",
+  "General information, not medical advice.": "Información general, no es un consejo médico.",
+  "Related articles": "Artículos relacionados",
+  "This article does not exist.": "Este artículo no existe.",
+  // Articles : états propres au client React
+  "Loading articles…": "Cargando los artículos…",
+  "The articles could not be loaded. Check your connection, then try again.": "No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo.",
+  "Loading the article…": "Cargando el artículo…",
+  "This article could not be loaded. Check your connection, then try again.": "No se pudo cargar este artículo. Comprueba tu conexión e inténtalo de nuevo.",
+  "Article not found": "Artículo no encontrado",
+  "It may have been unpublished or its address may have changed.": "Puede que se haya despublicado o que su dirección haya cambiado.",
+  "Back to articles": "Volver a los artículos"
 }
 
 export const messages: Record<Language, Record<MessageKey, string>> = { fr, en, es }

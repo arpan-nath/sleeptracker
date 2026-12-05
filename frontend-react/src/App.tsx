@@ -23,6 +23,8 @@ import AppHeader from './shell/AppHeader'
 const Dashboard = lazy(() => import('./dashboard/Dashboard'))
 const Tracking = lazy(() => import('./tracking/Tracking'))
 const Habits = lazy(() => import('./habits/Habits'))
+const ArticleList = lazy(() => import('./articles/ArticleList'))
+const ArticleDetail = lazy(() => import('./articles/ArticleDetail'))
 
 // title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
 // Les liens du menu sont dans src/shell/navigation.ts.
@@ -30,26 +32,42 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'dashboard', title: 'Dashboard', heading: 'My dashboard' },
   { screen: 'tracking', title: 'Sleep tracking', heading: 'Sleep tracking' },
   { screen: 'habits', title: 'My habits', heading: 'My habits' },
+  { screen: 'articles', title: 'Articles', heading: 'Articles' },
+  // Le titre de l'onglet devient celui de l'article une fois chargé (ArticleDetail)
+  { screen: 'article', title: 'Articles', heading: 'Articles' },
 ]
+
+function ScreenContent({ screen }: { screen: Screen }) {
+  switch (screen) {
+    case 'tracking': return <Tracking />
+    case 'habits': return <Habits />
+    case 'articles': return <ArticleList />
+    case 'article': return <ArticleDetail />
+    default: return <Dashboard />
+  }
+}
 
 export default function App() {
   const { t } = useI18n()
   const { pathname } = useLocation()
   const screen = screenOf(pathname)
   const current = screens.find((s) => s.screen === screen)!
+  // Chaque article est une page à part (son propre état, retour en haut) ; les filtres de la liste, non
+  const page = screen === 'article' ? pathname : screen
 
+  // Le détail d'un article donne lui-même son titre (celui de l'article, une fois chargé)
   useEffect(() => {
-    document.title = `${t(current.title)} - SleepTrack`
-  }, [t, current])
+    if (screen !== 'article') document.title = `${t(current.title)} - SleepTrack`
+  }, [t, current, screen])
 
-  // Changement d'écran : retour en haut de page et focus sur le contenu, comme après un chargement de page
-  const previous = useRef(screen)
+  // Changement de page : retour en haut et focus sur le contenu, comme après un chargement de page
+  const previous = useRef(page)
   useEffect(() => {
-    if (previous.current === screen) return
-    previous.current = screen
+    if (previous.current === page) return
+    previous.current = page
     window.scrollTo(0, 0)
     document.getElementById('main')?.focus({ preventScroll: true })
-  }, [screen])
+  }, [page])
 
   // Essai « verre » : entrée animée de chaque écran (titre, puis cartes), comme dans la vidéo de référence
   const mainRef = useRef<HTMLElement>(null)
@@ -65,9 +83,9 @@ export default function App() {
       <p id={appStatusId} className="visually-hidden" role="status" />
       <main id="main" className="st-glass" tabIndex={-1} ref={mainRef}>
         {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
-        <ScreenLoadError key={screen} heading={current.heading}>
+        <ScreenLoadError key={page} heading={current.heading}>
           <Suspense fallback={<ScreenLoading heading={current.heading} />}>
-            {screen === 'tracking' ? <Tracking /> : screen === 'habits' ? <Habits /> : <Dashboard />}
+            <ScreenContent screen={screen} />
           </Suspense>
         </ScreenLoadError>
       </main>

@@ -1,8 +1,18 @@
 // src/router.ts — navigation du client React entre ses écrans, sans rechargement (history.pushState).
-// Écrans : tableau de bord (/app/), suivi du sommeil (/app/tracking) et habitudes (/app/habits). Les autres pages restent dans l'app Razor.
+// Écrans : tableau de bord (/app/), suivi du sommeil (/app/tracking), habitudes (/app/habits), articles (/app/articles et
+// /app/articles/{slug}, issue #86). Les autres pages restent dans l'app Razor.
 import { useEffect, useState, type MouseEvent } from 'react'
 
 const base = import.meta.env.BASE_URL // « /app/ »
+
+/** Liste des articles, filtrée par type et par tag (adresse partageable, comme /Articles?type=&tag=). */
+function articlesUrl(filters: { type?: number | null; tag?: number | null } = {}): string {
+  const query = new URLSearchParams()
+  if (filters.type != null) query.set('type', String(filters.type))
+  if (filters.tag != null) query.set('tag', String(filters.tag))
+  const search = query.toString()
+  return `${base}articles${search ? `?${search}` : ''}`
+}
 
 export const appRoutes = {
   dashboard: base,
@@ -10,15 +20,34 @@ export const appRoutes = {
   editNight: (id: number) => `${base}tracking?edit=${id}`,
   habits: `${base}habits`,
   editDay: (id: number) => `${base}habits?edit=${id}`,
+  articles: articlesUrl(),
+  filteredArticles: articlesUrl,
+  article: (slug: string) => `${base}articles/${encodeURIComponent(slug)}`,
 } as const
 
-export type Screen = 'dashboard' | 'tracking' | 'habits'
+export type Screen = 'dashboard' | 'tracking' | 'habits' | 'articles' | 'article'
 
 export function screenOf(pathname: string): Screen {
   const path = pathname.replace(/\/+$/, '')
   if (path === appRoutes.tracking) return 'tracking'
   if (path === appRoutes.habits) return 'habits'
+  if (path === appRoutes.articles) return 'articles'
+  if (articleSlugOf(path)) return 'article'
   return 'dashboard'
+}
+
+/** Slug de l'article affiché (/app/articles/{slug}), ou null. */
+export function articleSlugOf(pathname: string): string | null {
+  const prefix = `${appRoutes.articles}/`
+  const path = pathname.replace(/\/+$/, '')
+  if (!path.startsWith(prefix)) return null
+  const slug = path.slice(prefix.length)
+  if (!slug || slug.includes('/')) return null
+  try {
+    return decodeURIComponent(slug)
+  } catch {
+    return null
+  }
 }
 
 /** Événement émis sur window par navigate() (history.pushState n'en émet aucun). */

@@ -2571,9 +2571,13 @@
   <data name="Change (%)" xml:space="preserve"><value>Évolution (%)</value></data>
   <data name="Incomplete period" xml:space="preserve"><value>Période incomplète</value></data>
   <data name="A previous period of equal duration is unavailable at the start of the calendar." xml:space="preserve"><value>Une période précédente de même durée n’est pas disponible à la limite du calendrier.</value></data>
+<<<<<<< HEAD
   <data name="Check the highlighted fields before continuing." xml:space="preserve"><value>Vérifiez les champs indiqués avant de continuer.</value></data>
   <data name="Use an HTTP or HTTPS URL without credentials." xml:space="preserve"><value>Utilisez une URL HTTP ou HTTPS sans identifiants.</value></data>
   <data name="Use at most {0} characters." xml:space="preserve"><value>Utilisez au maximum {0} caractères.</value></data>
   <data name="Use at least {0} characters." xml:space="preserve"><value>Utilisez au moins {0} caractères.</value></data>
   <data name="Enter a valid whole number." xml:space="preserve"><value>Saisissez un nombre entier valide.</value></data>
+=======
+  <data name="This article does not exist." xml:space="preserve"><value>Cet article n’existe pas.</value></data>
+>>>>>>> 9be08f0 (feature : migre la liste et le détail des articles vers le client React (#86))
 </root>

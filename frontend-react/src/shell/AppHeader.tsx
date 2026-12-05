@@ -75,12 +75,12 @@ export default function AppHeader({ screen }: { screen: Screen }) {
           <div className={`collapse navbar-collapse${menuOpen ? ' show' : ''}`} id={navId}>
             <ul className="navbar-nav mx-auto">
               {navItems.map((item) => {
-                const active = item.screen === screen
+                const active = !!item.screens?.includes(screen)
                 return (
                   <li className="nav-item" key={item.key}>
                     <a className={`nav-link${active ? ' active' : ''}`} href={item.href}
                        aria-current={active ? 'page' : undefined}
-                       onClick={item.screen ? (e) => followLink(e, item.href) : undefined}>
+                       onClick={item.screens ? (e) => followLink(e, item.href) : undefined}>
                       {t(item.label)}
                     </a>
                   </li>

@@ -176,7 +176,7 @@ function Empty() {
           <p className="mb-0">{t('Caffeine, alcohol, screens, exercise, stress and naps: the basis of your habit score.')}</p>
         </li>
         <li className="st-card">
-          <h3 className="st-empty__h3"><a href={backendRoutes.articles}>{t('Read the articles')}</a></h3>
+          <h3 className="st-empty__h3"><a href={appRoutes.articles} onClick={(e) => followLink(e, appRoutes.articles)}>{t('Read the articles')}</a></h3>
           <p className="mb-0">{t('Articles to understand sleep and improve your nights.')}</p>
         </li>
         <li className="st-card">
