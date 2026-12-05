@@ -285,6 +285,15 @@ builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWi
 if ((args.Contains("--seed-manual-history") || args.Contains("--seed-manual-daily")) && builder.Environment.IsDevelopment())
     builder.Services.AddScoped<sleeptracker.Services.Reports.Ai.IAiReportWriter, sleeptracker.Services.Reports.Ai.DemoAiReportWriter>();
 var app = builder.Build();
+// Jeu de candidatures indépendant : ne relance pas les historiques de sommeil et de rapports.
+if (args.Contains("--seed-manual-writer-applications"))
+{
+    if (!app.Environment.IsDevelopment()) throw new InvalidOperationException("Données de démonstration interdites hors développement.");
+    await DatabaseSeeder.SeedAsync(app.Services);
+    await ManualWriterApplications.SeedAsync(app.Services);
+    app.Logger.LogInformation("Candidatures fictives initialisées (60 au maximum, comptes existants conservés).");
+    return;
+}
 // Commande ponctuelle : initialise les données puis quitte, sans ouvrir un second serveur HTTP.
 if (args.Contains("--seed-manual-test-data") || args.Contains("--seed-manual-history") || args.Contains("--seed-manual-daily"))
 {

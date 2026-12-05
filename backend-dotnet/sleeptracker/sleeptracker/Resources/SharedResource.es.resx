@@ -2571,4 +2571,9 @@
   <data name="Change (%)" xml:space="preserve"><value>Variación (%)</value></data>
   <data name="Incomplete period" xml:space="preserve"><value>Período incompleto</value></data>
   <data name="A previous period of equal duration is unavailable at the start of the calendar." xml:space="preserve"><value>No hay un período anterior de igual duración al inicio del calendario.</value></data>
+  <data name="Check the highlighted fields before continuing." xml:space="preserve"><value>Revisa los campos indicados antes de continuar.</value></data>
+  <data name="Use an HTTP or HTTPS URL without credentials." xml:space="preserve"><value>Utiliza una URL HTTP o HTTPS sin credenciales.</value></data>
+  <data name="Use at most {0} characters." xml:space="preserve"><value>Utiliza como máximo {0} caracteres.</value></data>
+  <data name="Use at least {0} characters." xml:space="preserve"><value>Utiliza al menos {0} caracteres.</value></data>
+  <data name="Enter a valid whole number." xml:space="preserve"><value>Introduce un número entero válido.</value></data>
 </root>

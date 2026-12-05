@@ -57,7 +57,7 @@
                         <td role="cell"><span class="st-admin__name">@application.Email</span></td>
                         <td role="cell"><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[application.Status.ToString()]</span></td>
                         <td role="cell"><span class="st-admin__mlabel">@Localizer["Submitted on"]: </span><time datetime="@application.SubmittedAt.ToString("O")">@application.SubmittedAt.ToString("g") @Localizer["UTC"]</time></td>
-                        <td role="cell" class="st-admin__cell-actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@application.Id" aria-label="@Localizer["Review application from {0}",application.Email]">@Localizer["Review application"]</a></td>
+                        <td role="cell" class="st-admin__cell-actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@application.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Review application from {0}",application.Email]">@Localizer["Review application"]</a></td>
                     </tr>
                 }
                 </tbody>

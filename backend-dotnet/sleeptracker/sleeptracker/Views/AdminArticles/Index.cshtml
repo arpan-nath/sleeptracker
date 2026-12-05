@@ -15,7 +15,7 @@
             <h1 class="st-admin__title">@Localizer["Manage articles"]</h1>
             <p class="st-admin__intro">@Localizer["Write drafts and choose which articles appear publicly."]</p>
         </div>
-        <a class="btn btn-st" asp-action="Create">@Localizer["New article"]</a>
+        <a class="btn btn-st" asp-action="Create" data-st-list-create asp-route-returnUrl="@ViewData["AdminListReturnUrl"]">@Localizer["New article"]</a>
     </header>
     @if (status is not null && allowedStatuses.Contains(status))
     {
@@ -87,14 +87,14 @@
                         </td>
                         <td role="cell" class="st-admin__cell-actions">
                             <div class="st-admin__row-actions">
-                                <a class="btn btn-st-ghost" asp-action="@(article.RequiresReview ? "Review" : "Edit")" asp-route-id="@article.Id" aria-label="@Localizer[article.RequiresReview ? "Review {0}" : "Edit {0}", article.Title]">@Localizer[article.RequiresReview ? "Review article" : "Edit"]</a>
+                                <a class="btn btn-st-ghost" asp-action="@(article.RequiresReview ? "Review" : "Edit")" asp-route-id="@article.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer[article.RequiresReview ? "Review {0}" : "Edit {0}", article.Title]">@Localizer[article.RequiresReview ? "Review article" : "Edit"]</a>
                                 @if (!article.RequiresReview || published)
                                 {
-                                    <form method="post" asp-action="@(published ? "Unpublish" : "Publish")" asp-route-id="@article.Id">
+                                    <form method="post" asp-action="@(published ? "Unpublish" : "Publish")" asp-route-id="@article.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]">
                                         <button class="btn btn-st-ghost" type="submit" aria-label="@Localizer[published ? "Unpublish {0}" : "Publish {0}", article.Title]">@Localizer[published ? "Unpublish" : "Publish"]</button>
                                     </form>
                                 }
-                                <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@article.Id" aria-label="@Localizer["Delete {0}", article.Title]">@Localizer["Delete"]</a>
+                                <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@article.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Delete {0}", article.Title]">@Localizer["Delete"]</a>
                             </div>
                         </td>
                     </tr>

@@ -1,5 +1,7 @@
 @model sleeptracker.Models.ViewModels.Admin.AdminAccountForm
 @using sleeptracker.Services.Identity
+@inject TimeProvider Clock
+@inject Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Identity.IdentityOptions> IdentityOptions
 @{
     var personal = Model.Roles.Contains("User") || Model.Roles.Contains("Redacteur");
     Layout = "_AdminLayout";
@@ -13,7 +15,7 @@
     <p class="st-admin__intro">@Localizer["Create an account without leaving your administrator session. Share the initial password securely with its owner."]</p>
 </header>
 <section class="st-admin__card st-admin__section st-user-admin st-user-create">
-<form method="post" asp-action="New" novalidate>
+<form method="post" asp-action="New" data-st-admin-validate novalidate>
     @if (!ViewData.ModelState.IsValid)
     {
         <div class="st-user-admin__notice st-user-admin__notice--error" role="alert">@Localizer["Your account was not created. Check the fields marked below."]</div>
@@ -34,17 +36,18 @@
         </fieldset>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Email">@Localizer["Email address"]</label>
-            <input class="form-control" asp-for="Email" type="email" autocomplete="off" aria-describedby="error-Email" aria-invalid="@(Error("Email") is not null ? "true" : "false")" />
+            <input class="form-control" asp-for="Email" required maxlength="@RegistrationRules.MaxEmailLength" type="email" autocomplete="off" aria-describedby="error-Email" aria-invalid="@(Error("Email") is not null ? "true" : "false")" />
             <p class="st-user-admin__error mb-0" id="error-Email">@Error("Email")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Password">@Localizer["Password"]</label>
-            <input class="form-control" asp-for="Password" type="password" autocomplete="new-password" aria-describedby="error-Password" aria-invalid="@(Error("Password") is not null ? "true" : "false")" />
+            <input class="form-control" asp-for="Password" required minlength="@RegistrationRules.MinPasswordLength" maxlength="@RegistrationRules.MaxPasswordLength" data-st-password-policy type="password" autocomplete="new-password" aria-describedby="password-help error-Password" aria-invalid="@(Error("Password") is not null ? "true" : "false")" />
+            <p class="st-admin__hint" id="password-help">@Localizer["At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol."]</p>
             <p class="st-user-admin__error mb-0" id="error-Password">@Error("Password")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="ConfirmPassword">@Localizer["Confirm the password"]</label>
-            <input class="form-control" asp-for="ConfirmPassword" type="password" autocomplete="new-password" aria-describedby="error-ConfirmPassword" aria-invalid="@(Error("ConfirmPassword") is not null ? "true" : "false")" />
+            <input class="form-control" asp-for="ConfirmPassword" required data-st-match="Password" type="password" autocomplete="new-password" aria-describedby="error-ConfirmPassword" aria-invalid="@(Error("ConfirmPassword") is not null ? "true" : "false")" />
             <p class="st-user-admin__error mb-0" id="error-ConfirmPassword">@Error("ConfirmPassword")</p>
         </div>
         <div class="col-12">
@@ -54,24 +57,24 @@
                 <div class="row g-3">
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="DateOfBirth">@Localizer["Date of birth"]</label>
-            <input class="form-control" asp-for="DateOfBirth" type="date" autocomplete="off" aria-describedby="error-DateOfBirth" aria-invalid="@(Error("DateOfBirth") is not null ? "true" : "false")" />
+            <input class="form-control" asp-for="DateOfBirth" required="@personal" min="1900-01-01" max="@Clock.GetUtcNow().UtcDateTime.AddDays(-1).ToString("yyyy-MM-dd")" type="date" autocomplete="off" aria-describedby="error-DateOfBirth" aria-invalid="@(Error("DateOfBirth") is not null ? "true" : "false")" />
             <p class="st-user-admin__error mb-0" id="error-DateOfBirth">@Error("DateOfBirth")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="Timezone">@Localizer["Time zone"]</label>
-            <select class="form-select" asp-for="Timezone" aria-describedby="error-Timezone">
+            <select class="form-select" asp-for="Timezone" required="@personal" aria-describedby="error-Timezone" aria-invalid="@(Error("Timezone") is not null ? "true" : "false")">
                 @foreach(var zone in TimeZoneCatalog.All) { <option value="@zone.Id">@zone.Label</option> }
             </select><p class="st-user-admin__error mb-0" id="error-Timezone">@Error("Timezone")</p>
         </div>
         <div class="col-12 col-md-6">
             <label class="form-label" asp-for="TargetSleepHours">@Localizer["Sleep goal per night"]</label>
-            <select class="form-select" asp-for="TargetSleepHours" aria-describedby="error-TargetSleepHours">
+            <select class="form-select" asp-for="TargetSleepHours" required="@personal" aria-describedby="error-TargetSleepHours" aria-invalid="@(Error("TargetSleepHours") is not null ? "true" : "false")">
                 @for(decimal hours=4;hours<=12;hours+=0.5m) { <option value="@hours.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)">@hours.ToString("0.#")</option> }
             </select><p class="st-user-admin__error mb-0" id="error-TargetSleepHours">@Error("TargetSleepHours")</p>
         </div>
         <div class="col-12">
             <label class="form-label" asp-for="Goal">@Localizer["Personal goal"]</label>
-            <textarea class="form-control" asp-for="Goal" maxlength="500" rows="2" aria-describedby="error-Goal"></textarea><p class="st-user-admin__error mb-0" id="error-Goal">@Error("Goal")</p>
+            <textarea class="form-control" asp-for="Goal" required="@personal" maxlength="500" rows="2" aria-describedby="error-Goal" aria-invalid="@(Error("Goal") is not null ? "true" : "false")"></textarea><p class="st-user-admin__error mb-0" id="error-Goal">@Error("Goal")</p>
         </div>
                 </div>
             </fieldset>
@@ -92,5 +95,13 @@
 </section>
 
 @section Scripts {
+    <script type="application/json" id="st-admin-password-policy">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        upper = IdentityOptions.Value.Password.RequireUppercase,
+        lower = IdentityOptions.Value.Password.RequireLowercase,
+        digit = IdentityOptions.Value.Password.RequireDigit,
+        symbol = IdentityOptions.Value.Password.RequireNonAlphanumeric,
+        unique = IdentityOptions.Value.Password.RequiredUniqueChars,
+        length = IdentityOptions.Value.Password.RequiredLength
+    }))</script>
     <script src="~/js/admin-account-form.js" asp-append-version="true" defer></script>
 }

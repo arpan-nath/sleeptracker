@@ -29,7 +29,7 @@ public sealed partial class WriterApplicationAcceptTests(ApiFactory factory) : I
 
         var details = await admin!.GetStringAsync($"/Admin/WriterApplications/{id}");
         Assert.DoesNotContain("name=\"accepted\" value=\"true\"", details);
-        Assert.Contains($"href=\"/Admin/WriterApplications/{id}/accept\"", details);
+        Assert.Contains($"href=\"/Admin/WriterApplications/{id}/accept?returnUrl=%2FAdmin%2FWriterApplications\"", details);
 
         var confirm = await admin.GetAsync($"/Admin/WriterApplications/{id}/accept");
         var page = await confirm.Content.ReadAsStringAsync();

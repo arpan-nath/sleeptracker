@@ -8,10 +8,10 @@
     <section class="st-writer__panel" aria-labelledby="accept-applicant">
         <h2 class="st-writer__heading" id="accept-applicant">@Model.Email</h2>
         <p>@Localizer["This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here."]</p>
-        <form method="post" asp-action="Decide" asp-route-id="@Model.Id" class="st-writer__actions">
+        <form method="post" asp-action="Decide" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" class="st-writer__actions">
             <input type="hidden" name="accepted" value="true" />
             <button type="submit" class="btn btn-st">@Localizer["Confirm acceptance"]</button>
-            <a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@Model.Id">@Localizer["Cancel"]</a>
+            <a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]">@Localizer["Cancel"]</a>
         </form>
     </section>
 </div>

@@ -10,9 +10,9 @@
         <h2 id="article-title" class="st-article-admin__heading">@Model.Title</h2>
         <p class="st-article-admin__slug">@Model.Slug</p>
         <p>@Localizer["This permanently deletes the article, its comments and likes. Shared tags are kept. This cannot be undone."]</p>
-        <form method="post" asp-action="DeleteConfirmed" asp-route-id="@Model.Id" class="st-article-admin__actions">
+        <form method="post" asp-action="DeleteConfirmed" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" class="st-article-admin__actions">
             <button class="btn btn-st" type="submit">@Localizer["Confirm deletion"]</button>
-            <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Cancel"]</a>
+            <a class="btn btn-st-ghost" href="@ViewData["AdminListReturnUrl"]">@Localizer["Cancel"]</a>
         </form>
     </section>
 </div>

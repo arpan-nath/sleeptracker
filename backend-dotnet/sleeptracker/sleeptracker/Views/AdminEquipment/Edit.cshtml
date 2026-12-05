@@ -22,7 +22,7 @@
             </ul>
         </div>
     }
-    <form class="st-equipment-admin__panel" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" novalidate>
+    <form class="st-equipment-admin__panel" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" data-st-admin-validate novalidate>
         <p class="st-equipment-admin__help">@Localizer["All fields except the image URL are required."]</p>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.Name">@Localizer["Product name"]</label>
@@ -46,7 +46,7 @@
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.DisplayOrder">@Localizer["Display order"]</label>
-            <input class="form-control" asp-for="Form.DisplayOrder" type="number" step="1" aria-describedby="DisplayOrder-help DisplayOrder-error" aria-invalid="@Invalid("DisplayOrder")" />
+            <input class="form-control" asp-for="Form.DisplayOrder" type="number" step="1" min="-2147483648" max="2147483647" aria-describedby="DisplayOrder-help DisplayOrder-error" aria-invalid="@Invalid("DisplayOrder")" />
             <p class="st-equipment-admin__help" id="DisplayOrder-help">@Localizer["Lower numbers appear first. Products with the same order are sorted by name."]</p>
             <span class="st-equipment-admin__error" id="DisplayOrder-error" asp-validation-for="Form.DisplayOrder"></span>
         </div>
@@ -64,7 +64,7 @@
         </div>
         <div class="st-equipment-admin__actions">
             <button class="btn btn-st" type="submit">@Localizer["Save changes"]</button>
-            <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Cancel"]</a>
+            <a class="btn btn-st-ghost" href="@ViewData["AdminListReturnUrl"]">@Localizer["Cancel"]</a>
         </div>
     </form>
 </div>

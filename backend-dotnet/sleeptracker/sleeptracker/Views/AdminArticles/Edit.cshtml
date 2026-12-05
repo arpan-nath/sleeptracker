@@ -26,11 +26,11 @@
             </ul>
         </div>
     }
-    <form class="st-article-admin__panel" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" novalidate>
+    <form class="st-article-admin__panel" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" data-st-admin-validate novalidate>
         <partial name="_ArticleFields" model="Model" />
         <div class="st-article-admin__actions">
             <button class="btn btn-st" type="submit">@Localizer[Model.Id is null ? "Save draft" : "Save changes"]</button>
-            <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Cancel"]</a>
+            <a class="btn btn-st-ghost" href="@ViewData["AdminListReturnUrl"]">@Localizer["Cancel"]</a>
         </div>
     </form>
 </div>
