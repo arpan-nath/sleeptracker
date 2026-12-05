@@ -13,7 +13,7 @@
     <header class="st-admin__head d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div><h1 class="st-admin__title">@Localizer["Manage equipment"]</h1>
         <p class="st-admin__intro">@Localizer["Manage the products shown on the equipment page."]</p></div>
-        <a class="btn btn-st" asp-action="Create">@Localizer["New product"]</a>
+        <a class="btn btn-st" asp-action="Create" data-st-list-create asp-route-returnUrl="@ViewData["AdminListReturnUrl"]">@Localizer["New product"]</a>
     </header>
     @if (status is not null && allowedStatuses.Contains(status)) { <p class="st-equipment-admin__notice" role="status">@Localizer[status]</p> }
     <p data-st-live-status role="status" class="st-admin__count"></p>
@@ -64,8 +64,8 @@
                         <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Total clicks"]: </span>@product.AffiliateClickCount.ToString("N0")</td>
                         <td role="cell" class="st-admin__cell-actions">
                             <div class="st-admin__row-actions">
-                                <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@product.Id" aria-label="@Localizer["Edit {0}", product.Name]">@Localizer["Edit"]</a>
-                                <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@product.Id" aria-label="@Localizer["Delete {0}", product.Name]">@Localizer["Delete"]</a>
+                                <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@product.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Edit {0}", product.Name]">@Localizer["Edit"]</a>
+                                <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@product.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Delete {0}", product.Name]">@Localizer["Delete"]</a>
                             </div>
                         </td>
                     </tr>

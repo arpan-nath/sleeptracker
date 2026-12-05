@@ -68,6 +68,37 @@ public sealed class AdminListContextTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal("/Admin/Articles/new?returnUrl=%2FAdmin%2FArticles", Form(unsafePage,"/Admin/Articles/new"));
     }
 
+    [Fact]
+    public async Task Materiel_conserve_contexte_creation_erreur_modification_et_suppression()
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "AdminMateriel");
+        using var client = await TestAccounts.LoginAsync(factory, actor);
+        var name = "retour-"+Guid.NewGuid().ToString("N");
+        var list = "/Admin/Equipment?search="+name+"&categoryId=1&page=2";
+        var html = await client.GetStringAsync(list);
+        var editor = await client.GetStringAsync(Link(html,"/Admin/Equipment/new"));
+        var action = Form(editor,"/Admin/Equipment/new");
+        var invalid = await client.PostAsync(action,Fields(editor));
+        Assert.Equal(HttpStatusCode.BadRequest,invalid.StatusCode);
+        Assert.Contains(WebUtility.HtmlEncode(list),await invalid.Content.ReadAsStringAsync());
+        var saved = await client.PostAsync(action,Fields(editor,("Form.Name",name),("Form.Description","Description"),
+            ("Form.AffiliateUrl","https://example.com"),("Form.CategoryId","1"),("Form.DisplayOrder","0")));
+        Assert.Equal(list,saved.Headers.Location?.OriginalString);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var id = await db.Equipment.Where(e=>e.Name==name).Select(e=>e.Id).SingleAsync();
+        var result = await client.GetStringAsync(list);
+        var edit = await client.GetStringAsync(Link(result,$"/Admin/Equipment/{id}/edit"));
+        var updated = await client.PostAsync(Form(edit,$"/Admin/Equipment/{id}/edit"),Fields(edit,("Form.Name",name),
+            ("Form.Description","Modification"),("Form.AffiliateUrl","https://example.com"),("Form.CategoryId","1"),("Form.DisplayOrder","0")));
+        Assert.Equal(list,updated.Headers.Location?.OriginalString);
+        var deletion = await client.GetStringAsync(Link(result,$"/Admin/Equipment/{id}/delete"));
+        Assert.Contains(WebUtility.HtmlEncode(list),deletion);
+        var deleted = await client.PostAsync(Form(deletion,$"/Admin/Equipment/{id}/delete"),Fields(deletion));
+        Assert.Equal(list,deleted.Headers.Location?.OriginalString);
+        Assert.False(await db.Equipment.AnyAsync(e=>e.Id==id));
+    }
+
     internal static string Link(string html, string path) => Attribute(html, "href", path);
     internal static string Form(string html, string path) => Attribute(html, "action", path);
     private static string Attribute(string html, string attribute, string path)

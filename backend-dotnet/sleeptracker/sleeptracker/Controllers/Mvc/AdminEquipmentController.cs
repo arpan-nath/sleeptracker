@@ -10,6 +10,7 @@ namespace sleeptracker.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Policy = AdminEquipmentAccess.Policy)]
 [Route("Admin/Equipment")]
+[sleeptracker.Filters.AdminListContext("search", "categoryId", "page")]
 public sealed class AdminEquipmentController(IAdminEquipmentService equipment, IStringLocalizer<SharedResource> localizer) : Controller
 {
     [HttpGet("")]
