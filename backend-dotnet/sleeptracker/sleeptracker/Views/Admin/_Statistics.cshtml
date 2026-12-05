@@ -64,6 +64,34 @@
         <p class="st-admin__count">@Localizer["Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors."]</p>
         <p class="st-admin__count">@Localizer["Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded."]</p>
         </details>
+        <h3 class="st-admin__h2">@Localizer["Comparison with the previous period"]</h3>
+        @if (results.Comparison is { } comparison)
+        {
+            <p class="st-admin__count">@Localizer["Selected: {0} to {1}. Previous: {2} to {3}. Equal duration, UTC.", results.From.ToString("d"), results.To.ToString("d"), comparison.PreviousFrom.ToString("d"), comparison.PreviousTo.ToString("d")]</p>
+            <p class="st-admin__count" id="stats-comparison-help">@Localizer["Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the previous value is zero."]</p>
+            <div class="st-stats__scroll mb-4" role="region" aria-label="@Localizer["Comparison with the previous period"]" aria-describedby="stats-comparison-help" tabindex="0">
+                <table class="st-stats__table">
+                    <caption class="visually-hidden">@Localizer["Comparison with the previous period"]</caption>
+                    <thead><tr><th scope="col">@Localizer["Chart metric"]</th><th scope="col">@Localizer["Selected period"]</th><th scope="col">@Localizer["Previous period"]</th><th scope="col">@Localizer["Difference"]</th><th scope="col">@Localizer["Change (%)"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var row in comparison.Metrics)
+                    {
+                        <tr>
+                            <th scope="row">@Localizer[row.Label]</th>
+                            <td>@(row.Current?.ToString("N0") ?? "—") @if (!row.CurrentComplete) { <span class="st-admin__sub">(@Localizer["Incomplete period"])</span> }</td>
+                            <td>@(row.Previous?.ToString("N0") ?? "—") @if (!row.PreviousComplete) { <span class="st-admin__sub">(@Localizer["Incomplete period"])</span> }</td>
+                            <td>@(row.Difference?.ToString("+#,0;-#,0;0", CultureInfo.CurrentCulture) ?? "—")</td>
+                            <td>@(row.PercentChange is { } percent ? percent.ToString("+0.#;-0.#;0", CultureInfo.CurrentCulture) + " %" : "—")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p>@Localizer["A previous period of equal duration is unavailable at the start of the calendar."]</p>
+        }
         <div class="st-admin__card p-3">
             <label class="form-label" for="stats-metric">@Localizer["Chart metric"]</label>
             <select id="stats-metric" class="form-select" data-st-stats-metric>

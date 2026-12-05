@@ -31,6 +31,12 @@ public sealed class AdminStatisticsRoleTests(ApiFactory factory) : IClassFixture
             Assert.Equal(articles, p.ArticleViews.HasValue);
         });
         if (!articles) Assert.Empty(stats.Articles);
+        var allowedLabels = new List<string>();
+        if (accounts) allowedLabels.AddRange(["Registered accounts", "Active accounts"]);
+        if (reports) allowedLabels.Add("Completed reports");
+        if (credits) allowedLabels.Add("Credits sold");
+        if (articles) allowedLabels.Add("Article views");
+        Assert.Equal(allowedLabels.Order(), stats.Comparison!.Metrics.Select(m => m.Label).Order());
         using var client = await TestAccounts.LoginAsync(factory, user);
         var html = await client.GetStringAsync("/Admin");
         var hasStats = accounts || reports || credits || articles;

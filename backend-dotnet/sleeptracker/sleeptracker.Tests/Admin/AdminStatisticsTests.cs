@@ -78,5 +78,59 @@ public sealed class AdminStatisticsTests : IDisposable
     public void Regroupement_semaines_ISO_et_limites_calendaires(StatisticsPeriod period, int year, int month, int day) =>
         Assert.Equal(new DateOnly(year,month,day), AdminStatisticsService.Bucket(new(2026,11,29), period));
 
+    [Theory]
+    [InlineData(StatisticsPeriod.Day)]
+    [InlineData(StatisticsPeriod.Week)]
+    [InlineData(StatisticsPeriod.Month)]
+    public async Task Compare_deux_periodes_egales_et_dedoublonne_les_comptes(StatisticsPeriod grouping)
+    {
+        var first = new DateTime(2026,11,25,0,0,0,DateTimeKind.Utc);
+        db.Users.AddRange(new AppUser { Id="a", CreatedAt=first }, new AppUser { Id="b", CreatedAt=first.AddDays(2) });
+        db.SiteActivityCollections.Add(new() { Id=1, StartedAt=first });
+        db.AccountActivityDays.AddRange(
+            new() { UserId="a", Date=new(2026,11,25) }, new() { UserId="a", Date=new(2026,11,26) },
+            new() { UserId="a", Date=new(2026,11,27) }, new() { UserId="a", Date=new(2026,11,28) }, new() { UserId="b", Date=new(2026,11,28) });
+        db.CreditTransactions.AddRange(
+            new() { UserId="a", Type=CreditTransactionType.Purchase, Amount=10, Balance=10, ReferenceId="prev", CreatedAt=first },
+            new() { UserId="a", Type=CreditTransactionType.Purchase, Amount=17, Balance=27, ReferenceId="curr", CreatedAt=first.AddDays(2) },
+            new() { UserId="a", Type=CreditTransactionType.FreeGrant, Amount=100, Balance=127, ReferenceId="free", CreatedAt=first.AddDays(2) },
+            new() { UserId="a", Type=CreditTransactionType.Purchase, Amount=99, Balance=226, ReferenceId="outside", CreatedAt=first.AddDays(4) });
+        db.ArticleVisitDays.AddRange(new() { ArticleId=123, Date=new(2026,11,25), Views=4 },
+            new() { ArticleId=123, Date=new(2026,11,27), Views=1 });
+        db.Reports.AddRange(new Report { UserId="a", CreatedAt=first.AddDays(2), PdfPath="ready.pdf" },
+            new Report { UserId="a", CreatedAt=first.AddDays(2) });
+        await db.SaveChangesAsync();
+        var comparison = (await service.GetAsync(new(2026,11,27),new(2026,11,28),grouping,default)).Comparison!;
+        Assert.Equal(new DateOnly(2026,11,25), comparison.PreviousFrom);
+        Assert.Equal(new DateOnly(2026,11,26), comparison.PreviousTo);
+        var active = comparison.Metrics.Single(m=>m.Label=="Active accounts");
+        Assert.Equal(2,active.Current); Assert.Equal(1,active.Previous);
+        Assert.Equal(1,active.Difference); Assert.Equal(100m,active.PercentChange);
+        var credits = comparison.Metrics.Single(m=>m.Label=="Credits sold");
+        Assert.Equal(17,credits.Current); Assert.Equal(10,credits.Previous);
+        Assert.Equal(7,credits.Difference); Assert.Equal(70m,credits.PercentChange);
+        var views = comparison.Metrics.Single(m=>m.Label=="Article views");
+        Assert.Equal(-3,views.Difference); Assert.Equal(-75m,views.PercentChange);
+        var reports = comparison.Metrics.Single(m=>m.Label=="Completed reports");
+        Assert.Equal(1,reports.Current); Assert.Equal(0,reports.Previous);
+        Assert.Equal(1,reports.Difference); Assert.Null(reports.PercentChange);
+    }
+
+    [Fact]
+    public async Task Periodes_incompletes_et_limite_calendrier_ne_fabriquent_pas_d_evolution()
+    {
+        db.SiteActivityCollections.Add(new() { Id=1, StartedAt=new DateTime(2026,11,27,12,0,0,DateTimeKind.Utc) });
+        await db.SaveChangesAsync();
+        var comparison = (await service.GetAsync(new(2026,11,27),new(2026,11,28),StatisticsPeriod.Day,default)).Comparison!;
+        var activity = comparison.Metrics.Single(m=>m.Label=="Active accounts");
+        Assert.False(activity.CurrentComplete); Assert.False(activity.PreviousComplete);
+        Assert.Null(activity.Previous); Assert.Null(activity.Difference); Assert.Null(activity.PercentChange);
+        var credits = comparison.Metrics.Single(m=>m.Label=="Credits sold");
+        Assert.Equal(0,credits.Difference); Assert.Null(credits.PercentChange);
+        var today = (await service.GetAsync(new(2026,11,30),new(2026,11,30),StatisticsPeriod.Day,default)).Comparison!;
+        Assert.All(today.Metrics, m => { Assert.False(m.CurrentComplete); Assert.Null(m.Difference); });
+        Assert.Null((await service.GetAsync(DateOnly.MinValue,DateOnly.MinValue,StatisticsPeriod.Day,default)).Comparison);
+    }
+
     public void Dispose() { db.Dispose(); connection.Dispose(); }
 }

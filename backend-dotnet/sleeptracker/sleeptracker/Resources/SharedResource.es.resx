@@ -2563,4 +2563,12 @@
   <data name="Sending the emails you ask for: password reset, a report sent by email or a weekly summary you enable in Reports." xml:space="preserve">
     <value>Enviamos los correos que solicitas para restablecer tu contraseña, recibir un informe o recibir el resumen semanal que activas en Informes.</value>
   </data>
+  <data name="Comparison with the previous period" xml:space="preserve"><value>Comparación con el período anterior</value></data>
+  <data name="Selected: {0} to {1}. Previous: {2} to {3}. Equal duration, UTC." xml:space="preserve"><value>Selección: del {0} al {1}. Anterior: del {2} al {3}. Misma duración, UTC.</value></data>
+  <data name="Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the previous value is zero." xml:space="preserve"><value>No se calculan variaciones para períodos incompletos, incluidos los que contienen hoy. No se calcula el porcentaje si el valor anterior es cero.</value></data>
+  <data name="Selected period" xml:space="preserve"><value>Período seleccionado</value></data>
+  <data name="Previous period" xml:space="preserve"><value>Período anterior</value></data>
+  <data name="Change (%)" xml:space="preserve"><value>Variación (%)</value></data>
+  <data name="Incomplete period" xml:space="preserve"><value>Período incompleto</value></data>
+  <data name="A previous period of equal duration is unavailable at the start of the calendar." xml:space="preserve"><value>No hay un período anterior de igual duración al inicio del calendario.</value></data>
 </root>

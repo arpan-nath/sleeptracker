@@ -149,3 +149,13 @@ Le compteur des articles publiés exige aussi une date de publication non nulle 
 Les rôles se cumulent. AdminMateriel conserve son compteur de catalogue et ses accès opérationnels ; aucune série temporelle de clics affiliés n’est inventée. Les comptes actifs restent définis sur tous les comptes conservés, y compris administratifs, et non comme un sous-ensemble attribué à un administrateur.
 
 Les services publics exigent l’identifiant d’un administrateur actif et relisent ses rôles en base. Les totaux et points non autorisés valent `null` (jamais zéro), les classements interdits sont vides et le navigateur ne reçoit que les séries permises. Les méthodes internes de calcul complet servent aux tests et ne sont plus accessibles par l’interface du service d’accueil. Les contrôleurs ne peuvent plus basculer vers les statistiques complètes lorsqu’un identifiant est absent.
+
+## Comparaison des périodes — #83
+
+La vue d’ensemble compare automatiquement la sélection à la période immédiatement précédente de même nombre de jours inclusifs, indépendamment du regroupement du graphique. Exemple : du 27 au 28 novembre est comparé au 25–26 novembre. Les dates sont affichées en UTC. À la limite inférieure du calendrier, aucune période précédente tronquée n’est créée.
+
+Les lignes sont limitées aux indicateurs autorisés par rôle. Les totaux, écarts absolus et pourcentages sont calculés dans le backend ; les comptes actifs sont distincts sur chaque période entière, jamais additionnés à partir des jours. Un pourcentage est arrondi à une décimale et absent si la valeur précédente est zéro, y compris si les deux totaux sont nuls. L’écart absolu reste disponible lorsque les deux périodes sont complètes.
+
+Une sélection incluant aujourd’hui est incomplète : ses totaux provisoires sont montrés, mais aucun écart n’est présenté comme une évolution comparable. Pour l’activité et les vues d’articles, la collecte doit avoir commencé au plus tard au début UTC de chaque période. Une période antérieure à toute collecte est indisponible ; une période partiellement collectée garde son total observé avec un avertissement. Aucune évolution n’est calculée sur ces périodes incomplètes.
+
+Les définitions et limites historiques restent celles des indicateurs existants : suppressions de comptes et rapports pouvant modifier les totaux conservés, données de démonstration incluses et signalées, absence de garantie d’instantané transactionnel entre lectures concurrentes.

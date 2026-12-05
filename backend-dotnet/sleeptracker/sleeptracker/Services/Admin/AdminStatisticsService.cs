@@ -67,8 +67,47 @@ public sealed class AdminStatisticsService(ApplicationDbContext db, TimeProvider
             access.Accounts ? activity.Where(v => Bucket(v.Date, period) == d).Select(v => v.UserId).Distinct().LongCount() : null,
             access.Articles ? visits.Where(v => Bucket(v.Date, period) == d).Sum(v => v.Views) : null,
             started.HasValue && end >= DateOnly.FromDateTime(started.Value) && Bucket(DateOnly.FromDateTime(started.Value), period) <= d)).ToList();
+        var comparison = await CompareAsync(start, end, access, started, today, ct);
         return new(start, end, period, started, points, access.Accounts ? activity.Select(a => a.UserId).Distinct().LongCount() : null,
-            articleTotals.Select(a => new AdminArticleViews(a.Id, titles.GetValueOrDefault(a.Id), a.Views)).ToList(), access);
+            articleTotals.Select(a => new AdminArticleViews(a.Id, titles.GetValueOrDefault(a.Id), a.Views)).ToList(), access, comparison);
+    }
+
+    private async Task<AdminPeriodComparison?> CompareAsync(DateOnly start, DateOnly end, AdminStatisticsAccess access,
+        DateTime? collectionStarted, DateOnly today, CancellationToken ct)
+    {
+        var days = end.DayNumber - start.DayNumber + 1;
+        // Ne pas tronquer silencieusement la période précédente à la limite du calendrier.
+        if (start.DayNumber < days) return null;
+        var previousStart = start.AddDays(-days);
+        var previousEnd = start.AddDays(-1);
+        var current = await TotalsAsync(start, end, access, ct);
+        var previous = await TotalsAsync(previousStart, previousEnd, access, ct);
+        var currentClosed = end < today;
+        var previousClosed = previousEnd < today;
+        bool CollectedFrom(DateOnly date) => collectionStarted.HasValue && collectionStarted.Value <= date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        bool HasCollection(DateOnly date) => collectionStarted.HasValue && DateOnly.FromDateTime(collectionStarted.Value) <= date;
+        var rows = new List<AdminMetricComparison>();
+        if (access.Accounts) rows.Add(new("Registered accounts", current.Registrations, previous.Registrations, currentClosed, previousClosed));
+        if (access.Reports) rows.Add(new("Completed reports", current.Reports, previous.Reports, currentClosed, previousClosed));
+        if (access.Credits) rows.Add(new("Credits sold", current.Credits, previous.Credits, currentClosed, previousClosed));
+        if (access.Accounts) rows.Add(new("Active accounts", HasCollection(end) ? current.ActiveAccounts : null,
+            HasCollection(previousEnd) ? previous.ActiveAccounts : null, currentClosed && CollectedFrom(start), previousClosed && CollectedFrom(previousStart)));
+        if (access.Articles) rows.Add(new("Article views", HasCollection(end) ? current.ArticleViews : null,
+            HasCollection(previousEnd) ? previous.ArticleViews : null, currentClosed && CollectedFrom(start), previousClosed && CollectedFrom(previousStart)));
+        return new(previousStart, previousEnd, rows);
+    }
+
+    private async Task<AdminStatisticsPoint> TotalsAsync(DateOnly from, DateOnly to, AdminStatisticsAccess access, CancellationToken ct)
+    {
+        var first = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var after = to.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        long? registrations = access.Accounts ? await db.Users.LongCountAsync(u => u.CreatedAt >= first && u.CreatedAt < after, ct) : null;
+        long? reports = access.Reports ? await db.Reports.LongCountAsync(r => r.PdfPath != null && r.CreatedAt >= first && r.CreatedAt < after, ct) : null;
+        long? credits = access.Credits ? await db.CreditTransactions.Where(t => t.Type == CreditTransactionType.Purchase && t.CreatedAt >= first && t.CreatedAt < after)
+            .SumAsync(t => (long?)t.Amount, ct) ?? 0 : null;
+        long? active = access.Accounts ? await db.AccountActivityDays.Where(a => a.Date >= from && a.Date <= to).Select(a => a.UserId).Distinct().LongCountAsync(ct) : null;
+        long? views = access.Articles ? await db.ArticleVisitDays.Where(a => a.Date >= from && a.Date <= to).SumAsync(a => (long?)a.Views, ct) ?? 0 : null;
+        return new(from, registrations, reports, credits, active, views, false);
     }
 
     public static DateOnly Bucket(DateOnly date, StatisticsPeriod period) => period switch
