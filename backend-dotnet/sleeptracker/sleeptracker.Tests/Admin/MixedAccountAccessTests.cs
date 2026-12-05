@@ -22,10 +22,14 @@ public sealed class MixedAccountAccessTests(ApiFactory factory) : IClassFixture<
         Assert.Contains("href=\"/Dashboard\"",administration);
         Assert.DoesNotContain("href=\"/Tracking\"",administration);
         Assert.Equal(HttpStatusCode.OK,(await client.GetAsync("/Tracking")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK,(await client.GetAsync("/Identity/Account/Manage")).StatusCode);
+        // Profil : écran React (issue #86), atteint depuis l'ancienne adresse
+        var manage=await client.GetAsync("/Identity/Account/Manage");
+        Assert.Equal(HttpStatusCode.Redirect,manage.StatusCode);
+        Assert.EndsWith("/app/profile",manage.Headers.Location!.ToString());
         using (var scope = factory.Services.CreateScope())
             Assert.Equal(AccountDeletionStatus.AdministrativeAccount, await scope.ServiceProvider.GetRequiredService<IAccountService>().DeleteAsync(user.Id));
         using var api=factory.ClientFor(user.Id);
+        Assert.Equal(HttpStatusCode.OK,(await api.GetAsync("/api/account/profile")).StatusCode);
         Assert.Equal(HttpStatusCode.OK,(await api.GetAsync("/api/dashboard")).StatusCode);
         Assert.Equal(HttpStatusCode.OK,(await api.PostAsync("/hubs/score/negotiate?negotiateVersion=1",null)).StatusCode);
         if(admin=="AdminArticle")

@@ -35,8 +35,18 @@ public sealed partial class AccountPagesTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"{Manage}/{page}")).StatusCode);
     }
 
+    [Fact]
+    public async Task Le_profil_redirige_vers_l_ecran_React()
+    {
+        var (client, _, _) = await SignedInAsync();
+
+        var response = await client.GetAsync(Manage);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("http://localhost:5173/app/profile", response.Headers.Location!.ToString());
+    }
+
     [Theory]
-    [InlineData("")]
     [InlineData("/ChangePassword")]
     [InlineData("/PersonalData")]
     public async Task Les_pages_du_compte_s_affichent_avec_leur_navigation(string page)
@@ -64,41 +74,51 @@ public sealed partial class AccountPagesTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(HttpStatusCode.Created, night.StatusCode);
         var before = await DurationScoreAsync(userId);
 
-        var page = await client.GetStringAsync(Manage);
-        var saved = await client.PostAsync(Manage, Form(page, new()
+        // Profil enregistré par l'écran React (/api/account/profile, issue #86)
+        var saved = await api.PutAsJsonAsync("/api/account/profile", new
         {
-            ["Input.DateOfBirth"] = "1995-03-04", ["Input.Timezone"] = "Pacific/Kiritimati", ["Input.TargetSleepHours"] = "6.0",
-            ["Input.Goal"] = "Dormir 6 heures", ["Input.PreferredLanguage"] = "en"
-        }));
+            dateOfBirth = "1995-03-04", timezone = "Pacific/Kiritimati", targetSleepHours = 6.0m,
+            goal = "Dormir 6 heures", preferredLanguage = "en"
+        });
 
-        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
         Assert.True(await DurationScoreAsync(userId) > before, "Objectif de 8 h → 6 h : la durée doit mieux noter 6 h de sommeil.");
         // UTC+14 : « aujourd'hui » pour le suivi est en avance sur UTC
         var tracking = await client.GetStringAsync("/Tracking");
         var kiritimatiToday = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Pacific/Kiritimati"));
         Assert.Contains($"max=\"{kiritimatiToday:yyyy-MM-dd}\"", tracking);
         Assert.Contains("c=en|uic=en", Uri.UnescapeDataString(string.Join(";", saved.Headers.GetValues("Set-Cookie"))));
-        Assert.Contains(email, await client.GetStringAsync(Manage));
+        var profile = await api.GetStringAsync("/api/account/profile");
+        Assert.Contains(email, profile);
+        Assert.Contains("\"timezone\":\"Pacific/Kiritimati\"", profile);
     }
 
     [Fact]
-    public async Task Profil_invalide_reaffiche_les_erreurs_en_422()
+    public async Task Profil_invalide_renvoie_les_erreurs_en_422()
     {
-        var (client, _, _) = await SignedInAsync();
-        var page = await client.GetStringAsync(Manage);
+        var (_, userId, _) = await SignedInAsync();
+        var api = factory.ClientFor(userId);
 
-        var response = await client.PostAsync(Manage, Form(page, new()
+        var response = await api.PutAsJsonAsync("/api/account/profile", new
         {
-            ["Input.DateOfBirth"] = "1995-03-04", ["Input.Timezone"] = "Mars/Olympus", ["Input.TargetSleepHours"] = "8.0",
-            ["Input.Goal"] = "", ["Input.PreferredLanguage"] = "fr"
-        }));
+            dateOfBirth = "1995-03-04", timezone = "Mars/Olympus", targetSleepHours = 8.0m, goal = "", preferredLanguage = "fr"
+        });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
-        Assert.Contains("st-timezone-error", html);
+        var problem = await response.Content.ReadAsStringAsync();
+        Assert.Contains("\"timezone\"", problem);
         // Message du service, traduit (et non le message anglais du [Required] implicite d'ASP.NET)
-        Assert.Contains("Décrivez votre but personnel.", html);
-        Assert.DoesNotContain("field is required", html);
+        Assert.Contains("Décrivez votre but personnel.", problem);
+        Assert.DoesNotContain("field is required", problem);
+        await using var db = factory.NewDb();
+        Assert.Equal("UTC", await db.Users.Where(u => u.Id == userId).Select(u => u.Timezone).SingleAsync());
+    }
+
+    [Fact]
+    public async Task Profil_API_exige_un_jeton()
+    {
+        using var anonymous = factory.ClientFor(null);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/account/profile")).StatusCode);
     }
 
     [Fact]

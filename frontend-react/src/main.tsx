@@ -10,7 +10,7 @@ import './glass/glass.css'
 import { StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
-import { ensureSignedIn, userManager } from './auth/auth'
+import { ensureSignedIn, signIn, userManager } from './auth/auth'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { appRoutes } from './router'
 import SignInError from './SignInError.tsx'
@@ -23,11 +23,35 @@ const render = (content: ReactNode) =>
     </StrictMode>,
   )
 
+/**
+ * Le navigateur a-t-il déjà une session de l'app (cookie de la page de connexion) ? Le jeton du client vit en mémoire
+ * seulement : après un chargement complet de la page, c'est la seule façon de savoir qu'un membre est connecté.
+ * En cas de doute (réseau, erreur), non : le catalogue reste visible en mode visiteur.
+ */
+async function hasAppSession(): Promise<boolean> {
+  try {
+    const response = await fetch('/api/account/session', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    return response.ok && ((await response.json()) as { signedIn?: boolean }).signedIn === true
+  } catch {
+    return false
+  }
+}
+
 // Le catalogue Matériel reste public, comme sa page MVC ; les autres écrans exigent un jeton.
 const path = window.location.pathname.replace(/\/+$/, '')
 if (path === appRoutes.equipment.replace(/\/+$/, '')) {
   userManager.getUser()
-    .then((user) => render(<App publicMode={!user || user.expired} />))
+    .then(async (user) => {
+      if (user && !user.expired) {
+        render(<App />)
+      } else if (await hasAppSession()) {
+        // Membre déjà connecté (nouvel onglet, lien « Matériel » de l'app Razor) : connexion OpenID Connect sans mot de
+        // passe, puis retour sur cette page avec son menu de membre (issue #86)
+        await signIn()
+      } else {
+        render(<App publicMode />)
+      }
+    })
     .catch(() => render(<App publicMode />))
 } else {
   ensureSignedIn()
