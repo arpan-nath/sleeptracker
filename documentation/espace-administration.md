@@ -5,7 +5,7 @@
 `IAdminOverviewService.GetAsync(CancellationToken)` retourne `AdminOverviewDto` :
 
 - `Registrations` : nombre de comptes actuellement conservés dans la base, tous rôles et statuts confondus. Ce n’est pas un historique des comptes supprimés.
-- `GeneratedReports` : nombre de rapports enregistrés dans la base.
+- `GeneratedReports` : nombre de rapports terminés, avec un `PdfPath` non nul, comme dans les statistiques par période. Les demandes en cours sans PDF sont exclues.
 - `SoldCredits` : somme des montants des transactions `Purchase`, y compris les achats anonymisés après suppression du compte. Les dons et dépenses sont exclus. Les commandes en attente ou annulées ne créent pas de transaction d’achat et ne sont donc pas comptées.
 
 Les totaux couvrent toute la période disponible, sans filtre de dates. Les requêtes sont exécutées successivement ; elles ne constituent pas un instantané transactionnel si des écritures surviennent pendant leur lecture.
@@ -129,3 +129,9 @@ Le jeu est réservé au développement et réexécutable sans doublons. Il n’a
 Le journal d’audit présente la recherche sur une ligne au-dessus des filtres. Son filtre de rôle (dont Rédacteur) porte sur le rôle **actuel** de l’auteur ou du compte concerné ; il ne reconstitue pas les rôles historiques et ne modifie pas les catégories autorisées. Les recherches attendent toujours Rechercher ou Entrée ; le rôle est appliqué immédiatement et conservé dans la pagination.
 
 Les candidatures de rédacteurs disposent d’une recherche par courriel (Rechercher ou Entrée) et d’un filtre immédiat par statut : en attente, acceptée ou refusée. Ces critères sont combinés avant pagination, conservés dans les liens de pages et restent accessibles lorsque le résultat est vide.
+
+## Harmonisation des compteurs — #83
+
+Les totaux de l’accueil et les graphiques utilisent les mêmes définitions : comptes encore conservés (tous statuts et rôles), rapports terminés avec PDF enregistré, crédits issus de transactions Purchase confirmées (y compris anonymisées). Les totaux de l’accueil restent sur toute la base, les graphiques sur les dates sélectionnées ; ils ne doivent coïncider que si la sélection couvre toutes les données. Les données de démonstration restent incluses et signalées.
+
+Le compteur des articles publiés exige aussi une date de publication non nulle et atteinte en UTC, selon TimeProvider, comme le catalogue public. Un article planifié pour plus tard n’est pas encore compté comme publié.

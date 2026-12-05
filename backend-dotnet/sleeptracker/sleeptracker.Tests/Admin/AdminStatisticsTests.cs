@@ -49,8 +49,12 @@ public sealed class AdminStatisticsTests : IDisposable
         Assert.Equal(2, result.Points.Sum(p => p.ActiveAccounts));
         Assert.Equal(3, Assert.Single(result.Articles).Views);
         Assert.Null(result.Articles[0].Title); // statistiques anonymes conservées après suppression
+        var overview = await new AdminOverviewService(db, new Clock()).GetAsync();
         var month = await service.GetAsync(new(2026,11,1), new(2026,11,30), StatisticsPeriod.Month, default);
         Assert.Equal(1, Assert.Single(month.Points).ActiveAccounts);
+        Assert.Equal(overview.GeneratedReports, month.Points.Sum(p => p.Reports));
+        Assert.Equal(overview.Registrations, month.Points.Sum(p => p.Registrations));
+        Assert.Equal(overview.SoldCredits, month.Points.Sum(p => p.Credits));
         var before = await service.GetAsync(new(2026,11,1), new(2026,11,28), StatisticsPeriod.Month, default);
         Assert.False(Assert.Single(before.Points).ActivityMeasured);
     }
