@@ -40,7 +40,7 @@
             }
             @if (q.PendingArticles.HasValue)
             {
-                <a class="st-admin__quick" asp-controller="AdminArticles" asp-action="Index">
+                <a class="st-admin__quick" asp-controller="AdminArticles" asp-action="Index" asp-route-state="Submitted">
                     <span class="st-admin__quick-head">@Localizer["Articles pending review"]</span>
                     <span class="st-admin__quick-count">@q.PendingArticles.Value.ToString("N0")</span>
                     <span class="st-admin__quick-meta">@Localizer["{0} published articles", (q.PublishedArticles ?? 0).ToString("N0")]</span>
@@ -48,7 +48,7 @@
             }
             @if (q.PendingWriterApplications.HasValue)
             {
-                <a class="st-admin__quick" asp-controller="AdminWriterApplications" asp-action="Index">
+                <a class="st-admin__quick" asp-controller="AdminWriterApplications" asp-action="Index" asp-route-status="Pending">
                     <span class="st-admin__quick-head">@Localizer["Pending writer applications"]</span>
                     <span class="st-admin__quick-count">@q.PendingWriterApplications.Value.ToString("N0")</span>
                     <span class="st-admin__quick-meta">@Localizer["Review writer applications"]</span>

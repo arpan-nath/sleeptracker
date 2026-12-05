@@ -93,6 +93,10 @@ public sealed class AdminOverviewHttpTests(ApiFactory factory) : IClassFixture<A
             // SuperAdmin voit les files opérationnelles et l'activité récente (incluant AdminManagement).
             var superHtml = await superAdmin.GetStringAsync("/Admin");
             Assert.Contains("st-admin__quick", superHtml);
+            Assert.Contains("href=\"/Admin/Articles?state=Submitted\"", superHtml);
+            Assert.Contains("href=\"/Admin/WriterApplications?status=Pending\"", superHtml);
+            Assert.Equal(System.Net.HttpStatusCode.OK, (await superAdmin.GetAsync("/Admin/Articles?state=Submitted")).StatusCode);
+            Assert.Equal(System.Net.HttpStatusCode.OK, (await superAdmin.GetAsync("/Admin/WriterApplications?status=Pending")).StatusCode);
             Assert.Contains("href=\"/Admin/Audit\"", superHtml);
             Assert.Contains(secretTargetEmail, superHtml);
 
