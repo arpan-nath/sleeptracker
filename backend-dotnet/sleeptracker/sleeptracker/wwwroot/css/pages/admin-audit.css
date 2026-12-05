@@ -62,3 +62,15 @@
     .st-audit .st-admin__filters { flex-direction: column; align-items: stretch; }
     .st-audit .st-admin__filters .form-select { flex: 0 0 auto; width: 100%; }
 }
+
+/* Le libellé reste lisible sans perception des couleurs ; variantes Bootstrap adaptées aux deux thèmes. */
+.st-audit__legend { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.st-audit__legend p { flex-basis: 100%; }
+.st-audit__importance { white-space: normal; }
+.st-audit__table .st-admin__name { display: block; }
+.st-audit__table .st-audit__importance { margin-top: .375rem; }
+.st-audit__importance--routine { color: var(--bs-info-text-emphasis); background: var(--bs-info-bg-subtle); border-color: var(--bs-info-border-subtle); }
+.st-audit__importance--change { color: var(--bs-success-text-emphasis); background: var(--bs-success-bg-subtle); border-color: var(--bs-success-border-subtle); }
+.st-audit__importance--sensitive { color: var(--bs-warning-text-emphasis); background: var(--bs-warning-bg-subtle); border-color: var(--bs-warning-border-subtle); }
+.st-audit__importance--deletion { color: var(--bs-danger-text-emphasis); background: var(--bs-danger-bg-subtle); border-color: var(--bs-danger-border-subtle); }
+.st-audit__importance--unknown { color: var(--st-muted); background: var(--st-soft); border-color: var(--st-control-border); }

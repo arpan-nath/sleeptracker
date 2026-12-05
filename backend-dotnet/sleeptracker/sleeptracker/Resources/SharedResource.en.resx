@@ -2641,4 +2641,11 @@
   <data name="Re-enter the same password to confirm it." xml:space="preserve"><value>Re-enter the same password to confirm it.</value></data>
   <data name="Enter the account holder’s date of birth." xml:space="preserve"><value>Enter the account holder’s date of birth.</value></data>
   <data name="Describe the account holder’s personal goal." xml:space="preserve"><value>Describe the account holder’s personal goal.</value></data>
+  <data name="AuditImportance.routine" xml:space="preserve"><value>Routine activity</value></data>
+  <data name="AuditImportance.change" xml:space="preserve"><value>Creation or update</value></data>
+  <data name="AuditImportance.sensitive" xml:space="preserve"><value>Sensitive action</value></data>
+  <data name="AuditImportance.deletion" xml:space="preserve"><value>Deletion</value></data>
+  <data name="AuditImportance.unknown" xml:space="preserve"><value>Unclassified</value></data>
+  <data name="Audit event legend" xml:space="preserve"><value>Audit event legend</value></data>
+  <data name="Colors describe the action’s impact, not an error or a security incident." xml:space="preserve"><value>Colors describe the action’s impact, not an error or a security incident.</value></data>
 </root>

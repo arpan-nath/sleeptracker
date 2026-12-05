@@ -169,3 +169,9 @@ La saisie vérifie aussi le texte sans HTML des articles, les URL HTTP(S), les l
 Vérification : tests HTTP des refus d’un corps HTML et d’une langue inconnue dans les trois cultures, sans création de données invalides ; contrôle dans le navigateur du résumé des champs requis et des compteurs.
 
 Les erreurs de création sont placées immédiatement sous chaque champ, avant les compteurs et les conseils. Les champs obligatoires ont un message propre à leur fonction (titre d’article, catégorie de produit, adresse du compte, etc.), traduit en FR/EN/ES côté navigateur et côté serveur. Les rôles non autorisés sont refusés avant de valider les champs du compte.
+
+### Repères du journal d’audit (#87)
+
+Les actions portent un libellé coloré déduit de leur type : bleu pour l’activité courante (connexion, consultation ou téléchargement de rapport), vert pour les créations/modifications ordinaires, ambre pour les actions sensibles (droits, statut, publication, crédits, export ou envoi de données), rouge pour les suppressions de compte, article ou matériel. Une légende explique ce classement en FR/EN/ES ; le libellé reste visible sans couleur et les teintes s’adaptent au thème. Les catégories restent neutres pour ne pas concurrencer ce repère. Une action inconnue est « Non classé ».
+
+Ce classement décrit la portée de l’action, pas sa réussite, sa gravité technique ou un incident de sécurité. Aucun niveau de log n’est ajouté en base et les restrictions d’accès restent inchangées.

@@ -6,6 +6,21 @@ namespace sleeptracker.Services;
 
 public static class AdminAuditFormatter
 {
+    // Repère de lecture déduit de l’action, jamais un diagnostic d’incident ou un résultat d’exécution.
+    public static string Importance(AuditAction action) => action switch
+    {
+        AuditAction.DeleteAccount or AuditAction.DeleteArticle or AuditAction.DeleteEquipment => "deletion",
+        AuditAction.ChangeUserStatus or AuditAction.CreateAdmin or AuditAction.DisableAdmin
+            or AuditAction.AssignAdminRole or AuditAction.ChangeAdminRole or AuditAction.ExportUserData
+            or AuditAction.SendReportByEmail or AuditAction.PurchaseCredits or AuditAction.ReviewWriterApplication
+            or AuditAction.ModerateComment or AuditAction.PublishArticle or AuditAction.UnpublishArticle
+            or AuditAction.RejectArticle => "sensitive",
+        AuditAction.UpdateProfile or AuditAction.CreateAccount or AuditAction.CreateArticle or AuditAction.UpdateArticle
+            or AuditAction.CreateEquipment or AuditAction.UpdateEquipment or AuditAction.SubmitArticle => "change",
+        AuditAction.Login or AuditAction.Logout or AuditAction.GenerateReport or AuditAction.DownloadReport => "routine",
+        _ => "unknown"
+    };
+
     public static string ActionKey(AuditAction action) => "AuditAction." + action;
     public static string CategoryKey(AuditCategory category) => "AuditCategory." + category;
 

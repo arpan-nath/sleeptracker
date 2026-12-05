@@ -22,12 +22,7 @@
             ["to"] = Model.To?.ToString("yyyy-MM-dd"),
             ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture)
         }.Where(p => p.Value is not null));
-    static string CategoryChip(AuditCategory category) => category switch
-    {
-        AuditCategory.UserManagement => "st-chip--ok",
-        AuditCategory.AdminManagement => "st-chip--pending",
-        _ => "st-chip--outline"
-    };
+
 }
 @section Styles { <link rel="stylesheet" href="~/css/pages/admin-audit.css" asp-append-version="true" /> }
 <div class="st-audit">
@@ -37,6 +32,13 @@
             ? "Review user and administration activity recorded across SleepTrack."
             : "Review user account activity recorded across SleepTrack."]</p>
     </header>
+    <div class="st-audit__legend" aria-label="@Localizer["Audit event legend"]">
+        @foreach (var importance in new[] { "routine", "change", "sensitive", "deletion" })
+        {
+            <span class="st-chip st-audit__importance st-audit__importance--@importance">@Localizer["AuditImportance." + importance]</span>
+        }
+        <p class="st-admin__sub mb-0">@Localizer["Colors describe the action’s impact, not an error or a security incident."]</p>
+    </div>
     <p data-st-live-status role="status" class="st-admin__count"></p>
     <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Audit log"]">
         <form data-st-live-filter data-st-live-validation method="get" asp-action="Index" class="st-admin__toolbar flex-column align-items-stretch" role="search">
@@ -117,10 +119,13 @@
                 {
                     <tr role="row">
                         <td role="cell"><span class="st-admin__mlabel">@Localizer["Date (UTC)"]: </span><time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("g") @Localizer["UTC"]</time></td>
-                        <td role="cell"><span class="st-admin__name">@Localizer[AdminAuditFormatter.ActionKey(entry.Action)]</span></td>
+                        <td role="cell">
+                            <span class="st-admin__name">@Localizer[AdminAuditFormatter.ActionKey(entry.Action)]</span>
+                            <span class="st-chip st-audit__importance st-audit__importance--@AdminAuditFormatter.Importance(entry.Action)">@Localizer["AuditImportance." + AdminAuditFormatter.Importance(entry.Action)]</span>
+                        </td>
                         <td role="cell">
                             <span class="visually-hidden">@Localizer["Category"]: </span>
-                            <span class="st-chip @CategoryChip(entry.Category)"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[AdminAuditFormatter.CategoryKey(entry.Category)]</span>
+                            <span class="st-chip st-chip--outline">@Localizer[AdminAuditFormatter.CategoryKey(entry.Category)]</span>
                         </td>
                         <td role="cell">
                             <span class="st-admin__mlabel">@Localizer["Performed by"]: </span>
