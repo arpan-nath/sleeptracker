@@ -318,7 +318,22 @@ const fr = {
   "Loading…": "Chargement…",
   "This page could not be loaded. Check your connection, then reload the page.": "Cette page n’a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",
   "Reload the page": "Recharger la page",
-  "The link with your score could not be loaded. Your habits are still saved.": "Le lien avec votre score n’a pas pu être chargé. Vos habitudes restent enregistrées."
+  "The link with your score could not be loaded. Your habits are still saved.": "Le lien avec votre score n’a pas pu être chargé. Vos habitudes restent enregistrées.",
+  // En-tête et pied de page (issue #86), mêmes textes que _Header.cshtml et _Footer.cshtml
+  "Reports": "Rapports",
+  "Menu": "Menu",
+  "Account menu": "Menu du compte",
+  "Become a writer": "Devenir rédacteur",
+  "My articles": "Mes articles",
+  "My profile": "Mon profil",
+  "Switch to administration": "Passer à l’administration",
+  "Log out": "Se déconnecter",
+  "Navigate": "Naviguer",
+  "About": "À propos",
+  "Privacy": "Confidentialité",
+  "Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.": "Suivez vos habitudes de sommeil, améliorez votre qualité de vie. Rejoignez notre communauté de dormeurs avertis.",
+  "All rights reserved.": "Tous droits réservés.",
+  "Made with care for sleepers around the world": "Pensé avec soin pour les dormeurs du monde entier"
 } as const
 
 export type MessageKey = keyof typeof fr
@@ -636,7 +651,22 @@ const en: Record<MessageKey, string> = {
   "Loading…": "Loading…",
   "This page could not be loaded. Check your connection, then reload the page.": "This page could not be loaded. Check your connection, then reload the page.",
   "Reload the page": "Reload the page",
-  "The link with your score could not be loaded. Your habits are still saved.": "The link with your score could not be loaded. Your habits are still saved."
+  "The link with your score could not be loaded. Your habits are still saved.": "The link with your score could not be loaded. Your habits are still saved.",
+  // En-tête et pied de page (issue #86), mêmes textes que _Header.cshtml et _Footer.cshtml
+  "Reports": "Reports",
+  "Menu": "Menu",
+  "Account menu": "Account menu",
+  "Become a writer": "Become a writer",
+  "My articles": "My articles",
+  "My profile": "My profile",
+  "Switch to administration": "Switch to administration",
+  "Log out": "Log out",
+  "Navigate": "Navigate",
+  "About": "About",
+  "Privacy": "Privacy",
+  "Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.": "Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.",
+  "All rights reserved.": "All rights reserved.",
+  "Made with care for sleepers around the world": "Made with care for sleepers around the world"
 }
 
 const es: Record<MessageKey, string> = {
@@ -952,7 +982,22 @@ const es: Record<MessageKey, string> = {
   "Loading…": "Cargando…",
   "This page could not be loaded. Check your connection, then reload the page.": "No se pudo cargar esta página. Comprueba tu conexión y vuelve a cargar la página.",
   "Reload the page": "Volver a cargar la página",
-  "The link with your score could not be loaded. Your habits are still saved.": "No se pudo cargar la relación con tu puntuación. Tus hábitos siguen guardados."
+  "The link with your score could not be loaded. Your habits are still saved.": "No se pudo cargar la relación con tu puntuación. Tus hábitos siguen guardados.",
+  // En-tête et pied de page (issue #86), mêmes textes que _Header.cshtml et _Footer.cshtml
+  "Reports": "Informes",
+  "Menu": "Menú",
+  "Account menu": "Menú de la cuenta",
+  "Become a writer": "Ser redactor",
+  "My articles": "Mis artículos",
+  "My profile": "Mi perfil",
+  "Switch to administration": "Ir a la administración",
+  "Log out": "Cerrar sesión",
+  "Navigate": "Navegar",
+  "About": "Acerca de",
+  "Privacy": "Privacidad",
+  "Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.": "Sigue tus hábitos de sueño y mejora tu calidad de vida. Únete a nuestra comunidad de personas que duermen mejor.",
+  "All rights reserved.": "Todos los derechos reservados.",
+  "Made with care for sleepers around the world": "Hecho con cariño para quienes duermen en todo el mundo"
 }
 
 export const messages: Record<Language, Record<MessageKey, string>> = { fr, en, es }

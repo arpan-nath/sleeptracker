@@ -4,6 +4,13 @@
 export const backendRoutes = {
   home: '/',
   habits: '/Tracking/Habits',
+  reports: '/Reports',
   articles: '/Articles',
   equipment: '/Equipment',
+  // Menu du compte et pied de page (issue #86), mêmes liens que _Header.cshtml et _Footer.cshtml
+  profile: '/Identity/Account/Manage',
+  writerApplication: '/WriterApplications',
+  writerArticles: '/Writer/Articles',
+  admin: '/Admin',
+  privacy: '/Home/Privacy',
 } as const

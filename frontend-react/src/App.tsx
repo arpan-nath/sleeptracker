@@ -1,16 +1,22 @@
-// src/App.tsx — coque du client React : en-tête réduit (logo, écrans React, langue, thème) et l'écran courant.
+// src/App.tsx — coque du client React : en-tête (src/shell/AppHeader.tsx), l'écran courant et le pied de page.
 // Écrans : tableau de bord (/app/, issue #44), suivi du sommeil (/app/tracking, issue #61) et habitudes (/app/habits, issue #62) ; navigation sans
+<<<<<<< HEAD
 // rechargement (src/router.ts). Les autres pages restent dans l'app Razor.
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { apiFetch } from './api/apiFetch'
 import { backendRoutes } from './dashboard/routes'
 import SkyBackdrop from './glass/SkyBackdrop'
 import { useScreenEntrance } from './glass/useScreenEntrance'
+=======
+// rechargement (src/router.ts). Les autres pages restent dans l'app Razor, liées depuis le menu et le pied de page (issue #86).
+import { lazy, Suspense, useEffect, useRef } from 'react'
+>>>>>>> 32ed48f (Migration du menu de compte, liens Rapports, Articles, Matériel et pied de page)
 import { useI18n } from './i18n/context'
-import { languages, type Language, type MessageKey } from './i18n/messages'
-import { appRoutes, followLink, screenOf, useLocation, type Screen } from './router'
+import type { MessageKey } from './i18n/messages'
+import { screenOf, useLocation, type Screen } from './router'
 import ScreenLoadError, { appStatusId, ScreenLoading } from './ScreenLoadError'
-import { currentTheme, setTheme, type Theme } from './theme'
+import AppFooter from './shell/AppFooter'
+import AppHeader from './shell/AppHeader'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
 // le tableau de bord, SignalR qu'avec un écran qui l'utilise, et le premier chargement ne contient que la coque.
@@ -18,11 +24,12 @@ const Dashboard = lazy(() => import('./dashboard/Dashboard'))
 const Tracking = lazy(() => import('./tracking/Tracking'))
 const Habits = lazy(() => import('./habits/Habits'))
 
-// heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69)
-const screens: Array<{ screen: Screen; href: string; label: MessageKey; title: MessageKey; heading: MessageKey }> = [
-  { screen: 'dashboard', href: appRoutes.dashboard, label: 'Dashboard', title: 'Dashboard', heading: 'My dashboard' },
-  { screen: 'tracking', href: appRoutes.tracking, label: 'Sleep Log', title: 'Sleep tracking', heading: 'Sleep tracking' },
-  { screen: 'habits', href: appRoutes.habits, label: 'Daily Habits', title: 'My habits', heading: 'My habits' },
+// title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
+// Les liens du menu sont dans src/shell/navigation.ts.
+const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }> = [
+  { screen: 'dashboard', title: 'Dashboard', heading: 'My dashboard' },
+  { screen: 'tracking', title: 'Sleep tracking', heading: 'Sleep tracking' },
+  { screen: 'habits', title: 'My habits', heading: 'My habits' },
 ]
 
 export default function App() {
@@ -64,9 +71,11 @@ export default function App() {
           </Suspense>
         </ScreenLoadError>
       </main>
+      <AppFooter />
     </>
   )
 }
+<<<<<<< HEAD
 
 function AppHeader({ screen }: { screen: Screen }) {
   const { t, lang, setLang } = useI18n()
@@ -169,3 +178,5 @@ function AppHeader({ screen }: { screen: Screen }) {
     </header>
   )
 }
+=======
+>>>>>>> 32ed48f (Migration du menu de compte, liens Rapports, Articles, Matériel et pied de page)

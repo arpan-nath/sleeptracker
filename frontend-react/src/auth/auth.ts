@@ -28,6 +28,14 @@ export function signIn(): Promise<void> {
 }
 
 /**
+ * Déconnexion (issue #86) : oublie le jeton du client, puis termine la session de l'app chez IdentityServer.
+ * La page de déconnexion de l'app demande une confirmation (elle ne déconnecte que sur un POST) puis revient à l'accueil.
+ */
+export function signOut(): Promise<void> {
+  return userManager.signoutRedirect()
+}
+
+/**
  * Au démarrage : termine la connexion au retour de /app/callback, ou vérifie qu'un jeton valide est en mémoire.
  * Renvoie false quand la redirection vers la connexion est lancée (rien à afficher).
  */
