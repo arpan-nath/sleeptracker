@@ -33,3 +33,11 @@ La commande ponctuelle ajoute jusqu’à 60 comptes dédiés, puis quitte :
 Mot de passe de développement : `SleepTracker123!`. Les dates de candidature sont réparties sur les 90 jours précédant la première exécution ; les dates de création des comptes et de décision restent cohérentes. Les événements fictifs sont identifiés dans le journal d’audit. Rechercher `candidature-` dans l’administration pour isoler ce jeu. Les 24 candidatures en attente et les 24 refusées permettent de vérifier deux pages pour chaque filtre.
 
 Un compte déjà présent est ignoré : une réexécution ne réinitialise ni ses dates ni les décisions prises pendant les tests. La commande est interdite hors Development et exige un SuperAdmin actif. Elle ne génère pas de rapports et ne contacte pas l’IA.
+
+## Validation des formulaires Razor
+
+Les formulaires de création de comptes, d’édition des articles et du matériel, ainsi que les motifs de refus des articles et candidatures, utilisent une validation progressive commune. Les messages apparaissent sous les champs à leur sortie ou après une tentative d’envoi ; la saisie corrige ensuite le message sans rechargement. L’envoi invalide place le focus sur le premier champ concerné. Les services conservent l’autorité pour les droits, doublons et règles métier, même sans JavaScript.
+
+Contrôles immédiats : champs obligatoires (espaces seuls refusés), longueurs déjà prévues, adresse courriel, URL HTTP(S) sans identifiants, ordre entier, slug, longueur des tags, confirmation du mot de passe et politique Identity, date de naissance et au moins un rôle. Les champs du profil sont ignorés lorsque le compte possède uniquement des rôles administratifs. Aucun nouveau plafond métier n’est introduit pour les corps d’articles ou les descriptions.
+
+Vérification Chrome sur les réponses Razor de test : FR/EN/ES, 375 px sombre et 1280 px clair, erreurs puis corrections, focus du premier champ, profil conditionnel, absence de débordement et d’erreurs JavaScript. Les mutations côté serveur sont testées séparément par HTTP : URL avec identifiants et confirmation incorrecte sont refusées sans créer d’enregistrement. Les exports HTML de contrôle sont temporaires et ne font pas partie du dépôt.

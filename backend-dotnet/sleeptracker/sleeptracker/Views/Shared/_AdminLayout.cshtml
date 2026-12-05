@@ -62,6 +62,26 @@
         done = Localizer["Results updated."].Value,
         error = Localizer["Unable to update results. Submit the form to retry."].Value
     }))</script>
+    <script type="application/json" id="st-admin-validation-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        summary = Localizer["Check the highlighted fields before continuing."].Value,
+        required = Localizer["A value is required."].Value,
+        email = Localizer["Enter a valid email address."].Value,
+        url = Localizer["Use an HTTP or HTTPS URL without credentials."].Value,
+        maximum = Localizer["Use at most {0} characters."].Value,
+        minimum = Localizer["Use at least {0} characters."].Value,
+        number = Localizer["Enter a valid whole number."].Value,
+        date = Localizer["Enter a date of birth in the past."].Value,
+        mismatch = Localizer["The two passwords do not match."].Value,
+        roles = Localizer["Select at least one role."].Value,
+        slug = Localizer["Use lowercase letters, digits and single hyphens for the slug."].Value,
+        tags = Localizer["Each tag must contain at most 100 characters."].Value,
+        upper = Localizer["The password must contain at least one uppercase letter."].Value,
+        lower = Localizer["The password must contain at least one lowercase letter."].Value,
+        digit = Localizer["The password must contain at least one digit."].Value,
+        symbol = Localizer["The password must contain at least one symbol, for example ! or ?."].Value,
+        unique = Localizer["The password must use at least {0} different characters."].Value
+    }))</script>
+    <script src="~/js/admin-validation.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-filters.js" asp-append-version="true" defer></script>
     <script>
         // Barre d'onglets défilante (téléphone) : garder l'onglet courant visible, sans toucher au focus ni au défilement vertical
