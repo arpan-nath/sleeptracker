@@ -1,7 +1,7 @@
 # Refactoring #86 — deux interfaces autonomes (Razor et React)
 
 Document de relais entre agents. À mettre à jour à chaque commit qui fait avancer le plan.
-Dernière mise à jour : 2026-12-06, après la parité de l'espace usager et rédacteur (`7951926`).
+Dernière mise à jour : 2026-12-06, après l'étape 7 (`0dd9d1d`).
 
 ## Objectif
 
@@ -25,8 +25,8 @@ le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restrei
 | 3 | Parcours React publics et usager | ✅ Terminé : accueil (`5e5e223`), confidentialité (`c6571ce`), mot de passe et mes données (`1f75a70`) |
 | 4 | Espace rédacteur React | ✅ Terminé : API `97cbb0f`, écrans `969b883` |
 | 5 | Administration React | ✅ Fonctionnalités terminées (détail ci-dessous). Vérification de parité fine à faire à l'étape 6 |
-| 6 | Vérifier la parité | 🔄 En cours : 404, espace public, usager et rédacteur ✅ ; **administration à comparer** (lignes 🟡) |
-| 7 | Vite, Docker, documentation | ⏳ À faire |
+| 6 | Vérifier la parité | 🔄 Presque fini : 404, espace public, usager et rédacteur ✅ ; **administration à comparer** (lignes 🟡, bloqué : compte administrateur, voir la méthode) |
+| 7 | Vite, Docker, documentation | ✅ Terminé : proxy Vite limité (`9b86d85`), build React servi par le backend sous `/app` avec liens directs (`c149944`), image Docker avec le client React et documentation (`0dd9d1d`) |
 | 8 | Valider les parcours complets | ⏳ À faire |
 
 ### Détail de l'étape 5
@@ -125,14 +125,16 @@ l'accueil.
 
 ## Problèmes connus
 
-1. **Proxy Vite trop large** (`frontend-react/vite.config.ts`) : relaie tout sauf `/app`, donc les pages Razor
-   s'affichent sur le port 5173. À limiter à `/api`, `/hubs`, `/Identity`, `/connect` et `/.well-known` (OIDC),
-   `/css`, `/lib`, `/images` (ressources partagées) — étape 7.
-2. **Pas de service React en production** : le backend ne sert pas le build de `frontend-react` et le Dockerfile ne
-   le construit pas ; liens directs et rafraîchissement sous `/app/...` à gérer (repli vers `index.html`) — étape 7.
-3. **Retours Stripe React** : `CreditsApiController` construit les URL de retour à partir de
-   `IdentityServer:ReactOrigins` (défaut `http://localhost:5173`) ; à vérifier en production une fois React servi par
-   le backend — étapes 7 et 8.
+1. ~~Proxy Vite trop large~~ : corrigé (`9b86d85`). Vite ne relaie plus que `/api`, `/hubs`, `/connect`,
+   `/.well-known`, `/Identity`, `/Culture`, `/css`, `/js`, `/lib`, `/img` et `favicon.ico`. Conséquence voulue : en
+   développement, les liens Razor du gabarit des pages Identity (en-tête) ne mènent nulle part sur le port 5173 ; ces
+   pages sont l'exception d'authentification, et en production tout est sur la même origine.
+2. ~~Pas de service React en production~~ : corrigé (`c149944`, `0dd9d1d`). `ReactClient:RootPath` active le
+   service du build sous `/app` ; l'image Docker (contexte : racine du dépôt) le fournit. Vérifié sur l'image :
+   `/app/admin/users` et `/app/writer/articles/12/edit` reçoivent `index.html`, `/app/assets/*` en cache long.
+3. **Retours Stripe React** : le code prend l'origine de la requête si elle figure dans `IdentityServer:ReactOrigins`.
+   En production, cette variable doit contenir l'adresse publique (documenté dans `deploiement.md` et
+   `stripe-mode-test.md`). Achat de bout en bout à refaire à l'étape 8.
 4. ~~Pas de page 404 React~~ : corrigé (`public/NotFound.tsx`, écran `notFound`).
 5. ~~Entrées mortes vers Razor dans `dashboard/routes.ts`~~ : retirées ; il ne reste que l'API des liens marchands et la
    page Identity de double authentification.
@@ -153,6 +155,10 @@ l'accueil.
   (génération, restauration, agrandissement, Échap et retour du focus, aperçu PDF, téléchargement `download=true`,
   429 hors de l'accueil, liens de suivi vers `/app/admin/...`, aucun débordement à 375 px et 1280 px, clair et sombre).
 - Suite complète (Docker) après `27caad8` : **1286 réussis, 0 échec, 9 ignorés**.
+- Après l'étape 7 (Docker) : **1290 réussis, 0 échec, 9 ignorés** ; image `sleeptracker` construite et vérifiée
+  (client React, liens directs, ressources, OpenID Connect, pages Identity).
+- Proxy restreint (Vite 5174 → backend de la branche) : connexion, changement de langue Identity, écrans React, fonds,
+  SignalR (`/hubs/score`) et déconnexion sans réponse en erreur ; `/Dashboard` répond 404 sur le port de Vite.
 - Parité (backend de la branche, port 5185) : accueil, confidentialité, articles et détail, matériel, tableau de bord,
   suivi, habitudes, rapports, crédits, candidature, profil, Mes articles (liste, nouveau, détail, modification) :
   mêmes éléments des deux côtés après `7951926`.
@@ -161,7 +167,12 @@ l'accueil.
 
 ## Prochaine tâche
 
-Étape 6 — parité : pour chaque ligne 🟡 du tableau, comparer la vue Razor et l'écran React (actions, validations,
-états vides, erreurs, filtres, pagination, traductions FR/EN/ES, clair/sombre, 375/1280 px, clavier, animations
-réduites), corriger les écarts par commits séparés et passer la ligne à ✅. Reste : toutes les pages de l'administration
-(compte administrateur nécessaire, voir la méthode). Ensuite, étape 7.
+1. **Finir l'étape 6 : parité de l'administration.** Il faut un compte administrateur : `admin@sleeptracker.local` n'est
+   créé que si `Seed:AdminPassword` est configuré, et il ne l'est pas dans les user-secrets du poste du développeur
+   (seule la chaîne de connexion y est). Demander au développeur un compte administrateur (ou de configurer ce secret),
+   puis lancer le script de comparaison sur `/Admin`, `/AdminArticles`, `/AdminEquipment`, `/AdminUsers`,
+   `/AdminWriterApplications`, `/AdminAudit` et leurs pages de détail, et passer les lignes 🟡 à ✅.
+2. **Étape 8 : parcours complets** sur l'image Docker ou le backend de la branche : rôles mixtes (usager +
+   administrateur, passage d'une interface à l'autre), téléchargements (rapports PDF, mes données, PDF de la synthèse),
+   retours de paiement Stripe dans chaque interface, SignalR (score et rapports), et vérifier que chaque fonctionnalité
+   marche dans chacune des deux interfaces sans l'autre.
