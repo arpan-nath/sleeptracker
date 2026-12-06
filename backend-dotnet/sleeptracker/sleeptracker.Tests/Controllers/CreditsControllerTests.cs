@@ -1,5 +1,6 @@
-// Crédits (issue #86) : /Credits renvoie vers l'écran React en ne gardant que les retours Stripe connus, Checkout MVC
-// en échec y revient avec son message, et l'API indique si l'achat est possible (mêmes règles que l'ancienne page).
+// Crédits (issue #86) : Checkout MVC en échec revient sur la page Razor avec son message, l'API indique si l'achat est
+// possible (mêmes règles que la page Razor) et ses retours Stripe reviennent dans l'écran React qui a lancé l'achat.
+// La page Razor /Credits est couverte par RazorCreditsControllerTests.
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -62,10 +63,10 @@ public sealed class CreditsControllerTests
     private static IOptions<IdentityServerSettings> React => Options.Create(new IdentityServerSettings());
 
     private static CreditsApiController Api(StripeOptions stripe, TestHostEnvironment environment, ICreditService? credits = null,
-        IPaymentService? payments = null)
+        IPaymentService? payments = null, IdentityServerSettings? identity = null)
     {
         var controller = new CreditsApiController(credits ?? new Credits(), payments ?? new Payments(false), Options.Create(stripe),
-            React, environment, NullLogger<CreditsApiController>.Instance, ReportServiceTests.Localizer());
+            identity is null ? React : Options.Create(identity), environment, NullLogger<CreditsApiController>.Instance, ReportServiceTests.Localizer());
         Prepare(controller);
         return controller;
     }
@@ -139,6 +140,24 @@ public sealed class CreditsControllerTests
             .CreateCheckout(new CreateCreditCheckoutRequest(1));
         Assert.Equal("https://checkout.stripe.test/session", Assert.IsType<CreditCheckoutApiDto>(Assert.IsType<OkObjectResult>(result.Result).Value).Url);
         Assert.Equal(new CheckoutReturnUrls(ReactCredits + "?payment=returned", ReactCredits + "?payment=canceled"), payments.ReturnUrls);
+    }
+
+    [Theory]
+    // Client React servi par le backend (même origine que l'API) ou par Vite : retour vers l'origine qui a lancé l'achat
+    [InlineData("https://sleeptrack.example", "https://sleeptrack.example/app/credits")]
+    [InlineData("http://localhost:5173", "http://localhost:5173/app/credits")]
+    // Origine absente ou inconnue : jamais l'adresse du demandeur, toujours la première origine React configurée
+    [InlineData("", "http://localhost:5173/app/credits")]
+    [InlineData("https://pirate.example", "http://localhost:5173/app/credits")]
+    public async Task Checkout_React_revient_vers_l_origine_React_autorisee(string origin, string expected)
+    {
+        var payments = new Payments(false) { Url = "https://checkout.stripe.test/session" };
+        var controller = Api(Ready, TestHostEnvironment.Development, payments: payments,
+            identity: new IdentityServerSettings { ReactOrigins = ["http://localhost:5173", "https://sleeptrack.example/"] });
+        if (origin.Length > 0) controller.HttpContext.Request.Headers.Origin = origin;
+        await controller.CreateCheckout(new CreateCreditCheckoutRequest(1));
+        Assert.Equal(new CheckoutReturnUrls(expected + "?payment=returned", expected + "?payment=canceled"), payments.ReturnUrls);
+        Assert.DoesNotContain("/Credits", payments.ReturnUrls!.SuccessUrl);
     }
 
     private sealed class Payments(bool configurationError) : IPaymentService
