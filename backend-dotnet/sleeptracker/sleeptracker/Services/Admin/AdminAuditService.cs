@@ -47,6 +47,13 @@ public sealed class AdminAuditService(ApplicationDbContext db) : IAdminAuditServ
         var canViewAll = AdminAuditAccess.CanViewAllCategories(actorRoles);
         var q = ScopedQuery(db, canViewAll);
 
+        var importance = string.IsNullOrWhiteSpace(query.Importance) ? null : query.Importance.Trim();
+        if (importance is not null)
+        {
+            // Même classement que les pastilles ; filtrage SQL avant le total et la pagination.
+            var actions = Enum.GetValues<AuditAction>().Where(action => AdminAuditFormatter.Importance(action) == importance).ToArray();
+            q = q.Where(a => actions.Contains(a.Action));
+        }
         if (query.From is { } from) q = q.Where(a => a.CreatedAt >= from.ToDateTime(TimeOnly.MinValue));
         if (query.To is { } to && to < DateOnly.MaxValue)
         {
@@ -86,7 +93,7 @@ public sealed class AdminAuditService(ApplicationDbContext db) : IAdminAuditServ
                     .Take(PageSize))
             .ToListAsync(ct);
 
-        return new(entries, canViewAll, canViewAll ? query.Category : null, query.Action, search, page, pageCount, total, query.From, query.To, roleFilter);
+        return new(entries, canViewAll, canViewAll ? query.Category : null, query.Action, search, page, pageCount, total, query.From, query.To, roleFilter, importance);
     }
 
     public async Task<IReadOnlyList<AdminAuditEntryDto>> GetRecentAsync(string actorId, int take = 8, CancellationToken ct = default)

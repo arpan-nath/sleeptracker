@@ -6,6 +6,21 @@ namespace sleeptracker.Services;
 
 public static class AdminAuditFormatter
 {
+    // Repère de lecture déduit de l’action, jamais un diagnostic d’incident ou un résultat d’exécution.
+    public static string Importance(AuditAction action) => action switch
+    {
+        AuditAction.DeleteAccount or AuditAction.DeleteArticle or AuditAction.DeleteEquipment => "deletion",
+        AuditAction.ChangeUserStatus or AuditAction.CreateAdmin or AuditAction.DisableAdmin
+            or AuditAction.AssignAdminRole or AuditAction.ChangeAdminRole or AuditAction.ExportUserData
+            or AuditAction.SendReportByEmail or AuditAction.PurchaseCredits or AuditAction.ReviewWriterApplication
+            or AuditAction.ModerateComment or AuditAction.PublishArticle or AuditAction.UnpublishArticle
+            or AuditAction.RejectArticle => "sensitive",
+        AuditAction.UpdateProfile or AuditAction.CreateAccount or AuditAction.CreateArticle or AuditAction.UpdateArticle
+            or AuditAction.CreateEquipment or AuditAction.UpdateEquipment or AuditAction.SubmitArticle => "change",
+        AuditAction.Login or AuditAction.Logout or AuditAction.GenerateReport or AuditAction.GenerateAdminReport or AuditAction.DownloadAdminReport or AuditAction.DownloadReport => "routine",
+        _ => "unknown"
+    };
+
     public static string ActionKey(AuditAction action) => "AuditAction." + action;
     public static string CategoryKey(AuditCategory category) => "AuditCategory." + category;
 
@@ -22,6 +37,19 @@ public static class AdminAuditFormatter
                 var root = doc.RootElement;
                 if (root.ValueKind == JsonValueKind.Object)
                 {
+                    if (root.TryGetProperty("ComparisonMode", out var modeEl) && modeEl.ValueKind == JsonValueKind.String
+                        && Enum.TryParse<sleeptracker.DTOs.Admin.StatisticsComparisonMode>(modeEl.GetString(), out var mode)
+                        && Enum.IsDefined(mode)
+                        && root.TryGetProperty("From", out var fromEl) && fromEl.ValueKind == JsonValueKind.String
+                        && root.TryGetProperty("To", out var toEl) && toEl.ValueKind == JsonValueKind.String)
+                    {
+                        var summary = $"{localizer["Analyzed period"].Value}: {fromEl.GetString()} — {toEl.GetString()} (UTC) · {localizer["StatisticsComparisonMode." + mode].Value}";
+                        if (mode != sleeptracker.DTOs.Admin.StatisticsComparisonMode.None
+                            && root.TryGetProperty("ReferenceFrom", out var referenceFrom) && referenceFrom.ValueKind == JsonValueKind.String
+                            && root.TryGetProperty("ReferenceTo", out var referenceTo) && referenceTo.ValueKind == JsonValueKind.String)
+                            summary += $" · {localizer["Reference period"].Value}: {referenceFrom.GetString()} — {referenceTo.GetString()} (UTC)";
+                        return summary;
+                    }
                     var missingId = false;
                     foreach (var field in new[] { "ArticleId", "EquipmentId", "ReportId", "OrderId" })
                     {

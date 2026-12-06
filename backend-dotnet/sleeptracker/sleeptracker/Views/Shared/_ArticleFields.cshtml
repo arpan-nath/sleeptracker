@@ -3,47 +3,47 @@
         <p class="st-article-admin__help">@Localizer["Title, type, summary and body are required."]</p>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.Title">@Localizer["Article title"]</label>
-            <input class="form-control" asp-for="Form.Title" maxlength="200" aria-describedby="title-help title-error" aria-invalid="@Invalid("Title")" />
-            <p class="st-article-admin__help" id="title-help">@Localizer["Up to 200 characters."]</p>
+            <input class="form-control" asp-for="Form.Title" data-st-required="@Localizer["Enter an article title."]" maxlength="200" aria-describedby="title-help title-error" aria-invalid="@Invalid("Title")" />
             <span class="st-article-admin__error" id="title-error" asp-validation-for="Form.Title"></span>
+            <p class="st-article-admin__help" id="title-help">@Localizer["Up to 200 characters."]</p>
         </div>
         <div class="row g-3 mb-4">
             <div class="col-12 col-xl-7">
                 <label class="form-label" asp-for="Form.Slug">@Localizer["Slug (optional)"]</label>
                 <input class="form-control" asp-for="Form.Slug" maxlength="200" aria-describedby="slug-help slug-error" aria-invalid="@Invalid("Slug")" />
+            <span class="st-article-admin__error" id="slug-error" asp-validation-for="Form.Slug"></span>
                 <p class="st-article-admin__help" id="slug-help">@Localizer["Leave blank to generate from the title. Use letters a-z, digits and hyphens."]</p>
-                <span class="st-article-admin__error" id="slug-error" asp-validation-for="Form.Slug"></span>
             </div>
             <div class="col-12 col-xl-5">
                 <label class="form-label" asp-for="Form.TypeId">@Localizer["Article type"]</label>
-                <select class="form-select" asp-for="Form.TypeId" aria-describedby="type-error" aria-invalid="@Invalid("TypeId")">
+                <select class="form-select" asp-for="Form.TypeId" data-st-required="@Localizer["Choose an article type."]" aria-describedby="type-error" aria-invalid="@Invalid("TypeId")">
                     <option value="">@Localizer["Select a type"]</option>
                     @foreach (var type in Model.Types) { <option value="@type.Id">@Localizer[type.Name]</option> }
                 </select>
-                <span class="st-article-admin__error" id="type-error" asp-validation-for="Form.TypeId"></span>
+            <span class="st-article-admin__error" id="type-error" asp-validation-for="Form.TypeId"></span>
             </div>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.Summary">@Localizer["Article summary"]</label>
-            <textarea class="form-control" asp-for="Form.Summary" rows="3" maxlength="1000" aria-describedby="summary-help summary-error" aria-invalid="@Invalid("Summary")"></textarea>
-            <p class="st-article-admin__help" id="summary-help">@Localizer["Up to 1000 characters, shown in the public article list."]</p>
+            <textarea class="form-control" asp-for="Form.Summary" data-st-required="@Localizer["Write a short summary of the article."]" rows="3" maxlength="1000" aria-describedby="summary-help summary-error" aria-invalid="@Invalid("Summary")"></textarea>
             <span class="st-article-admin__error" id="summary-error" asp-validation-for="Form.Summary"></span>
+            <p class="st-article-admin__help" id="summary-help">@Localizer["Up to 1000 characters, shown in the public article list."]</p>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.Body">@Localizer["Article body"]</label>
             <p class="st-article-admin__help" id="body-help">@Localizer["Separate paragraphs with a blank line. Use ## for headings and - for list items. HTML is not accepted."]</p>
-            <textarea class="form-control" asp-for="Form.Body" rows="12" aria-describedby="body-help body-error" aria-invalid="@Invalid("Body")"></textarea>
+            <textarea class="form-control" asp-for="Form.Body" data-st-required="@Localizer["Write the article content."]" rows="12" aria-describedby="body-help body-error" aria-invalid="@Invalid("Body")"></textarea>
             <span class="st-article-admin__error" id="body-error" asp-validation-for="Form.Body"></span>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.CoverImageUrl">@Localizer["Cover image URL (optional)"]</label>
             <input class="form-control" asp-for="Form.CoverImageUrl" type="url" maxlength="1000" aria-describedby="cover-help cover-error" aria-invalid="@Invalid("CoverImageUrl")" />
-            <p class="st-article-admin__help" id="cover-help">@Localizer["Use an absolute http:// or https:// image URL."]</p>
             <span class="st-article-admin__error" id="cover-error" asp-validation-for="Form.CoverImageUrl"></span>
+            <p class="st-article-admin__help" id="cover-help">@Localizer["Use an absolute http:// or https:// image URL."]</p>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.TagsText">@Localizer["Tags (optional)"]</label>
             <input class="form-control" asp-for="Form.TagsText" aria-describedby="tags-help tags-error" aria-invalid="@Invalid("TagsText")" />
-            <p class="st-article-admin__help" id="tags-help">@Localizer["Separate tags with commas. New tags are created when saving; 100 characters maximum per tag."]</p>
             <span class="st-article-admin__error" id="tags-error" asp-validation-for="Form.TagsText"></span>
+            <p class="st-article-admin__help" id="tags-help">@Localizer["Separate tags with commas. New tags are created when saving; 100 characters maximum per tag."]</p>
         </div>

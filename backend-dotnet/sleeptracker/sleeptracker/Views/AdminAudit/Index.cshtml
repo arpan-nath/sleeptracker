@@ -9,7 +9,7 @@
     var fromError = Error("from");
     var toError = Error("to");
     var filtersValid = ViewData.ModelState.IsValid;
-    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue || Model.From.HasValue || Model.To.HasValue || Model.RoleFilter is not null;
+    var hasFilters = Model.Search.Length > 0 || Model.Category.HasValue || Model.Action.HasValue || Model.From.HasValue || Model.To.HasValue || Model.RoleFilter is not null || Model.Importance is not null;
     // Pas de asp-route-page : « page » est réservé par Razor Pages (#75).
     string PageUrl(int page) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
         new Dictionary<string, string?>
@@ -17,17 +17,13 @@
             ["search"] = Model.Search.Length > 0 ? Model.Search : null,
             ["category"] = Model.Category?.ToString(),
             ["roleFilter"] = Model.RoleFilter,
+            ["importance"] = Model.Importance,
             ["action"] = Model.Action?.ToString(),
             ["from"] = Model.From?.ToString("yyyy-MM-dd"),
             ["to"] = Model.To?.ToString("yyyy-MM-dd"),
             ["page"] = page.ToString(System.Globalization.CultureInfo.InvariantCulture)
         }.Where(p => p.Value is not null));
-    static string CategoryChip(AuditCategory category) => category switch
-    {
-        AuditCategory.UserManagement => "st-chip--ok",
-        AuditCategory.AdminManagement => "st-chip--pending",
-        _ => "st-chip--outline"
-    };
+
 }
 @section Styles { <link rel="stylesheet" href="~/css/pages/admin-audit.css" asp-append-version="true" /> }
 <div class="st-audit">
@@ -37,6 +33,13 @@
             ? "Review user and administration activity recorded across SleepTrack."
             : "Review user account activity recorded across SleepTrack."]</p>
     </header>
+    <div class="st-audit__legend" aria-label="@Localizer["Audit event legend"]">
+        @foreach (var importance in new[] { "routine", "change", "sensitive", "deletion" })
+        {
+            <span class="st-chip st-audit__importance st-audit__importance--@importance">@Localizer["AuditImportance." + importance]</span>
+        }
+        <p class="st-admin__sub mb-0">@Localizer["Colors describe the action’s impact, not an error or a security incident."]</p>
+    </div>
     <p data-st-live-status role="status" class="st-admin__count"></p>
     <section data-st-live-results class="st-admin__card" aria-label="@Localizer["Audit log"]">
         <form data-st-live-filter data-st-live-validation method="get" asp-action="Index" class="st-admin__toolbar flex-column align-items-stretch" role="search">
@@ -45,55 +48,77 @@
                 <input class="form-control" type="search" id="audit-search" name="search" value="@Model.Search" maxlength="256" placeholder="@Localizer["Search by email"]" />
                 <button type="submit" class="btn btn-st">@Localizer["Search"]</button>
             </div>
-            <div class="st-admin__filters">
-                <label class="visually-hidden" for="audit-role">@Localizer["Current role of actor or affected account"]</label>
-                <select class="form-select" id="audit-role" name="roleFilter">
-                    <option value="">@Localizer["All roles"]</option>
-                    @foreach (var role in new[] { "User", "Redacteur" }.Concat(AdminAccess.Roles))
-                    {
-                        <option value="@role" selected="@(Model.RoleFilter == role)">@Localizer[role]</option>
-                    }
-                </select>
-                @if (Model.CanViewAllCategories)
-                {
-                    <label class="visually-hidden" for="audit-category">@Localizer["Category"]</label>
-                    <select class="form-select" id="audit-category" name="category">
-                        <option value="">@Localizer["All categories"]</option>
-                        @foreach (var cat in Enum.GetValues<AuditCategory>())
+            <div class="st-audit__filter-grid">
+                <div class="st-audit__filter-field">
+                    <label class="form-label" for="audit-role">@Localizer["Current role of actor or affected account"]</label>
+                    <select class="form-select" id="audit-role" name="roleFilter">
+                        <option value="">@Localizer["All roles"]</option>
+                        @foreach (var role in new[] { "User", "Redacteur" }.Concat(AdminAccess.Roles))
                         {
-                            <option value="@cat" selected="@(Model.Category == cat)">@Localizer[AdminAuditFormatter.CategoryKey(cat)]</option>
+                            <option value="@role" selected="@(Model.RoleFilter == role)">@Localizer[role]</option>
                         }
                     </select>
-                }
-                <label class="visually-hidden" for="audit-action">@Localizer["Action"]</label>
-                <select class="form-select" id="audit-action" name="action">
-                    <option value="">@Localizer["All actions"]</option>
-                    @foreach (var act in Enum.GetValues<AuditAction>())
-                    {
-                        <option value="@act" selected="@(Model.Action == act)">@Localizer[AdminAuditFormatter.ActionKey(act)]</option>
-                    }
-                </select>
-
-                @if (hasFilters)
+                </div>
+                @if (Model.CanViewAllCategories)
                 {
-                    <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear filters"]</a>
+                    <div class="st-audit__filter-field">
+                    <label class="form-label" for="audit-category">@Localizer["Category"]</label>
+                        <select class="form-select" id="audit-category" name="category">
+                            <option value="">@Localizer["All categories"]</option>
+                            @foreach (var cat in Enum.GetValues<AuditCategory>())
+                            {
+                                <option value="@cat" selected="@(Model.Category == cat)">@Localizer[AdminAuditFormatter.CategoryKey(cat)]</option>
+                            }
+                        </select>
+                </div>
                 }
+                <div class="st-audit__filter-field">
+                    <label class="form-label" for="audit-importance">@Localizer["Event type"]</label>
+                    <select class="form-select" id="audit-importance" name="importance">
+                        <option value="">@Localizer["All event types"]</option>
+                        @foreach (var importance in new[] { "routine", "change", "sensitive", "deletion" })
+                        {
+                            <option value="@importance" selected="@(Model.Importance == importance)">@Localizer["AuditImportance." + importance]</option>
+                        }
+                    </select>
+                </div>
+                <div class="st-audit__filter-field">
+                    <label class="form-label" for="audit-action">@Localizer["Action"]</label>
+                    <select class="form-select" id="audit-action" name="action">
+                        <option value="">@Localizer["All actions"]</option>
+                        @foreach (var act in Enum.GetValues<AuditAction>())
+                        {
+                            <option value="@act" selected="@(Model.Action == act)">@Localizer[AdminAuditFormatter.ActionKey(act)]</option>
+                        }
+                    </select>
+                </div>
+
             </div>
-            <div class="row g-3 w-100">
-                <div class="col-12 col-sm-6">
+            <div class="st-audit__filter-grid">
+                <div class="st-audit__filter-field">
                     <label class="form-label" for="audit-from">@Localizer["From"] (@Localizer["UTC"])</label>
                     <input class="form-control" id="audit-from" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")"
                            aria-describedby="audit-from-error" aria-invalid="@(fromError is null ? null : "true")" />
                     <p id="audit-from-error" data-st-field-error="from" class="invalid-feedback d-block mb-0" aria-live="polite">@fromError</p>
                 </div>
-                <div class="col-12 col-sm-6">
+                <div class="st-audit__filter-field">
                     <label class="form-label" for="audit-to">@Localizer["To"] (@Localizer["UTC"])</label>
                     <input class="form-control" id="audit-to" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")"
                            aria-describedby="audit-to-error" aria-invalid="@(toError is null ? null : "true")" />
                     <p id="audit-to-error" data-st-field-error="to" class="invalid-feedback d-block mb-0" aria-live="polite">@toError</p>
                 </div>
             </div>
-            @if (filtersValid) { <p class="st-admin__count">@Localizer["{0} events found", Model.Total]</p> }
+            <div class="st-audit__filter-footer">
+                @if (filtersValid) { <p class="st-admin__count mb-0">@Localizer["{0} events found", Model.Total]</p> }
+                @if (hasFilters)
+                {
+                    <a class="btn btn-st-ghost" asp-action="Index">@Localizer["Clear filters"]</a>
+                }
+                else
+                {
+                    <button class="btn btn-st-ghost" type="button" disabled>@Localizer["Clear filters"]</button>
+                }
+            </div>
         </form>
         @if (filtersValid && Model.Entries.Count == 0)
         {
@@ -107,6 +132,7 @@
                 <thead role="rowgroup"><tr role="row">
                     <th role="columnheader" scope="col">@Localizer["Date (UTC)"]</th>
                     <th role="columnheader" scope="col">@Localizer["Action"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Event type"]</th>
                     <th role="columnheader" scope="col">@Localizer["Category"]</th>
                     <th role="columnheader" scope="col">@Localizer["Performed by"]</th>
                     <th role="columnheader" scope="col">@Localizer["Affected user"]</th>
@@ -117,10 +143,16 @@
                 {
                     <tr role="row">
                         <td role="cell"><span class="st-admin__mlabel">@Localizer["Date (UTC)"]: </span><time datetime="@entry.CreatedAt.ToString("O")">@entry.CreatedAt.ToString("g") @Localizer["UTC"]</time></td>
-                        <td role="cell"><span class="st-admin__name">@Localizer[AdminAuditFormatter.ActionKey(entry.Action)]</span></td>
+                        <td role="cell">
+                            <span class="st-admin__name">@Localizer[AdminAuditFormatter.ActionKey(entry.Action)]</span>
+                        </td>
+                        <td role="cell">
+                            <span class="st-admin__mlabel">@Localizer["Event type"]: </span>
+                            <span class="st-chip st-audit__importance st-audit__importance--@AdminAuditFormatter.Importance(entry.Action)">@Localizer["AuditImportance." + AdminAuditFormatter.Importance(entry.Action)]</span>
+                        </td>
                         <td role="cell">
                             <span class="visually-hidden">@Localizer["Category"]: </span>
-                            <span class="st-chip @CategoryChip(entry.Category)"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[AdminAuditFormatter.CategoryKey(entry.Category)]</span>
+                            <span class="st-chip st-chip--outline">@Localizer[AdminAuditFormatter.CategoryKey(entry.Category)]</span>
                         </td>
                         <td role="cell">
                             <span class="st-admin__mlabel">@Localizer["Performed by"]: </span>
