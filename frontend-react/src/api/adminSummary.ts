@@ -1,7 +1,7 @@
 // src/api/adminSummary.ts — synthèse IA de l'administration (issue #86) : Controllers/Api/Admin/AdminSummaryApiController.cs.
 // Même service, cache de 30 minutes, limite par compte et PDF que l'interface Razor.
 import { apiBlobFetch, apiFetch } from './apiFetch'
-import type { ComparisonMode, StatisticsPeriod } from './admin'
+import { comparisonModes, statisticsPeriods, type ComparisonMode, type StatisticsPeriod } from './admin'
 
 /** Période envoyée à l'IA : celle des statistiques affichées, sinon les 30 derniers jours (dates UTC « yyyy-MM-dd »). */
 export interface SummarySelection {
@@ -44,7 +44,14 @@ export const getLatestSummary = (selection: SummarySelection) => apiFetch<Summar
 
 export const generateSummary = (selection: SummarySelection) => apiFetch<SummaryResult>(endpoint, {
   method: 'POST',
-  body: JSON.stringify({ ...selection, referenceFrom: selection.referenceFrom || null, referenceTo: selection.referenceTo || null }),
+  // Corps JSON : énumérations C# en valeurs numériques (la requête GET accepte les noms, pas le corps JSON)
+  body: JSON.stringify({
+    ...selection,
+    period: statisticsPeriods.indexOf(selection.period),
+    comparisonMode: comparisonModes.indexOf(selection.comparisonMode),
+    referenceFrom: selection.referenceFrom || null,
+    referenceTo: selection.referenceTo || null,
+  }),
 })
 
 /** PDF du rapport ; download : téléchargement compté dans l'audit, comme dans Razor. 410 : rapport expiré ou remplacé. */
