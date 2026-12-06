@@ -20,6 +20,12 @@ public static class AccountRedirect
             if (local && id is not null && AdminUserAccess.IsAllowed(user)
                 && string.Equals(returnUrl, url.Action("Details", "AdminUsers", new { area = "", id }), StringComparison.OrdinalIgnoreCase))
                 return returnUrl!;
+            // Connexion lancée par le client React (issue #86) : on termine l'échange OpenID Connect, et React mène
+            // l'administrateur à son administration (/app/admin), comme Razor le mène à /Admin
+            if (local && (returnUrl!.StartsWith("/connect/", StringComparison.OrdinalIgnoreCase)
+                          || returnUrl.Equals(ApiAuth.ReactBasePath + "admin", StringComparison.OrdinalIgnoreCase)
+                          || returnUrl.StartsWith(ApiAuth.ReactBasePath + "admin/", StringComparison.OrdinalIgnoreCase)))
+                return returnUrl;
             return Home(url, user);
         }
         return local ? returnUrl! : Home(url);
