@@ -2565,7 +2565,7 @@
   </data>
   <data name="Comparison with the previous period" xml:space="preserve"><value>Comparison with the previous period</value></data>
   <data name="Selected: {0} to {1}. Previous: {2} to {3}. Equal duration, UTC." xml:space="preserve"><value>Selected: {0} to {1}. Previous: {2} to {3}. Equal duration, UTC.</value></data>
-  <data name="Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the previous value is zero." xml:space="preserve"><value>Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the previous value is zero.</value></data>
+  <data name="Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the reference value is zero." xml:space="preserve"><value>Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the reference value is zero.</value></data>
   <data name="Selected period" xml:space="preserve"><value>Selected period</value></data>
   <data name="Previous period" xml:space="preserve"><value>Previous period</value></data>
   <data name="Change (%)" xml:space="preserve"><value>Change (%)</value></data>
@@ -2658,4 +2658,25 @@
   <data name="Article waiting time is unavailable." xml:space="preserve"><value>Article waiting time is unavailable.</value></data>
   <data name="Deletions recorded today" xml:space="preserve"><value>Deletions recorded today</value></data>
   <data name="Sensitive actions recorded today" xml:space="preserve"><value>Sensitive actions recorded today</value></data>
+  <data name="Analyzed period" xml:space="preserve"><value>Analyzed period</value></data>
+  <data name="Reference period" xml:space="preserve"><value>Reference period</value></data>
+  <data name="Start date" xml:space="preserve"><value>Start date</value></data>
+  <data name="End date" xml:space="preserve"><value>End date</value></data>
+  <data name="Comparison mode" xml:space="preserve"><value>Comparison mode</value></data>
+  <data name="StatisticsComparisonMode.None" xml:space="preserve"><value>No comparison</value></data>
+  <data name="StatisticsComparisonMode.Previous" xml:space="preserve"><value>Previous period</value></data>
+  <data name="StatisticsComparisonMode.Custom" xml:space="preserve"><value>Custom period</value></data>
+  <data name="Choose a valid comparison mode." xml:space="preserve"><value>Choose a valid comparison mode.</value></data>
+  <data name="Choose the reference period start date." xml:space="preserve"><value>Choose the reference period start date.</value></data>
+  <data name="Choose the reference period end date." xml:space="preserve"><value>Choose the reference period end date.</value></data>
+  <data name="Custom mode uses these dates. Previous period automatically uses the immediately preceding interval of equal duration." xml:space="preserve"><value>Custom mode uses these dates. Previous period automatically uses the immediately preceding interval of equal duration.</value></data>
+  <data name="Comparison disabled" xml:space="preserve"><value>Comparison disabled</value></data>
+  <data name="Period comparison" xml:space="preserve"><value>Period comparison</value></data>
+  <data name="Analyzed: {0} to {1}. Reference: {2} to {3}. Dates in UTC." xml:space="preserve"><value>Analyzed: {0} to {1}. Reference: {2} to {3}. Dates in UTC.</value></data>
+  <data name="These periods have different durations. Compare daily averages instead of totals. Daily averages are not available for distinct active accounts." xml:space="preserve"><value>These periods have different durations. Compare daily averages instead of totals. Daily averages are not available for distinct active accounts.</value></data>
+  <data name="These periods overlap: some events belong to both intervals." xml:space="preserve"><value>These periods overlap: some events belong to both intervals.</value></data>
+  <data name="Analyzed average per day" xml:space="preserve"><value>Analyzed average per day</value></data>
+  <data name="Reference average per day" xml:space="preserve"><value>Reference average per day</value></data>
+  <data name="Daily average difference" xml:space="preserve"><value>Daily average difference</value></data>
+  <data name="Only the analyzed period is shown. No comparison is sent to the AI." xml:space="preserve"><value>Only the analyzed period is shown. No comparison is sent to the AI.</value></data>
 </root>

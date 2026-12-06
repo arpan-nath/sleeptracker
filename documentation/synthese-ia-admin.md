@@ -86,3 +86,11 @@ Les candidatures affichent l’ancienneté de la plus ancienne demande en attent
 L’IA reçoit uniquement les clés de groupe, compteurs et anciennetés calculés. Aucun contenu de candidature, CV, identifiant ou détail d’audit n’est transmis. Elle résume ces éléments sans ajouter de tâche ni exécuter d’action. Les liens vers les listes filtrées sont construits par l’application ; les liens d’audit conservent le type d’événement et la date UTC du bilan.
 
 La section est aussi disponible dans la lecture agrandie et le PDF. Elle reflète l’instant de génération, pas une surveillance en direct ; actualiser le rapport recalcule les éléments. Le cache reste limité à 30 minutes et expire au changement de jour UTC pour éviter un « aujourd’hui » périmé. Les libellés sont disponibles en français, anglais et espagnol.
+
+## Modes de comparaison
+
+La vue d’ensemble distingue la **période analysée** et la **période de référence**. Le mode « Sans comparaison » conserve les statistiques choisies sans fournir de comparaison au modèle. Le mode « Période précédente » utilise l’intervalle immédiatement antérieur de même durée (comportement par défaut). Le mode « Période personnalisée » permet de choisir librement les deux dates de référence, y compris un intervalle postérieur à la période analysée ou qui la chevauche ; le chevauchement est indiqué à l’écran.
+
+Les deux intervalles doivent être valides, sans date future et dans les limites de consultation. Les dates de référence ne sont obligatoires qu’en mode personnalisé. Si les durées diffèrent, les écarts de totaux et pourcentages ne sont pas présentés : le tableau fournit les moyennes par jour et leur écart, calculés côté serveur seulement sur des périodes complètes. Les comptes actifs étant distincts sur tout l’intervalle, leur total n’est pas divisé par le nombre de jours. Une moyenne d’activité quotidienne demanderait une mesure différente.
+
+Le cache du rapport vérifie aussi le mode et les dates personnalisées. La lecture agrandie et le PDF indiquent la référence choisie. Les éléments « À examiner aujourd’hui » restent indépendants de ces intervalles. Les valeurs partielles ne permettent toujours pas de conclure à une évolution.

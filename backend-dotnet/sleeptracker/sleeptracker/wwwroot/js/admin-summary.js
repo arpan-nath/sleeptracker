@@ -77,7 +77,7 @@
     function synchronize() {
         const selection = document.querySelector('[data-st-ai-selection]');
         if (!selection) return;
-        for (const key of ['from', 'to', 'period']) form.elements.namedItem(key).value = selection.dataset[key];
+        for (const key of ['from', 'to', 'period', 'comparisonMode', 'referenceFrom', 'referenceTo']) form.elements.namedItem(key).value = selection.dataset[key] || '';
         panel.querySelector('[data-st-ai-dates]').textContent = `${selection.dataset.from} — ${selection.dataset.to} (UTC)`;
     }
     function render(data) {
@@ -139,16 +139,21 @@
             panel.querySelector('[data-st-ai-today-items]').replaceChildren(items);
             panel.querySelector('[data-st-ai-today-summary]').textContent = report.todaySummary || (!today.items?.length ? text.todayEmpty : '');
         }
+        panel.querySelector('[data-st-ai-reference]').textContent = data.data.comparisonMode === 0
+            ? text.noComparison : `${text.referenceLabel} : ${data.data.previousFrom} — ${data.data.previousTo} (UTC)`;
         panel.querySelector('[data-st-ai-overview]').textContent = report.overview;
         panel.querySelector('[data-st-ai-sections]').replaceChildren(fragment);
         panel.querySelector('[data-st-ai-limitations]').textContent = report.limitations;
-        panel.querySelector('[data-st-ai-partial]').hidden = !(data.data?.metrics || []).some(metric => !metric.currentComplete || !metric.previousComplete);
+        panel.querySelector('[data-st-ai-partial]').hidden = !(data.data?.metrics || []).some(metric => !metric.currentComplete || (data.data.comparisonMode !== 0 && !metric.previousComplete));
         const generated = new Date(data.generatedAt);
         panel.querySelector('[data-st-ai-generated]').textContent = text.generated + ' ' + generated.toLocaleString(document.documentElement.lang, { timeZone: 'UTC' }) + ' (UTC)';
         panel.querySelector('[data-st-ai-dates]').textContent = `${data.data.from} — ${data.data.to} (UTC)`;
         form.elements.namedItem('from').value = data.data.from;
         form.elements.namedItem('to').value = data.data.to;
         form.elements.namedItem('period').value = data.period;
+        form.elements.namedItem('comparisonMode').value = data.data.comparisonMode;
+        form.elements.namedItem('referenceFrom').value = data.data.previousFrom;
+        form.elements.namedItem('referenceTo').value = data.data.previousTo;
         generatedAt = data.generatedAt; pdfButton.hidden = !modal;
         result.hidden = false; expand.hidden = !modal; button.textContent = text.refresh;
     }
@@ -157,7 +162,7 @@
         button.disabled = true; hideReport();
         const url = new URL(panel.dataset.latestUrl, location.origin);
         const selection = document.querySelector('[data-st-ai-selection]');
-        if (selection) for (const key of ['from','to','period']) url.searchParams.set(key, selection.dataset[key]);
+        if (selection) for (const key of ['from','to','period','comparisonMode','referenceFrom','referenceTo']) url.searchParams.set(key, selection.dataset[key] || '');
         try {
             const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: request.signal });
             if (pending !== request) return;

@@ -15,6 +15,9 @@
         <input type="hidden" name="from" value="@Iso(from)" />
         <input type="hidden" name="to" value="@Iso(to)" />
         <input type="hidden" name="period" value="@period" />
+        <input type="hidden" name="comparisonMode" value="@(selected?.ComparisonMode ?? StatisticsComparisonMode.Previous)" />
+        <input type="hidden" name="referenceFrom" value="@(selected?.ReferenceFrom is { } rf ? Iso(rf) : "")" />
+        <input type="hidden" name="referenceTo" value="@(selected?.ReferenceTo is { } rt ? Iso(rt) : "")" />
         <p class="st-admin__count" data-st-ai-dates>@Iso(from) — @Iso(to) (UTC)</p>
         <button class="btn btn-st w-100" type="submit" data-st-ai-button hidden>@Localizer["Generate my report"]</button>
         <noscript><p>@Localizer["Enable JavaScript to request the administrative report."]</p></noscript>
@@ -27,6 +30,7 @@
         <p class="st-admin__count" data-st-ai-generated></p>
         <p class="st-admin__count">@Localizer["This report reflects its generation time. Refresh it to include recent changes."]</p>
         <h3 class="st-admin__h2">@Localizer["Period review"]</h3>
+        <p class="st-admin__count" data-st-ai-reference></p>
         <p data-st-ai-overview></p>
         <div data-st-ai-sections></div>
         <section data-st-ai-today hidden aria-label="@Localizer["To review today"]">

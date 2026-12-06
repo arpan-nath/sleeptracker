@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
+using sleeptracker.DTOs.Admin;
 using sleeptracker.Services.Admin.Ai;
 
 namespace sleeptracker.Services.Reports.Pdf;
@@ -23,13 +24,16 @@ public sealed class AdminReportPdf(IStringLocalizer<SharedResource> text)
             page.Header().PaddingBottom(16).Column(header=> {
                 header.Item().Text("SleepTrack").FontFamily("Fraunces").FontSize(18).Bold();
                 header.Item().Text(text["Administrative AI report"].Value).FontSize(15).SemiBold();
-                header.Item().Text($"{report.Data.From:yyyy-MM-dd} — {report.Data.To:yyyy-MM-dd} (UTC)");
+                header.Item().Text($"{text["Analyzed period"]} : {report.Data.From:yyyy-MM-dd} — {report.Data.To:yyyy-MM-dd} (UTC)");
+                header.Item().Text(text["StatisticsComparisonMode." + report.Data.ComparisonMode].Value);
+                if (report.Data.ComparisonMode != StatisticsComparisonMode.None && report.Data.Metrics.Count > 0)
+                    header.Item().Text($"{text["Reference period"]} : {report.Data.PreviousFrom:yyyy-MM-dd} — {report.Data.PreviousTo:yyyy-MM-dd} (UTC)");
                 header.Item().Text($"{text["Generated on"]} {report.GeneratedAt:yyyy-MM-dd HH:mm} (UTC)").FontSize(9);
             });
             page.Content().Column(body=> {
                 body.Spacing(10);
                 body.Item().Text(text["This report reflects its generation time. Refresh it to include recent changes."].Value);
-                if(report.Data.Metrics.Any(m=>!m.CurrentComplete || !m.PreviousComplete))
+                if(report.Data.Metrics.Any(m=>!m.CurrentComplete || (report.Data.ComparisonMode != StatisticsComparisonMode.None && !m.PreviousComplete)))
                     body.Item().Text(text["Some figures are incomplete. Comparisons for those metrics are unavailable."].Value);
                 body.Item().Text(text["Period review"].Value).FontSize(13).SemiBold();
                 body.Item().Text(report.Report.Overview);

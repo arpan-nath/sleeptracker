@@ -42,6 +42,24 @@ public sealed class AdminOverviewHttpTests(ApiFactory factory) : IClassFixture<A
     }
 
     [Fact]
+    public async Task Modes_et_reference_sont_explicitement_affiches_et_valides()
+    {
+        var (client, _) = await Login("SuperAdmin");
+        using (client)
+        {
+            var custom = WebUtility.HtmlDecode(await client.GetStringAsync("/Admin?from=2026-01-01&to=2026-01-10&comparisonMode=Custom&referenceFrom=2026-02-01&referenceTo=2026-02-05"));
+            Assert.Contains("Période analysée", custom); Assert.Contains("Période de référence", custom);
+            Assert.Contains("durées différentes", custom);
+            Assert.Contains("data-reference-from=\"2026-02-01\"", custom);
+            var none = WebUtility.HtmlDecode(await client.GetStringAsync("/Admin?from=2026-01-01&to=2026-01-10&comparisonMode=None"));
+            Assert.Contains("Comparaison désactivée", none);
+            Assert.DoesNotContain("<table class=\"st-stats__table\">\n                    <caption class=\"visually-hidden\">Comparaison", none);
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.GetAsync("/Admin?comparisonMode=Custom")).StatusCode);
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.GetAsync("/Admin?comparisonMode=Inconnu")).StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task Dates_inversees_reaffichent_le_formulaire_et_les_dates_saisies()
     {
         var (client, _) = await Login("SuperAdmin");

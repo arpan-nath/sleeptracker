@@ -9,20 +9,24 @@
     var fromError = Error("from");
     var toError = Error("to");
     var periodError = Error("period");
+    var modeError = Error("comparisonMode");
+    var referenceFromError = Error("referenceFrom");
+    var referenceToError = Error("referenceTo");
 }
 <p data-st-live-status role="status" class="st-admin__count"></p>
 <section data-st-live-results class="st-admin__section-block st-stats" aria-labelledby="admin-stats-title">
     <h2 id="admin-stats-title" class="st-admin__h2">@Localizer["Activity by period"]</h2>
     <p class="st-admin__intro">@Localizer["Dates use UTC. Weeks start on Monday. The first and last periods may be partial."]</p>
     <form data-st-live-filter data-st-live-validation asp-controller="Admin" asp-action="Index" method="get" class="row g-3 mb-3">
+        <div class="col-12"><h3 class="st-admin__h2">@Localizer["Analyzed period"]</h3></div>
         <div class="col-12 col-sm-4">
-            <label class="form-label" for="stats-from">@Localizer["From"]</label>
+            <label class="form-label" for="stats-from">@Localizer["Start date"]</label>
             <input id="stats-from" class="form-control" type="date" name="from" value="@Iso(Model.From)"
                    aria-describedby="stats-from-error" aria-invalid="@(fromError is null ? null : "true")" required />
             <p id="stats-from-error" data-st-field-error="from" class="invalid-feedback d-block mb-0" aria-live="polite">@fromError</p>
         </div>
         <div class="col-12 col-sm-4">
-            <label class="form-label" for="stats-to">@Localizer["To"]</label>
+            <label class="form-label" for="stats-to">@Localizer["End date"]</label>
             <input id="stats-to" class="form-control" type="date" name="to" value="@Iso(Model.To)"
                    aria-describedby="stats-to-error" aria-invalid="@(toError is null ? null : "true")" required />
             <p id="stats-to-error" data-st-field-error="to" class="invalid-feedback d-block mb-0" aria-live="polite">@toError</p>
@@ -37,6 +41,30 @@
             </select>
             <p id="stats-period-error" data-st-field-error="period" class="invalid-feedback d-block mb-0" aria-live="polite">@periodError</p>
         </div>
+        <div class="col-12">
+            <label class="form-label" for="stats-comparison-mode">@Localizer["Comparison mode"]</label>
+            <select class="form-select" name="comparisonMode" id="stats-comparison-mode" data-st-comparison-mode aria-describedby="stats-mode-error" aria-invalid="@(modeError is null ? null : "true")">
+                @foreach (var mode in Enum.GetValues<StatisticsComparisonMode>())
+                { <option value="@mode" selected="@(Model.ComparisonMode == mode)">@Localizer["StatisticsComparisonMode." + mode]</option> }
+            </select>
+            <p id="stats-mode-error" data-st-field-error="comparisonMode" class="invalid-feedback d-block mb-0">@modeError</p>
+        </div>
+        <fieldset class="col-12" data-st-reference-period>
+            <legend class="st-admin__h2">@Localizer["Reference period"]</legend>
+            <p class="st-admin__count">@Localizer["Custom mode uses these dates. Previous period automatically uses the immediately preceding interval of equal duration."]</p>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="stats-reference-from">@Localizer["Start date"]</label>
+                    <input class="form-control" type="date" name="referenceFrom" id="stats-reference-from" value="@Iso(Model.ReferenceFrom)" aria-describedby="stats-reference-from-error" aria-invalid="@(referenceFromError is null ? null : "true")" />
+                    <p id="stats-reference-from-error" data-st-field-error="referenceFrom" class="invalid-feedback d-block mb-0">@referenceFromError</p>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="stats-reference-to">@Localizer["End date"]</label>
+                    <input class="form-control" type="date" name="referenceTo" id="stats-reference-to" value="@Iso(Model.ReferenceTo)" aria-describedby="stats-reference-to-error" aria-invalid="@(referenceToError is null ? null : "true")" />
+                    <p id="stats-reference-to-error" data-st-field-error="referenceTo" class="invalid-feedback d-block mb-0">@referenceToError</p>
+                </div>
+            </div>
+        </fieldset>
         <div class="col-12"><button data-st-filter-fallback class="btn btn-st" type="submit">@Localizer["Apply filters"]</button></div>
         <p class="st-admin__count">@Localizer["Select up to 10 years, or up to 367 days with daily grouping."]</p>
     </form>
@@ -64,15 +92,19 @@
         <p class="st-admin__count">@Localizer["Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors."]</p>
         <p class="st-admin__count">@Localizer["Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded."]</p>
         </details>
-        <h3 class="st-admin__h2">@Localizer["Comparison with the previous period"]</h3>
+        <h3 class="st-admin__h2">@Localizer[results.ComparisonMode == StatisticsComparisonMode.None ? "Comparison disabled" : "Period comparison"]</h3>
         @if (results.Comparison is { } comparison)
         {
-            <p class="st-admin__count">@Localizer["Selected: {0} to {1}. Previous: {2} to {3}. Equal duration, UTC.", results.From.ToString("d"), results.To.ToString("d"), comparison.PreviousFrom.ToString("d"), comparison.PreviousTo.ToString("d")]</p>
-            <p class="st-admin__count" id="stats-comparison-help">@Localizer["Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the previous value is zero."]</p>
-            <div class="st-stats__scroll mb-4" role="region" aria-label="@Localizer["Comparison with the previous period"]" aria-describedby="stats-comparison-help" tabindex="0">
+            <p class="st-admin__count">@Localizer["Analyzed: {0} to {1}. Reference: {2} to {3}. Dates in UTC.", results.From.ToString("d"), results.To.ToString("d"), comparison.PreviousFrom.ToString("d"), comparison.PreviousTo.ToString("d")]</p>
+            var unequal = results.To.DayNumber - results.From.DayNumber != comparison.PreviousTo.DayNumber - comparison.PreviousFrom.DayNumber;
+            @if (unequal) { <p class="st-admin__count">@Localizer["These periods have different durations. Compare daily averages instead of totals. Daily averages are not available for distinct active accounts."]</p> }
+            @if (results.From <= comparison.PreviousTo && comparison.PreviousFrom <= results.To) { <p class="st-admin__count">@Localizer["These periods overlap: some events belong to both intervals."]</p> }
+            <p class="st-admin__count" id="stats-comparison-help">@Localizer["Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the reference value is zero."]</p>
+            <div class="st-stats__scroll mb-4" role="region" aria-label="@Localizer["Period comparison"]" aria-describedby="stats-comparison-help" tabindex="0">
                 <table class="st-stats__table">
-                    <caption class="visually-hidden">@Localizer["Comparison with the previous period"]</caption>
-                    <thead><tr><th scope="col">@Localizer["Chart metric"]</th><th scope="col">@Localizer["Selected period"]</th><th scope="col">@Localizer["Previous period"]</th><th scope="col">@Localizer["Difference"]</th><th scope="col">@Localizer["Change (%)"]</th></tr></thead>
+                    <caption class="visually-hidden">@Localizer["Period comparison"]</caption>
+                    <thead><tr><th scope="col">@Localizer["Chart metric"]</th><th scope="col">@Localizer["Analyzed period"]</th><th scope="col">@Localizer["Reference period"]</th>@if (unequal) { <th scope="col">@Localizer["Analyzed average per day"]</th><th scope="col">@Localizer["Reference average per day"]</th><th scope="col">@Localizer["Daily average difference"]</th> }
+                    else { <th scope="col">@Localizer["Difference"]</th><th scope="col">@Localizer["Change (%)"]</th> }</tr></thead>
                     <tbody>
                     @foreach (var row in comparison.Metrics)
                     {
@@ -80,8 +112,17 @@
                             <th scope="row">@Localizer[row.Label]</th>
                             <td>@(row.Current?.ToString("N0") ?? "—") @if (!row.CurrentComplete) { <span class="st-admin__sub">(@Localizer["Incomplete period"])</span> }</td>
                             <td>@(row.Previous?.ToString("N0") ?? "—") @if (!row.PreviousComplete) { <span class="st-admin__sub">(@Localizer["Incomplete period"])</span> }</td>
+                            @if (unequal)
+                            {
+                                <td>@(row.CurrentDailyAverage?.ToString("N2") ?? "—")</td>
+                                <td>@(row.PreviousDailyAverage?.ToString("N2") ?? "—")</td>
+                                <td>@(row.DailyAverageDifference?.ToString("+0.00;-0.00;0.00") ?? "—")</td>
+                            }
+                            else
+                            {
                             <td>@(row.Difference?.ToString("+#,0;-#,0;0", CultureInfo.CurrentCulture) ?? "—")</td>
                             <td>@(row.PercentChange is { } percent ? percent.ToString("+0.#;-0.#;0", CultureInfo.CurrentCulture) + " %" : "—")</td>
+                            }
                         </tr>
                     }
                     </tbody>
@@ -90,9 +131,9 @@
         }
         else
         {
-            <p>@Localizer["A previous period of equal duration is unavailable at the start of the calendar."]</p>
+            <p>@Localizer[results.ComparisonMode == StatisticsComparisonMode.None ? "Only the analyzed period is shown. No comparison is sent to the AI." : "A previous period of equal duration is unavailable at the start of the calendar."]</p>
         }
-        <span hidden data-st-ai-selection data-from="@Iso(results.From)" data-to="@Iso(results.To)" data-period="@results.Period"></span>
+        <span hidden data-st-ai-selection data-from="@Iso(results.From)" data-to="@Iso(results.To)" data-period="@results.Period" data-comparison-mode="@results.ComparisonMode" data-reference-from="@Iso(results.Comparison?.PreviousFrom)" data-reference-to="@Iso(results.Comparison?.PreviousTo)"></span>
         <div class="st-admin__card p-3">
             <label class="form-label" for="stats-metric">@Localizer["Chart metric"]</label>
             <select id="stats-metric" class="form-select" data-st-stats-metric>
