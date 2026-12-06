@@ -98,7 +98,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 Les filtres se mettent à jour automatiquement. Les réponses périmées sont ignorées, les erreurs de dates apparaissent sous les champs et les graphiques ont un tableau accessible. Les textes FR/EN/ES et les feuilles `admin.css` / `admin-audit.css` sont repris de Razor. Les composants Chart.js libèrent leurs observateurs et graphiques au démontage.
 
-Restent à porter : utilisateurs, candidatures, journal complet et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
+Restent à porter : candidatures, journal complet et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
 
 Validation de ce morceau : build et lint React, tests d’intégration des API/statistiques. Le parcours anonyme a été vérifié jusqu’à Identity ; le contrôle visuel connecté (375/1280 px, clair/sombre) reste à effectuer avec une session administrative.
 
@@ -121,3 +121,14 @@ Validation : tests d’intégration API (droits, cycle CRUD/publication, doublon
 Les styles sont ceux de `admin-equipment.css` et les textes FR/EN/ES viennent des ressources Razor. Les erreurs sont affichées sous les champs avec un résumé accessible. Le changement de langue recharge les catégories sans écraser la saisie.
 
 Validation : 44 tests ciblés matériel réussis, build/lint React. La vérification visuelle avec un compte administratif reste à réaliser (375/1280 px et clair/sombre) ; aucune session admin n’était disponible dans les navigateurs de test. Redémarrer le backend pour charger les nouvelles API.
+
+
+### Gestion des utilisateurs dans React (#86)
+
+`/app/admin/users` propose la recherche sur bouton, les filtres immédiats de rôle/statut et la pagination. La fiche `/{id}` affiche les rôles et les actions permises, les crédits, les rapports récents et l’historique d’audit autorisé. Le retour garde les filtres de la liste. Les liens vers un compte depuis l’activité récente restent dans React.
+
+`/app/admin/users/new` crée un compte sans changer la session de l’administrateur. AdminUtilisateur ne crée que des User ; SuperAdmin dispose des rôles proposés par le service existant. Les champs personnels sont masqués et désactivés pour les comptes administratifs purs. Les validations sont présentées sous les champs, avec les traductions de Razor FR/EN/ES.
+
+Les API `/api/admin/users` réutilisent les services de gestion/création existants. Elles relisent les permissions, protègent contre l’auto-suspension et le retrait de son propre rôle SuperAdmin, et exigent une confirmation protégée de 15 minutes pour ses propres changements de rôles ou l’attribution de rôles privilégiés. La confirmation est liée à l’acteur, au compte, à l’action et à la version du compte. Aucun jeton de confirmation ni mot de passe n’est conservé dans le stockage du navigateur. Après un changement de ses propres rôles, React reprend l’authentification pour obtenir un JWT à jour.
+
+Validation : 56 tests ciblés utilisateurs/création, build et lint React. Le journal complet et son lien « Tout voir » depuis une fiche seront raccordés lors du portage de l’audit. La vérification visuelle authentifiée (clair/sombre, 375/1280 px, clavier) reste à faire ; aucune session admin n’était disponible dans le navigateur de test. Redémarrer le backend avant les essais pour charger les nouvelles API.

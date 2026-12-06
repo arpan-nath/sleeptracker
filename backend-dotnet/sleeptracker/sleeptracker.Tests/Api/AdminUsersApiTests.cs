@@ -75,4 +75,33 @@ public sealed class AdminUsersApiTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Null(stored.DateOfBirth); Assert.Null(stored.Goal);
         Assert.False(await db.CreditTransactions.AnyAsync(c => c.UserId == id));
     }
+    [Fact]
+    public async Task Contrat_liste_detail_et_validation_creation_pour_React()
+    {
+        var admin = await TestAccounts.CreateAsync(factory, "AdminUtilisateur");
+        var member = await TestAccounts.CreateAsync(factory, "User");
+        using var api = factory.ClientFor(admin.Id);
+        var options = await Json(await api.GetAsync(Url + "/creation"));
+        Assert.Equal(["User"], options.GetProperty("allowedRoles").EnumerateArray().Select(r => r.GetString()!).ToArray());
+        Assert.Contains(options.GetProperty("timeZones").EnumerateArray(), z => z.GetProperty("id").GetString() == "America/Toronto");
+        Assert.Contains(options.GetProperty("sleepHours").EnumerateArray(), h => h.GetDecimal() == 8m);
+        var list = await Json(await api.GetAsync(Url + "?roleFilter=User&status=Active"));
+        Assert.All(list.GetProperty("users").EnumerateArray(), u => Assert.Contains(u.GetProperty("roles").EnumerateArray(), r => r.GetString() == "User"));
+        var detail = await Json(await api.GetAsync($"{Url}/{member.Id}"));
+        Assert.True(detail.GetProperty("canChangeStatus").GetBoolean());
+        Assert.Empty(detail.GetProperty("editableRoles").EnumerateArray());
+        Assert.False(detail.TryGetProperty("version", out _));
+        Assert.Equal(JsonValueKind.Array, detail.GetProperty("recentCreditTransactions").ValueKind);
+        Assert.Equal(JsonValueKind.Array, detail.GetProperty("recentReports").ValueKind);
+        Assert.Equal(JsonValueKind.Array, detail.GetProperty("recentAudit").ValueKind);
+        var invalid = await api.PostAsJsonAsync(Url, new {
+            account = new { email = $"invalid-{Guid.NewGuid():N}@test.local", password = "MotDePasse123!", confirmPassword = "MotDePasse123!", timezone = "America/Toronto", targetSleepHours = 8, goal = "", preferredLanguage = "fr" },
+            roles = new[] { "User" }
+        });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        var errors = (await Json(invalid)).GetProperty("errors");
+        Assert.True(errors.TryGetProperty("dateOfBirth", out _));
+        Assert.True(errors.TryGetProperty("goal", out _));
+    }
+
 }

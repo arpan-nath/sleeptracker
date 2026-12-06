@@ -24,7 +24,7 @@ const sections: Section[] = [
     icon: svg(<><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></>) },
   { key: 'equipment', href: appRoutes.adminEquipment, screens: ['adminEquipment', 'adminProductNew', 'adminProductEdit', 'adminProductDelete'], label: 'Manage equipment', visible: (s) => s.equipment,
     icon: svg(<><path d="M21 8 12 3 3 8v8l9 5 9-5z" /><path d="m3 8 9 5 9-5M12 13v8" /></>) },
-  { key: 'users', href: '/AdminUsers', label: 'Manage users', visible: (s) => s.users,
+  { key: 'users', href: appRoutes.adminUsers, screens: ['adminUsers', 'adminUser', 'adminUserNew'], label: 'Manage users', visible: (s) => s.users,
     icon: svg(<><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3" /></>) },
   { key: 'applications', href: '/AdminWriterApplications', label: 'Writer applications', visible: (s) => s.writerApplications,
     icon: svg(<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>) },

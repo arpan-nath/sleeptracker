@@ -1,5 +1,6 @@
 // src/admin/AuditTable.tsx — tableau d'activité d'audit de l'accueil de l'administration, comme Views/Admin/Index.cshtml :
 // date UTC, action, catégorie (pastille), auteur et compte touché (liens vers le détail du compte), détails.
+import { appRoutes, followLink } from '../router'
 import type { AuditEntry } from '../api/admin'
 import { useI18n } from '../i18n/context'
 import { shortDateTime } from './format'
@@ -8,13 +9,12 @@ import { shortDateTime } from './format'
 const chip = (category: string) =>
   category === 'UserManagement' ? 'st-chip--ok' : category === 'AdminManagement' ? 'st-chip--pending' : 'st-chip--outline'
 
-/** Détail d'un compte : page Razor tant que la gestion des comptes n'a pas d'écran React. */
-const userDetailsHref = (id: string) => `/AdminUsers/Details/${encodeURIComponent(id)}`
+const userDetailsHref = appRoutes.adminUser
 
 export default function AuditTable({ entries }: { entries: AuditEntry[] }) {
   const { t, lang } = useI18n()
   const person = (id: string | null, email: string | null, deletedAccount: boolean, fallback: 'System' | '—') => {
-    if (id && email) return <a className="st-audit__link" href={userDetailsHref(id)}>{email}</a>
+    if (id && email) return <a className="st-audit__link" href={userDetailsHref(id)} onClick={e => followLink(e, userDetailsHref(id))}>{email}</a>
     if (deletedAccount) return <span className="st-admin__sub">{t('Deleted account')}</span>
     return <span className="st-admin__sub">{fallback === 'System' ? t('System') : '—'}</span>
   }

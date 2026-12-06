@@ -14,6 +14,9 @@ import AppHeader from './shell/AppHeader'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
 // le tableau de bord, SignalR qu'avec un écran qui l'utilise, et le premier chargement ne contient que la coque.
+const AdminUsers = lazy(() => import('./admin/AdminUsers'))
+const AdminUserDetails = lazy(() => import('./admin/AdminUserDetails'))
+const AdminUserCreate = lazy(() => import('./admin/AdminUserCreate'))
 const AdminEquipment = lazy(() => import('./admin/AdminEquipment'))
 const AdminEquipmentEditor = lazy(() => import('./admin/AdminEquipmentEditor'))
 const AdminArticles = lazy(() => import('./admin/AdminArticles'))
@@ -41,6 +44,9 @@ const Equipment = lazy(() => import('./equipment/Equipment'))
 // title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
 // Les liens du menu sont dans src/shell/navigation.ts.
 const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }> = [
+  { screen: 'adminUsers', title: 'Manage users', heading: 'Manage users' },
+  { screen: 'adminUser', title: 'Manage account', heading: 'Manage account' },
+  { screen: 'adminUserNew', title: 'Create account', heading: 'Create account' },
   { screen: 'adminEquipment', title: 'Manage equipment', heading: 'Manage equipment' },
   { screen: 'adminProductNew', title: 'New product', heading: 'New product' },
   { screen: 'adminProductEdit', title: 'Edit product', heading: 'Edit product' },
@@ -74,6 +80,9 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
 
 function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boolean }) {
   switch (screen) {
+    case 'adminUsers': return <AdminLayout screen={screen}><AdminUsers /></AdminLayout>
+    case 'adminUser': return <AdminLayout screen={screen}><AdminUserDetails /></AdminLayout>
+    case 'adminUserNew': return <AdminLayout screen={screen}><AdminUserCreate /></AdminLayout>
     case 'adminEquipment': return <AdminLayout screen={screen}><AdminEquipment /></AdminLayout>
     case 'adminProductNew':
     case 'adminProductEdit': return <AdminLayout screen={screen}><AdminEquipmentEditor /></AdminLayout>
