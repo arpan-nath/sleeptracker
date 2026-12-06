@@ -98,7 +98,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 Les filtres se mettent à jour automatiquement. Les réponses périmées sont ignorées, les erreurs de dates apparaissent sous les champs et les graphiques ont un tableau accessible. Les textes FR/EN/ES et les feuilles `admin.css` / `admin-audit.css` sont repris de Razor. Les composants Chart.js libèrent leurs observateurs et graphiques au démontage.
 
-Restent à porter : candidatures et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
+Reste à porter : la synthèse IA avec aperçu/export PDF. Les sections de gestion et le journal d’audit ont leurs routes React autonomes ; cela ne signifie pas encore que toute l’administration est terminée.
 
 Validation de ce morceau : build et lint React, tests d’intégration des API/statistiques. Le parcours anonyme a été vérifié jusqu’à Identity ; le contrôle visuel connecté (375/1280 px, clair/sombre) reste à effectuer avec une session administrative.
 
@@ -142,3 +142,13 @@ Le tableau partagé affiche une colonne « Type d’événement » avec les coul
 `GET /api/admin/audit` et `GET /api/admin/audit/options` exigent le JWT et les rôles d’audit relus en base. AdminUtilisateur reste limité à UserManagement ; SuperAdmin et GestionnaireAdministrateur peuvent consulter toutes les catégories. Les dates invalides ou inversées renvoient des erreurs par champ. Les filtres inconnus sont refusés. Les lectures React transmettent explicitement FR/EN/ES et omettent les cookies pour que la langue du journal reste indépendante du cookie Razor.
 
 Validation : tests ciblés API/service/HTTP d’audit, build et lint React. Le rendu authentifié en clair/sombre à 375/1280 px et la navigation clavier restent à vérifier avec un compte administratif. Aucun changement de design, de modèle de données ni de service métier ; aucun accès au journal ajouté aux autres rôles. Redémarrer le backend avant de tester les nouveaux endpoints.
+
+### Revue des candidatures dans React (#86)
+
+`/app/admin/writer-applications` reprend la liste Razor : candidatures en attente en premier, recherche par courriel sur bouton, filtre immédiat de statut et pagination. La fiche `/{id}` affiche la motivation, le rang de candidature du compte et le motif d’un éventuel refus. Le retour conserve les filtres et la page de liste. Le menu et le raccourci des candidatures en attente restent dans React.
+
+La route `/{id}/accept` confirme l’acceptation avant toute mutation. Le refus exige un motif de 1 à 2000 caractères, avec erreur sous le champ. Les deux décisions passent par `IWriterApplicationService` : contrôle du rôle et du compte actif, interdiction de décider sa propre candidature, décision unique, audit et suppression atomique du CV. Une acceptation attribue le rôle Redacteur et renouvelle les marqueurs de sécurité du candidat. Si un collègue a déjà décidé, React relit la décision enregistrée sans la remplacer.
+
+`/api/admin/writer-applications` est réservé à AdminUtilisateur et SuperAdmin. Le CV est téléchargé par appel authentifié vers `/{id}/cv`, jamais par une URL contenant un jeton et jamais inclus dans les DTO. Le téléchargement est privé, sans cache, et n’est plus disponible après la décision. React libère l’URL temporaire du document. Les messages et styles viennent de Razor ; les requêtes transmettent explicitement FR/EN/ES sans le cookie de langue Razor.
+
+Validation : 49 tests ciblés de candidatures (API/services/HTTP), build et lint React réussis. À vérifier manuellement avec une session admin : clair/sombre, 375/1280 px, clavier, CV, refus, confirmation d’acceptation et retour à la liste filtrée. Redémarrer le backend pour charger les nouvelles API. Aucun push effectué par cette étape.

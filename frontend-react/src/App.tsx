@@ -14,6 +14,8 @@ import AppHeader from './shell/AppHeader'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
 // le tableau de bord, SignalR qu'avec un écran qui l'utilise, et le premier chargement ne contient que la coque.
+const AdminWriterApplications = lazy(() => import('./admin/AdminWriterApplications'))
+const AdminWriterApplicationDetails = lazy(() => import('./admin/AdminWriterApplicationDetails'))
 const AdminAudit = lazy(() => import('./admin/AdminAudit'))
 const AdminUsers = lazy(() => import('./admin/AdminUsers'))
 const AdminUserDetails = lazy(() => import('./admin/AdminUserDetails'))
@@ -45,6 +47,9 @@ const Equipment = lazy(() => import('./equipment/Equipment'))
 // title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
 // Les liens du menu sont dans src/shell/navigation.ts.
 const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }> = [
+  { screen: 'adminWriterApplications', title: 'Writer applications', heading: 'Writer applications' },
+  { screen: 'adminWriterApplication', title: 'Review application', heading: 'Review application' },
+  { screen: 'adminWriterApplicationAccept', title: 'Accept application', heading: 'Accept application' },
   { screen: 'adminAudit', title: 'Audit log', heading: 'Audit log' },
   { screen: 'adminUsers', title: 'Manage users', heading: 'Manage users' },
   { screen: 'adminUser', title: 'Manage account', heading: 'Manage account' },
@@ -82,6 +87,9 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
 
 function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boolean }) {
   switch (screen) {
+    case 'adminWriterApplications': return <AdminLayout screen={screen}><AdminWriterApplications /></AdminLayout>
+    case 'adminWriterApplication': return <AdminLayout screen={screen}><AdminWriterApplicationDetails /></AdminLayout>
+    case 'adminWriterApplicationAccept': return <AdminLayout screen={screen}><AdminWriterApplicationDetails accept /></AdminLayout>
     case 'adminAudit': return <AdminLayout screen={screen}><AdminAudit /></AdminLayout>
     case 'adminUsers': return <AdminLayout screen={screen}><AdminUsers /></AdminLayout>
     case 'adminUser': return <AdminLayout screen={screen}><AdminUserDetails /></AdminLayout>

@@ -37,6 +37,8 @@ export const appRoutes = {
   editWriterArticle: (id: number) => `${base}writer/articles/${id}/edit`,
   // Administration (issue #86) : espace séparé, ouvert selon les rôles relus par le serveur
   admin: `${base}admin`,
+  adminWriterApplications: `${base}admin/writer-applications`,
+  adminWriterApplication: (id: number, accept = false) => `${base}admin/writer-applications/${id}${accept ? '/accept' : ''}`,
   adminAudit: `${base}admin/audit`,
   adminUsers: `${base}admin/users`,
   newAdminUser: `${base}admin/users/new`,
@@ -62,7 +64,7 @@ function equipmentUrl(categoryIds: number[] = []): string {
 export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | AdminScreen
 
 /** Écrans de l'administration : en-tête, menu et pied de page de l'espace administratif. */
-export type AdminScreen = 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete'
+export type AdminScreen = 'adminWriterApplications' | 'adminWriterApplication' | 'adminWriterApplicationAccept' | 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete'
 export const isAdminScreen = (screen: Screen): screen is AdminScreen => screen.startsWith('admin')
 
 export function screenOf(pathname: string): Screen {
@@ -82,6 +84,8 @@ export function screenOf(pathname: string): Screen {
   if (writerArticleIdOf(path) !== null) return path.endsWith('/edit') ? 'writerArticleEdit' : 'writerArticle'
   if (path === appRoutes.articles) return 'articles'
   if (path === appRoutes.equipment) return 'equipment'
+  if (path === appRoutes.adminWriterApplications) return 'adminWriterApplications'
+  if (adminWriterApplicationIdOf(path) !== null) return path.endsWith('/accept') ? 'adminWriterApplicationAccept' : 'adminWriterApplication'
   if (path === appRoutes.adminAudit) return 'adminAudit'
   if (path === appRoutes.adminUsers) return 'adminUsers'
   if (path === appRoutes.newAdminUser) return 'adminUserNew'
@@ -180,4 +184,13 @@ export function adminUserIdOf(pathname: string): string | null {
 export function adminUsersReturn(search: string): string {
   const value = new URLSearchParams(search).get('returnTo')
   return value && [appRoutes.adminUsers, appRoutes.adminAudit].some(route => value === route || value.startsWith(route + '?')) ? value : appRoutes.adminUsers
+}
+
+export function adminWriterApplicationIdOf(pathname: string): number | null {
+  const match = /\/admin\/writer-applications\/(\d+)(\/accept)?\/?$/.exec(pathname)
+  return match ? Number(match[1]) : null
+}
+export function adminWriterApplicationsReturn(search: string): string {
+  const value = new URLSearchParams(search).get('returnTo')
+  return value && (value === appRoutes.adminWriterApplications || value.startsWith(appRoutes.adminWriterApplications + '?')) ? value : appRoutes.adminWriterApplications
 }
