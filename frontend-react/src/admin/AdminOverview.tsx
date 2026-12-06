@@ -33,7 +33,7 @@ export default function AdminOverview() {
       .then((overview) => { if (active) setState({ status: 'ready', overview }) })
       .catch(() => { if (active) setState({ status: 'error' }) })
     return () => { active = false }
-  }, [reload])
+  }, [reload, lang])
 
   const header = (
     <header className="st-admin__head">
@@ -47,7 +47,7 @@ export default function AdminOverview() {
       <>
         {header}
         <div className="st-app-state st-app-state--error" role="alert">
-          <p>{t('The administration could not be loaded. Check your connection, then try again.')}</p>
+          <p>{t('The server could not be reached. Check your connection, then try again.')}</p>
           <button type="button" className="btn btn-st-ghost" onClick={() => { setState({ status: 'loading' }); setReload((n) => n + 1) }}>{t('Try again')}</button>
         </div>
       </>
@@ -56,17 +56,17 @@ export default function AdminOverview() {
 
   const { overview } = state
   const q = overview.queues
-  const quick: Array<{ key: string; href: string; head: MessageKey; value: number | null; meta: string }> = q ? [
+  const quick: Array<{ key: string; href: string; head: MessageKey; value: number | null; meta: string }> = q ? ([
     { key: 'suspended', href: quickLinks.suspended, head: 'Suspended accounts', value: q.suspendedAccounts, meta: t('Manage accounts and access') },
     { key: 'articles', href: quickLinks.articles, head: 'Articles pending review', value: q.pendingArticles, meta: t('{0} published articles', count(lang, q.publishedArticles ?? 0)) },
     { key: 'applications', href: quickLinks.applications, head: 'Pending writer applications', value: q.pendingWriterApplications, meta: t('Review writer applications') },
     { key: 'equipment', href: quickLinks.equipment, head: 'Equipment catalog', value: q.equipmentCount, meta: t('Manage listed products') },
-  ].filter((item) => item.value != null) : []
-  const metrics: Array<{ key: string; title: MessageKey; value: number | null; text: MessageKey }> = [
+  ] satisfies Array<{ key: string; href: string; head: MessageKey; value: number | null; meta: string }>).filter((item) => item.value != null) : []
+  const metrics: Array<{ key: string; title: MessageKey; value: number | null; text: MessageKey }> = ([
     { key: 'registrations', title: 'Registered accounts', value: overview.registrations, text: 'Accounts currently stored, including administrators.' },
     { key: 'reports', title: 'Generated reports', value: overview.generatedReports, text: 'Reports saved in SleepTrack.' },
     { key: 'credits', title: 'Credits sold', value: overview.soldCredits, text: 'Confirmed purchases, excluding free credits.' },
-  ].filter((metric) => metric.value != null)
+  ] satisfies Array<{ key: string; title: MessageKey; value: number | null; text: MessageKey }>).filter((metric) => metric.value != null)
 
   return (
     <>

@@ -12,7 +12,7 @@ Le client comprend aussi les écrans Habitudes, Crédits, Articles et Matériel.
 
 Les interfaces Razor restaurées restent disponibles indépendamment. Les logos React restent sous `/app/`, les articles et le matériel sont publics dans React et les clics marchands passent par `/api/equipment/{id}/merchant`. L’inscription conserve un retour local vers l’interface d’origine, y compris le lien de parrainage React.
 
-La navigation n’est pas encore entièrement autonome : administration, « Mes articles » et réglages du compte doivent encore recevoir leurs écrans React. Leurs liens Razor restent accessibles jusqu’à cette étape pour ne pas supprimer de fonctionnalités.
+La navigation n’est pas encore entièrement autonome : les sections de gestion administrative restent dans Razor. L’espace rédacteur, le mot de passe et les données personnelles disposent maintenant de leurs écrans React ; la double authentification reste dans Identity.
 
 ## Lancer en développement
 
@@ -90,4 +90,14 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 ### Pages publiques autonomes (#86)
 
-`/app/home` et `/app/privacy` reprennent le contenu, les traductions et les styles des vues Razor. L’accueil utilise `GET /api/home` pour les forfaits actifs et la configuration du score, issus des services existants. Ses animations sont nettoyées à chaque démontage React. Les logos et le lien Confidentialité restent dans React ; les connexions et inscriptions passent encore par Identity avec une URL de retour locale. Le lien « Mes données » reste provisoirement dans Identity.
+`/app/home` et `/app/privacy` reprennent le contenu, les traductions et les styles des vues Razor. L’accueil utilise `GET /api/home` pour les forfaits actifs et la configuration du score, issus des services existants. Ses animations sont nettoyées à chaque démontage React. Les logos et le lien Confidentialité restent dans React ; les connexions et inscriptions passent encore par Identity avec une URL de retour locale. Le lien « Mes données » ouvre désormais le compte React.
+
+### Administration React : vue d’ensemble (#86)
+
+`/app/admin` charge le cadre administratif, les compteurs et l’activité récente via `/api/admin/overview`. Les statistiques passent par `/api/admin/statistics` : regroupement jour/semaine/mois/année, aucune comparaison, période précédente ou intervalle personnalisé. Les écarts et moyennes sont calculés par le service backend ; le client les formate seulement. Les séries indisponibles restent absentes ou affichées « — », sans devenir des zéros. Le rôle matériel seul ne voit pas de statistiques par période, comme dans Razor.
+
+Les filtres se mettent à jour automatiquement. Les réponses périmées sont ignorées, les erreurs de dates apparaissent sous les champs et les graphiques ont un tableau accessible. Les textes FR/EN/ES et les feuilles `admin.css` / `admin-audit.css` sont repris de Razor. Les composants Chart.js libèrent leurs observateurs et graphiques au démontage.
+
+Restent à porter : gestion des articles, matériel, utilisateurs, candidatures, journal complet et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
+
+Validation de ce morceau : build et lint React, tests d’intégration des API/statistiques. Le parcours anonyme a été vérifié jusqu’à Identity ; le contrôle visuel connecté (375/1280 px, clair/sombre) reste à effectuer avec une session administrative.

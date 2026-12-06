@@ -7,13 +7,15 @@ import SkyBackdrop from './glass/SkyBackdrop'
 import { useScreenEntrance } from './glass/useScreenEntrance'
 import { useI18n } from './i18n/context'
 import type { MessageKey } from './i18n/messages'
-import { screenOf, useLocation, type Screen } from './router'
+import { isAdminScreen, screenOf, useLocation, type Screen } from './router'
 import ScreenLoadError, { appStatusId, ScreenLoading } from './ScreenLoadError'
 import AppFooter from './shell/AppFooter'
 import AppHeader from './shell/AppHeader'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
 // le tableau de bord, SignalR qu'avec un écran qui l'utilise, et le premier chargement ne contient que la coque.
+const AdminOverview = lazy(() => import('./admin/AdminOverview'))
+const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const Home = lazy(() => import('./public/Home'))
 const Privacy = lazy(() => import('./public/Privacy'))
 const Dashboard = lazy(() => import('./dashboard/Dashboard'))
@@ -35,6 +37,7 @@ const Equipment = lazy(() => import('./equipment/Equipment'))
 // title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
 // Les liens du menu sont dans src/shell/navigation.ts.
 const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }> = [
+  { screen: 'admin', title: 'Administration', heading: 'Administration' },
   { screen: 'home', title: 'Home', heading: 'Home' },
   { screen: 'privacy', title: 'Privacy policy', heading: 'Privacy policy' },
   { screen: 'dashboard', title: 'Dashboard', heading: 'My dashboard' },
@@ -58,6 +61,7 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
 
 function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boolean }) {
   switch (screen) {
+    case 'admin': return <AdminLayout screen={screen}><AdminOverview /></AdminLayout>
     case 'home': return <Home publicMode={publicMode} />
     case 'privacy': return <Privacy publicMode={publicMode} />
     case 'tracking': return <Tracking />
@@ -109,11 +113,11 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
   return (
     <>
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
-      <SkyBackdrop />
-      <AppHeader screen={screen} publicMode={publicMode} />
+      {!isAdminScreen(screen) && <SkyBackdrop />}
+      <AppHeader adminSpace={isAdminScreen(screen)} screen={screen} publicMode={publicMode} />
       {/* Annonce « Chargement… » d'un écran chargé à la demande (remplie par ScreenLoading) */}
       <p id={appStatusId} className="visually-hidden" role="status" />
-      <main id="main" className="st-glass" tabIndex={-1} ref={mainRef}>
+      <main id="main" className={isAdminScreen(screen) ? undefined : 'st-glass'} tabIndex={-1} ref={mainRef}>
         {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
         <ScreenLoadError key={page} heading={current.heading}>
           <Suspense fallback={<ScreenLoading heading={current.heading} />}>
@@ -121,7 +125,7 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
           </Suspense>
         </ScreenLoadError>
       </main>
-      <AppFooter publicMode={publicMode} />
+      <AppFooter adminSpace={isAdminScreen(screen)} publicMode={publicMode} />
     </>
   )
 }

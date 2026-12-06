@@ -126,4 +126,47 @@ public sealed class AdminOverviewApiTests(ApiFactory factory) : IClassFixture<Ap
         Assert.True(errors.TryGetProperty("referenceFrom", out _));
         Assert.True(errors.TryGetProperty("referenceTo", out _));
     }
+    [Theory]
+    [InlineData("AdminArticle", false, false, false, true)]
+    [InlineData("AdminUtilisateur", true, true, false, false)]
+    [InlineData("AdminMateriel", false, false, false, false)]
+    public async Task Statistiques_ne_contiennent_que_les_series_autorisees(string role, bool accounts, bool reports, bool credits, bool articles)
+    {
+        var admin = await TestAccounts.CreateAsync(factory, role);
+        using var api = factory.ClientFor(admin.Id);
+        var response = await api.GetAsync("/api/admin/statistics?comparisonMode=None");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var stats = await JsonAsync(response);
+        Assert.Equal(JsonValueKind.Null, stats.GetProperty("comparison").ValueKind);
+        var access = stats.GetProperty("access");
+        Assert.Equal(accounts || reports || credits || articles, access.GetProperty("hasPeriodStatistics").GetBoolean());
+        foreach (var point in stats.GetProperty("points").EnumerateArray())
+        {
+            if (!accounts) Assert.Equal(JsonValueKind.Null, point.GetProperty("registrations").ValueKind);
+            if (!reports) Assert.Equal(JsonValueKind.Null, point.GetProperty("reports").ValueKind);
+            if (!credits) Assert.Equal(JsonValueKind.Null, point.GetProperty("credits").ValueKind);
+            if (!articles) Assert.Equal(JsonValueKind.Null, point.GetProperty("articleViews").ValueKind);
+        }
+    }
+
+    [Fact]
+    public async Task Comparaison_personnalisee_conserve_les_deux_intervalles()
+    {
+        var admin = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var api = factory.ClientFor(admin.Id);
+        var end = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        var start = end.AddDays(-6);
+        var referenceEnd = start.AddDays(-1);
+        var referenceStart = referenceEnd.AddDays(-13);
+        var response = await api.GetAsync($"/api/admin/statistics?from={start:yyyy-MM-dd}&to={end:yyyy-MM-dd}&comparisonMode=Custom&referenceFrom={referenceStart:yyyy-MM-dd}&referenceTo={referenceEnd:yyyy-MM-dd}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var stats = await JsonAsync(response);
+        Assert.Equal(start.ToString("yyyy-MM-dd"), stats.GetProperty("from").GetString());
+        var comparison = stats.GetProperty("comparison");
+        Assert.Equal(referenceStart.ToString("yyyy-MM-dd"), comparison.GetProperty("previousFrom").GetString());
+        Assert.Equal(referenceEnd.ToString("yyyy-MM-dd"), comparison.GetProperty("previousTo").GetString());
+        foreach (var metric in comparison.GetProperty("metrics").EnumerateArray())
+            Assert.Equal(JsonValueKind.Null, metric.GetProperty("difference").ValueKind);
+    }
+
 }

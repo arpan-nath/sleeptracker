@@ -9,7 +9,7 @@ const chip = (category: string) =>
   category === 'UserManagement' ? 'st-chip--ok' : category === 'AdminManagement' ? 'st-chip--pending' : 'st-chip--outline'
 
 /** Détail d'un compte : page Razor tant que la gestion des comptes n'a pas d'écran React. */
-export const userDetailsHref = (id: string) => `/AdminUsers/Details/${encodeURIComponent(id)}`
+const userDetailsHref = (id: string) => `/AdminUsers/Details/${encodeURIComponent(id)}`
 
 export default function AuditTable({ entries }: { entries: AuditEntry[] }) {
   const { t, lang } = useI18n()
