@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using sleeptracker.Data;
+using sleeptracker.Enums;
 using sleeptracker.Services.Reports.Pdf;
 using System.Globalization;
 using System.Net;
@@ -51,8 +54,25 @@ public sealed class AdminReportPdfTests(ApiFactory factory) : IClassFixture<ApiF
         var response=await client.GetAsync(url);
         Assert.Equal(HttpStatusCode.OK,response.StatusCode);Assert.Equal("application/pdf",response.Content.Headers.ContentType?.MediaType);
         Assert.True(response.Headers.CacheControl?.NoStore);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.False(await db.AuditLogs.AnyAsync(a => a.PerformedByUserId == actor.Id && a.Action == AuditAction.DownloadAdminReport));
+        var downloaded = await client.GetAsync(url + "&download=true");
+        Assert.Equal(HttpStatusCode.OK, downloaded.StatusCode);
+        Assert.Equal("attachment", downloaded.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.Equal("application/pdf", downloaded.Content.Headers.ContentType?.MediaType);
+        var trace = Assert.Single(await db.AuditLogs.Where(a => a.PerformedByUserId == actor.Id && a.Action == AuditAction.DownloadAdminReport).ToListAsync());
+        Assert.Equal(AuditCategory.Report, trace.Category);
+        Assert.Contains("2026-11-01", trace.Details!);
+        Assert.Contains("GeneratedAt", trace.Details!);
+        Assert.DoesNotContain("Bilan", trace.Details!);
+        Assert.Equal("routine", sleeptracker.Services.AdminAuditFormatter.Importance(trace.Action));
+        Assert.Equal(HttpStatusCode.Gone, (await client.GetAsync("/Admin/SummaryPdf?download=true&generatedAt=2020-01-01T00:00:00Z")).StatusCode);
+        Assert.Equal(1, await db.AuditLogs.CountAsync(a => a.PerformedByUserId == actor.Id && a.Action == AuditAction.DownloadAdminReport));
         Assert.Equal(HttpStatusCode.Gone,(await client.GetAsync("/Admin/SummaryPdf?generatedAt=2020-01-01T00:00:00Z")).StatusCode);
         var other=await TestAccounts.CreateAsync(factory,"SuperAdmin");using var second=await TestAccounts.LoginAsync(factory,other);
         Assert.Equal(HttpStatusCode.Gone,(await second.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.Gone,(await second.GetAsync(url + "&download=true")).StatusCode);
+        Assert.False(await db.AuditLogs.AnyAsync(a => a.PerformedByUserId == other.Id && a.Action == AuditAction.DownloadAdminReport));
     }
 }

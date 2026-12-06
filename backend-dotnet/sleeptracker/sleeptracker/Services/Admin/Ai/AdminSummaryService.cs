@@ -94,16 +94,30 @@ public sealed class AdminSummaryService(AdminStatisticsService statistics, Appli
         var currentRoles = await AdminAuditService.RolesAsync(db,actorId,ct);
         if (currentAccess != result.Access || !roles.Order().SequenceEqual(currentRoles.Order())) throw new UnauthorizedAccessException();
         var resultReport = new AdminSummaryResult(input,report,time.GetUtcNow().UtcDateTime,period);
-        // La trace décrit uniquement la génération réussie, jamais le contenu produit par l’IA.
-        AuditTrail.Add(db, actorId, AuditAction.GenerateAdminReport, AuditCategory.Report, new
-        {
-            From = input.From.ToString("yyyy-MM-dd"), To = input.To.ToString("yyyy-MM-dd"),
-            ComparisonMode = comparisonMode.ToString(),
-            ReferenceFrom = comparison?.PreviousFrom.ToString("yyyy-MM-dd"),
-            ReferenceTo = comparison?.PreviousTo.ToString("yyyy-MM-dd")
-        }, resultReport.GeneratedAt);
-        await db.SaveChangesAsync(ct);
+        await RecordAuditAsync(actorId, resultReport, AuditAction.GenerateAdminReport, resultReport.GeneratedAt, ct);
         cache.Save(actorId,System.Globalization.CultureInfo.CurrentUICulture.Name,currentRoles,resultReport);
         return resultReport;
     }
+    public async Task<bool> RecordDownloadAsync(string actorId, AdminSummaryResult report, CancellationToken ct)
+    {
+        if (await LatestAsync(actorId, null, null, null, ct) != report) return false;
+        await RecordAuditAsync(actorId, report, AuditAction.DownloadAdminReport, time.GetUtcNow().UtcDateTime, ct);
+        return true;
+    }
+
+    private async Task RecordAuditAsync(string actorId, AdminSummaryResult report, AuditAction action, DateTime at, CancellationToken ct)
+    {
+        // Métadonnées uniquement : aucun contenu produit par l’IA dans le journal.
+        var input = report.Data;
+        AuditTrail.Add(db, actorId, action, AuditCategory.Report, new
+        {
+            From = input.From.ToString("yyyy-MM-dd"), To = input.To.ToString("yyyy-MM-dd"),
+            ComparisonMode = input.ComparisonMode.ToString(),
+            ReferenceFrom = input.ComparisonMode == StatisticsComparisonMode.None ? null : input.PreviousFrom.ToString("yyyy-MM-dd"),
+            ReferenceTo = input.ComparisonMode == StatisticsComparisonMode.None ? null : input.PreviousTo.ToString("yyyy-MM-dd"),
+            report.GeneratedAt
+        }, at);
+        await db.SaveChangesAsync(ct);
+    }
+
 }

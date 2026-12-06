@@ -79,7 +79,7 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
 
     [HttpGet]
     public async Task<IActionResult> SummaryPdf(DateTimeOffset? generatedAt,
-        [FromServices] sleeptracker.Services.Reports.Pdf.AdminReportPdf pdf, CancellationToken ct)
+        [FromServices] sleeptracker.Services.Reports.Pdf.AdminReportPdf pdf, CancellationToken ct, bool download = false)
     {
         if (!ModelState.IsValid || generatedAt is null) return BadRequest();
         var actor = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -91,6 +91,11 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
             var bytes = pdf.Render(report);
             // Recontrôler les droits avant la restitution d'un document potentiellement long à composer.
             if (await summary.LatestAsync(actor,null,null,null,ct) != report) return StatusCode(410);
+            if (download)
+            {
+                if (!await summary.RecordDownloadAsync(actor, report, ct)) return StatusCode(410);
+                return File(bytes, "application/pdf", $"sleeptrack-admin-{report.Data.From:yyyy-MM-dd}-{report.Data.To:yyyy-MM-dd}.pdf");
+            }
             return File(bytes,"application/pdf");
         }
         catch (UnauthorizedAccessException) { return StatusCode(403); }

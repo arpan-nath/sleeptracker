@@ -17,7 +17,7 @@ public static class AdminAuditFormatter
             or AuditAction.RejectArticle => "sensitive",
         AuditAction.UpdateProfile or AuditAction.CreateAccount or AuditAction.CreateArticle or AuditAction.UpdateArticle
             or AuditAction.CreateEquipment or AuditAction.UpdateEquipment or AuditAction.SubmitArticle => "change",
-        AuditAction.Login or AuditAction.Logout or AuditAction.GenerateReport or AuditAction.GenerateAdminReport or AuditAction.DownloadReport => "routine",
+        AuditAction.Login or AuditAction.Logout or AuditAction.GenerateReport or AuditAction.GenerateAdminReport or AuditAction.DownloadAdminReport or AuditAction.DownloadReport => "routine",
         _ => "unknown"
     };
 

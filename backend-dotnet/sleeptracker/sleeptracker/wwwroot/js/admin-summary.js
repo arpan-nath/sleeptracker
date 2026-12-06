@@ -55,7 +55,8 @@
             frame.title = text.pdfPreview; frame.src = pdfObjectUrl;
             const actions = document.createElement('p'); actions.className = 'd-flex flex-wrap gap-3 align-items-center';
             const download = document.createElement('a'); download.className = 'btn btn-st';
-            download.textContent = text.pdfDownload; download.href = pdfObjectUrl;
+            const downloadUrl = new URL(url); downloadUrl.searchParams.set('download', 'true');
+            download.textContent = text.pdfDownload; download.href = downloadUrl.href;
             download.download = `sleeptrack-admin-${form.elements.namedItem('from').value}-${form.elements.namedItem('to').value}.pdf`;
             const open = document.createElement('a'); open.textContent = text.pdfOpen; open.href = pdfObjectUrl; open.target = '_blank'; open.rel = 'noopener';
             actions.append(download,open); readerBody.replaceChildren(actions,frame);

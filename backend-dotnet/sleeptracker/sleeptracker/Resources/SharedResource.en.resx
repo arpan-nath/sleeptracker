@@ -2680,4 +2680,5 @@
   <data name="Daily average difference" xml:space="preserve"><value>Daily average difference</value></data>
   <data name="Only the analyzed period is shown. No comparison is sent to the AI." xml:space="preserve"><value>Only the analyzed period is shown. No comparison is sent to the AI.</value></data>
   <data name="AuditAction.GenerateAdminReport" xml:space="preserve"><value>Administrative AI report generation</value></data>
+  <data name="AuditAction.DownloadAdminReport" xml:space="preserve"><value>Administrative AI report PDF download</value></data>
 </root>

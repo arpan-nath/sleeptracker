@@ -30,5 +30,6 @@ public enum AuditAction
     UnpublishArticle = 24,
     SubmitArticle = 25,
     RejectArticle = 26,
-    GenerateAdminReport = 27
+    GenerateAdminReport = 27,
+    DownloadAdminReport = 28
 }
