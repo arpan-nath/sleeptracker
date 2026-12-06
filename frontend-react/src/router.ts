@@ -26,6 +26,9 @@ export const appRoutes = {
   editDay: (id: number) => `${base}habits?edit=${id}`,
   credits: `${base}credits`,
   profile: `${base}profile`,
+  // Réglages du compte (issue #86) ; la double authentification reste dans les pages Identity
+  accountPassword: `${base}account/password`,
+  accountData: `${base}account/data`,
   writerApplication: `${base}writer-application`,
   articles: articlesUrl(),
   filteredArticles: articlesUrl,
@@ -39,7 +42,7 @@ function equipmentUrl(categoryIds: number[] = []): string {
   return appRoutes.equipment + (search ? '?' + search : '')
 }
 
-export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'writerApplication' | 'articles' | 'article' | 'equipment'
+export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'articles' | 'article' | 'equipment'
 
 export function screenOf(pathname: string): Screen {
   const path = pathname.replace(/\/+$/, '')
@@ -50,6 +53,8 @@ export function screenOf(pathname: string): Screen {
   if (path === appRoutes.reports) return 'reports'
   if (path === appRoutes.credits) return 'credits'
   if (path === appRoutes.profile) return 'profile'
+  if (path === appRoutes.accountPassword) return 'accountPassword'
+  if (path === appRoutes.accountData) return 'accountData'
   if (path === appRoutes.writerApplication) return 'writerApplication'
   if (path === appRoutes.articles) return 'articles'
   if (path === appRoutes.equipment) return 'equipment'

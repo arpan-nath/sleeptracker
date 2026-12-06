@@ -1,6 +1,6 @@
 // Contenu et classes repris de Views/Home/Privacy.cshtml ; aucune politique distincte pour React.
 import { useI18n } from '../i18n/context'
-import { backendRoutes } from '../dashboard/routes'
+import { appRoutes, followLink } from '../router'
 import { usePageStyles } from '../usePageStyles'
 import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/privacy.css?inline'
 const sections = [["st-privacy-data", "What we store"], ["st-privacy-use", "What it is used for"], ["st-privacy-third", "What goes to third parties"], ["st-privacy-cookies", "Cookies and local storage"], ["st-privacy-delete", "When you delete your account"], ["st-privacy-rights", "Your rights"]] as const
@@ -120,7 +120,8 @@ export default function Privacy({ publicMode }: { publicMode: boolean }) {
             <section aria-labelledby="st-privacy-rights">
                 <h2 className="st-privacy__h2" id="st-privacy-rights">{t(sections[5][1])}</h2>
                 <p>{t("From “My data”, you can download all your data as a JSON file at any time, or delete your account. Your password is asked before deletion.")}</p>
-                <a className="btn btn-st st-privacy__cta" href={backendRoutes.accountData}>
+                <a className="btn btn-st st-privacy__cta" href={appRoutes.accountData}
+                   onClick={publicMode ? undefined : (e) => followLink(e, appRoutes.accountData)}>
                     {t(publicMode ? 'Sign in to manage my data' : 'Open My data')}
                 </a>
             </section>

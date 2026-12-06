@@ -22,6 +22,8 @@ const Habits = lazy(() => import('./habits/Habits'))
 const Reports = lazy(() => import('./reports/Reports'))
 const Credits = lazy(() => import('./credits/Credits'))
 const Profile = lazy(() => import('./profile/Profile'))
+const AccountPassword = lazy(() => import('./profile/AccountPassword'))
+const AccountData = lazy(() => import('./profile/AccountData'))
 const WriterApplication = lazy(() => import('./writer-application/WriterApplication'))
 const ArticleList = lazy(() => import('./articles/ArticleList'))
 const ArticleDetail = lazy(() => import('./articles/ArticleDetail'))
@@ -38,6 +40,8 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'reports', title: 'My reports', heading: 'Sleep reports' },
   { screen: 'credits', title: 'My credits', heading: 'My credits' },
   { screen: 'profile', title: 'My profile', heading: 'My profile' },
+  { screen: 'accountPassword', title: 'Password', heading: 'My account' },
+  { screen: 'accountData', title: 'My data', heading: 'My account' },
   { screen: 'writerApplication', title: 'Become a writer', heading: 'Become a writer' },
   { screen: 'articles', title: 'Articles', heading: 'Articles' },
   { screen: 'equipment', title: 'Equipment for better sleep', heading: 'Equipment for better sleep' },
@@ -54,6 +58,8 @@ function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boo
     case 'reports': return <Reports />
     case 'credits': return <Credits />
     case 'profile': return <Profile />
+    case 'accountPassword': return <AccountPassword />
+    case 'accountData': return <AccountData />
     case 'writerApplication': return <WriterApplication />
     case 'articles': return <ArticleList />
     case 'article': return <ArticleDetail />

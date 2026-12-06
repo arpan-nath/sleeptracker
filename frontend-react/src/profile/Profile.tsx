@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { getProfile, saveProfile, type ProfilePageData, type UpdateProfile } from '../api/profile'
-import { backendRoutes } from '../dashboard/routes'
 import { useI18n } from '../i18n/context'
 import type { Language } from '../i18n/messages'
-import { appRoutes } from '../router'
+import AccountNav from './AccountNav'
 import { useProfileStyles } from './common'
 
 interface ProfileForm {
@@ -113,26 +112,7 @@ export default function Profile() {
       </header>
 
       <div className="row g-4">
-        <aside className="col-12 col-lg-3 st-account__aside">
-          <nav className="st-account__nav" aria-label={t('Account navigation')}>
-            <a className="st-account__link" href={appRoutes.profile} aria-current="page">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-              <span>{t('Profile')}</span>
-            </a>
-            <a className="st-account__link" href={backendRoutes.accountPassword}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              <span>{t('Password')}</span>
-            </a>
-            <a className="st-account__link" href={backendRoutes.accountTwoFactor}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
-              <span>{t('Two-factor authentication')}</span>
-            </a>
-            <a className="st-account__link" href={backendRoutes.accountData}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
-              <span>{t('My data')}</span>
-            </a>
-          </nav>
-        </aside>
+        <AccountNav current="profile" />
 
         <div className="col-12 col-lg-9 col-xl-7 st-auth st-account__panel">
           <section className="st-account__card" aria-labelledby="st-profile-title">

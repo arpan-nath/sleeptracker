@@ -613,7 +613,29 @@ const fr = {
   "This article could not be loaded. Check your connection, then try again.": "Cet article n’a pas pu être chargé. Vérifiez votre connexion, puis réessayez.",
   "Article not found": "Article introuvable",
   "It may have been unpublished or its address may have changed.": "Il a peut-être été dépublié, ou son adresse a changé.",
-  "Back to articles": "Retour aux articles"
+  "Back to articles": "Retour aux articles",
+  // Réglages du compte (issue #86), mêmes textes que les pages Identity Manage
+  "Change my password": "Changer mon mot de passe",
+  "You stay signed in on this device after the change.": "Vous restez connecté sur cet appareil après le changement.",
+  "Your password has been changed.": "Votre mot de passe a été changé.",
+  "Your password was not changed. Check the fields marked below.": "Votre mot de passe n’a pas été changé. Vérifiez les champs signalés ci-dessous.",
+  "Current password": "Mot de passe actuel",
+  "New password": "Nouveau mot de passe",
+  "At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol.": "Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un symbole.",
+  "Confirm the new password": "Confirmer le nouveau mot de passe",
+  "Show password": "Afficher le mot de passe",
+  "Download my data": "Télécharger mes données",
+  "Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON.": "Vos données de sommeil sont sensibles : vous pouvez obtenir une copie de tout ce que SleepTrack garde à votre sujet, en JSON.",
+  "your account, profile and preferences;": "votre compte, votre profil et vos préférences ;",
+  "your nights, habits and Sleep Scores;": "vos nuits, vos habitudes et vos Scores de Sommeil ;",
+  "your reports, credit transactions and purchases;": "vos rapports, vos transactions de crédits et vos achats ;",
+  "your comments and likes.": "vos commentaires et vos mentions j’aime.",
+  "Download my data (JSON)": "Télécharger mes données (JSON)",
+  "Delete my account": "Supprimer mon compte",
+  "Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone.": "Votre compte et toutes vos données personnelles (nuits, habitudes, scores, rapports, commentaires) sont supprimés définitivement. Les achats et les transactions de crédits sont gardés pour la comptabilité, sans aucun lien avec vous. Cette action est irréversible.",
+  "Your account was not deleted. Check the fields marked below.": "Votre compte n’a pas été supprimé. Vérifiez les champs signalés ci-dessous.",
+  "I understand that my account and my data will be deleted for good.": "Je comprends que mon compte et mes données seront supprimés définitivement.",
+  "Your data could not be downloaded. Check your connection, then try again.": "Vos données n’ont pas pu être téléchargées. Vérifiez votre connexion, puis réessayez.",
 } as const
 
 export type MessageKey = keyof typeof fr | keyof typeof accountWriter.fr
@@ -1226,7 +1248,29 @@ const en: Record<keyof typeof fr, string> = {
   "This article could not be loaded. Check your connection, then try again.": "This article could not be loaded. Check your connection, then try again.",
   "Article not found": "Article not found",
   "It may have been unpublished or its address may have changed.": "It may have been unpublished or its address may have changed.",
-  "Back to articles": "Back to articles"
+  "Back to articles": "Back to articles",
+  // Réglages du compte (issue #86), mêmes textes que les pages Identity Manage
+  "Change my password": "Change my password",
+  "You stay signed in on this device after the change.": "You stay signed in on this device after the change.",
+  "Your password has been changed.": "Your password has been changed.",
+  "Your password was not changed. Check the fields marked below.": "Your password was not changed. Check the fields marked below.",
+  "Current password": "Current password",
+  "New password": "New password",
+  "At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol.": "At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol.",
+  "Confirm the new password": "Confirm the new password",
+  "Show password": "Show password",
+  "Download my data": "Download my data",
+  "Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON.": "Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON.",
+  "your account, profile and preferences;": "your account, profile and preferences;",
+  "your nights, habits and Sleep Scores;": "your nights, habits and Sleep Scores;",
+  "your reports, credit transactions and purchases;": "your reports, credit transactions and purchases;",
+  "your comments and likes.": "your comments and likes.",
+  "Download my data (JSON)": "Download my data (JSON)",
+  "Delete my account": "Delete my account",
+  "Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone.": "Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone.",
+  "Your account was not deleted. Check the fields marked below.": "Your account was not deleted. Check the fields marked below.",
+  "I understand that my account and my data will be deleted for good.": "I understand that my account and my data will be deleted for good.",
+  "Your data could not be downloaded. Check your connection, then try again.": "Your data could not be downloaded. Check your connection, then try again.",
 }
 
 const es: Record<keyof typeof fr, string> = {
@@ -1837,7 +1881,29 @@ const es: Record<keyof typeof fr, string> = {
   "This article could not be loaded. Check your connection, then try again.": "No se pudo cargar este artículo. Comprueba tu conexión e inténtalo de nuevo.",
   "Article not found": "Artículo no encontrado",
   "It may have been unpublished or its address may have changed.": "Puede que se haya despublicado o que su dirección haya cambiado.",
-  "Back to articles": "Volver a los artículos"
+  "Back to articles": "Volver a los artículos",
+  // Réglages du compte (issue #86), mêmes textes que les pages Identity Manage
+  "Change my password": "Cambiar mi contraseña",
+  "You stay signed in on this device after the change.": "Seguirá conectado en este dispositivo después del cambio.",
+  "Your password has been changed.": "Su contraseña se ha cambiado.",
+  "Your password was not changed. Check the fields marked below.": "Su contraseña no se cambió. Revise los campos señalados a continuación.",
+  "Current password": "Contraseña actual",
+  "New password": "Nueva contraseña",
+  "At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol.": "Al menos 8 caracteres, con una mayúscula, una minúscula, un número y un símbolo.",
+  "Confirm the new password": "Confirmar la nueva contraseña",
+  "Show password": "Mostrar la contraseña",
+  "Download my data": "Descargar mis datos",
+  "Your sleep data is sensitive: you can get a copy of everything SleepTrack keeps about you, in JSON.": "Sus datos de sueño son sensibles: puede obtener una copia de todo lo que SleepTrack guarda sobre usted, en JSON.",
+  "your account, profile and preferences;": "su cuenta, su perfil y sus preferencias;",
+  "your nights, habits and Sleep Scores;": "sus noches, sus hábitos y sus Puntuaciones de Sueño;",
+  "your reports, credit transactions and purchases;": "sus informes, sus transacciones de créditos y sus compras;",
+  "your comments and likes.": "sus comentarios y sus «me gusta».",
+  "Download my data (JSON)": "Descargar mis datos (JSON)",
+  "Delete my account": "Eliminar mi cuenta",
+  "Your account and all your personal data (nights, habits, scores, reports, comments) are deleted for good. Purchases and credit transactions are kept for accounting, without any link to you. This cannot be undone.": "Su cuenta y todos sus datos personales (noches, hábitos, puntuaciones, informes, comentarios) se eliminan definitivamente. Las compras y las transacciones de créditos se conservan para la contabilidad, sin ningún vínculo con usted. Esta acción no se puede deshacer.",
+  "Your account was not deleted. Check the fields marked below.": "Su cuenta no se eliminó. Revise los campos señalados a continuación.",
+  "I understand that my account and my data will be deleted for good.": "Entiendo que mi cuenta y mis datos se eliminarán definitivamente.",
+  "Your data could not be downloaded. Check your connection, then try again.": "No se pudieron descargar sus datos. Compruebe su conexión e inténtelo de nuevo.",
 }
 
 const accountWriter = {

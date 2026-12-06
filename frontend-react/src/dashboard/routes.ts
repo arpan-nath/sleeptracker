@@ -7,10 +7,8 @@ export const backendRoutes = {
   reports: '/Reports',
   articles: '/Articles',
   equipmentMerchant: (id: number) => '/api/equipment/' + id + '/merchant',
-  // Réglages non migrés de la section compte
-  accountPassword: '/Identity/Account/Manage/ChangePassword',
+  // Double authentification : pages Identity partagées (écrans de connexion)
   accountTwoFactor: '/Identity/Account/Manage/TwoFactorAuthentication',
-  accountData: '/Identity/Account/Manage/PersonalData',
   writerArticles: '/Writer/Articles',
   admin: '/Admin',
   privacy: '/Home/Privacy',
