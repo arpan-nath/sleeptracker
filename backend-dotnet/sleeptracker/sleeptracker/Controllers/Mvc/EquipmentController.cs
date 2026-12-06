@@ -1,15 +1,14 @@
 // Controllers/Mvc/EquipmentController.cs — matériel pour mieux dormir (cahier des charges 4.G), page publique de
-// produits affiliés. La liste est dans le client React ; cette route conserve les anciennes adresses et le suivi marchand.
+// produits affiliés. Filtre multi-catégories en GET (?categoryIds=1&categoryIds=2 ; rétrocompatibilité ?categoryId=2).
+// Aucun calcul ni accès aux données ici.
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 using sleeptracker.Services;
-using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Controllers;
 
 [AllowAnonymous]
-public class EquipmentController(IEquipmentService equipment, IOptions<IdentityServerSettings> identityServer) : Controller
+public class EquipmentController(IEquipmentService equipment) : Controller
 {
     [HttpGet("Equipment/{id:int}/merchant")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -20,24 +19,17 @@ public class EquipmentController(IEquipmentService equipment, IOptions<IdentityS
     }
 
     [HttpGet]
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Index(
+    public async Task<IActionResult> Index(
         [FromQuery] int[]? categoryIds,
-        [FromQuery] int? categoryId)
+        [FromQuery] int? categoryId,
+        CancellationToken cancellationToken = default)
     {
-        // /Equipment était public : garder ses liens partageables en envoyant les filtres vers le client React.
-        var ids = (categoryIds ?? [])
-            .Concat(categoryId is { } legacyId ? [legacyId] : [])
-            .Distinct();
-        var query = QueryString.Create(ids.Select(id =>
-            new KeyValuePair<string, string?>("categoryIds", id.ToString(System.Globalization.CultureInfo.InvariantCulture))))
-            .ToUriComponent();
+        var requested = new List<int>();
+        if (categoryIds is { Length: > 0 })
+            requested.AddRange(categoryIds);
+        if (categoryId is { } legacyId)
+            requested.Add(legacyId);
 
-        var reactOrigin = identityServer.Value.ReactOrigins.FirstOrDefault();
-        var destination = Uri.TryCreate(reactOrigin, UriKind.Absolute, out var origin)
-                          && (origin.Scheme == Uri.UriSchemeHttp || origin.Scheme == Uri.UriSchemeHttps)
-            ? origin.GetLeftPart(UriPartial.Authority) + "/app/equipment"
-            : Url.Content("~/app/equipment");
-        return Redirect(destination + query);
+        return View(await equipment.GetListByCategoriesAsync(requested, cancellationToken));
     }
 }

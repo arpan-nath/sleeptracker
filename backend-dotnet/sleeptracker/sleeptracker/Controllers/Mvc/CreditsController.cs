@@ -1,28 +1,36 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using sleeptracker.Services.Identity;
+using sleeptracker.Models.ViewModels.Credits;
+using sleeptracker.Services;
+using sleeptracker.Services.Payments;
 
 namespace sleeptracker.Controllers;
 
 [Authorize(Policy = "UserSpace")]
-public sealed class CreditsController(IOptions<IdentityServerSettings> identityServer) : Controller
+public sealed class CreditsController(ICreditService credits, IOptions<StripeOptions> stripe, IHostEnvironment environment) : Controller
 {
     public const string ErrorKey = "CreditsError";
 
     [HttpGet]
-    public IActionResult Index(string? payment)
+    public async Task<IActionResult> Index(string? payment, CancellationToken cancellationToken = default)
     {
-        var reactOrigin = identityServer.Value.ReactOrigins.FirstOrDefault();
-        var destination = Uri.TryCreate(reactOrigin, UriKind.Absolute, out var origin)
-                          && (origin.Scheme == Uri.UriSchemeHttp || origin.Scheme == Uri.UriSchemeHttps)
-            ? origin.GetLeftPart(UriPartial.Authority) + "/app/credits"
-            : Url.Content("~/app/credits");
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
+        var available = stripe.Value.ReturnBaseUrl(environment.IsDevelopment(), $"{Request.Scheme}://{Request.Host}{Request.PathBase}") is not null;
+        try { stripe.Value.ValidateCheckout(); stripe.Value.ValidateWebhook(); }
+        catch (PaymentConfigurationException) { available = false; }
 
-        var query = QueryString.Empty;
-        if (payment is "returned" or "canceled") query = query.Add("payment", payment);
-        if (TempData[ErrorKey] is string error && error is "unavailable" or "package")
-            query = query.Add("checkout", error);
-        return Redirect(destination + query.ToUriComponent());
+        // Ces paramètres signalent seulement le retour du navigateur, jamais un paiement vérifié.
+        var notice = TempData[ErrorKey] is string error && error is "unavailable" or "package"
+            ? error : payment switch { "returned" => "returned", "canceled" => "canceled", _ => null };
+        var overview = await credits.GetAsync(userId, cancellationToken);
+        return View(new CreditsViewModel(overview, available, notice)
+        {
+            ReferralUrl = overview.ReferralCode is { } code
+                ? Url.Page("/Account/Register", pageHandler: null, values: new { area = "Identity", referral = code }, protocol: Request.Scheme)
+                : null
+        });
     }
 }

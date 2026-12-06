@@ -1,22 +1,17 @@
-// Controllers/Mvc/ReportsController.cs — conserve les anciennes routes des rapports : la page redirige vers React,
-// tandis que la prévisualisation et le téléchargement des PDF restent compatibles avec les liens déjà publiés.
-using System.Globalization;
+// Controllers/Mvc/ReportsController.cs — page « Mes rapports » (cahier des charges 4.F), d'après
+// documentation/templates/reports/. Ne dépend que de IReportService : aucun calcul ni accès aux données ici.
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Models.ViewModels.Reports;
 using sleeptracker.Services.Reports;
-using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Controllers;
 
 [Authorize(Policy = "UserSpace")]
-public sealed class ReportsController(
-    IReportService reports,
-    IOptions<IdentityServerSettings>? identityServer = null) : Controller
+public sealed class ReportsController(IReportService reports) : Controller
 {
     public const string StatusKey = "ReportsStatus";
     public const string WeeklySummaryStatusKey = "WeeklySummaryStatus";
@@ -26,17 +21,16 @@ public sealed class ReportsController(
         : throw new InvalidOperationException("Utilisateur connecté sans identifiant (claim NameIdentifier absent).");
 
     [HttpGet]
-    public Task<IActionResult> Index(
-        int? id,
-        CancellationToken cancellationToken = default,
-        int? requestId = null,
-        DateOnly? start = null,
-        DateOnly? end = null)
+    public async Task<IActionResult> Index(int? id, CancellationToken cancellationToken, int? requestId = null)
     {
-        _ = cancellationToken;
-        var status = TempData[StatusKey] as string;
-        var weeklyStatus = TempData[WeeklySummaryStatusKey] as string;
-        return Task.FromResult<IActionResult>(Redirect(ReactPageUrl(id, requestId, start, end, status, weeklyStatus)));
+        var page = await reports.GetPageAsync(UserId, requestId ?? id, cancellationToken);
+        if (requestId is null && id is not null && page.Selected?.Id != id) return NotFound();
+        var request = page.Reports.FirstOrDefault(item => item.Id == requestId);
+        var status = requestId is not null && request is null ? "request-failed" : TempData[StatusKey] as string;
+        return View(ReportsViewModel.From(page, new ReportRequestForm(), status) with
+        {
+            PendingRequestId = request is { IsPending: true } ? request.Id : null
+        });
     }
 
     [HttpPost]
@@ -64,12 +58,8 @@ public sealed class ReportsController(
         }
 
         Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-        TempData[StatusKey] = "request-failed";
-        return RedirectToAction(nameof(Index), new
-        {
-            start = form.DateRangeStart?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            end = form.DateRangeEnd?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-        });
+        var page = await reports.GetPageAsync(UserId, null, cancellationToken);
+        return View(nameof(Index), ReportsViewModel.From(page, form, null));
     }
 
     [HttpPost]
@@ -89,8 +79,8 @@ public sealed class ReportsController(
     {
         if (enabled is null) return BadRequest();
         var saved = await summary.SetSubscriptionAsync(UserId, enabled.Value, cancellationToken);
-        var status = saved ? (enabled.Value ? "enabled" : "disabled") : "unavailable";
-        return Redirect(ReactPageUrl(id, weeklyStatus: status) + "#weekly-summary");
+        TempData[WeeklySummaryStatusKey] = saved ? (enabled.Value ? "enabled" : "disabled") : "unavailable";
+        return RedirectToAction(nameof(Index), null, new { id }, "weekly-summary");
     }
 
     [HttpGet]
@@ -119,29 +109,5 @@ public sealed class ReportsController(
     {
         var file = await reports.GetPdfAsync(UserId, id, cancellationToken);
         return file is null ? NotFound() : File(file.Content, "application/pdf", file.FileName);
-    }
-
-    private string ReactPageUrl(
-        int? id = null,
-        int? requestId = null,
-        DateOnly? start = null,
-        DateOnly? end = null,
-        string? status = null,
-        string? weeklyStatus = null)
-    {
-        var reactOrigin = identityServer?.Value.ReactOrigins?.FirstOrDefault();
-        var destination = Uri.TryCreate(reactOrigin, UriKind.Absolute, out var origin)
-                          && (origin.Scheme == Uri.UriSchemeHttp || origin.Scheme == Uri.UriSchemeHttps)
-            ? origin.GetLeftPart(UriPartial.Authority) + ApiAuth.ReactBasePath + "reports"
-            : $"{Request.PathBase}{ApiAuth.ReactBasePath}reports";
-
-        var query = QueryString.Empty;
-        if (id is { } selectedId) query = query.Add("id", selectedId.ToString(CultureInfo.InvariantCulture));
-        if (requestId is { } pendingId) query = query.Add("requestId", pendingId.ToString(CultureInfo.InvariantCulture));
-        if (start is { } rangeStart) query = query.Add("start", rangeStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-        if (end is { } rangeEnd) query = query.Add("end", rangeEnd.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-        if (status is "emailed" or "email-unavailable" or "request-failed") query = query.Add("status", status);
-        if (weeklyStatus is "enabled" or "disabled" or "unavailable") query = query.Add("weeklyStatus", weeklyStatus);
-        return destination + query.ToUriComponent();
     }
 }

@@ -1,42 +1,37 @@
-// Anciennes routes MVC des rapports (issue #86) : la page renvoie vers l'écran React avec ses paramètres, les PDF déjà
-// publiés (aperçu, téléchargement) restent servis, et le rapport ou le PDF d'un autre utilisateur est introuvable (404).
-// Les règles de la page elle-même (période par défaut, refus en 422) sont testées sur /api/reports (Api/ReportsApiTests).
+// « Mes rapports » : l'utilisateur vient de la session, une demande refusée réaffiche la page en 422 avec son message,
+// et le rapport ou le PDF d'un autre utilisateur est introuvable (404).
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Microsoft.Extensions.Options;
 using sleeptracker.Controllers;
 using sleeptracker.DTOs.Common;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Models.ViewModels.Reports;
-using sleeptracker.Services.Identity;
 using sleeptracker.Services.Reports;
 
 namespace sleeptracker.Tests.Controllers;
 
 public sealed class ReportsControllerTests
 {
-    private const string ReactReports = "http://localhost:5173/app/reports";
     private static readonly DateOnly Today = new(2026, 11, 20);
 
-    private static ReportsController Controller(Reports service, string? status = null)
+    private static ReportsController Controller(Reports service)
     {
         var context = new DefaultHttpContext
         {
             User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "alice")], "test"))
         };
-        return new ReportsController(service, Options.Create(new IdentityServerSettings()))
+        return new ReportsController(service)
         {
             ControllerContext = new ControllerContext { HttpContext = context },
-            TempData = new TempDataDictionary(context, new TempProvider(status))
+            TempData = new TempDataDictionary(context, new TempProvider())
         };
     }
 
-    private sealed class TempProvider(string? status) : ITempDataProvider
+    private sealed class TempProvider : ITempDataProvider
     {
-        public IDictionary<string, object> LoadTempData(HttpContext context) =>
-            status is null ? new Dictionary<string, object>() : new Dictionary<string, object> { [ReportsController.StatusKey] = status };
+        public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();
         public void SaveTempData(HttpContext context, IDictionary<string, object> values) { }
     }
 
@@ -81,16 +76,14 @@ public sealed class ReportsControllerTests
         }
     }
 
-    [Theory]
-    [InlineData(null, null, null, ReactReports)]
-    [InlineData(7, null, null, ReactReports + "?id=7")]
-    [InlineData(null, 9, null, ReactReports + "?requestId=9")]
-    [InlineData(7, null, "emailed", ReactReports + "?id=7&status=emailed")]
-    [InlineData(null, null, "<script>", ReactReports)]
-    public async Task Page_redirige_vers_React_avec_ses_parametres(int? id, int? requestId, string? status, string expected)
+    [Fact]
+    public async Task Page_propose_les_7_jours_qui_finissent_a_la_derniere_nuit()
     {
-        var redirect = Assert.IsType<RedirectResult>(await Controller(new Reports(), status).Index(id, CancellationToken.None, requestId));
-        Assert.Equal(expected, redirect.Url);
+        var view = Assert.IsType<ViewResult>(await Controller(new Reports()).Index(null, CancellationToken.None));
+
+        var model = Assert.IsType<ReportsViewModel>(view.Model);
+        Assert.Equal(Today.AddDays(-7), model.Form.DateRangeStart);
+        Assert.Equal(Today.AddDays(-1), model.Form.DateRangeEnd);
     }
 
     [Fact]
@@ -98,6 +91,7 @@ public sealed class ReportsControllerTests
     {
         var controller = Controller(new Reports());
 
+        Assert.IsType<NotFoundResult>(await controller.Index(42, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await controller.Download(42, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await controller.Preview(42, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await controller.PreviewStatus(42, CancellationToken.None));
@@ -121,13 +115,6 @@ public sealed class ReportsControllerTests
         var download = Assert.IsType<FileContentResult>(await controller.Download(7, CancellationToken.None));
         Assert.Equal(file.FileName, download.FileDownloadName);
         Assert.Equal(file.Content, download.FileContents);
-    }
-
-    [Fact]
-    public async Task Ancien_lien_PDF_avec_un_autre_nom_de_fichier_donne_404()
-    {
-        var controller = Controller(new Reports { File = new ReportFileDto([1], "sleeptrack.pdf") });
-        Assert.IsType<NotFoundResult>(await controller.Preview(7, CancellationToken.None, "autre.pdf"));
     }
 
     [Theory]
@@ -165,24 +152,33 @@ public sealed class ReportsControllerTests
     }
 
     [Theory]
-    [InlineData(ReportRequestStatus.InsufficientCredits)]
-    [InlineData(ReportRequestStatus.AlreadyPending)]
-    [InlineData(ReportRequestStatus.NoNights)]
-    [InlineData(ReportRequestStatus.InvalidRange)]
-    public async Task Demande_refusee_revient_sur_la_page_avec_la_periode_et_le_message(ReportRequestStatus status)
+    [InlineData(ReportRequestStatus.InsufficientCredits, "You need at least 1 available credit to generate a report.")]
+    [InlineData(ReportRequestStatus.AlreadyPending, "A report for this period is already being generated.")]
+    [InlineData(ReportRequestStatus.NoNights, "No night is recorded in this period. Choose dates with recorded nights.")]
+    public async Task Demande_refusee_reaffiche_la_page_en_422(ReportRequestStatus status, string message)
+    {
+        var controller = Controller(new Reports { Result = status });
+
+        var view = Assert.IsType<ViewResult>(await controller.Create(new ReportRequestForm(), CancellationToken.None));
+
+        Assert.Equal(nameof(ReportsController.Index), view.ViewName);
+        Assert.Equal(StatusCodes.Status422UnprocessableEntity, controller.Response.StatusCode);
+        Assert.Equal(message, Assert.Single(controller.ModelState[string.Empty]!.Errors).ErrorMessage);
+    }
+
+    [Fact]
+    public async Task Erreur_de_plage_est_liee_a_son_champ()
     {
         var controller = Controller(new Reports
         {
-            Result = new(status, null, status == ReportRequestStatus.InvalidRange
-                ? [new FieldError("DateRangeEnd", "future", "The end date cannot be in the future.")] : [])
+            Result = new(ReportRequestStatus.InvalidRange, null,
+                [new FieldError("DateRangeEnd", "future", "The end date cannot be in the future.")])
         });
 
-        var redirect = Assert.IsType<RedirectToActionResult>(await controller.Create(
-            new ReportRequestForm { DateRangeStart = Today, DateRangeEnd = Today.AddDays(3) }, CancellationToken.None));
+        var form = new ReportRequestForm { DateRangeStart = Today, DateRangeEnd = Today.AddDays(3) };
+        var view = Assert.IsType<ViewResult>(await controller.Create(form, CancellationToken.None));
 
-        Assert.Equal(nameof(ReportsController.Index), redirect.ActionName);
-        Assert.Equal("2026-11-20", redirect.RouteValues!["start"]);
-        Assert.Equal("2026-11-23", redirect.RouteValues!["end"]);
-        Assert.Equal("request-failed", controller.TempData[ReportsController.StatusKey]);
+        Assert.Same(form, Assert.IsType<ReportsViewModel>(view.Model).Form);
+        Assert.True(controller.ModelState.ContainsKey("Form.DateRangeEnd"));
     }
 }

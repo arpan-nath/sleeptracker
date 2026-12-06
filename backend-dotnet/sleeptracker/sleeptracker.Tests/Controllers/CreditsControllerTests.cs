@@ -70,31 +70,7 @@ public sealed class CreditsControllerTests
         return controller;
     }
 
-    // ---------- /Credits (MVC) : redirection vers l'écran React ----------
-
-    [Theory]
-    [InlineData("returned", ReactCredits + "?payment=returned")]
-    [InlineData("canceled", ReactCredits + "?payment=canceled")]
-    [InlineData("success", ReactCredits)]
-    [InlineData("<script>test</script>", ReactCredits)]
-    [InlineData(null, ReactCredits)]
-    public void Retour_Stripe_redirige_vers_React_en_filtrant_le_message(string? payment, string expected)
-    {
-        var controller = new CreditsController(React);
-        Prepare(controller);
-        Assert.Equal(expected, Assert.IsType<RedirectResult>(controller.Index(payment)).Url);
-    }
-
-    [Theory]
-    [InlineData("unavailable", ReactCredits + "?checkout=unavailable")]
-    [InlineData("package", ReactCredits + "?checkout=package")]
-    [InlineData("autre", ReactCredits)]
-    public void Echec_du_Checkout_MVC_transmis_a_React(string error, string expected)
-    {
-        var controller = new CreditsController(React);
-        Prepare(controller, error: error);
-        Assert.Equal(expected, Assert.IsType<RedirectResult>(controller.Index(null)).Url);
-    }
+    // Les scénarios MVC sont restaurés dans RazorCreditsControllerTests.
 
     [Theory]
     [InlineData(false, "package")]

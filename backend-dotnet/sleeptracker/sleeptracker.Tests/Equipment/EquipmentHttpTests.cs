@@ -57,18 +57,7 @@ public sealed class EquipmentHttpTests(ApiFactory factory) : IClassFixture<ApiFa
     private static string[] Names(JsonElement list) =>
         list.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("name").GetString()!).ToArray();
 
-    [Theory]
-    [InlineData("", ReactEquipment)]
-    [InlineData("?categoryIds=1&categoryIds=2", ReactEquipment + "?categoryIds=1&categoryIds=2")]
-    [InlineData("?categoryId=2", ReactEquipment + "?categoryIds=2")]
-    [InlineData("?categoryId=1&categoryIds=3", ReactEquipment + "?categoryIds=3&categoryIds=1")]
-    public async Task Ancienne_page_publique_redirige_vers_React_avec_ses_filtres(string query, string expected)
-    {
-        using var client = factory.ClientFor(null, "fr");
-        using var response = await client.GetAsync("/Equipment" + query);
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal(expected, response.Headers.Location!.ToString());
-    }
+    // Le catalogue MVC et ses filtres sont vérifiés dans RazorEquipmentHttpTests.
 
     [Fact]
     public async Task Filtre_multi_categories_renvoie_les_produits_des_categories_cochees()
