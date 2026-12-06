@@ -8,6 +8,7 @@ import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, type AdminScreen } from '../router'
 import { useAccountAccess, type AdminSections } from '../shell/accountAccess'
 import { usePageStyles } from '../usePageStyles'
+import AdminAiReport from './AdminAiReport'
 
 type Section = { key: string; href: string; label: MessageKey; icon: ReactNode; screens?: AdminScreen[]; visible: (s: AdminSections) => boolean }
 
@@ -32,7 +33,7 @@ const sections: Section[] = [
     icon: svg(<><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></>) },
 ]
 
-export default function AdminLayout({ screen, aside, children }: { screen: AdminScreen; aside?: ReactNode; children: ReactNode }) {
+export default function AdminLayout({ screen, children }: { screen: AdminScreen; children: ReactNode }) {
   usePageStyles(adminCss)
   const { t } = useI18n()
   const access = useAccountAccess()
@@ -66,7 +67,7 @@ export default function AdminLayout({ screen, aside, children }: { screen: Admin
               </a>
             )}
           </nav>
-          {aside}
+          <AdminAiReport />
         </aside>
         <div className="col-12 col-lg-9 st-admin__content">{children}</div>
       </div>

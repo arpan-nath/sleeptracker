@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { count, decimal2, shortDate, shortDateTime, signed } from './format'
 import StatisticsChart from './StatisticsChart'
+import { setSummarySelection } from './summarySelection'
 
 type Metric = { key: keyof StatisticsPoint; label: MessageKey; measured?: boolean }
 export default function AdminStatistics() {
@@ -34,6 +35,16 @@ export default function AdminStatistics() {
     })
     return () => { active = false }
   }, [query, lang, t, attempt])
+  // Période des résultats affichés : le rapport IA de la colonne latérale la reprend (data-st-ai-selection dans Razor)
+  useEffect(() => {
+    // Filtres invalides ou chargement : la dernière période valide reste (comme Razor)
+    if (results) setSummarySelection({
+      from: results.from, to: results.to, period: statisticsPeriods[results.period] ?? 'Day',
+      comparisonMode: comparisonModes[results.comparisonMode] ?? 'Previous',
+      referenceFrom: results.comparison?.previousFrom ?? '', referenceTo: results.comparison?.previousTo ?? '',
+    })
+  }, [results])
+  useEffect(() => () => setSummarySelection(null), [])
   const change = (field: keyof StatisticsQuery, value: string) => {
     setLoading(true)
     setQuery(current => ({ from: results?.from, to: results?.to, ...current, [field]: value }))
