@@ -2574,13 +2574,10 @@
   <data name="Change (%)" xml:space="preserve"><value>Change (%)</value></data>
   <data name="Incomplete period" xml:space="preserve"><value>Incomplete period</value></data>
   <data name="A previous period of equal duration is unavailable at the start of the calendar." xml:space="preserve"><value>A previous period of equal duration is unavailable at the start of the calendar.</value></data>
-<<<<<<< HEAD
   <data name="Check the highlighted fields before continuing." xml:space="preserve"><value>Check the highlighted fields before continuing.</value></data>
   <data name="Use an HTTP or HTTPS URL without credentials." xml:space="preserve"><value>Use an HTTP or HTTPS URL without credentials.</value></data>
   <data name="Use at most {0} characters." xml:space="preserve"><value>Use at most {0} characters.</value></data>
   <data name="Use at least {0} characters." xml:space="preserve"><value>Use at least {0} characters.</value></data>
   <data name="Enter a valid whole number." xml:space="preserve"><value>Enter a valid whole number.</value></data>
-=======
   <data name="This article does not exist." xml:space="preserve"><value>This article does not exist.</value></data>
->>>>>>> 9be08f0 (feature : migre la liste et le détail des articles vers le client React (#86))
 </root>
