@@ -254,6 +254,22 @@ public sealed class AdminAuditServiceTests : IDisposable
         Assert.Equal("—", AdminAuditFormatter.FormatDetails(null, localizer));
     }
 
+    [Fact]
+    public async Task Generation_rapport_admin_est_filtrable_comme_activite_courante()
+    {
+        AuditTrail.Add(db, "SuperAdmin", AuditAction.GenerateAdminReport, AuditCategory.Report,
+            new { From = "2026-11-01", To = "2026-11-14", ComparisonMode = "Custom", ReferenceFrom = "2026-10-01", ReferenceTo = "2026-10-07" });
+        await db.SaveChangesAsync();
+        var page = await service.SearchAsync("SuperAdmin", new(Action: AuditAction.GenerateAdminReport, Importance: "routine"));
+        var trace = Assert.Single(page.Entries);
+        var text = AdminAuditFormatter.FormatDetails(trace.Details, new FakeLocalizer());
+        Assert.Contains("Analyzed period: 2026-11-01 — 2026-11-14", text);
+        Assert.Contains("Reference period: 2026-10-01 — 2026-10-07", text);
+        Assert.DoesNotContain("{", text);
+        Assert.Empty((await service.SearchAsync("SuperAdmin", new(Action: AuditAction.GenerateAdminReport, Importance: "sensitive"))).Entries);
+        Assert.Empty((await service.SearchAsync("AdminUtilisateur", new(Action: AuditAction.GenerateAdminReport))).Entries);
+    }
+
     private sealed class FakeLocalizer : IStringLocalizer
     {
         public LocalizedString this[string name] => new(name, name);

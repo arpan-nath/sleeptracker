@@ -2679,4 +2679,5 @@
   <data name="Reference average per day" xml:space="preserve"><value>Moyenne/jour de référence</value></data>
   <data name="Daily average difference" xml:space="preserve"><value>Écart des moyennes/jour</value></data>
   <data name="Only the analyzed period is shown. No comparison is sent to the AI." xml:space="preserve"><value>Seule la période analysée est affichée. Aucune comparaison n’est envoyée à l’IA.</value></data>
+  <data name="AuditAction.GenerateAdminReport" xml:space="preserve"><value>Génération d’un rapport IA administratif</value></data>
 </root>

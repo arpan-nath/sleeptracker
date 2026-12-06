@@ -94,6 +94,15 @@ public sealed class AdminSummaryService(AdminStatisticsService statistics, Appli
         var currentRoles = await AdminAuditService.RolesAsync(db,actorId,ct);
         if (currentAccess != result.Access || !roles.Order().SequenceEqual(currentRoles.Order())) throw new UnauthorizedAccessException();
         var resultReport = new AdminSummaryResult(input,report,time.GetUtcNow().UtcDateTime,period);
+        // La trace décrit uniquement la génération réussie, jamais le contenu produit par l’IA.
+        AuditTrail.Add(db, actorId, AuditAction.GenerateAdminReport, AuditCategory.Report, new
+        {
+            From = input.From.ToString("yyyy-MM-dd"), To = input.To.ToString("yyyy-MM-dd"),
+            ComparisonMode = comparisonMode.ToString(),
+            ReferenceFrom = comparison?.PreviousFrom.ToString("yyyy-MM-dd"),
+            ReferenceTo = comparison?.PreviousTo.ToString("yyyy-MM-dd")
+        }, resultReport.GeneratedAt);
+        await db.SaveChangesAsync(ct);
         cache.Save(actorId,System.Globalization.CultureInfo.CurrentUICulture.Name,currentRoles,resultReport);
         return resultReport;
     }

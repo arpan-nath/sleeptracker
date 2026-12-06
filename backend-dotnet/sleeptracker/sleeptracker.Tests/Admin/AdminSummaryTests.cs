@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using sleeptracker.Enums;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
@@ -123,6 +125,17 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal(expectedSections, writer.Input.Sections!.Select(s => s.Key));
         Assert.Equal(writer.Input,result.Data);
         Assert.Equal(result, await service.LatestAsync(actor.Id,null,null,null,default));
+        var auditDb = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var trace = Assert.Single(await auditDb.AuditLogs.Where(a => a.PerformedByUserId == actor.Id
+            && a.Action == AuditAction.GenerateAdminReport).ToListAsync());
+        Assert.Equal(AuditCategory.Report, trace.Category);
+        Assert.Equal(result.GeneratedAt, trace.CreatedAt);
+        using var details = JsonDocument.Parse(trace.Details!);
+        Assert.Equal("2026-01-01", details.RootElement.GetProperty("From").GetString());
+        Assert.Equal("Previous", details.RootElement.GetProperty("ComparisonMode").GetString());
+        Assert.Equal("2025-12-01", details.RootElement.GetProperty("ReferenceFrom").GetString());
+        Assert.DoesNotContain("Bilan", trace.Details!);
+        Assert.Equal("routine", AdminAuditFormatter.Importance(trace.Action));
         if (role == "AdminMateriel")
         {
             var database=scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -145,6 +158,8 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
             scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(),scope.ServiceProvider.GetRequiredService<AdminReportCache>());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day));
         Assert.Null(writer.Input);
+        Assert.False(await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().AuditLogs
+            .AnyAsync(a => a.PerformedByUserId == actor.Id && a.Action == AuditAction.GenerateAdminReport));
     }
     [Fact]
     public async Task Retrait_de_role_pendant_generation_interdit_la_reponse()
@@ -159,6 +174,21 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
             scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),writer,TimeProvider.System,scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(),scope.ServiceProvider.GetRequiredService<AdminReportCache>());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(()=>service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day));
     }
+    [Fact]
+    public async Task Echec_ia_ne_journalise_pas_une_generation_reussie()
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var writer = new Writer { During = () => throw new TimeoutException() };
+        var service = new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
+            db, writer, TimeProvider.System, scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(),
+            scope.ServiceProvider.GetRequiredService<AdminReportCache>());
+        await Assert.ThrowsAsync<TimeoutException>(() => service.GenerateAsync(actor.Id, new(2026,1,1), new(2026,1,31), StatisticsPeriod.Day));
+        Assert.False(await db.AuditLogs.AnyAsync(a => a.PerformedByUserId == actor.Id && a.Action == AuditAction.GenerateAdminReport));
+        Assert.Null(await service.LatestAsync(actor.Id,null,null,null,default));
+    }
+
     [SkippableTheory]
     [InlineData("fr")]
     [InlineData("en")]
