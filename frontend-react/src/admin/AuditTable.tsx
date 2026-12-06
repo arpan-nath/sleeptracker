@@ -10,7 +10,8 @@ import { shortDateTime } from './format'
 const chip = (category: string) =>
   category === 'UserManagement' ? 'st-chip--ok' : category === 'AdminManagement' ? 'st-chip--pending' : 'st-chip--outline'
 
-export default function AuditTable({ entries, full = false, returnTo }: { entries: AuditEntry[]; full?: boolean; returnTo?: string }) {
+// forAccount : historique d'un compte (fiche AdminUsers/Details) — sans la colonne « Compte concerné », qui serait ce compte
+export default function AuditTable({ entries, full = false, returnTo, forAccount = false }: { entries: AuditEntry[]; full?: boolean; returnTo?: string; forAccount?: boolean }) {
   const { t, lang } = useI18n()
   const userDetailsHref = (id: string) => appRoutes.adminUser(id) + (returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '')
   const person = (id: string | null, email: string | null, deletedAccount: boolean, fallback: 'System' | '—') => {
@@ -19,14 +20,14 @@ export default function AuditTable({ entries, full = false, returnTo }: { entrie
     return <span className="st-admin__sub">{fallback === 'System' ? t('System') : '—'}</span>
   }
   return (
-    <table className="st-admin__table st-audit__table" role="table">
+    <table className={forAccount ? "st-admin__table" : "st-admin__table st-audit__table"} role="table">
       <thead role="rowgroup"><tr role="row">
         <th role="columnheader" scope="col">{t('Date (UTC)')}</th>
         <th role="columnheader" scope="col">{t('Action')}</th>
         {full && <th role="columnheader" scope="col">{t('Event type')}</th>}
         <th role="columnheader" scope="col">{t('Category')}</th>
         <th role="columnheader" scope="col">{t('Performed by')}</th>
-        <th role="columnheader" scope="col">{t('Affected user')}</th>
+        {!forAccount && <th role="columnheader" scope="col">{t('Affected user')}</th>}
         <th role="columnheader" scope="col">{t('Details')}</th>
       </tr></thead>
       <tbody role="rowgroup">
@@ -37,7 +38,7 @@ export default function AuditTable({ entries, full = false, returnTo }: { entrie
             {full && <td role="cell"><span className="st-admin__mlabel">{t('Event type')}: </span><span className={`st-chip st-audit__importance st-audit__importance--${entry.importance}`}>{t(('AuditImportance.' + entry.importance) as MessageKey)}</span></td>}
             <td role="cell"><span className="visually-hidden">{t('Category')}: </span><span className={`st-chip ${full ? 'st-chip--outline' : chip(entry.category)}`}>{!full && <span className="st-chip__dot" aria-hidden="true" />}{entry.categoryLabel}</span></td>
             <td role="cell"><span className="st-admin__mlabel">{t('Performed by')}: </span>{person(entry.performedByUserId, entry.performedByEmail, entry.deletedAccount, 'System')}</td>
-            <td role="cell"><span className="st-admin__mlabel">{t('Affected user')}: </span>{person(entry.affectedUserId, entry.affectedUserEmail, entry.deletedAccount, '—')}</td>
+            {!forAccount && <td role="cell"><span className="st-admin__mlabel">{t('Affected user')}: </span>{person(entry.affectedUserId, entry.affectedUserEmail, entry.deletedAccount, '—')}</td>}
             <td role="cell"><span className="st-admin__mlabel">{t('Details')}: </span><span className="st-audit__details">{entry.details}</span></td>
           </tr>
         ))}

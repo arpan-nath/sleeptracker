@@ -79,8 +79,8 @@ export default function AdminOverview() {
           <div className="st-admin__grid">
             {quick.map((item) => (
               <a key={item.key} className="st-admin__quick" href={item.href} onClick={['articles', 'equipment', 'suspended', 'applications'].includes(item.key) ? e => followLink(e, item.href) : undefined}>
-                <span className="st-admin__quick-head">{t(item.head)}</span>
-                <span className="st-admin__quick-count">{count(lang, item.value)}</span>
+                <span className="st-admin__quick-head">{t(item.head)}</span>{' '}
+                <span className="st-admin__quick-count">{count(lang, item.value)}</span>{' '}
                 <span className="st-admin__quick-meta">{item.meta}</span>
               </a>
             ))}
