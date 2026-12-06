@@ -14,6 +14,7 @@ function articlesUrl(filters: { type?: number | null; tag?: number | null } = {}
 }
 
 export const appRoutes = {
+  home: base + 'home',
   privacy: base + 'privacy',
   equipment: base + 'equipment',
   reports: base + 'reports',
@@ -38,10 +39,11 @@ function equipmentUrl(categoryIds: number[] = []): string {
   return appRoutes.equipment + (search ? '?' + search : '')
 }
 
-export type Screen = 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'writerApplication' | 'articles' | 'article' | 'equipment'
+export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'writerApplication' | 'articles' | 'article' | 'equipment'
 
 export function screenOf(pathname: string): Screen {
   const path = pathname.replace(/\/+$/, '')
+  if (path === appRoutes.home) return 'home'
   if (path === appRoutes.privacy) return 'privacy'
   if (path === appRoutes.tracking) return 'tracking'
   if (path === appRoutes.habits) return 'habits'

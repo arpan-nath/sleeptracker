@@ -14,6 +14,7 @@ import AppHeader from './shell/AppHeader'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
 // le tableau de bord, SignalR qu'avec un écran qui l'utilise, et le premier chargement ne contient que la coque.
+const Home = lazy(() => import('./public/Home'))
 const Privacy = lazy(() => import('./public/Privacy'))
 const Dashboard = lazy(() => import('./dashboard/Dashboard'))
 const Tracking = lazy(() => import('./tracking/Tracking'))
@@ -29,6 +30,7 @@ const Equipment = lazy(() => import('./equipment/Equipment'))
 // title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
 // Les liens du menu sont dans src/shell/navigation.ts.
 const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }> = [
+  { screen: 'home', title: 'Home', heading: 'Home' },
   { screen: 'privacy', title: 'Privacy policy', heading: 'Privacy policy' },
   { screen: 'dashboard', title: 'Dashboard', heading: 'My dashboard' },
   { screen: 'tracking', title: 'Sleep tracking', heading: 'Sleep tracking' },
@@ -45,6 +47,7 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
 
 function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boolean }) {
   switch (screen) {
+    case 'home': return <Home publicMode={publicMode} />
     case 'privacy': return <Privacy publicMode={publicMode} />
     case 'tracking': return <Tracking />
     case 'habits': return <Habits />
@@ -83,7 +86,7 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
 
   // Essai « verre » : entrée animée de chaque écran (titre, puis cartes), comme dans la vidéo de référence
   const mainRef = useRef<HTMLElement>(null)
-  useScreenEntrance(mainRef, screen)
+  useScreenEntrance(mainRef, screen, screen !== 'home')
 
   return (
     <>

@@ -13,7 +13,7 @@ export default function AppFooter({ publicMode = false }: { publicMode?: boolean
       <div className="container-xxl">
         <div className="row gy-5">
           <div className="col-12 col-lg-6">
-            <a className="st-brand" href={appRoutes.dashboard}>
+            <a className="st-brand" href={appRoutes.home} onClick={(event) => followLink(event, appRoutes.home)}>
               <span className="st-brand__icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

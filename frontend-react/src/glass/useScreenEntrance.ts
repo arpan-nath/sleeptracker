@@ -89,10 +89,10 @@ function revealCards(cards: HTMLElement[], finishers: Finish[]) {
 }
 
 /** Anime l'entrée de l'écran affiché dans `main` à chaque changement d'écran (et au premier affichage). */
-export function useScreenEntrance(main: RefObject<HTMLElement | null>, screen: string): void {
+export function useScreenEntrance(main: RefObject<HTMLElement | null>, screen: string, enabled = true): void {
   useLayoutEffect(() => {
     const root = main.current
-    if (!root || prefersReducedMotion()) return
+    if (!enabled || !root || prefersReducedMotion()) return
     let titleDone = false
     let cardsDone = false
     const finishers: Finish[] = []
@@ -144,5 +144,5 @@ export function useScreenEntrance(main: RefObject<HTMLElement | null>, screen: s
       window.clearTimeout(safety)
       finishAll() // écran quitté en pleine animation : rien ne reste à moitié affiché
     }
-  }, [main, screen])
+  }, [main, screen, enabled])
 }

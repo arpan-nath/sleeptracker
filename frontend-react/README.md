@@ -12,7 +12,7 @@ Le client comprend aussi les écrans Habitudes, Crédits, Articles et Matériel.
 
 Les interfaces Razor restaurées restent disponibles indépendamment. Les logos React restent sous `/app/`, les articles et le matériel sont publics dans React et les clics marchands passent par `/api/equipment/{id}/merchant`. L’inscription conserve un retour local vers l’interface d’origine, y compris le lien de parrainage React.
 
-La navigation n’est pas encore entièrement autonome : accueil public, confidentialité, administration, « Mes articles » et réglages du compte doivent encore recevoir leurs écrans React. Leurs liens Razor restent accessibles jusqu’à cette étape pour ne pas supprimer de fonctionnalités.
+La navigation n’est pas encore entièrement autonome : administration, « Mes articles » et réglages du compte doivent encore recevoir leurs écrans React. Leurs liens Razor restent accessibles jusqu’à cette étape pour ne pas supprimer de fonctionnalités.
 
 ## Lancer en développement
 
@@ -87,3 +87,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 ## Hors périmètre
 
 - Hébergement de `dist/` en production.
+
+### Pages publiques autonomes (#86)
+
+`/app/home` et `/app/privacy` reprennent le contenu, les traductions et les styles des vues Razor. L’accueil utilise `GET /api/home` pour les forfaits actifs et la configuration du score, issus des services existants. Ses animations sont nettoyées à chaque démontage React. Les logos et le lien Confidentialité restent dans React ; les connexions et inscriptions passent encore par Identity avec une URL de retour locale. Le lien « Mes données » reste provisoirement dans Identity.

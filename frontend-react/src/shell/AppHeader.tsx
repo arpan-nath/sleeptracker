@@ -11,7 +11,7 @@ import UserMenu from './UserMenu'
 
 export default function AppHeader({ screen, publicMode = false }: { screen: Screen; publicMode?: boolean }) {
   const { t } = useI18n()
-  const links = publicMode ? publicNavItems : navItems
+  const links = publicMode ? publicNavItems.filter(item => item.key === 'articles' || item.key === 'equipment') : navItems
   const [theme, setThemeState] = useState<Theme>(currentTheme)
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
@@ -49,7 +49,7 @@ export default function AppHeader({ screen, publicMode = false }: { screen: Scre
     <header className="st-header sticky-top" ref={header} onKeyDown={onKeyDown}>
       <nav className="navbar navbar-expand-xl" aria-label={t('Main navigation')}>
         <div className="container-xxl">
-          <a className="navbar-brand st-brand" href={appRoutes.dashboard}>
+          <a className="navbar-brand st-brand" href={appRoutes.home} onClick={(event) => followLink(event, appRoutes.home)}>
             <span className="st-brand__icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
                    strokeLinecap="round" strokeLinejoin="round">
