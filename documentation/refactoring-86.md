@@ -1,0 +1,139 @@
+# Refactoring #86 — deux interfaces autonomes (Razor et React)
+
+Document de relais entre agents. À mettre à jour à chaque commit qui fait avancer le plan.
+Dernière mise à jour : 2026-12-06, après `9563347` (synthèse IA React).
+
+## Objectif
+
+Deux interfaces complètes et autonomes sur un backend et des services métier communs :
+
+- **Razor (MVC)** : pages de `main`, servies par ASP.NET, fonctionnent sans Vite.
+- **React** (`frontend-react/`, sous `/app/`) : ses propres écrans, routes et composants ; ne parle au backend que par
+  `/api` et SignalR (`/hubs`). Seules exceptions : les écrans d'authentification Identity partagés (voir plus bas).
+- Aucune logique métier dupliquée : les contrôleurs API et MVC appellent les mêmes services.
+
+**Piège connu** : en développement, `localhost:5173/Dashboard` affiche la vue **Razor** relayée par le proxy Vite
+(le proxy relaie tout ce qui n'est pas `/app`). Seul `localhost:5173/app/...` est React. Une page Razor vue à travers
+le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restreint à l'étape 7.
+
+## État des étapes
+
+| # | Étape | État |
+|---|-------|------|
+| 1 | Restaurer Razor depuis `main` | ✅ Terminé (vues identiques à `main`, commits `fbab855`, `c5ec87a`, `804a6bb`) |
+| 2 | Séparer navigation et retours | ✅ Terminé : inscription (`7d7406d`), déconnexion React → React (`81ed35d`), Stripe revient dans l'interface qui a lancé l'achat. Reste lié à l'étape 7 : origine des retours Stripe React en production (voir problèmes connus) |
+| 3 | Parcours React publics et usager | ✅ Terminé : accueil (`5e5e223`), confidentialité (`c6571ce`), mot de passe et mes données (`1f75a70`) |
+| 4 | Espace rédacteur React | ✅ Terminé : API `97cbb0f`, écrans `969b883` |
+| 5 | Administration React | ✅ Fonctionnalités terminées (détail ci-dessous). Vérification de parité fine à faire à l'étape 6 |
+| 6 | Vérifier la parité | ⏳ **Prochaine étape** |
+| 7 | Vite, Docker, documentation | ⏳ À faire |
+| 8 | Valider les parcours complets | ⏳ À faire |
+
+### Détail de l'étape 5
+
+| Section | API | React |
+|---------|-----|-------|
+| Infrastructure (politiques API admin, `/api/account/access` ouvert aux admins purs, coque admin) + vue d'ensemble et statistiques | `6b4298d` | `e2060e2` |
+| Articles | `92ab801` | `d2d05a5` |
+| Matériel | `b515f0b` | `6c943b7` |
+| Utilisateurs et rôles (fiche, confirmations de rôle, suspension, création) | `96bf56f` | `c1d91d1` |
+| Journal d'audit | `9cf0f07` | `19e3e17` |
+| Candidatures de rédacteurs | `c06710a` | `f88c2e3` |
+| Synthèse IA et PDF | `06388a1` | `9563347` |
+
+## Décisions d'architecture
+
+- **Authentification** : IdentityServer (Duende) commun. React = client OIDC `sleeptrack-react` (code + PKCE, jeton en
+  mémoire). `/api` n'accepte que les jetons (un cookie seul reçoit 401). Déconnexion lancée depuis React : retour
+  `<origine>/app/` via `PostLogoutRedirectUris`.
+- **Écrans partagés (exception autorisée)** : pages Identity `/Identity/Account/...` (connexion, inscription, mot de
+  passe oublié, 2FA, déconnexion, et « Sécurité du compte » / changement de mot de passe d'un admin pur). React y envoie
+  par lien complet, avec `ReturnUrl` vers `/app/...`.
+- **Politiques API** (`Services/Identity/IdentityServerConfig.cs`, `ApiAuth`) :
+  - `ApiUser` : espace usager (`ApiControllerBase`) ; un compte admin pur reçoit 403 + en-tête
+    `X-SleepTrack-Space: admin`, et React le renvoie vers `/app/admin`.
+  - `ApiAccount` : tout compte actif (ex. `/api/account/access`, qui donne `hasUserSpace` et les sections admin).
+  - `ApiAdmin`, `ApiAdminUsers`, `ApiAdminArticles`, `ApiAdminEquipment`, `ApiAdminAudit`, `ApiWriterReview` :
+    mêmes rôles que les politiques Razor, **relus en base** à chaque requête (`AdminRoleRequirement`), car le jeton ne
+    porte pas les rôles. Base : `Controllers/Api/Admin/AdminApiControllerBase.cs`. Les services refont leurs contrôles.
+  - Les actions MVC ne sont jamais utilisées comme API.
+- **Profil incomplet** : Razor → `/Identity/Account/Manage` ; React → `/app/profile` (403 `profile_incomplete` côté
+  API). L'administration (`/Admin`, `/api/admin`, `/app/admin`) n'exige pas de profil personnel.
+- **Espaces** : `AdminSpaceMiddleware` traite `/app/admin` comme administration (pas d'espace usager exigé).
+- **Apparence** : React réutilise les feuilles Razor de la page (`usePageStyles(...css?inline)` depuis
+  `wwwroot/css/pages`) et garde ses effets propres (ticket 82 : glass, `SkyBackdrop`, animations). L'administration
+  React n'a pas l'effet glass (comme Razor). Aucune refonte.
+- **Traductions** : clés dans `frontend-react/src/i18n/messages.ts` (FR/EN/ES), reprises des `.resx` (clé = texte
+  anglais). Script d'aide utilisé : copie des valeurs `.resx` vers `messages.ts`.
+- **Rapport IA admin** : panneau dans la colonne de `AdminLayout` ; la période vient des statistiques affichées
+  (`admin/summarySelection.ts`), sinon les 30 derniers jours, comme `_AdminAiReport.cshtml`.
+
+## Correspondance des pages Razor et React
+
+Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine à faire (étape 6) · ⛔ manquant · 🔒 écran partagé (exception d'authentification)
+
+| Page Razor | Route React | État |
+|------------|-------------|------|
+| `Home/Index` | `/app/home` | ✅ |
+| `Home/Privacy` | `/app/privacy` | ✅ |
+| `Home/StatusCode` (404, erreurs) | — (un chemin inconnu sous `/app/` affiche le tableau de bord) | ⛔ à ajouter |
+| `Dashboard/Index` (+ expériences `ExperimentsController`) | `/app/` | 🟡 |
+| `Tracking/Index` | `/app/tracking` | 🟡 |
+| `Habits/Index` | `/app/habits` | 🟡 |
+| `Reports/Index` (téléchargements PDF) | `/app/reports` | 🟡 |
+| `Credits/Index` (Stripe) | `/app/credits` | 🟡 |
+| `Articles/Index`, `Articles/Details` | `/app/articles`, `/app/articles/{slug}` | 🟡 |
+| `Equipment/Index` (liens marchands par API) | `/app/equipment` | 🟡 |
+| `WriterApplications/Index` | `/app/writer-application` | 🟡 |
+| `WriterArticles/Index`, `Details`, `Edit` | `/app/writer/articles`, `/{id}`, `/new`, `/{id}/edit` | ✅ |
+| Identity `Account/Manage/Index` (profil) | `/app/profile` | 🟡 |
+| Identity `Account/Manage/ChangePassword` | `/app/account/password` (usager) ; page Identity pour un admin pur | ✅ / 🔒 |
+| Identity `Account/Manage/PersonalData` | `/app/account/data` | ✅ |
+| Identity `TwoFactorAuthentication`, `EnableAuthenticator`, `ShowRecoveryCodes` | page Identity | 🔒 |
+| Identity `Login`, `LoginWith2fa`, `LoginWithRecoveryCode`, `Register`, `ForgotPassword*`, `ResetPassword*`, `Logout`, `AccessDenied` | page Identity | 🔒 |
+| `Admin/Index` (+ `_Statistics`, `_AdminAiReport`) | `/app/admin` | 🟡 |
+| `AdminArticles/Index`, `Edit`, `Review`, `Delete` | `/app/admin/articles`, `/new`, `/{id}/edit`, `/{id}/review`, `/{id}/delete` | 🟡 |
+| `AdminEquipment/Index`, `Edit`, `Delete` | `/app/admin/equipment`, `/new`, `/{id}/edit`, `/{id}/delete` | 🟡 |
+| `AdminUsers/Index`, `Details`, `New`, `ConfirmRole`, `Suspend` | `/app/admin/users`, `/{id}` (confirmations dans la fiche), `/new` | 🟡 |
+| `AdminWriterApplications/Index`, `Details`, `Accept` | `/app/admin/writer-applications`, `/{id}`, `/{id}/accept` | 🟡 |
+| `AdminAudit/Index` | `/app/admin/audit` | 🟡 |
+| `AdminScores/Recalculate` (POST sans interface, SuperAdmin) | — | Pas d'écran Razor : hors parité d'interface |
+
+## Problèmes connus
+
+1. **Proxy Vite trop large** (`frontend-react/vite.config.ts`) : relaie tout sauf `/app`, donc les pages Razor
+   s'affichent sur le port 5173. À limiter à `/api`, `/hubs`, `/Identity`, `/connect` et `/.well-known` (OIDC),
+   `/css`, `/lib`, `/images` (ressources partagées) — étape 7.
+2. **Pas de service React en production** : le backend ne sert pas le build de `frontend-react` et le Dockerfile ne
+   le construit pas ; liens directs et rafraîchissement sous `/app/...` à gérer (repli vers `index.html`) — étape 7.
+3. **Retours Stripe React** : `CreditsApiController` construit les URL de retour à partir de
+   `IdentityServer:ReactOrigins` (défaut `http://localhost:5173`) ; à vérifier en production une fois React servi par
+   le backend — étapes 7 et 8.
+4. **Pas de page 404 React** : `screenOf` renvoie `dashboard` pour un chemin inconnu (équivalent de
+   `Home/StatusCode` manquant) — étape 6.
+5. Entrées mortes dans `frontend-react/src/dashboard/routes.ts` (`habits`, `reports`, `articles`, `privacy`, `home`
+   vers Razor) : plus utilisées, à retirer — étape 6.
+6. **Tests sous Windows** : Smart App Control bloque les DLL fraîchement compilées dans `testhost`. Lancer les tests
+   dans Docker (ne pas désactiver Smart App Control, c'est irréversible) :
+   ```bash
+   docker run --rm -v "<dépôt>:/src:ro" mcr.microsoft.com/dotnet/sdk:10.0 sh -c "mkdir /work && cd /src && tar --exclude=.vs --exclude=bin --exclude=obj --exclude=node_modules --exclude=.git -cf - . | tar -xf - -C /work && cd /work/backend-dotnet/sleeptracker && dotnet test sleeptracker.Tests -c Release"
+   ```
+   `dotnet build -c Release` fonctionne localement.
+7. Les vérifications visuelles en direct ont souvent été faites avec Playwright + API simulée quand le backend lancé
+   par le développeur était plus ancien que le code : revérifier sur un backend à jour à l'étape 8.
+
+## Résultats de tests
+
+- Suite complète (Docker) après l'étape 3 : 1224 réussis, 0 échec, 9 ignorés.
+- Étape 4 : 25 tests rédacteur réussis. Étape 5 (infrastructure) : 37 tests admin/accès réussis.
+- Synthèse IA React (`9563347`) : `npm run build` et `npm run lint` sans erreur ; parcours vérifié avec API simulée
+  (génération, restauration, agrandissement, Échap et retour du focus, aperçu PDF, téléchargement `download=true`,
+  429 hors de l'accueil, liens de suivi vers `/app/admin/...`, aucun débordement à 375 px et 1280 px, clair et sombre).
+- **À faire** : relancer la suite complète dans Docker sur l'état actuel de la branche.
+
+## Prochaine tâche
+
+Étape 6 — parité : pour chaque ligne 🟡 du tableau, comparer la vue Razor et l'écran React (actions, validations,
+états vides, erreurs, filtres, pagination, traductions FR/EN/ES, clair/sombre, 375/1280 px, clavier, animations
+réduites), corriger les écarts par commits séparés et passer la ligne à ✅. Commencer par les problèmes connus 4 et 5
+(404 React, entrées mortes), puis l'administration (la plus récente).
