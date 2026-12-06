@@ -108,9 +108,12 @@ public sealed class ArticlesApiTests(ApiFactory factory) : IClassFixture<ApiFact
     }
 
     [Fact]
-    public async Task Sans_jeton_refuse()
+    public async Task Lectures_publiques_sans_jeton_conservent_la_confidentialite_des_brouillons()
     {
         using var api = factory.ClientFor(null);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await api.GetAsync("/api/articles")).StatusCode);
+        await SeedAsync();
+        Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/articles")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/articles/api-conseil")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await api.GetAsync("/api/articles/api-brouillon")).StatusCode);
     }
 }

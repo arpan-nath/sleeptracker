@@ -1,6 +1,6 @@
 // src/api/articles.ts — GET /api/articles et /api/articles/{slug} (issue #86) : contrat de ArticleListDto et
 // ArticleDetailDto (backend-dotnet/…/DTOs/Articles/ArticleDtos.cs). Noms de types déjà traduits par le serveur.
-import { apiFetch } from './apiFetch'
+import { publicApiFetch } from './apiFetch'
 
 export interface ArticleOption {
   id: number
@@ -46,9 +46,9 @@ export function getArticles(type: number | null, tag: number | null): Promise<Ar
   if (type !== null) query.set('type', String(type))
   if (tag !== null) query.set('tag', String(tag))
   const search = query.toString()
-  return apiFetch<ArticleList>(`/api/articles${search ? `?${search}` : ''}`)
+  return publicApiFetch<ArticleList>(`/api/articles${search ? `?${search}` : ''}`)
 }
 
 export function getArticle(slug: string): Promise<ArticleDetail> {
-  return apiFetch<ArticleDetail>(`/api/articles/${encodeURIComponent(slug)}`)
+  return publicApiFetch<ArticleDetail>(`/api/articles/${encodeURIComponent(slug)}`)
 }

@@ -44,6 +44,26 @@ public sealed class EquipmentHttpTests(ApiFactory factory) : IClassFixture<ApiFa
         await db.SaveChangesAsync();
     }
 
+    [Fact]
+    public async Task Lien_marchand_API_compte_le_clic_sans_passer_par_MVC()
+    {
+        await SeedEquipmentAsync();
+        int id; long before;
+        await using (var db = factory.NewDb())
+        {
+            var item = db.Equipment.Single(e => e.Name == "Masque-Http-Cat1");
+            id = item.Id; before = item.AffiliateClickCount;
+        }
+        using var client = factory.ClientFor(null);
+        var response = await client.GetAsync($"/api/equipment/{id}/merchant");
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("https://www.example.com/cat1", response.Headers.Location!.ToString());
+        Assert.True(response.Headers.CacheControl!.NoStore);
+        await using var check = factory.NewDb();
+        Assert.Equal(before + 1, check.Equipment.Single(e => e.Id == id).AffiliateClickCount);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/equipment/2147483647/merchant")).StatusCode);
+    }
+
     private async Task<JsonElement> ListAsync(string query, string culture = "fr")
     {
         using var client = factory.ClientFor(null, culture);

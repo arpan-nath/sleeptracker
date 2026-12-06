@@ -6,7 +6,7 @@ export const backendRoutes = {
   habits: '/Tracking/Habits',
   reports: '/Reports',
   articles: '/Articles',
-  equipmentMerchant: (id: number) => '/Equipment/' + id + '/merchant',
+  equipmentMerchant: (id: number) => '/api/equipment/' + id + '/merchant',
   // Réglages non migrés de la section compte
   accountPassword: '/Identity/Account/Manage/ChangePassword',
   accountTwoFactor: '/Identity/Account/Manage/TwoFactorAuthentication',

@@ -3,12 +3,14 @@
 // Seule différence avec la vue : le nom du type (donnée de référence « Conseil », « Témoignage », « Science ») arrive déjà
 // traduit dans la langue de la requête, comme Localizer[type.Name] dans Views/Articles.
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Localization;
 using sleeptracker.DTOs.Articles;
 using sleeptracker.Services;
 
 namespace sleeptracker.Controllers.Api;
 
+[AllowAnonymous]
 [Route("api/articles")]
 public sealed class ArticlesApiController(IArticleService articles, IStringLocalizer<SharedResource> localizer)
     : ApiControllerBase(localizer)

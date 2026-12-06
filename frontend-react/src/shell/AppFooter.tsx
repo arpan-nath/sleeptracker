@@ -3,7 +3,7 @@
 // l'app Razor), copyright. Sans les icônes de réseaux sociaux du MVC : elles ne mènent nulle part (« # »).
 import { backendRoutes } from '../dashboard/routes'
 import { useI18n } from '../i18n/context'
-import { followLink } from '../router'
+import { appRoutes, followLink } from '../router'
 import { navItems, publicNavItems } from './navigation'
 
 export default function AppFooter({ publicMode = false }: { publicMode?: boolean }) {
@@ -14,7 +14,7 @@ export default function AppFooter({ publicMode = false }: { publicMode?: boolean
       <div className="container-xxl">
         <div className="row gy-5">
           <div className="col-12 col-lg-6">
-            <a className="st-brand" href={backendRoutes.home}>
+            <a className="st-brand" href={appRoutes.dashboard}>
               <span className="st-brand__icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

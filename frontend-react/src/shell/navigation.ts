@@ -1,7 +1,6 @@
 // src/shell/navigation.ts — liens du menu et du pied de page du client React (issue #86), dans l'ordre de
 // _Header.cshtml et _Footer.cshtml. Un lien avec « screens » est un écran React (navigation sans rechargement), actif sur
 // chacun de ces écrans ; les autres pointent vers l'app Razor, en attendant leur écran React.
-import { backendRoutes } from '../dashboard/routes'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, type Screen } from '../router'
 
@@ -31,6 +30,6 @@ export const publicNavItems: NavItem[] = [
   { key: 'tracking', href: appRoutes.tracking, label: 'Sleep Log', footerLabel: 'Sleep' },
   { key: 'habits', href: appRoutes.habits, label: 'Daily Habits', footerLabel: 'Habits' },
   { key: 'reports', href: appRoutes.reports, label: 'Reports', footerLabel: 'Reports' },
-  { key: 'articles', href: backendRoutes.articles, label: 'Articles', footerLabel: 'Articles' },
+  { key: 'articles', href: appRoutes.articles, label: 'Articles', footerLabel: 'Articles', screens: ['articles', 'article'] },
   { key: 'equipment', href: appRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment', screens: ['equipment'] },
 ]

@@ -12,7 +12,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { ensureSignedIn, signIn, userManager } from './auth/auth'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
-import { appRoutes } from './router'
+import { appRoutes, articleSlugOf } from './router'
 import SignInError from './SignInError.tsx'
 
 const root = createRoot(document.getElementById('root')!)
@@ -37,9 +37,9 @@ async function hasAppSession(): Promise<boolean> {
   }
 }
 
-// Le catalogue Matériel reste public, comme sa page MVC ; les autres écrans exigent un jeton.
+// Articles et matériel sont publics dans les deux interfaces ; les autres écrans exigent un jeton.
 const path = window.location.pathname.replace(/\/+$/, '')
-if (path === appRoutes.equipment.replace(/\/+$/, '')) {
+if (path === appRoutes.equipment || path === appRoutes.articles || articleSlugOf(path) !== null) {
   userManager.getUser()
     .then(async (user) => {
       if (user && !user.expired) {

@@ -2,10 +2,9 @@
 // (espace membre) : logo, liens de navigation, langue, thème, menu du compte. Sous 1200 px, les liens passent dans un
 // menu « burger » (et la langue et le thème aussi sous 576 px), ouvert sans Bootstrap JS (classe .show de Bootstrap).
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import { backendRoutes } from '../dashboard/routes'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
-import { followLink, type Screen } from '../router'
+import { appRoutes, followLink, type Screen } from '../router'
 import { currentTheme, setTheme, type Theme } from '../theme'
 import { navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
@@ -50,7 +49,7 @@ export default function AppHeader({ screen, publicMode = false }: { screen: Scre
     <header className="st-header sticky-top" ref={header} onKeyDown={onKeyDown}>
       <nav className="navbar navbar-expand-xl" aria-label={t('Main navigation')}>
         <div className="container-xxl">
-          <a className="navbar-brand st-brand" href={backendRoutes.home}>
+          <a className="navbar-brand st-brand" href={appRoutes.dashboard}>
             <span className="st-brand__icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
                    strokeLinecap="round" strokeLinejoin="round">

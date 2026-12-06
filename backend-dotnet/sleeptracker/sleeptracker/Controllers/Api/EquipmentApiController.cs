@@ -7,7 +7,7 @@ using sleeptracker.Services;
 
 namespace sleeptracker.Controllers.Api;
 
-/// <summary>Catalogue public de matériel pour le client React ; les clics marchand restent suivis par la route MVC.</summary>
+/// <summary>Catalogue public de matériel pour le client React ; les clics marchand réutilisent le même service que MVC.</summary>
 [ApiController]
 [AllowAnonymous]
 [Route("api/equipment")]
@@ -38,6 +38,14 @@ public sealed class EquipmentApiController(
                 item.Id, item.Name, item.Description, item.ImageUrl, Localized(item.Category))).ToList(),
             list.Categories.Select(Localized).ToList(),
             list.SelectedCategoryIds);
+    }
+
+    [HttpGet("{id:int}/merchant")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Merchant(int id, CancellationToken ct)
+    {
+        var url = await equipment.RegisterAffiliateClickAsync(id, ct);
+        return url is null ? NotFound() : Redirect(url);
     }
 
     private EquipmentCategoryDto Localized(EquipmentCategoryDto category) =>
