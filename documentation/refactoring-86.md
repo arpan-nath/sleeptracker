@@ -1,7 +1,7 @@
 # Refactoring #86 — deux interfaces autonomes (Razor et React)
 
 Document de relais entre agents. À mettre à jour à chaque commit qui fait avancer le plan.
-Dernière mise à jour : 2026-12-06, après `9563347` (synthèse IA React).
+Dernière mise à jour : 2026-12-06, après la page 404 React (étape 6 commencée).
 
 ## Objectif
 
@@ -25,7 +25,7 @@ le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restrei
 | 3 | Parcours React publics et usager | ✅ Terminé : accueil (`5e5e223`), confidentialité (`c6571ce`), mot de passe et mes données (`1f75a70`) |
 | 4 | Espace rédacteur React | ✅ Terminé : API `97cbb0f`, écrans `969b883` |
 | 5 | Administration React | ✅ Fonctionnalités terminées (détail ci-dessous). Vérification de parité fine à faire à l'étape 6 |
-| 6 | Vérifier la parité | ⏳ **Prochaine étape** |
+| 6 | Vérifier la parité | 🔄 En cours : page 404 React et nettoyage des routes Razor mortes faits ; parité fine des lignes 🟡 à faire |
 | 7 | Vite, Docker, documentation | ⏳ À faire |
 | 8 | Valider les parcours complets | ⏳ À faire |
 
@@ -76,7 +76,7 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 |------------|-------------|------|
 | `Home/Index` | `/app/home` | ✅ |
 | `Home/Privacy` | `/app/privacy` | ✅ |
-| `Home/StatusCode` (404, erreurs) | — (un chemin inconnu sous `/app/` affiche le tableau de bord) | ⛔ à ajouter |
+| `Home/StatusCode` (404) | toute adresse inconnue sous `/app/` (publique, comme Razor) | ✅ |
 | `Dashboard/Index` (+ expériences `ExperimentsController`) | `/app/` | 🟡 |
 | `Tracking/Index` | `/app/tracking` | 🟡 |
 | `Habits/Index` | `/app/habits` | 🟡 |
@@ -109,10 +109,9 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 3. **Retours Stripe React** : `CreditsApiController` construit les URL de retour à partir de
    `IdentityServer:ReactOrigins` (défaut `http://localhost:5173`) ; à vérifier en production une fois React servi par
    le backend — étapes 7 et 8.
-4. **Pas de page 404 React** : `screenOf` renvoie `dashboard` pour un chemin inconnu (équivalent de
-   `Home/StatusCode` manquant) — étape 6.
-5. Entrées mortes dans `frontend-react/src/dashboard/routes.ts` (`habits`, `reports`, `articles`, `privacy`, `home`
-   vers Razor) : plus utilisées, à retirer — étape 6.
+4. ~~Pas de page 404 React~~ : corrigé (`public/NotFound.tsx`, écran `notFound`).
+5. ~~Entrées mortes vers Razor dans `dashboard/routes.ts`~~ : retirées ; il ne reste que l'API des liens marchands et la
+   page Identity de double authentification.
 6. **Tests sous Windows** : Smart App Control bloque les DLL fraîchement compilées dans `testhost`. Lancer les tests
    dans Docker (ne pas désactiver Smart App Control, c'est irréversible) :
    ```bash
@@ -129,11 +128,13 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 - Synthèse IA React (`9563347`) : `npm run build` et `npm run lint` sans erreur ; parcours vérifié avec API simulée
   (génération, restauration, agrandissement, Échap et retour du focus, aperçu PDF, téléchargement `download=true`,
   429 hors de l'accueil, liens de suivi vers `/app/admin/...`, aucun débordement à 375 px et 1280 px, clair et sombre).
-- **À faire** : relancer la suite complète dans Docker sur l'état actuel de la branche.
+- Suite complète (Docker) après `27caad8` : **1286 réussis, 0 échec, 9 ignorés**.
+- Page 404 React : build et lint OK ; vérifiée en direct (visiteur à 375 px : « Connexion » et « Lire les articles »,
+  sans débordement ; membre : « Aller à mon tableau de bord » ; `/app/` reste le tableau de bord).
 
 ## Prochaine tâche
 
 Étape 6 — parité : pour chaque ligne 🟡 du tableau, comparer la vue Razor et l'écran React (actions, validations,
 états vides, erreurs, filtres, pagination, traductions FR/EN/ES, clair/sombre, 375/1280 px, clavier, animations
-réduites), corriger les écarts par commits séparés et passer la ligne à ✅. Commencer par les problèmes connus 4 et 5
-(404 React, entrées mortes), puis l'administration (la plus récente).
+réduites), corriger les écarts par commits séparés et passer la ligne à ✅. Commencer par l'administration (la plus
+récente, vérifiée surtout avec API simulée), sur un backend relancé avec le code de la branche.
