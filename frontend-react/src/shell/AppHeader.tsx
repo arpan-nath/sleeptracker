@@ -6,12 +6,15 @@ import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
 import { appRoutes, followLink, type Screen } from '../router'
 import { currentTheme, setTheme, type Theme } from '../theme'
-import { navItems, publicNavItems } from './navigation'
+import { adminNavItems, navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
 
-export default function AppHeader({ screen, publicMode = false }: { screen: Screen; publicMode?: boolean }) {
+export default function AppHeader({ screen, publicMode = false, adminSpace = false }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean }) {
   const { t } = useI18n()
-  const links = publicMode ? publicNavItems.filter(item => item.key === 'articles' || item.key === 'equipment') : navItems
+  const links = adminSpace ? adminNavItems
+    : publicMode ? publicNavItems.filter(item => item.key === 'articles' || item.key === 'equipment') : navItems
+  // Logo : accueil de l'espace courant, comme _Header.cshtml
+  const home = adminSpace ? appRoutes.admin : appRoutes.home
   const [theme, setThemeState] = useState<Theme>(currentTheme)
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
@@ -49,7 +52,7 @@ export default function AppHeader({ screen, publicMode = false }: { screen: Scre
     <header className="st-header sticky-top" ref={header} onKeyDown={onKeyDown}>
       <nav className="navbar navbar-expand-xl" aria-label={t('Main navigation')}>
         <div className="container-xxl">
-          <a className="navbar-brand st-brand" href={appRoutes.home} onClick={(event) => followLink(event, appRoutes.home)}>
+          <a className="navbar-brand st-brand" href={home} onClick={(event) => followLink(event, home)}>
             <span className="st-brand__icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
                    strokeLinecap="round" strokeLinejoin="round">
@@ -72,7 +75,7 @@ export default function AppHeader({ screen, publicMode = false }: { screen: Scre
                 </a>
                 <a className="btn btn-st" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
               </>
-            ) : <UserMenu />}
+            ) : <UserMenu adminSpace={adminSpace} />}
             <button ref={toggler} className="navbar-toggler st-icon-btn" type="button"
                     aria-controls={navId} aria-expanded={menuOpen} aria-label={t('Menu')}
                     onClick={() => setMenuOpen((open) => !open)}>

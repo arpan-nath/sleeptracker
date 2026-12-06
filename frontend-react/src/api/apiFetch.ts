@@ -8,6 +8,9 @@ export type AccessTokenProvider = () => Promise<string | null> | string | null
 
 let accessTokenProvider: AccessTokenProvider = () => null
 
+/** Accueil de l'administration du client (appRoutes.admin), sans dépendre du routeur. */
+const adminRoute = `${import.meta.env.BASE_URL}admin`
+
 export function setAccessTokenProvider(provider: AccessTokenProvider): void {
   accessTokenProvider = provider
 }
@@ -93,7 +96,8 @@ async function authorizedFetch(path: string, init: RequestInit, accept: string):
   // (y compris après un changement de rôles) doit quitter le client React. Le serveur
   // marque ce refus d'un en-tête : les autres 403 (ex. compte suspendu) restent des ApiError.
   if (response.status === 403 && response.headers.get('X-SleepTrack-Space') === 'admin') {
-    window.location.replace('/Admin')
+    // Administration du client React (issue #86) : on reste dans la même interface
+    window.location.replace(adminRoute)
     return new Promise<Response>(() => {})
   }
   if (!response.ok) {

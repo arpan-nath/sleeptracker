@@ -16,6 +16,20 @@ public static class ApiAuth
     /// <summary>Utilisateur connecté avec un jeton portant la portée <see cref="ApiScope"/>.</summary>
     public const string UserPolicy = "ApiUser";
 
+    /// <summary>Tout compte actif avec un jeton du client React, usager ou administrateur (ex. /api/account/access).</summary>
+    public const string AccountPolicy = "ApiAccount";
+
+    /// <summary>
+    /// Administration depuis le client React (issue #86) : un rôle administratif relu en base (le jeton ne porte pas les
+    /// rôles). Chaque contrôleur ajoute la politique de sa section, avec les mêmes rôles que les pages Razor.
+    /// </summary>
+    public const string AdminPolicy = "ApiAdmin";
+    public const string AdminUsersPolicy = "ApiAdminUsers";
+    public const string AdminArticlesPolicy = "ApiAdminArticles";
+    public const string AdminEquipmentPolicy = "ApiAdminEquipment";
+    public const string AdminAuditPolicy = "ApiAdminAudit";
+    public const string WriterReviewPolicy = "ApiWriterReview";
+
     /// <summary>Client MCP (client credentials) avec la portée <see cref="McpScope"/>.</summary>
     public const string McpPolicy = "McpClient";
 

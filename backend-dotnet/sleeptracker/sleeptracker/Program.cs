@@ -180,6 +180,7 @@ builder.Services.AddAuthentication()
         o => o.ForwardDefault = IdentityServerConstants.LocalApi.AuthenticationScheme);
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, ActiveAccountHandler>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, UserSpaceHandler>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, AdminRoleHandler>();
 builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, UserSpaceDeniedResultHandler>();
 builder.Services.AddAuthorization(o =>
 {
@@ -196,6 +197,24 @@ builder.Services.AddAuthorization(o =>
         .AddAuthenticationSchemes(ApiAuth.Scheme)
         .RequireAuthenticatedUser()
         .RequireClaim("scope", ApiAuth.ApiScope));
+    o.AddPolicy(ApiAuth.AccountPolicy, p => p
+        .AddRequirements(new ActiveAccountRequirement())
+        .AddAuthenticationSchemes(ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireClaim("scope", ApiAuth.ApiScope));
+    // Administration React (issue #86) : mêmes rôles que les politiques Razor ci-dessus, relus en base
+    foreach (var (name, roles) in new (string, IReadOnlyList<string>)[]
+             {
+                 (ApiAuth.AdminPolicy, AdminAccess.Roles), (ApiAuth.AdminUsersPolicy, AdminUserAccess.Roles),
+                 (ApiAuth.AdminArticlesPolicy, AdminArticleAccess.Roles), (ApiAuth.AdminEquipmentPolicy, AdminEquipmentAccess.Roles),
+                 (ApiAuth.AdminAuditPolicy, AdminAuditAccess.Roles), (ApiAuth.WriterReviewPolicy, WriterReviewAccess.Roles)
+             })
+        o.AddPolicy(name, p => p
+            .AddRequirements(new ActiveAccountRequirement())
+            .AddRequirements(new AdminRoleRequirement(roles))
+            .AddAuthenticationSchemes(ApiAuth.Scheme)
+            .RequireAuthenticatedUser()
+            .RequireClaim("scope", ApiAuth.ApiScope));
     o.AddPolicy(ApiAuth.McpPolicy, p => p
         .AddRequirements(new ActiveAccountRequirement())
         .AddAuthenticationSchemes(ApiAuth.Scheme)

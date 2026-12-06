@@ -3,17 +3,19 @@
 // l'app Razor), copyright. Sans les icônes de réseaux sociaux du MVC : elles ne mènent nulle part (« # »).
 import { useI18n } from '../i18n/context'
 import { appRoutes, followLink } from '../router'
-import { navItems, publicNavItems } from './navigation'
+import { adminNavItems, navItems, publicNavItems } from './navigation'
 
-export default function AppFooter({ publicMode = false }: { publicMode?: boolean }) {
+export default function AppFooter({ publicMode = false, adminSpace = false }: { publicMode?: boolean; adminSpace?: boolean }) {
   const { t } = useI18n()
-  const links = publicMode ? publicNavItems : navItems
+  const links = adminSpace ? adminNavItems : publicMode ? publicNavItems : navItems
+  // Administration : logo vers son accueil, slogan « Administration » et seulement le lien « Admin », comme _Footer.cshtml
+  const home = adminSpace ? appRoutes.admin : appRoutes.home
   return (
     <footer className="st-footer">
       <div className="container-xxl">
         <div className="row gy-5">
           <div className="col-12 col-lg-6">
-            <a className="st-brand" href={appRoutes.home} onClick={(event) => followLink(event, appRoutes.home)}>
+            <a className="st-brand" href={home} onClick={(event) => followLink(event, home)}>
               <span className="st-brand__icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -23,7 +25,7 @@ export default function AppFooter({ publicMode = false }: { publicMode?: boolean
               <span className="st-brand__name">SleepTrack</span>
             </a>
             <p className="st-footer__tagline">
-              {t('Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.')}
+              {adminSpace ? t('Administration') : t('Track your sleep habits and improve your quality of life. Join our community of savvy sleepers.')}
             </p>
           </div>
 

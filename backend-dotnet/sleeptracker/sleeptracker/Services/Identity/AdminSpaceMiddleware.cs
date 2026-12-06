@@ -33,6 +33,8 @@ public sealed class AdminSpaceMiddleware(RequestDelegate next)
         var action = context.Request.RouteValues["action"]?.ToString();
         var page = context.Request.RouteValues["page"]?.ToString();
         if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/hubs")) return false;
+        // Administration du client React (issue #86) : ni espace usager ni profil personnel, comme /Admin
+        if (context.Request.Path.StartsWithSegments("/app/admin")) return false;
         if (context.Request.Path.StartsWithSegments("/app")) return true;
         if (page is not null)
             return page.Equals("/Account/Register", StringComparison.OrdinalIgnoreCase)

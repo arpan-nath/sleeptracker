@@ -35,6 +35,8 @@ export const appRoutes = {
   newWriterArticle: `${base}writer/articles/new`,
   writerArticle: (id: number) => `${base}writer/articles/${id}`,
   editWriterArticle: (id: number) => `${base}writer/articles/${id}/edit`,
+  // Administration (issue #86) : espace séparé, ouvert selon les rôles relus par le serveur
+  admin: `${base}admin`,
   articles: articlesUrl(),
   filteredArticles: articlesUrl,
   article: (slug: string) => `${base}articles/${encodeURIComponent(slug)}`,
@@ -47,7 +49,11 @@ function equipmentUrl(categoryIds: number[] = []): string {
   return appRoutes.equipment + (search ? '?' + search : '')
 }
 
-export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment'
+export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | AdminScreen
+
+/** Écrans de l'administration : en-tête, menu et pied de page de l'espace administratif. */
+export type AdminScreen = 'admin'
+export const isAdminScreen = (screen: Screen): screen is AdminScreen => screen.startsWith('admin')
 
 export function screenOf(pathname: string): Screen {
   const path = pathname.replace(/\/+$/, '')
@@ -66,6 +72,7 @@ export function screenOf(pathname: string): Screen {
   if (writerArticleIdOf(path) !== null) return path.endsWith('/edit') ? 'writerArticleEdit' : 'writerArticle'
   if (path === appRoutes.articles) return 'articles'
   if (path === appRoutes.equipment) return 'equipment'
+  if (path === appRoutes.admin) return 'admin'
   if (articleSlugOf(path)) return 'article'
   return 'dashboard'
 }
