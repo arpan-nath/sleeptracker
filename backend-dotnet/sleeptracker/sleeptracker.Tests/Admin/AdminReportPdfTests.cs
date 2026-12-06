@@ -13,7 +13,7 @@ public sealed class AdminReportPdfTests(ApiFactory factory) : IClassFixture<ApiF
     internal static AdminSummaryResult Example => new(
         new(new(2026,11,1),new(2026,11,30),new(2026,10,2),new(2026,10,31),[],
             [new("accounts",[new("All registered accounts",218),new("Pending writer applications",24)]),
-             new("equipment",[new("Catalog products",26),new("All affiliate clicks",1203)])]),
+             new("equipment",[new("Catalog products",26),new("All affiliate clicks",1203)])], new(new(2026,12,5), [new("applications",24,12),new("deletion",3)])),
         new("Bilan de démonstration — résumé vérifié : é, è, à, ñ.",
             [new("accounts",string.Join(" ",Enumerable.Repeat("Les comptes et les candidatures sont des données agrégées, sans information personnelle.",35)),"Examiner les candidatures en attente."),
              new("equipment","Le catalogue contient les produits disponibles. Les clics sont cumulés.","Vérifier les liens des produits.")],
@@ -34,6 +34,8 @@ public sealed class AdminReportPdfTests(ApiFactory factory) : IClassFixture<ApiF
             var content=string.Join(" ",pdf.GetPages().Select(p=>p.Text));
             Assert.Contains(title,content); Assert.Contains("218",content); Assert.Contains("1203",content.Replace("\u202f","").Replace("\u00a0","").Replace(",","").Replace(".","").Replace(" ",""));
             Assert.True(pdf.NumberOfPages>=2);
+            Assert.Contains("2026-12-05",content);
+            Assert.Contains(language == "fr" ? "À examiner aujourd" : language == "en" ? "To review today" : "Para revisar hoy", content);
             if(Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_PDF_OUTPUT") is {Length:>0} folder)
             { Directory.CreateDirectory(folder);File.WriteAllBytes(Path.Combine(folder,$"admin-report-{language}.pdf"),bytes); }
         } finally { CultureInfo.CurrentUICulture=oldUi; CultureInfo.CurrentCulture=old; }
@@ -43,7 +45,7 @@ public sealed class AdminReportPdfTests(ApiFactory factory) : IClassFixture<ApiF
     {
         var actor=await TestAccounts.CreateAsync(factory,"SuperAdmin");
         using var client=await TestAccounts.LoginAsync(factory,actor);client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("fr");
-        var report=Example;
+        var report=Example with { Data = Example.Data with { Today = Example.Data.Today! with { Date = DateOnly.FromDateTime(factory.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime) } } };
         factory.Services.GetRequiredService<AdminReportCache>().Save(actor.Id,"fr",["SuperAdmin"],report);
         var url="/Admin/SummaryPdf?generatedAt="+Uri.EscapeDataString(report.GeneratedAt.ToString("O"));
         var response=await client.GetAsync(url);

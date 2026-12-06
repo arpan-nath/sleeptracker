@@ -26,8 +26,16 @@
         <p class="st-admin__count" data-st-ai-partial hidden>@Localizer["Some figures are incomplete. Comparisons for those metrics are unavailable."]</p>
         <p class="st-admin__count" data-st-ai-generated></p>
         <p class="st-admin__count">@Localizer["This report reflects its generation time. Refresh it to include recent changes."]</p>
+        <h3 class="st-admin__h2">@Localizer["Period review"]</h3>
         <p data-st-ai-overview></p>
         <div data-st-ai-sections></div>
+        <section data-st-ai-today hidden aria-label="@Localizer["To review today"]">
+            <h3 class="st-admin__h2">@Localizer["To review today"]</h3>
+            <p class="st-admin__count" data-st-ai-today-date></p>
+            <p class="st-admin__count">@Localizer["Current queues and events recorded today (UTC), independent of the selected period. No action is taken automatically."]</p>
+            <ul data-st-ai-today-items></ul>
+            <p data-st-ai-today-summary></p>
+        </section>
         <h3 class="st-admin__h2">@Localizer["Report limitations"]</h3>
         <p data-st-ai-limitations></p>
         <p class="st-admin__count">@Localizer["AI-generated interpretation, not a verified explanation of the causes."]</p>

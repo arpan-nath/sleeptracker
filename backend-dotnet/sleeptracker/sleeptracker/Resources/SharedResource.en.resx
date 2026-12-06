@@ -2650,4 +2650,12 @@
   <data name="Colors describe the action’s impact, not an error or a security incident." xml:space="preserve"><value>Colors describe the action’s impact, not an error or a security incident.</value></data>
   <data name="Event type" xml:space="preserve"><value>Event type</value></data>
   <data name="All event types" xml:space="preserve"><value>All event types</value></data>
+  <data name="To review today" xml:space="preserve"><value>To review today</value></data>
+  <data name="Period review" xml:space="preserve"><value>Period review</value></data>
+  <data name="Current queues and events recorded today (UTC), independent of the selected period. No action is taken automatically." xml:space="preserve"><value>Current queues and events recorded today (UTC), independent of the selected period. No action is taken automatically.</value></data>
+  <data name="No items identified in the tracked queues and authorized events." xml:space="preserve"><value>No items identified in the tracked queues and authorized events.</value></data>
+  <data name="Oldest pending application: {0} days." xml:space="preserve"><value>Oldest pending application: {0} days.</value></data>
+  <data name="Article waiting time is unavailable." xml:space="preserve"><value>Article waiting time is unavailable.</value></data>
+  <data name="Deletions recorded today" xml:space="preserve"><value>Deletions recorded today</value></data>
+  <data name="Sensitive actions recorded today" xml:space="preserve"><value>Sensitive actions recorded today</value></data>
 </root>

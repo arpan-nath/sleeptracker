@@ -31,6 +31,7 @@ public sealed class AdminReportPdf(IStringLocalizer<SharedResource> text)
                 body.Item().Text(text["This report reflects its generation time. Refresh it to include recent changes."].Value);
                 if(report.Data.Metrics.Any(m=>!m.CurrentComplete || !m.PreviousComplete))
                     body.Item().Text(text["Some figures are incomplete. Comparisons for those metrics are unavailable."].Value);
+                body.Item().Text(text["Period review"].Value).FontSize(13).SemiBold();
                 body.Item().Text(report.Report.Overview);
                 foreach(var section in report.Report.Sections)
                 {
@@ -41,6 +42,24 @@ public sealed class AdminReportPdf(IStringLocalizer<SharedResource> text)
                             part.Item().Text($"{text[FactLabels[fact.Label]]} : {fact.Value:N0}").FontSize(9);
                         part.Item().Text(section.Assessment);
                         part.Item().Text(t=> {t.Span(text["Items to review"].Value+" : ").SemiBold();t.Span(section.Attention);});
+                    });
+                }
+                if (report.Data.Today is { } today)
+                {
+                    body.Item().PaddingTop(8).EnsureSpace(110).Column(review => {
+                        review.Spacing(6);
+                        review.Item().Text(text["To review today"].Value).FontSize(13).SemiBold();
+                        review.Item().Text($"{today.Date:yyyy-MM-dd} (UTC)");
+                        review.Item().Text(text["Current queues and events recorded today (UTC), independent of the selected period. No action is taken automatically."].Value);
+                        foreach (var item in today.Items)
+                        {
+                            review.Item().Text($"{text[AdminTodayItem.LabelKey(item.Key)]} : {item.Count:N0}");
+                            if (item.OldestPendingDays is { } days)
+                                review.Item().Text(text["Oldest pending application: {0} days.", days].Value);
+                            else if (item.Key == "articles") review.Item().Text(text["Article waiting time is unavailable."].Value);
+                        }
+                        if (!string.IsNullOrWhiteSpace(report.Report.TodaySummary)) review.Item().Text(report.Report.TodaySummary);
+                        else if (today.Items.Count == 0) review.Item().Text(text["No items identified in the tracked queues and authorized events."].Value);
                     });
                 }
                 body.Item().PaddingTop(8).EnsureSpace(50).Column(limits=> {

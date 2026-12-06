@@ -2650,4 +2650,12 @@
   <data name="Colors describe the action’s impact, not an error or a security incident." xml:space="preserve"><value>Los colores indican el impacto de la acción, no un error ni un incidente de seguridad.</value></data>
   <data name="Event type" xml:space="preserve"><value>Tipo de evento</value></data>
   <data name="All event types" xml:space="preserve"><value>Todos los tipos de eventos</value></data>
+  <data name="To review today" xml:space="preserve"><value>Para revisar hoy</value></data>
+  <data name="Period review" xml:space="preserve"><value>Balance del período</value></data>
+  <data name="Current queues and events recorded today (UTC), independent of the selected period. No action is taken automatically." xml:space="preserve"><value>Colas pendientes actuales y eventos registrados hoy (UTC), independientemente del período seleccionado. No se ejecuta ninguna acción automáticamente.</value></data>
+  <data name="No items identified in the tracked queues and authorized events." xml:space="preserve"><value>No se identificaron elementos en las colas supervisadas ni en los eventos autorizados.</value></data>
+  <data name="Oldest pending application: {0} days." xml:space="preserve"><value>Antigüedad de la solicitud pendiente más antigua: {0} días.</value></data>
+  <data name="Article waiting time is unavailable." xml:space="preserve"><value>La antigüedad de los artículos pendientes no está disponible.</value></data>
+  <data name="Deletions recorded today" xml:space="preserve"><value>Eliminaciones registradas hoy</value></data>
+  <data name="Sensitive actions recorded today" xml:space="preserve"><value>Acciones sensibles registradas hoy</value></data>
 </root>

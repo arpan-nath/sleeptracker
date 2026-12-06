@@ -110,6 +110,35 @@
             fragment.append(title, facts, assessment, attention);
             if (links.childElementCount) fragment.append(links);
         }
+        const today = data.data?.today;
+        const todayPanel = panel.querySelector('[data-st-ai-today]');
+        todayPanel.hidden = !today;
+        if (today) {
+            panel.querySelector('[data-st-ai-today-date]').textContent = `${today.date} (UTC)`;
+            const items = document.createDocumentFragment();
+            for (const task of today.items || []) {
+                if (!Object.hasOwn(text.todayLinks, task.key) || !(task.count > 0)) continue;
+                const target = text.todayLinks[task.key];
+                const item = document.createElement('li');
+                const link = document.createElement('a');
+                const url = new URL(target.url, location.origin);
+                if (['deletion','sensitive'].includes(task.key)) {
+                    url.searchParams.set('from', today.date); url.searchParams.set('to', today.date);
+                }
+                link.href = url.href;
+                link.textContent = `${target.label} : ${task.count.toLocaleString(document.documentElement.lang)}`;
+                item.append(link);
+                if (task.oldestPendingDays != null || task.key === 'articles') {
+                    const note = document.createElement('p'); note.className = 'st-admin__count';
+                    note.textContent = task.oldestPendingDays != null
+                        ? text.todayOldest.replace('{0}', task.oldestPendingDays.toLocaleString(document.documentElement.lang)) : text.todayAgeUnknown;
+                    item.append(note);
+                }
+                items.append(item);
+            }
+            panel.querySelector('[data-st-ai-today-items]').replaceChildren(items);
+            panel.querySelector('[data-st-ai-today-summary]').textContent = report.todaySummary || (!today.items?.length ? text.todayEmpty : '');
+        }
         panel.querySelector('[data-st-ai-overview]').textContent = report.overview;
         panel.querySelector('[data-st-ai-sections]').replaceChildren(fragment);
         panel.querySelector('[data-st-ai-limitations]').textContent = report.limitations;

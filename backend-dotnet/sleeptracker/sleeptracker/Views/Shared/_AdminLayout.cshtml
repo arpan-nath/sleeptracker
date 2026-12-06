@@ -89,6 +89,15 @@
     }))</script>
     <script src="~/js/admin-validation.js" asp-append-version="true" defer></script>
     <script type="application/json" id="st-admin-ai-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        todayEmpty = Localizer["No items identified in the tracked queues and authorized events."].Value,
+        todayOldest = Localizer["Oldest pending application: {0} days."].Value,
+        todayAgeUnknown = Localizer["Article waiting time is unavailable."].Value,
+        todayLinks = new Dictionary<string,object> {
+            ["applications"] = new { label = Localizer["Pending writer applications"].Value, url = Url.Action("Index", "AdminWriterApplications", new { status = "Pending" }) },
+            ["articles"] = new { label = Localizer["Pending articles"].Value, url = Url.Action("Index", "AdminArticles", new { state = "Submitted" }) },
+            ["deletion"] = new { label = Localizer["Deletions recorded today"].Value, url = Url.Action("Index", "AdminAudit", new { importance = "deletion" }) },
+            ["sensitive"] = new { label = Localizer["Sensitive actions recorded today"].Value, url = Url.Action("Index", "AdminAudit", new { importance = "sensitive" }) }
+        },
         pdfPreview = Localizer["Preview PDF"].Value,
         pdfLoading = Localizer["Preparing the PDF preview…"].Value,
         pdfDownload = Localizer["Download PDF"].Value,

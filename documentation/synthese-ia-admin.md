@@ -75,3 +75,14 @@ Après génération ou restauration, « Agrandir le rapport » ouvre le même co
 « Aperçu PDF » compose un PDF à partir du rapport conservé, sans nouvel appel IA. Le document contient la période, l'heure de génération, les chiffres de référence, les constats et les limites. Ses libellés suivent la langue active du rapport. La pagination et les polices embarquées prennent en charge les accents FR/EN/ES.
 
 `GET /Admin/SummaryPdf` exige la date de génération exacte et revérifie le compte actif et ses rôles avant et après composition. Une version expirée, remplacée ou absente retourne 410. La réponse n'est pas mise en cache HTTP. L'aperçu utilise une URL temporaire du navigateur ; le bouton de téléchargement reprend exactement ces mêmes octets. La fermeture libère cette URL. Un lien permet d'ouvrir l'aperçu dans un nouvel onglet si le lecteur intégré du navigateur n'est pas disponible.
+
+
+## À examiner aujourd’hui
+
+Le rapport distingue le bilan de la période sélectionnée des éléments actuels à examiner. Le backend sélectionne, dans cet ordre, les candidatures en attente, les articles soumis, puis les suppressions et actions sensibles enregistrées depuis minuit UTC jusqu’au début de la génération. Chaque groupe est limité aux permissions du compte et à la portée de son journal d’audit. Les groupes à zéro sont omis ; un état vide ne signifie pas que tout le travail administratif est terminé.
+
+Les candidatures affichent l’ancienneté de la plus ancienne demande en attente. L’ancienneté des articles n’est pas disponible dans le modèle actuel et n’est pas inventée. L’ordre est un ordre de lecture, pas une notation d’urgence : aucun seuil métier ni échéance n’est ajouté.
+
+L’IA reçoit uniquement les clés de groupe, compteurs et anciennetés calculés. Aucun contenu de candidature, CV, identifiant ou détail d’audit n’est transmis. Elle résume ces éléments sans ajouter de tâche ni exécuter d’action. Les liens vers les listes filtrées sont construits par l’application ; les liens d’audit conservent le type d’événement et la date UTC du bilan.
+
+La section est aussi disponible dans la lecture agrandie et le PDF. Elle reflète l’instant de génération, pas une surveillance en direct ; actualiser le rapport recalcule les éléments. Le cache reste limité à 30 minutes et expire au changement de jour UTC pour éviter un « aujourd’hui » périmé. Les libellés sont disponibles en français, anglais et espagnol.
