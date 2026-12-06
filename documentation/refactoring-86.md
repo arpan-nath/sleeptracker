@@ -1,7 +1,7 @@
 # Refactoring #86 — deux interfaces autonomes (Razor et React)
 
 Document de relais entre agents. À mettre à jour à chaque commit qui fait avancer le plan.
-Dernière mise à jour : 2026-12-06, étape 8 en cours (`ab427ff`).
+Dernière mise à jour : 2026-12-06, étape 8, compteur de caractères ajouté (`02f6508`).
 
 ## Objectif
 
@@ -27,7 +27,7 @@ le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restrei
 | 5 | Administration React | ✅ Fonctionnalités terminées (détail ci-dessous). Vérification de parité fine à faire à l'étape 6 |
 | 6 | Vérifier la parité | ✅ Terminé (`7951926`, `d3596da`, `8012945`) : toutes les pages comparées en FR/EN/ES, sauf le détail d'une candidature (aucune donnée) ; clair/sombre, 375/1280 px, clavier et animations réduites vérifiés |
 | 7 | Vite, Docker, documentation | ✅ Terminé : proxy Vite limité (`9b86d85`), build React servi par le backend sous `/app` avec liens directs (`c149944`), image Docker avec le client React et documentation (`0dd9d1d`) |
-| 8 | Valider les parcours complets | 🟡 En grande partie (détail ci-dessous) : tests de séparation (`f3947b6`), test Razor rétabli (`e336c46`), correctifs `6d793d2` et `ab427ff`. Restent : compteur de caractères des formulaires admin React, achat Stripe réel, synthèse IA avec Ollama |
+| 8 | Valider les parcours complets | 🟡 En grande partie (détail ci-dessous) : tests de séparation (`f3947b6`), test Razor rétabli (`e336c46`), correctifs `6d793d2` et `ab427ff`. compteur de caractères admin React (`02f6508`). Restent : achat Stripe réel, synthèse IA avec Ollama |
 
 ### Détail de l'étape 8
 
@@ -37,8 +37,9 @@ le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restrei
 | Séparation des interfaces | ✅ | ✅ | `InterfaceSeparationTests` (`f3947b6`) : pages Razor (publiques, usager, rédacteur + admin) servies sans build React et sans lien `/app` ni `:5173` ; Vite ne relaie aucune page Razor ; le code React ne lie aucune page Razor ; retours OIDC sous `/app` |
 | Connexion selon l'interface | ✅ | ✅ | Correctif `6d793d2` : un admin pur qui se connectait depuis un écran React public arrivait sur `/Admin` (Razor) ; il arrive sur `/app/admin`. Compte mixte : chaque interface garde son retour. Vérifié en direct |
 | Rôles mixtes (rédacteur + SuperAdmin) | ✅ | ✅ | En direct : mêmes menus des deux côtés (`/WriterApplications`, `/Writer/Articles`, profil, « Passer à l'administration » ↔ `/app/...`), passage usager ↔ admin dans chaque interface |
-| Fiche et acceptation d'une candidature | ✅ | ✅ | En direct (jeu `--seed-manual-writer-applications`) : mêmes textes en FR/EN/ES, acceptation depuis React reflétée dans Razor. Écart : compteur « 0 / 2000 caractères » absent en React (voir problèmes connus) |
+| Fiche et acceptation d'une candidature | ✅ | ✅ | En direct (jeu `--seed-manual-writer-applications`) : mêmes textes en FR/EN/ES, acceptation depuis React reflétée dans Razor. Compteur « 0 / 2000 caractères » ajouté en React (`02f6508`) |
 | Téléchargements | ✅ | ✅ | CV privé (Razor `/Admin/WriterApplications/{id}/cv`, React `/api/admin/writer-applications/{id}/cv`), rapport PDF (`/Reports/Pdf/...`, `/api/reports/{id}/pdf`), mes données JSON (les deux) : 200 et bon type |
+| Compteur de caractères des formulaires admin | ✅ | ✅ | `02f6508` : mêmes compteurs que `admin-validation.js` (article création/modification, revue, matériel, création de compte, refus de candidature) ; comparés en direct champ par champ, mise à jour à la saisie, FR/EN/ES, 375 px en sombre sans débordement |
 | Rapport usager (génération, 1 crédit, SignalR) | ✅ | ✅ | Généré depuis React (rédacteur de secours sans Ollama), un seul crédit débité, visible et téléchargeable dans Razor |
 | Synthèse IA admin et PDF | ⚠️ | ⚠️ | Correctif `ab427ff` : React envoyait « Day »/« Previous » dans le corps JSON → 400. Maintenant 503 « IA indisponible » comme Razor, faute d'Ollama sur ce poste. Génération réelle et PDF à refaire avec Ollama |
 | SignalR | ✅ | ✅ | Nuit ajoutée dans Razor : le tableau de bord React ouvert se met à jour sans rechargement (30 → 31 nuits) |
@@ -112,7 +113,7 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 | `AdminArticles/Index`, `Edit`, `Review`, `Delete` | `/app/admin/articles`, `/new`, `/{id}/edit`, `/{id}/review`, `/{id}/delete` | ✅ |
 | `AdminEquipment/Index`, `Edit`, `Delete` | `/app/admin/equipment`, `/new`, `/{id}/edit`, `/{id}/delete` | ✅ |
 | `AdminUsers/Index`, `Details`, `New`, `ConfirmRole`, `Suspend` | `/app/admin/users`, `/{id}` (confirmations dans la fiche), `/new` | ✅ |
-| `AdminWriterApplications/Index`, `Details`, `Accept` | `/app/admin/writer-applications`, `/{id}`, `/{id}/accept` | ✅ (fiche et acceptation comparées en direct à l'étape 8 ; compteur de caractères manquant, voir problèmes connus) |
+| `AdminWriterApplications/Index`, `Details`, `Accept` | `/app/admin/writer-applications`, `/{id}`, `/{id}/accept` | ✅ (fiche et acceptation comparées en direct à l'étape 8) |
 | `AdminAudit/Index` | `/app/admin/audit` | ✅ |
 | `AdminScores/Recalculate` (POST sans interface, SuperAdmin) | — | Pas d'écran Razor : hors parité d'interface |
 
@@ -175,10 +176,11 @@ ni élément masqué avec `prefers-reduced-motion: reduce`.
 7. Les vérifications visuelles en direct ont souvent été faites avec Playwright + API simulée quand le backend lancé
    par le développeur était plus ancien que le code : revérifié sur le backend de la branche à l'étape 8,
    ce qui a révélé le 400 de la synthèse IA (corrigé, `ab427ff`).
-8. **Compteur de caractères absent des formulaires d'administration React.** Razor (`wwwroot/js/admin-validation.js`)
+8. ~~**Compteur de caractères absent des formulaires d'administration React.**~~ Corrigé (`02f6508`, composant
+   `src/forms/CharacterCount.tsx`). Razor (`wwwroot/js/admin-validation.js`)
    ajoute « {0} / {1} caractères » sous chaque champ limité des formulaires `data-st-admin-validate` : article
    (édition et revue), matériel, création de compte, refus d'une candidature. React ne l'affiche pas (clé à reprendre
-   des `.resx` : « {0} / {1} characters »). Correction d'interface à faire avec le flux impeccable (audit puis polish).
+   des `.resx` : « {0} / {1} characters »).
 9. **Synthèse IA et achat Stripe non vérifiés de bout en bout** : pas d'Ollama ni de clés Stripe de test sur ce poste.
    Les deux interfaces affichent le même message d'indisponibilité.
 10. **`node_modules` en retard** : `animejs` manquait localement (Vite répondait 500) ; `npm install` l'a ajouté.
@@ -207,13 +209,15 @@ ni élément masqué avec `prefers-reduced-motion: reduce`.
   `--seed-manual-writer-applications`, compte `test-003` rendu SuperAdmin le temps des essais puis rétabli) : voir le
   détail de l'étape 8. Données de test laissées : candidature n° 14 acceptée, un rapport et une nuit du 6 décembre pour
   `test-003`.
+- Compteur (`02f6508`) : `npm run build` et `npm run lint` OK ; backend inchangé. Vérifié en direct contre Razor sur les
+  cinq formulaires (mêmes champs et valeurs, `aria-describedby` lié). Donnée de test ajoutée : article n° 1026 soumis
+  par `test-015` (pour afficher le formulaire de revue).
 
 ## Prochaine tâche
 
 **Fin de l'étape 8**, sur le backend de la branche (méthode ci-dessus) :
 
-1. Ajouter le compteur de caractères aux formulaires d'administration React (problème connu 8), avec impeccable.
-2. Avec les clés Stripe de test (`stripe listen`) : achat depuis `/Credits` et depuis `/app/credits`, retour dans
+1. Avec les clés Stripe de test (`stripe listen`) : achat depuis `/Credits` et depuis `/app/credits`, retour dans
    l'interface qui a lancé l'achat, crédit ajouté une seule fois.
-3. Avec Ollama : synthèse IA admin dans chaque interface, aperçu et téléchargement du PDF (compté dans l'audit).
-4. Ensuite : revue de la branche avant la MR vers `developpement`.
+2. Avec Ollama : synthèse IA admin dans chaque interface, aperçu et téléchargement du PDF (compté dans l'audit).
+3. Ensuite : revue de la branche avant la MR vers `developpement`.
