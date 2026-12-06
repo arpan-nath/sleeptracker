@@ -80,7 +80,7 @@
 
     <p class="st-auth__switch">
         @Localizer["No account yet?"]
-        <a asp-page="./Register">@Localizer["Sign up for free"]</a>
+        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">@Localizer["Sign up for free"]</a>
     </p>
 </div>
 

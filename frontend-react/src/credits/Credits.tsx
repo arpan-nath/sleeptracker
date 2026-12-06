@@ -1,3 +1,4 @@
+import { appRoutes } from '../router'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { createCreditCheckout, getCredits, type CreditTransactionType, type CreditsOverview } from '../api/credits'
@@ -107,7 +108,7 @@ function CreditContent({ data }: { data: CreditsOverview }) {
   const number = (value: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(value)
   const referralsComplete = data.referralCreditsEarned >= data.referralRewardLimit
   const referralUrl = data.referralCode
-    ? `${window.location.origin}/Identity/Account/Register?referral=${encodeURIComponent(data.referralCode)}`
+    ? `${window.location.origin}/Identity/Account/Register?referral=${encodeURIComponent(data.referralCode)}&returnUrl=${encodeURIComponent(appRoutes.dashboard)}`
     : null
   const hasReferralSection = referralUrl !== null || referralsComplete
   const [pendingPackage, setPendingPackage] = useState<number | null>(null)

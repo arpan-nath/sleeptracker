@@ -101,10 +101,13 @@ public class RegisterModel(
         public string? ReferralCode { get; set; }
     }
 
+    [BindProperty(SupportsGet = true)]
+    public string? ReturnUrl { get; set; }
+
     public IActionResult OnGet(string? referral = null)
     {
         if (signInManager.IsSignedIn(User))
-            return LocalRedirect(AccountRedirect.Home(Url, User));
+            return LocalRedirect(AccountRedirect.LocalOrHome(Url, ReturnUrl, User));
         Input.ReferralCode = referral?.Length <= ReferralService.MaxCodeLength ? referral : null;
         return Page();
     }
@@ -146,7 +149,7 @@ public class RegisterModel(
         user.LastLoginAt = DateTime.UtcNow;
         var updated = await userManager.UpdateAsync(user);
         if (!updated.Succeeded) logger.LogWarning("Dernière connexion non enregistrée après inscription.");
-        return LocalRedirect(AccountRedirect.Home(Url));
+        return LocalRedirect(AccountRedirect.LocalOrHome(Url, ReturnUrl, await signInManager.CreateUserPrincipalAsync(user)));
     }
 
     private static decimal? ParseSleepHours(string? value) =>

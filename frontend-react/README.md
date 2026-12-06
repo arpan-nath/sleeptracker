@@ -10,7 +10,9 @@ Client React 19, TypeScript et Vite, avec des écrans portés depuis Razor (API 
 
 Le client comprend aussi les écrans Habitudes, Crédits, Articles et Matériel. Les écrans membres gardent leur connexion OpenID Connect ; Matériel reste public, comme l’ancienne page. Depuis Matériel, le menu donne aussi accès au tableau de bord, au suivi, aux habitudes et aux rapports; les pages membres restent protégées par la connexion. La page Rapports charge les données calculées et les rapports enregistrés depuis l’API; la génération, les calculs de scores, les courriels et les PDF restent côté serveur. La page Crédits charge le solde et l’historique depuis l’API, et le serveur crée les sessions Stripe.
 
-Les autres pages restent dans l'app Razor.
+Les interfaces Razor restaurées restent disponibles indépendamment. Les logos React restent sous `/app/`, les articles et le matériel sont publics dans React et les clics marchands passent par `/api/equipment/{id}/merchant`. L’inscription conserve un retour local vers l’interface d’origine, y compris le lien de parrainage React.
+
+La navigation n’est pas encore entièrement autonome : accueil public, confidentialité, administration, « Mes articles » et réglages du compte doivent encore recevoir leurs écrans React. Leurs liens Razor restent accessibles jusqu’à cette étape pour ne pas supprimer de fonctionnalités.
 
 ## Lancer en développement
 
@@ -41,7 +43,7 @@ La CI GitLab lance `npm ci`, `npm run lint` et `npm run build` (job `frontend_bu
 
 ## Organisation
 
-L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue passe par GET /api/equipment ; ses filtres multisélection restent dans l’adresse et les clics marchand passent par la route MVC de suivi.
+L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue passe par GET /api/equipment ; ses filtres multisélection restent dans l’adresse et les clics marchand passent par la route API de suivi.
 
 | Fichier | Rôle |
 |---|---|
@@ -63,7 +65,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 | `src/router.ts` | Navigation sans rechargement entre le tableau de bord, le suivi, les habitudes, les rapports, les crédits, les articles et Matériel ; conserve les filtres et la sélection dans l’adresse. |
 | `src/usePageStyles.ts` | Ajoute la feuille de l’écran affiché seulement, comme `@section Styles` dans Razor. |
 | `src/api/equipment.ts` | Contrat et lecture publique du catalogue via `GET /api/equipment`. |
-| `src/equipment/Equipment.tsx` | Catalogue public, filtres multisélection partageables et liens marchand suivis par MVC. |
+| `src/equipment/Equipment.tsx` | Catalogue public, filtres multisélection partageables et liens marchand suivis par API. |
 | `src/dashboard/Dashboard.tsx` | La page : en-tête et période, indicateurs, dernier score, graphiques, dernières nuits, objectifs, crédits, état vide, chargement et erreur. |
 | `src/dashboard/charts.ts` | Les trois graphiques Chart.js, portés de `wwwroot/js/pages/dashboard.js`. Couleurs lues dans les tokens, reconstruites au changement de thème. |
 | `src/dashboard/useScoreLive.ts` | Hub SignalR `/hubs/score` (jeton dans `?access_token=`) : à chaque `ScoreUpdated`, la page relit ses chiffres auprès du serveur et annonce « Score mis à jour à HH:MM ». |

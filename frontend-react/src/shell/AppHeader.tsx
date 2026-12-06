@@ -70,7 +70,7 @@ export default function AppHeader({ screen, publicMode = false }: { screen: Scre
                    href={'/Identity/Account/Login?ReturnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>
                   {t('Log in')}
                 </a>
-                <a className="btn btn-st" href="/Identity/Account/Register">{t('Sign up')}</a>
+                <a className="btn btn-st" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
               </>
             ) : <UserMenu />}
             <button ref={toggler} className="navbar-toggler st-icon-btn" type="button"

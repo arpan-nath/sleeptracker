@@ -38,8 +38,13 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
 
     // ---------- Inscription ----------
 
-    [Fact]
-    public async Task Inscription_par_la_page_offre_exactement_10_credits()
+    [Theory]
+    [InlineData(null, "/Dashboard")]
+    [InlineData("/app/articles?type=1", "/app/articles?type=1")]
+    [InlineData("/Reports", "/Reports")]
+    [InlineData("https://example.com", "/Dashboard")]
+    [InlineData("//example.com", "/Dashboard")]
+    public async Task Inscription_par_la_page_offre_exactement_10_credits(string? returnUrl, string destination)
     {
         var email = $"inscription-{Guid.NewGuid():N}@test.local";
         var client = Browser();
@@ -47,12 +52,14 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
 
         var response = await client.PostAsync("/Identity/Account/Register", Form(page, new()
         {
+            ["ReturnUrl"] = returnUrl ?? "",
             ["Input.Email"] = email, ["Input.Password"] = Password, ["Input.ConfirmPassword"] = Password,
             ["Input.DateOfBirth"] = "2000-01-01", ["Input.Timezone"] = "America/Toronto", ["Input.TargetSleepHours"] = "8",
             ["Input.Goal"] = "Dormir plus régulièrement", ["Input.AcceptSleepDataProcessing"] = "true"
         }));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(destination, response.Headers.Location!.ToString());
         await using var db = factory.NewDb();
         var userId = await db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync();
         var grant = Assert.Single(await db.CreditTransactions.Where(t => t.UserId == userId).ToListAsync());
