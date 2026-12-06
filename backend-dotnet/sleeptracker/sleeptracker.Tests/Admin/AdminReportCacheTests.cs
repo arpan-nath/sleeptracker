@@ -13,6 +13,17 @@ public sealed class AdminReportCacheTests
         new("Bilan",[],"Limites"),new(2026,12,5,12,0,0,DateTimeKind.Utc),StatisticsPeriod.Week);
 
     [Fact]
+    public void Isole_le_mode_et_les_dates_de_reference()
+    {
+        using var cache = new AdminReportCache(new Clock());
+        var report = Report with { Data = Report.Data with { ComparisonMode = StatisticsComparisonMode.Custom } };
+        cache.Save("alice", "fr", ["SuperAdmin"], report);
+        Assert.Null(cache.Read("alice", "fr", ["SuperAdmin"], comparisonMode: StatisticsComparisonMode.None));
+        Assert.Null(cache.Read("alice", "fr", ["SuperAdmin"], comparisonMode: StatisticsComparisonMode.Custom, referenceFrom: new(2026,10,3), referenceTo: report.Data.PreviousTo));
+        Assert.Same(report, cache.Read("alice", "fr", ["SuperAdmin"], comparisonMode: StatisticsComparisonMode.Custom, referenceFrom: report.Data.PreviousFrom, referenceTo: report.Data.PreviousTo));
+    }
+
+    [Fact]
     public void Revue_du_jour_expire_a_minuit_utc()
     {
         var clock = new Clock { Now = new(2026,12,5,23,55,0,TimeSpan.Zero) };

@@ -27,6 +27,41 @@ public sealed class AdminStatisticsTests : IDisposable
     }
 
     [Fact]
+    public async Task Comparaison_personnalisee_utilise_les_dates_choisies_et_les_moyennes()
+    {
+        db.Users.AddRange(
+            new AppUser { Id = "first", UserName = "first", CreatedAt = new(2026,11,2) },
+            new AppUser { Id = "second", UserName = "second", CreatedAt = new(2026,11,3) },
+            new AppUser { Id = "reference", UserName = "reference", CreatedAt = new(2026,11,20) });
+        await db.SaveChangesAsync();
+        var result = await service.GetAsync(new(2026,11,1),new(2026,11,4),StatisticsPeriod.Day,default,
+            StatisticsComparisonMode.Custom,new(2026,11,20),new(2026,11,21));
+        Assert.Equal(new DateOnly(2026,11,20), result.Comparison!.PreviousFrom);
+        var row = result.Comparison.Metrics.Single(m => m.Label == "Registered accounts");
+        Assert.Equal(2,row.Current); Assert.Equal(1,row.Previous);
+        Assert.Equal(0.5m,row.CurrentDailyAverage); Assert.Equal(0.5m,row.PreviousDailyAverage);
+        Assert.Equal(0m,row.DailyAverageDifference); Assert.Null(row.Difference); Assert.Null(row.PercentChange);
+        Assert.Null(result.Comparison.Metrics.Single(m => m.Label == "Active accounts").CurrentDailyAverage);
+        var none = await service.GetAsync(new(2026,11,1),new(2026,11,4),StatisticsPeriod.Day,default,StatisticsComparisonMode.None);
+        Assert.Null(none.Comparison);
+        Assert.Equal(2,none.ObservedMetrics!.Single(m => m.Label == "Registered accounts").Current);
+        Assert.All(none.ObservedMetrics!, m => { Assert.Null(m.Previous); Assert.Null(m.Difference); });
+    }
+
+    [Fact]
+    public async Task Reference_invalide_refusee_seulement_en_mode_personnalise()
+    {
+        Assert.Equal("referenceFrom", service.ValidateComparison(new(2026,11,1),new(2026,11,4),StatisticsPeriod.Day,StatisticsComparisonMode.Custom,null,null)!.Value.Field);
+        Assert.Equal("referenceTo", service.ValidateComparison(new(2026,11,1),new(2026,11,4),StatisticsPeriod.Day,StatisticsComparisonMode.Custom,new(2026,11,2),new(2026,11,1))!.Value.Field);
+        await Assert.ThrowsAsync<ArgumentException>(() => service.GetAsync(new(2026,11,1),new(2026,11,4),StatisticsPeriod.Day,default,
+            StatisticsComparisonMode.Custom,new(2026,11,1),new(2026,12,1)));
+        var partial = await service.GetAsync(new(2026,11,1),new(2026,11,4),StatisticsPeriod.Day,default,
+            StatisticsComparisonMode.Custom,new(2026,11,29),new(2026,11,30));
+        Assert.All(partial.Comparison!.Metrics, m => Assert.Null(m.DailyAverageDifference));
+        Assert.Null(service.ValidateComparison(new(2026,11,1),new(2026,11,4),StatisticsPeriod.Day,StatisticsComparisonMode.None,null,null));
+    }
+
+    [Fact]
     public async Task Agregats_respectent_bornes_UTC_rapports_termines_et_comptes_distincts()
     {
         var day = new DateTime(2026, 11, 29, 0, 0, 0, DateTimeKind.Utc);

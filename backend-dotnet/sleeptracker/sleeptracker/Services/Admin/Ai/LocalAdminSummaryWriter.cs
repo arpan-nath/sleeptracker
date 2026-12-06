@@ -1,4 +1,5 @@
 using System.Globalization;
+using sleeptracker.DTOs.Admin;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -58,6 +59,7 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
                 Credits are units, NOT money or revenue. Views and clicks are NOT unique visitors, purchases or conversions.
                 Describe current queues and observed activity even when comparison is unavailable.
                 Do not repeat dates or years: the application displays them. Do not number paragraphs.
+                The reference period may be freely selected and may overlap the analyzed period. Never assume it came before.
                 Use only supplied numbers, without thousands separators. Do not compute any number yourself.
                 Review pending queues when present; do not suggest accepting or rejecting specific people.
                 Finish with a substantive report in {OllamaJsonChat.Language()}, including every authorized section.
@@ -83,9 +85,15 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
             var observed = m.Current is { } current
                 ? $"Observed total during the selected period: {m.Label} = {current}."
                 : $"{m.Label}: selected period total unavailable.";
+            if (input.ComparisonMode == StatisticsComparisonMode.None)
+                return observed + " Comparison disabled by the administrator. Do not compare periods.";
+            if (m.CurrentDays != m.PreviousDays)
+                return observed + (m.CurrentDailyAverage is { } currentAverage && m.PreviousDailyAverage is { } referenceAverage
+                    ? $" Periods have different durations. Compare ONLY daily averages: selected = {currentAverage.ToString(CultureInfo.InvariantCulture)}; reference = {referenceAverage.ToString(CultureInfo.InvariantCulture)}; backend-calculated daily average difference = {m.DailyAverageDifference!.Value.ToString(CultureInfo.InvariantCulture)}. No total comparison is permitted."
+                    : " Periods have different durations. Daily comparison unavailable; distinct active accounts must not be divided by days. No claim about evolution is supported.");
             if (m.Difference is not { } difference)
                 return observed + " Comparison unavailable. No claim about evolution is supported.";
-            return observed + $" Both periods are complete. Previous period total = {m.Previous}; backend-calculated difference = {difference}."
+            return observed + $" Both periods are complete. Reference period total = {m.Previous}; backend-calculated difference = {difference}."
                 + (m.PercentChange is { } percentage ? $" Backend-calculated percentage = {percentage.ToString(CultureInfo.InvariantCulture)}%." : " Percentage unavailable.");
         })
     });
@@ -113,6 +121,7 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
                 ? new decimal?[] { m.Current, m.Previous, m.Difference, m.PercentChange }
                 : new decimal?[] { m.Current })
             .Where(v => v.HasValue).Select(v => Math.Abs(v!.Value))
+            .Concat(input.Metrics.Where(m => m.CurrentDays != m.PreviousDays && m.CurrentComplete && m.PreviousComplete).SelectMany(m => new decimal?[] { m.CurrentDailyAverage, m.PreviousDailyAverage, m.DailyAverageDifference }).Where(v => v.HasValue).Select(v => Math.Abs(v!.Value)))
             .Concat((input.Sections ?? []).SelectMany(s=>s.CurrentState).Select(m=>(decimal)m.Value))
             .Concat((input.Today?.Items ?? []).SelectMany(i => i.OldestPendingDays is { } days ? new decimal[] { i.Count, days } : new decimal[] { i.Count })).ToHashSet();
         var dates = new[] { input.From, input.To, input.PreviousFrom, input.PreviousTo }

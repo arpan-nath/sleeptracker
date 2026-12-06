@@ -11,8 +11,19 @@ namespace sleeptracker.Controllers;
 [Authorize(Policy = AdminAccess.Policy)]
 public sealed class AdminController(IAdminOverviewService overview, AdminStatisticsService statistics, sleeptracker.Services.Admin.Ai.AdminSummaryService summary) : Controller
 {
-    public async Task<IActionResult> Index(CancellationToken cancellationToken, DateOnly? from = null, DateOnly? to = null, StatisticsPeriod period = StatisticsPeriod.Day)
+    public async Task<IActionResult> Index(CancellationToken cancellationToken, DateOnly? from = null, DateOnly? to = null, StatisticsPeriod period = StatisticsPeriod.Day, StatisticsComparisonMode comparisonMode = StatisticsComparisonMode.Previous, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
     {
+        if (comparisonMode == StatisticsComparisonMode.Custom)
+        {
+            AddDateError(nameof(referenceFrom), referenceFrom, "Choose the reference period start date.");
+            AddDateError(nameof(referenceTo), referenceTo, "Choose the reference period end date.");
+        }
+        else { ModelState.Remove(nameof(referenceFrom)); ModelState.Remove(nameof(referenceTo)); }
+        if (ModelState.GetFieldValidationState(nameof(comparisonMode)) == ModelValidationState.Invalid)
+        {
+            ModelState.Remove(nameof(comparisonMode));
+            ModelState.AddModelError(nameof(comparisonMode), "Choose a valid comparison mode.");
+        }
         AddDateError(nameof(from), from, "Enter a valid start date.");
         AddDateError(nameof(to), to, "Enter a valid end date.");
         if (ModelState.GetFieldValidationState(nameof(period)) == ModelValidationState.Invalid)
@@ -20,7 +31,7 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
             ModelState.Remove(nameof(period));
             ModelState.AddModelError(nameof(period), "Choose a valid grouping.");
         }
-        if (ModelState.IsValid && statistics.ValidateSelection(from, to, period) is { } error)
+        if (ModelState.IsValid && statistics.ValidateComparison(from, to, period, comparisonMode, referenceFrom, referenceTo) is { } error)
             ModelState.AddModelError(error.Field, error.Message);
 
         var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -28,24 +39,24 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
         var model = await overview.GetAsync(actorId, cancellationToken);
         if (ModelState.IsValid)
         {
-            var results = await statistics.GetAsync(actorId, from, to, period, cancellationToken);
-            return View(model with { Statistics = new(results.From, results.To, results.Period, results) });
+            var results = await statistics.GetAsync(actorId, from, to, period, cancellationToken, comparisonMode, referenceFrom, referenceTo);
+            return View(model with { Statistics = new(results.From, results.To, results.Period, results, comparisonMode, results.Comparison?.PreviousFrom, results.Comparison?.PreviousTo) });
         }
 
         Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
         StatisticsPeriod? selected = ModelState.GetFieldValidationState(nameof(period)) == ModelValidationState.Invalid ? null : period;
-        return View(model with { Statistics = new(from, to, selected, null) });
+        return View(model with { Statistics = new(from, to, selected, null, comparisonMode, referenceFrom, referenceTo) });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("admin-summary")]
-    public async Task<IActionResult> Summary(DateOnly? from, DateOnly? to, StatisticsPeriod period, CancellationToken ct)
+    public async Task<IActionResult> Summary(DateOnly? from, DateOnly? to, StatisticsPeriod period, CancellationToken ct, StatisticsComparisonMode comparisonMode = StatisticsComparisonMode.Previous, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
     {
-        if (!ModelState.IsValid || from is null || to is null || statistics.ValidateSelection(from, to, period) is not null)
+        if (!ModelState.IsValid || from is null || to is null || statistics.ValidateComparison(from, to, period, comparisonMode, referenceFrom, referenceTo) is not null)
             return UnprocessableEntity(new { error = "invalid_selection" });
         var actor = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(actor)) return Forbid();
-        try { return Json(await summary.GenerateAsync(actor, from.Value, to.Value, period, ct)); }
+        try { return Json(await summary.GenerateAsync(actor, from.Value, to.Value, period, ct, comparisonMode, referenceFrom, referenceTo)); }
         catch (UnauthorizedAccessException) { return StatusCode(403); }
         catch (ArgumentException) { return UnprocessableEntity(new { error = "invalid_selection" }); }
         catch (TimeoutException) { return StatusCode(504, new { error = "timeout" }); }
@@ -53,14 +64,14 @@ public sealed class AdminController(IAdminOverviewService overview, AdminStatist
     }
 
     [HttpGet]
-    public async Task<IActionResult> LatestSummary(DateOnly? from, DateOnly? to, StatisticsPeriod? period, CancellationToken ct)
+    public async Task<IActionResult> LatestSummary(DateOnly? from, DateOnly? to, StatisticsPeriod? period, CancellationToken ct, StatisticsComparisonMode? comparisonMode = null, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
     {
-        if (!ModelState.IsValid || (period.HasValue && !Enum.IsDefined(period.Value))) return BadRequest();
+        if (!ModelState.IsValid || (period.HasValue && !Enum.IsDefined(period.Value)) || (comparisonMode.HasValue && !Enum.IsDefined(comparisonMode.Value))) return BadRequest();
         var actor = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(actor)) return Forbid();
         try
         {
-            var report = await summary.LatestAsync(actor,from,to,period,ct);
+            var report = await summary.LatestAsync(actor,from,to,period,ct,comparisonMode,referenceFrom,referenceTo);
             return report is null ? NoContent() : Json(report);
         }
         catch (UnauthorizedAccessException) { return StatusCode(403); }

@@ -19,7 +19,7 @@ public sealed record AdminTodayItem(string Key, long Count, int? OldestPendingDa
 public sealed record AdminTodayReview(DateOnly Date, IReadOnlyList<AdminTodayItem> Items);
 // Contrat sortant fermé : aucun identifiant, courriel, titre ou contenu libre de journal.
 public sealed record AdminSummaryInput(DateOnly From, DateOnly To, DateOnly PreviousFrom, DateOnly PreviousTo,
-    IReadOnlyList<AdminMetricComparison> Metrics, IReadOnlyList<AdminSectionFacts>? Sections = null, AdminTodayReview? Today = null);
+    IReadOnlyList<AdminMetricComparison> Metrics, IReadOnlyList<AdminSectionFacts>? Sections = null, AdminTodayReview? Today = null, StatisticsComparisonMode ComparisonMode = StatisticsComparisonMode.Previous);
 public sealed record AdminReportSection(string Key, string Assessment, string Attention);
 public sealed record AdminReportNarrative(string Overview, IReadOnlyList<AdminReportSection> Sections, string Limitations, string? TodaySummary = null);
 public sealed record AdminSummaryResult(AdminSummaryInput Data, AdminReportNarrative Report, DateTime GeneratedAt, StatisticsPeriod Period = StatisticsPeriod.Day);
@@ -32,19 +32,19 @@ public sealed class AdminSummaryService(AdminStatisticsService statistics, Appli
     IAdminSummaryWriter writer, TimeProvider time, IAdminOverviewService overview, AdminReportCache cache)
 {
     public async Task<AdminSummaryResult?> LatestAsync(string actorId, DateOnly? from, DateOnly? to,
-        StatisticsPeriod? period, CancellationToken ct)
+        StatisticsPeriod? period, CancellationToken ct, StatisticsComparisonMode? comparisonMode = null, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
     {
         await AdminStatisticsAccess.ForAsync(db,actorId,ct);
         var roles = await AdminAuditService.RolesAsync(db,actorId,ct);
-        return cache.Read(actorId,System.Globalization.CultureInfo.CurrentUICulture.Name,roles,from,to,period);
+        return cache.Read(actorId,System.Globalization.CultureInfo.CurrentUICulture.Name,roles,from,to,period,comparisonMode,referenceFrom,referenceTo);
     }
 
     public async Task<AdminSummaryResult> GenerateAsync(string actorId, DateOnly from, DateOnly to,
-        StatisticsPeriod period, CancellationToken ct = default)
+        StatisticsPeriod period, CancellationToken ct = default, StatisticsComparisonMode comparisonMode = StatisticsComparisonMode.Previous, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
     {
         var roles = await AdminAuditService.RolesAsync(db, actorId, ct);
-        var result = await statistics.GetAsync(actorId, from, to, period, ct);
-        if (result.Comparison is not { } comparison) throw new ArgumentException("Comparison unavailable.");
+        var result = await statistics.GetAsync(actorId, from, to, period, ct, comparisonMode, referenceFrom, referenceTo);
+        var comparison = result.Comparison;
         var totals = await overview.GetAsync(actorId, ct);
         var sections = new List<AdminSectionFacts>();
         void Add(string key, params (string Label, long? Value)[] values)
@@ -86,8 +86,8 @@ public sealed class AdminSummaryService(AdminStatisticsService statistics, Appli
             }
         }
         // Ordre de lecture déterministe : files en attente, puis événements récents. Aucun niveau d'urgence inféré.
-        var input = new AdminSummaryInput(result.From,result.To,comparison.PreviousFrom,comparison.PreviousTo,comparison.Metrics,sections,
-            new(today, items));
+        var input = new AdminSummaryInput(result.From,result.To,comparison?.PreviousFrom ?? result.From,comparison?.PreviousTo ?? result.To,result.ObservedMetrics ?? [],sections,
+            new(today, items),result.ComparisonMode);
         var report = await writer.WriteAsync(input,ct);
         // Une modification des rôles pendant l'appel long invalide tout le rapport, y compris le catalogue.
         var currentAccess = await AdminStatisticsAccess.ForAsync(db,actorId,ct);

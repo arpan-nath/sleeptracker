@@ -38,6 +38,22 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         }
     }
     [Fact]
+    public async Task Mode_sans_comparaison_conserve_les_observations_sans_reference_ia()
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var scope = factory.Services.CreateScope();
+        var writer = new Writer();
+        var service = new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(), writer, TimeProvider.System,
+            scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(), scope.ServiceProvider.GetRequiredService<AdminReportCache>());
+        var result = await service.GenerateAsync(actor.Id,new(2026,1,1),new(2026,1,31),StatisticsPeriod.Day,comparisonMode:StatisticsComparisonMode.None);
+        Assert.Equal(StatisticsComparisonMode.None, result.Data.ComparisonMode);
+        Assert.NotEmpty(result.Data.Metrics);
+        Assert.All(result.Data.Metrics, m => Assert.Null(m.Previous));
+        Assert.Contains("Comparison disabled", JsonSerializer.Serialize(LocalAdminSummaryWriter.Evidence(result.Data)));
+    }
+
+    [Fact]
     public void Synthese_du_jour_exige_les_chiffres_fournis_et_accepte_sa_date()
     {
         var today = new AdminTodayReview(new(2026,12,5), [new("applications",24,12)]);

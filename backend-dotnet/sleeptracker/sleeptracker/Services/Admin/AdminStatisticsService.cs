@@ -17,6 +17,19 @@ public sealed class AdminStatisticsService(ApplicationDbContext db, TimeProvider
         return ValidateSelection(from ?? DefaultStart(end), end, period, today);
     }
 
+    public (string Field, string Message)? ValidateComparison(DateOnly? from, DateOnly? to, StatisticsPeriod period,
+        StatisticsComparisonMode mode, DateOnly? referenceFrom, DateOnly? referenceTo)
+    {
+        if (ValidateSelection(from, to, period) is { } selection) return selection;
+        if (!Enum.IsDefined(mode)) return ("comparisonMode", "Choose a valid comparison mode.");
+        if (mode != StatisticsComparisonMode.Custom) return null;
+        if (referenceFrom is null) return ("referenceFrom", "Choose the reference period start date.");
+        if (referenceTo is null) return ("referenceTo", "Choose the reference period end date.");
+        if (ValidateSelection(referenceFrom.Value, referenceTo.Value, StatisticsPeriod.Year, Today) is { } error)
+            return (error.Field == "from" ? "referenceFrom" : "referenceTo", error.Message);
+        return null;
+    }
+
     private static (string Field, string Message)? ValidateSelection(DateOnly start, DateOnly end, StatisticsPeriod period, DateOnly today)
     {
         if (!Enum.IsDefined(period)) return ("period", "Choose a valid grouping.");
@@ -29,18 +42,18 @@ public sealed class AdminStatisticsService(ApplicationDbContext db, TimeProvider
         return null;
     }
 
-    public async Task<AdminStatisticsDto> GetAsync(string actorId, DateOnly? from, DateOnly? to, StatisticsPeriod period, CancellationToken ct)
-        => await GetCoreAsync(from, to, period, await AdminStatisticsAccess.ForAsync(db, actorId, ct), ct);
+    public async Task<AdminStatisticsDto> GetAsync(string actorId, DateOnly? from, DateOnly? to, StatisticsPeriod period, CancellationToken ct, StatisticsComparisonMode comparisonMode = StatisticsComparisonMode.Previous, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
+        => await GetCoreAsync(from, to, period, await AdminStatisticsAccess.ForAsync(db, actorId, ct), ct, comparisonMode, referenceFrom, referenceTo);
 
-    internal Task<AdminStatisticsDto> GetAsync(DateOnly? from, DateOnly? to, StatisticsPeriod period, CancellationToken ct)
-        => GetCoreAsync(from, to, period, AdminStatisticsAccess.All, ct);
+    internal Task<AdminStatisticsDto> GetAsync(DateOnly? from, DateOnly? to, StatisticsPeriod period, CancellationToken ct, StatisticsComparisonMode comparisonMode = StatisticsComparisonMode.Previous, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
+        => GetCoreAsync(from, to, period, AdminStatisticsAccess.All, ct, comparisonMode, referenceFrom, referenceTo);
 
-    private async Task<AdminStatisticsDto> GetCoreAsync(DateOnly? from, DateOnly? to, StatisticsPeriod period, AdminStatisticsAccess access, CancellationToken ct)
+    private async Task<AdminStatisticsDto> GetCoreAsync(DateOnly? from, DateOnly? to, StatisticsPeriod period, AdminStatisticsAccess access, CancellationToken ct, StatisticsComparisonMode comparisonMode = StatisticsComparisonMode.Previous, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
     {
         var today = Today;
         var end = to ?? today;
         var start = from ?? DefaultStart(end);
-        if (ValidateSelection(start, end, period, today) is { } error)
+        if (ValidateComparison(start, end, period, comparisonMode, referenceFrom, referenceTo) is { } error)
             throw new ArgumentException(error.Message, error.Field);
         var first = start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var after = end.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
@@ -67,33 +80,34 @@ public sealed class AdminStatisticsService(ApplicationDbContext db, TimeProvider
             access.Accounts ? activity.Where(v => Bucket(v.Date, period) == d).Select(v => v.UserId).Distinct().LongCount() : null,
             access.Articles ? visits.Where(v => Bucket(v.Date, period) == d).Sum(v => v.Views) : null,
             started.HasValue && end >= DateOnly.FromDateTime(started.Value) && Bucket(DateOnly.FromDateTime(started.Value), period) <= d)).ToList();
-        var comparison = await CompareAsync(start, end, access, started, today, ct);
+        var comparison = await CompareAsync(start, end, access, started, today, ct, comparisonMode, referenceFrom, referenceTo);
         return new(start, end, period, started, points, access.Accounts ? activity.Select(a => a.UserId).Distinct().LongCount() : null,
-            articleTotals.Select(a => new AdminArticleViews(a.Id, titles.GetValueOrDefault(a.Id), a.Views)).ToList(), access, comparison);
+            articleTotals.Select(a => new AdminArticleViews(a.Id, titles.GetValueOrDefault(a.Id), a.Views)).ToList(), access, comparisonMode == StatisticsComparisonMode.None ? null : comparison, comparisonMode, comparison?.Metrics);
     }
 
     private async Task<AdminPeriodComparison?> CompareAsync(DateOnly start, DateOnly end, AdminStatisticsAccess access,
-        DateTime? collectionStarted, DateOnly today, CancellationToken ct)
+        DateTime? collectionStarted, DateOnly today, CancellationToken ct, StatisticsComparisonMode mode, DateOnly? referenceFrom, DateOnly? referenceTo)
     {
         var days = end.DayNumber - start.DayNumber + 1;
         // Ne pas tronquer silencieusement la période précédente à la limite du calendrier.
-        if (start.DayNumber < days) return null;
-        var previousStart = start.AddDays(-days);
-        var previousEnd = start.AddDays(-1);
+        if (mode == StatisticsComparisonMode.Previous && start.DayNumber < days) return null;
+        var previousStart = mode == StatisticsComparisonMode.Custom ? referenceFrom!.Value : mode == StatisticsComparisonMode.None ? start : start.AddDays(-days);
+        var previousEnd = mode == StatisticsComparisonMode.Custom ? referenceTo!.Value : mode == StatisticsComparisonMode.None ? end : start.AddDays(-1);
+        var referenceDays = previousEnd.DayNumber - previousStart.DayNumber + 1;
         var current = await TotalsAsync(start, end, access, ct);
-        var previous = await TotalsAsync(previousStart, previousEnd, access, ct);
+        var previous = mode == StatisticsComparisonMode.None ? new AdminStatisticsPoint(start,null,null,null,null,null,false) : await TotalsAsync(previousStart, previousEnd, access, ct);
         var currentClosed = end < today;
-        var previousClosed = previousEnd < today;
+        var previousClosed = mode != StatisticsComparisonMode.None && previousEnd < today;
         bool CollectedFrom(DateOnly date) => collectionStarted.HasValue && collectionStarted.Value <= date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         bool HasCollection(DateOnly date) => collectionStarted.HasValue && DateOnly.FromDateTime(collectionStarted.Value) <= date;
         var rows = new List<AdminMetricComparison>();
-        if (access.Accounts) rows.Add(new("Registered accounts", current.Registrations, previous.Registrations, currentClosed, previousClosed));
-        if (access.Reports) rows.Add(new("Completed reports", current.Reports, previous.Reports, currentClosed, previousClosed));
-        if (access.Credits) rows.Add(new("Credits sold", current.Credits, previous.Credits, currentClosed, previousClosed));
+        if (access.Accounts) rows.Add(new("Registered accounts", current.Registrations, previous.Registrations, currentClosed, previousClosed, days, referenceDays));
+        if (access.Reports) rows.Add(new("Completed reports", current.Reports, previous.Reports, currentClosed, previousClosed, days, referenceDays));
+        if (access.Credits) rows.Add(new("Credits sold", current.Credits, previous.Credits, currentClosed, previousClosed, days, referenceDays));
         if (access.Accounts) rows.Add(new("Active accounts", HasCollection(end) ? current.ActiveAccounts : null,
-            HasCollection(previousEnd) ? previous.ActiveAccounts : null, currentClosed && CollectedFrom(start), previousClosed && CollectedFrom(previousStart)));
+            HasCollection(previousEnd) ? previous.ActiveAccounts : null, currentClosed && CollectedFrom(start), previousClosed && CollectedFrom(previousStart), days, referenceDays, false));
         if (access.Articles) rows.Add(new("Article views", HasCollection(end) ? current.ArticleViews : null,
-            HasCollection(previousEnd) ? previous.ArticleViews : null, currentClosed && CollectedFrom(start), previousClosed && CollectedFrom(previousStart)));
+            HasCollection(previousEnd) ? previous.ArticleViews : null, currentClosed && CollectedFrom(start), previousClosed && CollectedFrom(previousStart), days, referenceDays));
         return new(previousStart, previousEnd, rows);
     }
 
