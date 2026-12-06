@@ -276,3 +276,10 @@ aucun fetch, changement de branche ou push effectué pendant cette réanalyse.
 Corriger et tester d’abord l’indépendance des langues API et l’invalidation de la synthèse au changement de langue,
 avec un commit par morceau ; ensuite terminer les essais réels Ollama/Stripe et la revue des points fonctionnels
 restants. Cette réanalyse modifie seulement la documentation, pas les interfaces ni les services.
+
+## Correctif suivant — langue des appels API React
+
+Les appels authentifiés JSON et binaires imposent désormais `credentials: omit` : le JWT est conservé, le cookie
+Razor ne peut plus remplacer `Accept-Language`. Les écritures suivent la même règle ; Identity/OIDC reste inchangé.
+Tests exécutables avec `node --test frontend-react/tests/apiFetch.test.mjs` : 2 réussis (JSON, POST, PDF,
+langue explicite et erreurs par champ). Build et lint React réussis ; avertissements de build inchangés.

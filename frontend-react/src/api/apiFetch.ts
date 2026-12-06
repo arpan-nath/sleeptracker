@@ -3,7 +3,7 @@
 // (« Authorization: Bearer ») et la reconnexion avec setUnauthorizedHandler. publicApiFetch est réservé aux lectures
 // publiques, sans jeton ni cookie.
 
-/** Fournit le jeton d'accès courant, ou null sans jeton (session par cookie). */
+/** Fournit le jeton d'accès courant, ou null sans jeton. */
 export type AccessTokenProvider = () => Promise<string | null> | string | null
 
 let accessTokenProvider: AccessTokenProvider = () => null
@@ -76,7 +76,7 @@ async function authorizedFetch(path: string, init: RequestInit, accept: string):
   const headers = new Headers(init.headers)
   headers.set('Accept', accept)
   // Langue des messages d'erreur de l'API : celle du client (posée sur <html lang> par I18nProvider).
-  // Le cookie de culture de l'app Razor, s'il existe, reste prioritaire côté serveur.
+  // Aucun cookie Razor n’est transmis : les deux interfaces gardent leur langue.
   if (!headers.has('Accept-Language') && document.documentElement.lang) {
     headers.set('Accept-Language', document.documentElement.lang)
   }
@@ -86,8 +86,8 @@ async function authorizedFetch(path: string, init: RequestInit, accept: string):
   const token = await getAccessToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  // Les lectures explicitement sans cookies gardent uniquement le JWT (langue React indépendante de Razor).
-  const response = await fetch(path, { ...init, headers, credentials: init.credentials ?? 'same-origin' })
+  // Les API utilisent uniquement le JWT, y compris pour les écritures et les PDF.
+  const response = await fetch(path, { ...init, headers, credentials: 'omit' })
 
   if (response.status === 401) {
     void unauthorizedHandler()
