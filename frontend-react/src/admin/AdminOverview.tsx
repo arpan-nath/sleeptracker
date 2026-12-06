@@ -19,7 +19,7 @@ const quickLinks = {
   articles: appRoutes.adminArticles + '?state=Submitted',
   applications: '/AdminWriterApplications?status=Pending',
   equipment: appRoutes.adminEquipment,
-  audit: '/AdminAudit',
+  audit: appRoutes.adminAudit,
 }
 
 export default function AdminOverview() {
@@ -103,7 +103,7 @@ export default function AdminOverview() {
         <section className="st-admin__section-block" aria-labelledby="admin-recent-audit-heading">
           <div className="st-admin__section-head">
             <h2 id="admin-recent-audit-heading" className="st-admin__h2">{t('Recent audit activity')}</h2>
-            <a className="btn btn-st-ghost" href={quickLinks.audit}>{t('View full audit log')}</a>
+            <a className="btn btn-st-ghost" href={quickLinks.audit} onClick={e => followLink(e, quickLinks.audit)}>{t('View full audit log')}</a>
           </div>
           <div className="st-admin__card">
             {overview.recentAudit.length === 0

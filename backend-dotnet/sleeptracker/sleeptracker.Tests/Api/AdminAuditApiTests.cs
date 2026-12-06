@@ -89,4 +89,17 @@ public sealed class AdminAuditApiTests(ApiFactory factory) : IClassFixture<ApiFa
         using var api = factory.ClientFor(actor.Id);
         Assert.Equal(HttpStatusCode.BadRequest, (await api.GetAsync(Url + query)).StatusCode);
     }
+    [Theory]
+    [InlineData("fr", "Suppression")]
+    [InlineData("en", "Deletion")]
+    [InlineData("es", "Eliminación")]
+    public async Task Libelles_des_options_dans_la_langue_du_client(string language, string deletion)
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var api = factory.ClientFor(actor.Id, language);
+        var options = await Json(await api.GetAsync(Url + "/options"));
+        var option = options.GetProperty("eventTypes").EnumerateArray().Single(e => e.GetProperty("value").GetString() == "deletion");
+        Assert.Equal(deletion, option.GetProperty("label").GetString());
+    }
+
 }

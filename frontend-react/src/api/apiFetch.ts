@@ -86,7 +86,8 @@ async function authorizedFetch(path: string, init: RequestInit, accept: string):
   const token = await getAccessToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  const response = await fetch(path, { ...init, headers, credentials: 'same-origin' })
+  // Les lectures explicitement sans cookies gardent uniquement le JWT (langue React indépendante de Razor).
+  const response = await fetch(path, { ...init, headers, credentials: init.credentials ?? 'same-origin' })
 
   if (response.status === 401) {
     void unauthorizedHandler()

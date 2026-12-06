@@ -28,7 +28,7 @@ const sections: Section[] = [
     icon: svg(<><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3" /></>) },
   { key: 'applications', href: '/AdminWriterApplications', label: 'Writer applications', visible: (s) => s.writerApplications,
     icon: svg(<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>) },
-  { key: 'audit', href: '/AdminAudit', label: 'Audit log', visible: (s) => s.audit,
+  { key: 'audit', href: appRoutes.adminAudit, screens: ['adminAudit'], label: 'Audit log', visible: (s) => s.audit,
     icon: svg(<><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></>) },
 ]
 

@@ -98,7 +98,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 Les filtres se mettent à jour automatiquement. Les réponses périmées sont ignorées, les erreurs de dates apparaissent sous les champs et les graphiques ont un tableau accessible. Les textes FR/EN/ES et les feuilles `admin.css` / `admin-audit.css` sont repris de Razor. Les composants Chart.js libèrent leurs observateurs et graphiques au démontage.
 
-Restent à porter : candidatures, journal complet et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
+Restent à porter : candidatures et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
 
 Validation de ce morceau : build et lint React, tests d’intégration des API/statistiques. Le parcours anonyme a été vérifié jusqu’à Identity ; le contrôle visuel connecté (375/1280 px, clair/sombre) reste à effectuer avec une session administrative.
 
@@ -131,4 +131,14 @@ Validation : 44 tests ciblés matériel réussis, build/lint React. La vérifica
 
 Les API `/api/admin/users` réutilisent les services de gestion/création existants. Elles relisent les permissions, protègent contre l’auto-suspension et le retrait de son propre rôle SuperAdmin, et exigent une confirmation protégée de 15 minutes pour ses propres changements de rôles ou l’attribution de rôles privilégiés. La confirmation est liée à l’acteur, au compte, à l’action et à la version du compte. Aucun jeton de confirmation ni mot de passe n’est conservé dans le stockage du navigateur. Après un changement de ses propres rôles, React reprend l’authentification pour obtenir un JWT à jour.
 
-Validation : 56 tests ciblés utilisateurs/création, build et lint React. Le journal complet et son lien « Tout voir » depuis une fiche seront raccordés lors du portage de l’audit. La vérification visuelle authentifiée (clair/sombre, 375/1280 px, clavier) reste à faire ; aucune session admin n’était disponible dans le navigateur de test. Redémarrer le backend avant les essais pour charger les nouvelles API.
+Validation : 56 tests ciblés utilisateurs/création, build et lint React. Le lien « Tout voir » ouvre maintenant le journal complet React, filtré par courriel. La vérification visuelle authentifiée (clair/sombre, 375/1280 px, clavier) reste à faire ; aucune session admin n’était disponible dans le navigateur de test. Redémarrer le backend avant les essais pour charger les nouvelles API.
+
+### Journal d’audit complet dans React (#86)
+
+`/app/admin/audit` reprend le journal Razor : recherche par courriel sur bouton ; filtres immédiats de rôle actuel (acteur ou compte touché), catégorie, type d’événement, action et dates UTC inclusives ; pagination de 20 événements. Les filtres sont conservés dans l’URL, y compris après un passage dans une fiche utilisateur. « Effacer les filtres » garde sa place, même désactivé.
+
+Le tableau partagé affiche une colonne « Type d’événement » avec les couleurs et libellés de Razor. Les couleurs décrivent l’impact d’une action, pas un incident de sécurité. Les entrées sont localisées par `AdminAuditFormatter` ; aucun calcul de portée ou de classement n’est dupliqué dans React. Les comptes supprimés et événements sans auteur conservent leur présentation existante.
+
+`GET /api/admin/audit` et `GET /api/admin/audit/options` exigent le JWT et les rôles d’audit relus en base. AdminUtilisateur reste limité à UserManagement ; SuperAdmin et GestionnaireAdministrateur peuvent consulter toutes les catégories. Les dates invalides ou inversées renvoient des erreurs par champ. Les filtres inconnus sont refusés. Les lectures React transmettent explicitement FR/EN/ES et omettent les cookies pour que la langue du journal reste indépendante du cookie Razor.
+
+Validation : tests ciblés API/service/HTTP d’audit, build et lint React. Le rendu authentifié en clair/sombre à 375/1280 px et la navigation clavier restent à vérifier avec un compte administratif. Aucun changement de design, de modèle de données ni de service métier ; aucun accès au journal ajouté aux autres rôles. Redémarrer le backend avant de tester les nouveaux endpoints.

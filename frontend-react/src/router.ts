@@ -37,6 +37,7 @@ export const appRoutes = {
   editWriterArticle: (id: number) => `${base}writer/articles/${id}/edit`,
   // Administration (issue #86) : espace séparé, ouvert selon les rôles relus par le serveur
   admin: `${base}admin`,
+  adminAudit: `${base}admin/audit`,
   adminUsers: `${base}admin/users`,
   newAdminUser: `${base}admin/users/new`,
   adminUser: (id: string) => `${base}admin/users/${encodeURIComponent(id)}`,
@@ -61,7 +62,7 @@ function equipmentUrl(categoryIds: number[] = []): string {
 export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | AdminScreen
 
 /** Écrans de l'administration : en-tête, menu et pied de page de l'espace administratif. */
-export type AdminScreen = 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete'
+export type AdminScreen = 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete'
 export const isAdminScreen = (screen: Screen): screen is AdminScreen => screen.startsWith('admin')
 
 export function screenOf(pathname: string): Screen {
@@ -81,6 +82,7 @@ export function screenOf(pathname: string): Screen {
   if (writerArticleIdOf(path) !== null) return path.endsWith('/edit') ? 'writerArticleEdit' : 'writerArticle'
   if (path === appRoutes.articles) return 'articles'
   if (path === appRoutes.equipment) return 'equipment'
+  if (path === appRoutes.adminAudit) return 'adminAudit'
   if (path === appRoutes.adminUsers) return 'adminUsers'
   if (path === appRoutes.newAdminUser) return 'adminUserNew'
   if (adminUserIdOf(path) !== null) return 'adminUser'
@@ -177,5 +179,5 @@ export function adminUserIdOf(pathname: string): string | null {
 }
 export function adminUsersReturn(search: string): string {
   const value = new URLSearchParams(search).get('returnTo')
-  return value && (value === appRoutes.adminUsers || value.startsWith(appRoutes.adminUsers + '?')) ? value : appRoutes.adminUsers
+  return value && [appRoutes.adminUsers, appRoutes.adminAudit].some(route => value === route || value.startsWith(route + '?')) ? value : appRoutes.adminUsers
 }

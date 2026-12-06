@@ -4,7 +4,7 @@ import { ApiError } from '../api/apiFetch'
 import { changeUserRole, changeUserStatus, getAdminUser, prepareUserRole, type ChangeResult, type RoleAction, type RoleConfirmation, type UserDetail } from '../api/adminUsers'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
-import { adminUserIdOf, adminUsersReturn, followLink, useLocation } from '../router'
+import { appRoutes, adminUserIdOf, adminUsersReturn, followLink, useLocation } from '../router'
 import { usePageStyles } from '../usePageStyles'
 import { useAccountAccess } from '../shell/accountAccess'
 import { count, shortDateTime, signed } from './format'
@@ -65,7 +65,7 @@ export default function AdminUserDetails() {
   const date = (value: string) => <time dateTime={value}>{shortDateTime(lang, value)} {t('UTC')}</time>
   const roles = data ? [...data.user.roles.filter(r => !data.editableRoles.includes(r)), ...data.editableRoles.slice().sort((a, b) => Number(data.user.roles.includes(b)) - Number(data.user.roles.includes(a)))] : []
   return <div className="st-user-admin">
-    <a className="st-admin__back" href={back} onClick={e => followLink(e, back)}>{t('Back to users')}</a>
+    <a className="st-admin__back" href={back} onClick={e => followLink(e, back)}>{t(back.startsWith(appRoutes.adminAudit) ? 'Audit log' : 'Back to users')}</a>
     <header className="st-admin__head"><h1 className="st-admin__title">{data?.user.email ?? t('Manage account')}</h1></header>
     {error && <div className="st-user-admin__notice st-user-admin__notice--error" role="alert" ref={errorRef} tabIndex={-1}><p>{error}</p><button className="btn btn-st-ghost" disabled={busy} onClick={() => setReload(n => n + 1)}>{t('Try again')}</button></div>}
     {notice && <p className="st-user-admin__notice" role="status">{notice}</p>}
@@ -100,7 +100,7 @@ export default function AdminUserDetails() {
       {!data.recentCreditTransactions.length ? <p className="st-admin__section st-admin__note">{t('No credit transactions recorded for this account.')}</p> : <table className="st-admin__table" role="table"><thead role="rowgroup"><tr role="row">{(['Date (UTC)', 'Type', 'Change', 'Balance'] as MessageKey[]).map(k => <th scope="col" key={k}>{t(k)}</th>)}</tr></thead><tbody role="rowgroup">{data.recentCreditTransactions.map(tx => <tr role="row" key={tx.id}><td role="cell"><span className="st-admin__mlabel">{t('Date (UTC)')}: </span>{date(tx.createdAt)}</td><td role="cell">{t(txTypes[tx.type] ?? 'Other transaction')}</td><td role="cell" className="st-admin__num"><span className="st-admin__mlabel">{t('Change')}: </span>{signed(lang, tx.amount)}</td><td role="cell" className="st-admin__num"><span className="st-admin__mlabel">{t('Balance')}: </span>{count(lang, tx.balance)}</td></tr>)}</tbody></table>}</div></section>
       <section className="st-admin__section-block"><div className="st-admin__card"><div className="st-admin__section st-admin__section-head"><h2 className="st-admin__h2">{t('Reports')}</h2><div className="st-admin__kv"><span>{t('Generated reports')}</span><strong className="st-user-admin__number">{count(lang, data.reportCount)}</strong></div></div>
       {!data.recentReports.length ? <p className="st-admin__section st-admin__note">{t('No reports generated for this account.')}</p> : <table className="st-admin__table" role="table"><thead role="rowgroup"><tr role="row"><th scope="col">{t('Period covered')}</th><th scope="col">{t('Generated on (UTC)')}</th></tr></thead><tbody role="rowgroup">{data.recentReports.map(r => <tr role="row" key={r.id}><td role="cell"><span className="st-admin__mlabel">{t('Period covered')}: </span>{r.dateRangeStart.slice(0, 10)} — {r.dateRangeEnd.slice(0, 10)}</td><td role="cell"><span className="st-admin__mlabel">{t('Generated on (UTC)')}: </span>{date(r.createdAt)}</td></tr>)}</tbody></table>}</div></section>
-      {access?.administration?.audit && <section className="st-admin__section-block"><div className="st-admin__card"><div className="st-admin__section"><h2 className="st-admin__h2">{t('Audit history')}</h2></div>{data.recentAudit.length ? <AuditTable entries={data.recentAudit} /> : <p className="st-admin__section st-admin__note">{t('No audit events recorded for this account.')}</p>}</div></section>}
+      {access?.administration?.audit && <section className="st-admin__section-block"><div className="st-admin__card"><div className="st-admin__section st-admin__section-head"><h2 className="st-admin__h2">{t('Audit history')}</h2><a className="btn btn-st-ghost" href={appRoutes.adminAudit + '?search=' + encodeURIComponent(data.user.email)} onClick={e => followLink(e, appRoutes.adminAudit + '?search=' + encodeURIComponent(data.user.email))}>{t('View all in audit log')}</a></div>{data.recentAudit.length ? <AuditTable entries={data.recentAudit} /> : <p className="st-admin__section st-admin__note">{t('No audit events recorded for this account.')}</p>}</div></section>}
     </>}
   </div>
 }
