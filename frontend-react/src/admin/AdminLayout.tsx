@@ -35,7 +35,7 @@ const sections: Section[] = [
 
 export default function AdminLayout({ screen, children }: { screen: AdminScreen; children: ReactNode }) {
   usePageStyles(adminCss)
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const access = useAccountAccess()
   const nav = useRef<HTMLElement>(null)
   const visible = sections.filter((s) => s.key === 'overview' || (access?.administration && s.visible(access.administration)))
@@ -67,7 +67,7 @@ export default function AdminLayout({ screen, children }: { screen: AdminScreen;
               </a>
             )}
           </nav>
-          <AdminAiReport />
+          <AdminAiReport key={lang} />
         </aside>
         <div className="col-12 col-lg-9 st-admin__content">{children}</div>
       </div>

@@ -283,3 +283,20 @@ Les appels authentifiés JSON et binaires imposent désormais `credentials: omit
 Razor ne peut plus remplacer `Accept-Language`. Les écritures suivent la même règle ; Identity/OIDC reste inchangé.
 Tests exécutables avec `node --test frontend-react/tests/apiFetch.test.mjs` : 2 réussis (JSON, POST, PDF,
 langue explicite et erreurs par champ). Build et lint React réussis ; avertissements de build inchangés.
+
+## Correctif suivant — synthèse lors du changement de langue
+
+Le panneau est recréé à chaque changement de langue : rapport, modale et aperçu précédents sont retirés.
+La restauration, la génération et les PDF transmettent explicitement la langue sélectionnée, sans dépendre de
+l’ordre des effets React qui mettent à jour `<html lang>`. Les réponses tardives d’une sélection/langue abandonnée
+sont ignorées ; les URL temporaires d’aperçu sont libérées au démontage. Aucune génération automatique ajoutée.
+
+Les points ouverts 1 et 2 de la réanalyse sont corrigés dans le code. Tests :
+`node --test frontend-react/tests/apiFetch.test.mjs` (3 réussis, dont synthèse/restauration/PDF FR/EN/ES,
+langue HTML différente, paramètres numériques et distinction aperçu/téléchargement). Build et lint React réussis.
+Audit/polish impeccable limité au code et aux états asynchrones ; aucun changement de style ou de texte.
+Accès navigateur indisponible dans ce chat : changement de langue avec une modale ouverte, clavier et rendu
+clair/sombre à 375/1280 px restent à vérifier en direct. Ces tests ne remplacent pas l’essai Ollama réel.
+
+Prochaine tâche : essais réels Ollama et Stripe, puis revue des points 3 et 4 (recalcul SuperAdmin et liens Identity).
+Les corrections sont en commits locaux, aucun push effectué.

@@ -60,10 +60,11 @@ export default function AdminAiReport() {
 
   // Nouvelle période : on abandonne la requête en cours et on restaure le rapport conservé pour cette période, s'il existe
   useEffect(() => {
-    const id = ++request.current
+    const requests = request
+    const id = ++requests.current
     const hadReport = shown.current
     queueMicrotask(() => { if (request.current === id) { setBusy(true); setResult(null); setReader(null) } })
-    getLatestSummary(JSON.parse(key) as SummarySelection)
+    getLatestSummary(JSON.parse(key) as SummarySelection, lang)
       .then((latest) => {
         if (request.current !== id) return
         setResult(latest ?? null)
@@ -74,7 +75,9 @@ export default function AdminAiReport() {
         if (request.current === id) setStatus(error instanceof ApiError && error.status === 403 ? 'Your access changed. Reload this page.' : 'The AI is unavailable or its response could not be validated. Try again later.')
       })
       .finally(() => { if (request.current === id) setBusy(false) })
-  }, [key])
+    // Invalide aussi les réponses tardives après un changement de langue ou la sortie de l’administration.
+    return () => { ++requests.current }
+  }, [key, lang])
 
   // Fichier PDF en mémoire : libéré à la fermeture de la fenêtre ou au remplacement
   const pdfUrl = reader?.kind === 'pdf' ? reader.url : null
@@ -84,7 +87,7 @@ export default function AdminAiReport() {
     const id = ++request.current
     setBusy(true); setResult(null); setReader(null); setStatus('Preparing your administrative report…')
     try {
-      const generated = await generateSummary(selection)
+      const generated = await generateSummary(selection, lang)
       if (request.current !== id) return
       setResult(generated); shown.current = true; setFailed(false); setStatus('Summary generated.')
     } catch (error) {
@@ -108,11 +111,14 @@ export default function AdminAiReport() {
 
   const previewPdf = async (button: HTMLButtonElement) => {
     if (!result) return
+    const id = request.current
     open({ kind: 'pdf', status: 'Preparing the PDF preview…', url: null }, button)
     try {
-      const blob = await getSummaryPdf(result.generatedAt)
+      const blob = await getSummaryPdf(result.generatedAt, lang)
+      if (request.current !== id) return
       setReader((current) => current?.kind === 'pdf' ? { kind: 'pdf', status: null, url: URL.createObjectURL(blob) } : current)
     } catch (error) {
+      if (request.current !== id) return
       const code = error instanceof ApiError ? error.status : 0
       setReader((current) => current?.kind === 'pdf' ? {
         kind: 'pdf', url: null,
@@ -125,8 +131,10 @@ export default function AdminAiReport() {
   // Téléchargement compté dans l'audit (download=true), comme le lien « Télécharger le PDF » de Razor
   const downloadPdf = async () => {
     if (!result) return
+    const id = request.current
     try {
-      const blob = await getSummaryPdf(result.generatedAt, true)
+      const blob = await getSummaryPdf(result.generatedAt, lang, true)
+      if (request.current !== id) return
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
@@ -134,6 +142,7 @@ export default function AdminAiReport() {
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
+      if (request.current !== id) return
       setReader({ kind: 'pdf', url: pdfUrl, status: error instanceof ApiError && error.status === 410
         ? 'This report has expired or was replaced. Refresh the report before exporting it.' : 'The AI is unavailable or its response could not be validated. Try again later.' })
     }
