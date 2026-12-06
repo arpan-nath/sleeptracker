@@ -1,7 +1,7 @@
 # Refactoring #86 — deux interfaces autonomes (Razor et React)
 
 Document de relais entre agents. À mettre à jour à chaque commit qui fait avancer le plan.
-Dernière mise à jour : 2026-12-06, après la parité de l'administration (`8012945`).
+Dernière mise à jour : 2026-12-06, étape 8 en cours (`ab427ff`).
 
 ## Objectif
 
@@ -27,7 +27,24 @@ le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restrei
 | 5 | Administration React | ✅ Fonctionnalités terminées (détail ci-dessous). Vérification de parité fine à faire à l'étape 6 |
 | 6 | Vérifier la parité | ✅ Terminé (`7951926`, `d3596da`, `8012945`) : toutes les pages comparées en FR/EN/ES, sauf le détail d'une candidature (aucune donnée) ; clair/sombre, 375/1280 px, clavier et animations réduites vérifiés |
 | 7 | Vite, Docker, documentation | ✅ Terminé : proxy Vite limité (`9b86d85`), build React servi par le backend sous `/app` avec liens directs (`c149944`), image Docker avec le client React et documentation (`0dd9d1d`) |
-| 8 | Valider les parcours complets | ⏳ À faire |
+| 8 | Valider les parcours complets | 🟡 En grande partie (détail ci-dessous) : tests de séparation (`f3947b6`), test Razor rétabli (`e336c46`), correctifs `6d793d2` et `ab427ff`. Restent : compteur de caractères des formulaires admin React, achat Stripe réel, synthèse IA avec Ollama |
+
+### Détail de l'étape 8
+
+| Parcours | Razor | React | Comment |
+|----------|-------|-------|---------|
+| Tests Razor de `main` | ✅ | — | Les six fichiers remplacés par des attentes de redirection existent en copie identique (`Razor*Tests`) ; seule assertion Razor encore remplacée (lien marchand de `/Equipment`) rétablie (`e336c46`). Aucun test supprimé ni ignoré |
+| Séparation des interfaces | ✅ | ✅ | `InterfaceSeparationTests` (`f3947b6`) : pages Razor (publiques, usager, rédacteur + admin) servies sans build React et sans lien `/app` ni `:5173` ; Vite ne relaie aucune page Razor ; le code React ne lie aucune page Razor ; retours OIDC sous `/app` |
+| Connexion selon l'interface | ✅ | ✅ | Correctif `6d793d2` : un admin pur qui se connectait depuis un écran React public arrivait sur `/Admin` (Razor) ; il arrive sur `/app/admin`. Compte mixte : chaque interface garde son retour. Vérifié en direct |
+| Rôles mixtes (rédacteur + SuperAdmin) | ✅ | ✅ | En direct : mêmes menus des deux côtés (`/WriterApplications`, `/Writer/Articles`, profil, « Passer à l'administration » ↔ `/app/...`), passage usager ↔ admin dans chaque interface |
+| Fiche et acceptation d'une candidature | ✅ | ✅ | En direct (jeu `--seed-manual-writer-applications`) : mêmes textes en FR/EN/ES, acceptation depuis React reflétée dans Razor. Écart : compteur « 0 / 2000 caractères » absent en React (voir problèmes connus) |
+| Téléchargements | ✅ | ✅ | CV privé (Razor `/Admin/WriterApplications/{id}/cv`, React `/api/admin/writer-applications/{id}/cv`), rapport PDF (`/Reports/Pdf/...`, `/api/reports/{id}/pdf`), mes données JSON (les deux) : 200 et bon type |
+| Rapport usager (génération, 1 crédit, SignalR) | ✅ | ✅ | Généré depuis React (rédacteur de secours sans Ollama), un seul crédit débité, visible et téléchargeable dans Razor |
+| Synthèse IA admin et PDF | ⚠️ | ⚠️ | Correctif `ab427ff` : React envoyait « Day »/« Previous » dans le corps JSON → 400. Maintenant 503 « IA indisponible » comme Razor, faute d'Ollama sur ce poste. Génération réelle et PDF à refaire avec Ollama |
+| SignalR | ✅ | ✅ | Nuit ajoutée dans Razor : le tableau de bord React ouvert se met à jour sans rechargement (30 → 31 nuits) |
+| Stripe | ⚠️ | ⚠️ | Pas de clés de test sur ce poste : les deux interfaces affichent le même message « achats indisponibles ». Retours testés par tests unitaires (Razor → `/Credits`, React → origine React autorisée, jamais une origine inconnue). Achat réel à faire avec les clés de test |
+| React sans Vite | — | ✅ | Backend avec `ReactClient:RootPath` sur `frontend-react/dist` : `/app/admin/writer-applications` chargé depuis `/app/assets/*`, connexion OIDC sur la même origine |
+| Razor sans Vite | ✅ | — | Toutes les vérifications Razor faites sur le backend seul (port 5185) |
 
 ### Détail de l'étape 5
 
@@ -95,7 +112,7 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 | `AdminArticles/Index`, `Edit`, `Review`, `Delete` | `/app/admin/articles`, `/new`, `/{id}/edit`, `/{id}/review`, `/{id}/delete` | ✅ |
 | `AdminEquipment/Index`, `Edit`, `Delete` | `/app/admin/equipment`, `/new`, `/{id}/edit`, `/{id}/delete` | ✅ |
 | `AdminUsers/Index`, `Details`, `New`, `ConfirmRole`, `Suspend` | `/app/admin/users`, `/{id}` (confirmations dans la fiche), `/new` | ✅ |
-| `AdminWriterApplications/Index`, `Details`, `Accept` | `/app/admin/writer-applications`, `/{id}`, `/{id}/accept` | ✅ liste · 🟡 `Details` et `Accept` (aucune candidature en base : couverts par les tests d'API seulement) |
+| `AdminWriterApplications/Index`, `Details`, `Accept` | `/app/admin/writer-applications`, `/{id}`, `/{id}/accept` | ✅ (fiche et acceptation comparées en direct à l'étape 8 ; compteur de caractères manquant, voir problèmes connus) |
 | `AdminAudit/Index` | `/app/admin/audit` | ✅ |
 | `AdminScores/Recalculate` (POST sans interface, SuperAdmin) | — | Pas d'écran Razor : hors parité d'interface |
 
@@ -144,7 +161,8 @@ ni élément masqué avec `prefers-reduced-motion: reduce`.
    `/app/admin/users` et `/app/writer/articles/12/edit` reçoivent `index.html`, `/app/assets/*` en cache long.
 3. **Retours Stripe React** : le code prend l'origine de la requête si elle figure dans `IdentityServer:ReactOrigins`.
    En production, cette variable doit contenir l'adresse publique (documenté dans `deploiement.md` et
-   `stripe-mode-test.md`). Achat de bout en bout à refaire à l'étape 8.
+   `stripe-mode-test.md`). Achat de bout en bout toujours à faire : ce poste n'a pas de clés Stripe de test dans les
+   user-secrets (étape 8).
 4. ~~Pas de page 404 React~~ : corrigé (`public/NotFound.tsx`, écran `notFound`).
 5. ~~Entrées mortes vers Razor dans `dashboard/routes.ts`~~ : retirées ; il ne reste que l'API des liens marchands et la
    page Identity de double authentification.
@@ -155,7 +173,16 @@ ni élément masqué avec `prefers-reduced-motion: reduce`.
    ```
    `dotnet build -c Release` fonctionne localement.
 7. Les vérifications visuelles en direct ont souvent été faites avec Playwright + API simulée quand le backend lancé
-   par le développeur était plus ancien que le code : revérifier sur un backend à jour à l'étape 8.
+   par le développeur était plus ancien que le code : revérifié sur le backend de la branche à l'étape 8,
+   ce qui a révélé le 400 de la synthèse IA (corrigé, `ab427ff`).
+8. **Compteur de caractères absent des formulaires d'administration React.** Razor (`wwwroot/js/admin-validation.js`)
+   ajoute « {0} / {1} caractères » sous chaque champ limité des formulaires `data-st-admin-validate` : article
+   (édition et revue), matériel, création de compte, refus d'une candidature. React ne l'affiche pas (clé à reprendre
+   des `.resx` : « {0} / {1} characters »). Correction d'interface à faire avec le flux impeccable (audit puis polish).
+9. **Synthèse IA et achat Stripe non vérifiés de bout en bout** : pas d'Ollama ni de clés Stripe de test sur ce poste.
+   Les deux interfaces affichent le même message d'indisponibilité.
+10. **`node_modules` en retard** : `animejs` manquait localement (Vite répondait 500) ; `npm install` l'a ajouté.
+    Après un `git pull`, relancer `npm install` dans `frontend-react`.
 
 ## Résultats de tests
 
@@ -174,14 +201,19 @@ ni élément masqué avec `prefers-reduced-motion: reduce`.
   mêmes éléments des deux côtés après `7951926`.
 - Page 404 React : build et lint OK ; vérifiée en direct (visiteur à 375 px : « Connexion » et « Lire les articles »,
   sans débordement ; membre : « Aller à mon tableau de bord » ; `/app/` reste le tableau de bord).
+- Étape 8 (Docker, après `f3947b6`) : **1328 réussis, 0 échec, 9 ignorés** (les 9 : Ollama et Mailpit, comme avant).
+  `npm run build` et `npm run lint` OK après `ab427ff`.
+- Étape 8 en direct (backend de la branche sur 5185, Vite 5174, jeux `--seed-manual-test-data` et
+  `--seed-manual-writer-applications`, compte `test-003` rendu SuperAdmin le temps des essais puis rétabli) : voir le
+  détail de l'étape 8. Données de test laissées : candidature n° 14 acceptée, un rapport et une nuit du 6 décembre pour
+  `test-003`.
 
 ## Prochaine tâche
 
-**Étape 8 : parcours complets**, sur l'image Docker ou le backend de la branche (méthode ci-dessus) :
+**Fin de l'étape 8**, sur le backend de la branche (méthode ci-dessus) :
 
-1. Rôles mixtes (usager + administrateur) : passage d'une interface à l'autre dans chaque sens, menus et redirections.
-2. Téléchargements : rapports PDF, mes données (JSON), PDF de la synthèse IA, CV d'une candidature (créer une
-   candidature de test pour vérifier aussi la fiche et l'acceptation, seule page d'administration non comparée).
-3. Paiement Stripe en mode test depuis chaque interface, avec retour dans la bonne interface.
-4. SignalR : score en direct (tableau de bord, journal, habitudes) et rapports.
-5. Chaque fonctionnalité dans chaque interface sans l'autre : Razor sans Vite, React servi par l'image Docker.
+1. Ajouter le compteur de caractères aux formulaires d'administration React (problème connu 8), avec impeccable.
+2. Avec les clés Stripe de test (`stripe listen`) : achat depuis `/Credits` et depuis `/app/credits`, retour dans
+   l'interface qui a lancé l'achat, crédit ajouté une seule fois.
+3. Avec Ollama : synthèse IA admin dans chaque interface, aperçu et téléchargement du PDF (compté dans l'audit).
+4. Ensuite : revue de la branche avant la MR vers `developpement`.
