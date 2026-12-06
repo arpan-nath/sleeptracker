@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { getAdminArticle, getAdminArticleTypes, saveAdminArticle } from '../api/adminArticles'
 import { ApiError } from '../api/apiFetch'
 import { getArticleTypes, getMyArticle, saveArticle, type ArticleInput } from '../api/writerArticles'
+import { CharacterCount } from '../forms/CharacterCount'
+import { counterId } from '../forms/formUtils'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { adminArticleIdOf, adminArticleReturn, appRoutes, followLink, navigate, useLocation, writerArticleIdOf } from '../router'
@@ -118,11 +120,18 @@ export default function WriterArticleEditor({ admin = false }: { admin?: boolean
     <a className="btn btn-st-ghost" href={back} onClick={(e) => followLink(e, back)}>{t('Cancel')}</a>
   )
 
-  // Attributs d'accessibilité d'un champ : aide, erreur liée et état invalide
+  // Compteur de caractères des champs limités : administration seulement, comme admin-validation.js côté Razor
+  const limits: Partial<Record<Field, number>> = admin ? { title: 200, slug: 200, summary: 1000, coverImageUrl: 1000 } : {}
+  const count = (field: Field) => limits[field] !== undefined && (
+    <CharacterCount fieldId={fieldId(field)} length={String(input[field] ?? '').length} max={limits[field]} />
+  )
+
+  // Attributs d'accessibilité d'un champ : aide, erreur liée, compteur et état invalide
   const a11y = (field: Field, help: boolean) => ({
     id: fieldId(field),
     'aria-invalid': errors[field] ? true : undefined,
-    'aria-describedby': [help ? `${fieldId(field)}-help` : '', errors[field] ? `${fieldId(field)}-error` : ''].filter(Boolean).join(' ') || undefined,
+    'aria-describedby': [help ? `${fieldId(field)}-help` : '', errors[field] ? `${fieldId(field)}-error` : '',
+      limits[field] !== undefined ? counterId(fieldId(field)) : ''].filter(Boolean).join(' ') || undefined,
   })
   const error = (field: Field) => errors[field] && (
     <span className="st-article-admin__error" id={`${fieldId(field)}-error`}>{errors[field]!.join(' ')}</span>
@@ -163,14 +172,14 @@ export default function WriterArticleEditor({ admin = false }: { admin?: boolean
             <div className="mb-4">
               <label className="form-label" htmlFor={fieldId('title')}>{t('Article title')}</label>
               <input className="form-control" maxLength={200} value={input.title} onChange={(e) => set('title', e.target.value)} {...a11y('title', true)} />
-              {error('title')}
+              {error('title')}{count('title')}
               <p className="st-article-admin__help" id={`${fieldId('title')}-help`}>{t('Up to 200 characters.')}</p>
             </div>
             <div className="row g-3 mb-4">
               <div className="col-12 col-xl-7">
                 <label className="form-label" htmlFor={fieldId('slug')}>{t('Slug (optional)')}</label>
                 <input className="form-control" maxLength={200} value={input.slug} onChange={(e) => set('slug', e.target.value)} {...a11y('slug', true)} />
-                {error('slug')}
+                {error('slug')}{count('slug')}
                 <p className="st-article-admin__help" id={`${fieldId('slug')}-help`}>{t('Leave blank to generate from the title. Use letters a-z, digits and hyphens.')}</p>
               </div>
               <div className="col-12 col-xl-5">
@@ -185,7 +194,7 @@ export default function WriterArticleEditor({ admin = false }: { admin?: boolean
             <div className="mb-4">
               <label className="form-label" htmlFor={fieldId('summary')}>{t('Article summary')}</label>
               <textarea className="form-control" rows={3} maxLength={1000} value={input.summary} onChange={(e) => set('summary', e.target.value)} {...a11y('summary', true)} />
-              {error('summary')}
+              {error('summary')}{count('summary')}
               <p className="st-article-admin__help" id={`${fieldId('summary')}-help`}>{t('Up to 1000 characters, shown in the public article list.')}</p>
             </div>
             <div className="mb-4">
@@ -197,7 +206,7 @@ export default function WriterArticleEditor({ admin = false }: { admin?: boolean
             <div className="mb-4">
               <label className="form-label" htmlFor={fieldId('coverImageUrl')}>{t('Cover image URL (optional)')}</label>
               <input className="form-control" type="url" maxLength={1000} value={input.coverImageUrl} onChange={(e) => set('coverImageUrl', e.target.value)} {...a11y('coverImageUrl', true)} />
-              {error('coverImageUrl')}
+              {error('coverImageUrl')}{count('coverImageUrl')}
               <p className="st-article-admin__help" id={`${fieldId('coverImageUrl')}-help`}>{t('Use an absolute http:// or https:// image URL.')}</p>
             </div>
             <div className="mb-4">

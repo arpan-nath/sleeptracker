@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { applicationStatuses, decideApplication, getApplication, getApplicationCv, type ApplicationDetails } from '../api/adminWriterApplications'
+import { CharacterCount } from '../forms/CharacterCount'
+import { counterId } from '../forms/formUtils'
 import { useI18n } from '../i18n/context'
 import { messages, type MessageKey } from '../i18n/messages'
 import { adminWriterApplicationIdOf, adminWriterApplicationsReturn, appRoutes, followLink, navigate, useLocation } from '../router'
@@ -89,8 +91,9 @@ export default function AdminWriterApplicationDetails({ accept = false }: { acce
       {application.status === 0 && (data.self ? <p className="st-writer__notice">{t('Another administrator must review your application.')}</p> : <section className="st-writer__panel mb-4" aria-labelledby="decision-title"><h2 className="st-writer__heading" id="decision-title">{t('Decision')}</h2>
         <p>{t('Accepting grants the writer role. Either decision deletes the CV and cannot be changed here.')}</p>
         <p className="mb-4"><a className="btn btn-st" href={acceptUrl} onClick={e => followLink(e, acceptUrl)}>{t('Accept application')}</a></p>
-        <form noValidate onSubmit={e => { void decide(e) }}><label className="form-label" htmlFor="writer-reason">{t('Rejection reason')}</label><textarea className="form-control" id="writer-reason" rows={4} maxLength={2000} required value={reason} disabled={busy} onChange={e => setReason(e.target.value)} aria-describedby="reason-help reason-error" aria-invalid={!!fields.reason} />
+        <form noValidate onSubmit={e => { void decide(e) }}><label className="form-label" htmlFor="writer-reason">{t('Rejection reason')}</label><textarea className="form-control" id="writer-reason" rows={4} maxLength={2000} required value={reason} disabled={busy} onChange={e => setReason(e.target.value)} aria-describedby={`reason-help reason-error ${counterId('writer-reason')}`} aria-invalid={!!fields.reason} />
           <p className="st-writer__help" id="reason-help">{t('Required when rejecting, up to 2000 characters. The applicant will see this reason.')}</p><span className="st-writer__error" id="reason-error">{fields.reason?.map(localized).join(' ')}</span>
+          <CharacterCount fieldId="writer-reason" length={reason.length} max={2000} />
           <button className="btn btn-st-ghost mt-3" disabled={busy || downloading}>{t('Reject application')}</button>
         </form>
       </section>)}

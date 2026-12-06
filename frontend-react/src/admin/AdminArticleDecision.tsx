@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { deleteAdminArticle, getAdminArticle, reviewAdminArticle } from '../api/adminArticles'
+import { CharacterCount } from '../forms/CharacterCount'
+import { counterId } from '../forms/formUtils'
 import { useI18n } from '../i18n/context'
 import { adminArticleIdOf, adminArticleReturn, appRoutes, followLink, navigate, useLocation } from '../router'
 import { statusLabel, useWriterStyles } from '../writer/common'
@@ -51,7 +53,7 @@ export default function AdminArticleDecision({ remove = false }: { remove?: bool
       </div>
       {data.canReview ? <section className="st-article-admin__panel mt-4" aria-labelledby="decision-title"><h2 className="st-article-admin__heading" id="decision-title">{t('Review article')}</h2>
         <button className="btn btn-st mb-4" disabled={busy} onClick={() => { void act(true) }}>{t('Approve and publish')}</button>
-        <form noValidate onSubmit={e => { e.preventDefault(); void act(false) }}><label className="form-label" htmlFor="reason">{t('Rejection reason')}</label><textarea id="reason" className="form-control" rows={4} maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} aria-invalid={!!reasonError} aria-describedby="reason-help reason-error" /><p id="reason-help" className="st-article-admin__help">{t('Give a rejection reason of 1 to 2000 characters.')}</p><span id="reason-error" className="st-article-admin__error" aria-live="polite">{reasonError}</span><button className="btn btn-st-ghost mt-3" disabled={busy}>{t('Reject article')}</button></form>
+        <form noValidate onSubmit={e => { e.preventDefault(); void act(false) }}><label className="form-label" htmlFor="reason">{t('Rejection reason')}</label><textarea id="reason" className="form-control" rows={4} maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} aria-invalid={!!reasonError} aria-describedby={`reason-help reason-error ${counterId('reason')}`} /><p id="reason-help" className="st-article-admin__help">{t('Give a rejection reason of 1 to 2000 characters.')}</p><span id="reason-error" className="st-article-admin__error" aria-live="polite">{reasonError}</span><CharacterCount fieldId="reason" length={reason.length} max={2000} /><button className="btn btn-st-ghost mt-3" disabled={busy}>{t('Reject article')}</button></form>
       </section> : a.status === 1 && <p className="mt-4">{t('Another administrator must review your article.')}</p>}
     </>)}
     <a className="btn btn-st-ghost mt-4" href={back} onClick={e => followLink(e, back)}>{t(remove ? 'Cancel' : 'Manage articles')}</a>

@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { deleteAdminProduct, getAdminCategories, getAdminProduct, saveAdminProduct, type Category, type EquipmentInput } from '../api/adminEquipment'
+import { CharacterCount } from '../forms/CharacterCount'
+import { counterId } from '../forms/formUtils'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { adminProductIdOf, adminEquipmentReturn, followLink, navigate, useLocation } from '../router'
@@ -91,10 +93,10 @@ export default function AdminEquipmentEditor({ remove = false }: { remove?: bool
       {remove ? <><h2 className="st-equipment-admin__heading">{input.name}</h2><p>{t('This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone.')}</p></> : <>
         <p className="st-equipment-admin__help">{t('All fields except the image URL are required.')}</p>
         {fields.map(f => {
-          const props = { id: `product-${f.key}`, value: input[f.key], onChange: (e: { target: { value: string } }) => setInput(current => ({ ...current, [f.key]: e.target.value })), 'aria-invalid': !!errors[f.key], 'aria-describedby': `product-${f.key}-error${f.help ? ` product-${f.key}-help` : ''}` }
+          const props = { id: `product-${f.key}`, value: input[f.key], onChange: (e: { target: { value: string } }) => setInput(current => ({ ...current, [f.key]: e.target.value })), 'aria-invalid': !!errors[f.key], 'aria-describedby': `product-${f.key}-error${f.help ? ` product-${f.key}-help` : ''}${f.max ? ` ${counterId(`product-${f.key}`)}` : ''}` }
           return <div className="mb-4" key={f.key}><label className="form-label" htmlFor={props.id}>{t(f.label)}</label>
             {f.type === 'textarea' ? <textarea className="form-control" rows={5} {...props} /> : f.type === 'select' ? <select className="form-select" {...props}><option value="">{t('Select a category')}</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : <input className="form-control" type={f.type ?? 'text'} maxLength={f.max} step={f.type === 'number' ? 1 : undefined} min={f.type === 'number' ? -2147483648 : undefined} max={f.type === 'number' ? 2147483647 : undefined} {...props} />}
-            <span id={`product-${f.key}-error`} className="st-equipment-admin__error">{errors[f.key]?.join(' ')}</span>{f.help && <p id={`product-${f.key}-help`} className="st-equipment-admin__help">{t(f.help)}</p>}
+            <span id={`product-${f.key}-error`} className="st-equipment-admin__error">{errors[f.key]?.join(' ')}</span>{f.max && <CharacterCount fieldId={props.id} length={input[f.key].length} max={f.max} />}{f.help && <p id={`product-${f.key}-help`} className="st-equipment-admin__help">{t(f.help)}</p>}
           </div>
         })}
       </>}

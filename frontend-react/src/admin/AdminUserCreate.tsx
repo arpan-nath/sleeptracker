@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { createAdminAccount, getCreationOptions, type CreationOptions, type NewAccount } from '../api/adminUsers'
+import { CharacterCount } from '../forms/CharacterCount'
+import { counterId } from '../forms/formUtils'
 import { useI18n } from '../i18n/context'
 import { messages, type MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate } from '../router'
@@ -67,12 +69,15 @@ export default function AdminUserCreate() {
   }
   const field = (key: Field) => {
     const f = fields.find(f => f.key === key)!
-    const props = { id: 'account-' + key, value: input[key] ?? '', 'aria-invalid': !!errors[key], 'aria-describedby': 'error-' + key + (key === 'password' ? ' password-help' : ''), onChange: (e: { target: { value: string } }) => setInput(current => ({ ...current, [key]: e.target.value })) }
+    // Compteur des champs limités, sauf les mots de passe (comme admin-validation.js)
+    const max = f.type === 'password' ? undefined : f.type === 'textarea' ? options?.maxGoalLength : f.max
+    const props = { id: 'account-' + key, value: input[key] ?? '', 'aria-invalid': !!errors[key], 'aria-describedby': 'error-' + key + (key === 'password' ? ' password-help' : '') + (max ? ' ' + counterId('account-' + key) : ''), onChange: (e: { target: { value: string } }) => setInput(current => ({ ...current, [key]: e.target.value })) }
     return <div className={key === 'goal' ? 'col-12' : 'col-12 col-md-6'} key={key}><label className="form-label" htmlFor={props.id}>{t(f.label)}</label>
       {f.type === 'textarea' ? <textarea className="form-control" rows={2} maxLength={options?.maxGoalLength} {...props} /> : f.type === 'select' ? <select className="form-select" {...props}>
         {key === 'timezone' ? options?.timeZones.map(z => <option value={z.id} key={z.id}>{z.label}</option>) : key === 'targetSleepHours' ? options?.sleepHours.map(h => <option value={h} key={h}>{new Intl.NumberFormat(lang).format(h)}</option>) : <><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option></>}
       </select> : <input className="form-control" type={f.type} maxLength={f.max} min={f.type === 'date' ? '1900-01-01' : undefined} max={f.type === 'date' ? latestBirthDate : undefined} autoComplete={f.type === 'password' ? 'new-password' : 'off'} {...props} />}
       <p className="st-user-admin__error mb-0" id={'error-' + key}>{errors[key]?.map(localized).join(' ')}</p>
+      {max && <CharacterCount fieldId={'account-' + key} length={String(input[key] ?? '').length} max={max} />}
       {key === 'password' && <p className="st-admin__hint" id="password-help">{t('At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol.')}</p>}
     </div>
   }
