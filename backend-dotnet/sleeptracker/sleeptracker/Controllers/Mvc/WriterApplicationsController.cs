@@ -6,22 +6,24 @@ using Microsoft.Extensions.Options;
 using sleeptracker.DTOs.Writers;
 using sleeptracker.Models.ViewModels.Writers;
 using sleeptracker.Services.Writers;
-using sleeptracker.Services.Identity;
 namespace sleeptracker.Controllers;
 
 [Authorize(Policy = "UserSpace")]
 [Route("WriterApplications")]
 [ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
-public sealed class WriterApplicationsController(
-    IWriterApplicationService applications,
-    IOptions<WriterApplicationOptions> options,
-    IOptions<IdentityServerSettings> identityServer,
-    IStringLocalizer<SharedResource> localizer) : Controller
+public sealed class WriterApplicationsController(IWriterApplicationService applications,IOptions<WriterApplicationOptions> options,IStringLocalizer<SharedResource> localizer) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     [HttpGet("")]
-    public IActionResult Index(bool uploadTooLarge = false) =>
-        Redirect(ReactPageUrl() + (uploadTooLarge ? "?uploadTooLarge=true" : ""));
+    public async Task<IActionResult> Index(CancellationToken ct, bool uploadTooLarge = false)
+    {
+        if(uploadTooLarge)
+        {
+            Response.StatusCode=StatusCodes.Status413PayloadTooLarge;
+            ModelState.AddModelError("Cv",localizer["The CV exceeds the allowed size."]);
+        }
+        return View(await ModelAsync("",ct));
+    }
     [HttpPost(""),ValidateAntiForgeryToken]
     public async Task<IActionResult> Submit(string? motivation,IFormFile? cv,CancellationToken ct)
     {
@@ -45,14 +47,5 @@ public sealed class WriterApplicationsController(
         // Statut affiché et admissibilité issus de la même lecture (#65)
         var (latest,eligibility)=await applications.GetMineWithEligibilityAsync(UserId,ct);
         return new(latest,await applications.IsWriterAsync(UserId,ct),options.Value.MaxCvSizeMb,motivation,eligibility);
-    }
-
-    private string ReactPageUrl()
-    {
-        var reactOrigin = identityServer.Value.ReactOrigins.FirstOrDefault();
-        return Uri.TryCreate(reactOrigin, UriKind.Absolute, out var origin)
-               && (origin.Scheme == Uri.UriSchemeHttp || origin.Scheme == Uri.UriSchemeHttps)
-            ? origin.GetLeftPart(UriPartial.Authority) + ApiAuth.ReactBasePath + "writer-application"
-            : $"{Request.PathBase}{ApiAuth.ReactBasePath}writer-application";
     }
 }

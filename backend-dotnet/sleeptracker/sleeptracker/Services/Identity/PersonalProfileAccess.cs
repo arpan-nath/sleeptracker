@@ -6,7 +6,10 @@ namespace sleeptracker.Services.Identity;
 
 internal static class PersonalProfileAccess
 {
-    public static string ProfileUrl(HttpContext context) => context.Request.PathBase + ApiAuth.ReactBasePath + "profile";
+    public static string ProfileUrl(HttpContext context) => context.Request.PathBase +
+        (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/hubs")
+            || context.Request.Path.StartsWithSegments("/app")
+            ? ApiAuth.ReactBasePath + "profile" : "/Identity/Account/Manage");
 
     public static Task<bool> IsIncompleteAsync(HttpContext context, ApplicationDbContext db)
     {

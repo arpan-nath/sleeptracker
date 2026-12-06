@@ -1,5 +1,7 @@
 # Web API (`/api`)
 
+Les interfaces Razor et React coexistent : `/Credits`, `/Reports`, `/Equipment`, `/Identity/Account/Manage` et `/WriterApplications` affichent leurs pages Razor, tandis que les routes `/app/...` et les API existantes sont conservées. Un profil incomplet renvoie les pages MVC vers `/Identity/Account/Manage` ; la réponse API conserve `/app/profile`. Les deux interfaces utilisent les mêmes services et la même base. Les tests des parcours Razor restaurés sont séparés des scénarios API de la branche 86. La séparation complète des autres liens React reste à réaliser.
+
 L'app expose sous `/api` les nuits, les habitudes, les rapports, les crédits, le tableau de bord, le profil et la candidature de l'utilisateur connecté, pour le client React. Les contrôleurs (`Controllers/Api/`) ne contiennent aucun calcul : ils appellent les mêmes services que les pages Razor et traduisent leurs résultats en codes HTTP.
 
 ## Documentation interactive (Swagger)

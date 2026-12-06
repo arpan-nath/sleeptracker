@@ -81,11 +81,10 @@ public sealed class AdminOptionalProfileTests(ApiFactory factory) : IClassFixtur
         using var client = await TestAccounts.LoginAsync(factory, account);
         var response = await client.GetAsync("/Dashboard");
         Assert.Equal(System.Net.HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/app/profile", response.Headers.Location!.ToString());
+        Assert.Equal("/Identity/Account/Manage", response.Headers.Location!.ToString());
         Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync("/Admin")).StatusCode);
         using var profileRedirect = await client.GetAsync("/Identity/Account/Manage");
-        Assert.Equal(HttpStatusCode.Redirect, profileRedirect.StatusCode);
-        Assert.EndsWith("/app/profile", profileRedirect.Headers.Location!.ToString());
+        Assert.Equal(HttpStatusCode.OK, profileRedirect.StatusCode);
         using var api = factory.ClientFor(account.Id);
         using var incomplete = await api.GetAsync("/api/dashboard");
         Assert.Equal(HttpStatusCode.Forbidden, incomplete.StatusCode);

@@ -81,15 +81,16 @@ public sealed class WriterApplicationsHttpTests(ApiFactory factory) : IClassFixt
     [InlineData("/WriterApplications")]
     [InlineData("/WriterApplications/")]
     [InlineData("/writerapplications/")]
-    public async Task Limite_requete_MVC_renvoie_vers_React_avec_le_message(string path)
+    public async Task Limite_requete_MVC_reaffiche_le_formulaire_Razor_avec_le_message(string path)
     {
         using var client=await Login("User");
         using var upload=new MultipartFormDataContent();upload.Add(new ByteArrayContent(new byte[6*1024*1024]),"cv","cv.pdf");
         var response=await client.PostAsync(path,upload);
         Assert.Equal(HttpStatusCode.SeeOther,response.StatusCode);
         var page=await client.GetAsync(response.Headers.Location);
-        Assert.Equal(HttpStatusCode.Redirect,page.StatusCode);
-        Assert.Equal("http://localhost:5173/app/writer-application?uploadTooLarge=true",page.Headers.Location!.ToString());
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge,page.StatusCode);
+        Assert.Null(page.Headers.Location);
+        Assert.Contains("cv", (await page.Content.ReadAsStringAsync()).ToLowerInvariant());
     }
     [Fact]
     public async Task Limite_requete_API_413_et_configuration_exposee()

@@ -18,8 +18,8 @@ public sealed partial class UiSidebarAndButtonsTests(ApiFactory factory) : IClas
 
     // ---------- Barre latérale « Mon compte » (HTML rendu) ----------
 
-    // Le profil lui-même (Manage) est dans le client React depuis l'issue #86 : voir AccountPagesTests
     [Theory]
+    [InlineData("", 4)]
     [InlineData("/ChangePassword", 4)]
     [InlineData("/TwoFactorAuthentication", 4)]
     [InlineData("/PersonalData", 4)]

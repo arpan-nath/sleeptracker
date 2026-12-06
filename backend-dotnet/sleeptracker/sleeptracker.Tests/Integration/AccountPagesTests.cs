@@ -36,14 +36,14 @@ public sealed partial class AccountPagesTests(ApiFactory factory) : IClassFixtur
     }
 
     [Fact]
-    public async Task Le_profil_redirige_vers_l_ecran_React()
+    public async Task Le_profil_Razor_reste_accessible_en_parallele_de_l_API()
     {
         var (client, _, _) = await SignedInAsync();
 
         var response = await client.GetAsync(Manage);
 
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("http://localhost:5173/app/profile", response.Headers.Location!.ToString());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Input.Goal", await response.Content.ReadAsStringAsync());
     }
 
     [Theory]

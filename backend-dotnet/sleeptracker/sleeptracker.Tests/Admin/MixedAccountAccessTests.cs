@@ -22,10 +22,9 @@ public sealed class MixedAccountAccessTests(ApiFactory factory) : IClassFixture<
         Assert.Contains("href=\"/Dashboard\"",administration);
         Assert.DoesNotContain("href=\"/Tracking\"",administration);
         Assert.Equal(HttpStatusCode.OK,(await client.GetAsync("/Tracking")).StatusCode);
-        // Profil : écran React (issue #86), atteint depuis l'ancienne adresse
+        // Le profil Razor reste disponible en parallèle du profil API.
         var manage=await client.GetAsync("/Identity/Account/Manage");
-        Assert.Equal(HttpStatusCode.Redirect,manage.StatusCode);
-        Assert.EndsWith("/app/profile",manage.Headers.Location!.ToString());
+        Assert.Equal(HttpStatusCode.OK,manage.StatusCode);
         using (var scope = factory.Services.CreateScope())
             Assert.Equal(AccountDeletionStatus.AdministrativeAccount, await scope.ServiceProvider.GetRequiredService<IAccountService>().DeleteAsync(user.Id));
         using var api=factory.ClientFor(user.Id);
