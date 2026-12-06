@@ -98,7 +98,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 Les filtres se mettent à jour automatiquement. Les réponses périmées sont ignorées, les erreurs de dates apparaissent sous les champs et les graphiques ont un tableau accessible. Les textes FR/EN/ES et les feuilles `admin.css` / `admin-audit.css` sont repris de Razor. Les composants Chart.js libèrent leurs observateurs et graphiques au démontage.
 
-Restent à porter : gestion du matériel, utilisateurs, candidatures, journal complet et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
+Restent à porter : utilisateurs, candidatures, journal complet et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
 
 Validation de ce morceau : build et lint React, tests d’intégration des API/statistiques. Le parcours anonyme a été vérifié jusqu’à Identity ; le contrôle visuel connecté (375/1280 px, clair/sombre) reste à effectuer avec une session administrative.
 
@@ -111,3 +111,13 @@ Validation de ce morceau : build et lint React, tests d’intégration des API/s
 Le client affiche le texte sans interpréter de HTML et demande une confirmation sur une page dédiée avant suppression. Les erreurs de formulaire sont liées aux champs. Les styles et traductions viennent des versions Razor existantes.
 
 Validation : tests d’intégration API (droits, cycle CRUD/publication, doublon de slug, validation, relecture), build et lint React. La vérification visuelle connectée demeure à effectuer : les navigateurs de test arrivent sur Identity sans session admin.
+
+### Gestion du matériel dans React (#86)
+
+`/app/admin/equipment` affiche le catalogue administratif : recherche sur bouton, filtre immédiat de catégorie, pagination, ordre d’affichage et total des clics. Les routes `/new`, `/{id}/edit` et `/{id}/delete` conservent le contexte de liste au retour. Le menu et le raccourci « Catalogue de matériel » restent dans React.
+
+`/api/admin/equipment` est réservé à `AdminMateriel` et `SuperAdmin`. Les commandes réutilisent `IAdminEquipmentService`, sa validation et son audit. Seuls les champs du formulaire Razor sont acceptés : nom, description, catégorie, ordre, lien affilié et image. Une modification ne peut pas réinitialiser le compteur ni modifier les indicateurs de mise en avant ou de commandite. La suppression demande une confirmation sur une page dédiée.
+
+Les styles sont ceux de `admin-equipment.css` et les textes FR/EN/ES viennent des ressources Razor. Les erreurs sont affichées sous les champs avec un résumé accessible. Le changement de langue recharge les catégories sans écraser la saisie.
+
+Validation : 44 tests ciblés matériel réussis, build/lint React. La vérification visuelle avec un compte administratif reste à réaliser (375/1280 px et clair/sombre) ; aucune session admin n’était disponible dans les navigateurs de test. Redémarrer le backend pour charger les nouvelles API.

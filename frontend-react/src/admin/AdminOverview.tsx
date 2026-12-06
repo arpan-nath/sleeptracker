@@ -18,7 +18,7 @@ const quickLinks = {
   suspended: '/AdminUsers?status=Suspended',
   articles: appRoutes.adminArticles + '?state=Submitted',
   applications: '/AdminWriterApplications?status=Pending',
-  equipment: '/AdminEquipment',
+  equipment: appRoutes.adminEquipment,
   audit: '/AdminAudit',
 }
 
@@ -78,7 +78,7 @@ export default function AdminOverview() {
           <div className="st-admin__section-head"><h2 id="admin-queues-heading" className="st-admin__h2">{t('Quick access')}</h2></div>
           <div className="st-admin__grid">
             {quick.map((item) => (
-              <a key={item.key} className="st-admin__quick" href={item.href} onClick={item.key === 'articles' ? e => followLink(e, item.href) : undefined}>
+              <a key={item.key} className="st-admin__quick" href={item.href} onClick={['articles', 'equipment'].includes(item.key) ? e => followLink(e, item.href) : undefined}>
                 <span className="st-admin__quick-head">{t(item.head)}</span>
                 <span className="st-admin__quick-count">{count(lang, item.value)}</span>
                 <span className="st-admin__quick-meta">{item.meta}</span>
