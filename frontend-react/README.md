@@ -98,6 +98,16 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 Les filtres se mettent à jour automatiquement. Les réponses périmées sont ignorées, les erreurs de dates apparaissent sous les champs et les graphiques ont un tableau accessible. Les textes FR/EN/ES et les feuilles `admin.css` / `admin-audit.css` sont repris de Razor. Les composants Chart.js libèrent leurs observateurs et graphiques au démontage.
 
-Restent à porter : gestion des articles, matériel, utilisateurs, candidatures, journal complet et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
+Restent à porter : gestion du matériel, utilisateurs, candidatures, journal complet et synthèse IA avec aperçu/export PDF. Les raccourcis correspondants ouvrent provisoirement Razor. La vue d’ensemble seule ne signifie donc pas que toute l’administration est autonome.
 
 Validation de ce morceau : build et lint React, tests d’intégration des API/statistiques. Le parcours anonyme a été vérifié jusqu’à Identity ; le contrôle visuel connecté (375/1280 px, clair/sombre) reste à effectuer avec une session administrative.
+
+### Gestion des articles dans React (#86)
+
+`/app/admin/articles` reprend la liste Razor : recherche sur validation du bouton, filtres immédiats d’état/type, pagination et retour au contexte de liste après édition, examen ou suppression. Les routes `/new` et `/{id}/edit`, `/{id}/review`, `/{id}/delete` restent dans React. Le menu et le raccourci des soumissions de la vue d’ensemble utilisent ces routes.
+
+`/api/admin/articles` est réservé à `AdminArticle` et `SuperAdmin`, avec jeton et rôles relus en base. Création, édition, publication, dépublication, suppression et examen réutilisent les services Razor et leur audit. Le formulaire est partagé avec le rédacteur ; les articles nécessitant un examen ne passent jamais par l’édition administrative ou la publication directe. Le jeton de soumission protège les décisions périmées et un administrateur ne peut pas approuver sa propre soumission.
+
+Le client affiche le texte sans interpréter de HTML et demande une confirmation sur une page dédiée avant suppression. Les erreurs de formulaire sont liées aux champs. Les styles et traductions viennent des versions Razor existantes.
+
+Validation : tests d’intégration API (droits, cycle CRUD/publication, doublon de slug, validation, relecture), build et lint React. La vérification visuelle connectée demeure à effectuer : les navigateurs de test arrivent sur Identity sans session admin.

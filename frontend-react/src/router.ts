@@ -37,6 +37,9 @@ export const appRoutes = {
   editWriterArticle: (id: number) => `${base}writer/articles/${id}/edit`,
   // Administration (issue #86) : espace séparé, ouvert selon les rôles relus par le serveur
   admin: `${base}admin`,
+  adminArticles: `${base}admin/articles`,
+  newAdminArticle: `${base}admin/articles/new`,
+  adminArticle: (id: number, action: 'edit' | 'review' | 'delete') => `${base}admin/articles/${id}/${action}`,
   articles: articlesUrl(),
   filteredArticles: articlesUrl,
   article: (slug: string) => `${base}articles/${encodeURIComponent(slug)}`,
@@ -52,7 +55,7 @@ function equipmentUrl(categoryIds: number[] = []): string {
 export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | AdminScreen
 
 /** Écrans de l'administration : en-tête, menu et pied de page de l'espace administratif. */
-export type AdminScreen = 'admin'
+export type AdminScreen = 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete'
 export const isAdminScreen = (screen: Screen): screen is AdminScreen => screen.startsWith('admin')
 
 export function screenOf(pathname: string): Screen {
@@ -73,6 +76,9 @@ export function screenOf(pathname: string): Screen {
   if (path === appRoutes.articles) return 'articles'
   if (path === appRoutes.equipment) return 'equipment'
   if (path === appRoutes.admin) return 'admin'
+  if (path === appRoutes.adminArticles) return 'adminArticles'
+  if (path === appRoutes.newAdminArticle) return 'adminArticleNew'
+  if (adminArticleIdOf(path) !== null) return path.endsWith('/review') ? 'adminArticleReview' : path.endsWith('/delete') ? 'adminArticleDelete' : 'adminArticleEdit'
   if (articleSlugOf(path)) return 'article'
   return 'dashboard'
 }
@@ -128,4 +134,15 @@ export function useLocation(): { pathname: string; search: string } {
     }
   }, [])
   return location
+}
+
+export function adminArticleIdOf(pathname: string): number | null {
+  const match = /\/admin\/articles\/(\d+)\/(edit|review|delete)\/?$/.exec(pathname)
+  return match ? Number(match[1]) : null
+}
+
+/** Retour limité à la liste React : pas de redirection fournie arbitrairement par l'adresse. */
+export function adminArticleReturn(search: string): string {
+  const value = new URLSearchParams(search).get('returnTo')
+  return value && (value === appRoutes.adminArticles || value.startsWith(appRoutes.adminArticles + '?')) ? value : appRoutes.adminArticles
 }

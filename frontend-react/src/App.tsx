@@ -14,6 +14,8 @@ import AppHeader from './shell/AppHeader'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
 // le tableau de bord, SignalR qu'avec un écran qui l'utilise, et le premier chargement ne contient que la coque.
+const AdminArticles = lazy(() => import('./admin/AdminArticles'))
+const AdminArticleDecision = lazy(() => import('./admin/AdminArticleDecision'))
 const AdminOverview = lazy(() => import('./admin/AdminOverview'))
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const Home = lazy(() => import('./public/Home'))
@@ -37,6 +39,11 @@ const Equipment = lazy(() => import('./equipment/Equipment'))
 // title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
 // Les liens du menu sont dans src/shell/navigation.ts.
 const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }> = [
+  { screen: 'adminArticles', title: 'Manage articles', heading: 'Manage articles' },
+  { screen: 'adminArticleNew', title: 'New article', heading: 'New article' },
+  { screen: 'adminArticleEdit', title: 'Edit article', heading: 'Edit article' },
+  { screen: 'adminArticleReview', title: 'Review article', heading: 'Review article' },
+  { screen: 'adminArticleDelete', title: 'Delete article', heading: 'Delete article' },
   { screen: 'admin', title: 'Administration', heading: 'Administration' },
   { screen: 'home', title: 'Home', heading: 'Home' },
   { screen: 'privacy', title: 'Privacy policy', heading: 'Privacy policy' },
@@ -61,6 +68,11 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
 
 function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boolean }) {
   switch (screen) {
+    case 'adminArticles': return <AdminLayout screen={screen}><AdminArticles /></AdminLayout>
+    case 'adminArticleNew':
+    case 'adminArticleEdit': return <AdminLayout screen={screen}><WriterArticleEditor admin /></AdminLayout>
+    case 'adminArticleReview': return <AdminLayout screen={screen}><AdminArticleDecision /></AdminLayout>
+    case 'adminArticleDelete': return <AdminLayout screen={screen}><AdminArticleDecision remove /></AdminLayout>
     case 'admin': return <AdminLayout screen={screen}><AdminOverview /></AdminLayout>
     case 'home': return <Home publicMode={publicMode} />
     case 'privacy': return <Privacy publicMode={publicMode} />
@@ -90,7 +102,7 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
   const current = screens.find((s) => s.screen === screen)!
   // Chaque article (public ou du rédacteur) est une page à part (son propre état, retour en haut) ; les filtres de la
   // liste, non
-  const page = screen === 'article' || screen === 'writerArticle' || screen === 'writerArticleEdit' ? pathname : screen
+  const page = isAdminScreen(screen) || screen === 'article' || screen === 'writerArticle' || screen === 'writerArticleEdit' ? pathname : screen
 
   // Le détail d'un article donne lui-même son titre (celui de l'article, une fois chargé)
   useEffect(() => {

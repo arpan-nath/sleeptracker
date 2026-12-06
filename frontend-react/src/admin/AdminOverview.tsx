@@ -8,6 +8,7 @@ import type { MessageKey } from '../i18n/messages'
 import { usePageStyles } from '../usePageStyles'
 import AdminStatistics from './AdminStatistics'
 import AuditTable from './AuditTable'
+import { appRoutes, followLink } from '../router'
 import { count } from './format'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; overview: Overview }
@@ -15,7 +16,7 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; ov
 // Raccourcis : pages Razor tant que leur section n'a pas d'écran React
 const quickLinks = {
   suspended: '/AdminUsers?status=Suspended',
-  articles: '/AdminArticles?state=Submitted',
+  articles: appRoutes.adminArticles + '?state=Submitted',
   applications: '/AdminWriterApplications?status=Pending',
   equipment: '/AdminEquipment',
   audit: '/AdminAudit',
@@ -77,7 +78,7 @@ export default function AdminOverview() {
           <div className="st-admin__section-head"><h2 id="admin-queues-heading" className="st-admin__h2">{t('Quick access')}</h2></div>
           <div className="st-admin__grid">
             {quick.map((item) => (
-              <a key={item.key} className="st-admin__quick" href={item.href}>
+              <a key={item.key} className="st-admin__quick" href={item.href} onClick={item.key === 'articles' ? e => followLink(e, item.href) : undefined}>
                 <span className="st-admin__quick-head">{t(item.head)}</span>
                 <span className="st-admin__quick-count">{count(lang, item.value)}</span>
                 <span className="st-admin__quick-meta">{item.meta}</span>

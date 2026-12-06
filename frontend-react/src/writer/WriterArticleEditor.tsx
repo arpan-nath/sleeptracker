@@ -2,11 +2,12 @@
 // Views/WriterArticles/Edit.cshtml et Views/Shared/_ArticleFields.cshtml : mêmes champs, aides, messages et retour
 // à « Mes articles » après l'enregistrement. Un article soumis ou publié n'est plus modifiable : retour à son détail.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { getAdminArticle, getAdminArticleTypes, saveAdminArticle } from '../api/adminArticles'
 import { ApiError } from '../api/apiFetch'
 import { getArticleTypes, getMyArticle, saveArticle, type ArticleInput } from '../api/writerArticles'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
-import { appRoutes, followLink, navigate, useLocation, writerArticleIdOf } from '../router'
+import { adminArticleIdOf, adminArticleReturn, appRoutes, followLink, navigate, useLocation, writerArticleIdOf } from '../router'
 import { useWriterStyles } from './common'
 
 type Field = keyof ArticleInput
@@ -28,11 +29,12 @@ const fieldId = (field: Field) => `article-${field}`
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'notFound' } | { status: 'ready'; types: Array<{ id: number; name: string }> }
 
-export default function WriterArticleEditor() {
+export default function WriterArticleEditor({ admin = false }: { admin?: boolean }) {
   useWriterStyles()
-  const { t } = useI18n()
-  const { pathname } = useLocation()
-  const id = writerArticleIdOf(pathname)
+  const { t, lang } = useI18n()
+  const { pathname, search } = useLocation()
+  const id = admin ? adminArticleIdOf(pathname) : writerArticleIdOf(pathname)
+  const back = admin ? adminArticleReturn(search) : appRoutes.writerArticles
   const titleKey: MessageKey = id === null ? 'New article' : 'Edit article'
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [input, setInput] = useState<ArticleInput>(emptyInput)
@@ -43,10 +45,10 @@ export default function WriterArticleEditor() {
 
   useEffect(() => {
     let active = true
-    Promise.all([getArticleTypes(), id === null ? Promise.resolve(null) : getMyArticle(id)])
+    Promise.all([admin ? getAdminArticleTypes() : getArticleTypes(), id === null ? Promise.resolve(null) : admin ? getAdminArticle(id).then(({ article }) => ({ ...article, editable: !article.requiresReview })) : getMyArticle(id)])
       .then(([types, article]) => {
         if (!active) return
-        if (article && !article.editable) { navigate(appRoutes.writerArticle(article.id), { replace: true }); return }
+        if (article && !article.editable) { navigate(admin ? appRoutes.adminArticle(article.id, 'review') + '?returnTo=' + encodeURIComponent(back) : appRoutes.writerArticle(article.id), { replace: true }); return }
         if (article) {
           setInput({
             title: article.title, slug: article.slug, typeId: article.typeId, summary: article.summary, body: article.body,
@@ -57,7 +59,16 @@ export default function WriterArticleEditor() {
       })
       .catch((error: unknown) => { if (active) setLoad({ status: error instanceof ApiError && error.status === 404 ? 'notFound' : 'error' }) })
     return () => { active = false }
-  }, [id])
+  }, [id, admin, back])
+
+  // Les types sont localisés par l’API ; changer de langue ne doit pas effacer la saisie.
+  useEffect(() => {
+    let active = true
+    ;(admin ? getAdminArticleTypes() : getArticleTypes()).then(types => {
+      if (active) setLoad(current => current.status === 'ready' ? { ...current, types } : current)
+    }).catch(() => { /* Le chargement principal gère les erreurs. */ })
+    return () => { active = false }
+  }, [lang, admin])
 
   useEffect(() => { if (summary.length > 0) summaryRef.current?.focus() }, [summary])
 
@@ -71,6 +82,7 @@ export default function WriterArticleEditor() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
+    if (saving) return
     const missing: Errors = {}
     for (const [field, message] of required) {
       const value = input[field]
@@ -80,8 +92,10 @@ export default function WriterArticleEditor() {
 
     setSaving(true)
     try {
-      await saveArticle(id, input)
-      navigate(`${appRoutes.writerArticles}?notice=${id === null ? 'saved' : 'updated'}`)
+      await (admin ? saveAdminArticle : saveArticle)(id, input)
+      const destination = new URL(back, window.location.origin)
+      destination.searchParams.set('notice', id === null ? 'saved' : 'updated')
+      navigate(destination.pathname + destination.search)
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) setLoad({ status: 'notFound' })
       else if (error instanceof ApiError && Object.keys(error.fieldErrors).length > 0) {
@@ -101,7 +115,7 @@ export default function WriterArticleEditor() {
   }
 
   const cancel = (
-    <a className="btn btn-st-ghost" href={appRoutes.writerArticles} onClick={(e) => followLink(e, appRoutes.writerArticles)}>{t('Cancel')}</a>
+    <a className="btn btn-st-ghost" href={back} onClick={(e) => followLink(e, back)}>{t('Cancel')}</a>
   )
 
   // Attributs d'accessibilité d'un champ : aide, erreur liée et état invalide
@@ -115,10 +129,10 @@ export default function WriterArticleEditor() {
   )
 
   return (
-    <div className="container-xxl st-admin st-article-admin">
+    <div className={admin ? 'st-article-admin' : 'container-xxl st-admin st-article-admin'}>
       <header className="st-admin__head">
         <h1 className="st-admin__title">{t(titleKey)}</h1>
-        <p className="st-admin__intro">{t('Save your draft, then submit it from My articles. An administrator must approve publication.')}</p>
+        <p className="st-admin__intro">{t(admin ? (id === null ? 'New articles are saved as drafts. Publish them from the article list.' : 'Changes to a published article are immediately visible to readers.') : 'Save your draft, then submit it from My articles. An administrator must approve publication.')}</p>
       </header>
 
       {load.status === 'loading' && <p className="st-app-state" role="status">{t('Loading…')}</p>}
