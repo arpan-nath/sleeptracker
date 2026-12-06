@@ -70,4 +70,31 @@ public sealed class AdminReactLoginTests(ApiFactory factory) : IClassFixture<Api
         using var reactAdmin = await LoginAsync(factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }), admin.Email!, "/app/admin/users");
         Assert.Equal("/app/admin/users", reactAdmin.Headers.Location!.ToString());
     }
+
+    [Theory]
+    [InlineData("/app/")]
+    [InlineData("/app")]
+    [InlineData("/app/articles")]
+    [InlineData("/app/tracking?date=2026-12-01")]
+    public async Task Admin_pur_connecte_depuis_un_ecran_React_public_reste_dans_React(string returnUrl)
+    {
+        // Bouton « Connexion » de l'en-tête ou de la page 404 React : le retour vise un écran React hors administration.
+        // Un admin pur n'a pas d'espace usager : il arrive à l'administration React, pas à celle de Razor.
+        var admin = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var login = await LoginAsync(client, admin.Email!, returnUrl);
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        Assert.Equal("/app/admin", login.Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task Compte_mixte_redacteur_admin_garde_le_retour_de_chaque_interface()
+    {
+        var mixed = await TestAccounts.CreateAsync(factory, "Redacteur", "AdminArticle");
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var login = await LoginAsync(client, mixed.Email!, "/app/tracking");
+        Assert.Equal("/app/tracking", login.Headers.Location!.ToString());
+        using var razor = await LoginAsync(factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }), mixed.Email!, "/Tracking");
+        Assert.Equal("/Tracking", razor.Headers.Location!.ToString());
+    }
 }

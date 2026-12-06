@@ -26,8 +26,15 @@ public static class AccountRedirect
                           || returnUrl.Equals(ApiAuth.ReactBasePath + "admin", StringComparison.OrdinalIgnoreCase)
                           || returnUrl.StartsWith(ApiAuth.ReactBasePath + "admin/", StringComparison.OrdinalIgnoreCase)))
                 return returnUrl;
+            // Autre écran React (accueil, articles, 404…) : l'administrateur reste dans React, à son administration
+            if (local && IsReactPath(returnUrl!))
+                return ApiAuth.ReactBasePath + "admin";
             return Home(url, user);
         }
         return local ? returnUrl! : Home(url);
     }
+
+    private static bool IsReactPath(string returnUrl) =>
+        returnUrl.Equals(ApiAuth.ReactBasePath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)
+        || returnUrl.StartsWith(ApiAuth.ReactBasePath, StringComparison.OrdinalIgnoreCase);
 }
