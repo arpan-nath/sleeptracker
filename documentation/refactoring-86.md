@@ -1,7 +1,7 @@
 # Refactoring #86 — deux interfaces autonomes (Razor et React)
 
 Document de relais entre agents. À mettre à jour à chaque commit qui fait avancer le plan.
-Dernière mise à jour : 2026-12-06, après la page 404 React (étape 6 commencée).
+Dernière mise à jour : 2026-12-06, après la parité de l'espace usager et rédacteur (`7951926`).
 
 ## Objectif
 
@@ -25,7 +25,7 @@ le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restrei
 | 3 | Parcours React publics et usager | ✅ Terminé : accueil (`5e5e223`), confidentialité (`c6571ce`), mot de passe et mes données (`1f75a70`) |
 | 4 | Espace rédacteur React | ✅ Terminé : API `97cbb0f`, écrans `969b883` |
 | 5 | Administration React | ✅ Fonctionnalités terminées (détail ci-dessous). Vérification de parité fine à faire à l'étape 6 |
-| 6 | Vérifier la parité | 🔄 En cours : page 404 React et nettoyage des routes Razor mortes faits ; parité fine des lignes 🟡 à faire |
+| 6 | Vérifier la parité | 🔄 En cours : 404, espace public, usager et rédacteur ✅ ; **administration à comparer** (lignes 🟡) |
 | 7 | Vite, Docker, documentation | ⏳ À faire |
 | 8 | Valider les parcours complets | ⏳ À faire |
 
@@ -77,16 +77,16 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 | `Home/Index` | `/app/home` | ✅ |
 | `Home/Privacy` | `/app/privacy` | ✅ |
 | `Home/StatusCode` (404) | toute adresse inconnue sous `/app/` (publique, comme Razor) | ✅ |
-| `Dashboard/Index` (+ expériences `ExperimentsController`) | `/app/` | 🟡 |
-| `Tracking/Index` | `/app/tracking` | 🟡 |
-| `Habits/Index` | `/app/habits` | 🟡 |
-| `Reports/Index` (téléchargements PDF) | `/app/reports` | 🟡 |
-| `Credits/Index` (Stripe) | `/app/credits` | 🟡 |
-| `Articles/Index`, `Articles/Details` | `/app/articles`, `/app/articles/{slug}` | 🟡 |
-| `Equipment/Index` (liens marchands par API) | `/app/equipment` | 🟡 |
-| `WriterApplications/Index` | `/app/writer-application` | 🟡 |
+| `Dashboard/Index` (+ expériences `ExperimentsController`) | `/app/` | ✅ |
+| `Tracking/Index` | `/app/tracking` | ✅ |
+| `Habits/Index` | `/app/habits` | ✅ |
+| `Reports/Index` (téléchargements PDF) | `/app/reports` | ✅ |
+| `Credits/Index` (Stripe) | `/app/credits` | ✅ |
+| `Articles/Index`, `Articles/Details` | `/app/articles`, `/app/articles/{slug}` | ✅ |
+| `Equipment/Index` (liens marchands par API) | `/app/equipment` | ✅ |
+| `WriterApplications/Index` | `/app/writer-application` | ✅ |
 | `WriterArticles/Index`, `Details`, `Edit` | `/app/writer/articles`, `/{id}`, `/new`, `/{id}/edit` | ✅ |
-| Identity `Account/Manage/Index` (profil) | `/app/profile` | 🟡 |
+| Identity `Account/Manage/Index` (profil) | `/app/profile` | ✅ |
 | Identity `Account/Manage/ChangePassword` | `/app/account/password` (usager) ; page Identity pour un admin pur | ✅ / 🔒 |
 | Identity `Account/Manage/PersonalData` | `/app/account/data` | ✅ |
 | Identity `TwoFactorAuthentication`, `EnableAuthenticator`, `ShowRecoveryCodes` | page Identity | 🔒 |
@@ -98,6 +98,30 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 | `AdminWriterApplications/Index`, `Details`, `Accept` | `/app/admin/writer-applications`, `/{id}`, `/{id}/accept` | 🟡 |
 | `AdminAudit/Index` | `/app/admin/audit` | 🟡 |
 | `AdminScores/Recalculate` (POST sans interface, SuperAdmin) | — | Pas d'écran Razor : hors parité d'interface |
+
+## Méthode de vérification de la parité (étape 6)
+
+Le backend du développeur (port 5175) peut être plus ancien que le code. Pour comparer sur le code de la branche sans
+l'arrêter : compiler dans un dossier à part et lancer une seconde instance, avec un Vite séparé.
+
+```powershell
+dotnet build backend-dotnet/sleeptracker/sleeptracker -c Debug -o <tmp>\be
+$env:ASPNETCORE_ENVIRONMENT='Development'; $env:ASPNETCORE_URLS='http://localhost:5185'
+$env:IdentityServer__ReactOrigins__0='http://localhost:5174'
+dotnet <tmp>\be\sleeptracker.dll --contentRoot backend-dotnet/sleeptracker/sleeptracker
+# autre terminal, dans frontend-react :
+$env:SLEEPTRACK_BACKEND='http://localhost:5185'; npx vite --port 5174
+```
+
+Un script Playwright ouvre chaque page Razor (`localhost:5174/Dashboard`…) puis son écran React (`/app/...`) avec le
+même compte, et compare les textes visibles des titres, libellés, boutons, liens, colonnes et options. Comptes de test
+manuels : `test-001` (usager) et `test-003` (rédacteur) @sleeptracker.example, mot de passe `SleepTracker123!`.
+Pour l'administration, il faut `admin@sleeptracker.local` (mot de passe dans les user-secrets du développeur,
+`Seed:AdminPassword`) ou un compte de test qu'il aura promu.
+
+Écarts restants acceptés (sans effet) : liens des nuits récentes (`aria-label` complet, seul l'espacement du texte
+diffère), bouton « Afficher / Masquer les données » (Razor bascule par CSS, React par état), saut de ligne du titre de
+l'accueil.
 
 ## Problèmes connus
 
@@ -129,6 +153,9 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
   (génération, restauration, agrandissement, Échap et retour du focus, aperçu PDF, téléchargement `download=true`,
   429 hors de l'accueil, liens de suivi vers `/app/admin/...`, aucun débordement à 375 px et 1280 px, clair et sombre).
 - Suite complète (Docker) après `27caad8` : **1286 réussis, 0 échec, 9 ignorés**.
+- Parité (backend de la branche, port 5185) : accueil, confidentialité, articles et détail, matériel, tableau de bord,
+  suivi, habitudes, rapports, crédits, candidature, profil, Mes articles (liste, nouveau, détail, modification) :
+  mêmes éléments des deux côtés après `7951926`.
 - Page 404 React : build et lint OK ; vérifiée en direct (visiteur à 375 px : « Connexion » et « Lire les articles »,
   sans débordement ; membre : « Aller à mon tableau de bord » ; `/app/` reste le tableau de bord).
 
@@ -136,5 +163,5 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 
 Étape 6 — parité : pour chaque ligne 🟡 du tableau, comparer la vue Razor et l'écran React (actions, validations,
 états vides, erreurs, filtres, pagination, traductions FR/EN/ES, clair/sombre, 375/1280 px, clavier, animations
-réduites), corriger les écarts par commits séparés et passer la ligne à ✅. Commencer par l'administration (la plus
-récente, vérifiée surtout avec API simulée), sur un backend relancé avec le code de la branche.
+réduites), corriger les écarts par commits séparés et passer la ligne à ✅. Reste : toutes les pages de l'administration
+(compte administrateur nécessaire, voir la méthode). Ensuite, étape 7.
