@@ -13,6 +13,18 @@ public sealed class AdminReportCacheTests
         new("Bilan",[],"Limites"),new(2026,12,5,12,0,0,DateTimeKind.Utc),StatisticsPeriod.Week);
 
     [Fact]
+    public void Revue_du_jour_expire_a_minuit_utc()
+    {
+        var clock = new Clock { Now = new(2026,12,5,23,55,0,TimeSpan.Zero) };
+        using var cache = new AdminReportCache(clock);
+        var report = Report with { Data = Report.Data with { Today = new(new(2026,12,5), []) } };
+        cache.Save("alice", "fr", ["SuperAdmin"], report);
+        Assert.NotNull(cache.Read("alice", "fr", ["SuperAdmin"]));
+        clock.Now = clock.Now.AddMinutes(5);
+        Assert.Null(cache.Read("alice", "fr", ["SuperAdmin"]));
+    }
+
+    [Fact]
     public void Isole_compte_langue_periode_et_regroupement()
     {
         using var cache = new AdminReportCache(new Clock());

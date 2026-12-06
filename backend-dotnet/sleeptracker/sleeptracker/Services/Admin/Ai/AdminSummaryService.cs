@@ -1,4 +1,5 @@
 using sleeptracker.Data;
+using sleeptracker.Enums;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.DTOs.Admin;
 
@@ -6,11 +7,21 @@ namespace sleeptracker.Services.Admin.Ai;
 
 public sealed record AdminCurrentMetric(string Label, long Value);
 public sealed record AdminSectionFacts(string Key, IReadOnlyList<AdminCurrentMetric> CurrentState);
-// Contrat sortant fermé : aucun identifiant, courriel, titre d'article, audit ou contenu libre.
+public sealed record AdminTodayItem(string Key, long Count, int? OldestPendingDays = null)
+{
+    public static string LabelKey(string key) => key switch
+    {
+        "applications" => "Pending writer applications", "articles" => "Pending articles",
+        "deletion" => "Deletions recorded today", "sensitive" => "Sensitive actions recorded today",
+        _ => throw new ArgumentOutOfRangeException(nameof(key))
+    };
+}
+public sealed record AdminTodayReview(DateOnly Date, IReadOnlyList<AdminTodayItem> Items);
+// Contrat sortant fermé : aucun identifiant, courriel, titre ou contenu libre de journal.
 public sealed record AdminSummaryInput(DateOnly From, DateOnly To, DateOnly PreviousFrom, DateOnly PreviousTo,
-    IReadOnlyList<AdminMetricComparison> Metrics, IReadOnlyList<AdminSectionFacts>? Sections = null);
+    IReadOnlyList<AdminMetricComparison> Metrics, IReadOnlyList<AdminSectionFacts>? Sections = null, AdminTodayReview? Today = null);
 public sealed record AdminReportSection(string Key, string Assessment, string Attention);
-public sealed record AdminReportNarrative(string Overview, IReadOnlyList<AdminReportSection> Sections, string Limitations);
+public sealed record AdminReportNarrative(string Overview, IReadOnlyList<AdminReportSection> Sections, string Limitations, string? TodaySummary = null);
 public sealed record AdminSummaryResult(AdminSummaryInput Data, AdminReportNarrative Report, DateTime GeneratedAt, StatisticsPeriod Period = StatisticsPeriod.Day);
 public interface IAdminSummaryWriter
 {
@@ -50,7 +61,33 @@ public sealed class AdminSummaryService(AdminStatisticsService statistics, Appli
             ? await db.Equipment.SumAsync(e => (long?)e.AffiliateClickCount,ct) ?? 0 : null;
         Add("equipment", ("Catalog products",totals.Queues?.EquipmentCount), ("All affiliate clicks",equipmentClicks));
         if (sections.Count == 0) throw new UnauthorizedAccessException();
-        var input = new AdminSummaryInput(result.From,result.To,comparison.PreviousFrom,comparison.PreviousTo,comparison.Metrics,sections);
+        var now = time.GetUtcNow().UtcDateTime;
+        var today = DateOnly.FromDateTime(now);
+        var items = new List<AdminTodayItem>();
+        if (totals.Queues?.PendingWriterApplications is > 0)
+        {
+            var oldest = await db.WriterApplications.Where(w => w.Status == WriterApplicationStatus.Pending)
+                .MinAsync(w => (DateTime?)w.SubmittedAt, ct);
+            items.Add(new("applications", totals.Queues.PendingWriterApplications.Value,
+                oldest is { } date ? Math.Max(0, today.DayNumber - DateOnly.FromDateTime(date).DayNumber) : null));
+        }
+        if (totals.Queues?.PendingArticles is > 0)
+            items.Add(new("articles", totals.Queues.PendingArticles.Value));
+        if (AdminAuditAccess.CanViewUserAudit(roles))
+        {
+            var start = today.ToDateTime(TimeOnly.MinValue);
+            var audit = AdminAuditService.ScopedQuery(db, AdminAuditAccess.CanViewAllCategories(roles))
+                .Where(a => a.CreatedAt >= start && a.CreatedAt <= now);
+            foreach (var key in new[] { "deletion", "sensitive" })
+            {
+                var actions = Enum.GetValues<AuditAction>().Where(a => AdminAuditFormatter.Importance(a) == key).ToArray();
+                var count = await audit.LongCountAsync(a => actions.Contains(a.Action), ct);
+                if (count > 0) items.Add(new(key, count));
+            }
+        }
+        // Ordre de lecture déterministe : files en attente, puis événements récents. Aucun niveau d'urgence inféré.
+        var input = new AdminSummaryInput(result.From,result.To,comparison.PreviousFrom,comparison.PreviousTo,comparison.Metrics,sections,
+            new(today, items));
         var report = await writer.WriteAsync(input,ct);
         // Une modification des rôles pendant l'appel long invalide tout le rapport, y compris le catalogue.
         var currentAccess = await AdminStatisticsAccess.ForAsync(db,actorId,ct);

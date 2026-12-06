@@ -23,6 +23,65 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         public async Task<AdminReportNarrative> WriteAsync(AdminSummaryInput input, CancellationToken ct)
         { Input=input; if(During is not null) await During(); return new("Bilan",[],"Limites"); }
     }
+    private sealed class CaptureFictitiousResponse(string culture) : DelegatingHandler(new HttpClientHandler())
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var response = await base.SendAsync(request, ct);
+            if (Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_ADMIN_OLLAMA_OUTPUT") is { Length: > 0 } folder)
+            {
+                Directory.CreateDirectory(folder);
+                await File.WriteAllTextAsync(Path.Combine(folder, $"request-{culture}.json"), await request.Content!.ReadAsStringAsync(ct), ct);
+                await File.WriteAllTextAsync(Path.Combine(folder, $"response-{culture}.json"), await response.Content.ReadAsStringAsync(ct), ct);
+            }
+            return response;
+        }
+    }
+    [Fact]
+    public void Synthese_du_jour_exige_les_chiffres_fournis_et_accepte_sa_date()
+    {
+        var today = new AdminTodayReview(new(2026,12,5), [new("applications",24,12)]);
+        var input = Input with { Today = today };
+        Assert.True(LocalAdminSummaryWriter.KnownFigures("2026-12-05 : 24 candidatures, 12 jours.", input));
+        Assert.True(LocalAdminSummaryWriter.CoversToday("24 candidatures, 12 jours.", today));
+        Assert.False(LocalAdminSummaryWriter.CoversToday("2026-12-05", today));
+        Assert.False(LocalAdminSummaryWriter.CoversToday("Aucun élément.", today));
+        Assert.False(LocalAdminSummaryWriter.KnownFigures("25 candidatures.", input));
+    }
+
+    private sealed class TodayClock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(2030, 6, 15, 12, 0, 0, TimeSpan.Zero);
+    }
+    [Fact]
+    public async Task Revue_du_jour_independante_de_la_periode_et_limitee_aux_droits()
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "AdminUtilisateur");
+        var material = await TestAccounts.CreateAsync(factory, "AdminMateriel");
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var now = new TodayClock().GetUtcNow().UtcDateTime;
+        db.WriterApplications.Add(new WriterApplication { UserId = actor.Id, Status = sleeptracker.Enums.WriterApplicationStatus.Pending,
+            SubmittedAt = now.AddDays(-10), Motivation = "CONTENU_PRIVE_NE_PAS_TRANSMETTRE" });
+        db.AuditLogs.AddRange(
+            new AuditLog { Action = sleeptracker.Enums.AuditAction.DeleteAccount, Category = sleeptracker.Enums.AuditCategory.UserManagement, CreatedAt = now.AddHours(-1) },
+            new AuditLog { Action = sleeptracker.Enums.AuditAction.DeleteAccount, Category = sleeptracker.Enums.AuditCategory.UserManagement, CreatedAt = now.AddDays(-1) },
+            new AuditLog { Action = sleeptracker.Enums.AuditAction.DeleteAccount, Category = sleeptracker.Enums.AuditCategory.UserManagement, CreatedAt = now.AddHours(1) },
+            new AuditLog { Action = sleeptracker.Enums.AuditAction.DeleteArticle, Category = sleeptracker.Enums.AuditCategory.Article, CreatedAt = now.AddHours(-1) });
+        await db.SaveChangesAsync();
+        var writer = new Writer();
+        var service = new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(), db, writer,
+            new TodayClock(), scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(), scope.ServiceProvider.GetRequiredService<AdminReportCache>());
+        var result = await service.GenerateAsync(actor.Id, new(2026,1,1), new(2026,1,31), StatisticsPeriod.Day);
+        Assert.Equal(new DateOnly(2030,6,15), result.Data.Today!.Date);
+        Assert.Equal(1, result.Data.Today.Items.Single(i => i.Key == "deletion").Count);
+        Assert.True(result.Data.Today.Items.Single(i => i.Key == "applications").OldestPendingDays >= 10);
+        Assert.DoesNotContain(result.Data.Today.Items, i => i.Key == "articles");
+        Assert.DoesNotContain("CONTENU_PRIVE", JsonSerializer.Serialize(writer.Input));
+        var limited = await service.GenerateAsync(material.Id, new(2026,1,1), new(2026,1,31), StatisticsPeriod.Day);
+        Assert.Empty(limited.Data.Today!.Items);
+    }
+
     [Theory]
     [InlineData("AdminMateriel",0)]
     [InlineData("SuperAdmin",5)]
@@ -91,13 +150,19 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
     public async Task Ollama_local_produit_une_synthese_sur_des_agregats_fictifs(string culture)
     {
         Skip.If(Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_ADMIN_OLLAMA") != "1", "Ollama local requis, essai explicite seulement.");
-        using var client = new HttpClient() { Timeout = Timeout.InfiniteTimeSpan };
+        using var client = new HttpClient(new CaptureFictitiousResponse(culture)) { Timeout = Timeout.InfiniteTimeSpan };
         var writer = new LocalAdminSummaryWriter(client, Options.Create(new LocalAiOptions { Provider="Ollama" }));
         var previous = System.Globalization.CultureInfo.CurrentUICulture;
         System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(culture);
         try
         {
-            var summary = await writer.WriteAsync(Input, default);
+            var summary = await writer.WriteAsync(Input with { Today = new(new(2026,12,5), [new("applications",24,12)]) }, default);
+            Assert.False(string.IsNullOrWhiteSpace(summary.TodaySummary));
+            if (Environment.GetEnvironmentVariable("SLEEPTRACK_TEST_ADMIN_OLLAMA_OUTPUT") is { Length: > 0 } folder)
+            {
+                Directory.CreateDirectory(folder);
+                await File.WriteAllTextAsync(Path.Combine(folder, $"today-{culture}.json"), JsonSerializer.Serialize(summary));
+            }
             Assert.NotEmpty(summary.Overview);
             Assert.Single(summary.Sections);
             Assert.NotEmpty(summary.Sections[0].Assessment);
@@ -156,7 +221,7 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
             Assert.False(root.TryGetProperty("tools",out _));
             Assert.False(root.GetProperty("stream").GetBoolean());
             using var data=JsonDocument.Parse(root.GetProperty("messages")[1].GetProperty("content").GetString()!);
-            Assert.Equal(new[]{"language","evidence"},data.RootElement.EnumerateObject().Select(p=>p.Name));
+            Assert.Equal(new[]{"language","evidence","todayReview"},data.RootElement.EnumerateObject().Select(p=>p.Name));
             return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new {done=true,done_reason="stop",message=new {content}}))};
         });
         using var http=new HttpClient(handler);

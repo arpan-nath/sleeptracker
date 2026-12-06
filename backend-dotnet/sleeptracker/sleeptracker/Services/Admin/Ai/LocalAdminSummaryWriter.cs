@@ -21,9 +21,10 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
         return OllamaJsonChat.RunAsync(settings.TimeoutSeconds, ct, async token =>
         {
             var schema = JsonSerializer.SerializeToElement(new {
-                type="object", additionalProperties=false, required=new[] {"overview","sections","limitations"},
+                type="object", additionalProperties=false, required=input.Today is null ? new[] {"overview","sections","limitations"} : new[] {"overview","sections","limitations","todaySummary"},
                 properties=new {
                     overview=new {type="string",minLength=1,maxLength=1000},
+                    todaySummary=new {type="string",minLength=20,maxLength=1200,description="A prose paragraph describing all supplied current review items, including counts and waiting ages. Never a date."},
                     sections=new {type="array",minItems=keys.Length,maxItems=keys.Length,items=new {
                         type="object",additionalProperties=false,required=new[]{"key","assessment","attention"},
                         properties=new {key=new {type="string", @enum=keys}, assessment=new {type="string",minLength=1,maxLength=1400},attention=new {type="string",minLength=1,maxLength=800}}}},
@@ -31,7 +32,17 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
                 }});
             var system = $"""
                 You write a useful administrative report for SleepTrack. ALL prose MUST be in {OllamaJsonChat.Language()}.
-                Return strict JSON: overview, sections (key, assessment, attention), limitations. No HTML or Markdown.
+                Return strict JSON: overview, sections (key, assessment, attention), limitations, todaySummary when todayReview is present. No HTML or Markdown.
+                todaySummary: write a paragraph of sentences that summarize ONLY todayReview items, in their supplied order. These are current queues and UTC-day audit counts,
+                independent from the selected historical period. The backend selected all items; never add tasks or priorities.
+                Explain that pending queues CAN be reviewed and audit events CAN be checked, without deciding approval or rejection.
+                Never state that an administrator already reviewed, processed, validated or completed these items.
+                applications means requests by existing users for permission to write articles, not software application validation.
+                An audit count is not proof of an incident, anomaly or unresolved work. No urgency or deadline is inferred.
+                oldestPendingDays is the age of the oldest pending application, not every application. Article waiting age is unavailable. Application waiting age IS available when oldestPendingDays is supplied.
+                The todayReview items are nonempty whenever items are supplied: describe every supplied item with its exact numeric count and oldestPendingDays when present; do not claim no items exist.
+                When todayReview.items is empty, say no items were identified within these tracked queues and authorized events;
+                do not claim that all administrative work is complete. No automatic action will be taken.
                 Include exactly one section for EACH key provided in sections, and no other section. Keep keys unchanged.
                 overview: concise overall situation. assessment: 3-5 factual sentences per section, using the available evidence.
                 attention: 1-2 sentences on what the administrator could review, never an automatic decision.
@@ -52,10 +63,11 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
                 Finish with a substantive report in {OllamaJsonChat.Language()}, including every authorized section.
                 """;
             var content = await OllamaJsonChat.SendAsync(client,settings,system,
-                JsonSerializer.Serialize(new { language = OllamaJsonChat.Language(), evidence = Evidence(input) },JsonOptions),schema,2400,token);
+                JsonSerializer.Serialize(new { language = OllamaJsonChat.Language(), evidence = Evidence(input), todayReview = input.Today is null ? null : new { items = input.Today.Items.Select(i => new { key = i.Key, label = AdminTodayItem.LabelKey(i.Key), count = i.Count, oldestPendingDays = i.OldestPendingDays }) } },JsonOptions),schema,2400,token);
             var report = JsonSerializer.Deserialize<AdminReportNarrative>(content,JsonOptions);
             if (report is null || report.Sections is null || report.Sections.Count != keys.Length
                 || !report.Sections.Select(s=>s?.Key).Order().SequenceEqual(keys.Order())
+                || (input.Today is not null && (!ValidText(report.TodaySummary,1200,input) || !CoversToday(report.TodaySummary!,input.Today)))
                 || !ValidText(report.Overview,1000,input) || !ValidText(report.Limitations,1200,input)
                 || report.Sections.Any(s=>s is null || !ValidText(s.Assessment,1400,input) || !ValidText(s.Attention,800,input)))
                 throw new InvalidOperationException("Rapport IA invalide.");
@@ -83,6 +95,14 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
         "Completed reports" => "reports", "Credits sold" => "credits", "Article views" => "articles", _ => ""
     };
 
+    internal static bool CoversToday(string summary, AdminTodayReview today)
+    {
+        var figures = Number().Matches(IsoDate().Replace(summary, "")).Select(m =>
+            decimal.TryParse(m.Value.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) ? n : -1).ToHashSet();
+        return today.Items.All(item => figures.Contains(item.Count)
+            && (item.OldestPendingDays is not { } days || figures.Contains(days)));
+    }
+
     private static bool ValidText(string? text,int maximum,AdminSummaryInput input) =>
         !string.IsNullOrWhiteSpace(text) && text.Length <= maximum && !text.Contains('<') && !text.Contains('>') && KnownFigures(text,input);
 
@@ -93,8 +113,10 @@ public sealed partial class LocalAdminSummaryWriter(HttpClient client, IOptions<
                 ? new decimal?[] { m.Current, m.Previous, m.Difference, m.PercentChange }
                 : new decimal?[] { m.Current })
             .Where(v => v.HasValue).Select(v => Math.Abs(v!.Value))
-            .Concat((input.Sections ?? []).SelectMany(s=>s.CurrentState).Select(m=>(decimal)m.Value)).ToHashSet();
+            .Concat((input.Sections ?? []).SelectMany(s=>s.CurrentState).Select(m=>(decimal)m.Value))
+            .Concat((input.Today?.Items ?? []).SelectMany(i => i.OldestPendingDays is { } days ? new decimal[] { i.Count, days } : new decimal[] { i.Count })).ToHashSet();
         var dates = new[] { input.From, input.To, input.PreviousFrom, input.PreviousTo }
+            .Concat(input.Today is { } today ? new[] { today.Date } : [])
             .Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).ToHashSet();
         if (IsoDate().Matches(summary).Any(m => !dates.Contains(m.Value))) return false;
         var withoutDates = IsoDate().Replace(summary, "");
