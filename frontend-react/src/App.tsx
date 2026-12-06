@@ -24,6 +24,9 @@ const Credits = lazy(() => import('./credits/Credits'))
 const Profile = lazy(() => import('./profile/Profile'))
 const AccountPassword = lazy(() => import('./profile/AccountPassword'))
 const AccountData = lazy(() => import('./profile/AccountData'))
+const WriterArticles = lazy(() => import('./writer/WriterArticles'))
+const WriterArticleEditor = lazy(() => import('./writer/WriterArticleEditor'))
+const WriterArticleDetails = lazy(() => import('./writer/WriterArticleDetails'))
 const WriterApplication = lazy(() => import('./writer-application/WriterApplication'))
 const ArticleList = lazy(() => import('./articles/ArticleList'))
 const ArticleDetail = lazy(() => import('./articles/ArticleDetail'))
@@ -42,6 +45,10 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'profile', title: 'My profile', heading: 'My profile' },
   { screen: 'accountPassword', title: 'Password', heading: 'My account' },
   { screen: 'accountData', title: 'My data', heading: 'My account' },
+  { screen: 'writerArticles', title: 'My articles', heading: 'My articles' },
+  { screen: 'writerArticleNew', title: 'New article', heading: 'New article' },
+  { screen: 'writerArticle', title: 'My articles', heading: 'My articles' },
+  { screen: 'writerArticleEdit', title: 'Edit article', heading: 'Edit article' },
   { screen: 'writerApplication', title: 'Become a writer', heading: 'Become a writer' },
   { screen: 'articles', title: 'Articles', heading: 'Articles' },
   { screen: 'equipment', title: 'Equipment for better sleep', heading: 'Equipment for better sleep' },
@@ -61,6 +68,10 @@ function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boo
     case 'accountPassword': return <AccountPassword />
     case 'accountData': return <AccountData />
     case 'writerApplication': return <WriterApplication />
+    case 'writerArticles': return <WriterArticles />
+    case 'writerArticleNew':
+    case 'writerArticleEdit': return <WriterArticleEditor />
+    case 'writerArticle': return <WriterArticleDetails />
     case 'articles': return <ArticleList />
     case 'article': return <ArticleDetail />
     case 'equipment': return <Equipment />
@@ -73,8 +84,9 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
   const { pathname } = useLocation()
   const screen = screenOf(pathname)
   const current = screens.find((s) => s.screen === screen)!
-  // Chaque article est une page à part (son propre état, retour en haut) ; les filtres de la liste, non
-  const page = screen === 'article' ? pathname : screen
+  // Chaque article (public ou du rédacteur) est une page à part (son propre état, retour en haut) ; les filtres de la
+  // liste, non
+  const page = screen === 'article' || screen === 'writerArticle' || screen === 'writerArticleEdit' ? pathname : screen
 
   // Le détail d'un article donne lui-même son titre (celui de l'article, une fois chargé)
   useEffect(() => {

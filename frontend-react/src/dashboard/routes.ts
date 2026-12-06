@@ -9,7 +9,6 @@ export const backendRoutes = {
   equipmentMerchant: (id: number) => '/api/equipment/' + id + '/merchant',
   // Double authentification : pages Identity partagées (écrans de connexion)
   accountTwoFactor: '/Identity/Account/Manage/TwoFactorAuthentication',
-  writerArticles: '/Writer/Articles',
   admin: '/Admin',
   privacy: '/Home/Privacy',
 } as const

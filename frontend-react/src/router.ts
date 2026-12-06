@@ -30,6 +30,11 @@ export const appRoutes = {
   accountPassword: `${base}account/password`,
   accountData: `${base}account/data`,
   writerApplication: `${base}writer-application`,
+  // Espace rédacteur (issue #86)
+  writerArticles: `${base}writer/articles`,
+  newWriterArticle: `${base}writer/articles/new`,
+  writerArticle: (id: number) => `${base}writer/articles/${id}`,
+  editWriterArticle: (id: number) => `${base}writer/articles/${id}/edit`,
   articles: articlesUrl(),
   filteredArticles: articlesUrl,
   article: (slug: string) => `${base}articles/${encodeURIComponent(slug)}`,
@@ -42,7 +47,7 @@ function equipmentUrl(categoryIds: number[] = []): string {
   return appRoutes.equipment + (search ? '?' + search : '')
 }
 
-export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'articles' | 'article' | 'equipment'
+export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment'
 
 export function screenOf(pathname: string): Screen {
   const path = pathname.replace(/\/+$/, '')
@@ -56,10 +61,19 @@ export function screenOf(pathname: string): Screen {
   if (path === appRoutes.accountPassword) return 'accountPassword'
   if (path === appRoutes.accountData) return 'accountData'
   if (path === appRoutes.writerApplication) return 'writerApplication'
+  if (path === appRoutes.writerArticles) return 'writerArticles'
+  if (path === appRoutes.newWriterArticle) return 'writerArticleNew'
+  if (writerArticleIdOf(path) !== null) return path.endsWith('/edit') ? 'writerArticleEdit' : 'writerArticle'
   if (path === appRoutes.articles) return 'articles'
   if (path === appRoutes.equipment) return 'equipment'
   if (articleSlugOf(path)) return 'article'
   return 'dashboard'
+}
+
+/** Identifiant de l'article du rédacteur (/app/writer/articles/{id} ou …/{id}/edit), ou null. */
+export function writerArticleIdOf(pathname: string): number | null {
+  const match = /\/writer\/articles\/(\d+)(\/edit)?\/?$/.exec(pathname)
+  return match ? Number(match[1]) : null
 }
 
 /** Slug de l'article affiché (/app/articles/{slug}), ou null. */
