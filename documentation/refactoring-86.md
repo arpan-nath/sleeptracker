@@ -1,7 +1,7 @@
 # Refactoring #86 — deux interfaces autonomes (Razor et React)
 
 Document de relais entre agents. À mettre à jour à chaque commit qui fait avancer le plan.
-Dernière mise à jour : 2026-12-06, après l'étape 7 (`0dd9d1d`).
+Dernière mise à jour : 2026-12-06, après la parité de l'administration (`8012945`).
 
 ## Objectif
 
@@ -25,7 +25,7 @@ le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restrei
 | 3 | Parcours React publics et usager | ✅ Terminé : accueil (`5e5e223`), confidentialité (`c6571ce`), mot de passe et mes données (`1f75a70`) |
 | 4 | Espace rédacteur React | ✅ Terminé : API `97cbb0f`, écrans `969b883` |
 | 5 | Administration React | ✅ Fonctionnalités terminées (détail ci-dessous). Vérification de parité fine à faire à l'étape 6 |
-| 6 | Vérifier la parité | 🔄 Presque fini : 404, espace public, usager et rédacteur ✅ ; **administration à comparer** (lignes 🟡, bloqué : compte administrateur, voir la méthode) |
+| 6 | Vérifier la parité | ✅ Terminé (`7951926`, `d3596da`, `8012945`) : toutes les pages comparées en FR/EN/ES, sauf le détail d'une candidature (aucune donnée) ; clair/sombre, 375/1280 px, clavier et animations réduites vérifiés |
 | 7 | Vite, Docker, documentation | ✅ Terminé : proxy Vite limité (`9b86d85`), build React servi par le backend sous `/app` avec liens directs (`c149944`), image Docker avec le client React et documentation (`0dd9d1d`) |
 | 8 | Valider les parcours complets | ⏳ À faire |
 
@@ -91,12 +91,12 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 | Identity `Account/Manage/PersonalData` | `/app/account/data` | ✅ |
 | Identity `TwoFactorAuthentication`, `EnableAuthenticator`, `ShowRecoveryCodes` | page Identity | 🔒 |
 | Identity `Login`, `LoginWith2fa`, `LoginWithRecoveryCode`, `Register`, `ForgotPassword*`, `ResetPassword*`, `Logout`, `AccessDenied` | page Identity | 🔒 |
-| `Admin/Index` (+ `_Statistics`, `_AdminAiReport`) | `/app/admin` | 🟡 |
-| `AdminArticles/Index`, `Edit`, `Review`, `Delete` | `/app/admin/articles`, `/new`, `/{id}/edit`, `/{id}/review`, `/{id}/delete` | 🟡 |
-| `AdminEquipment/Index`, `Edit`, `Delete` | `/app/admin/equipment`, `/new`, `/{id}/edit`, `/{id}/delete` | 🟡 |
-| `AdminUsers/Index`, `Details`, `New`, `ConfirmRole`, `Suspend` | `/app/admin/users`, `/{id}` (confirmations dans la fiche), `/new` | 🟡 |
-| `AdminWriterApplications/Index`, `Details`, `Accept` | `/app/admin/writer-applications`, `/{id}`, `/{id}/accept` | 🟡 |
-| `AdminAudit/Index` | `/app/admin/audit` | 🟡 |
+| `Admin/Index` (+ `_Statistics`, `_AdminAiReport`) | `/app/admin` | ✅ |
+| `AdminArticles/Index`, `Edit`, `Review`, `Delete` | `/app/admin/articles`, `/new`, `/{id}/edit`, `/{id}/review`, `/{id}/delete` | ✅ |
+| `AdminEquipment/Index`, `Edit`, `Delete` | `/app/admin/equipment`, `/new`, `/{id}/edit`, `/{id}/delete` | ✅ |
+| `AdminUsers/Index`, `Details`, `New`, `ConfirmRole`, `Suspend` | `/app/admin/users`, `/{id}` (confirmations dans la fiche), `/new` | ✅ |
+| `AdminWriterApplications/Index`, `Details`, `Accept` | `/app/admin/writer-applications`, `/{id}`, `/{id}/accept` | ✅ liste · 🟡 `Details` et `Accept` (aucune candidature en base : couverts par les tests d'API seulement) |
+| `AdminAudit/Index` | `/app/admin/audit` | ✅ |
 | `AdminScores/Recalculate` (POST sans interface, SuperAdmin) | — | Pas d'écran Razor : hors parité d'interface |
 
 ## Méthode de vérification de la parité (étape 6)
@@ -113,17 +113,27 @@ dotnet <tmp>\be\sleeptracker.dll --contentRoot backend-dotnet/sleeptracker/sleep
 $env:SLEEPTRACK_BACKEND='http://localhost:5185'; npx vite --port 5174
 ```
 
-Un script Playwright ouvre chaque page Razor (`localhost:5174/Dashboard`…) puis son écran React (`/app/...`) avec le
+Un script Playwright ouvre chaque page Razor (sur le backend, `localhost:5185/...`, puisque Vite ne relaie plus Razor) puis son écran React (`/app/...`) avec le
 même compte, et compare les textes visibles des titres, libellés, boutons, liens, colonnes et options. Comptes de test
 manuels : `test-001` (usager) et `test-003` (rédacteur) @sleeptracker.example, mot de passe `SleepTracker123!`.
-Pour l'administration, il faut `admin@sleeptracker.local` (mot de passe dans les user-secrets du développeur,
-`Seed:AdminPassword`) ou un compte de test qu'il aura promu.
+Pour l'administration : `admin@sleeptracker.local`, créé au démarrage en développement si `Seed:AdminPassword` est dans les
+user-secrets (le script lit ce secret sans l'afficher). Langues : cookie `.AspNetCore.Culture` côté Razor et
+`localStorage["st-lang"]` côté React.
 
 Écarts restants acceptés (sans effet) : liens des nuits récentes (`aria-label` complet, seul l'espacement du texte
 diffère), bouton « Afficher / Masquer les données » (Razor bascule par CSS, React par état), saut de ligne du titre de
-l'accueil.
+l'accueil, et confirmations de suspension et de rôle affichées dans la fiche du compte côté React (page à part côté
+Razor ; mêmes textes et actions).
+
+Vérifications complémentaires (script `a11y`) sur l'administration et l'espace usager : aucun débordement horizontal à
+375 et 1280 px en clair et en sombre, focus visible sur les 12 premiers arrêts de tabulation, aucune animation en cours
+ni élément masqué avec `prefers-reduced-motion: reduce`.
 
 ## Problèmes connus
+
+0. ~~Connexion d'un administrateur pur au client React impossible~~ : corrigé (`d3596da`). `AccountRedirect` renvoyait
+   toujours vers `/Admin` après la connexion, ce qui interrompait l'échange OpenID Connect. Le retour vers `/connect/...`
+   et `/app/admin` est maintenant suivi (tests `AdminReactLoginTests`).
 
 1. ~~Proxy Vite trop large~~ : corrigé (`9b86d85`). Vite ne relaie plus que `/api`, `/hubs`, `/connect`,
    `/.well-known`, `/Identity`, `/Culture`, `/css`, `/js`, `/lib`, `/img` et `favicon.ico`. Conséquence voulue : en
@@ -167,12 +177,11 @@ l'accueil.
 
 ## Prochaine tâche
 
-1. **Finir l'étape 6 : parité de l'administration.** Il faut un compte administrateur : `admin@sleeptracker.local` n'est
-   créé que si `Seed:AdminPassword` est configuré, et il ne l'est pas dans les user-secrets du poste du développeur
-   (seule la chaîne de connexion y est). Demander au développeur un compte administrateur (ou de configurer ce secret),
-   puis lancer le script de comparaison sur `/Admin`, `/AdminArticles`, `/AdminEquipment`, `/AdminUsers`,
-   `/AdminWriterApplications`, `/AdminAudit` et leurs pages de détail, et passer les lignes 🟡 à ✅.
-2. **Étape 8 : parcours complets** sur l'image Docker ou le backend de la branche : rôles mixtes (usager +
-   administrateur, passage d'une interface à l'autre), téléchargements (rapports PDF, mes données, PDF de la synthèse),
-   retours de paiement Stripe dans chaque interface, SignalR (score et rapports), et vérifier que chaque fonctionnalité
-   marche dans chacune des deux interfaces sans l'autre.
+**Étape 8 : parcours complets**, sur l'image Docker ou le backend de la branche (méthode ci-dessus) :
+
+1. Rôles mixtes (usager + administrateur) : passage d'une interface à l'autre dans chaque sens, menus et redirections.
+2. Téléchargements : rapports PDF, mes données (JSON), PDF de la synthèse IA, CV d'une candidature (créer une
+   candidature de test pour vérifier aussi la fiche et l'acceptation, seule page d'administration non comparée).
+3. Paiement Stripe en mode test depuis chaque interface, avec retour dans la bonne interface.
+4. SignalR : score en direct (tableau de bord, journal, habitudes) et rapports.
+5. Chaque fonctionnalité dans chaque interface sans l'autre : Razor sans Vite, React servi par l'image Docker.
