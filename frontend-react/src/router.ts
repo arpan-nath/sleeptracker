@@ -61,7 +61,7 @@ function equipmentUrl(categoryIds: number[] = []): string {
   return appRoutes.equipment + (search ? '?' + search : '')
 }
 
-export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | AdminScreen
+export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | 'notFound' | AdminScreen
 
 /** Écrans de l'administration : en-tête, menu et pied de page de l'espace administratif. */
 export type AdminScreen = 'adminWriterApplications' | 'adminWriterApplication' | 'adminWriterApplicationAccept' | 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete'
@@ -98,7 +98,9 @@ export function screenOf(pathname: string): Screen {
   if (path === appRoutes.newAdminArticle) return 'adminArticleNew'
   if (adminArticleIdOf(path) !== null) return path.endsWith('/review') ? 'adminArticleReview' : path.endsWith('/delete') ? 'adminArticleDelete' : 'adminArticleEdit'
   if (articleSlugOf(path)) return 'article'
-  return 'dashboard'
+  if (path === appRoutes.dashboard.replace(/\/+$/, '')) return 'dashboard'
+  // Adresse inconnue : page 404, comme Home/StatusCode dans Razor
+  return 'notFound'
 }
 
 /** Identifiant de l'article du rédacteur (/app/writer/articles/{id} ou …/{id}/edit), ou null. */

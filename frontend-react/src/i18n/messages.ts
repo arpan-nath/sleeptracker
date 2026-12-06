@@ -997,6 +997,11 @@ const fr = {
   "The AI took too long to respond. Try again.": "L’IA a mis trop de temps à répondre. Réessayez.",
   "This report has expired or was replaced. Refresh the report before exporting it.": "Ce rapport a expiré ou a été remplacé. Actualisez-le avant de l’exporter.",
   "Refresh my report": "Actualiser mon rapport",
+  // Page 404 React (issue #86), mêmes textes que Views/Home/StatusCode
+  "Page not found": "Page introuvable",
+  "Error {0}": "Erreur {0}",
+  "This address leads nowhere. The page may have moved, or the link is incomplete.": "Cette adresse ne mène nulle part. La page a peut-être changé de place, ou le lien est incomplet.",
+  "Go to my dashboard": "Aller à mon tableau de bord",
 } as const
 
 export type MessageKey = keyof typeof fr | keyof typeof accountWriter.fr
@@ -1993,6 +1998,11 @@ const en: Record<keyof typeof fr, string> = {
   "The AI took too long to respond. Try again.": "The AI took too long to respond. Try again.",
   "This report has expired or was replaced. Refresh the report before exporting it.": "This report has expired or was replaced. Refresh the report before exporting it.",
   "Refresh my report": "Refresh my report",
+  // Page 404 React (issue #86), mêmes textes que Views/Home/StatusCode
+  "Page not found": "Page not found",
+  "Error {0}": "Error {0}",
+  "This address leads nowhere. The page may have moved, or the link is incomplete.": "This address leads nowhere. The page may have moved, or the link is incomplete.",
+  "Go to my dashboard": "Go to my dashboard",
 }
 
 const es: Record<keyof typeof fr, string> = {
@@ -2987,6 +2997,11 @@ const es: Record<keyof typeof fr, string> = {
   "The AI took too long to respond. Try again.": "La IA tardó demasiado en responder. Inténtalo de nuevo.",
   "This report has expired or was replaced. Refresh the report before exporting it.": "Este informe ha caducado o ha sido reemplazado. Actualízalo antes de exportarlo.",
   "Refresh my report": "Actualizar mi informe",
+  // Page 404 React (issue #86), mêmes textes que Views/Home/StatusCode
+  "Page not found": "Página no encontrada",
+  "Error {0}": "Error {0}",
+  "This address leads nowhere. The page may have moved, or the link is incomplete.": "Esta dirección no lleva a ninguna parte. Es posible que la página se haya movido o que el enlace esté incompleto.",
+  "Go to my dashboard": "Ir a mi panel",
 }
 
 const accountWriter = {

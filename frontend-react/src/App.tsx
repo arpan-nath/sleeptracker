@@ -27,6 +27,7 @@ const AdminArticleDecision = lazy(() => import('./admin/AdminArticleDecision'))
 const AdminOverview = lazy(() => import('./admin/AdminOverview'))
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const Home = lazy(() => import('./public/Home'))
+const NotFound = lazy(() => import('./public/NotFound'))
 const Privacy = lazy(() => import('./public/Privacy'))
 const Dashboard = lazy(() => import('./dashboard/Dashboard'))
 const Tracking = lazy(() => import('./tracking/Tracking'))
@@ -65,6 +66,7 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'adminArticleDelete', title: 'Delete article', heading: 'Delete article' },
   { screen: 'admin', title: 'Administration', heading: 'Administration' },
   { screen: 'home', title: 'Home', heading: 'Home' },
+  { screen: 'notFound', title: 'Page not found', heading: 'Page not found' },
   { screen: 'privacy', title: 'Privacy policy', heading: 'Privacy policy' },
   { screen: 'dashboard', title: 'Dashboard', heading: 'My dashboard' },
   { screen: 'tracking', title: 'Sleep tracking', heading: 'Sleep tracking' },
@@ -105,6 +107,7 @@ function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boo
     case 'adminArticleDelete': return <AdminLayout screen={screen}><AdminArticleDecision remove /></AdminLayout>
     case 'admin': return <AdminLayout screen={screen}><AdminOverview /></AdminLayout>
     case 'home': return <Home publicMode={publicMode} />
+    case 'notFound': return <NotFound publicMode={publicMode} />
     case 'privacy': return <Privacy publicMode={publicMode} />
     case 'tracking': return <Tracking />
     case 'habits': return <Habits />
