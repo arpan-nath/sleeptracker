@@ -16,7 +16,7 @@ interface ProfileForm {
 
 export default function Profile() {
   useProfileStyles()
-  const { t, setLang } = useI18n()
+  const { t, setLang, number } = useI18n()
   const [page, setPage] = useState<ProfilePageData | null>(null)
   const [form, setForm] = useState<ProfileForm | null>(null)
   const [loading, setLoading] = useState(true)
@@ -145,7 +145,7 @@ export default function Profile() {
                     <select className="form-select" id="st-profile-hours" required value={form.targetSleepHours}
                       aria-invalid={invalid('targetSleepHours')} aria-describedby={describedBy('targetSleepHours', 'st-profile-hours-error', 'st-profile-hours-help')}
                       onChange={(event) => update('targetSleepHours', event.target.value)}>
-                      {page.sleepHours.map((hours) => <option key={hours} value={String(hours)}>{t('{0} hours', hours)}</option>)}
+                      {page.sleepHours.map((hours) => <option key={hours} value={String(hours)}>{t('{0} hours', number(hours))}</option>)}
                     </select>
                     <p className="st-help" id="st-profile-hours-help">{t('Changing it recalculates your Sleep Scores.')}</p>
                     {errorFor('targetSleepHours') && <p className="st-error" id="st-profile-hours-error">{errorFor('targetSleepHours')}</p>}

@@ -343,7 +343,7 @@ export default function Reports() {
               </p>
               <button type="submit" className="btn btn-st st-new__submit" disabled={!canGenerate || submitBusy}
                       aria-describedby={canGenerate ? undefined : 'st-blocked'} aria-busy={submitBusy}>
-                {submitBusy ? t('Sending your request…') : t('Generate the report')}
+                {submitBusy ? t('Sending your request…') : t('Generate the report')}{' '}
                 <span className="st-cost">{t('{0} credit', number(1))}</span>
               </button>
               {!page!.generationAvailable ? (

@@ -164,7 +164,7 @@ function Results({ data, selectedCategoryIds, onToggle }: {
                   <p className="st-product__description">{item.description}</p>
                   <a className="btn btn-st st-product__cta" href={backendRoutes.equipmentMerchant(item.id)}
                      target="_blank" rel="sponsored noopener">
-                    {t('See at the merchant')}
+                    {t('See at the merchant')}{' '}
                     <span className="visually-hidden">: {item.name} {t('(opens in a new tab)')}</span>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
                          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -1002,6 +1002,8 @@ const fr = {
   "Error {0}": "Erreur {0}",
   "This address leads nowhere. The page may have moved, or the link is incomplete.": "Cette adresse ne mène nulle part. La page a peut-être changé de place, ou le lien est incomplet.",
   "Go to my dashboard": "Aller à mon tableau de bord",
+  // Raccourcis crédits du tableau de bord (issue #86), comme Views/Dashboard
+  "Generate a report (1 credit)": "Générer un rapport (1 crédit)",
 } as const
 
 export type MessageKey = keyof typeof fr | keyof typeof accountWriter.fr
@@ -2003,6 +2005,8 @@ const en: Record<keyof typeof fr, string> = {
   "Error {0}": "Error {0}",
   "This address leads nowhere. The page may have moved, or the link is incomplete.": "This address leads nowhere. The page may have moved, or the link is incomplete.",
   "Go to my dashboard": "Go to my dashboard",
+  // Raccourcis crédits du tableau de bord (issue #86), comme Views/Dashboard
+  "Generate a report (1 credit)": "Generate a report (1 credit)",
 }
 
 const es: Record<keyof typeof fr, string> = {
@@ -3002,6 +3006,8 @@ const es: Record<keyof typeof fr, string> = {
   "Error {0}": "Error {0}",
   "This address leads nowhere. The page may have moved, or the link is incomplete.": "Esta dirección no lleva a ninguna parte. Es posible que la página se haya movido o que el enlace esté incompleto.",
   "Go to my dashboard": "Ir a mi panel",
+  // Raccourcis crédits du tableau de bord (issue #86), comme Views/Dashboard
+  "Generate a report (1 credit)": "Generar un informe (1 crédito)",
 }
 
 const accountWriter = {

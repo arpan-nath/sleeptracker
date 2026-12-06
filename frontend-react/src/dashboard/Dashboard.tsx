@@ -189,7 +189,9 @@ function Empty() {
 
 function Content({ data, liveMessage }: { data: DashboardData; liveMessage: string }) {
   const i18n = useI18n()
-  const { t, duration, nights, number, dayLong, dayShort, clock } = i18n
+  const { t, duration, nights, number, dayLong, dayShort, clock, lang } = i18n
+  // Veille du coucher : « 3 déc. », comme bed.ToString("d MMM") dans la vue Razor
+  const dayMonth = (iso: string) => `${Number(iso.slice(8, 10))} ${new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`))}`
   const latest = data.latestScore
   const summary = data.summary
   const hasPeriodNights = summary.nights > 0
@@ -452,7 +454,7 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
             {data.recentNights.map((night) => {
               const wakeDate = localDate(night.displayWakeTime, night.date)
               const bedtimeDate = localDate(night.displayBedtime, wakeDate)
-              const bedtime = (bedtimeDate === wakeDate ? '' : dayShort(bedtimeDate) + ' · ') + clock(night.bedtime)
+              const bedtime = (bedtimeDate === wakeDate ? '' : dayMonth(bedtimeDate) + ' · ') + clock(night.bedtime)
               return (
                 <li className="st-night" key={night.id}>
                   <a href={appRoutes.editNight(night.id)} onClick={(e) => followLink(e, appRoutes.editNight(night.id))}
@@ -490,6 +492,11 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
             <h2 className="st-card__title" id="st-credits-title">{t('My credits')}</h2>
             <p className="st-credits__value">
               {data.creditBalance === 1 ? t('{0} credit', data.creditBalance) : t('{0} credits', data.creditBalance)}
+            </p>
+            {/* Mêmes raccourcis que la vue Razor, vers les écrans React */}
+            <p className="st-card__note mb-0">
+              <a className="st-link" href={appRoutes.reports} onClick={(e) => followLink(e, appRoutes.reports)}>{t('Generate a report (1 credit)')}</a>{' '}
+              <a className="st-link" href={appRoutes.credits} onClick={(e) => followLink(e, appRoutes.credits)}>{t('Buy 30 credits (US$10)')}</a>
             </p>
           </section>
         </div>
