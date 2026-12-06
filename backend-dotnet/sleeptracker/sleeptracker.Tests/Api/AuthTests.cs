@@ -63,9 +63,12 @@ public sealed partial class AuthTests(ApiFactory factory) : IClassFixture<ApiFac
     /// Jeton d'accès obtenu comme le client React : authorization code + PKCE avec la session de l'app,
     /// puis échange du code contre le jeton.
     /// </summary>
-    private async Task<string> UserTokenAsync(string email, string scope = $"openid profile {ApiAuth.ApiScope}")
+    private async Task<string> UserTokenAsync(string email, string scope = $"openid profile {ApiAuth.ApiScope}") =>
+        (await TokensAsync(await SignedInClientAsync(email), scope)).GetProperty("access_token").GetString()!;
+
+    /// <summary>Réponse de /connect/token (jeton d'accès et jeton d'identité) pour un client déjà connecté par cookie.</summary>
+    private async Task<JsonElement> TokensAsync(HttpClient client, string scope = $"openid profile {ApiAuth.ApiScope}")
     {
-        var client = await SignedInClientAsync(email);
         var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
         var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
 
@@ -83,7 +86,65 @@ public sealed partial class AuthTests(ApiFactory factory) : IClassFixture<ApiFac
         }));
         var body = await token.Content.ReadAsStringAsync();
         Assert.True(token.IsSuccessStatusCode, body);
-        return JsonDocument.Parse(body).RootElement.GetProperty("access_token").GetString()!;
+        return JsonDocument.Parse(body).RootElement.Clone();
+    }
+
+    // ---------- Déconnexion : retour dans l'interface qui l'a demandée (issue #86) ----------
+
+    [Fact]
+    public async Task La_deconnexion_lancee_par_React_revient_dans_le_client_React()
+    {
+        var client = await SignedInClientAsync($"logout-react-{Guid.NewGuid():N}@test.local");
+        var idToken = (await TokensAsync(client)).GetProperty("id_token").GetString()!;
+
+        // Comme oidc-client-ts (signoutRedirect) : point de fin de session avec l'adresse de retour enregistrée
+        var endSession = await client.GetAsync($"/connect/endsession?id_token_hint={idToken}" +
+            $"&post_logout_redirect_uri={Uri.EscapeDataString("http://localhost:5173/app/")}");
+        var logoutPage = endSession.Headers.Location!;
+        Assert.Contains("/Identity/Account/Logout", logoutPage.ToString());
+        Assert.Contains("logoutId=", logoutPage.ToString());
+
+        var page = await client.GetStringAsync(logoutPage);
+        Assert.Contains("href=\"http://localhost:5173/app/\"", page);
+        var logoutId = Regex.Match(page, "name=\"LogoutId\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.NotEmpty(logoutId);
+
+        var post = await client.PostAsync("/Identity/Account/Logout?returnUrl=%2F", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["LogoutId"] = logoutId, ["__RequestVerificationToken"] = AntiforgeryToken().Match(page).Groups[1].Value
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
+        Assert.Equal("http://localhost:5173/app/", post.Headers.Location!.ToString());
+        // La session de l'app est bien fermée
+        var dashboard = await client.GetAsync("/Dashboard");
+        Assert.Contains("/Identity/Account/Login", dashboard.Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task La_deconnexion_depuis_Razor_revient_a_l_accueil_Razor()
+    {
+        var client = await SignedInClientAsync($"logout-razor-{Guid.NewGuid():N}@test.local");
+        var page = await client.GetStringAsync("/Identity/Account/Logout");
+        Assert.Contains("href=\"/\"", page);
+
+        var post = await client.PostAsync("/Identity/Account/Logout?returnUrl=%2F", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = AntiforgeryToken().Match(page).Groups[1].Value
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
+        Assert.Equal("/", post.Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task Un_logoutId_inconnu_ne_redirige_pas_ailleurs()
+    {
+        var client = await SignedInClientAsync($"logout-inconnu-{Guid.NewGuid():N}@test.local");
+        var page = await client.GetStringAsync("/Identity/Account/Logout?logoutId=inconnu");
+        var post = await client.PostAsync("/Identity/Account/Logout?returnUrl=%2F", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["LogoutId"] = "inconnu", ["__RequestVerificationToken"] = AntiforgeryToken().Match(page).Groups[1].Value
+        }));
+        Assert.Equal("/", post.Headers.Location!.ToString());
     }
 
     private static string Base64Url(byte[] bytes) =>

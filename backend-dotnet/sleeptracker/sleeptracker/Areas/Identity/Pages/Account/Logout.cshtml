@@ -19,8 +19,10 @@
         {
             <p class="st-auth__text">@Localizer["Do you want to log out of SleepTrack on this device?"]</p>
             <form method="post" asp-route-returnUrl="/" class="st-auth__actions">
+                @* Déconnexion demandée par le client React : retour dans ce client après le POST (issue #86) *@
+                <input type="hidden" asp-for="LogoutId" />
                 <button type="submit" class="btn btn-st">@Localizer["Log out"]</button>
-                <a class="btn btn-st-ghost" href="~/">@Localizer["Cancel"]</a>
+                <a class="btn btn-st-ghost" href="@Url.Content(Model.HomeUrl)">@Localizer["Cancel"]</a>
             </form>
         }
         else
@@ -28,7 +30,7 @@
             <p class="st-auth__text">@Localizer["You are logged out."]</p>
             <div class="st-auth__actions">
                 <a class="btn btn-st" asp-page="./Login">@Localizer["Log in"]</a>
-                <a class="btn btn-st-ghost" href="~/">@Localizer["Back to home"]</a>
+                <a class="btn btn-st-ghost" href="@Url.Content(Model.HomeUrl)">@Localizer["Back to home"]</a>
             </div>
         }
     </section>
