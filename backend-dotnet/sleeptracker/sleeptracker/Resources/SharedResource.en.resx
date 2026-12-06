@@ -2568,7 +2568,7 @@
   </data>
   <data name="Comparison with the previous period" xml:space="preserve"><value>Comparison with the previous period</value></data>
   <data name="Selected: {0} to {1}. Previous: {2} to {3}. Equal duration, UTC." xml:space="preserve"><value>Selected: {0} to {1}. Previous: {2} to {3}. Equal duration, UTC.</value></data>
-  <data name="Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the previous value is zero." xml:space="preserve"><value>Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the previous value is zero.</value></data>
+  <data name="Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the reference value is zero." xml:space="preserve"><value>Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the reference value is zero.</value></data>
   <data name="Selected period" xml:space="preserve"><value>Selected period</value></data>
   <data name="Previous period" xml:space="preserve"><value>Previous period</value></data>
   <data name="Change (%)" xml:space="preserve"><value>Change (%)</value></data>
@@ -2580,4 +2580,109 @@
   <data name="Use at least {0} characters." xml:space="preserve"><value>Use at least {0} characters.</value></data>
   <data name="Enter a valid whole number." xml:space="preserve"><value>Enter a valid whole number.</value></data>
   <data name="This article does not exist." xml:space="preserve"><value>This article does not exist.</value></data>
+  <data name="AI summary of this period" xml:space="preserve"><value>AI summary of this period</value></data>
+  <data name="Only statistics available to your roles are sent to the local AI. Verify its interpretation against the figures above." xml:space="preserve"><value>Only statistics available to your roles are sent to the local AI. Verify its interpretation against the figures above.</value></data>
+  <data name="Summarize this period" xml:space="preserve"><value>Summarize this period</value></data>
+  <data name="Enable JavaScript to request an AI summary. The statistics remain available above." xml:space="preserve"><value>Enable JavaScript to request an AI summary. The statistics remain available above.</value></data>
+  <data name="Some figures are incomplete. Comparisons for those metrics are unavailable." xml:space="preserve"><value>Some figures are incomplete. Comparisons for those metrics are unavailable.</value></data>
+  <data name="AI-generated interpretation, not a verified explanation of the causes." xml:space="preserve"><value>AI-generated interpretation, not a verified explanation of the causes.</value></data>
+  <data name="Generating the summary…" xml:space="preserve"><value>Generating the summary…</value></data>
+  <data name="Summary generated." xml:space="preserve"><value>Summary generated.</value></data>
+  <data name="Try again" xml:space="preserve"><value>Try again</value></data>
+  <data name="The AI is unavailable or its response could not be validated. Try again later." xml:space="preserve"><value>The AI is unavailable or its response could not be validated. Try again later.</value></data>
+  <data name="The AI took too long to respond. Try again." xml:space="preserve"><value>The AI took too long to respond. Try again.</value></data>
+  <data name="Your access changed. Reload this page." xml:space="preserve"><value>Your access changed. Reload this page.</value></data>
+  <data name="The selected period is invalid. Update the filters." xml:space="preserve"><value>The selected period is invalid. Update the filters.</value></data>
+  <data name="Too many requests. Wait one minute before trying again." xml:space="preserve"><value>Too many requests. Wait one minute before trying again.</value></data>
+  <data name="Administrative AI report" xml:space="preserve"><value>Administrative AI report</value></data>
+  <data name="A detailed review of your authorized sections and the selected period." xml:space="preserve"><value>A detailed review of your authorized sections and the selected period.</value></data>
+  <data name="Generate my report" xml:space="preserve"><value>Generate my report</value></data>
+  <data name="Preparing your administrative report…" xml:space="preserve"><value>Preparing your administrative report…</value></data>
+  <data name="The period changed. Generate a new report." xml:space="preserve"><value>The period changed. Generate a new report.</value></data>
+  <data name="Findings" xml:space="preserve"><value>Findings</value></data>
+  <data name="Items to review" xml:space="preserve"><value>Items to review</value></data>
+  <data name="Report limitations" xml:space="preserve"><value>Report limitations</value></data>
+  <data name="Accounts and applications" xml:space="preserve"><value>Accounts and applications</value></data>
+  <data name="Total registered accounts" xml:space="preserve"><value>Total registered accounts</value></data>
+  <data name="Total completed reports" xml:space="preserve"><value>Total completed reports</value></data>
+  <data name="Total purchased credits" xml:space="preserve"><value>Total purchased credits</value></data>
+  <data name="Pending articles" xml:space="preserve"><value>Pending articles</value></data>
+  <data name="Published articles" xml:space="preserve"><value>Published articles</value></data>
+  <data name="Catalog products" xml:space="preserve"><value>Catalog products</value></data>
+  <data name="Lifetime affiliate clicks" xml:space="preserve"><value>Lifetime affiliate clicks</value></data>
+  <data name="Enable JavaScript to request the administrative report." xml:space="preserve"><value>Enable JavaScript to request the administrative report.</value></data>
+  <data name="Generated on" xml:space="preserve"><value>Generated on</value></data>
+  <data name="Last report restored. It is kept for 30 minutes." xml:space="preserve"><value>Last report restored. It is kept for 30 minutes.</value></data>
+  <data name="Refresh my report" xml:space="preserve"><value>Refresh my report</value></data>
+  <data name="This report reflects its generation time. Refresh it to include recent changes." xml:space="preserve"><value>This report reflects its generation time. Refresh it to include recent changes.</value></data>
+  <data name="Review pending writer applications" xml:space="preserve"><value>Review pending writer applications</value></data>
+  <data name="View suspended accounts" xml:space="preserve"><value>View suspended accounts</value></data>
+  <data name="Review submitted articles" xml:space="preserve"><value>Review submitted articles</value></data>
+  <data name="View published articles" xml:space="preserve"><value>View published articles</value></data>
+  <data name="View the equipment catalog" xml:space="preserve"><value>View the equipment catalog</value></data>
+  <data name="Expand report" xml:space="preserve"><value>Expand report</value></data>
+  <data name="Close report" xml:space="preserve"><value>Close report</value></data>
+  <data name="Preview PDF" xml:space="preserve"><value>Preview PDF</value></data>
+  <data name="Preparing the PDF preview…" xml:space="preserve"><value>Preparing the PDF preview…</value></data>
+  <data name="Download PDF" xml:space="preserve"><value>Download PDF</value></data>
+  <data name="Open PDF preview in a new tab" xml:space="preserve"><value>Open PDF preview in a new tab</value></data>
+  <data name="This report has expired or was replaced. Refresh the report before exporting it." xml:space="preserve"><value>This report has expired or was replaced. Refresh the report before exporting it.</value></data>
+  <data name="{0} / {1} characters" xml:space="preserve"><value>{0} / {1} characters</value></data>
+  <data name="Enter a value between {0} and {1}." xml:space="preserve"><value>Enter a value between {0} and {1}.</value></data>
+  <data name="Field" xml:space="preserve"><value>Field</value></data>
+  <data name="Choose French, English or Spanish." xml:space="preserve"><value>Choose French, English or Spanish.</value></data>
+  <data name="Enter an article title." xml:space="preserve"><value>Enter an article title.</value></data>
+  <data name="Choose an article type." xml:space="preserve"><value>Choose an article type.</value></data>
+  <data name="Write a short summary of the article." xml:space="preserve"><value>Write a short summary of the article.</value></data>
+  <data name="Write the article content." xml:space="preserve"><value>Write the article content.</value></data>
+  <data name="Enter the product name." xml:space="preserve"><value>Enter the product name.</value></data>
+  <data name="Describe the product." xml:space="preserve"><value>Describe the product.</value></data>
+  <data name="Enter the merchant link starting with http:// or https://." xml:space="preserve"><value>Enter the merchant link starting with http:// or https://.</value></data>
+  <data name="Choose a product category." xml:space="preserve"><value>Choose a product category.</value></data>
+  <data name="Enter a whole number for the display order." xml:space="preserve"><value>Enter a whole number for the display order.</value></data>
+  <data name="Enter the account email address." xml:space="preserve"><value>Enter the account email address.</value></data>
+  <data name="Choose an initial password for this account." xml:space="preserve"><value>Choose an initial password for this account.</value></data>
+  <data name="Re-enter the same password to confirm it." xml:space="preserve"><value>Re-enter the same password to confirm it.</value></data>
+  <data name="Enter the account holder’s date of birth." xml:space="preserve"><value>Enter the account holder’s date of birth.</value></data>
+  <data name="Describe the account holder’s personal goal." xml:space="preserve"><value>Describe the account holder’s personal goal.</value></data>
+  <data name="AuditImportance.routine" xml:space="preserve"><value>Routine activity</value></data>
+  <data name="AuditImportance.change" xml:space="preserve"><value>Creation or update</value></data>
+  <data name="AuditImportance.sensitive" xml:space="preserve"><value>Sensitive action</value></data>
+  <data name="AuditImportance.deletion" xml:space="preserve"><value>Deletion</value></data>
+  <data name="AuditImportance.unknown" xml:space="preserve"><value>Unclassified</value></data>
+  <data name="Audit event legend" xml:space="preserve"><value>Audit event legend</value></data>
+  <data name="Colors describe the action’s impact, not an error or a security incident." xml:space="preserve"><value>Colors describe the action’s impact, not an error or a security incident.</value></data>
+  <data name="Event type" xml:space="preserve"><value>Event type</value></data>
+  <data name="All event types" xml:space="preserve"><value>All event types</value></data>
+  <data name="To review today" xml:space="preserve"><value>To review today</value></data>
+  <data name="Period review" xml:space="preserve"><value>Period review</value></data>
+  <data name="Current queues and events recorded today (UTC), independent of the selected period. No action is taken automatically." xml:space="preserve"><value>Current queues and events recorded today (UTC), independent of the selected period. No action is taken automatically.</value></data>
+  <data name="No items identified in the tracked queues and authorized events." xml:space="preserve"><value>No items identified in the tracked queues and authorized events.</value></data>
+  <data name="Oldest pending application: {0} days." xml:space="preserve"><value>Oldest pending application: {0} days.</value></data>
+  <data name="Article waiting time is unavailable." xml:space="preserve"><value>Article waiting time is unavailable.</value></data>
+  <data name="Deletions recorded today" xml:space="preserve"><value>Deletions recorded today</value></data>
+  <data name="Sensitive actions recorded today" xml:space="preserve"><value>Sensitive actions recorded today</value></data>
+  <data name="Analyzed period" xml:space="preserve"><value>Analyzed period</value></data>
+  <data name="Reference period" xml:space="preserve"><value>Reference period</value></data>
+  <data name="Start date" xml:space="preserve"><value>Start date</value></data>
+  <data name="End date" xml:space="preserve"><value>End date</value></data>
+  <data name="Comparison mode" xml:space="preserve"><value>Comparison mode</value></data>
+  <data name="StatisticsComparisonMode.None" xml:space="preserve"><value>No comparison</value></data>
+  <data name="StatisticsComparisonMode.Previous" xml:space="preserve"><value>Previous period</value></data>
+  <data name="StatisticsComparisonMode.Custom" xml:space="preserve"><value>Custom period</value></data>
+  <data name="Choose a valid comparison mode." xml:space="preserve"><value>Choose a valid comparison mode.</value></data>
+  <data name="Choose the reference period start date." xml:space="preserve"><value>Choose the reference period start date.</value></data>
+  <data name="Choose the reference period end date." xml:space="preserve"><value>Choose the reference period end date.</value></data>
+  <data name="Custom mode uses these dates. Previous period automatically uses the immediately preceding interval of equal duration." xml:space="preserve"><value>Custom mode uses these dates. Previous period automatically uses the immediately preceding interval of equal duration.</value></data>
+  <data name="Comparison disabled" xml:space="preserve"><value>Comparison disabled</value></data>
+  <data name="Period comparison" xml:space="preserve"><value>Period comparison</value></data>
+  <data name="Analyzed: {0} to {1}. Reference: {2} to {3}. Dates in UTC." xml:space="preserve"><value>Analyzed: {0} to {1}. Reference: {2} to {3}. Dates in UTC.</value></data>
+  <data name="These periods have different durations. Compare daily averages instead of totals. Daily averages are not available for distinct active accounts." xml:space="preserve"><value>These periods have different durations. Compare daily averages instead of totals. Daily averages are not available for distinct active accounts.</value></data>
+  <data name="These periods overlap: some events belong to both intervals." xml:space="preserve"><value>These periods overlap: some events belong to both intervals.</value></data>
+  <data name="Analyzed average per day" xml:space="preserve"><value>Analyzed average per day</value></data>
+  <data name="Reference average per day" xml:space="preserve"><value>Reference average per day</value></data>
+  <data name="Daily average difference" xml:space="preserve"><value>Daily average difference</value></data>
+  <data name="Only the analyzed period is shown. No comparison is sent to the AI." xml:space="preserve"><value>Only the analyzed period is shown. No comparison is sent to the AI.</value></data>
+  <data name="AuditAction.GenerateAdminReport" xml:space="preserve"><value>Administrative AI report generation</value></data>
+  <data name="AuditAction.DownloadAdminReport" xml:space="preserve"><value>Administrative AI report PDF download</value></data>
 </root>

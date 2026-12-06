@@ -9,6 +9,17 @@
     document.querySelectorAll('[data-st-filter-fallback]').forEach(button => button.hidden = true);
     const text = JSON.parse(document.getElementById('st-admin-filter-text').textContent);
 
+    function syncReferenceFields() {
+        const mode = form()?.querySelector('[data-st-comparison-mode]');
+        const reference = form()?.querySelector('[data-st-reference-period]');
+        if (!mode || !reference) return;
+        const custom = mode.value === 'Custom';
+        reference.hidden = !custom; reference.disabled = !custom;
+        for (const field of reference.querySelectorAll('input')) field.required = custom;
+    }
+    syncReferenceFields();
+    document.addEventListener('st:results-updated', syncReferenceFields);
+
     function cancel() {
         pending?.abort();
         version++;
@@ -87,6 +98,7 @@
         update(url);
     }
     document.addEventListener('change', event => {
+        if (event.target.matches('[data-st-comparison-mode]')) syncReferenceFields();
         if (event.target.matches('[data-st-live-filter] select, [data-st-live-filter] input[type="date"]')) search();
     });
     // Le bouton et Entrée restent une navigation native, également utilisable hors JavaScript.

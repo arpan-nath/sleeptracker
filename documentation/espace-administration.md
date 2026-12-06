@@ -159,3 +159,23 @@ Les lignes sont limitées aux indicateurs autorisés par rôle. Les totaux, éca
 Une sélection incluant aujourd’hui est incomplète : ses totaux provisoires sont montrés, mais aucun écart n’est présenté comme une évolution comparable. Pour l’activité et les vues d’articles, la collecte doit avoir commencé au plus tard au début UTC de chaque période. Une période antérieure à toute collecte est indisponible ; une période partiellement collectée garde son total observé avec un avertissement. Aucune évolution n’est calculée sur ces périodes incomplètes.
 
 Les définitions et limites historiques restent celles des indicateurs existants : suppressions de comptes et rapports pouvant modifier les totaux conservés, données de démonstration incluses et signalées, absence de garantie d’instantané transactionnel entre lectures concurrentes.
+
+### Aide à la création et langue de validation (#87)
+
+Les formulaires de création des comptes, articles et produits partagent une validation immédiate localisée en français, anglais et espagnol. Un résumé cliquable des erreurs ramène au champ concerné ; les champs limités en longueur affichent un compteur de caractères. Les erreurs retournées par le serveur restent affichées tant que leur valeur n’a pas changé, notamment pour les doublons.
+
+La saisie vérifie aussi le texte sans HTML des articles, les URL HTTP(S), les limites numériques et la politique de mot de passe existante. Les services conservent la validation finale et les contrôles d’autorisation, même sans JavaScript. La langue d’un nouveau compte doit être `fr`, `en` ou `es` ; une valeur inconnue est refusée avec une erreur traduite. Les champs personnels restent désactivés pour un compte exclusivement administratif.
+
+Vérification : tests HTTP des refus d’un corps HTML et d’une langue inconnue dans les trois cultures, sans création de données invalides ; contrôle dans le navigateur du résumé des champs requis et des compteurs.
+
+Les erreurs de création sont placées immédiatement sous chaque champ, avant les compteurs et les conseils. Les champs obligatoires ont un message propre à leur fonction (titre d’article, catégorie de produit, adresse du compte, etc.), traduit en FR/EN/ES côté navigateur et côté serveur. Les rôles non autorisés sont refusés avant de valider les champs du compte.
+
+### Repères du journal d’audit (#87)
+
+Les actions portent un libellé coloré déduit de leur type : bleu pour l’activité courante (connexion, consultation ou téléchargement de rapport), vert pour les créations/modifications ordinaires, ambre pour les actions sensibles (droits, statut, publication, crédits, export ou envoi de données), rouge pour les suppressions de compte, article ou matériel. Une légende explique ce classement en FR/EN/ES ; le libellé reste visible sans couleur et les teintes s’adaptent au thème. Les catégories restent neutres pour ne pas concurrencer ce repère. Une action inconnue est « Non classé ».
+
+Ce classement décrit la portée de l’action, pas sa réussite, sa gravité technique ou un incident de sécurité. Aucun niveau de log n’est ajouté en base et les restrictions d’accès restent inchangées.
+
+Le filtre « Type d’événement » reprend ces quatre classes. Il se combine avec les dates, la catégorie, l’action, le rôle et la recherche, avant le calcul du total et la pagination SQL. Son choix est conservé dans les liens de pagination et en cas d’erreur de date. Les changements de sélection actualisent immédiatement la liste ; une importance inconnue dans l’URL est refusée.
+
+La liste du journal présente le type d’événement dans sa propre colonne, distincte de l’action. Les filtres ont des libellés visibles et une grille stable (une colonne sur mobile, deux sur ordinateur). « Effacer les filtres » garde une place réservée près du total, désactivée sans filtre actif, pour éviter de comprimer les menus.

@@ -1,0 +1,59 @@
+@using sleeptracker.DTOs.Admin
+@inject TimeProvider Clock
+@{
+    var selected = (ViewData.Model as AdminOverviewDto)?.Statistics;
+    var today = DateOnly.FromDateTime(Clock.GetUtcNow().UtcDateTime);
+    var from = selected?.From ?? today.AddDays(-29);
+    var to = selected?.To ?? today;
+    var period = selected?.Period ?? StatisticsPeriod.Day;
+    string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+}
+<section class="st-admin__card st-admin-report mt-3 p-3" data-st-ai-summary data-latest-url="@Url.Action("LatestSummary", "Admin")" aria-labelledby="admin-ai-title">
+    <h2 class="st-admin__h2" id="admin-ai-title">@Localizer["Administrative AI report"]</h2>
+    <p class="st-admin__count">@Localizer["A detailed review of your authorized sections and the selected period."]</p>
+    <form asp-controller="Admin" asp-action="Summary" method="post" data-st-ai-form>
+        <input type="hidden" name="from" value="@Iso(from)" />
+        <input type="hidden" name="to" value="@Iso(to)" />
+        <input type="hidden" name="period" value="@period" />
+        <input type="hidden" name="comparisonMode" value="@(selected?.ComparisonMode ?? StatisticsComparisonMode.Previous)" />
+        <input type="hidden" name="referenceFrom" value="@(selected?.ReferenceFrom is { } rf ? Iso(rf) : "")" />
+        <input type="hidden" name="referenceTo" value="@(selected?.ReferenceTo is { } rt ? Iso(rt) : "")" />
+        <p class="st-admin__count" data-st-ai-dates>@Iso(from) — @Iso(to) (UTC)</p>
+        <button class="btn btn-st w-100" type="submit" data-st-ai-button hidden>@Localizer["Generate my report"]</button>
+        <noscript><p>@Localizer["Enable JavaScript to request the administrative report."]</p></noscript>
+    </form>
+    <button class="btn btn-st-ghost w-100 mt-2" type="button" data-st-ai-expand aria-haspopup="dialog" aria-controls="admin-ai-reader" hidden>@Localizer["Expand report"]</button>
+    <button class="btn btn-st-ghost w-100 mt-2" type="button" data-st-ai-pdf data-pdf-url="@Url.Action("SummaryPdf", "Admin")" aria-haspopup="dialog" hidden>@Localizer["Preview PDF"]</button>
+    <p class="st-admin__count mt-2" data-st-ai-status role="status" aria-live="polite"></p>
+    <div class="st-admin-report__body" data-st-ai-result hidden tabindex="0" role="region" aria-label="@Localizer["Administrative AI report"]">
+        <p class="st-admin__count" data-st-ai-partial hidden>@Localizer["Some figures are incomplete. Comparisons for those metrics are unavailable."]</p>
+        <p class="st-admin__count" data-st-ai-generated></p>
+        <p class="st-admin__count">@Localizer["This report reflects its generation time. Refresh it to include recent changes."]</p>
+        <h3 class="st-admin__h2">@Localizer["Period review"]</h3>
+        <p class="st-admin__count" data-st-ai-reference></p>
+        <p data-st-ai-overview></p>
+        <div data-st-ai-sections></div>
+        <section data-st-ai-today hidden aria-label="@Localizer["To review today"]">
+            <h3 class="st-admin__h2">@Localizer["To review today"]</h3>
+            <p class="st-admin__count" data-st-ai-today-date></p>
+            <p class="st-admin__count">@Localizer["Current queues and events recorded today (UTC), independent of the selected period. No action is taken automatically."]</p>
+            <ul data-st-ai-today-items></ul>
+            <p data-st-ai-today-summary></p>
+        </section>
+        <h3 class="st-admin__h2">@Localizer["Report limitations"]</h3>
+        <p data-st-ai-limitations></p>
+        <p class="st-admin__count">@Localizer["AI-generated interpretation, not a verified explanation of the causes."]</p>
+    </div>
+</section>
+
+<div class="modal st-admin-report-modal" id="admin-ai-reader" tabindex="-1" aria-labelledby="admin-ai-reader-title" aria-hidden="true" data-st-ai-modal>
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header gap-3">
+                <h2 class="modal-title st-admin__h2" id="admin-ai-reader-title">@Localizer["Administrative AI report"]</h2>
+                <button type="button" class="btn btn-st-ghost flex-shrink-0" data-bs-dismiss="modal">@Localizer["Close report"]</button>
+            </div>
+            <div class="modal-body" data-st-ai-modal-body></div>
+        </div>
+    </div>
+</div>

@@ -1,19 +1,18 @@
 using System.ComponentModel.DataAnnotations;
 using sleeptracker.DTOs.Articles;
-using sleeptracker.Services.Localization;
 
 namespace sleeptracker.Models.ViewModels.AdminArticles;
 
 public sealed class ArticleInputModel
 {
-    [Required(ErrorMessage = ModelBindingMessages.RequiredValue)]
+    [Required(ErrorMessage = "Enter an article title.")]
     public string Title { get; set; } = "";
     public string? Slug { get; set; }
-    [Required(ErrorMessage = ModelBindingMessages.RequiredValue)]
+    [Required(ErrorMessage = "Choose an article type.")]
     public int? TypeId { get; set; }
-    [Required(ErrorMessage = ModelBindingMessages.RequiredValue)]
+    [Required(ErrorMessage = "Write a short summary of the article.")]
     public string Summary { get; set; } = "";
-    [Required(ErrorMessage = ModelBindingMessages.RequiredValue)]
+    [Required(ErrorMessage = "Write the article content.")]
     public string Body { get; set; } = "";
     public string? CoverImageUrl { get; set; }
     public string? TagsText { get; set; }

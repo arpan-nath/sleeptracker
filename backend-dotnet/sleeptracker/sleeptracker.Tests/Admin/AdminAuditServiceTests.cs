@@ -51,6 +51,28 @@ public sealed class AdminAuditServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Importance_filtre_avant_pagination_et_conserve_la_portee_des_roles()
+    {
+        for (var i = 0; i < 25; i++)
+            db.AuditLogs.Add(new AuditLog { PerformedByUserId = "User", Action = AuditAction.DeleteAccount,
+                Category = AuditCategory.UserManagement, CreatedAt = DateTime.UtcNow.AddMinutes(-i) });
+        db.AuditLogs.AddRange(
+            new AuditLog { PerformedByUserId = "SuperAdmin", Action = AuditAction.DeleteArticle, Category = AuditCategory.Article, CreatedAt = DateTime.UtcNow },
+            new AuditLog { PerformedByUserId = "User", Action = AuditAction.Login, Category = AuditCategory.Authentication, CreatedAt = DateTime.UtcNow },
+            new AuditLog { PerformedByUserId = "SuperAdmin", Action = AuditAction.ChangeUserStatus, Category = AuditCategory.UserManagement, CreatedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        var result = await service.SearchAsync("SuperAdmin", new(Importance: "deletion", Page: 2));
+        Assert.Equal(26, result.Total);
+        Assert.Equal(2, result.PageCount);
+        Assert.Equal(6, result.Entries.Count);
+        Assert.Equal("deletion", result.Importance);
+        Assert.All(result.Entries, e => Assert.Equal("deletion", AdminAuditFormatter.Importance(e.Action)));
+        Assert.Equal(25, (await service.SearchAsync("AdminUtilisateur", new(Importance: "deletion"))).Total);
+        Assert.Empty((await service.SearchAsync("SuperAdmin", new(Importance: "deletion", Action: AuditAction.Login))).Entries);
+        Assert.Single((await service.SearchAsync("SuperAdmin", new(Importance: "sensitive", RoleFilter: "SuperAdmin"))).Entries);
+    }
+
+    [Fact]
     public async Task Filtre_dates_inclusives_avant_pagination()
     {
         var day = new DateTime(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc);
@@ -230,6 +252,22 @@ public sealed class AdminAuditServiceTests : IDisposable
         Assert.Equal("Accepted: Redacteur", AdminAuditFormatter.FormatDetails("Accepted: Redacteur", localizer));
         Assert.Equal("Rejected", AdminAuditFormatter.FormatDetails("Rejected", localizer));
         Assert.Equal("—", AdminAuditFormatter.FormatDetails(null, localizer));
+    }
+
+    [Fact]
+    public async Task Generation_rapport_admin_est_filtrable_comme_activite_courante()
+    {
+        AuditTrail.Add(db, "SuperAdmin", AuditAction.GenerateAdminReport, AuditCategory.Report,
+            new { From = "2026-11-01", To = "2026-11-14", ComparisonMode = "Custom", ReferenceFrom = "2026-10-01", ReferenceTo = "2026-10-07" });
+        await db.SaveChangesAsync();
+        var page = await service.SearchAsync("SuperAdmin", new(Action: AuditAction.GenerateAdminReport, Importance: "routine"));
+        var trace = Assert.Single(page.Entries);
+        var text = AdminAuditFormatter.FormatDetails(trace.Details, new FakeLocalizer());
+        Assert.Contains("Analyzed period: 2026-11-01 — 2026-11-14", text);
+        Assert.Contains("Reference period: 2026-10-01 — 2026-10-07", text);
+        Assert.DoesNotContain("{", text);
+        Assert.Empty((await service.SearchAsync("SuperAdmin", new(Action: AuditAction.GenerateAdminReport, Importance: "sensitive"))).Entries);
+        Assert.Empty((await service.SearchAsync("AdminUtilisateur", new(Action: AuditAction.GenerateAdminReport))).Entries);
     }
 
     private sealed class FakeLocalizer : IStringLocalizer

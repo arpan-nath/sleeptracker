@@ -52,6 +52,21 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
     }
 
     [Fact]
+    public async Task Importance_validee_et_conservee_apres_erreur_de_dates()
+    {
+        var (client, _, _) = await Login("SuperAdmin");
+        using (client)
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/Admin/Audit?importance=invalide")).StatusCode);
+            var response = await client.GetAsync("/Admin/Audit?importance=sensitive&from=2026-12-05&to=2026-12-01");
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+            var body = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+            Assert.Matches("<option value=\"sensitive\" selected=\"selected\">Actions? sensibles?</option>", body);
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Admin/Audit?importance=deletion")).StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task Dates_inversees_affichent_une_erreur_sous_le_champ_de_fin()
     {
         var (client, _, _) = await Login("SuperAdmin");

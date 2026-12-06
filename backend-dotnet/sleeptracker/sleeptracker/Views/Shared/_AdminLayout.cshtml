@@ -50,6 +50,7 @@
                     <a class="st-admin__link" href="~/Dashboard">@Icon("DashboardLink")<span>@Localizer["Switch to user space"]</span></a>
                 }
             </nav>
+            <partial name="_AdminAiReport" />
         </aside>
         <div class="col-12 col-lg-9 st-admin__content">
             @RenderBody()
@@ -63,6 +64,11 @@
         error = Localizer["Unable to update results. Submit the form to retry."].Value
     }))</script>
     <script type="application/json" id="st-admin-validation-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        characters = Localizer["{0} / {1} characters"].Value,
+        range = Localizer["Enter a value between {0} and {1}."].Value,
+        plainText = Localizer["Use plain text, headings and lists, without HTML."].Value,
+        rolesLabel = Localizer["Roles"].Value,
+        field = Localizer["Field"].Value,
         summary = Localizer["Check the highlighted fields before continuing."].Value,
         required = Localizer["A value is required."].Value,
         email = Localizer["Enter a valid email address."].Value,
@@ -82,6 +88,61 @@
         unique = Localizer["The password must use at least {0} different characters."].Value
     }))</script>
     <script src="~/js/admin-validation.js" asp-append-version="true" defer></script>
+    <script type="application/json" id="st-admin-ai-text">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        noComparison = Localizer["StatisticsComparisonMode.None"].Value,
+        referenceLabel = Localizer["Reference period"].Value,
+        todayEmpty = Localizer["No items identified in the tracked queues and authorized events."].Value,
+        todayOldest = Localizer["Oldest pending application: {0} days."].Value,
+        todayAgeUnknown = Localizer["Article waiting time is unavailable."].Value,
+        todayLinks = new Dictionary<string,object> {
+            ["applications"] = new { label = Localizer["Pending writer applications"].Value, url = Url.Action("Index", "AdminWriterApplications", new { status = "Pending" }) },
+            ["articles"] = new { label = Localizer["Pending articles"].Value, url = Url.Action("Index", "AdminArticles", new { state = "Submitted" }) },
+            ["deletion"] = new { label = Localizer["Deletions recorded today"].Value, url = Url.Action("Index", "AdminAudit", new { importance = "deletion" }) },
+            ["sensitive"] = new { label = Localizer["Sensitive actions recorded today"].Value, url = Url.Action("Index", "AdminAudit", new { importance = "sensitive" }) }
+        },
+        pdfPreview = Localizer["Preview PDF"].Value,
+        pdfLoading = Localizer["Preparing the PDF preview…"].Value,
+        pdfDownload = Localizer["Download PDF"].Value,
+        pdfOpen = Localizer["Open PDF preview in a new tab"].Value,
+        pdfExpired = Localizer["This report has expired or was replaced. Refresh the report before exporting it."].Value,
+        generated = Localizer["Generated on"].Value,
+        saved = Localizer["Last report restored. It is kept for 30 minutes."].Value,
+        refresh = Localizer["Refresh my report"].Value,
+        loading = Localizer["Preparing your administrative report…"].Value,
+        changed = Localizer["The period changed. Generate a new report."].Value,
+        assessment = Localizer["Findings"].Value,
+        attention = Localizer["Items to review"].Value,
+        limitations = Localizer["Report limitations"].Value,
+        reviewLinks = new Dictionary<string,object> {
+            ["Pending writer applications"] = new { label = Localizer["Review pending writer applications"].Value, url = Url.Action("Index", "AdminWriterApplications", new { status = "Pending" }) },
+            ["Suspended accounts"] = new { label = Localizer["View suspended accounts"].Value, url = Url.Action("Index", "AdminUsers", new { status = "Suspended" }) },
+            ["Pending articles"] = new { label = Localizer["Review submitted articles"].Value, url = Url.Action("Index", "AdminArticles", new { state = "Submitted" }) },
+            ["Published articles"] = new { label = Localizer["View published articles"].Value, url = Url.Action("Index", "AdminArticles", new { state = "Published" }) },
+            ["Catalog products"] = new { label = Localizer["View the equipment catalog"].Value, url = Url.Action("Index", "AdminEquipment") }
+        },
+        facts = new Dictionary<string,string> {
+            ["All registered accounts"]=Localizer["Total registered accounts"].Value,
+            ["Suspended accounts"]=Localizer["Suspended accounts"].Value,
+            ["Pending writer applications"]=Localizer["Pending writer applications"].Value,
+            ["All completed reports"]=Localizer["Total completed reports"].Value,
+            ["All purchased credits"]=Localizer["Total purchased credits"].Value,
+            ["Pending articles"]=Localizer["Pending articles"].Value,
+            ["Published articles"]=Localizer["Published articles"].Value,
+            ["Catalog products"]=Localizer["Catalog products"].Value,
+            ["All affiliate clicks"]=Localizer["Lifetime affiliate clicks"].Value },
+        sections = new Dictionary<string,string> {
+            ["accounts"]=Localizer["Accounts and applications"].Value,
+            ["reports"]=Localizer["Reports"].Value, ["credits"]=Localizer["Credits"].Value,
+            ["articles"]=Localizer["Articles"].Value,["equipment"]=Localizer["Equipment"].Value },
+        done = Localizer["Summary generated."].Value,
+        retry = Localizer["Try again"].Value,
+        unavailable = Localizer["The AI is unavailable or its response could not be validated. Try again later."].Value,
+        timeout = Localizer["The AI took too long to respond. Try again."].Value,
+        forbidden = Localizer["Your access changed. Reload this page."].Value,
+        invalid = Localizer["The selected period is invalid. Update the filters."].Value,
+        limited = Localizer["Too many requests. Wait one minute before trying again."].Value
+    }))</script>
+    <script src="~/js/admin-summary.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-filters.js" asp-append-version="true" defer></script>
     <script>
         // Barre d'onglets défilante (téléphone) : garder l'onglet courant visible, sans toucher au focus ni au défilement vertical
