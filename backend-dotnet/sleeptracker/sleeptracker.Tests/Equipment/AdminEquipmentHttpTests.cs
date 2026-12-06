@@ -94,7 +94,8 @@ public sealed class AdminEquipmentHttpTests(ApiFactory factory) : IClassFixture<
             db.EquipmentLikes.Add(new EquipmentLike {EquipmentId=id,UserId=ApiFactory.UserA,CreatedAt=DateTime.UtcNow});
             await db.SaveChangesAsync();
         }
-        // Catalogue public (écran React, issue #86) : le produit y figure ; son lien marchand passe par la route comptée
+        // Catalogue public des deux interfaces (issue #86) : la page Razor lie la route comptée, l'API (écran React) liste le produit
+        Assert.Contains($"/Equipment/{id}/merchant",await visitor.GetStringAsync("/Equipment"));
         Assert.Contains($"\"id\":{id},",await visitor.GetStringAsync("/api/equipment"));
         var redirect=await visitor.GetAsync($"/Equipment/{id}/merchant");
         Assert.Equal(HttpStatusCode.Redirect,redirect.StatusCode);Assert.Equal("https://example.com/product",redirect.Headers.Location!.ToString());
