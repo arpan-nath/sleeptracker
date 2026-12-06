@@ -67,8 +67,10 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
             {
                 var denied = await client.GetAsync(path);
                 Assert.Equal(HttpStatusCode.Redirect, denied.StatusCode);
-                Assert.Equal("/Admin", denied.Headers.Location!.ToString());
+                // Chaque interface garde son administration : le client React renvoie vers la sienne (issue #86)
+                Assert.Equal(path.StartsWith("/app") ? "/app/admin" : "/Admin", denied.Headers.Location!.ToString());
             }
+            Assert.NotEqual(HttpStatusCode.Redirect, (await client.GetAsync("/app/admin")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync("/Identity/Account/Register", new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode);
             var deniedWrite = await client.PostAsync("/Credits/Checkout", new FormUrlEncodedContent(new Dictionary<string, string> { ["packageId"] = "1" }));
             Assert.Equal(HttpStatusCode.Forbidden, deniedWrite.StatusCode);

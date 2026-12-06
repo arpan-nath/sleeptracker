@@ -361,6 +361,9 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Client React en production (issue #86) : build servi sous /app quand ReactClient:RootPath est configuré
+var reactClientRoot = ReactClientHosting.RootPath(app.Configuration, app.Environment);
+if (reactClientRoot is not null) app.UseReactClientFiles(reactClientRoot);
 app.UseRequestLocalization();
 // /api : 401, 403, 404… sans corps reçoivent un ProblemDetails, comme les erreurs des contrôleurs
 app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseStatusCodePages());
@@ -403,6 +406,7 @@ app.MapControllerRoute(
 app.MapRazorPages()
     .WithStaticAssets();
 app.MapHub<ScoreHub>(ScoreHub.Path);
+if (reactClientRoot is not null) app.MapReactClientFallback(reactClientRoot);
 app.MapHealthChecks("/health").AllowAnonymous();
 // Document OpenAPI (/openapi/v1.json) et Swagger UI (/swagger) : développement et tests d'intégration seulement
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))

@@ -9,8 +9,10 @@ public sealed class AdminSpaceMiddleware(RequestDelegate next)
     {
         if (AdminAccess.IsAllowed(context.User) && !AdminAccess.HasUserSpace(context.User) && IsUserPage(context))
         {
+            // Chaque interface garde son administration : /app → administration React, sinon /Admin (Razor)
             if (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
-                context.Response.Redirect(context.Request.PathBase + "/Admin");
+                context.Response.Redirect(context.Request.PathBase
+                    + (context.Request.Path.StartsWithSegments("/app") ? "/app/admin" : "/Admin"));
             else context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
