@@ -39,7 +39,7 @@ async function hasAppSession(): Promise<boolean> {
 
 // Articles et matériel sont publics dans les deux interfaces ; les autres écrans exigent un jeton.
 const path = window.location.pathname.replace(/\/+$/, '')
-if (path === appRoutes.equipment || path === appRoutes.articles || articleSlugOf(path) !== null) {
+if (path === appRoutes.privacy || path === appRoutes.equipment || path === appRoutes.articles || articleSlugOf(path) !== null) {
   userManager.getUser()
     .then(async (user) => {
       if (user && !user.expired) {

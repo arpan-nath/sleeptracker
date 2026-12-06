@@ -14,6 +14,7 @@ import AppHeader from './shell/AppHeader'
 
 // Chaque écran est un fichier JS séparé, téléchargé à sa première ouverture (issue #69) : Chart.js ne vient qu'avec
 // le tableau de bord, SignalR qu'avec un écran qui l'utilise, et le premier chargement ne contient que la coque.
+const Privacy = lazy(() => import('./public/Privacy'))
 const Dashboard = lazy(() => import('./dashboard/Dashboard'))
 const Tracking = lazy(() => import('./tracking/Tracking'))
 const Habits = lazy(() => import('./habits/Habits'))
@@ -28,6 +29,7 @@ const Equipment = lazy(() => import('./equipment/Equipment'))
 // title : titre de l'onglet ; heading : le <h1> de l'écran, repris par le chargement et l'échec de chargement (issue #69).
 // Les liens du menu sont dans src/shell/navigation.ts.
 const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }> = [
+  { screen: 'privacy', title: 'Privacy policy', heading: 'Privacy policy' },
   { screen: 'dashboard', title: 'Dashboard', heading: 'My dashboard' },
   { screen: 'tracking', title: 'Sleep tracking', heading: 'Sleep tracking' },
   { screen: 'habits', title: 'My habits', heading: 'My habits' },
@@ -41,8 +43,9 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'article', title: 'Articles', heading: 'Articles' },
 ]
 
-function ScreenContent({ screen }: { screen: Screen }) {
+function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boolean }) {
   switch (screen) {
+    case 'privacy': return <Privacy publicMode={publicMode} />
     case 'tracking': return <Tracking />
     case 'habits': return <Habits />
     case 'reports': return <Reports />
@@ -93,7 +96,7 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
         {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
         <ScreenLoadError key={page} heading={current.heading}>
           <Suspense fallback={<ScreenLoading heading={current.heading} />}>
-            <ScreenContent screen={screen} />
+            <ScreenContent screen={screen} publicMode={publicMode} />
           </Suspense>
         </ScreenLoadError>
       </main>

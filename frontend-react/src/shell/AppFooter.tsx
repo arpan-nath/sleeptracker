@@ -1,7 +1,6 @@
 // src/shell/AppFooter.tsx — pied de page du client React (issue #86), même structure et mêmes classes que
 // _Footer.cshtml (espace membre) : logo et slogan, « Naviguer », « À propos » (seule la confidentialité existe dans
 // l'app Razor), copyright. Sans les icônes de réseaux sociaux du MVC : elles ne mènent nulle part (« # »).
-import { backendRoutes } from '../dashboard/routes'
 import { useI18n } from '../i18n/context'
 import { appRoutes, followLink } from '../router'
 import { navItems, publicNavItems } from './navigation'
@@ -44,7 +43,7 @@ export default function AppFooter({ publicMode = false }: { publicMode?: boolean
           <nav className="col-6 col-lg-3" aria-labelledby="st-footer-about">
             <h2 className="st-footer__title" id="st-footer-about">{t('About')}</h2>
             <ul className="list-unstyled st-footer__links">
-              <li><a href={backendRoutes.privacy}>{t('Privacy')}</a></li>
+              <li><a href={appRoutes.privacy} onClick={(event) => followLink(event, appRoutes.privacy)}>{t('Privacy')}</a></li>
             </ul>
           </nav>
         </div>
