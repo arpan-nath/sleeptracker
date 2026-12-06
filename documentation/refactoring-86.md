@@ -12,9 +12,10 @@ Deux interfaces complètes et autonomes sur un backend et des services métier c
   `/api` et SignalR (`/hubs`). Seules exceptions : les écrans d'authentification Identity partagés (voir plus bas).
 - Aucune logique métier dupliquée : les contrôleurs API et MVC appellent les mêmes services.
 
-**Piège connu** : en développement, `localhost:5173/Dashboard` affiche la vue **Razor** relayée par le proxy Vite
-(le proxy relaie tout ce qui n'est pas `/app`). Seul `localhost:5173/app/...` est React. Une page Razor vue à travers
-le proxy ne compte jamais comme une fonctionnalité React. Le proxy sera restreint à l'étape 7.
+**Ancien piège corrigé** : le proxy Vite ne relaie plus les pages Razor depuis `9b86d85`.
+Razor se consulte sur le backend (par défaut `localhost:5175/Dashboard`) ; React sur `localhost:5173/app/`.
+La route canonique du tableau de bord React est `/app/` ; `/app/dashboard` ne possède pas d’alias explicite
+et conduit désormais à la page introuvable. Une page Razor relayée ne compte jamais comme une fonctionnalité React.
 
 ## État des étapes
 
@@ -221,3 +222,57 @@ ni élément masqué avec `prefers-reduced-motion: reduce`.
    l'interface qui a lancé l'achat, crédit ajouté une seule fois.
 2. Avec Ollama : synthèse IA admin dans chaque interface, aperçu et téléchargement du PDF (compté dans l'audit).
 3. Ensuite : revue de la branche avant la MR vers `developpement`.
+
+
+## Réanalyse après le pull du 6 décembre 2026
+
+Référence inspectée : `2d36c77`, branche `86-migration-des-pages-manquantes-vers-react`, synchronisée avec sa
+référence distante locale et arbre propre avant cette mise à jour. Comparaison avec le `main` local `c493d08` ;
+aucun fetch, changement de branche ou push effectué pendant cette réanalyse.
+
+### Constats confirmés dans le code actuel
+
+- Les vues `Views/` et les contrôleurs `Controllers/Mvc/` ne présentent aucune différence avec le `main` local.
+- La synthèse React est maintenant `admin/AdminAiReport.tsx`, avec restauration, génération, agrandissement,
+  aperçu et téléchargement PDF par API. L’ancien état de travail non commité ne décrit plus le dépôt après pull.
+- Le proxy Vite est limité ; `ReactClientHosting` sert le build et les liens directs sous `/app` ; le Dockerfile
+  construit React avec Node puis copie le résultat dans l’image ASP.NET. Ces morceaux ne sont plus à refaire.
+- La page React introuvable et les compteurs de caractères admin sont présents.
+- Les étapes 1 à 7 sont largement implémentées. Les validations visuelles et de parcours listées plus haut sont
+  celles du relais précédent, et n’ont pas été rejouées pendant cette réanalyse. La clôture exige encore les
+  vérifications de l’étape 8 et les points ci-dessous.
+
+### Points ouverts supplémentaires
+
+1. **Langues indépendantes** : `apiFetch.ts` envoie par défaut les cookies (`same-origin`), alors que `Program.cs`
+   donne priorité au cookie Razor sur `Accept-Language`. Les appels de synthèse et de gestion des comptes utilisent
+   ce défaut. Une langue Razor différente de React peut donc déterminer les erreurs ou le rapport reçu. Ajouter
+   un test de cultures contradictoires et harmoniser les appels JWT sans modifier la langue de Razor.
+2. **Synthèse après changement de langue** : l’effet de restauration de `AdminAiReport` dépend de la sélection
+   (`key`), pas de `lang`. Vérifier puis corriger l’invalidation du rapport affiché au changement de langue,
+   conjointement au point précédent.
+3. **Recalcul SuperAdmin** : `POST /Admin/Scores/Recalculate/{userId}` existe uniquement en MVC, sans écran.
+   L’exclusion précédente couvre la parité des pages, pas l’exigence de parité de toutes les fonctionnalités.
+   Examiner son équivalent API autorisé avant de déclarer la séparation fonctionnelle exhaustive ; ne pas
+   inventer une nouvelle page pour cette seule action technique.
+4. **Navigation des pages Identity en développement** : le suivi signale des liens de gabarit vers des routes
+   Razor non relayées sur Vite. L’exception d’authentification ne dispense pas de vérifier ces retours et liens.
+5. **Validation externe** : achat Stripe de test et génération réelle Ollama, puis aperçu/téléchargement PDF et
+   audit, restent à exécuter dans les deux interfaces. L’absence de ces services rapportée précédemment concernait
+   le poste du relais ; leur disponibilité sur le Mac actuel n’a pas été vérifiée ici.
+
+### Vérifications exécutées sur cette révision
+
+- `npm run build` : réussi. Avertissements non bloquants : chunk principal supérieur à 500 kB et images `/img/fonds/*`
+  résolues à l’exécution par le backend.
+- `npm run lint` : réussi.
+- `dotnet test sleeptracker.Tests --configuration Release --no-restore --filter
+  'FullyQualifiedName~InterfaceSeparationTests|FullyQualifiedName~ReactClientHostingTests|FullyQualifiedName~AdminReactLoginTests|FullyQualifiedName~AdminSummaryApiTests'` :
+  **41 réussis, 0 échec, 0 ignoré**. Compilation Release incluse. Exécution hors sandbox nécessaire sur ce poste.
+- La suite complète (1328 réussis dans le relais précédent), Docker et les essais visuels n’ont pas été réexécutés.
+
+### Prochaine tâche révisée
+
+Corriger et tester d’abord l’indépendance des langues API et l’invalidation de la synthèse au changement de langue,
+avec un commit par morceau ; ensuite terminer les essais réels Ollama/Stripe et la revue des points fonctionnels
+restants. Cette réanalyse modifie seulement la documentation, pas les interfaces ni les services.
