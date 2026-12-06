@@ -66,7 +66,7 @@ Le projet comprend également plusieurs fonctionnalités administratives pour la
 - SMTP pour l’envoi de courriels (MailKit ; Mailpit en local) : en place;
 - Stripe pour les paiements (mode test) : en place;
 - génération de PDF (QuestPDF) pour les rapports : en place;
-- API d’intelligence artificielle pour les rapports : fournisseur à décider (issue #51), texte de démonstration en attendant.
+- IA locale pour les rapports et la synthèse administrative : modèle `qwen3:8b` servi par Ollama sur le poste (voir [rapports.md](documentation/rapports.md)) ; texte de démonstration quand l’IA n’est pas configurée.
 
 ---
 
@@ -78,7 +78,7 @@ project_sleeptracker/
 │   ├── sleeptracker/                  app ASP.NET Core : MVC/Razor, Web API, SignalR, IdentityServer
 │   ├── sleeptracker.Tests/            tests xUnit (unitaires, intégration, architecture)
 │   └── Dockerfile                     image de déploiement
-├── frontend-react/                    client React du tableau de bord (Vite, servi sous /app/)
+├── frontend-react/                    client React complet (Vite, servi sous /app/)
 ├── documentation/                     cahier des charges, UML, maquettes, templates HTML et guides
 ├── docker-compose.yml                 SQL Server et Mailpit pour le développement
 ├── .gitlab-ci.yml                     build et tests .NET, lint et build React, SAST, secrets, bundle de migrations
@@ -100,6 +100,8 @@ Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/), 
 3. **Courriel (facultatif)** : brancher l’app sur Mailpit, voir [setup-courriel.md](documentation/setup-courriel.md).
 4. **Lancer l’app** : `dotnet run --project sleeptracker`, puis ouvrir <http://localhost:5175>. Au premier lancement, la base est créée et migrée, et le compte de démonstration `demo@sleeptracker.local` est ajouté (mot de passe dans `Data/Seed/DatabaseSeeder.cs`).
 5. **Client React (facultatif)** : depuis `frontend-react/`, `npm install` puis `npm run dev`, et ouvrir <http://localhost:5173/app/>. Voir [frontend-react/README.md](frontend-react/README.md).
+   Les deux interfaces sont autonomes sur le même backend : Razor sur <http://localhost:5175> (fonctionne sans Vite), React sur <http://localhost:5173/app/>. Vite ne relaie que l’API, SignalR et l’authentification : `localhost:5173/Dashboard` n’affiche donc pas la page Razor. En production, l’image Docker sert les deux sur la même origine ([deploiement.md](documentation/deploiement.md)).
+   **Paiements (facultatif)** : clés Stripe de test, voir [stripe-mode-test.md](documentation/stripe-mode-test.md). **IA locale (facultatif)** : Ollama et `qwen3:8b`, voir [rapports.md](documentation/rapports.md).
 6. **Tests** : depuis `backend-dotnet/sleeptracker/`, `dotnet test`. Le test d’envoi réel de courriel est ignoré si Mailpit ne tourne pas.
 
 Pour montrer l’application de bout en bout, suivre [documentation/demo.md](documentation/demo.md).
@@ -119,10 +121,13 @@ Pour montrer l’application de bout en bout, suivre [documentation/demo.md](doc
 | [compte.md](documentation/compte.md) | Mon compte : profil, mot de passe, double authentification, export et suppression des données |
 | [api.md](documentation/api.md) | Endpoints `/api`, erreurs ProblemDetails, Swagger |
 | [authentification.md](documentation/authentification.md) | Cookie, Duende IdentityServer, jetons d’accès, client MCP |
-| [deploiement.md](documentation/deploiement.md) | Image Docker, variables d’environnement, bundle de migrations, `/health` |
+| [deploiement.md](documentation/deploiement.md) | Image Docker (Razor et React), variables d’environnement, bundle de migrations, `/health` |
+| [stripe-mode-test.md](documentation/stripe-mode-test.md) | Paiements Stripe en mode test, webhook, retours vers chaque interface |
+| [synthese-ia-admin.md](documentation/synthese-ia-admin.md) | Synthèse IA de l’administration et son PDF |
+| [refactoring-86.md](documentation/refactoring-86.md) | Deux interfaces autonomes (Razor et React) : avancement, correspondance des pages, problèmes connus |
 | [scoring/hypotheses-v0.md](documentation/scoring/hypotheses-v0.md) | Barème v0 du Score de Sommeil |
 | [demo.md](documentation/demo.md) | Procédure de démonstration |
-| [frontend-react/README.md](frontend-react/README.md) | Client React du tableau de bord |
+| [frontend-react/README.md](frontend-react/README.md) | Client React : lancement, proxy de développement, structure |
 
 Les références fonctionnelles restent le [cahier des charges](documentation/cahier-des-charges/cahier_des_charges_sleeptrack_A26.pdf), les [diagrammes UML et ER](documentation/diagramme-uml/export/), les [maquettes](documentation/wireframes/) et les [templates HTML](documentation/templates/).
 
