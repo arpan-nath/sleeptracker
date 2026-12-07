@@ -101,10 +101,12 @@ function Balance({ value, ref }: { value: number; ref: Ref<HTMLDivElement> }) {
   const { t, lang } = useI18n()
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(value)
   return (
-    <div ref={ref} tabIndex={-1} className="st-credits__balance" aria-labelledby="st-balance-label">
+    // Groupe nommé par le libellé, le montant et l'unité : annoncé en entier quand il reçoit le focus après actualisation.
+    <div ref={ref} tabIndex={-1} role="group" className="st-credits__balance"
+         aria-labelledby="st-balance-label st-balance-value st-balance-unit">
       <p id="st-balance-label" className="st-credits__muted mb-1">{t('Current balance')}</p>
-      <p className="st-credits__balance-value mb-0">{number}</p>
-      <p className="st-credits__muted mb-0">{t('credits available')}</p>
+      <p id="st-balance-value" className="st-credits__balance-value mb-0">{number}</p>
+      <p id="st-balance-unit" className="st-credits__muted mb-0">{t('credits available')}</p>
     </div>
   )
 }
