@@ -60,7 +60,7 @@ public static class ReportText
     /// </summary>
     public static string Source(IStringLocalizer localizer, ReportRecommendationsDto recommendations) =>
         recommendations.SummaryFromScores
-            ? localizer["Summary written by SleepTrack from your scores: the AI text exists only in the report's original language."]
+            ? localizer["Summary written from your scores (AI text in the original language only)"]
             : Source(localizer, recommendations.Source);
 
     public static string Disclaimer(IStringLocalizer localizer, string source) =>

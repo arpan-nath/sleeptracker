@@ -615,7 +615,7 @@ function ReportContent({ report, page, onPdf, onEmail, emailBusy }: {
         <div className="st-advice__head">
           <h3 className="st-report__h3" id="st-advice-title">{t('Summary and recommendations')}</h3>
           <span className="st-chip">{t(recommendations.summaryFromScores
-            ? "Summary written by SleepTrack from your scores: the AI text exists only in the report's original language."
+            ? 'Summary written from your scores (AI text in the original language only)'
             : recommendations.source === 'demo'
               ? 'Demonstration text written from your scores (no AI provider configured)' : 'Written by AI from your scores')}</span>
         </div>
