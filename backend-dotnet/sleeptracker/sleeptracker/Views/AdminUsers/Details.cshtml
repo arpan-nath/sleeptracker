@@ -198,7 +198,7 @@
                 }
                 else
                 {
-                    <table class="st-admin__table" role="table">
+                    <table class="st-admin__table st-audit__table st-audit__table--account" role="table">
                         <thead role="rowgroup"><tr role="row">
                             <th role="columnheader" scope="col">@Localizer["Date (UTC)"]</th>
                             <th role="columnheader" scope="col">@Localizer["Action"]</th>
@@ -217,7 +217,7 @@
                                     <span class="st-admin__mlabel">@Localizer["Performed by"]: </span>
                                     @if (entry.PerformedByUserId is not null && entry.PerformedByEmail is not null)
                                     {
-                                        <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.PerformedByUserId">@entry.PerformedByEmail</a>
+                                        <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.PerformedByUserId">@AdminAuditFormatter.BreakableEmail(entry.PerformedByEmail)</a>
                                     }
                                     else
                                     {
