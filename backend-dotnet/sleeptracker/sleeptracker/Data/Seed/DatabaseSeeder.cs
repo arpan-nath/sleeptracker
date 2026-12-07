@@ -27,6 +27,7 @@ public static class DatabaseSeeder
         await SeedRolesAsync(roleManager);
         await SeedUsersAsync(userManager, context);
         await DemoAdministrator.SeedAsync(scope.ServiceProvider);
+        await DemoRoleAdministrators.SeedAsync(scope.ServiceProvider);
 
         // Articles de démonstration (développement seulement), écrits par le compte de démonstration
         if (await userManager.FindByEmailAsync(DemoEmail) is { } demo)
