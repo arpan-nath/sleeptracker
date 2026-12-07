@@ -106,6 +106,11 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal(audits, await db.AuditLogs.CountAsync(a => a.PerformedByUserId == actor.Id));
     }
 
+    private sealed class MovingClock : TimeProvider
+    {
+        public DateTimeOffset Now = TimeProvider.System.GetUtcNow();
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -121,11 +126,105 @@ public sealed class AdminSummaryTests(ApiFactory factory) : IClassFixture<ApiFac
         var fallback = await InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default));
         Assert.Same(original, fallback);
         Assert.Equal(2, writer.Inputs.Count);
-        // Le repli n'est pas conservé comme version anglaise : l'IA est de nouveau sollicitée à la lecture suivante.
+        // Dans la minute qui suit l'échec, l'IA n'est pas sollicitée de nouveau pour cette langue : le PDF relit le même rapport.
+        Assert.Same(original, await InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default)));
+        Assert.Same(original, await InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default)));
+        Assert.Equal(2, writer.Inputs.Count);
+        Assert.Same(original, await InCulture("fr", () => service.LatestAsync(actor.Id, null, null, null, default)));
+        // L'échec ne vaut que pour sa langue, et les filtres restent appliqués.
+        Assert.Null(await InCulture("en", () => service.LatestAsync(actor.Id, null, null, StatisticsPeriod.Week, default)));
+        Assert.Equal("Bilan es", (await InCulture("es", () => service.LatestAsync(actor.Id, null, null, null, default)))!.Report.Overview);
+        Assert.Equal(3, writer.Inputs.Count);
+    }
+
+    [Fact]
+    public async Task Nouvelle_tentative_de_traduction_apres_une_minute()
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var scope = factory.Services.CreateScope();
+        var clock = new MovingClock();
+        using var cache = new AdminReportCache(clock);
+        var writer = new CultureWriter { During = call => call == 2 ? throw new TimeoutException() : Task.CompletedTask };
+        var service = new AdminSummaryService(scope.ServiceProvider.GetRequiredService<AdminStatisticsService>(),
+            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(), writer, clock,
+            scope.ServiceProvider.GetRequiredService<IAdminOverviewService>(), cache);
+        var original = await InCulture("fr", () => service.GenerateAsync(actor.Id, new(2026,1,1), new(2026,1,31), StatisticsPeriod.Day));
+        Assert.Same(original, await InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default)));
+        clock.Now = clock.Now.AddSeconds(59);
+        Assert.Same(original, await InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default)));
+        Assert.Equal(2, writer.Inputs.Count);
+        clock.Now = clock.Now.AddSeconds(1);
         var english = await InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default));
         Assert.Equal("Bilan en", english!.Report.Overview);
+        Assert.Same(original.Data, english.Data);
         Assert.Equal(3, writer.Inputs.Count);
-        Assert.Same(original, await InCulture("fr", () => service.LatestAsync(actor.Id, null, null, null, default)));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Changement_de_droits_pendant_une_traduction_en_echec_ne_rend_rien(bool suspension)
+    {
+        await TestAccounts.CreateAsync(factory, "AdminArticle");
+        var actor = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var scope = factory.Services.CreateScope();
+        var writer = new CultureWriter();
+        writer.During = async call =>
+        {
+            if (call != 2) return;
+            if (suspension)
+            {
+                var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                (await database.Users.FindAsync(actor.Id))!.Status = AccountStatus.Suspended;
+                await database.SaveChangesAsync();
+            }
+            else
+            {
+                var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+                Assert.True((await users.AddToRoleAsync((await users.FindByIdAsync(actor.Id))!, "AdminArticle")).Succeeded);
+            }
+            throw new TimeoutException();
+        };
+        var service = Service(scope, writer);
+        await InCulture("fr", () => service.GenerateAsync(actor.Id, new(2026,1,1), new(2026,1,31), StatisticsPeriod.Day));
+        if (suspension)
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default)));
+        else
+        {
+            Assert.Null(await InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default)));
+            Assert.Null(await InCulture("fr", () => service.LatestAsync(actor.Id, null, null, null, default)));
+        }
+        Assert.Equal(2, writer.Inputs.Count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Nouvelle_generation_pendant_la_traduction_rend_le_nouveau_rapport(bool aiFails)
+    {
+        var actor = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var scope = factory.Services.CreateScope();
+        var cache = scope.ServiceProvider.GetRequiredService<AdminReportCache>();
+        AdminSummaryResult? replacement = null;
+        var writer = new CultureWriter();
+        writer.During = call =>
+        {
+            if (call != 2) return Task.CompletedTask;
+            // Une génération lancée depuis un autre onglet remplace l'original pendant la traduction.
+            var first = cache.Source(actor.Id, ["SuperAdmin"])!;
+            replacement = first with { Report = new("Nouveau bilan", [], "Limites"), GeneratedAt = first.GeneratedAt.AddSeconds(1) };
+            cache.Save(actor.Id, "fr", ["SuperAdmin"], replacement);
+            return aiFails ? throw new TimeoutException() : Task.CompletedTask;
+        };
+        var service = Service(scope, writer);
+        await InCulture("fr", () => service.GenerateAsync(actor.Id, new(2026,1,1), new(2026,1,31), StatisticsPeriod.Day));
+        var result = await InCulture("en", () => service.LatestAsync(actor.Id, null, null, null, default));
+        Assert.NotNull(replacement);
+        Assert.Same(replacement, result);
+        Assert.Equal(2, writer.Inputs.Count);
+        Assert.Null(cache.Read(actor.Id, "en", ["SuperAdmin"]));
+        // L'échec éventuel concernait l'ancien original : le nouveau rapport peut être traduit.
+        Assert.False(cache.RecentTranslationFailure(actor.Id, "en", ["SuperAdmin"], replacement));
     }
 
     [Fact]

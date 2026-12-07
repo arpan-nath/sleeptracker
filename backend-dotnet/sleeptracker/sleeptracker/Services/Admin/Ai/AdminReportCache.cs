@@ -10,7 +10,11 @@ public sealed class AdminReportCache(TimeProvider time) : IDisposable
 {
     private readonly MemoryCache cache = new(new MemoryCacheOptions { SizeLimit = 200 });
     private sealed record Entry(string[] Roles, AdminSummaryResult Source, string Language,
-        ConcurrentDictionary<string, AdminSummaryResult> Versions, DateTime ExpiresAt);
+        ConcurrentDictionary<string, AdminSummaryResult> Versions, DateTime ExpiresAt)
+    {
+        // Dernier échec de traduction par langue : une nouvelle génération (nouvelle entrée) l'efface.
+        public ConcurrentDictionary<string, DateTime> Failures { get; } = new();
+    }
     public void Save(string actor, string language, IEnumerable<string> roles, AdminSummaryResult report)
         => cache.Set(actor, new Entry(roles.Order().ToArray(), report, language, new() { [language] = report }, time.GetUtcNow().UtcDateTime.AddMinutes(30)),
             new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30) });
@@ -26,6 +30,16 @@ public sealed class AdminReportCache(TimeProvider time) : IDisposable
     // Sans nouveau Set : l'expiration reste celle de la génération. La première version enregistrée l'emporte.
     public AdminSummaryResult? AddTranslation(string actor, string language, IEnumerable<string> roles, AdminSummaryResult source, AdminSummaryResult translated)
         => Valid(actor, roles) is { } entry && ReferenceEquals(entry.Source, source) ? entry.Versions.GetOrAdd(language, translated) : null;
+
+    // Évite de solliciter de nouveau une IA indisponible à chaque lecture (PDF, onglets) : une tentative par minute et par langue.
+    // L'expiration de l'entrée reste celle de la génération ; un échec sur un original remplacé est ignoré.
+    public void MarkTranslationFailed(string actor, string language, IEnumerable<string> roles, AdminSummaryResult source)
+    {
+        if (Valid(actor, roles) is { } entry && ReferenceEquals(entry.Source, source)) entry.Failures[language] = time.GetUtcNow().UtcDateTime;
+    }
+    public bool RecentTranslationFailure(string actor, string language, IEnumerable<string> roles, AdminSummaryResult source)
+        => Valid(actor, roles) is { } entry && ReferenceEquals(entry.Source, source) && entry.Failures.TryGetValue(language, out var failedAt)
+            && time.GetUtcNow().UtcDateTime < failedAt.AddMinutes(1);
 
     // Expirée, rôles modifiés ou revue du jour d'une autre date UTC : l'entrée est supprimée.
     private Entry? Valid(string actor, IEnumerable<string> roles)

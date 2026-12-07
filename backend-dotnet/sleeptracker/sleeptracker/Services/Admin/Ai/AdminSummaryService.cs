@@ -39,17 +39,22 @@ public sealed class AdminSummaryService(AdminStatisticsService statistics, Appli
         var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
         if (cache.Read(actorId,culture,roles,from,to,period,comparisonMode,referenceFrom,referenceTo) is { } cached) return cached;
         // Le rapport (chiffres, période, rôles) est conservé par compte : une autre langue reçoit la prose IA
-        // réécrite à partir des mêmes données. Si l'IA est indisponible, l'original est rendu.
+        // réécrite à partir des mêmes données. Si l'IA est indisponible, l'original est rendu et la langue attend une minute.
         var source = cache.Source(actorId,roles,from,to,period,comparisonMode,referenceFrom,referenceTo);
-        if (source is null) return null;
-        AdminReportNarrative narrative;
+        if (source is null || cache.RecentTranslationFailure(actorId,culture,roles,source)) return source;
+        AdminReportNarrative? narrative = null;
         try { narrative = await writer.WriteAsync(source.Data,ct); }
-        catch (Exception e) when (e is TimeoutException or InvalidOperationException) { return source; }
+        catch (Exception e) when (e is TimeoutException or InvalidOperationException) { }
+        // Réussi ou non, l'appel peut durer : droits et rôles sont relus avant toute restitution.
         await AdminStatisticsAccess.ForAsync(db,actorId,ct);
         var currentRoles = await AdminAuditService.RolesAsync(db,actorId,ct);
         if (!roles.Order().SequenceEqual(currentRoles.Order())) return null;
         // Pas de trace d'audit : une traduction n'est pas une génération.
-        return cache.AddTranslation(actorId,culture,currentRoles,source,source with { Report = narrative });
+        if (narrative is null) cache.MarkTranslationFailed(actorId,culture,currentRoles,source);
+        else if (cache.AddTranslation(actorId,culture,currentRoles,source,source with { Report = narrative }) is { } translated) return translated;
+        // Repli, ou original remplacé par une nouvelle génération pendant l'appel : rendre l'entrée actuelle, sans nouvel appel IA.
+        return cache.Read(actorId,culture,currentRoles,from,to,period,comparisonMode,referenceFrom,referenceTo)
+            ?? cache.Source(actorId,currentRoles,from,to,period,comparisonMode,referenceFrom,referenceTo);
     }
 
     public async Task<AdminSummaryResult> GenerateAsync(string actorId, DateOnly from, DateOnly to,

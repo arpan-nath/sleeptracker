@@ -188,4 +188,58 @@ public sealed class AdminReportCacheTests
         Assert.Null(cache.Source("alice",["SuperAdmin"]));
         Assert.Null(cache.AddTranslation("alice","en",["SuperAdmin"],report,Traduction(report,"en")));
     }
+    [Fact]
+    public void Echec_de_traduction_suspend_les_tentatives_une_minute_pour_cette_langue()
+    {
+        var clock=new Clock(); using var cache=new AdminReportCache(clock);
+        var report=Report;
+        cache.Save("alice","fr",["SuperAdmin"],report);
+        Assert.False(cache.RecentTranslationFailure("alice","en",["SuperAdmin"],report));
+        cache.MarkTranslationFailed("alice","en",["SuperAdmin"],report);
+        Assert.True(cache.RecentTranslationFailure("alice","en",["SuperAdmin"],report));
+        Assert.False(cache.RecentTranslationFailure("alice","es",["SuperAdmin"],report));
+        Assert.False(cache.RecentTranslationFailure("bob","en",["SuperAdmin"],report));
+        clock.Now=clock.Now.AddSeconds(59);
+        Assert.True(cache.RecentTranslationFailure("alice","en",["SuperAdmin"],report));
+        // Après une minute, une nouvelle traduction est permise.
+        clock.Now=clock.Now.AddSeconds(1);
+        Assert.False(cache.RecentTranslationFailure("alice","en",["SuperAdmin"],report));
+        var english=Traduction(report,"en");
+        Assert.Same(english,cache.AddTranslation("alice","en",["SuperAdmin"],report,english));
+    }
+
+    [Fact]
+    public void Echec_de_traduction_efface_par_une_nouvelle_generation_et_ignore_pour_un_ancien_original()
+    {
+        using var cache=new AdminReportCache(new Clock());
+        var first=Report;
+        cache.Save("alice","fr",["SuperAdmin"],first);
+        cache.MarkTranslationFailed("alice","en",["SuperAdmin"],first);
+        var second=Report with { GeneratedAt = first.GeneratedAt.AddMinutes(1) };
+        cache.Save("alice","fr",["SuperAdmin"],second);
+        Assert.False(cache.RecentTranslationFailure("alice","en",["SuperAdmin"],second));
+        // Un échec sur l'ancien original, terminé après la nouvelle génération, n'est pas retenu.
+        cache.MarkTranslationFailed("alice","es",["SuperAdmin"],first);
+        Assert.False(cache.RecentTranslationFailure("alice","es",["SuperAdmin"],second));
+        Assert.False(cache.RecentTranslationFailure("alice","es",["SuperAdmin"],first));
+        // Rôles modifiés : l'échec n'est pas retenu et l'entrée est invalidée.
+        cache.MarkTranslationFailed("alice","en",["AdminMateriel"],second);
+        Assert.Null(cache.Source("alice",["SuperAdmin"]));
+        Assert.False(cache.RecentTranslationFailure("alice","en",["SuperAdmin"],second));
+    }
+
+    [Fact]
+    public void Echec_de_traduction_ne_prolonge_pas_les_trente_minutes()
+    {
+        var clock=new Clock(); using var cache=new AdminReportCache(clock);
+        var report=Report;
+        cache.Save("alice","fr",["SuperAdmin"],report);
+        clock.Now=clock.Now.AddMinutes(29.5);
+        cache.MarkTranslationFailed("alice","en",["SuperAdmin"],report);
+        Assert.True(cache.RecentTranslationFailure("alice","en",["SuperAdmin"],report));
+        clock.Now=clock.Now.AddMinutes(0.5);
+        Assert.False(cache.RecentTranslationFailure("alice","en",["SuperAdmin"],report));
+        Assert.Null(cache.Source("alice",["SuperAdmin"]));
+        Assert.Null(cache.Read("alice","fr",["SuperAdmin"]));
+    }
 }
