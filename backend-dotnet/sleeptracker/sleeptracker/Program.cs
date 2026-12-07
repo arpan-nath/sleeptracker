@@ -55,26 +55,26 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
     o.DefaultRequestCulture = new RequestCulture("fr");
     o.SupportedCultures = cultures;
     o.SupportedUICultures = cultures;
-    // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language, sauf sur /api quand
-    // le client demande une langue de l'app : React n'y joint le cookie qu'au changement de mot de passe (issue #91), et ses
-    // messages doivent rester dans la langue du client. Une langue non prise en charge laisse le cookie s'appliquer.
+    // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language. Seule exception :
+    // PUT /api/account/password, le seul appel où React joint le cookie de l'app (issue #91). Ses messages suivent la langue
+    // du client (première langue acceptée parmi fr, en et es) ; sans langue acceptable, le cookie s'applique.
     var cultureCookie = new CookieRequestCultureProvider();
     foreach (var provider in o.RequestCultureProviders.OfType<CookieRequestCultureProvider>().ToList())
         o.RequestCultureProviders.Remove(provider);
-    var acceptLanguage = new AcceptLanguageHeaderRequestCultureProvider { Options = o };
-    o.RequestCultureProviders.Insert(0, new CustomRequestCultureProvider(async context =>
+    o.RequestCultureProviders.Insert(0, new CustomRequestCultureProvider(context =>
     {
-        if (sleeptracker.Controllers.Api.ApiProblems.IsApiRequest(context.Request)
-            && await acceptLanguage.DetermineProviderCultureResult(context) is { } header)
+        if (HttpMethods.IsPut(context.Request.Method)
+            && context.Request.Path.Equals("/api/account/password", StringComparison.OrdinalIgnoreCase))
         {
-            // Mêmes valeurs que le fournisseur Accept-Language (les premières, par qualité), ramenées à fr, en ou es
-            var supported = header.UICultures
+            var language = context.Request.GetTypedHeaders().AcceptLanguage
+                .Where(value => value.Quality is not 0)
+                .OrderByDescending(value => value.Quality ?? 1)
                 .Select(value => cultures.FirstOrDefault(culture =>
-                    string.Equals(value.Value?.Split('-')[0], culture.Name, StringComparison.OrdinalIgnoreCase)))
+                    string.Equals(value.Value.Value?.Split('-')[0], culture.Name, StringComparison.OrdinalIgnoreCase)))
                 .FirstOrDefault(culture => culture is not null);
-            if (supported is not null) return new ProviderCultureResult(supported.Name);
+            if (language is not null) return Task.FromResult<ProviderCultureResult?>(new ProviderCultureResult(language.Name));
         }
-        return await cultureCookie.DetermineProviderCultureResult(context);
+        return cultureCookie.DetermineProviderCultureResult(context);
     }));
 });
 // Aucune chaîne de connexion dans le dépôt : chaque développeur met la sienne dans ses user-secrets,

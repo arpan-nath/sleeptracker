@@ -68,21 +68,34 @@ public sealed class AccountSettingsApiTests(ApiFactory factory) : IClassFixture<
             (await ProblemAsync(empty)).GetProperty("errors").GetProperty("currentPassword")[0].GetString());
     }
 
-    [Fact]
-    public async Task Langue_non_prise_en_charge_garde_le_cookie_de_langue()
+    [Theory]
+    [InlineData("de")]
+    [InlineData("de, fr;q=0")]
+    public async Task Sans_langue_acceptable_le_cookie_de_langue_s_applique(string acceptLanguage)
     {
         var user = await TestAccounts.CreateAsync(factory, "User");
-        using var api = factory.ClientFor(user.Id, "de");
-        // Au-delà des trois premières langues, l'en-tête n'est pas examiné : « en » ne doit pas écarter le cookie
-        api.DefaultRequestHeaders.AcceptLanguage.ParseAdd("it");
-        api.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl");
-        api.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
+        using var api = factory.CreateClient(new() { AllowAutoRedirect = false });
+        api.DefaultRequestHeaders.Add(ApiFactory.UserHeader, user.Id);
+        api.DefaultRequestHeaders.TryAddWithoutValidation("Accept-Language", acceptLanguage);
         api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Des%7Cuic%3Des");
 
         var empty = await api.PutAsJsonAsync("/api/account/password", new { });
 
         Assert.Equal("Introduzca su contraseña actual.",
             (await ProblemAsync(empty)).GetProperty("errors").GetProperty("currentPassword")[0].GetString());
+    }
+
+    [Fact]
+    public async Task Hors_changement_de_mot_de_passe_le_cookie_de_langue_reste_prioritaire_sur_l_API()
+    {
+        var user = await TestAccounts.CreateAsync(factory, "User");
+        using var api = factory.ClientFor(user.Id, "fr");
+        api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Des%7Cuic%3Des");
+
+        var deletion = await api.PostAsJsonAsync("/api/account/deletion", new { });
+
+        Assert.Equal("Introduzca su contraseña actual.",
+            (await ProblemAsync(deletion)).GetProperty("errors").GetProperty("password")[0].GetString());
     }
 
     [Fact]

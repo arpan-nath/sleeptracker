@@ -82,7 +82,7 @@ L’écran Matériel est accessible aux visiteurs sans connexion. Son catalogue 
 
 ## Langue des messages d'erreur
 
-`apiFetch` envoie `Accept-Language` selon la langue choisie dans le client, sans cookie (`credentials: 'omit'`). Seul le changement de mot de passe joint le cookie de l'app (`apiFetchWithSession`) : le serveur doit le recevoir pour le renouveler, sinon l'usager est déconnecté au rechargement (issue #91). Sur `/api`, `Accept-Language` passe alors avant le cookie de langue de l'app Razor : les messages restent dans la langue du client.
+`apiFetch` envoie `Accept-Language` selon la langue choisie dans le client, sans cookie (`credentials: 'omit'`). Seul le changement de mot de passe joint le cookie de l'app (`apiFetchWithSession`) : le serveur doit le recevoir pour le renouveler, sinon l'usager est déconnecté au rechargement (issue #91). Pour ce seul appel (`PUT /api/account/password`), `Accept-Language` passe avant le cookie de langue de l'app Razor : les messages restent dans la langue du client. Partout ailleurs, le cookie reste prioritaire.
 
 ## Hors périmètre
 
