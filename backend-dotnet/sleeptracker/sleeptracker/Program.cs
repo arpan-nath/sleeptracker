@@ -134,11 +134,13 @@ builder.Services.AddRateLimiter(o =>
             http.Response.Headers.RetryAfter = "60";
             return;
         }
-        // Demande faite depuis React : le formulaire réaffiché garde le retour React (issue #91)
-        var returnUrl = await sleeptracker.Services.Navigation.IdentityNavigation.ReactReturnUrlAsync(http);
+        // Demande faite depuis React : le formulaire réaffiché garde son retour (/app/… ou OIDC encore valide), comme la
+        // redirection de ForgotPassword (issue #91). Seule la query string est lue : jamais le corps d'une demande rejetée.
+        var returnUrl = http.Request.Query["ReturnUrl"].ToString();
+        var react = returnUrl.Length > 0 && await sleeptracker.Services.Navigation.IdentityNavigation.IsReactAsync(http);
         http.Response.StatusCode = StatusCodes.Status303SeeOther;
         http.Response.Headers.Location = http.Request.PathBase + "/Identity/Account/ForgotPassword?limited=true"
-            + (returnUrl is null ? "" : "&returnUrl=" + Uri.EscapeDataString(returnUrl));
+            + (react ? "&returnUrl=" + Uri.EscapeDataString(returnUrl) : "");
     };
 });
 // Avec AddIdentity, les chemins par défaut sont /Account/... (404) : on pointe vers l'area Identity
