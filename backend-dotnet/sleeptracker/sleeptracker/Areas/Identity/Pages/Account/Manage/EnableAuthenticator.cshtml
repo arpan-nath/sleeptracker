@@ -38,7 +38,7 @@
                 </div>
                 <div class="st-account__actions">
                     <button type="submit" class="btn btn-st" data-st-submit>@Localizer["Check the code and turn it on"]</button>
-                    <a class="btn btn-st-ghost" asp-page="./TwoFactorAuthentication">@Localizer["Cancel"]</a>
+                    <a class="btn btn-st-ghost" asp-page="./TwoFactorAuthentication" asp-route-ReturnUrl="@Model.ReturnUrl">@Localizer["Cancel"]</a>
                 </div>
             </form>
         </li>

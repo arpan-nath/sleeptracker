@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using sleeptracker.Models;
 using sleeptracker.Services.Identity;
+using sleeptracker.Services.Navigation;
 
 namespace sleeptracker.Areas.Identity.Pages.Account.Manage;
 
@@ -19,8 +20,12 @@ public class EnableAuthenticatorModel(UserManager<AppUser> users, SignInManager<
     [TempData(Key = IndexModel.StatusKey)]
     public string? Status { get; set; }
 
+    /// <summary>Retour React validé (chemin local /app/…) ; null depuis Razor (issue #92).</summary>
+    public string? ReturnUrl { get; private set; }
+
     public async Task<IActionResult> OnGetAsync()
     {
+        ReturnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
         var user = await users.GetUserAsync(User);
         if (user is null) return NotFound();
         await LoadAsync(user);
@@ -29,6 +34,7 @@ public class EnableAuthenticatorModel(UserManager<AppUser> users, SignInManager<
 
     public async Task<IActionResult> OnPostAsync()
     {
+        ReturnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
         var user = await users.GetUserAsync(User);
         if (user is null) return NotFound();
 
@@ -55,9 +61,9 @@ public class EnableAuthenticatorModel(UserManager<AppUser> users, SignInManager<
         {
             var codes = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, TwoFactorAuthenticationModel.RecoveryCodeCount);
             TempData[TwoFactorAuthenticationModel.RecoveryCodesKey] = codes?.ToArray() ?? [];
-            return RedirectToPage("./ShowRecoveryCodes");
+            return RedirectToPage("./ShowRecoveryCodes", new { ReturnUrl });
         }
-        return RedirectToPage("./TwoFactorAuthentication");
+        return RedirectToPage("./TwoFactorAuthentication", new { ReturnUrl });
     }
 
     private async Task LoadAsync(AppUser user)

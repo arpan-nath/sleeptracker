@@ -7,6 +7,7 @@
 @{
     var react = await IdentityNavigation.IsReactAsync(Context);
     string ClientPath(string path) => Url.Content("~" + IdentityNavigation.Path(path, react));
+    var reactReturn = await IdentityNavigation.ReactReturnUrlAsync(Context);
     var authReturn = react ? Context.Request.Query["ReturnUrl"].ToString() : null;
     if (react && string.IsNullOrEmpty(authReturn)) authReturn = "/app/home";
     string AuthPath(string page) => Url.Page("/Account/" + page, new { area = "Identity", returnUrl = authReturn })!;
@@ -125,7 +126,8 @@
                             }
                             else
                             {
-                                <li><a class="dropdown-item" href="~/Identity/Account/Manage/ChangePassword">@L["Account security"]</a></li>
+                                @* Depuis React (issue #92) : la page de sécurité garde le retour pour que son header reste dans React *@
+                                <li><a class="dropdown-item" href="@Url.Page("/Account/Manage/ChangePassword", new { area = "Identity", ReturnUrl = reactReturn })">@L["Account security"]</a></li>
                             }
                             @if (sleeptracker.Services.AdminAccess.IsAllowed(User) && sleeptracker.Services.AdminAccess.HasUserSpace(User))
                             {
@@ -142,8 +144,9 @@
                 }
                 else
                 {
-                    <a class="btn btn-st-ghost d-none d-md-inline-flex" href="@AuthPath("Login")">@L["Log in"]</a>
-                    <a class="btn btn-st" href="@AuthPath("Register")">@L["Sign up"]</a>
+                    @* < md : « Connexion » reste dans la barre, « Inscription » passe dans le menu replié *@
+                    <a class="btn btn-st-ghost" href="@AuthPath("Login")">@L["Log in"]</a>
+                    <a class="btn btn-st d-none d-md-inline-flex" href="@AuthPath("Register")">@L["Sign up"]</a>
                 }
 
                 <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
@@ -165,9 +168,9 @@
                     }
                     @if (!isAuthenticated)
                     {
-                        @* < md : le bouton « Connexion » de la barre est masqué faute de place, il passe dans le menu *@
+                        @* < md : le bouton « Inscription » de la barre est masqué faute de place, il passe dans le menu *@
                         <li class="nav-item d-md-none">
-                            <a class="nav-link" href="@AuthPath("Login")">@L["Log in"]</a>
+                            <a class="nav-link" href="@AuthPath("Register")">@L["Sign up"]</a>
                         </li>
                     }
                 </ul>
