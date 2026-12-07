@@ -92,13 +92,13 @@ export default function Reports() {
         setEnd(data.dateRangeEnd)
         setServerDateErrors({ start: null, end: null })
         if (data.pendingRequestId !== null) {
-          setNotice({ search: location.search, text: t('Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready.'), error: false })
+          setCompletionNotice({ search: location.search, text: t('Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready.'), error: false })
         } else if (data.status === 'emailed') {
           setNotice({ search: location.search, text: t('The report is being sent to {0}. It should arrive in a few minutes.', data.page.maskedEmail ?? ''), error: false })
         } else if (data.status === 'email-unavailable') {
           setNotice({ search: location.search, text: t('Sending by email is not available at the moment. You can still open the PDF.'), error: true })
         } else if (data.status === 'request-failed') {
-          setNotice({ search: location.search, text: t('The report could not be generated. No credit was used. Please try again.'), error: true })
+          setCompletionNotice({ search: location.search, text: t('The report could not be generated. No credit was used. Please try again.'), error: true })
         }
         if (data.weeklySummaryStatus === 'enabled') setWeeklyNotice({ search: location.search, text: t('Weekly summary enabled.'), error: false })
         else if (data.weeklySummaryStatus === 'disabled') setWeeklyNotice({ search: location.search, text: t('Weekly summary disabled.'), error: false })
@@ -168,8 +168,9 @@ export default function Reports() {
   const rangeMessage = dateIssue?.message ?? (previewCount === 1
     ? t('Up to 1 night will be analysed.')
     : previewCount !== null ? t('Up to {0} nights will be analysed.', number(previewCount)) : '')
-  const activeNotice = completionNotice?.search === location.search ? completionNotice
-    : notice?.search === location.search ? notice : null
+  const activeNotice = notice?.search === location.search ? notice : null
+  const generationFeedback = submitError?.search === location.search ? { text: submitError.text, error: true }
+    : completionNotice?.search === location.search ? completionNotice : null
   const canGenerate = page?.generationAvailable === true && page.availableCredits >= 1
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -302,7 +303,6 @@ export default function Reports() {
           <section className="st-card" aria-labelledby="st-new-title">
             <h2 className="st-card__title" id="st-new-title">{t('New report')}</h2>
             <p className="st-card__intro">{t('Each report costs 1 credit. It is only used once the report is generated.')}</p>
-            {submitError?.search === location.search && <p className="st-status st-status--error" role="alert">{submitError.text}</p>}
             <form className="st-new" noValidate onSubmit={submit}>
               <fieldset className="st-presets">
                 <legend className="st-label">{t('Quick period')}</legend>
@@ -342,10 +342,19 @@ export default function Reports() {
                 {dateIssue?.message ?? rangeMessage}
               </p>
               <button type="submit" className="btn btn-st st-new__submit" disabled={!canGenerate || submitBusy}
-                      aria-describedby={canGenerate ? undefined : 'st-blocked'} aria-busy={submitBusy}>
+                      aria-describedby={`st-generation-feedback${canGenerate ? '' : ' st-blocked'}`} aria-busy={submitBusy}>
                 {submitBusy ? t('Sending your request…') : t('Generate the report')}{' '}
                 <span className="st-cost">{t('{0} credit', number(1))}</span>
               </button>
+              <div className="st-generation-feedback">
+                <p className="st-generation-feedback__space" aria-hidden="true">
+                  {t('Your report is being generated. It will appear here in a few seconds; 1 credit is used only once it is ready.')}
+                </p>
+                <p id="st-generation-feedback" className={`st-generation-feedback__message${generationFeedback?.error ? ' st-generation-feedback__message--error' : ''}`}
+                   role="status" aria-live="polite" aria-atomic="true">
+                  {submitBusy ? t('Sending your request…') : generationFeedback?.text ?? ''}
+                </p>
+              </div>
               {!page!.generationAvailable ? (
                 <p className="st-blocked" id="st-blocked">{t('Report generation is not available at the moment. No credit will be used.')}</p>
               ) : page!.availableCredits < 1 ? (

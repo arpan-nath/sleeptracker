@@ -330,3 +330,12 @@ Le backend local 5175 servait encore une ancienne compilation Debug : relancé a
 HTTP réelle sur 5175 et via Vite 5173 : logo `/app/home`, articles `/app/articles`, matériel `/app/equipment`,
 confidentialité `/app/privacy` et action du formulaire avec retour `/app/`. Aucun compte créé dans la BD locale
 pour ce contrôle (les inscriptions automatisées utilisent la base de test).
+
+## Retour de génération des rapports client React
+
+Le statut de génération (demande, attente, prêt et échec) et les erreurs de soumission sont regroupés sous le bouton
+« Générer le rapport », centrés et sans bandeau vert au-dessus des colonnes. Une zone réservée, dimensionnée par
+le texte d’attente traduit, stabilise la carte sans hauteur fixe ni texte tronqué. Les statuts restent annoncés
+via aria-live et le bouton décrit cette zone. Messages de courriel/PDF inchangés, services métier inchangés.
+Revue de code selon impeccable (états, thèmes/tokens, textes FR/EN/ES) ; build et lint React réussis. Vérification
+visuelle en navigateur non effectuée dans ce chat ; à vérifier en clair/sombre et mobile lors du prochain essai.
