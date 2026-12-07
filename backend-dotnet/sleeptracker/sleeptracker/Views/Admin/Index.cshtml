@@ -144,7 +144,7 @@
                                 <span class="st-admin__mlabel">@Localizer["Performed by"]: </span>
                                 @if (entry.PerformedByUserId is not null && entry.PerformedByEmail is not null)
                                 {
-                                    <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.PerformedByUserId">@entry.PerformedByEmail</a>
+                                    <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.PerformedByUserId">@AdminAuditFormatter.BreakableEmail(entry.PerformedByEmail)</a>
                                 }
                                 else
                                 {
@@ -155,7 +155,7 @@
                                 <span class="st-admin__mlabel">@Localizer["Affected user"]: </span>
                                 @if (entry.AffectedUserId is not null && entry.AffectedUserEmail is not null)
                                 {
-                                    <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.AffectedUserId">@entry.AffectedUserEmail</a>
+                                    <a class="st-audit__link" asp-controller="AdminUsers" asp-action="Details" asp-route-id="@entry.AffectedUserId">@AdminAuditFormatter.BreakableEmail(entry.AffectedUserEmail)</a>
                                 }
                                 else if (entry.Action == AuditAction.DeleteAccount)
                                 {

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using sleeptracker.Models;
 using sleeptracker.Services.Identity;
+using sleeptracker.Services.Navigation;
 
 namespace sleeptracker.Areas.Identity.Pages.Account.Manage;
 
@@ -60,7 +61,8 @@ public class ChangePasswordModel(UserManager<AppUser> users, SignInManager<AppUs
         await signIn.RefreshSignInAsync(user);
         logger.LogInformation("Mot de passe changé.");
         Status = "password-changed";
-        return RedirectToPage();
+        // Ouverte depuis React (issue #92) : la page réaffichée garde le retour ; depuis Razor, redirection inchangée
+        return RedirectToPage(new { ReturnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext) });
     }
 
     private PageResult Invalid()

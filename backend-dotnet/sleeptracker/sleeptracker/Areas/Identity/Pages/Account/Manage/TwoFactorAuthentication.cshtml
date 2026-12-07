@@ -24,7 +24,7 @@
     {
         <p class="st-account__state">@Localizer["Status:"] <strong>@Localizer["off"]</strong></p>
         <div class="st-account__actions">
-            <a class="btn btn-st" asp-page="./EnableAuthenticator">@Localizer["Turn on two-factor authentication"]</a>
+            <a class="btn btn-st" asp-page="./EnableAuthenticator" asp-route-ReturnUrl="@Model.ReturnUrl">@Localizer["Turn on two-factor authentication"]</a>
         </div>
     }
     else
@@ -44,13 +44,13 @@
         }
 
         <div class="st-account__actions">
-            <form method="post" asp-page-handler="RecoveryCodes">
+            <form method="post" asp-page-handler="RecoveryCodes" asp-route-ReturnUrl="@Model.ReturnUrl">
                 <button type="submit" class="btn btn-st-ghost">@Localizer["Generate new recovery codes"]</button>
             </form>
-            <a class="btn btn-st-ghost" asp-page="./EnableAuthenticator">@Localizer["Set up another app"]</a>
+            <a class="btn btn-st-ghost" asp-page="./EnableAuthenticator" asp-route-ReturnUrl="@Model.ReturnUrl">@Localizer["Set up another app"]</a>
             @if (Model.IsMachineRemembered)
             {
-                <form method="post" asp-page-handler="ForgetBrowser">
+                <form method="post" asp-page-handler="ForgetBrowser" asp-route-ReturnUrl="@Model.ReturnUrl">
                     <button type="submit" class="btn btn-st-ghost">@Localizer["Forget this browser"]</button>
                 </form>
             }
@@ -64,10 +64,10 @@
         <h2 class="st-account__card-title" id="st-2fa-off-title">@Localizer["Turn off or reset"]</h2>
         <p class="st-auth__text">@Localizer["Turning it off makes your account less safe. Resetting creates a new key: your current app stops working until you set it up again."]</p>
         <div class="st-account__actions">
-            <form method="post" asp-page-handler="Disable">
+            <form method="post" asp-page-handler="Disable" asp-route-ReturnUrl="@Model.ReturnUrl">
                 <button type="submit" class="btn btn-st">@Localizer["Turn off two-factor authentication"]</button>
             </form>
-            <form method="post" asp-page-handler="Reset">
+            <form method="post" asp-page-handler="Reset" asp-route-ReturnUrl="@Model.ReturnUrl">
                 <button type="submit" class="btn btn-st-ghost">@Localizer["Reset the key"]</button>
             </form>
         </div>

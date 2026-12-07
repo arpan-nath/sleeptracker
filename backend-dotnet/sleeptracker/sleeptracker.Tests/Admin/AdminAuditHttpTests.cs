@@ -159,7 +159,9 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
             Assert.Contains("0 événements trouvés", userAdminForbiddenCat);
 
             var userAdminForbiddenNoSearch = await userAdmin.GetStringAsync("/Admin/Audit?category=AdminManagement");
-            Assert.DoesNotContain(adminTargetEmail, userAdminForbiddenNoSearch);
+            // Partie locale et lien : le <wbr> du tableau rendrait vide une recherche du courriel complet
+            Assert.DoesNotContain(adminTargetEmail.Split('@')[0], userAdminForbiddenNoSearch);
+            Assert.DoesNotContain($"/Admin/Users/{adminTargetId}", userAdminForbiddenNoSearch);
 
             var userAdminNoFilter = WebUtility.HtmlDecode(await userAdmin.GetStringAsync($"/Admin/Audit?search={adminTargetEmail}"));
             Assert.DoesNotContain($"/Admin/Users/{adminTargetId}", userAdminNoFilter);
@@ -167,10 +169,11 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
 
             // GestionnaireAdministrateur et SuperAdmin voient les deux catégories et peuvent filtrer.
             var managerHtml = await manager.GetStringAsync($"/Admin/Audit?category=AdminManagement&action=AssignAdminRole&search={adminTargetEmail}");
-            Assert.Contains(adminTargetEmail, managerHtml);
+            // Lien de la ligne : le courriel seul ne serait trouvé que dans le champ de recherche
+            Assert.Contains($"/Admin/Users/{adminTargetId}", managerHtml);
 
             var superHtml = await superAdmin.GetStringAsync($"/Admin/Audit?search={adminTargetEmail}");
-            Assert.Contains(adminTargetEmail, superHtml);
+            Assert.Contains($"/Admin/Users/{adminTargetId}", superHtml);
         }
     }
 
@@ -251,6 +254,59 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
             var sysHtml = WebUtility.HtmlDecode(await superAdmin.GetStringAsync($"/Admin/Audit?search={targetEmail}"));
             Assert.Contains("Système", sysHtml);
             Assert.Contains("Actif → Suspendu", sysHtml);
+        }
+    }
+
+    [Fact]
+    public async Task Les_courriels_du_tableau_Razor_se_coupent_apres_l_arobase()
+    {
+        var (superAdmin, superAdminId, adminEmail) = await Login("SuperAdmin");
+        using (superAdmin)
+        {
+            var (targetId, targetEmail) = await CreateUser("coupure");
+            using (var db = factory.NewDb())
+            {
+                db.AuditLogs.Add(new AuditLog
+                {
+                    PerformedByUserId = superAdminId,
+                    AffectedUserId = targetId,
+                    Action = AuditAction.ChangeUserStatus,
+                    Category = AuditCategory.UserManagement,
+                    Details = "{\"PreviousStatus\":\"Active\",\"Status\":\"Suspended\"}",
+                    CreatedAt = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync();
+            }
+            var html = await superAdmin.GetStringAsync($"/Admin/Audit?search={targetEmail}");
+            var (local, domain) = (targetEmail.Split('@')[0], targetEmail.Split('@')[1]);
+            Assert.Contains($">{local}@<wbr>{domain}</a>", html);
+            Assert.Contains($">{adminEmail.Split('@')[0]}@<wbr>{adminEmail.Split('@')[1]}</a>", html);
+        }
+    }
+
+    [Fact]
+    public async Task L_historique_Razor_d_un_compte_utilise_le_tableau_d_audit_responsive()
+    {
+        var (superAdmin, superAdminId, adminEmail) = await Login("SuperAdmin");
+        using (superAdmin)
+        {
+            var (targetId, _) = await CreateUser("historique");
+            using (var db = factory.NewDb())
+            {
+                db.AuditLogs.Add(new AuditLog
+                {
+                    PerformedByUserId = superAdminId,
+                    AffectedUserId = targetId,
+                    Action = AuditAction.ChangeUserStatus,
+                    Category = AuditCategory.UserManagement,
+                    Details = "{\"PreviousStatus\":\"Active\",\"Status\":\"Suspended\"}",
+                    CreatedAt = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync();
+            }
+            var html = await superAdmin.GetStringAsync($"/Admin/Users/{targetId}");
+            Assert.Contains("class=\"st-admin__table st-audit__table st-audit__table--account\"", html);
+            Assert.Contains($">{adminEmail.Replace("@", "@<wbr>")}</a>", html);
         }
     }
 }
