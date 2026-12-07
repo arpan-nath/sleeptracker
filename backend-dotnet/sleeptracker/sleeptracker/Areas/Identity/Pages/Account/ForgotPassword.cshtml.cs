@@ -57,10 +57,11 @@ public class ForgotPasswordModel(
         {
             var email = Input.Email;
             var culture = CultureInfo.CurrentUICulture.Name;
-            // Demande faite depuis React : le lien garde le retour vers React et s'ouvre sur l'origine qui sert React
-            // (en développement, Vite), seulement si elle figure dans IdentityServer:ReactOrigins.
+            // Demande faite depuis React : le lien garde le retour vers React. En développement (et tests d'intégration),
+            // il s'ouvre sur l'origine de Vite si elle figure dans IdentityServer:ReactOrigins. Hors développement, React
+            // est servi sur l'adresse publique : PublicBaseUrl reste la seule base, l'en-tête Origin n'est jamais repris.
             var returnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
-            var linkBase = returnUrl is not null
+            var linkBase = returnUrl is not null && (environment.IsDevelopment() || environment.IsEnvironment("Testing"))
                 ? identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) ?? baseUrl
                 : baseUrl;
             await queue.EnqueueAsync(PasswordResetOptions.TaskName,
