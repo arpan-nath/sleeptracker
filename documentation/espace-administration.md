@@ -20,7 +20,17 @@ Elle protège le contrôleur de l’accueil `/Admin`. Le header partage la même
 
 En environnement `Development` seulement, définir `Seed:AdminPassword` via `dotnet user-secrets` dans le projet MVC, puis redémarrer l’application. Le mot de passe doit respecter les règles Identity (au moins huit caractères avec majuscule, minuscule, chiffre et caractère spécial). Ne jamais mettre sa valeur dans le dépôt.
 
-Le seed crée `admin@sleeptracker.local` avec le rôle `SuperAdmin`. Sans secret, il ne crée rien. Un compte existant à cette adresse n’est jamais promu, et son mot de passe n’est jamais remplacé au redémarrage. Les rôles spécialisés peuvent être exercés dans les tests HTTP sans créer cinq comptes de démonstration.
+Le seed crée `admin@sleeptracker.local` avec le rôle `SuperAdmin`. Sans secret, il ne crée rien. Un compte existant à cette adresse n’est jamais promu, et son mot de passe n’est jamais remplacé au redémarrage.
+
+Le même secret (`Seed:AdminPassword`) sert aussi à créer un compte de démonstration par rôle spécialisé, avec les mêmes garde-fous (développement seulement, rien sans secret, comptes existants jamais promus ni modifiés, e-mail confirmé, seed idempotent) :
+
+| Compte | Rôle |
+|---|---|
+| `admin@sleeptracker.local` | `SuperAdmin` |
+| `admin-utilisateurs@sleeptracker.local` | `AdminUtilisateur` |
+| `admin-materiel@sleeptracker.local` | `AdminMateriel` |
+| `admin-articles@sleeptracker.local` | `AdminArticle` |
+| `gestionnaire-admins@sleeptracker.local` | `GestionnaireAdministrateur` |
 
 ## Interface et validation
 

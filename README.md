@@ -104,6 +104,17 @@ Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/), 
    **Paiements (facultatif)** : clés Stripe de test, voir [stripe-mode-test.md](documentation/stripe-mode-test.md). **IA locale (facultatif)** : Ollama et `qwen3:8b`, voir [rapports.md](documentation/rapports.md).
 6. **Tests** : depuis `backend-dotnet/sleeptracker/`, `dotnet test`. Le test d’envoi réel de courriel est ignoré si Mailpit ne tourne pas.
 
+**Comptes administrateurs de démonstration (développement seulement)** : définir un mot de passe (règles Identity : 8 caractères minimum, majuscule, minuscule, chiffre, caractère spécial) avec
+`dotnet user-secrets set 'Seed:AdminPassword' 'VOTRE_MOT_DE_PASSE' --project sleeptracker`, puis redémarrer l’app. Le même mot de passe sert à tous les comptes ci-dessous ; sans secret, aucun n’est créé, et un compte existant n’est jamais modifié. Ne jamais écrire ce mot de passe dans le dépôt.
+
+| Compte | Rôle |
+|---|---|
+| `admin@sleeptracker.local` | `SuperAdmin` |
+| `admin-utilisateurs@sleeptracker.local` | `AdminUtilisateur` |
+| `admin-materiel@sleeptracker.local` | `AdminMateriel` |
+| `admin-articles@sleeptracker.local` | `AdminArticle` |
+| `gestionnaire-admins@sleeptracker.local` | `GestionnaireAdministrateur` |
+
 Pour montrer l’application de bout en bout, suivre [documentation/demo.md](documentation/demo.md).
 
 ---
