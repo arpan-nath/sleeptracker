@@ -1,11 +1,8 @@
 // src/shell/AppHeader.tsx — en-tête du client React (issue #86), même structure et mêmes classes que _Header.cshtml :
 // logo, liens de navigation, langue, thème, menu du compte.
-// Écrans « verre » (ticket 82, comme la vidéo de référence) : plus de barre, trois îlots de verre posés sur la photo —
-// logo, liens dans une pilule (l'écran affiché en pastille pleine qui glisse d'un lien à l'autre), actions. La pilule
-// reste visible à toutes les largeurs : sous 1200 px elle passe sous le logo et défile (glass/glass.css).
-// Administration (sans verre, comme Razor) : barre de _Header.cshtml, liens dans un menu « burger » sous 1200 px (et la
-// langue et le thème aussi sous 576 px), ouvert sans Bootstrap JS (classe .show de Bootstrap).
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+// En-tête en verre dans tous les espaces React : logo, navigation en pilule et actions au-dessus du fond photo.
+// La navigation défile sous le logo aux largeurs réduites (glass/glass.css), y compris dans l'espace admin.
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
 import { appRoutes, followLink, type Screen } from '../router'
@@ -15,8 +12,6 @@ import UserMenu from './UserMenu'
 
 export default function AppHeader({ screen, publicMode = false, adminSpace = false }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean }) {
   const { t, lang } = useI18n()
-  // Verre partout sauf dans l'administration (App.tsx ne pose .st-glass que hors de l'administration)
-  const glass = !adminSpace
   const links = adminSpace ? adminNavItems
     : publicMode ? publicNavItems.filter(item => item.key === 'articles' || item.key === 'equipment') : navItems
   // Logo : accueil de l'espace courant, comme _Header.cshtml
@@ -28,31 +23,11 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
     setThemeState(next)
   }
 
-  // Menu burger (< 1200 px) : se ferme au changement d'écran, avec Échap et au clic à l'extérieur de l'en-tête
-  const [menuOpen, setMenuOpen] = useState(false)
-  const header = useRef<HTMLElement>(null)
-  const toggler = useRef<HTMLButtonElement>(null)
-  const navId = useId()
-  // Changement d'écran : le menu se referme (état ajusté pendant le rendu, sans effet en cascade)
-  const [menuScreen, setMenuScreen] = useState(screen)
-  if (menuScreen !== screen) {
-    setMenuScreen(screen)
-    setMenuOpen(false)
-  }
-  useEffect(() => {
-    if (!menuOpen) return
-    const outside = (event: PointerEvent) => {
-      if (!header.current?.contains(event.target as Node)) setMenuOpen(false)
-    }
-    document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
-  }, [menuOpen])
-  // Pastille de l'écran affiché (verre) : une seule pastille, dessinée par glass.css sous le lien actif, qui glisse d'un
-  // lien à l'autre. Position recalculée quand l'écran, la langue ou la largeur des liens changent.
+  // Pastille du lien actif : elle glisse entre les liens et se recalcule si l'écran, la langue ou leur largeur change.
   const navRef = useRef<HTMLUListElement>(null)
   useLayoutEffect(() => {
     const nav = navRef.current
-    if (!glass || !nav) return
+    if (!nav) return
     let frame = 0
     const place = () => {
       const active = nav.querySelector<HTMLElement>('.nav-link.active')
@@ -80,19 +55,12 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
       observer.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [glass, screen, lang, links.length])
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    // Le menu du compte gère son propre Échap (il est fermé ici si l'événement lui revient)
-    if (event.key !== 'Escape' || !menuOpen || event.defaultPrevented) return
-    setMenuOpen(false)
-    toggler.current?.focus()
-  }
+  }, [screen, lang, links.length])
 
   return (
-    <header className={`st-header sticky-top${glass ? ' st-header--glass' : ''}`} ref={header} onKeyDown={onKeyDown}>
-      <nav className={glass ? 'navbar navbar-expand' : 'navbar navbar-expand-xl'} aria-label={t('Main navigation')}>
-        <div className={`container-xxl${glass ? ' st-app-header' : ''}`}>
+    <header className="st-header sticky-top st-header--glass">
+      <nav className="navbar navbar-expand" aria-label={t('Main navigation')}>
+        <div className="container-xxl st-app-header">
           <a className="navbar-brand st-brand" href={home} onClick={(event) => followLink(event, home)}>
             <span className="st-brand__icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
@@ -105,7 +73,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
 
           {/* Actions : à droite sur ordinateur, à côté du logo sur téléphone */}
           <div className="st-header__actions d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
-            <div className={`${glass ? 'd-flex' : 'd-none d-sm-flex'} align-items-center gap-1 gap-sm-2`}>
+            <div className="d-flex align-items-center gap-1 gap-sm-2">
               <Preferences selectId="st-lang-select" theme={theme} onToggleTheme={toggleTheme} />
             </div>
             {publicMode ? (
@@ -117,17 +85,10 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                 <a className="btn btn-st" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
               </>
             ) : <UserMenu adminSpace={adminSpace} />}
-            {!glass && (
-              <button ref={toggler} className="navbar-toggler st-icon-btn" type="button"
-                      aria-controls={navId} aria-expanded={menuOpen} aria-label={t('Menu')}
-                      onClick={() => setMenuOpen((open) => !open)}>
-                <span className="navbar-toggler-icon" />
-              </button>
-            )}
           </div>
 
-          <div className={glass ? 'navbar-collapse st-app-header__links' : `collapse navbar-collapse${menuOpen ? ' show' : ''}`} id={navId}>
-            <ul className={glass ? 'navbar-nav mx-auto st-app-header__nav' : 'navbar-nav mx-auto'} ref={navRef}>
+          <div className="navbar-collapse st-app-header__links">
+            <ul className="navbar-nav mx-auto st-app-header__nav" ref={navRef}>
               {links.map((item) => {
                 const active = !!item.screens?.includes(screen)
                 return (
@@ -141,11 +102,6 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                 )
               })}
             </ul>
-            {!glass && (
-              <div className="st-menu-prefs d-flex d-sm-none align-items-center gap-2">
-                <Preferences selectId="st-lang-select-menu" theme={theme} onToggleTheme={toggleTheme} />
-              </div>
-            )}
           </div>
         </div>
       </nav>
@@ -153,7 +109,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
   )
 }
 
-/** Langue et thème : dans la barre (≥ 576 px) et dans le menu burger (< 576 px), comme dans _Header.cshtml. */
+/** Langue et thème : visibles dans l'en-tête en verre à toutes les largeurs. */
 function Preferences({ selectId, theme, onToggleTheme }: { selectId: string; theme: Theme; onToggleTheme: () => void }) {
   const { t, lang, setLang } = useI18n()
   return (

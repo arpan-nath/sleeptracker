@@ -197,3 +197,8 @@
     border-top: 1px solid var(--bs-border-color);
     color: var(--st-subtle); font-size: .92rem;
 }
+
+/* Les pages MVC et React partagent cette feuille : les colonnes et médias peuvent rétrécir avec l'onglet. */
+main { min-width: 0; }
+main .row > * { min-width: 0; }
+main :is(img, video, iframe, canvas) { max-width: 100%; }
