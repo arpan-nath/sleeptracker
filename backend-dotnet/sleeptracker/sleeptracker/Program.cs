@@ -125,18 +125,20 @@ builder.Services.AddRateLimiter(o =>
             });
     });
     // Retour au formulaire avec un message localisé, plutôt qu'une page 429 vide
-    o.OnRejected = (context, _) =>
+    o.OnRejected = async (context, _) =>
     {
         var http = context.HttpContext;
         if (http.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>()?.PolicyName == "admin-summary")
         {
             http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
             http.Response.Headers.RetryAfter = "60";
-            return ValueTask.CompletedTask;
+            return;
         }
+        // Demande faite depuis React : le formulaire réaffiché garde le retour React (issue #91)
+        var returnUrl = await sleeptracker.Services.Navigation.IdentityNavigation.ReactReturnUrlAsync(http);
         http.Response.StatusCode = StatusCodes.Status303SeeOther;
-        http.Response.Headers.Location = http.Request.PathBase + "/Identity/Account/ForgotPassword?limited=true";
-        return ValueTask.CompletedTask;
+        http.Response.Headers.Location = http.Request.PathBase + "/Identity/Account/ForgotPassword?limited=true"
+            + (returnUrl is null ? "" : "&returnUrl=" + Uri.EscapeDataString(returnUrl));
     };
 });
 // Avec AddIdentity, les chemins par défaut sont /Account/... (404) : on pointe vers l'area Identity

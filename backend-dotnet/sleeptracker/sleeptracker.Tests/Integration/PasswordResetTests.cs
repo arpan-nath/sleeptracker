@@ -250,6 +250,19 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task Limite_atteinte_depuis_React_garde_le_retour_React()
+    {
+        var (app, _) = App(maxRequests: 1, publicBaseUrl: LocalBackend);
+        using var browser = Browser(app);
+
+        Assert.Equal(HttpStatusCode.Redirect, (await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", "a@test.local", ReactOrigin)).StatusCode);
+        var limited = await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", "b@test.local", ReactOrigin);
+
+        Assert.Equal(HttpStatusCode.SeeOther, limited.StatusCode);
+        Assert.Equal($"{Forgot}?limited=true&returnUrl=%2Fapp%2Freports", limited.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
     public async Task Connexion_propose_le_lien_mot_de_passe_oublie()
     {
         var (app, _) = App();
