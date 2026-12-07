@@ -82,7 +82,7 @@
                         <div class="st-product__media">
                             @if (item.ImageUrl is { Length: > 0 } image)
                             {
-                                <img class="st-product__image" src="@image" alt="" width="400" height="300" loading="lazy" decoding="async"/>
+                                <img class="st-product__image" src="@image" alt="@item.Name" width="400" height="300" loading="lazy" decoding="async"/>
                             }
                             else
                             {

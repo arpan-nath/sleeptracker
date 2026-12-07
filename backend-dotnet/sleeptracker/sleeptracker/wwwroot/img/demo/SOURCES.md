@@ -1,0 +1,35 @@
+# Sources des images de démonstration
+
+Images du matériel et des articles de démonstration (données de test, voir `Data/Seed/DemoEquipment.cs` et `Data/Seed/DemoArticles.cs`).
+Redimensionnées à 800 px de large, recadrées si nécessaire et converties en WebP (qualité 78, métadonnées retirées).
+Aucune mention de l'auteur n'est exigée par ces licences ; elle est gardée ici pour la traçabilité.
+
+Licences :
+- [Licence Unsplash](https://unsplash.com/license) : usage libre, y compris commercial, sans attribution obligatoire. Interdit de revendre les photos telles quelles sans les transformer.
+- [Licence de contenu Pixabay](https://pixabay.com/service/license-summary/) : usage libre, y compris commercial, sans attribution obligatoire.
+
+## Matériel (`materiel/`)
+
+| Fichier | Produit | Page d'origine | Licence |
+|---|---|---|---|
+| `masque-de-nuit.webp` | Masque de nuit en coton | https://unsplash.com/photos/a-pink-eye-mask-a-cup-of-tea-and-a-pink-eye-mask-on-a-krQDyW4uk3Q | Unsplash |
+| `bouchons-oreilles-mousse.webp` | Bouchons d’oreilles en mousse | https://pixabay.com/photos/ear-plug-noise-protection-4085655/ (asundermeier) | Pixabay |
+| `oreiller-memoire-de-forme.webp` | Oreiller à mémoire de forme | https://unsplash.com/photos/gRZmKaFUpBM | Unsplash |
+| `couette-legere.webp` | Couette légère toutes saisons | https://unsplash.com/photos/a-close-up-of-a-bed-with-a-white-comforter-Uut-whP-0Vg | Unsplash |
+| `rideaux-occultants.webp` | Rideaux occultants | https://unsplash.com/photos/a-window-with-a-black-curtain-and-a-white-curtain-BfSQ_wgQdnU | Unsplash |
+| `appareil-bruit-blanc.webp` | Appareil à bruit blanc | https://unsplash.com/photos/a-white-smart-speaker-on-a-white-surface-kDCIBGqU0_0 | Unsplash |
+| `reveil-lumineux.webp` | Réveil lumineux | https://unsplash.com/photos/2kKThodpTvw | Unsplash |
+| `diffuseur-huiles-essentielles.webp` | Diffuseur d’huiles essentielles | https://unsplash.com/photos/a-bluetooth-speaker-sitting-on-top-of-a-table-lXFuL37cMI8 | Unsplash |
+
+## Couvertures d'articles (`articles/`)
+
+| Fichier | Article | Page d'origine | Licence |
+|---|---|---|---|
+| `heure-de-coucher-reguliere.webp` | Pourquoi une heure de coucher régulière aide à mieux dormir | https://images.unsplash.com/photo-1541781774459-bb2af2f05b55 (page de la photo non retrouvée) | Unsplash |
+| `ecrans-avant-de-dormir.webp` | Écrans le soir : ce que l’on sait de la lumière | https://unsplash.com/photos/a-cell-phone-on-a-bed-F1EqJXtj-3s | Unsplash |
+| `routine-du-soir.webp` | Ma routine du soir en 45 minutes | https://images.unsplash.com/photo-1545205597-3d9d02c29597 (page de la photo non retrouvée) | Unsplash |
+
+Les deux images d'origine déjà utilisées par le seed (liens `images.unsplash.com` ci-dessus) proviennent d'Unsplash ; leur page n'a pas pu être retrouvée automatiquement, à compléter à la main si besoin.
+
+Note : la couverture de « Écrans le soir » remplace la photo d'origine (une camionnette de marque avec plaque d'immatriculation lisible et une personne), qui ne respectait pas la règle « ni logo, ni personne reconnaissable ».
+Le diffuseur est identifié par Unsplash comme « bluetooth speaker » mais l'objet photographié est un diffuseur d'huiles essentielles à brume.

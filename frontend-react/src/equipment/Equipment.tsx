@@ -149,7 +149,7 @@ function Results({ data, selectedCategoryIds, onToggle }: {
               <article className="st-card st-product" aria-labelledby={'st-product-' + item.id}>
                 <div className="st-product__media">
                   {item.imageUrl ? (
-                    <img className="st-product__image" src={item.imageUrl} alt="" width="400" height="300"
+                    <img className="st-product__image" src={item.imageUrl} alt={item.name} width="400" height="300"
                          loading="lazy" decoding="async" />
                   ) : (
                     <svg className="st-product__placeholder" width="40" height="40" viewBox="0 0 24 24" fill="none"
