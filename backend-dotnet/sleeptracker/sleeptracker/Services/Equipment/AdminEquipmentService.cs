@@ -51,8 +51,8 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
         if (description.Length == 0) errors.Add(new("Description", "required", "A product description is required."));
         if (affiliate.Length > 1000 || !EquipmentService.IsSafeMerchantUrl(affiliate))
             errors.Add(new("AffiliateUrl", "invalid_url", "Use an HTTP or HTTPS affiliate URL without credentials."));
-        if (image is not null && (image.Length > 1000 || !EquipmentService.IsSafeMerchantUrl(image)))
-            errors.Add(new("ImageUrl", "invalid_url", "Use an HTTP or HTTPS image URL without credentials."));
+        if (image is not null && (image.Length > 1000 || !EquipmentService.IsSafeImageUrl(image)))
+            errors.Add(new("ImageUrl", "invalid_url", "Use an HTTP or HTTPS image URL without credentials, or a path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots."));
         if (!await db.EquipmentCategories.AnyAsync(c => c.Id == command.CategoryId, ct))
             errors.Add(new("CategoryId", "unknown_category", "Select an existing product category."));
         if (errors.Count > 0) return new(EquipmentSaveStatus.InvalidInput, errors);

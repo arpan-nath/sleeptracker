@@ -58,9 +58,9 @@
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.ImageUrl">@Localizer["Cover image URL (optional)"]</label>
-            <input class="form-control" asp-for="Form.ImageUrl" type="url" maxlength="1000" aria-describedby="ImageUrl-help ImageUrl-error" aria-invalid="@Invalid("ImageUrl")" />
+            <input class="form-control" asp-for="Form.ImageUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" data-st-image-url="@Localizer["Use an HTTP or HTTPS image URL without credentials, or a path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots."]" maxlength="1000" aria-describedby="ImageUrl-help ImageUrl-error" aria-invalid="@Invalid("ImageUrl")" />
             <span class="st-equipment-admin__error" id="ImageUrl-error" asp-validation-for="Form.ImageUrl"></span>
-            <p class="st-equipment-admin__help" id="ImageUrl-help">@Localizer["Use an absolute http:// or https:// image URL."]</p>
+            <p class="st-equipment-admin__help" id="ImageUrl-help">@Localizer["Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/materiel/masque-de-nuit.webp)."]</p>
         </div>
         <div class="st-equipment-admin__actions">
             <button class="btn btn-st" type="submit">@Localizer["Save changes"]</button>

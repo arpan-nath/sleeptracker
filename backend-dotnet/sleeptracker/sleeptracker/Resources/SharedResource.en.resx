@@ -2685,4 +2685,6 @@
   <data name="Only the analyzed period is shown. No comparison is sent to the AI." xml:space="preserve"><value>Only the analyzed period is shown. No comparison is sent to the AI.</value></data>
   <data name="AuditAction.GenerateAdminReport" xml:space="preserve"><value>Administrative AI report generation</value></data>
   <data name="AuditAction.DownloadAdminReport" xml:space="preserve"><value>Administrative AI report PDF download</value></data>
+  <data name="Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/materiel/masque-de-nuit.webp)." xml:space="preserve"><value>Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/materiel/masque-de-nuit.webp).</value></data>
+  <data name="Use an HTTP or HTTPS image URL without credentials, or a path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots." xml:space="preserve"><value>Use an HTTP or HTTPS image URL without credentials, or a local path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots.</value></data>
 </root>
