@@ -211,6 +211,21 @@ body:has(.st-glass)::before {
     }
     .st-header--glass .st-app-header__nav::-webkit-scrollbar { display: none; }
     .st-header--glass .st-app-header__nav .nav-item { flex: 0 0 auto; }
+    /* Liens cachés d'un côté (data-st-more, src/shell/useScrollableNav.ts) : la pilule s'efface de ce côté, signe qu'elle
+       continue. Masque opaque en currentColor : seule son opacité compte. */
+    .st-header--glass .st-app-header__nav[data-st-more] { --st-fade: 36px; cursor: grab; }
+    .st-header--glass .st-app-header__nav[data-st-more="end"] {
+        mask-image: linear-gradient(to right, currentColor calc(100% - var(--st-fade)), transparent);
+    }
+    .st-header--glass .st-app-header__nav[data-st-more="start"] {
+        mask-image: linear-gradient(to right, transparent, currentColor var(--st-fade));
+    }
+    .st-header--glass .st-app-header__nav[data-st-more="start end"] {
+        mask-image: linear-gradient(to right, transparent, currentColor var(--st-fade), currentColor calc(100% - var(--st-fade)), transparent);
+    }
+    /* En la tirant à la souris : main fermée, pas de sélection de texte ni de survol des liens */
+    .st-header--glass .st-app-header__nav[data-st-dragging] { cursor: grabbing; user-select: none; }
+    .st-header--glass .st-app-header__nav[data-st-dragging] .nav-link { pointer-events: none; }
 }
 /* Téléphone : pilule sur toute la largeur, liens répartis */
 @media (max-width: 575.98px) {

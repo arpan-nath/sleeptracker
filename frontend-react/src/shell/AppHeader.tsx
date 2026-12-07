@@ -9,6 +9,7 @@ import { appRoutes, followLink, type Screen } from '../router'
 import { currentTheme, setTheme, type Theme } from '../theme'
 import { adminNavItems, navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
+import { useScrollableNav } from './useScrollableNav'
 
 export default function AppHeader({ screen, publicMode = false, adminSpace = false }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean }) {
   const { t, lang } = useI18n()
@@ -56,6 +57,8 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
       cancelAnimationFrame(frame)
     }
   }, [screen, lang, links.length])
+  // Pilule trop large pour l'écran : défilement à la molette et en la tirant, fondu du côté des liens cachés
+  useScrollableNav(navRef, [screen, lang, links.length])
 
   return (
     <header className="st-header sticky-top st-header--glass">
