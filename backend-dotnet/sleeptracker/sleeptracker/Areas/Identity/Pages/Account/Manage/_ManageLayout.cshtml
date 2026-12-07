@@ -7,13 +7,15 @@
     var active = ViewData["AccountPage"] as string;
     string? Current(string page) => page == active ? "page" : null;
     // Ouverte depuis React (ReturnUrl local /app/… validé, issue #92) : profil, mot de passe et mes données mènent aux
-    // écrans React ; la double authentification garde le retour. Depuis Razor, liens Razor inchangés.
+    // écrans React ; la double authentification garde le retour. Un compte sans espace usager n'a pas accès à ces
+    // écrans React (politique UserSpace) : son mot de passe reste la page Razor, avec le retour. Depuis Razor, liens
+    // Razor inchangés.
     var react = await sleeptracker.Services.Navigation.IdentityNavigation.IsReactAsync(Context);
     var reactReturn = await sleeptracker.Services.Navigation.IdentityNavigation.ReactReturnUrlAsync(Context);
-    string Link(string page) => react
+    string Link(string page) => react && hasUserSpace
         ? Url.Content("~" + sleeptracker.Services.Navigation.IdentityNavigation.Path(
             "/Identity/Account/Manage" + (page == "Index" ? "" : "/" + page), true))
-        : Url.Page("./" + page)!;
+        : Url.Page("./" + page, new { ReturnUrl = reactReturn })!;
     // Icônes de la navigation : SVG inline 20 px, trait currentColor, décoratives (même poids visuel que _AdminLayout)
     var icons = new Dictionary<string, string>
     {

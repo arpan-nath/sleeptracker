@@ -145,6 +145,111 @@ public sealed partial class TwoFactorTests
         Assert.Contains("href={href(link)}", nav);
     }
 
+    // ---------- « Sécurité du compte » : administrateur sans espace usager (écrans React du compte refusés) ----------
+
+    private const string AdminReturn = "ReturnUrl=%2Fapp%2Fadmin";
+
+    [Theory]
+    [InlineData("ChangePassword")]
+    [InlineData("TwoFactorAuthentication")]
+    public async Task Depuis_React_un_admin_sans_espace_usager_reste_sur_les_pages_Razor_du_compte(string page)
+    {
+        var (client, _, _) = await SignedInAsync("AdminUtilisateur");
+
+        var html = await client.GetStringAsync($"{Manage}/{page}?ReturnUrl=/app/admin");
+
+        // Header : administration React, jamais /Admin ni /Dashboard (404 avec Vite)
+        Assert.Contains("href=\"/app/admin\"", html);
+        Assert.DoesNotContain("href=\"/Admin\"", html);
+        Assert.DoesNotContain("href=\"/Dashboard\"", html);
+        // Menu du compte : « Sécurité du compte » garde le retour React
+        Assert.Contains($"href=\"/Identity/Account/Manage/ChangePassword?{AdminReturn}\"", html);
+        // Navigation du compte : mot de passe et 2FA restent des pages Razor avec le retour ; l'écran React du mot de
+        // passe lui est refusé (politique UserSpace de l'API)
+        var nav = AccountNav().Match(html).Value;
+        Assert.Contains($"href=\"/Identity/Account/Manage/ChangePassword?{AdminReturn}\"", nav);
+        Assert.Contains($"href=\"/Identity/Account/Manage/TwoFactorAuthentication?{AdminReturn}\"", nav);
+        Assert.Contains("href=\"/app/admin\"", nav);
+        Assert.DoesNotContain("/app/account/", nav);
+        Assert.DoesNotContain("href=\"/app/profile\"", nav);
+    }
+
+    [Fact]
+    public async Task Depuis_React_le_changement_de_mot_de_passe_d_un_admin_garde_le_retour()
+    {
+        var (client, _, _) = await SignedInAsync("AdminUtilisateur");
+        var url = $"{Manage}/ChangePassword?ReturnUrl=/app/admin";
+        var page = await client.GetStringAsync(url);
+
+        // Saisie invalide : la page réaffichée reste dans React
+        var invalid = await client.PostAsync(url, Form(page, new() { ["Input.OldPassword"] = Password }));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        Assert.Contains("href=\"/app/admin\"", await invalid.Content.ReadAsStringAsync());
+
+        var changed = await client.PostAsync(url, Form(page, new()
+        {
+            ["Input.OldPassword"] = Password, ["Input.NewPassword"] = Password + "9", ["Input.ConfirmPassword"] = Password + "9"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, changed.StatusCode);
+        Assert.Equal($"/Identity/Account/Manage/ChangePassword?{AdminReturn}", changed.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task Depuis_React_un_usager_va_vers_l_ecran_React_du_mot_de_passe()
+    {
+        var (client, _, _) = await SignedInAsync();
+
+        var html = await client.GetStringAsync($"{Manage}/ChangePassword?ReturnUrl=/app/profile");
+
+        var nav = AccountNav().Match(html).Value;
+        Assert.Contains("href=\"/app/account/password\"", nav);
+        Assert.Contains("href=\"/app/account/data\"", nav);
+        Assert.Contains($"href=\"/Identity/Account/Manage/TwoFactorAuthentication?{ReactReturn}\"", nav);
+        Assert.DoesNotContain("Manage/ChangePassword", nav);
+    }
+
+    [Theory]
+    [InlineData("ChangePassword")]
+    [InlineData("TwoFactorAuthentication")]
+    public async Task Depuis_Razor_un_admin_garde_ses_liens_Razor(string page)
+    {
+        var (client, _, _) = await SignedInAsync("AdminUtilisateur");
+
+        var html = await client.GetStringAsync($"{Manage}/{page}");
+
+        Assert.Contains("href=\"/Admin\"", html);
+        Assert.DoesNotContain("href=\"/app/", html);
+        Assert.DoesNotContain("ReturnUrl=", html);
+        Assert.Contains("href=\"/Identity/Account/Manage/ChangePassword\"", html);
+        Assert.Contains("href=\"/Identity/Account/Manage/TwoFactorAuthentication\"", AccountNav().Match(html).Value);
+    }
+
+    [Fact]
+    public async Task Depuis_Razor_le_changement_de_mot_de_passe_reste_sans_retour()
+    {
+        var (client, _, _) = await SignedInAsync("AdminUtilisateur");
+        var page = await client.GetStringAsync($"{Manage}/ChangePassword");
+
+        var changed = await client.PostAsync($"{Manage}/ChangePassword", Form(page, new()
+        {
+            ["Input.OldPassword"] = Password, ["Input.NewPassword"] = Password + "9", ["Input.ConfirmPassword"] = Password + "9"
+        }));
+
+        Assert.Equal("/Identity/Account/Manage/ChangePassword", changed.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public void Le_lien_Securite_du_compte_du_client_React_transmet_le_retour()
+    {
+        var menu = File.ReadAllText(Path.Combine(RepositoryRoot(), "frontend-react", "src", "shell", "UserMenu.tsx"));
+
+        // La page Identity reçoit l'écran React courant (toujours sous /app/) comme retour
+        Assert.Contains("const { pathname, search } = useLocation()", menu);
+        Assert.Contains("const securityHref = `${accountSecurity}?ReturnUrl=${encodeURIComponent(pathname + search)}`", menu);
+        Assert.Contains("href={securityHref}", menu);
+        Assert.DoesNotContain("href={accountSecurity}", menu);
+    }
+
     private static string RepositoryRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
