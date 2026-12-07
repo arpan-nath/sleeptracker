@@ -2,7 +2,7 @@
 .st-save-feedback {
   min-block-size: 3em;
   margin: 0.75rem 0 0;
-  color: var(--st-muted);
+  color: var(--bs-success-text-emphasis);
   font-size: 0.875rem;
   line-height: 1.5;
   text-align: center;
