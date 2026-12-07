@@ -39,6 +39,27 @@ public sealed class WriterArticlesApiTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/writer/articles")).StatusCode);
     }
 
+    [Theory]
+    [InlineData("fr", "chemin local")]
+    [InlineData("en", "local path")]
+    [InlineData("es", "ruta local")]
+    public async Task Couverture_locale_acceptee_et_chemin_dangereux_refuse_en_422(string culture, string message)
+    {
+        var writer = await TestAccounts.CreateAsync(factory, "User", "Redacteur");
+        using var api = factory.ClientFor(writer.Id, culture);
+        var title = $"Couverture {Guid.NewGuid():N}";
+        object Input(string cover) => new { title, typeId = 1, summary = "Résumé.", body = "Texte.", coverImageUrl = cover };
+
+        var refused = await api.PostAsJsonAsync("/api/writer/articles", Input("/img/%2e%2e/appsettings.json"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Contains(message, (await JsonAsync(refused)).GetProperty("errors").GetProperty("coverImageUrl")[0].GetString());
+
+        const string local = "/img/demo/articles/routine-du-soir.webp";
+        Assert.Equal(HttpStatusCode.NoContent, (await api.PostAsJsonAsync("/api/writer/articles", Input(local))).StatusCode);
+        var id = ByTitle(await MineAsync(api), title).GetProperty("id").GetInt32();
+        Assert.Equal(HttpStatusCode.NoContent, (await api.PutAsJsonAsync($"/api/writer/articles/{id}", Input(local))).StatusCode);
+    }
+
     [Fact]
     public async Task Champs_obligatoires_et_HTML_refuses_en_422()
     {

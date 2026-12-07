@@ -1482,7 +1482,7 @@
   <data name="Article body" xml:space="preserve"><value>Cuerpo del artículo</value></data>
   <data name="Separate paragraphs with a blank line. Use ## for headings and - for list items. HTML is not accepted." xml:space="preserve"><value>Separa los párrafos con una línea vacía. Usa ## para títulos y - para listas. No se acepta HTML.</value></data>
   <data name="Cover image URL (optional)" xml:space="preserve"><value>URL de la imagen de portada (opcional)</value></data>
-  <data name="Use an absolute http:// or https:// image URL." xml:space="preserve"><value>Usa una URL completa de imagen que empiece por http:// o https://.</value></data>
+  <data name="Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/articles/routine-du-soir.webp)." xml:space="preserve"><value>Usa una dirección http:// o https://, o una ruta local que empiece por /img/ (por ejemplo /img/demo/articles/routine-du-soir.webp).</value></data>
   <data name="Tags (optional)" xml:space="preserve"><value>Etiquetas (opcional)</value></data>
   <data name="Separate tags with commas. New tags are created when saving; 100 characters maximum per tag." xml:space="preserve"><value>Separa las etiquetas con comas. Las nuevas se crean al guardar; máximo 100 caracteres por etiqueta.</value></data>
   <data name="Save draft" xml:space="preserve"><value>Guardar borrador</value></data>
@@ -1493,7 +1493,6 @@
   <data name="A summary of 1 to 1000 characters is required." xml:space="preserve"><value>Se requiere un resumen de 1 a 1000 caracteres.</value></data>
   <data name="The article body is required." xml:space="preserve"><value>El cuerpo del artículo es obligatorio.</value></data>
   <data name="Use plain text, headings and lists, without HTML." xml:space="preserve"><value>Usa texto sin formato, títulos y listas, sin HTML.</value></data>
-  <data name="Use an HTTP or HTTPS image URL without credentials." xml:space="preserve"><value>Usa una URL de imagen HTTP o HTTPS sin credenciales.</value></data>
   <data name="Each tag must contain at most 100 characters." xml:space="preserve"><value>Cada etiqueta debe contener como máximo 100 caracteres.</value></data>
   <data name="Select an existing article type." xml:space="preserve"><value>Selecciona un tipo de artículo existente.</value></data>
   <data name="The tags changed during saving. Please try again." xml:space="preserve"><value>Las etiquetas cambiaron al guardar. Inténtalo de nuevo.</value></data>

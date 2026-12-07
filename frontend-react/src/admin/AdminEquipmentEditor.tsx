@@ -21,7 +21,7 @@ const fields: Array<{ key: Field; label: MessageKey; help?: MessageKey; required
   { key: 'affiliateUrl', label: 'Affiliate link', help: 'Use a full http:// or https:// merchant URL, without a username or password.', required: 'Enter the merchant link starting with http:// or https://.', type: 'url', max: 1000 },
   { key: 'imageUrl', label: 'Cover image URL (optional)', help: 'Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/materiel/masque-de-nuit.webp).', inputMode: 'url', max: 1000 },
 ]
-// Mêmes règles que EquipmentService.IsSafeImageUrl ; le serveur reste l'autorité.
+// Mêmes règles que ImageUrlRules.IsAllowed ; le serveur reste l'autorité.
 const isWebUrl = (value: string) => {
   try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password }
   catch { return false }

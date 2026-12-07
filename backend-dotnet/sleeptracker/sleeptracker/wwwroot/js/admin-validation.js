@@ -47,7 +47,7 @@
             if (field.minLength > 0 && value.length < field.minLength) return format(text.minimum, field.minLength);
             if (field.type === 'email' && field.validity.typeMismatch) return text.email;
             if (field.type === 'url' && !isWebUrl(value)) return text.url;
-            // Image : adresse web, ou fichier local sous /img/ (même règle que EquipmentService.IsSafeImageUrl).
+            // Image : adresse web, ou fichier local sous /img/ (même règle que ImageUrlRules.IsAllowed).
             if (field.dataset.stImageUrl && !isWebUrl(value)
                 && (value.includes('..') || !/^\/img(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$/.test(value))) return field.dataset.stImageUrl;
             if (field.type === 'number') {

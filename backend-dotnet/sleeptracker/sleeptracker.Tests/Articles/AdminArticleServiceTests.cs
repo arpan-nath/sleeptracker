@@ -120,6 +120,31 @@ public sealed class AdminArticleServiceTests : IDisposable
         Assert.Empty(await admin.GetListAsync());
     }
 
+    [Theory]
+    [InlineData("/img/demo/articles/routine-du-soir.webp")]
+    [InlineData("  /img/couverture.png ")]
+    [InlineData("https://example.com/photo.jpg?l=800")]
+    public async Task Couverture_locale_sous_img_ou_externe_http_acceptee(string url)
+    {
+        Assert.Equal(ArticleSaveStatus.Saved,(await admin.SaveAsync("auteur",Draft with { CoverImageUrl=url })).Status);
+        Assert.Equal(url.Trim(),Assert.Single(await admin.GetListAsync()).CoverImageUrl);
+    }
+
+    [Theory]
+    [InlineData("//example.com/img/a.webp")]
+    [InlineData("/img/../appsettings.json")]
+    [InlineData("/img/%2e%2e/appsettings.json")]
+    [InlineData("/img\\a.webp")]
+    [InlineData("/css/site.css")]
+    [InlineData("img/a.webp")]
+    public async Task Couverture_dangereuse_ou_hors_img_refusee(string url)
+    {
+        var result=await admin.SaveAsync("auteur",Draft with { CoverImageUrl=url });
+        Assert.Equal(ArticleSaveStatus.InvalidInput,result.Status);
+        Assert.Equal("CoverImageUrl",Assert.Single(result.Errors).Field);
+        Assert.Empty(await admin.GetListAsync());
+    }
+
     [Fact]
     public async Task Html_type_inconnu_et_longueurs_invalides_refuses_avant_ecriture()
     {

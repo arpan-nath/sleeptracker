@@ -1,21 +1,12 @@
 // Services/Equipment/EquipmentService.cs — produits affiliés avec EF Core, lecture seule sans suivi.
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Equipment;
 
 namespace sleeptracker.Services;
 
-public sealed partial class EquipmentService(ApplicationDbContext db, ILogger<EquipmentService> logger) : IEquipmentService
+public sealed class EquipmentService(ApplicationDbContext db, ILogger<EquipmentService> logger) : IEquipmentService
 {
-    // Liste blanche : aucun « % » (donc aucun encodage), « \ », espace, « ? » ni « # » ; aucun segment vide ou commençant par un point.
-    [GeneratedRegex(@"^/img(/[A-Za-z0-9_-][A-Za-z0-9._-]*)+\z")]
-    private static partial Regex LocalImagePath();
-
-    /// <summary>Image de produit : adresse externe aux mêmes règles que le lien marchand, ou fichier local sous /img/.</summary>
-    public static bool IsSafeImageUrl(string? url) =>
-        IsSafeMerchantUrl(url) || (url is not null && !url.Contains("..", StringComparison.Ordinal) && LocalImagePath().IsMatch(url));
-
     /// <summary>
     /// Lien marchand affichable : URL absolue http ou https seulement. Un lien « javascript: », « data: » ou relatif
     /// enregistré par erreur n'est jamais écrit dans un href.

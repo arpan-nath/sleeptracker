@@ -154,4 +154,36 @@ public sealed class AdminArticlesHttpTests(ApiFactory factory) : IClassFixture<A
         form=Form("invalide");form["Form.TypeId"]="abc";
         Assert.Equal(HttpStatusCode.BadRequest,(await Post(client,"/Admin/Articles/new",form)).StatusCode);
     }
+
+    [Theory]
+    [InlineData("fr","chemin local")]
+    [InlineData("en","local path")]
+    [InlineData("es","ruta local")]
+    public async Task Couverture_locale_conservee_par_le_formulaire_et_chemin_dangereux_refuse(string culture,string localPath)
+    {
+        using var client=await Login("AdminArticle",culture);
+        const string newUrl="/Admin/Articles/new";
+
+        var page=WebUtility.HtmlDecode(await client.GetStringAsync(newUrl));
+        var input=Regex.Match(page,"<input[^>]*name=\"Form\\.CoverImageUrl\"[^>]*>").Value;
+        Assert.Contains("type=\"text\"",input);
+        Assert.Contains("inputmode=\"url\"",input);
+        Assert.Contains("aria-describedby=\"cover-help cover-error\"",input);
+        var help=Regex.Match(page,"id=\"cover-help\">([^<]*)<").Groups[1].Value;
+        Assert.Contains("https://",help);Assert.Contains("/img/demo/articles/",help);Assert.Contains(localPath,help);
+
+        var slug="couverture-"+Guid.NewGuid().ToString("N");var form=Form(slug);
+        form["Form.CoverImageUrl"]="/img/../appsettings.json";
+        var refused=await Post(client,newUrl,form);
+        Assert.Equal(HttpStatusCode.BadRequest,refused.StatusCode);
+        var html=WebUtility.HtmlDecode(await refused.Content.ReadAsStringAsync());
+        Assert.Contains(localPath,Regex.Match(html,"id=\"cover-error\"[^>]*>([^<]*)<").Groups[1].Value);
+
+        form["Form.CoverImageUrl"]="/img/demo/articles/routine-du-soir.webp";
+        Assert.Equal(HttpStatusCode.Redirect,(await Post(client,newUrl,form)).StatusCode);
+        int id;using(var db=factory.NewDb()) id=(await db.Articles.SingleAsync(a=>a.Slug==slug)).Id;
+        var edit=await client.GetStringAsync($"/Admin/Articles/{id}/edit");
+        Assert.Contains($"value=\"{form["Form.CoverImageUrl"]}\"",edit);
+        Assert.Equal(HttpStatusCode.Redirect,(await Post(client,$"/Admin/Articles/{id}/edit",form)).StatusCode);
+    }
 }
