@@ -1,7 +1,8 @@
 // Langue des rapports (issue #104) : un rapport généré dans une langue s'affiche, se télécharge et s'envoie dans la
 // langue courante de l'utilisateur (CurrentUICulture), avec les mêmes chiffres et sans nouveau débit. Les rapports
 // enregistrés avant le correctif (texte figé dans une seule langue) ont un repli : texte de démonstration recalculé
-// à partir des chiffres, conseils IA retraduits à partir de leurs libellés.
+// à partir des chiffres, conseils IA retraduits à partir de leurs libellés. Le PDF est rendu à chaque lecture ; si
+// c'est impossible, le fichier enregistré à la génération est servi.
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using sleeptracker.Data;
@@ -60,8 +62,7 @@ public sealed class ReportLanguageTests : IDisposable
             new AppUser { Id = "bob", Email = "bob@exemple.com", Timezone = "UTC", TargetSleepHours = 8, Goal = "Test", DateOfBirth = new(2000, 1, 1) });
         db.SaveChanges();
         storage = new FileReportStorage(Options.Create(new ReportOptions { StorageDirectory = storageDirectory }), new Host());
-        service = new ReportService(db, new UserClock(db, new Clock(), NullLogger<UserClock>.Instance), writer, storage, queue,
-            mail, Localizer(), new Clock(), NullLogger<ReportService>.Instance);
+        service = Service(PdfSource(db, new QuestPdfReportRenderer()));
     }
 
     public void Dispose()
@@ -148,6 +149,45 @@ public sealed class ReportLanguageTests : IDisposable
         Assert.Contains(Compact(disclaimer), text);
         Assert.Contains(Compact(expected.Summary), text);
         Assert.Equal(9, await Balance("alice"));
+    }
+
+    // ---------- Repli sur le fichier enregistré ----------
+
+    [Fact]
+    public async Task Si_le_PDF_ne_peut_pas_etre_rendu_le_fichier_enregistre_est_servi()
+    {
+        var id = await GenerateInFrenchAsync();
+        var stored = await storage.ReadAsync(PdfPathOf(id));
+        var log = new ListLogger<ReportPdfSource>();
+        var failing = Service(new ReportPdfSource(db, new FailingRenderer(), storage, Localizer(), log));
+
+        ReportFileDto? file;
+        using (CultureScope.Use("en")) file = await failing.GetPdfAsync("alice", id);
+
+        // Version française enregistrée à la génération, servie telle quelle ; le téléchargement reste tracé
+        Assert.Equal(stored, file!.Content);
+        Assert.Contains(Compact(FrSummaryTitle), PdfText(file.Content));
+        Assert.Contains(log.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains($"{id}"));
+        Assert.Single(db.AuditLogs.AsNoTracking().Where(a => a.Action == AuditAction.DownloadReport));
+        Assert.Equal(9, await Balance("alice"));
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("illisible")]
+    public async Task Avec_des_chiffres_illisibles_le_fichier_enregistre_est_servi_sinon_rien(string scoresJson)
+    {
+        var id = await GenerateInFrenchAsync();
+        var pdfPath = PdfPathOf(id);
+        var stored = await storage.ReadAsync(pdfPath);
+        await db.Reports.Where(r => r.Id == id).ExecuteUpdateAsync(s => s.SetProperty(r => r.ScoresJson, scoresJson));
+
+        using (CultureScope.Use("en"))
+        {
+            Assert.Equal(stored, (await service.GetPreviewPdfAsync("alice", id))!.Content);
+            storage.Delete(pdfPath);
+            Assert.Null(await service.GetPreviewPdfAsync("alice", id));
+        }
     }
 
     // ---------- Courriel ----------
@@ -358,12 +398,27 @@ public sealed class ReportLanguageTests : IDisposable
         new(NewContext(), writer, new QuestPdfReportRenderer(), storage, notifier,
             Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
 
+    private ReportService Service(IReportPdfSource pdfs) =>
+        new(db, new UserClock(db, new Clock(), NullLogger<UserClock>.Instance), writer, pdfs, queue,
+            mail, Localizer(), new Clock(), NullLogger<ReportService>.Instance);
+
+    private ReportPdfSource PdfSource(ApplicationDbContext context, IReportPdfRenderer renderer) =>
+        new(context, renderer, storage, Localizer(), NullLogger<ReportPdfSource>.Instance);
+
+    private string PdfPathOf(int reportId) => db.Reports.AsNoTracking().Single(r => r.Id == reportId).PdfPath!;
+
     // Exécute les tâches mises en file, chacune avec sa propre portée (comme QueuedTaskWorker)
     private async Task RunQueueAsync()
     {
         var services = new ServiceCollection()
             .AddScoped<IReportGenerator>(_ => Generator())
-            .AddScoped<IReportMailer>(_ => new ReportMailer(NewContext(), storage, mail, Localizer(), NullLogger<ReportMailer>.Instance))
+            .AddScoped<IReportMailer>(_ =>
+            {
+                // Même contexte pour le courriel et son PDF, comme une portée de QueuedTaskWorker
+                var context = NewContext();
+                return new ReportMailer(context, PdfSource(context, new QuestPdfReportRenderer()), mail, Localizer(),
+                    NullLogger<ReportMailer>.Instance);
+            })
             .BuildServiceProvider();
         foreach (var work in queue.Work.ToList())
         {
@@ -440,6 +495,11 @@ public sealed class ReportLanguageTests : IDisposable
             if (culture == FailFor) throw new HttpRequestException($"Fournisseur d'IA injoignable en {culture} (simulé).");
             return Respond is null ? demo.WriteAsync(scores, cancellationToken) : Task.FromResult(Respond(culture, scores));
         }
+    }
+
+    private sealed class FailingRenderer : IReportPdfRenderer
+    {
+        public byte[] Render(ReportPdfModel model) => throw new InvalidOperationException("Rendu PDF impossible (simulé).");
     }
 
     private sealed class Mail : IEmailSender

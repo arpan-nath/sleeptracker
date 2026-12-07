@@ -330,6 +330,7 @@ builder.Services.AddReportAi(builder.Configuration, builder.Environment);
 builder.Services.AddSingleton<IReportPdfRenderer, QuestPdfReportRenderer>();
 builder.Services.AddSingleton<IReportStorage, FileReportStorage>();
 builder.Services.AddSingleton<IReportNotifier, SignalRReportNotifier>();
+builder.Services.AddScoped<IReportPdfSource, ReportPdfSource>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IReportGenerator, ReportGenerator>();
 builder.Services.AddScoped<IReportMailer, ReportMailer>();

@@ -1,6 +1,8 @@
 // Services/Reports/ReportGenerator.cs — génération d'un rapport en arrière-plan (tâche « report-pdf »).
 // 1. Chiffres calculés par l'app (ReportScoresBuilder, et HabitScoreLinks pour les liens habitudes → score) ; 2. texte rédigé par IAiReportWriter à partir de ces chiffres ;
-// 3. PDF ; 4. dans une même transaction : rapport terminé et débit de 1 crédit.
+// 3. PDF (ReportPdfBuilder) dans la langue de la demande ; 4. dans une même transaction : rapport terminé et débit de 1 crédit.
+// Le fichier enregistré marque le rapport « terminé » (PdfPath) et sert de repli : à la lecture, le PDF est rendu à
+// nouveau dans la langue courante (ReportPdfSource, issue #104).
 // Le texte est rédigé dans la langue de la demande, puis dans les deux autres langues (issue #104) : un échec dans
 // ces langues supplémentaires est seulement journalisé, la page reconstitue alors le texte à la lecture.
 // Au moindre échec (IA, réponse invalide, PDF, solde), le rapport en cours est retiré : aucun crédit n'est débité,
@@ -12,11 +14,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using sleeptracker.Data;
-using sleeptracker.DTOs.Habits;
 using sleeptracker.DTOs.Reports;
 using sleeptracker.Enums;
 using sleeptracker.Models;
-using sleeptracker.Models.ViewModels.Tracking;
 using sleeptracker.Services.Habits;
 using sleeptracker.Services.Reports.Ai;
 using sleeptracker.Services.Reports.Pdf;
@@ -26,7 +26,7 @@ namespace sleeptracker.Services.Reports;
 
 public interface IReportGenerator
 {
-    /// <param name="culture">Langue de la demande (fr, en, es) : texte et PDF dans cette langue.</param>
+    /// <param name="culture">Langue de la demande (fr, en, es) : texte et PDF enregistré dans cette langue.</param>
     Task GenerateAsync(int reportId, string culture, CancellationToken cancellationToken = default);
 }
 
@@ -69,7 +69,7 @@ public sealed class ReportGenerator(
             var text = await TranslateAsync(reportId, scores, recommendations, cancellationToken);
 
             var created = ReportTime.ToLocal(report.CreatedAt, zone);
-            var pdf = renderer.Render(PdfModel(scores, recommendations, created));
+            var pdf = renderer.Render(ReportPdfBuilder.Build(localizer, scores, recommendations, created));
             fileName = await storage.SaveAsync(reportId, pdf, cancellationToken);
 
             if (!await CompleteAsync(reportId, report.UserId, scores, text, fileName, cancellationToken))
@@ -250,104 +250,5 @@ public sealed class ReportGenerator(
             // La page affiche l'état au prochain chargement
             logger.LogWarning(ex, "Notification du rapport {ReportId} non envoyée.", reportId);
         }
-    }
-
-    private static string PdfClock(TimeOnly time, DateOnly? date) =>
-        date is { } changedDate
-            ? changedDate.ToString("d MMM", CultureInfo.CurrentCulture) + " · " + time.ToString("t", CultureInfo.CurrentCulture)
-            : time.ToString("HH:mm", CultureInfo.InvariantCulture);
-
-    // Mêmes textes que la section « Vos habitudes et votre score » de la page du rapport
-    private ReportPdfHabits? HabitsPdf(ReportScoresDto scores)
-    {
-        if (scores.HabitLinks is not { } links) return null;
-        string Nights(int count) => count == 1 ? localizer["{0} night", count] : localizer["{0} nights", count];
-        var rows = links.Habits
-            .Where(h => h.Status != HabitLinkStatus.Insufficient)
-            .Select(h => new ReportPdfHabitRow(
-                HabitLinksText.Label(localizer, h),
-                h.Status switch
-                {
-                    HabitLinkStatus.Higher => localizer["{0} points higher", HabitLinksText.Points(h.Difference)].Value,
-                    HabitLinkStatus.Lower => localizer["{0} points lower", HabitLinksText.Points(h.Difference)].Value,
-                    _ => localizer["No clear difference"].Value
-                },
-                localizer["With this habit {0}/100 ({1}) · without {2}/100 ({3})",
-                    HabitLinksText.Score(h.AverageWith), Nights(h.NightsWith),
-                    HabitLinksText.Score(h.AverageWithout), Nights(h.NightsWithout)].Value))
-            .ToList();
-        return new ReportPdfHabits(
-            localizer["Habits and the following night"].Value,
-            ReportText.HabitScore(localizer, scores.HabitScore),
-            rows,
-            rows.Count == 0
-                ? localizer["Not enough nights in this period to compare a habit: at least {0} nights with it and {0} without are needed, each preceded by a habits day.",
-                    links.MinimumNightsPerSide].Value
-                : null,
-            $"{localizer["The comparison uses your Sleep Score the following night."]} {localizer[HabitLinksText.AssociationNoticeKey]}",
-            ReportText.HabitSuggestion(localizer, links));
-    }
-
-    private ReportPdfModel PdfModel(ReportScoresDto scores, ReportRecommendationsDto recommendations, DateTime created)
-    {
-        string Duration(int minutes) => DurationText.Format(localizer, minutes);
-        string Points(decimal? value, int max) => value is { } v
-            ? localizer["{0}/{1}", v.ToString("0.#", CultureInfo.CurrentCulture), max].Value
-            : localizer["Not calculated yet"].Value;
-        decimal? Ratio(decimal? value, int max) => value / max;
-
-        var qualityDetail = scores.AverageSubjectivePoints is { } subjective
-            ? localizer["Perceived {0}/15 · efficiency {1}/10 · rest {2}/5",
-                subjective.ToString("0.#", CultureInfo.CurrentCulture),
-                (scores.AverageEfficiencyPoints ?? 0).ToString("0.#", CultureInfo.CurrentCulture),
-                (scores.AverageRefreshmentPoints ?? 0).ToString("0.#", CultureInfo.CurrentCulture)].Value
-            : null;
-
-        return new ReportPdfModel
-        {
-            Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
-            Brand = "SleepTrack",
-            Title = ReportText.Range(localizer, scores.Start, scores.End),
-            Meta = localizer["Nights analysed: {0} · generated on {1}", scores.Nights,
-                ReportText.LongDate(localizer, created)],
-            Kpis =
-            [
-                new(localizer["Average score"], scores.AverageScore is { } s ? $"{s}/100" : "—"),
-                new(localizer["Average duration"], Duration(scores.AverageSleepMinutes)),
-                new(localizer["Average quality"], localizer["{0}/{1}", scores.AverageQuality.ToString("0.#", CultureInfo.CurrentCulture), 10])
-            ],
-            PartsTitle = localizer["Score breakdown"],
-            Parts =
-            [
-                new(localizer["Duration"], Points(scores.AverageDurationScore, SleepScoreCalculator.MaxDurationPoints),
-                    Ratio(scores.AverageDurationScore, SleepScoreCalculator.MaxDurationPoints), null),
-                new(localizer["Quality"], Points(scores.AverageQualityScore, SleepScoreCalculator.MaxQualityPoints),
-                    Ratio(scores.AverageQualityScore, SleepScoreCalculator.MaxQualityPoints), qualityDetail),
-                new(localizer["Routine"], Points(scores.AverageRoutineScore, SleepScoreCalculator.MaxRoutinePoints),
-                    Ratio(scores.AverageRoutineScore, SleepScoreCalculator.MaxRoutinePoints), null)
-            ],
-            PartsNote = localizer["Averages over the period. Actual sleep: time in bed, minus the time to fall asleep and 5 minutes per awakening. Regularity: standard deviation of ± {0} min at bedtime and ± {1} min at wake-up.",
-                scores.BedtimeStdDevMinutes, scores.WakeTimeStdDevMinutes],
-            NightsTitle = localizer["Night by night"],
-            NightHeaders = [localizer["Night"], localizer["Bedtime"], localizer["Wake-up time"], localizer["Actual sleep time"], localizer["Quality"], localizer["Sleep Score"],
-                localizer["Previous day's Habit Score"]],
-            NightRows = scores.NightList.Select(n => (IReadOnlyList<string>)
-            [
-                n.Date.ToString("ddd d MMM", CultureInfo.CurrentCulture),
-                PdfClock(n.Bedtime, n.DisplayBedtimeDate),
-                PdfClock(n.WakeTime, n.DisplayWakeDate),
-                Duration(n.SleepMinutes),
-                localizer["{0}/{1}", n.QualityRating, 10],
-                n.Score is { } score ? $"{score}/100" : "—",
-                n.PreviousHabitScore is { } habitScore ? $"{habitScore}/100" : "—"
-            ]).ToList(),
-            Habits = HabitsPdf(scores),
-            AdviceTitle = localizer["Summary and recommendations"],
-            AdviceSource = ReportText.Source(localizer, recommendations.Source),
-            Summary = recommendations.Summary,
-            Advice = recommendations.Items.Select(i => new ReportPdfAdvice(i.Title, i.Text)).ToList(),
-            Disclaimer = ReportText.Disclaimer(localizer, recommendations.Source),
-            Footer = localizer["SleepTrack sleep report"]
-        };
     }
 }

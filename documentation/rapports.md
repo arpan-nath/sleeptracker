@@ -22,7 +22,7 @@ Page : `/Reports` (« Mes rapports »). Un rapport terminé peut aussi être env
 2. **Génération** (`ReportGenerator`, en arrière-plan) :
    1. Les chiffres viennent des nuits et des `SleepScore` déjà calculés (`ReportScoresBuilder`, pur et déterministe). Ils sont enregistrés dans `Report.ScoresJson`.
    2. `IAiReportWriter` produit un résumé à partir des chiffres de sommeil et des recommandations encadrées. Le résultat est enregistré dans `Report.RecommendationsJson`.
-   3. QuestPDF produit le PDF, enregistré hors de `wwwroot`.
+   3. QuestPDF produit le PDF dans la langue de la demande, enregistré hors de `wwwroot`. Ce fichier marque le rapport terminé et sert de repli (voir [PDF](#pdf)).
    4. Dans une même transaction, le rapport est terminé et 1 crédit est débité : transaction `Spend`, montant −1, référence `report:{id}`.
 3. **Fin** : le rapport demandé est suivi sur la page jusqu’à ce qu’il soit prêt ou en échec. Une vérification périodique actualise la demande en cours. SignalR actualise aussi l’historique quand une demande lancée ailleurs se termine. Un lien « Actualiser » reste disponible pendant la génération.
 
@@ -107,7 +107,8 @@ Ce ticket ne met pas en place un hébergement permanent en production.
   À la lecture, le texte de la langue courante est servi s'il existe. Sinon (rapports plus anciens, langue manquante) :
   texte de démonstration recalculé depuis les chiffres ; texte d'origine s'il est déjà dans cette langue ; sinon conseils
   IA retraduits d'après leurs identifiants et résumé factuel reconstitué depuis les chiffres, signalé comme tel
-  (`summaryFromScores`). Aucun appel à l'IA ni débit lors d'un changement de langue.
+  (`summaryFromScores`). Aucun appel à l'IA ni débit lors d'un changement de langue. Le PDF suit la même règle
+  (voir [PDF](#pdf)).
 - **Exécution** : la file existante traite les tâches une à une. Une génération lente retarde les autres tâches ;
   le délai est borné et aucune relance automatique n'est ajoutée.
 
@@ -158,7 +159,8 @@ C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** 
   en ajustant l’habitude qui présente le plus grand écart défavorable. La piste reprend le seuil mesuré.
   Le tableau « Nuit par nuit » des nouveaux rapports indique le Score d’habitudes de la veille à côté du
   Score de sommeil. Un tiret indique que le score de la veille est indisponible. Le rapport conserve
-  les scores calculés au moment de la génération. Les anciens PDF gardent leur contenu d’origine.
+  les scores calculés au moment de la génération. Le PDF d’un rapport plus ancien, rendu à nouveau depuis ces
+  chiffres, affiche un tiret dans cette colonne.
 - **Formulation** : `IHabitLinksWriter`, choisi par `Reports:Ai:Provider` comme les rapports (Ollama, démonstration en
   Development/Testing, indisponible ailleurs). L'appel commun à Ollama est dans `Services/Reports/Ai/OllamaJsonChat.cs`.
   Seuls des chiffres agrégés sont envoyés (description générique de l'habitude, nombres de nuits, moyennes, écarts) :
@@ -178,6 +180,13 @@ C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** 
 ## PDF
 
 - `QuestPdfReportRenderer` (`Services/Reports/Pdf`) est le seul endroit qui dépend de QuestPDF, et un test d'architecture le vérifie.
+- **Langue** (#104) : l'aperçu, le téléchargement et la pièce jointe du courriel sont rendus à la demande dans la langue
+  courante (`ReportPdfSource`), à partir de `ScoresJson` et du texte résolu pour cette langue, avec la date de la
+  demande dans le fuseau du profil. `ReportPdfBuilder` construit le contenu, à la génération comme à la lecture.
+  Aucun crédit, aucun recalcul des chiffres. Le fichier enregistré à la génération (langue de la demande) n'est servi
+  qu'en repli, si les chiffres ou le texte enregistrés sont illisibles ou si le rendu échoue (avertissement journalisé
+  avec l'identifiant du rapport) ; sans ce fichier, 404. Deux rendus du même rapport ont le même contenu, mais pas
+  forcément les mêmes octets (QuestPDF y inscrit l'heure de création).
 - **Licence** : licence Community de QuestPDF, gratuite pour les projets éducatifs et les organisations sous un seuil de revenus (voir le site de QuestPDF). Elle est déclarée dans le code.
 - **Polices** : Inter et Fraunces sont intégrées à l'app (`Assets/Fonts`, licence OFL, fichiers de licence à côté). Le PDF a donc la typographie de l'app, même dans l'image Docker sans polices système.
 - **Couleurs** : celles du thème clair de `wwwroot/css/variables.css`, puisqu'un PDF n'a pas de thème sombre.
@@ -193,7 +202,7 @@ C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** 
 - `ReportMailer` envoie le courriel :
   - toujours à l'adresse du compte, jamais à une adresse saisie ;
   - avec le PDF en pièce jointe ;
-  - dans la langue de la demande.
+  - dans la langue de la demande, PDF compris.
 - Un échec d'envoi est journalisé avec l'identifiant du rapport, sans l'adresse. Le rapport reste téléchargeable.
 - Envoyer un rapport ne coûte aucun crédit.
 
@@ -222,5 +231,7 @@ C'est une évolution hors cahier des charges ; elle **ne coûte aucun crédit** 
   - le rapport d'un autre utilisateur, ou en cours, est refusé ;
   - sans SMTP, l'envoi n'est pas proposé ;
   - un vrai courriel arrive dans Mailpit avec le bon PDF (test ignoré si Mailpit ne tourne pas).
+- `ReportLanguageTests.cs` (#104) : texte, PDF et pièce jointe dans la langue courante sans nouveau débit, rapports
+  plus anciens, et repli sur le fichier enregistré si le rendu échoue ou si les chiffres sont illisibles.
 - `EmailMaskTests.cs` : l'adresse masquée.
 - `Controllers/ReportsControllerTests.cs` : le 422 avec message, le 404 (rapport et envoi) et l'utilisateur pris dans la session.
