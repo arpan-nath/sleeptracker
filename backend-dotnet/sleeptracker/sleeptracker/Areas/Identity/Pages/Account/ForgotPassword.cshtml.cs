@@ -59,13 +59,14 @@ public class ForgotPasswordModel(
             var culture = CultureInfo.CurrentUICulture.Name;
             // Demande faite depuis React : le lien garde le retour vers React, s'il s'ouvre sur une origine qui sert React
             // (IdentityServer:ReactOrigins). Hors développement, l'adresse publique y figure quand l'app sert React. En
-            // développement (et tests d'intégration), si l'adresse du lien ne sert pas React (ex. le backend local), il
-            // s'ouvre sur l'origine de Vite, seulement si elle est autorisée. Sinon, le lien n'a pas de retour React.
+            // développement (et tests d'intégration), une adresse locale qui ne sert pas React (le backend) est remplacée
+            // par l'origine de Vite, si elle est autorisée. Sinon, le lien garde son adresse, sans retour React : une
+            // adresse publique (ex. un tunnel) doit rester joignable depuis un autre appareil.
             var returnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
             var linkBase = baseUrl;
             if (returnUrl is not null && identityServer.Value.MatchReactOrigin(baseUrl) is null)
             {
-                if ((environment.IsDevelopment() || environment.IsEnvironment("Testing"))
+                if ((environment.IsDevelopment() || environment.IsEnvironment("Testing")) && new Uri(baseUrl).IsLoopback
                     && identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) is { } reactOrigin)
                     linkBase = reactOrigin;
                 else

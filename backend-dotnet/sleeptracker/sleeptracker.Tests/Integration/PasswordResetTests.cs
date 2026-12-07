@@ -120,7 +120,7 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
-    public async Task Lien_demande_depuis_React_quitte_une_adresse_publique_qui_ne_sert_pas_React()
+    public async Task Lien_demande_depuis_React_garde_une_adresse_publique_qui_ne_sert_pas_React_sans_retour()
     {
         var (app, mail) = App();
         var email = await CreateUserAsync(app);
@@ -128,10 +128,11 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
 
         await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, ReactOrigin);
 
-        // Ex. un tunnel vers le seul backend Razor : le retour /app/… y mènerait à une 404
+        // Ex. un tunnel vers le seul backend Razor : joignable d'un autre appareil, mais /app/… y mènerait à une 404
         var body = (await mail.NextAsync()).TextBody;
-        Assert.Contains($"{ReactOrigin}{Reset}?code=", body);
-        Assert.Contains("&returnUrl=%2Fapp%2Freports", body);
+        Assert.DoesNotContain(ReactOrigin, body);
+        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
