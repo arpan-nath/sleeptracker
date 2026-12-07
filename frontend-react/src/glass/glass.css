@@ -87,13 +87,13 @@ body:has(.st-glass)::before {
     backdrop-filter: var(--st-glass-blur);
 }
 /* Surfaces douces dans les cartes : même verre, plus léger.
-   Tableau de bord : lignes de nuits, pavés d'expérience, pastilles. Suivi et habitudes : durée calculée, saisie
+   Tableau de bord : lignes de nuits (limitées à .st-nights : la section d'accueil porte aussi .st-night), pavés d'expérience, pastilles. Suivi et habitudes : durée calculée, saisie
    express, entrée en cours de modification, icône d'état vide. */
-.st-glass :is(.st-night a, .st-exp__cell, .st-exp__item, .st-exp__status:not(:empty), .st-chip,
+.st-glass :is(.st-nights .st-night a, .st-exp__cell, .st-exp__item, .st-exp__status:not(:empty), .st-chip,
               .st-duration, .st-express:not(.st-express--empty, .st-express--prefilled), .st-entry.is-editing, .st-empty__icon) {
     background: var(--st-glass-soft);
 }
-.st-glass .st-night a:hover { background: color-mix(in srgb, var(--st-brand) 12%, var(--st-glass-soft)); }
+.st-glass .st-nights .st-night a:hover { background: color-mix(in srgb, var(--st-brand) 12%, var(--st-glass-soft)); }
 .st-glass .st-exp__cell--diff { background: color-mix(in srgb, var(--st-data) 8%, var(--st-glass-soft)); }
 .st-glass .st-chip--done { background: color-mix(in srgb, var(--st-data) 18%, var(--st-glass-soft)); }
 /* Les tableaux de données gardent le verre de leur carte */
