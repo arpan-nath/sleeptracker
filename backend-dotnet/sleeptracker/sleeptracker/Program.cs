@@ -64,7 +64,7 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
     o.RequestCultureProviders.Insert(0, new CustomRequestCultureProvider(context =>
     {
         if (HttpMethods.IsPut(context.Request.Method)
-            && context.Request.Path.Equals("/api/account/password", StringComparison.OrdinalIgnoreCase))
+            && string.Equals(context.Request.Path.Value?.TrimEnd('/'), "/api/account/password", StringComparison.OrdinalIgnoreCase))
         {
             var language = context.Request.GetTypedHeaders().AcceptLanguage
                 .Where(value => value.Quality is not 0)

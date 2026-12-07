@@ -61,11 +61,14 @@ public sealed class AccountSettingsApiTests(ApiFactory factory) : IClassFixture<
         // Le changement de mot de passe React joint le cookie de l'app (issue #91), dont la langue choisie dans Razor
         api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Dfr%7Cuic%3Dfr");
 
-        var empty = await api.PutAsJsonAsync("/api/account/password", new { });
+        foreach (var path in new[] { "/api/account/password", "/api/account/password/" })
+        {
+            var empty = await api.PutAsJsonAsync(path, new { });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
-        Assert.Equal("Introduzca su contraseña actual.",
-            (await ProblemAsync(empty)).GetProperty("errors").GetProperty("currentPassword")[0].GetString());
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+            Assert.Equal("Introduzca su contraseña actual.",
+                (await ProblemAsync(empty)).GetProperty("errors").GetProperty("currentPassword")[0].GetString());
+        }
     }
 
     [Theory]
