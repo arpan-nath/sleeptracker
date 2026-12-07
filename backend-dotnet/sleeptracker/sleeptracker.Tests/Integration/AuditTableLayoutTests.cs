@@ -15,28 +15,68 @@ public sealed class AuditTableLayoutTests
     private static string Css(string name) => File.ReadAllText(Path.Combine(RepositoryRoot(),
         "backend-dotnet", "sleeptracker", "sleeptracker", "wwwroot", "css", "pages", name));
 
-    private static string Between(string text, string start) => text[text.IndexOf(start, StringComparison.Ordinal)..];
+    // Contenu de tous les blocs « @media <requête> { … } » de la feuille (accolades équilibrées)
+    private static string Media(string css, string query)
+    {
+        var blocks = new System.Text.StringBuilder();
+        var header = "@media (" + query + ") {";
+        for (var at = css.IndexOf(header, StringComparison.Ordinal); at >= 0; at = css.IndexOf(header, at + 1, StringComparison.Ordinal))
+        {
+            var depth = 1;
+            var end = at + header.Length;
+            for (; depth > 0; end++)
+                depth += css[end] == '{' ? 1 : css[end] == '}' ? -1 : 0;
+            blocks.AppendLine(css[(at + header.Length)..(end - 1)]);
+        }
+        return blocks.ToString();
+    }
 
     [Fact]
-    public void Le_tableau_d_audit_n_utilise_plus_de_colonnes_fixes_et_defile_dans_la_carte()
+    public void Le_tableau_d_audit_tient_dans_sa_carte_sans_largeur_minimale()
     {
         var audit = Css("admin-audit.css");
         // Colonnes fixes en pourcentage : les pastilles et courriels débordaient sur les colonnes voisines
         Assert.DoesNotContain("table-layout: fixed", audit);
         Assert.DoesNotMatch(@"\.st-audit__table th:nth-child\(\d\)[^{]*\{\s*width:\s*\d+%", audit);
-        // Mise en page automatique avec largeur minimale dès 768 px : aucun chevauchement, défilement dans la carte
-        var desktop = Between(audit, "@media (min-width: 768px)");
-        Assert.Matches(@"\.st-admin__table\.st-audit__table\s*\{[^}]*table-layout:\s*auto[^}]*min-width:\s*\d+rem", desktop);
-        Assert.Matches(@"\.st-admin__card\s*\{[^}]*overflow-x:\s*auto", Css("admin.css"));
+        // Une largeur minimale (62rem) dépassait la carte (934 px à 1280 px) et imposait un défilement horizontal
+        Assert.DoesNotMatch(@"\.st-audit__table\s*\{[^}]*min-width", audit);
+        var wide = Media(audit, "min-width: 1200px");
+        Assert.Matches(@"\.st-admin__table\.st-audit__table\s*\{[^}]*table-layout:\s*auto;[^}]*font-size:\s*\.875rem", wide);
+        Assert.Matches(@"\.st-audit__table th,[^{]*\.st-audit__table td\s*\{[^}]*padding:\s*\.75rem \.5rem", wide);
+        // La première colonne garde 1rem à gauche, comme les lignes empilées : le texte ne colle pas au bord de la carte
+        Assert.Matches(@"\.st-audit__table th:first-child,[^{]*\.st-audit__table td:first-child\s*\{[^}]*padding-inline-start:\s*1rem", wide);
     }
 
     [Fact]
-    public void Les_courriels_et_details_ne_se_coupent_plus_n_importe_ou()
+    public void Sous_1200_px_le_tableau_d_audit_est_empile_avec_ses_etiquettes()
     {
         var audit = Css("admin-audit.css");
-        Assert.DoesNotContain("overflow-wrap: anywhere", audit);
+        // De 768 à 1199 px la carte (718 à 965 px) ne contient pas les 7 colonnes : même affichage que sur téléphone
+        var stacked = Media(audit, "max-width: 1199.98px");
+        Assert.Matches(@"\.st-audit__table thead\s*\{[^}]*clip-path:\s*inset\(50%\)", stacked);
+        Assert.Matches(@"\.st-audit__table tr\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap", stacked);
+        Assert.Matches(@"\.st-audit__table tr::after\s*\{[^}]*flex-basis:\s*100%", stacked);
+        Assert.Matches(@"\.st-audit__table td:nth-child\(n\+4\)\s*\{[^}]*flex-basis:\s*100%", stacked);
+        // admin.css masque les étiquettes dès 768 px : la vue empilée doit les réafficher
+        Assert.Matches(@"\.st-audit__table \.st-admin__mlabel\s*\{[^}]*position:\s*static;[^}]*clip-path:\s*none", stacked);
+        // Aucune règle de mise en colonnes ne s'applique entre 768 et 1199 px
+        Assert.DoesNotContain("st-audit__table", Media(audit, "min-width: 768px"));
+    }
+
+    [Fact]
+    public void Les_courriels_et_details_ne_se_coupent_qu_en_dernier_recours()
+    {
+        var audit = Css("admin-audit.css");
         Assert.Matches(@"\.st-audit__link\s*\{[^}]*overflow-wrap:\s*break-word", audit);
         Assert.Matches(@"\.st-audit__details\s*\{[^}]*overflow-wrap:\s*break-word", audit);
+        // En colonnes, une longue chaîne ne doit pas élargir le tableau : coupure permise, mais jamais sous une largeur plancher
+        var wide = Media(audit, "min-width: 1200px");
+        Assert.Matches(@"\.st-audit__table \.st-audit__link\s*\{[^}]*min-width:\s*7rem", wide);
+        Assert.Matches(@"\.st-audit__table \.st-audit__details\s*\{[^}]*min-width:\s*6rem", wide);
+        Assert.Matches(@"\.st-audit__table \.st-audit__link,[^{]*\.st-audit__details\s*\{[^}]*display:\s*inline-block;[^}]*overflow-wrap:\s*anywhere", wide);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(audit, "overflow-wrap: anywhere"));
+        // « Système » et « Compte supprimé » héritent de « anywhere » (admin.css) et s'écraseraient lettre par lettre
+        Assert.Matches(@"\.st-audit__table \.st-admin__sub\s*\{[^}]*overflow-wrap:\s*break-word", wide);
     }
 
     [Fact]
