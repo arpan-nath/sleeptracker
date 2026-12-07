@@ -1,3 +1,4 @@
+import TimedNotice from '../forms/TimedNotice'
 // src/habits/Habits.tsx — habitudes de vie en React (issue #62) : mêmes contenus, classes et textes que /Tracking/Habits
 // (Views/Habits/Index.cshtml), à partir de /api/habit-entries. Aucun calcul : le score d'habitudes vient du serveur.
 // Différence avec Razor : la modification et la suppression se font sans recharger la page.
@@ -129,12 +130,6 @@ export default function Habits() {
   const [errors, setErrors] = useState<Errors>(noErrors)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState<{ text: string; error: boolean; placement?: 'form' | 'history' } | null>(null)
-  // Une nouvelle confirmation dispose de ses propres cinq secondes ; les erreurs restent visibles.
-  useEffect(() => {
-    if (!status || status.error) return
-    const timer = window.setTimeout(() => setStatus(null), 5000)
-    return () => window.clearTimeout(timer)
-  }, [status])
 
   const [pendingDelete, setPendingDelete] = useState<HabitEntry | null>(null)
   const [focusErrors, setFocusErrors] = useState(0)
@@ -370,9 +365,8 @@ export default function Habits() {
       </header>
 
       {/* Toujours présent (vide au repos) : les confirmations y sont annoncées */}
-      <p className={status && !status.placement ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
-        {!status?.placement ? status?.text : null}
-      </p>
+      <TimedNotice className={status && !status.placement ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'}
+                   text={!status?.placement ? status?.text ?? '' : ''} temporary={!status?.error} />
 
       <div className="st-habits__layout">
 
@@ -442,9 +436,8 @@ export default function Habits() {
                 </a>
               )}
             </div>
-            <p className="st-save-feedback" role="status" aria-live="polite" aria-atomic="true">
-              {status?.placement === 'form' ? status.text : ''}
-            </p>
+            <TimedNotice className="st-save-feedback" text={status?.placement === 'form' ? status.text : ''}
+                         temporary={!status?.error} />
           </form>
         </section>
 
@@ -490,10 +483,8 @@ export default function Habits() {
               )}
             </div>
 
-            <p className={`st-save-feedback st-save-feedback--deletion${status?.placement === 'history' && status.error ? ' st-save-feedback--error' : ''}`}
-               role="status" aria-live="polite" aria-atomic="true">
-              {status?.placement === 'history' ? status.text : ''}
-            </p>
+            <TimedNotice className={`st-save-feedback st-save-feedback--deletion${status?.placement === 'history' && status.error ? ' st-save-feedback--error' : ''}`}
+                         text={status?.placement === 'history' ? status.text : ''} temporary={!status?.error} />
 
             <Pagination page={history.page} pageCount={history.pageCount} setPage={history.setPage} />
 

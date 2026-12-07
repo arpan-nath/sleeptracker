@@ -378,3 +378,10 @@ sensibles ambre. Après cinq secondes, fondu anime.js v4 de 220 ms ; disparition
 Le composant réserve sa place, nettoie délais/animation au démontage et renouvelle le délai à la nouvelle confirmation.
 Les erreurs et états en cours ne sont pas masqués automatiquement ; les statuts de compte/candidature restent dans
 les données affichées. Build et lint réussis. Vérification du rendu et du fondu en navigateur restant à faire.
+
+## Même fondu côté utilisateur
+
+Le mécanisme `TimedNotice` est partagé entre l’admin et les confirmations Sommeil/Habitudes : cinq secondes puis
+fondu de 220 ms, sans déplacement, avec disparition sans animation en mode réduction des mouvements. Vert pour
+l’enregistrement et rouge pour la suppression conservés. Les erreurs restent persistantes. Les anciens délais de
+masquage immédiat sont retirés pour ne pas couper le fondu. Build/lint réussis ; effet non vérifié en navigateur ici.
