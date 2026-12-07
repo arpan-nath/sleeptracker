@@ -17,8 +17,8 @@ Licences :
 | `oreiller-memoire-de-forme.webp` | Oreiller à mémoire de forme | https://unsplash.com/photos/gRZmKaFUpBM | Unsplash |
 | `couette-legere.webp` | Couette légère toutes saisons | https://unsplash.com/photos/a-close-up-of-a-bed-with-a-white-comforter-Uut-whP-0Vg | Unsplash |
 | `rideaux-occultants.webp` | Rideaux occultants | https://unsplash.com/photos/a-window-with-a-black-curtain-and-a-white-curtain-BfSQ_wgQdnU | Unsplash |
-| `appareil-bruit-blanc.webp` | Appareil à bruit blanc | https://unsplash.com/photos/a-white-smart-speaker-on-a-white-surface-kDCIBGqU0_0 | Unsplash |
-| `reveil-lumineux.webp` | Réveil lumineux | https://unsplash.com/photos/2kKThodpTvw | Unsplash |
+| `appareil-bruit-blanc.webp` | Appareil à bruit blanc | https://unsplash.com/photos/gray-and-white-mini-fan-on-white-surface-6KZcjJoaqNI (Call Me Fred) | Unsplash |
+| `reveil-lumineux.webp` | Réveil lumineux | https://unsplash.com/photos/a-night-stand-with-a-lamp-on-it-next-to-a-bed-ZeLnL4dUt_I (Khanh Do) | Unsplash |
 | `diffuseur-huiles-essentielles.webp` | Diffuseur d’huiles essentielles | https://unsplash.com/photos/a-bluetooth-speaker-sitting-on-top-of-a-table-lXFuL37cMI8 | Unsplash |
 
 ## Couvertures d'articles (`articles/`)
@@ -27,9 +27,10 @@ Licences :
 |---|---|---|---|
 | `heure-de-coucher-reguliere.webp` | Pourquoi une heure de coucher régulière aide à mieux dormir | https://images.unsplash.com/photo-1541781774459-bb2af2f05b55 (page de la photo non retrouvée) | Unsplash |
 | `ecrans-avant-de-dormir.webp` | Écrans le soir : ce que l’on sait de la lumière | https://unsplash.com/photos/a-cell-phone-on-a-bed-F1EqJXtj-3s | Unsplash |
-| `routine-du-soir.webp` | Ma routine du soir en 45 minutes | https://images.unsplash.com/photo-1545205597-3d9d02c29597 (page de la photo non retrouvée) | Unsplash |
+| `routine-du-soir.webp` | Ma routine du soir en 45 minutes | https://unsplash.com/photos/open-book-on-bedside-table-with-lamp-QEVwQcqKRRM (Clay Banks) | Unsplash |
 
-Les deux images d'origine déjà utilisées par le seed (liens `images.unsplash.com` ci-dessus) proviennent d'Unsplash ; leur page n'a pas pu être retrouvée automatiquement, à compléter à la main si besoin.
+L'image d'origine déjà utilisée par le seed (lien `images.unsplash.com` ci-dessus) provient d'Unsplash ; sa page n'a pas pu être retrouvée automatiquement, à compléter à la main si besoin.
 
 Note : la couverture de « Écrans le soir » remplace la photo d'origine (une camionnette de marque avec plaque d'immatriculation lisible et une personne), qui ne respectait pas la règle « ni logo, ni personne reconnaissable ».
 Le diffuseur est identifié par Unsplash comme « bluetooth speaker » mais l'objet photographié est un diffuseur d'huiles essentielles à brume.
+Faute de photo libre d'un appareil à bruit blanc ou d'un réveil-lumière sans marque, les cartes montrent un petit ventilateur (source courante de bruit blanc) et une lampe de chevet à la lumière d'aube.
