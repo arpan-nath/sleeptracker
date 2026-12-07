@@ -1,10 +1,11 @@
-import { appRoutes } from '../router'
-import { useEffect, useRef, useState } from 'react'
+import { appRoutes, navigate, useLocation } from '../router'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { createCreditCheckout, getCredits, type CreditTransactionType, type CreditsOverview } from '../api/credits'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { useCreditsStyles } from './common'
+import { returnNoticeOf, withoutPaymentReturn } from './paymentReturn'
 
 type PageState =
   | { status: 'loading' }
@@ -24,7 +25,11 @@ export default function Credits() {
   const { t } = useI18n()
   const [state, setState] = useState<PageState>({ status: 'loading' })
   const [reload, setReload] = useState(0)
-  const { payment, checkout } = returnNotice()
+  const location = useLocation()
+  const { payment, checkout } = returnNoticeOf(location.search)
+  // Après « Actualiser le solde », le bouton disparaît avec le message : le focus passe au solde rechargé.
+  const focusBalance = useRef(false)
+  const balanceRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let current = true
@@ -38,9 +43,22 @@ export default function Credits() {
     return () => { current = false }
   }, [reload])
 
+  useEffect(() => {
+    if (state.status !== 'ready' || !focusBalance.current) return
+    focusBalance.current = false
+    balanceRef.current?.focus()
+  }, [state])
+
   const retry = () => {
     setState({ status: 'loading' })
     setReload((value) => value + 1)
+  }
+
+  // Retour de Stripe lu une seule fois : le message quitte l'adresse (sans nouvelle entrée d'historique), comme sur Razor.
+  const refreshAfterPayment = () => {
+    focusBalance.current = true
+    navigate(withoutPaymentReturn(location.pathname, location.search, window.location.hash), { replace: true })
+    retry()
   }
 
   return (
@@ -50,13 +68,13 @@ export default function Credits() {
           <h1 className="st-credits__title">{t('My credits')}</h1>
           <p className="st-credits__intro">{t('One credit gives you one premium report: PDF, recommendations and an AI summary.')}</p>
         </div>
-        {state.status === 'ready' && <Balance value={state.data.balance} />}
+        {state.status === 'ready' && <Balance ref={balanceRef} value={state.data.balance} />}
       </header>
 
       {payment && (
         <div className="st-credits__notice" role="status">
           <p className="mb-2">{t(payment)}</p>
-          <button type="button" className="btn btn-st-ghost" onClick={retry}>{t('Refresh balance')}</button>
+          <button type="button" className="btn btn-st-ghost" onClick={refreshAfterPayment}>{t('Refresh balance')}</button>
         </div>
       )}
       {checkout && <p className="st-credits__notice" role="alert">{t(checkout)}</p>}
@@ -73,29 +91,11 @@ export default function Credits() {
   )
 }
 
-function returnNotice(): { payment: MessageKey | null; checkout: MessageKey | null } {
-  const query = new URLSearchParams(window.location.search)
-  const payment = query.get('payment')
-  const checkout = query.get('checkout')
-  return {
-    payment: payment === 'returned'
-      ? 'Back from Stripe. Your credits will appear once your payment is confirmed. Refresh your balance if needed.'
-      : payment === 'canceled'
-        ? 'You are back from checkout. Check your balance and transaction history before starting another purchase.'
-        : null,
-    checkout: checkout === 'package'
-      ? 'This offer is no longer available. Choose an available offer below.'
-      : checkout === 'unavailable'
-        ? 'We could not open checkout. Please try again later.'
-        : null,
-  }
-}
-
-function Balance({ value }: { value: number }) {
+function Balance({ value, ref }: { value: number; ref: Ref<HTMLDivElement> }) {
   const { t, lang } = useI18n()
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(value)
   return (
-    <div className="st-credits__balance" aria-labelledby="st-balance-label">
+    <div ref={ref} tabIndex={-1} className="st-credits__balance" aria-labelledby="st-balance-label">
       <p id="st-balance-label" className="st-credits__muted mb-1">{t('Current balance')}</p>
       <p className="st-credits__balance-value mb-0">{number}</p>
       <p className="st-credits__muted mb-0">{t('credits available')}</p>
