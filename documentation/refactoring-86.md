@@ -339,3 +339,10 @@ le texte d’attente traduit, stabilise la carte sans hauteur fixe ni texte tron
 via aria-live et le bouton décrit cette zone. Messages de courriel/PDF inchangés, services métier inchangés.
 Revue de code selon impeccable (états, thèmes/tokens, textes FR/EN/ES) ; build et lint React réussis. Vérification
 visuelle en navigateur non effectuée dans ce chat ; à vérifier en clair/sombre et mobile lors du prochain essai.
+
+## Bouton pendant la génération asynchrone
+
+Le bouton client est maintenant grisé, désactivé et libellé « En cours de génération… » pendant l’envoi puis tant
+qu’une demande/rapport est en attente. Le badge de coût est masqué pendant cet état. Le retour de succès indique
+simplement « Votre rapport est prêt. » (FR/EN/ES), sans « Chargement… ». Les mises à jour SignalR et le sondage
+existants réactivent le bouton au rafraîchissement de l’état final. Build/lint réussis ; pas d’essai visuel réalisé.

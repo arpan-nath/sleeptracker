@@ -88,6 +88,7 @@ export default function Reports() {
       .then((data) => {
         if (!current) return
         setState({ status: 'ready', data })
+        setSubmitBusy(false)
         setStart(data.dateRangeStart)
         setEnd(data.dateRangeEnd)
         setServerDateErrors({ start: null, end: null })
@@ -126,7 +127,7 @@ export default function Reports() {
       try {
         const result = await getReportStatus(pendingRequestId)
         if (result.ready && !stopped) {
-          setCompletionNotice({ search: location.search, text: t('Your report is ready. Loading it…'), error: false })
+          setCompletionNotice({ search: location.search, text: t('Your report is ready.'), error: false })
           reloadTimer = window.setTimeout(reloadPage, 650)
           stopped = true
         }
@@ -148,7 +149,7 @@ export default function Reports() {
     if (state.status !== 'ready' || !state.data.page.reports.some((report) => report.id === update.reportId && report.isPending)) return
     if (new URLSearchParams(location.search).get('requestId') === String(update.reportId)) {
       setCompletionNotice(update.status === 'ready'
-        ? { search: location.search, text: t('Your report is ready. Loading it…'), error: false }
+        ? { search: location.search, text: t('Your report is ready.'), error: false }
         : { search: location.search, text: t('The report could not be generated. No credit was used. Please try again.'), error: true })
     }
     window.setTimeout(reloadPage, update.status === 'ready' ? 650 : 1200)
@@ -171,11 +172,12 @@ export default function Reports() {
   const activeNotice = notice?.search === location.search ? notice : null
   const generationFeedback = submitError?.search === location.search ? { text: submitError.text, error: true }
     : completionNotice?.search === location.search ? completionNotice : null
+  const generationBusy = submitBusy || pendingRequestId !== null || pendingCount > 0
   const canGenerate = page?.generationAvailable === true && page.availableCredits >= 1
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!data || !canGenerate || submitBusy) return
+    if (!data || !canGenerate || generationBusy) return
     const issue = validateRange(start, end, page!.today, data.maxRangeDays, i18n)
     if (issue) {
       setSubmitError({ search: location.search, text: issue.message })
@@ -188,7 +190,6 @@ export default function Reports() {
       const result = await createReport(start, end)
       setNotice(null)
       setCompletionNotice(null)
-      setSubmitBusy(false)
       navigate(`${appRoutes.reports}?requestId=${result.id}`)
     } catch (error: unknown) {
       if (error instanceof ApiError) {
@@ -341,10 +342,10 @@ export default function Reports() {
               <p className={`st-field-msg${dateIssue ? ' is-error' : ''}`} id="st-range-msg" aria-live="polite">
                 {dateIssue?.message ?? rangeMessage}
               </p>
-              <button type="submit" className="btn btn-st st-new__submit" disabled={!canGenerate || submitBusy}
-                      aria-describedby={`st-generation-feedback${canGenerate ? '' : ' st-blocked'}`} aria-busy={submitBusy}>
-                {submitBusy ? t('Sending your request…') : t('Generate the report')}{' '}
-                <span className="st-cost">{t('{0} credit', number(1))}</span>
+              <button type="submit" className="btn btn-st st-new__submit" disabled={!canGenerate || generationBusy}
+                      aria-describedby={`st-generation-feedback${canGenerate ? '' : ' st-blocked'}`} aria-busy={generationBusy}>
+                {generationBusy ? t('Being generated…') : t('Generate the report')}{' '}
+                {!generationBusy && <span className="st-cost">{t('{0} credit', number(1))}</span>}
               </button>
               <div className="st-generation-feedback">
                 <p className="st-generation-feedback__space" aria-hidden="true">

@@ -20,3 +20,11 @@
 .st-generation-feedback__message--error {
   color: var(--bs-danger-text-emphasis);
 }
+
+/* État asynchrone : bouton natif désactivé, neutre et lisible dans les deux thèmes. */
+.st-new__submit[aria-busy="true"] {
+  --bs-btn-disabled-bg: var(--bs-secondary-bg);
+  --bs-btn-disabled-border-color: var(--st-control-border);
+  --bs-btn-disabled-color: var(--bs-body-color);
+  --bs-btn-disabled-opacity: 1;
+}
