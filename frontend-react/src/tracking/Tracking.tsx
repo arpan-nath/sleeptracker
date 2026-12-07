@@ -158,6 +158,13 @@ export default function Tracking() {
   const [errors, setErrors] = useState<Errors>(noErrors)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState<{ text: string; error: boolean; placement?: 'form' | 'history' } | null>(null)
+  // Une nouvelle confirmation dispose de ses propres cinq secondes ; les erreurs restent visibles.
+  useEffect(() => {
+    if (!status || status.error) return
+    const timer = window.setTimeout(() => setStatus(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [status])
+
   const [preview, setPreview] = useState<Preview>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<SleepEntry | null>(null)
@@ -181,9 +188,9 @@ export default function Tracking() {
   const savingRef = useRef(false)
 
   /** Confirmation annoncée par les lecteurs d'écran : vider puis remplir, pour qu'un même texte soit relu. */
-  const announce = useCallback((key: MessageKey, error = false, placement?: 'form' | 'history') => {
+  const announce = useCallback((key: MessageKey, error = false, placement?: 'form' | 'history', ...args: Array<string | number>) => {
     setStatus(null)
-    window.setTimeout(() => setStatus({ text: i18n.t(key), error, placement }), 50)
+    window.setTimeout(() => setStatus({ text: i18n.t(key, ...args), error, placement }), 50)
   }, [i18n])
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
@@ -490,7 +497,7 @@ export default function Tracking() {
     if (!entry) return
     try {
       await deleteSleepEntry(entry.id)
-      announce('Night deleted.', false, 'history')
+      announce('The night of {0} was deleted.', false, 'history', dayLong(entry.date))
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) announce('This night no longer exists.', false, 'history')
       else {

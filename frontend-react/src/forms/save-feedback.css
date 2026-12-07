@@ -10,7 +10,7 @@
 }
 
 .st-save-feedback--deletion {
-  color: var(--bs-warning-text-emphasis);
+  color: var(--bs-danger-text-emphasis);
   margin-block: 0 0.75rem;
 }
 .st-save-feedback--error {

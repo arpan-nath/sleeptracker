@@ -362,3 +362,10 @@ Les confirmations de suppression des nuits/journées React sont maintenant plac�
 en texte ambre (`--bs-warning-text-emphasis`) et sans bandeau global. Les échecs de suppression restent au même
 endroit mais en rouge (`--bs-danger-text-emphasis`). Zone réservée, textes FR/EN/ES et annonces aria-live conservés ;
 la modale de confirmation préalable reste inchangée. Build/lint réussis, rendu visuel non vérifié dans ce chat.
+
+## Date et disparition des confirmations
+
+Les suppressions indiquent maintenant la date localisée (« La nuit/la journée du … a été supprimée. »), en rouge
+via le token danger adapté aux thèmes. Les confirmations de saisie et suppression disparaissent après cinq secondes ;
+le délai est renouvelé pour chaque nouveau message et nettoyé au démontage. Les erreurs restent visibles.
+Traductions FR/EN/ES ajoutées ; build/lint réussis, rendu et délai en navigateur non vérifiés dans ce chat.
