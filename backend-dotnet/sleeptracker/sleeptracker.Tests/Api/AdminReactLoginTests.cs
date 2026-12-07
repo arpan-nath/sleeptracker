@@ -35,6 +35,41 @@ public sealed class AdminReactLoginTests(ApiFactory factory) : IClassFixture<Api
             }));
     }
 
+    [Fact]
+    public async Task Connexion_OIDC_propose_des_sorties_publiques_React()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var authorize = await client.GetAsync(AuthorizeUrl());
+        var loginUrl = authorize.Headers.Location!.ToString();
+        var html = await client.GetStringAsync(loginUrl);
+        Assert.Contains("href=\"/app/home\"", html);
+        Assert.Contains("href=\"/app/articles\"", html);
+        Assert.Contains("href=\"/app/equipment\"", html);
+        Assert.Contains("href=\"/app/privacy\"", html);
+        Assert.DoesNotContain("href=\"/Articles\"", html);
+        Assert.DoesNotContain("href=\"/Equipment\"", html);
+        Assert.Contains("/Identity/Account/Register?returnUrl=", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/Identity/Account/ForgotPassword?returnUrl=", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("Login")]
+    [InlineData("Register")]
+    [InlineData("ForgotPassword")]
+    public async Task Pages_partagees_conservent_les_liens_de_chaque_interface(string page)
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var path = "/Identity/Account/" + page;
+        var react = await client.GetStringAsync(path + "?returnUrl=%2Fapp%2Fhome");
+        Assert.Contains("href=\"/app/articles\"", react);
+        Assert.Contains("href=\"/app/equipment\"", react);
+        var razor = await client.GetStringAsync(path);
+        Assert.Contains("href=\"/Articles\"", razor);
+        Assert.Contains("href=\"/Equipment\"", razor);
+        var external = await client.GetStringAsync(path + "?returnUrl=https%3A%2F%2Fevil.example%2Fapp%2Fhome");
+        Assert.DoesNotContain("href=\"/app/articles\"", external);
+    }
+
     [Theory]
     [InlineData("SuperAdmin")]
     [InlineData("AdminArticle")]

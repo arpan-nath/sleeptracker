@@ -64,7 +64,8 @@ public class ForgotPasswordModel(
             logger.LogWarning("PasswordReset:PublicBaseUrl n'est pas configurée : aucun lien de réinitialisation envoyé.");
         }
 
-        return RedirectToPage("./ForgotPasswordConfirmation");
+        var react = await sleeptracker.Services.Navigation.IdentityNavigation.IsReactAsync(HttpContext);
+        return RedirectToPage("./ForgotPasswordConfirmation", new { returnUrl = react ? Request.Query["ReturnUrl"].ToString() : null });
     }
 
     /// <summary>Adresse configurée ; en développement seulement, celle de la requête.</summary>

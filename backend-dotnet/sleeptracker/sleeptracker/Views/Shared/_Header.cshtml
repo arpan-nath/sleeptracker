@@ -1,9 +1,15 @@
 @* Views/Shared/_Header.cshtml — en-tête global SleepTrack (d'après documentation/templates/header/) *@
 @using System.Globalization
 @using Microsoft.Extensions.Localization
+@using sleeptracker.Services.Navigation
 @inject IStringLocalizer<sleeptracker.SharedResource> L
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
+    var react = await IdentityNavigation.IsReactAsync(Context);
+    string ClientPath(string path) => Url.Content("~" + IdentityNavigation.Path(path, react));
+    var authReturn = react ? Context.Request.Query["ReturnUrl"].ToString() : null;
+    if (react && string.IsNullOrEmpty(authReturn)) authReturn = "/app/home";
+    string AuthPath(string page) => Url.Page("/Account/" + page, new { area = "Identity", returnUrl = authReturn })!;
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdmin = sleeptracker.Services.AdminAccess.IsAdminSpace(Context);
 
@@ -27,6 +33,7 @@
         navLinks.Add(("Admin", "/Admin", L["Admin"]));
     }
     navLinks.RemoveAll(l => !Routes.Exists(l.Controller));
+    navLinks = navLinks.Select(l => (l.Controller, IdentityNavigation.Path(l.Path, react), l.Label)).ToList();
 
     // Lien actif : le chemin le plus long qui correspond (« /Tracking/Habits » l'emporte sur « /Tracking »)
     var requestPath = Context.Request.Path;
@@ -79,7 +86,7 @@
     <nav class="navbar navbar-expand-xl" aria-label="@L["Main navigation"]">
         <div class="container-xxl">
 
-            <a class="navbar-brand st-brand" href="@(isAdmin ? Url.Content("~/Admin") : Url.Content("~/"))">
+            <a class="navbar-brand st-brand" href="@(ClientPath(isAdmin ? "/Admin" : "/"))">
                 <span class="st-brand__icon" data-st-logo aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -109,12 +116,12 @@
                             <li><span class="dropdown-header text-truncate">@displayName</span></li>
                             @if (!isAdmin && sleeptracker.Services.AdminAccess.HasUserSpace(User))
                             {
-                                <li><a class="dropdown-item" asp-area="" asp-controller="WriterApplications" asp-action="Index">@L["Become a writer"]</a></li>
+                                <li><a class="dropdown-item" href="@ClientPath("/WriterApplications")">@L["Become a writer"]</a></li>
                                 @if (User.IsInRole("Redacteur"))
                                 {
-                                    <li><a class="dropdown-item" asp-area="" asp-controller="WriterArticles" asp-action="Index">@L["My articles"]</a></li>
+                                    <li><a class="dropdown-item" href="@ClientPath("/Writer/Articles")">@L["My articles"]</a></li>
                                 }
-                                <li><a class="dropdown-item" href="~/Identity/Account/Manage">@L["My profile"]</a></li>
+                                <li><a class="dropdown-item" href="@ClientPath("/Identity/Account/Manage")">@L["My profile"]</a></li>
                             }
                             else
                             {
@@ -122,11 +129,11 @@
                             }
                             @if (sleeptracker.Services.AdminAccess.IsAllowed(User) && sleeptracker.Services.AdminAccess.HasUserSpace(User))
                             {
-                                <li><a class="dropdown-item" href="@(isAdmin ? Url.Content("~/Dashboard") : Url.Content("~/Admin"))">@L[isAdmin ? "Switch to user space" : "Switch to administration"]</a></li>
+                                <li><a class="dropdown-item" href="@(ClientPath(isAdmin ? "/Dashboard" : "/Admin"))">@L[isAdmin ? "Switch to user space" : "Switch to administration"]</a></li>
                             }
                             <li><hr class="dropdown-divider" /></li>
                             <li>
-                                <form method="post" action="~/Identity/Account/Logout?returnUrl=%2F" asp-antiforgery="true">
+                                <form method="post" action="@Url.Page("/Account/Logout", new { area = "Identity", returnUrl = react ? "/app/home" : "/" })" asp-antiforgery="true">
                                     <button type="submit" class="dropdown-item st-dropdown__danger">@L["Log out"]</button>
                                 </form>
                             </li>
@@ -135,8 +142,8 @@
                 }
                 else
                 {
-                    <a class="btn btn-st-ghost d-none d-md-inline-flex" href="~/Identity/Account/Login">@L["Log in"]</a>
-                    <a class="btn btn-st" href="~/Identity/Account/Register">@L["Sign up"]</a>
+                    <a class="btn btn-st-ghost d-none d-md-inline-flex" href="@AuthPath("Login")">@L["Log in"]</a>
+                    <a class="btn btn-st" href="@AuthPath("Register")">@L["Sign up"]</a>
                 }
 
                 <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
@@ -160,7 +167,7 @@
                     {
                         @* < md : le bouton « Connexion » de la barre est masqué faute de place, il passe dans le menu *@
                         <li class="nav-item d-md-none">
-                            <a class="nav-link" href="~/Identity/Account/Login">@L["Log in"]</a>
+                            <a class="nav-link" href="@AuthPath("Login")">@L["Log in"]</a>
                         </li>
                     }
                 </ul>

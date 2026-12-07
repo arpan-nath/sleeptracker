@@ -300,3 +300,11 @@ clair/sombre à 375/1280 px restent à vérifier en direct. Ces tests ne remplac
 
 Prochaine tâche : essais réels Ollama et Stripe, puis revue des points 3 et 4 (recalcul SuperAdmin et liens Identity).
 Les corrections sont en commits locaux, aucun push effectué.
+
+## Navigation depuis les pages Identity partagées
+
+Les liens du header/footer Identity reconnaissent un retour React local ou un contexte OIDC validé pour le client
+React. Logo, articles, matériel et confidentialité restent sous `/app/` ; les pages Razor ordinaires conservent
+leurs liens. Connexion/inscription/mot de passe oublié conservent le contexte de retour. Aucun élargissement du proxy.
+Tests HTTP réels : 44 réussis (AdminReactLoginTests, InterfaceSeparationTests, PasswordReset), avec parcours OIDC,
+liens des trois pages partagées et rejet d’un retour externe pour la sélection de l’interface. Pas de refonte visuelle.

@@ -1,8 +1,11 @@
 @* Views/Shared/_Footer.cshtml — pied de page global SleepTrack (d'après documentation/templates/footer/) *@
 @using Microsoft.Extensions.Localization
+@using sleeptracker.Services.Navigation
 @inject IStringLocalizer<sleeptracker.SharedResource> L
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
 @{
+    var react = await IdentityNavigation.IsReactAsync(Context);
+    string ClientPath(string path) => Url.Content("~" + IdentityNavigation.Path(path, react));
     // Mêmes règles que le header : les pages réservées aux membres n'apparaissent qu'une fois connecté,
     // et un lien n'apparaît que si son contrôleur existe (pas de 404 vers une page pas encore construite).
     var isAdmin = sleeptracker.Services.AdminAccess.IsAdminSpace(Context);
@@ -21,6 +24,7 @@
     }
     if (isAdmin) navLinks.Add(("Admin", "/Admin", L["Admin"]));
     navLinks.RemoveAll(l => !Routes.Exists(l.Controller));
+    navLinks = navLinks.Select(l => (l.Controller, IdentityNavigation.Path(l.Path, react), l.Label)).ToList();
 
     var aboutLinks = new List<(string Action, string Label)>
     {
@@ -37,7 +41,7 @@
         <div class="row gy-5">
 
             <div class="col-12 col-lg-6">
-                <a class="st-brand" href="@(isAdmin ? Url.Content("~/Admin") : Url.Content("~/"))">
+                <a class="st-brand" href="@(ClientPath(isAdmin ? "/Admin" : "/"))">
                     <span class="st-brand__icon" aria-hidden="true">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -100,7 +104,7 @@
                     <ul class="list-unstyled st-footer__links">
                         @foreach (var link in aboutLinks)
                         {
-                            <li><a asp-area="" asp-controller="Home" asp-action="@link.Action">@link.Label</a></li>
+                            <li><a href="@(react && link.Action == "Privacy" ? ClientPath("/Home/Privacy") : Url.Action(link.Action, "Home", new { area = "" }))">@link.Label</a></li>
                         }
                     </ul>
                 </nav>
