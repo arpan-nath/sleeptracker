@@ -17,15 +17,15 @@ export default function AdminWriterApplications() {
   const [term, setTerm] = useState(applied)
   const [previous, setPrevious] = useState(applied)
   if (previous !== applied) { setPrevious(applied); setTerm(applied) }
-  const [result, setResult] = useState<{ query: string; language: string; data?: ApplicationPage; error?: string } | null>(null)
+  const [result, setResult] = useState<{ query: string; data?: ApplicationPage; error?: string } | null>(null)
   const [reload, setReload] = useState(0)
   useEffect(() => {
     let active = true
-    getApplications(search, lang).then(data => { if (active) setResult({ query: search, language: lang, data }) })
-      .catch((e: unknown) => { if (active) setResult({ query: search, language: lang, error: e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.') }) })
+    getApplications(search, lang).then(data => { if (active) setResult({ query: search, data }) })
+      .catch((e: unknown) => { if (active) setResult({ query: search, error: e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.') }) })
     return () => { active = false }
   }, [search, lang, t, reload])
-  const current = result?.query === search && result.language === lang ? result : null
+  const current = result?.query === search ? result : null
   const data = current?.data
   const filtered = !!(applied || params.get('status'))
   const url = (key: string, value: string) => {
