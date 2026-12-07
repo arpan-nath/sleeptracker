@@ -387,3 +387,12 @@ l’enregistrement et rouge pour la suppression conservés. Les erreurs restent 
 masquage immédiat sont retirés pour ne pas couper le fondu. Build/lint réussis ; effet non vérifié en navigateur ici.
 
 Ajustement demandé : fondu partagé ralenti à 400 ms (délai avant disparition toujours 5 secondes), avec délai de secours à 500 ms pour ne pas couper l’animation.
+
+## Compteurs admin filtrés par période
+
+Les trois cartes (comptes inscrits, rapports générés, crédits vendus) sont déplacées après le formulaire de période
+et utilisent `observedMetrics.current` de l’API statistiques, y compris sans comparaison. Aucun calcul métier ajouté
+au client. Dates UTC affichées dans les cartes, indication de période incomplète, chiffres masqués pendant le
+chargement ; les droits de visibilité suivent `access`. Accès rapides inchangés (files actuelles).
+Les totaux globaux de l’API overview restent disponibles, mais ne servent plus à ces cartes React.
+Validation : 11 tests AdminOverviewApiTests réussis, build/lint React réussis. Rendu visuel non vérifié ici.

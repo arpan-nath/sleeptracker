@@ -20,6 +20,25 @@ public sealed class AdminOverviewApiTests(ApiFactory factory) : IClassFixture<Ap
         return json.RootElement.Clone();
     }
 
+    [Theory]
+    [InlineData("None")]
+    [InlineData("Previous")]
+    public async Task Totaux_des_cartes_suivent_la_selection_meme_sans_comparaison(string mode)
+    {
+        var admin = await TestAccounts.CreateAsync(factory, "SuperAdmin");
+        using var api = factory.ClientFor(admin.Id);
+        var response = await api.GetAsync($"/api/admin/statistics?from=2000-01-01&to=2000-01-07&comparisonMode={mode}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await JsonAsync(response);
+        var totals = body.GetProperty("observedMetrics").EnumerateArray().ToArray();
+        foreach (var (label, field) in new[] { ("Registered accounts", "registrations"), ("Completed reports", "reports"), ("Credits sold", "credits") })
+        {
+            var total = Assert.Single(totals, m => m.GetProperty("label").GetString() == label);
+            Assert.Equal(body.GetProperty("points").EnumerateArray().Sum(p => p.GetProperty(field).GetInt64()), total.GetProperty("current").GetInt64());
+        }
+        if (mode == "None") Assert.Equal(JsonValueKind.Null, body.GetProperty("comparison").ValueKind);
+    }
+
     [Fact]
     public async Task Admin_pur_lit_ses_sections_et_l_accueil_mais_pas_l_espace_usager()
     {

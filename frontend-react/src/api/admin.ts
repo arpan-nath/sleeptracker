@@ -77,6 +77,7 @@ export interface AdminStatistics {
   access: { accounts: boolean; reports: boolean; credits: boolean; articles: boolean; hasPeriodStatistics: boolean }
   comparison: { previousFrom: string; previousTo: string; metrics: MetricComparison[] } | null
   comparisonMode: number
+  observedMetrics: MetricComparison[] | null
 }
 
 export interface StatisticsQuery {

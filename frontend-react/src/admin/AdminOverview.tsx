@@ -63,11 +63,7 @@ export default function AdminOverview() {
     { key: 'applications', href: quickLinks.applications, head: 'Pending writer applications', value: q.pendingWriterApplications, meta: t('Review writer applications') },
     { key: 'equipment', href: quickLinks.equipment, head: 'Equipment catalog', value: q.equipmentCount, meta: t('Manage listed products') },
   ] satisfies Array<{ key: string; href: string; head: MessageKey; value: number | null; meta: string }>).filter((item) => item.value != null) : []
-  const metrics: Array<{ key: string; title: MessageKey; value: number | null; text: MessageKey }> = ([
-    { key: 'registrations', title: 'Registered accounts', value: overview.registrations, text: 'Accounts currently stored, including administrators.' },
-    { key: 'reports', title: 'Generated reports', value: overview.generatedReports, text: 'Reports saved in SleepTrack.' },
-    { key: 'credits', title: 'Credits sold', value: overview.soldCredits, text: 'Confirmed purchases, excluding free credits.' },
-  ] satisfies Array<{ key: string; title: MessageKey; value: number | null; text: MessageKey }>).filter((metric) => metric.value != null)
+
 
   return (
     <>
@@ -87,17 +83,6 @@ export default function AdminOverview() {
           </div>
         </section>
       )}
-      <div className="row g-3 st-admin__metrics">
-        {metrics.map((metric) => (
-          <div className="col-12 col-md-4" key={metric.key}>
-            <div className="st-admin__metric">
-              <h2>{t(metric.title)}</h2>
-              <p className="st-admin__number">{count(lang, metric.value)}</p>
-              <p>{t(metric.text)}</p>
-            </div>
-          </div>
-        ))}
-      </div>
       <AdminStatistics />
       {overview.canViewAudit && (
         <section className="st-admin__section-block" aria-labelledby="admin-recent-audit-heading">

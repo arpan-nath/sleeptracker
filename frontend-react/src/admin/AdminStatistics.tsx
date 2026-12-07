@@ -63,6 +63,11 @@ export default function AdminStatistics() {
   if (results?.access.articles) metrics.push({ key: 'articleViews', label: 'Article views', measured: true })
   const selected = metrics.find(m => m.key === metricKey) ?? metrics[0]
   const value = (point: StatisticsPoint, metric: Metric): number | null => metric.measured && !point.activityMeasured ? null : point[metric.key] as number | null
+  // Totaux calculés par le service, disponibles même sans période de référence.
+  const periodCards = (results?.observedMetrics ?? []).filter(metric =>
+    (metric.label === 'Registered accounts' && results?.access.accounts)
+    || (metric.label === 'Completed reports' && results?.access.reports)
+    || (metric.label === 'Credits sold' && results?.access.credits))
   const comparison = results?.comparison
   const unequal = results && comparison && Date.parse(results.to) - Date.parse(results.from) !== Date.parse(comparison.previousTo) - Date.parse(comparison.previousFrom)
   const mode = query.comparisonMode ?? 'Previous'
@@ -93,6 +98,18 @@ export default function AdminStatistics() {
       {Object.keys(errors).length === 0 && <><p>{t('The server could not be reached. Check your connection, then try again.')}</p><button className="btn btn-st-ghost" onClick={() => { setLoading(true); setAttempt(n => n + 1) }}>{t('Try again')}</button></>}
     </div>}
     {results && <>
+      <div className="row g-3 st-admin__metrics" aria-label={t('Analyzed period')} aria-busy={loading}>
+        {periodCards.map(metric => (
+          <div className="col-12 col-md-4" key={metric.label}>
+            <div className="st-admin__metric">
+              <h3 className="h6 m-0 fw-semibold">{t((metric.label === 'Completed reports' ? 'Generated reports' : metric.label) as MessageKey)}</h3>
+              <p className="st-admin__number">{count(lang, loading ? null : metric.current)}</p>
+              <p>{t('Analyzed period')}: {shortDate(lang, results.from)} — {shortDate(lang, results.to)} ({t('UTC')})</p>
+              {!loading && !metric.currentComplete && <p className="st-admin__sub">{t('Incomplete period')}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
       <details className="mb-3 st-stats__method"><summary>{t('About these figures')}</summary>
         <p className="st-admin__count">{results.collectionStartedAt ? t('Account activity and article views have been collected since {0} UTC. Earlier periods are unavailable; overlapping periods are partial.', shortDateTime(lang, results.collectionStartedAt)) : t('Account activity and article view collection has not started yet.')}</p>
         <p className="st-admin__count">{t('Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors.')}</p>
