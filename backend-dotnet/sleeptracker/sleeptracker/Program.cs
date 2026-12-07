@@ -61,12 +61,21 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
     var cultureCookie = new CookieRequestCultureProvider();
     foreach (var provider in o.RequestCultureProviders.OfType<CookieRequestCultureProvider>().ToList())
         o.RequestCultureProviders.Remove(provider);
-    o.RequestCultureProviders.Insert(0, new CustomRequestCultureProvider(context =>
-        sleeptracker.Controllers.Api.ApiProblems.IsApiRequest(context.Request)
-        && context.Request.GetTypedHeaders().AcceptLanguage.Any(language => cultures.Any(culture =>
-            string.Equals(language.Value.Value?.Split('-')[0], culture.Name, StringComparison.OrdinalIgnoreCase)))
-            ? Task.FromResult<ProviderCultureResult?>(null)
-            : cultureCookie.DetermineProviderCultureResult(context)));
+    var acceptLanguage = new AcceptLanguageHeaderRequestCultureProvider { Options = o };
+    o.RequestCultureProviders.Insert(0, new CustomRequestCultureProvider(async context =>
+    {
+        if (sleeptracker.Controllers.Api.ApiProblems.IsApiRequest(context.Request)
+            && await acceptLanguage.DetermineProviderCultureResult(context) is { } header)
+        {
+            // Mêmes valeurs que le fournisseur Accept-Language (les premières, par qualité), ramenées à fr, en ou es
+            var supported = header.UICultures
+                .Select(value => cultures.FirstOrDefault(culture =>
+                    string.Equals(value.Value?.Split('-')[0], culture.Name, StringComparison.OrdinalIgnoreCase)))
+                .FirstOrDefault(culture => culture is not null);
+            if (supported is not null) return new ProviderCultureResult(supported.Name);
+        }
+        return await cultureCookie.DetermineProviderCultureResult(context);
+    }));
 });
 // Aucune chaîne de connexion dans le dépôt : chaque développeur met la sienne dans ses user-secrets,
 // lus seulement en environnement Development (voir documentation/setup-base-de-donnees.md).

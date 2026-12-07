@@ -73,6 +73,10 @@ public sealed class AccountSettingsApiTests(ApiFactory factory) : IClassFixture<
     {
         var user = await TestAccounts.CreateAsync(factory, "User");
         using var api = factory.ClientFor(user.Id, "de");
+        // Au-delà des trois premières langues, l'en-tête n'est pas examiné : « en » ne doit pas écarter le cookie
+        api.DefaultRequestHeaders.AcceptLanguage.ParseAdd("it");
+        api.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl");
+        api.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
         api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Des%7Cuic%3Des");
 
         var empty = await api.PutAsJsonAsync("/api/account/password", new { });
