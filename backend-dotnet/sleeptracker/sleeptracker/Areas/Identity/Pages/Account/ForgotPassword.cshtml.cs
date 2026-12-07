@@ -57,12 +57,14 @@ public class ForgotPasswordModel(
         {
             var email = Input.Email;
             var culture = CultureInfo.CurrentUICulture.Name;
-            // Demande faite depuis React : le lien garde le retour vers React. En développement (et tests d'intégration),
-            // il s'ouvre sur l'origine de Vite si elle figure dans IdentityServer:ReactOrigins. Hors développement, React
-            // est servi sur l'adresse publique : PublicBaseUrl reste la seule base, l'en-tête Origin n'est jamais repris.
+            // Demande faite depuis React : le lien garde le retour vers React. Une adresse publique (hors développement,
+            // ou un tunnel en développement) sert aussi React : elle reste la base. En développement (et tests
+            // d'intégration) sans adresse publique ou avec une adresse locale (le backend, qui ne sert pas React), le lien
+            // s'ouvre sur l'origine de Vite si elle figure dans IdentityServer:ReactOrigins.
             var returnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
             var linkBase = baseUrl;
-            if (returnUrl is not null && (environment.IsDevelopment() || environment.IsEnvironment("Testing")))
+            if (returnUrl is not null && (environment.IsDevelopment() || environment.IsEnvironment("Testing"))
+                && !HasPublicAddress())
             {
                 if (identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) is { } reactOrigin)
                     linkBase = reactOrigin;
@@ -81,6 +83,10 @@ public class ForgotPasswordModel(
         var react = await IdentityNavigation.IsReactAsync(HttpContext);
         return RedirectToPage("./ForgotPasswordConfirmation", new { returnUrl = react ? Request.Query["ReturnUrl"].ToString() : null });
     }
+
+    /// <summary>PublicBaseUrl est configurée et vise une autre machine que celle-ci (pas localhost ni 127.0.0.1).</summary>
+    private bool HasPublicAddress() =>
+        PasswordResetOptions.IsValidBaseUrl(options.Value.PublicBaseUrl) && !new Uri(options.Value.PublicBaseUrl!).IsLoopback;
 
     /// <summary>Adresse configurée ; en développement seulement, celle de la requête.</summary>
     private string? PublicBaseUrl() =>

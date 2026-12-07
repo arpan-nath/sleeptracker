@@ -27,6 +27,7 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     private const string Forgot = "/Identity/Account/ForgotPassword";
     private const string Reset = "/Identity/Account/ResetPassword";
     private const string ReactOrigin = "http://localhost:5173";
+    private const string LocalBackend = "http://localhost:5175";
 
     [Fact]
     public async Task Lien_recu_par_courriel_permet_de_choisir_un_nouveau_mot_de_passe()
@@ -56,7 +57,7 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     [Fact]
     public async Task Lien_demande_depuis_React_ramene_a_React_apres_la_connexion()
     {
-        var (app, mail) = App();
+        var (app, mail) = App(publicBaseUrl: LocalBackend);
         var email = await CreateUserAsync(app);
         using var browser = Browser(app);
         const string returnUrl = "%2Fapp%2Freports";
@@ -64,7 +65,7 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
         var requested = await RequestLinkFromAsync(browser, $"?ReturnUrl={returnUrl}", email, ReactOrigin);
         Assert.Equal(HttpStatusCode.Redirect, requested.StatusCode);
 
-        // Le lien s'ouvre sur l'origine qui sert React (autorisée par IdentityServer:ReactOrigins), pas sur PublicBaseUrl
+        // Le lien s'ouvre sur l'origine qui sert React (autorisée par IdentityServer:ReactOrigins), pas sur le backend local
         var body = (await mail.NextAsync()).TextBody;
         var link = ResetLink().Match(body);
         Assert.StartsWith($"{ReactOrigin}{Reset}?code=", link.Value);
@@ -87,25 +88,41 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
-    public async Task Lien_demande_depuis_React_avec_une_origine_non_autorisee_part_de_PublicBaseUrl_sans_retour()
+    public async Task Lien_demande_depuis_React_avec_une_origine_non_autorisee_part_du_backend_sans_retour()
     {
-        var (app, mail) = App();
+        var (app, mail) = App(publicBaseUrl: LocalBackend);
         var email = await CreateUserAsync(app);
         using var browser = Browser(app);
 
         await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, "https://attaquant.example");
 
-        // PublicBaseUrl ne sert peut-être pas React (en développement, le backend) : pas de retour React promis
+        // Le backend local ne sert pas React : pas de retour React promis
         var body = (await mail.NextAsync()).TextBody;
         Assert.DoesNotContain("attaquant.example", body);
-        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.Contains($"{LocalBackend}{Reset}?code=", body);
         Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Lien_demande_depuis_React_garde_l_adresse_publique_configuree()
+    {
+        var (app, mail) = App();
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, ReactOrigin);
+
+        // Une adresse publique sert aussi React (ex. un autre appareil) : elle reste la base, avec le retour React
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.DoesNotContain(ReactOrigin, body);
+        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.Contains("&returnUrl=%2Fapp%2Freports", body);
     }
 
     [Fact]
     public async Task Retour_React_racine_devient_le_chemin_servi_par_le_client()
     {
-        var (app, mail) = App();
+        var (app, mail) = App(publicBaseUrl: LocalBackend);
         var email = await CreateUserAsync(app);
         using var browser = Browser(app);
 
@@ -226,12 +243,12 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
 
     // ---------- Outils ----------
 
-    private (WebApplicationFactory<Program> App, RecordingEmailSender Mail) App(int maxRequests = 50)
+    private (WebApplicationFactory<Program> App, RecordingEmailSender Mail) App(int maxRequests = 50, string publicBaseUrl = PublicBaseUrl)
     {
         var mail = new RecordingEmailSender();
         var app = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("PasswordReset:PublicBaseUrl", PublicBaseUrl);
+            builder.UseSetting("PasswordReset:PublicBaseUrl", publicBaseUrl);
             builder.UseSetting("PasswordReset:MaxRequestsPerWindow", maxRequests.ToString());
             builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(mail));
         });
