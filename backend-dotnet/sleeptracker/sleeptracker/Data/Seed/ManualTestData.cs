@@ -10,6 +10,27 @@ namespace sleeptracker.Data.Seed;
 public static class ManualTestData
 {
     public const string Password = "SleepTracker123!";
+    private const string ArticleAuthorId = "manual78-003", ArticleSlugPrefix = "demonstration-manuelle-78-",
+        ProductUrlPrefix = "https://example.com/demo-";
+    private const int ArticleCount = 24, ProductCount = 18;
+
+    private static string ArticleSlug(int i) => $"{ArticleSlugPrefix}{i:00}";
+    private static string ArticleCover(int i) => DemoArticles.CoverUrls[i % DemoArticles.CoverUrls.Count];
+    private static string ProductName(int i) => $"Démonstration {i:00} — Accessoire de repos";
+    private static string ProductUrl(int i) => $"{ProductUrlPrefix}{i}";
+
+    // Image d'un produit du jeu selon sa catégorie (Id de ReferenceData) ; null pour une catégorie inconnue
+    private static string? ProductImage(int categoryId) => categoryId switch
+    {
+        1 => DemoEquipment.Image("masque-de-nuit"),                // Accessoire
+        2 => DemoEquipment.Image("oreiller-memoire-de-forme"),     // Literie
+        3 => DemoEquipment.Image("diffuseur-huiles-essentielles"), // Aromathérapie
+        4 => DemoEquipment.Image("rideaux-occultants"),            // Environnement
+        5 => DemoEquipment.Image("reveil-lumineux"),               // Réveil
+        6 => DemoEquipment.Image("tisane-du-soir"),                // Complément
+        _ => null
+    };
+
     public static async Task SeedAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -63,31 +84,31 @@ public static class ManualTestData
                 }
             }
             await db.SaveChangesAsync();
-            var authorId = "manual78-003";
-            if (await db.Users.AnyAsync(u => u.Id == authorId))
+            if (await db.Users.AnyAsync(u => u.Id == ArticleAuthorId))
             {
                 var types = await db.ArticleTypes.Select(t => t.Id).Order().ToArrayAsync();
-                for (var i = 1; i <= 24; i++)
+                for (var i = 1; i <= ArticleCount; i++)
                 {
-                    var slug = $"demonstration-manuelle-78-{i:00}";
+                    var slug = ArticleSlug(i);
                     if (await db.Articles.AnyAsync(a => a.Slug == slug)) continue;
                     var status = (i % 4) switch { 0 => ArticleStatus.Draft, 1 => ArticleStatus.Published, 2 => ArticleStatus.Submitted, _ => ArticleStatus.Rejected };
-                    db.Articles.Add(new() { AuthorUserId = authorId, Slug = slug, Title = $"Démonstration {i:00} — Sommeil et habitudes",
+                    db.Articles.Add(new() { AuthorUserId = ArticleAuthorId, Slug = slug, Title = $"Démonstration {i:00} — Sommeil et habitudes",
                         Summary = "Contenu fictif destiné aux tests de navigation, de recherche et de modération.",
                         Body = "## Article de démonstration\n\nCe contenu fictif permet de tester la mise en page et le parcours éditorial.\n\n- Observer ses habitudes\n- Préparer sa routine\n\nIl ne s’agit pas d’un avis médical.",
-                        TypeId = types[i % types.Length], Status = status, RequiresReview = true,
+                        TypeId = types[i % types.Length], CoverImageUrl = ArticleCover(i), Status = status, RequiresReview = true,
                         SubmissionToken = status == ArticleStatus.Submitted ? Guid.NewGuid().ToString("N") : null,
                         PublishedAt = status == ArticleStatus.Published ? now.AddDays(-i) : null,
                         RejectionReason = status == ArticleStatus.Rejected ? "Démonstration — préciser les sources avant de resoumettre." : null });
                 }
             }
             var categories = await db.EquipmentCategories.Select(c => c.Id).Order().ToArrayAsync();
-            for (var i = 1; i <= 18; i++)
+            for (var i = 1; i <= ProductCount; i++)
             {
-                var name = $"Démonstration {i:00} — Accessoire de repos";
+                var name = ProductName(i);
                 if (await db.Equipment.AnyAsync(e => e.Name == name)) continue;
+                var category = categories[i % categories.Length];
                 db.Equipment.Add(new() { Name = name, Description = "Produit fictif pour tester le catalogue et les actions administratives.",
-                    AffiliateUrl = $"https://example.com/demo-{i}", CategoryId = categories[i % categories.Length],
+                    AffiliateUrl = ProductUrl(i), CategoryId = category, ImageUrl = ProductImage(category),
                     DisplayOrder = 100 + i, AffiliateClickCount = i * 7 });
             }
             await db.SaveChangesAsync();
@@ -95,5 +116,25 @@ public static class ManualTestData
         });
         var scores = scope.ServiceProvider.GetRequiredService<ISleepScoreService>();
         for (var i = 1; i <= 12; i++) await scores.RecalculateAllAsync($"manual78-{i:000}");
+    }
+
+    // Complète l'image manquante (null ou blanche) des produits et articles du jeu manuel, sans écraser celle d'un
+    // admin (#102). Seuls les éléments du jeu sont touchés : produit au nom ET au lien du jeu, article au slug du jeu
+    // écrit par le compte manuel. Préfixe filtré en base (SQL Server et SQLite), le reste en mémoire.
+    public static async Task FillMissingImagesAsync(ApplicationDbContext db)
+    {
+        var products = Enumerable.Range(1, ProductCount).ToDictionary(ProductName, ProductUrl);
+        foreach (var product in await db.Equipment.Where(e => e.AffiliateUrl.StartsWith(ProductUrlPrefix)).ToListAsync())
+            if (products.GetValueOrDefault(product.Name) == product.AffiliateUrl && string.IsNullOrWhiteSpace(product.ImageUrl)
+                && ProductImage(product.CategoryId) is { } image)
+                product.ImageUrl = image;
+
+        var covers = Enumerable.Range(1, ArticleCount).ToDictionary(ArticleSlug, ArticleCover);
+        foreach (var article in await db.Articles
+                     .Where(a => a.AuthorUserId == ArticleAuthorId && a.Slug.StartsWith(ArticleSlugPrefix)).ToListAsync())
+            if (covers.TryGetValue(article.Slug, out var cover) && string.IsNullOrWhiteSpace(article.CoverImageUrl))
+                article.CoverImageUrl = cover;
+
+        await db.SaveChangesAsync();
     }
 }
