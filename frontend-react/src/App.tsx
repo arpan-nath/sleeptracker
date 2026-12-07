@@ -36,6 +36,7 @@ const Reports = lazy(() => import('./reports/Reports'))
 const Credits = lazy(() => import('./credits/Credits'))
 const Profile = lazy(() => import('./profile/Profile'))
 const AccountPassword = lazy(() => import('./profile/AccountPassword'))
+const AccountTwoFactor = lazy(() => import('./profile/AccountTwoFactor'))
 const AccountData = lazy(() => import('./profile/AccountData'))
 const WriterArticles = lazy(() => import('./writer/WriterArticles'))
 const WriterArticleEditor = lazy(() => import('./writer/WriterArticleEditor'))
@@ -75,6 +76,7 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'credits', title: 'My credits', heading: 'My credits' },
   { screen: 'profile', title: 'My profile', heading: 'My profile' },
   { screen: 'accountPassword', title: 'Password', heading: 'My account' },
+  { screen: 'accountTwoFactor', title: 'Two-factor authentication', heading: 'My account' },
   { screen: 'accountData', title: 'My data', heading: 'My account' },
   { screen: 'writerArticles', title: 'My articles', heading: 'My articles' },
   { screen: 'writerArticleNew', title: 'New article', heading: 'New article' },
@@ -115,6 +117,7 @@ function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boo
     case 'credits': return <Credits />
     case 'profile': return <Profile />
     case 'accountPassword': return <AccountPassword />
+    case 'accountTwoFactor': return <AccountTwoFactor />
     case 'accountData': return <AccountData />
     case 'writerApplication': return <WriterApplication />
     case 'writerArticles': return <WriterArticles />
