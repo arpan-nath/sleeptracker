@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { count, decimal2, shortDate, shortDateTime, signed } from './format'
 import StatisticsChart from './StatisticsChart'
+import { statisticsPresets } from './statisticsPresets'
 import { setSummarySelection } from './summarySelection'
 
 type Metric = { key: keyof StatisticsPoint; label: MessageKey; measured?: boolean }
@@ -76,6 +77,19 @@ export default function AdminStatistics() {
     <h2 id="admin-stats-title" className="st-admin__h2">{t('Activity by period')}</h2>
     <p className="st-admin__intro">{t('Dates use UTC. Weeks start on Monday. The first and last periods may be partial.')}</p>
     <form className="row g-3 mb-3" onSubmit={e => e.preventDefault()}>
+      <fieldset className="col-12">
+        <legend className="st-admin__h2">{t('Quick period')}</legend>
+        <div className="d-flex flex-wrap gap-2">
+          {statisticsPresets().map(preset => {
+            const active = (query.from ?? results?.from) === preset.from && (query.to ?? results?.to) === preset.to
+            return <button key={preset.label} type="button" className={`btn ${active ? 'btn-st' : 'btn-st-ghost'}`}
+              aria-pressed={active} onClick={() => {
+                setLoading(true)
+                setQuery(current => ({ ...current, from: preset.from, to: preset.to }))
+              }}>{t(preset.label)}</button>
+          })}
+        </div>
+      </fieldset>
       <div className="col-12"><h3 className="st-admin__h2">{t('Analyzed period')}</h3></div>
       <div className="col-12 col-sm-4">{field('from', 'Start date', results?.from)}</div>
       <div className="col-12 col-sm-4">{field('to', 'End date', results?.to)}</div>

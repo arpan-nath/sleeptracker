@@ -396,3 +396,10 @@ au client. Dates UTC affichées dans les cartes, indication de période incompl�
 chargement ; les droits de visibilité suivent `access`. Accès rapides inchangés (files actuelles).
 Les totaux globaux de l’API overview restent disponibles, mais ne servent plus à ces cartes React.
 Validation : 11 tests AdminOverviewApiTests réussis, build/lint React réussis. Rendu visuel non vérifié ici.
+
+## Périodes rapides admin
+
+Ajout de boutons Aujourd’hui, 7 derniers jours, 30 derniers jours et Cette année au-dessus des dates/cartes.
+Bornes inclusives UTC (les 7/30 jours incluent aujourd’hui), année du 1er janvier à aujourd’hui. Le bouton actif
+suit les dates affichées ; sélection manuelle, regroupement et comparaison conservés. Textes FR/EN/ES.
+Deux tests de dates réussis (passage d’année, UTC et année bissextile), build/lint réussis. Rendu non vérifié ici.
