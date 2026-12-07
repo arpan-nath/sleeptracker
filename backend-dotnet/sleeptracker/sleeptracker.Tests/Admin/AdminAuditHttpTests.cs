@@ -169,10 +169,11 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
 
             // GestionnaireAdministrateur et SuperAdmin voient les deux catégories et peuvent filtrer.
             var managerHtml = await manager.GetStringAsync($"/Admin/Audit?category=AdminManagement&action=AssignAdminRole&search={adminTargetEmail}");
-            Assert.Contains(adminTargetEmail, managerHtml);
+            // Lien de la ligne : le courriel seul ne serait trouvé que dans le champ de recherche
+            Assert.Contains($"/Admin/Users/{adminTargetId}", managerHtml);
 
             var superHtml = await superAdmin.GetStringAsync($"/Admin/Audit?search={adminTargetEmail}");
-            Assert.Contains(adminTargetEmail, superHtml);
+            Assert.Contains($"/Admin/Users/{adminTargetId}", superHtml);
         }
     }
 
