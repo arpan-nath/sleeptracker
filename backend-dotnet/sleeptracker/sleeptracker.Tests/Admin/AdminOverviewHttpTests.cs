@@ -122,7 +122,9 @@ public sealed class AdminOverviewHttpTests(ApiFactory factory) : IClassFixture<A
             // AdminUtilisateur voit le lien vers /Admin/Audit mais JAMAIS l'événement AdminManagement sur /Admin.
             var userAdminHtml = await userAdmin.GetStringAsync("/Admin");
             Assert.Contains("href=\"/Admin/Audit\"", userAdminHtml);
-            Assert.DoesNotContain(secretTargetEmail, userAdminHtml);
+            // Partie locale seulement : le <wbr> après l'arobase rendrait vide une recherche du courriel complet
+            var secretLocalPart = secretTargetEmail.Split('@')[0];
+            Assert.DoesNotContain(secretLocalPart, userAdminHtml);
             Assert.DoesNotContain("href=\"/Admin/Articles\"", userAdminHtml);
             Assert.DoesNotContain("href=\"/Admin/Equipment\"", userAdminHtml);
 
@@ -132,7 +134,7 @@ public sealed class AdminOverviewHttpTests(ApiFactory factory) : IClassFixture<A
             Assert.DoesNotContain("href=\"/Admin/Users\"", articleHtml);
             Assert.DoesNotContain("href=\"/Admin/Equipment\"", articleHtml);
             Assert.DoesNotContain("href=\"/Admin/Audit\"", articleHtml);
-            Assert.DoesNotContain(secretTargetEmail, articleHtml);
+            Assert.DoesNotContain(secretLocalPart, articleHtml);
 
             // AdminMateriel voit le matériel, mais ni les utilisateurs, ni les articles, ni l'audit.
             var equipHtml = await equipmentAdmin.GetStringAsync("/Admin");
@@ -140,7 +142,7 @@ public sealed class AdminOverviewHttpTests(ApiFactory factory) : IClassFixture<A
             Assert.DoesNotContain("href=\"/Admin/Users\"", equipHtml);
             Assert.DoesNotContain("href=\"/Admin/Articles\"", equipHtml);
             Assert.DoesNotContain("href=\"/Admin/Audit\"", equipHtml);
-            Assert.DoesNotContain(secretTargetEmail, equipHtml);
+            Assert.DoesNotContain(secretLocalPart, equipHtml);
         }
     }
 }

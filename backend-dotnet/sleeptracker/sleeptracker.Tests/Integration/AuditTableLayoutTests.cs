@@ -64,18 +64,19 @@ public sealed class AuditTableLayoutTests
     }
 
     [Fact]
-    public void Les_courriels_et_details_ne_se_coupent_qu_en_dernier_recours()
+    public void Les_courriels_et_details_ne_forcent_jamais_la_largeur_d_un_tableau()
     {
         var audit = Css("admin-audit.css");
-        Assert.Matches(@"\.st-audit__link\s*\{[^}]*overflow-wrap:\s*break-word", audit);
-        Assert.Matches(@"\.st-audit__details\s*\{[^}]*overflow-wrap:\s*break-word", audit);
-        // En colonnes, une longue chaîne ne doit pas élargir le tableau : coupure permise, mais jamais sous une largeur plancher
+        // Par défaut (dont l'historique d'une fiche de compte, sans .st-audit__table) : « break-word » ne réduit pas
+        // la largeur minimale d'une colonne, un long courriel y imposait un défilement horizontal
+        Assert.Matches(@"\.st-audit__link\s*\{[^}]*overflow-wrap:\s*anywhere", audit);
+        Assert.Matches(@"\.st-audit__details\s*\{[^}]*overflow-wrap:\s*anywhere", audit);
+        // Tableau d'audit en colonnes : largeur plancher pour ne pas s'écraser lettre par lettre
         var wide = Media(audit, "min-width: 1200px");
+        Assert.Matches(@"\.st-audit__table \.st-audit__link,[^{]*\.st-audit__details\s*\{[^}]*display:\s*inline-block", wide);
         Assert.Matches(@"\.st-audit__table \.st-audit__link\s*\{[^}]*min-width:\s*7rem", wide);
         Assert.Matches(@"\.st-audit__table \.st-audit__details\s*\{[^}]*min-width:\s*6rem", wide);
-        Assert.Matches(@"\.st-audit__table \.st-audit__link,[^{]*\.st-audit__details\s*\{[^}]*display:\s*inline-block;[^}]*overflow-wrap:\s*anywhere", wide);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(audit, "overflow-wrap: anywhere"));
-        // « Système » et « Compte supprimé » héritent de « anywhere » (admin.css) et s'écraseraient lettre par lettre
+        // « Système » et « Compte supprimé » héritent de « anywhere » (admin.css) et s'écraseraient de la même façon
         Assert.Matches(@"\.st-audit__table \.st-admin__sub\s*\{[^}]*overflow-wrap:\s*break-word", wide);
     }
 

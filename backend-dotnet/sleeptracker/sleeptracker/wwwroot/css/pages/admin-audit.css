@@ -7,12 +7,12 @@
     font-weight: 500;
     text-decoration: none;
     text-underline-offset: .2em;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
 }
 .st-audit__link:hover { text-decoration: underline; }
 .st-audit__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; border-radius: .25rem; }
 [data-bs-theme="dark"] .st-audit__link { color: var(--bs-link-color); }
-.st-audit__details { color: var(--st-muted); font-size: .875rem; overflow-wrap: break-word; }
+.st-audit__details { color: var(--st-muted); font-size: .875rem; overflow-wrap: anywhere; }
 /* Laisser les dates et catégories se répartir sans écraser les libellés des actions. */
 .st-audit .st-admin__table time { white-space: normal; }
 .st-audit .st-admin__table .st-chip { white-space: normal; }
@@ -46,9 +46,9 @@
     .st-admin__table.st-audit__table { table-layout: auto; font-size: .875rem; }
     .st-admin__table.st-audit__table th, .st-admin__table.st-audit__table td { padding: .75rem .5rem; vertical-align: top; }
     .st-admin__table.st-audit__table th:first-child, .st-admin__table.st-audit__table td:first-child { padding-inline-start: 1rem; }
-    /* Coupure en dernier recours (après l'arobase d'abord, voir <wbr>) : une longue chaîne n'élargit pas le tableau,
-       et la largeur plancher empêche la colonne de s'écraser lettre par lettre. */
-    .st-audit__table .st-audit__link, .st-audit__table .st-audit__details { display: inline-block; overflow-wrap: anywhere; }
+    /* Les longues chaînes se coupent en dernier recours (après l'arobase d'abord, voir <wbr>) sans élargir le tableau ;
+       la largeur plancher empêche la colonne de s'écraser lettre par lettre. */
+    .st-audit__table .st-audit__link, .st-audit__table .st-audit__details { display: inline-block; }
     .st-audit__table .st-audit__link { min-width: 7rem; }
     .st-audit__table .st-audit__details { min-width: 6rem; }
     .st-audit__table .st-admin__sub { overflow-wrap: break-word; }

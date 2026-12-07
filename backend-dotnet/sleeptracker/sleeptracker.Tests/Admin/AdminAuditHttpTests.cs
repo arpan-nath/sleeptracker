@@ -159,7 +159,9 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
             Assert.Contains("0 événements trouvés", userAdminForbiddenCat);
 
             var userAdminForbiddenNoSearch = await userAdmin.GetStringAsync("/Admin/Audit?category=AdminManagement");
-            Assert.DoesNotContain(adminTargetEmail, userAdminForbiddenNoSearch);
+            // Partie locale et lien : le <wbr> du tableau rendrait vide une recherche du courriel complet
+            Assert.DoesNotContain(adminTargetEmail.Split('@')[0], userAdminForbiddenNoSearch);
+            Assert.DoesNotContain($"/Admin/Users/{adminTargetId}", userAdminForbiddenNoSearch);
 
             var userAdminNoFilter = WebUtility.HtmlDecode(await userAdmin.GetStringAsync($"/Admin/Audit?search={adminTargetEmail}"));
             Assert.DoesNotContain($"/Admin/Users/{adminTargetId}", userAdminNoFilter);
