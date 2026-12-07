@@ -10,17 +10,23 @@ import { shortDateTime } from './format'
 const chip = (category: string) =>
   category === 'UserManagement' ? 'st-chip--ok' : category === 'AdminManagement' ? 'st-chip--pending' : 'st-chip--outline'
 
+// Point de coupure après l'arobase : un courriel se casse à cet endroit plutôt que lettre par lettre
+const breakable = (email: string) => {
+  const at = email.indexOf('@')
+  return at < 0 ? email : <>{email.slice(0, at + 1)}<wbr />{email.slice(at + 1)}</>
+}
+
 // forAccount : historique d'un compte (fiche AdminUsers/Details) — sans la colonne « Compte concerné », qui serait ce compte
 export default function AuditTable({ entries, full = false, returnTo, forAccount = false }: { entries: AuditEntry[]; full?: boolean; returnTo?: string; forAccount?: boolean }) {
   const { t, lang } = useI18n()
   const userDetailsHref = (id: string) => appRoutes.adminUser(id) + (returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '')
   const person = (id: string | null, email: string | null, deletedAccount: boolean, fallback: 'System' | '—') => {
-    if (id && email) return <a className="st-audit__link" href={userDetailsHref(id)} onClick={e => followLink(e, userDetailsHref(id))}>{email}</a>
+    if (id && email) return <a className="st-audit__link" href={userDetailsHref(id)} onClick={e => followLink(e, userDetailsHref(id))}>{breakable(email)}</a>
     if (deletedAccount) return <span className="st-admin__sub">{t('Deleted account')}</span>
     return <span className="st-admin__sub">{fallback === 'System' ? t('System') : '—'}</span>
   }
   return (
-    <table className={forAccount ? "st-admin__table" : "st-admin__table st-audit__table"} role="table">
+    <table className={forAccount ? "st-admin__table st-audit__table st-audit__table--account" : "st-admin__table st-audit__table"} role="table">
       <thead role="rowgroup"><tr role="row">
         <th role="columnheader" scope="col">{t('Date (UTC)')}</th>
         <th role="columnheader" scope="col">{t('Action')}</th>

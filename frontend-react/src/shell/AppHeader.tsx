@@ -78,11 +78,11 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
             </div>
             {publicMode ? (
               <>
-                <a className="btn btn-st-ghost d-none d-md-inline-flex"
+                <a className="btn btn-st-ghost st-header__login"
                    href={'/Identity/Account/Login?ReturnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>
                   {t('Log in')}
                 </a>
-                <a className="btn btn-st" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
+                <a className="btn btn-st d-none d-md-inline-flex" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
               </>
             ) : <UserMenu adminSpace={adminSpace} />}
           </div>
@@ -101,6 +101,12 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                   </li>
                 )
               })}
+              {/* < md : « Inscription » quitte la barre (place à « Connexion ») et reste accessible ici */}
+              {publicMode && (
+                <li className="nav-item d-md-none">
+                  <a className="nav-link" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
