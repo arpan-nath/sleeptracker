@@ -20,9 +20,9 @@ function Notice({ text, className, temporary = true }: Props) {
         return
       }
       // La disparition reste fonctionnelle même si l’animation échoue ou est interrompue.
-      fallback = window.setTimeout(() => setHidden(true), 300)
+      fallback = window.setTimeout(() => setHidden(true), 500)
       try {
-        animation = animate(element.current, { opacity: [1, 0], duration: 220, ease: 'out(2)', onComplete: () => setHidden(true) })
+        animation = animate(element.current, { opacity: [1, 0], duration: 400, ease: 'out(2)', onComplete: () => setHidden(true) })
       } catch { setHidden(true) }
     }, 5000)
     return () => { window.clearTimeout(timer); window.clearTimeout(fallback); animation?.cancel() }

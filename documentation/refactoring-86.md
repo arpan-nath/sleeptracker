@@ -385,3 +385,5 @@ Le mécanisme `TimedNotice` est partagé entre l’admin et les confirmations So
 fondu de 220 ms, sans déplacement, avec disparition sans animation en mode réduction des mouvements. Vert pour
 l’enregistrement et rouge pour la suppression conservés. Les erreurs restent persistantes. Les anciens délais de
 masquage immédiat sont retirés pour ne pas couper le fondu. Build/lint réussis ; effet non vérifié en navigateur ici.
+
+Ajustement demandé : fondu partagé ralenti à 400 ms (délai avant disparition toujours 5 secondes), avec délai de secours à 500 ms pour ne pas couper l’animation.
