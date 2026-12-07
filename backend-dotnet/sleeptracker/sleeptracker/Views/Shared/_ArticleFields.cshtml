@@ -37,9 +37,9 @@
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.CoverImageUrl">@Localizer["Cover image URL (optional)"]</label>
-            <input class="form-control" asp-for="Form.CoverImageUrl" type="url" maxlength="1000" aria-describedby="cover-help cover-error" aria-invalid="@Invalid("CoverImageUrl")" />
+            <input class="form-control" asp-for="Form.CoverImageUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" data-st-image-url="@Localizer["Use an HTTP or HTTPS image URL without credentials, or a path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots."]" maxlength="1000" aria-describedby="cover-help cover-error" aria-invalid="@Invalid("CoverImageUrl")" />
             <span class="st-article-admin__error" id="cover-error" asp-validation-for="Form.CoverImageUrl"></span>
-            <p class="st-article-admin__help" id="cover-help">@Localizer["Use an absolute http:// or https:// image URL."]</p>
+            <p class="st-article-admin__help" id="cover-help">@Localizer["Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/articles/routine-du-soir.webp)."]</p>
         </div>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.TagsText">@Localizer["Tags (optional)"]</label>

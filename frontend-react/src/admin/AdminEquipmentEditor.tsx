@@ -13,14 +13,20 @@ import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/p
 type Field = keyof EquipmentInput
 type Form = Record<Field, string>
 const empty: Form = { name: '', description: '', imageUrl: '', affiliateUrl: '', categoryId: '', displayOrder: '0' }
-const fields: Array<{ key: Field; label: MessageKey; help?: MessageKey; required?: MessageKey; type?: string; max?: number }> = [
+const fields: Array<{ key: Field; label: MessageKey; help?: MessageKey; required?: MessageKey; type?: string; inputMode?: 'url'; max?: number }> = [
   { key: 'name', label: 'Product name', help: 'Up to 200 characters.', required: 'Enter the product name.', max: 200 },
   { key: 'description', label: 'Product description', help: 'Describe the product factually, without health claims or promises of better sleep.', required: 'Describe the product.', type: 'textarea' },
   { key: 'categoryId', label: 'Product category', required: 'Choose a product category.', type: 'select' },
   { key: 'displayOrder', label: 'Display order', help: 'Lower numbers appear first. Products with the same order are sorted by name.', required: 'Enter a whole number for the display order.', type: 'number' },
   { key: 'affiliateUrl', label: 'Affiliate link', help: 'Use a full http:// or https:// merchant URL, without a username or password.', required: 'Enter the merchant link starting with http:// or https://.', type: 'url', max: 1000 },
-  { key: 'imageUrl', label: 'Cover image URL (optional)', help: 'Use an absolute http:// or https:// image URL.', type: 'url', max: 1000 },
+  { key: 'imageUrl', label: 'Cover image URL (optional)', help: 'Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/materiel/masque-de-nuit.webp).', inputMode: 'url', max: 1000 },
 ]
+// Mêmes règles que ImageUrlRules.IsAllowed ; le serveur reste l'autorité.
+const isWebUrl = (value: string) => {
+  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password }
+  catch { return false }
+}
+const isImageUrl = (value: string) => isWebUrl(value) || (!value.includes('..') && /^\/img(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$/.test(value))
 export default function AdminEquipmentEditor({ remove = false }: { remove?: boolean }) {
   usePageStyles(css)
   const { t, lang } = useI18n()
@@ -65,11 +71,10 @@ export default function AdminEquipmentEditor({ remove = false }: { remove?: bool
       for (const f of fields) if (f.required && !input[f.key].trim()) found[f.key] = [t(f.required)]
       const order = Number(input.displayOrder)
       if (!Number.isInteger(order) || order < -2147483648 || order > 2147483647) found.displayOrder = [t('Enter a whole number for the display order.')]
-      for (const key of ['affiliateUrl', 'imageUrl'] as const) {
-        if (!input[key].trim()) continue
-        try { const url = new URL(input[key]); if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error() }
-        catch { found[key] = [t(key === 'affiliateUrl' ? 'Use an HTTP or HTTPS affiliate URL without credentials.' : 'Use an HTTP or HTTPS image URL without credentials.')] }
-      }
+      const affiliate = input.affiliateUrl.trim()
+      if (affiliate && !isWebUrl(affiliate)) found.affiliateUrl = [t('Use an HTTP or HTTPS affiliate URL without credentials.')]
+      const image = input.imageUrl.trim()
+      if (image && !isImageUrl(image)) found.imageUrl = [t('Use an HTTP or HTTPS image URL without credentials, or a path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots.')]
     }
     setErrors(found); setGeneral('')
     if (Object.keys(found).length) return
@@ -95,7 +100,7 @@ export default function AdminEquipmentEditor({ remove = false }: { remove?: bool
         {fields.map(f => {
           const props = { id: `product-${f.key}`, value: input[f.key], onChange: (e: { target: { value: string } }) => setInput(current => ({ ...current, [f.key]: e.target.value })), 'aria-invalid': !!errors[f.key], 'aria-describedby': `product-${f.key}-error${f.help ? ` product-${f.key}-help` : ''}${f.max ? ` ${counterId(`product-${f.key}`)}` : ''}` }
           return <div className="mb-4" key={f.key}><label className="form-label" htmlFor={props.id}>{t(f.label)}</label>
-            {f.type === 'textarea' ? <textarea className="form-control" rows={5} {...props} /> : f.type === 'select' ? <select className="form-select" {...props}><option value="">{t('Select a category')}</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : <input className="form-control" type={f.type ?? 'text'} maxLength={f.max} step={f.type === 'number' ? 1 : undefined} min={f.type === 'number' ? -2147483648 : undefined} max={f.type === 'number' ? 2147483647 : undefined} {...props} />}
+            {f.type === 'textarea' ? <textarea className="form-control" rows={5} {...props} /> : f.type === 'select' ? <select className="form-select" {...props}><option value="">{t('Select a category')}</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : <input className="form-control" type={f.type ?? 'text'} inputMode={f.inputMode} autoComplete={f.inputMode ? 'off' : undefined} spellCheck={f.inputMode ? false : undefined} maxLength={f.max} step={f.type === 'number' ? 1 : undefined} min={f.type === 'number' ? -2147483648 : undefined} max={f.type === 'number' ? 2147483647 : undefined} {...props} />}
             <span id={`product-${f.key}-error`} className="st-equipment-admin__error">{errors[f.key]?.join(' ')}</span>{f.max && <CharacterCount fieldId={props.id} length={input[f.key].length} max={f.max} />}{f.help && <p id={`product-${f.key}-help`} className="st-equipment-admin__help">{t(f.help)}</p>}
           </div>
         })}

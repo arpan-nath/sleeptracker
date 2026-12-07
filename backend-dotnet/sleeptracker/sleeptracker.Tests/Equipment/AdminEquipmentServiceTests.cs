@@ -62,6 +62,86 @@ public sealed class AdminEquipmentServiceTests : IDisposable
         Assert.Equal(4,result.Errors.Count);
         Assert.Equal(EquipmentSaveStatus.InvalidInput,(await admin.SaveAsync(Product with {Name=new string('x',201)})).Status);
     }
+    [Theory]
+    [InlineData("/img/demo/materiel/masque-de-nuit.webp")]
+    [InlineData("/img/produit.png")]
+    [InlineData("/img/a/b/c/Photo_2.v1.JPG")]
+    [InlineData("  /img/demo/materiel/masque-de-nuit.webp  ")]
+    [InlineData("https://example.com/image.jpg?taille=2#haut")]
+    [InlineData("http://example.com/image.jpg")]
+    [InlineData("HTTPS://example.com/image.jpg")]
+    public async Task Image_locale_sous_img_ou_externe_http_acceptee(string url)
+    {
+        var result=await admin.SaveAsync(Product with {ImageUrl=url});
+        Assert.Equal(EquipmentSaveStatus.Saved,result.Status);
+        Assert.Equal(url.Trim(),Assert.Single(await admin.GetListAsync()).ImageUrl);
+    }
+
+    [Theory]
+    [InlineData("/img")]
+    [InlineData("/img/")]
+    [InlineData("/img/demo/")]
+    [InlineData("img/photo.webp")]
+    [InlineData("~/img/photo.webp")]
+    [InlineData("./img/photo.webp")]
+    [InlineData("/IMG/photo.webp")]
+    [InlineData("/images/photo.webp")]
+    [InlineData("/imgs/photo.webp")]
+    [InlineData("/css/site.css")]
+    [InlineData("//example.com/img/photo.webp")]
+    [InlineData("//img/photo.webp")]
+    [InlineData("/img//photo.webp")]
+    [InlineData("/\\example.com/photo.webp")]
+    [InlineData("/img\\photo.webp")]
+    [InlineData("/img/..\\appsettings.json")]
+    [InlineData("\\img\\photo.webp")]
+    [InlineData("/img/../appsettings.json")]
+    [InlineData("/img/demo/../../appsettings.json")]
+    [InlineData("/img/..")]
+    [InlineData("/img/./photo.webp")]
+    [InlineData("/img/.cache")]
+    [InlineData("/img/photo..webp")]
+    [InlineData("/img/%2e%2e/appsettings.json")]
+    [InlineData("/img/%2E%2E%2Fappsettings.json")]
+    [InlineData("/img/.%2e/appsettings.json")]
+    [InlineData("/img/%252e%252e/appsettings.json")]
+    [InlineData("/img/%5c..%5cappsettings.json")]
+    [InlineData("%2Fimg%2Fphoto.webp")]
+    [InlineData("/img/photo.webp?x=/../..")]
+    [InlineData("/img/photo.webp#fragment")]
+    [InlineData("/img/mon image.webp")]
+    [InlineData("/img/photo\n.webp")]
+    [InlineData("/img/\t../appsettings.json")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("javascript:/img/photo.webp")]
+    [InlineData("data:image/png;base64,AAAA")]
+    [InlineData("file:///img/photo.webp")]
+    [InlineData("ftp://example.com/img/photo.webp")]
+    [InlineData("https://user:pass@example.com/photo.webp")]
+    public async Task Image_dangereuse_ou_hors_img_refusee_sans_ecriture(string url)
+    {
+        var result=await admin.SaveAsync(Product with {ImageUrl=url});
+        Assert.Equal(EquipmentSaveStatus.InvalidInput,result.Status);
+        Assert.Equal("ImageUrl",Assert.Single(result.Errors).Field);
+        Assert.Empty(await admin.GetListAsync());
+    }
+
+    [Fact]
+    public async Task Image_locale_limitee_a_1000_caracteres()
+    {
+        var longest="/img/"+new string('a',995);
+        Assert.Equal(EquipmentSaveStatus.Saved,(await admin.SaveAsync(Product with {ImageUrl=longest})).Status);
+        Assert.Equal(EquipmentSaveStatus.InvalidInput,(await admin.SaveAsync(Product with {ImageUrl=longest+"a"})).Status);
+    }
+
+    [Fact]
+    public async Task Lien_marchand_reste_http_seulement()
+    {
+        var result=await admin.SaveAsync(Product with {AffiliateUrl="/img/demo/materiel/masque-de-nuit.webp"});
+        Assert.Equal("AffiliateUrl",Assert.Single(result.Errors).Field);
+        Assert.Empty(await admin.GetListAsync());
+    }
+
     [Fact]
     public async Task Clics_repetes_atomiques_meme_avec_entite_deja_chargee()
     {

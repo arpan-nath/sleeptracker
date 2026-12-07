@@ -38,6 +38,15 @@ public sealed class WriterArticleServiceTests : IDisposable
         return (await service.GetMineAsync("writer")).Single().Id;
     }
     [Fact]
+    public async Task Redacteur_enregistre_une_couverture_locale_et_ne_peut_pas_sortir_de_img()
+    {
+        const string cover="/img/demo/articles/routine-du-soir.webp";
+        Assert.Equal(ArticleSaveStatus.Saved,(await service.SaveWriterAsync("writer",Draft with {CoverImageUrl=cover})).Status);
+        var id=(await service.GetMineAsync("writer")).Single().Id;
+        Assert.Equal(ArticleSaveStatus.InvalidInput,(await service.SaveWriterAsync("writer",Draft with {Id=id,CoverImageUrl="/img/../x"})).Status);
+        Assert.Equal(cover,(await service.GetOwnAsync("writer",id))!.CoverImageUrl);
+    }
+    [Fact]
     public async Task Brouillon_soumission_acceptation_et_verrouillage()
     {
         var id=await Create();

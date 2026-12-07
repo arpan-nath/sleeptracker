@@ -118,4 +118,31 @@ public sealed class WriterArticlesHttpTests(ApiFactory factory) : IClassFixture<
         if (relativePath.EndsWith("admin-articles.css", StringComparison.Ordinal))
             Assert.Matches(@"\.st-article-admin\s+\.st-admin__intro\s*\{[^}]*max-width\s*:", css);
     }
+
+    [Theory]
+    [InlineData("fr","chemin local")]
+    [InlineData("en","local path")]
+    [InlineData("es","ruta local")]
+    public async Task Couverture_locale_conservee_par_le_formulaire_redacteur(string culture,string localPath)
+    {
+        using var client=await Login("Redacteur",culture);
+        const string newUrl="/Writer/Articles/new";
+
+        var page=WebUtility.HtmlDecode(await client.GetStringAsync(newUrl));
+        var input=Regex.Match(page,"<input[^>]*name=\"Form\\.CoverImageUrl\"[^>]*>").Value;
+        Assert.Contains("type=\"text\"",input);
+        Assert.Contains("inputmode=\"url\"",input);
+        Assert.Contains("aria-describedby=\"cover-help cover-error\"",input);
+        var help=Regex.Match(page,"id=\"cover-help\">([^<]*)<").Groups[1].Value;
+        Assert.Contains("https://",help);Assert.Contains("/img/demo/articles/",help);Assert.Contains(localPath,help);
+
+        var slug="couverture-"+Guid.NewGuid().ToString("N");var form=Form(slug);
+        form["Form.CoverImageUrl"]="//example.com/a.webp";
+        Assert.Equal(HttpStatusCode.BadRequest,(await Post(client,newUrl,newUrl,form)).StatusCode);
+        form["Form.CoverImageUrl"]="/img/demo/articles/routine-du-soir.webp";
+        Assert.Equal(HttpStatusCode.Redirect,(await Post(client,newUrl,newUrl,form)).StatusCode);
+        int id;using(var db=factory.NewDb()) id=(await db.Articles.SingleAsync(a=>a.Slug==slug)).Id;
+        Assert.Equal(HttpStatusCode.Redirect,(await Post(client,newUrl,$"/Writer/Articles/{id}/edit",form)).StatusCode);
+        using(var db=factory.NewDb()) Assert.Equal(form["Form.CoverImageUrl"],(await db.Articles.SingleAsync(a=>a.Id==id)).CoverImageUrl);
+    }
 }

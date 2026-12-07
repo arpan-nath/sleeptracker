@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using sleeptracker.Data.Seed;
 using sleeptracker.Models;
 using sleeptracker.Tests.Api;
 
@@ -127,5 +128,59 @@ public sealed class AdminEquipmentHttpTests(ApiFactory factory) : IClassFixture<
         Assert.Contains(message,html);Assert.Contains("Conserver ma saisie",html);Assert.Contains("aria-invalid=\"true\"",html);
         form["Form.DisplayOrder"]="pas un nombre";
         Assert.Equal(HttpStatusCode.BadRequest,(await Post(client,"/Admin/Equipment/new",form)).StatusCode);
+    }
+    private static string Input(string html,string name) => Regex.Match(html,$"<input[^>]*name=\"{Regex.Escape(name)}\"[^>]*>").Value;
+    private static string Value(string html,string name) => WebUtility.HtmlDecode(Regex.Match(Input(html,name),"value=\"([^\"]*)\"").Groups[1].Value);
+
+    [Fact]
+    public async Task Produit_de_demo_enregistre_par_le_formulaire_sans_changer_son_image()
+    {
+        using(var db=factory.NewDb()) await DemoEquipment.SeedAsync(db);
+        Models.Equipment product;
+        using(var db=factory.NewDb()) product=await db.Equipment.FirstAsync(e=>e.ImageUrl!.StartsWith("/img/demo/"));
+        using var client=await Login("AdminMateriel");
+        var page=await client.GetStringAsync($"/Admin/Equipment/{product.Id}/edit");
+        var form=new Dictionary<string,string>
+        {
+            ["Form.Name"]=product.Name, ["Form.Description"]=product.Description, ["Form.CategoryId"]=product.CategoryId.ToString(),
+            ["Form.AffiliateUrl"]=Value(page,"Form.AffiliateUrl"), ["Form.DisplayOrder"]=Value(page,"Form.DisplayOrder"),
+            ["Form.ImageUrl"]=Value(page,"Form.ImageUrl")
+        };
+        Assert.Equal(product.ImageUrl,form["Form.ImageUrl"]);
+
+        Assert.Equal(HttpStatusCode.Redirect,(await Post(client,$"/Admin/Equipment/{product.Id}/edit",form)).StatusCode);
+
+        using(var db=factory.NewDb()) Assert.Equal(product.ImageUrl,(await db.Equipment.SingleAsync(e=>e.Id==product.Id)).ImageUrl);
+        using var visitor=factory.ClientFor(null);
+        Assert.Contains($"src=\"{product.ImageUrl}\"",await visitor.GetStringAsync("/Equipment"));
+    }
+
+    [Theory]
+    [InlineData("fr","chemin local")]
+    [InlineData("en","local path")]
+    [InlineData("es","ruta local")]
+    public async Task Champ_image_accessible_et_chemin_dangereux_refuse(string culture,string localPath)
+    {
+        using var client=await Login("AdminMateriel",culture);
+        var page=WebUtility.HtmlDecode(await client.GetStringAsync("/Admin/Equipment/new"));
+        var input=Input(page,"Form.ImageUrl");
+        Assert.Contains("type=\"text\"",input);
+        Assert.Contains("inputmode=\"url\"",input);
+        Assert.Contains("aria-describedby=\"ImageUrl-help ImageUrl-error\"",input);
+        Assert.Contains("data-st-image-url=",input);
+        var help=Regex.Match(page,"id=\"ImageUrl-help\">([^<]*)<").Groups[1].Value;
+        Assert.Contains("https://",help);Assert.Contains("/img/",help);Assert.Contains(localPath,help);
+        // Le lien marchand garde son champ réservé aux adresses http(s)
+        Assert.Contains("type=\"url\"",Input(page,"Form.AffiliateUrl"));
+
+        var form=Form("Refus-"+Guid.NewGuid().ToString("N"));form["Form.ImageUrl"]="/img/../appsettings.json";
+        var response=await Post(client,"/Admin/Equipment/new",form);
+
+        Assert.Equal(HttpStatusCode.BadRequest,response.StatusCode);
+        var html=WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+        Assert.Contains("aria-invalid=\"true\"",Input(html,"Form.ImageUrl"));
+        Assert.Contains(localPath,Regex.Match(html,"id=\"ImageUrl-error\"[^>]*>([^<]*)<").Groups[1].Value);
+        using var db=factory.NewDb();
+        Assert.False(await db.Equipment.AnyAsync(e=>e.Name==form["Form.Name"]));
     }
 }

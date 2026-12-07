@@ -205,9 +205,9 @@ export default function WriterArticleEditor({ admin = false }: { admin?: boolean
             </div>
             <div className="mb-4">
               <label className="form-label" htmlFor={fieldId('coverImageUrl')}>{t('Cover image URL (optional)')}</label>
-              <input className="form-control" type="url" maxLength={1000} value={input.coverImageUrl} onChange={(e) => set('coverImageUrl', e.target.value)} {...a11y('coverImageUrl', true)} />
+              <input className="form-control" type="text" inputMode="url" autoComplete="off" spellCheck={false} maxLength={1000} value={input.coverImageUrl} onChange={(e) => set('coverImageUrl', e.target.value)} {...a11y('coverImageUrl', true)} />
               {error('coverImageUrl')}{count('coverImageUrl')}
-              <p className="st-article-admin__help" id={`${fieldId('coverImageUrl')}-help`}>{t('Use an absolute http:// or https:// image URL.')}</p>
+              <p className="st-article-admin__help" id={`${fieldId('coverImageUrl')}-help`}>{t('Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/articles/routine-du-soir.webp).')}</p>
             </div>
             <div className="mb-4">
               <label className="form-label" htmlFor={fieldId('tagsText')}>{t('Tags (optional)')}</label>
