@@ -56,13 +56,15 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
     o.SupportedCultures = cultures;
     o.SupportedUICultures = cultures;
     // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language, sauf sur /api quand
-    // le client envoie sa langue : React n'y joint le cookie de l'app qu'au changement de mot de passe (issue #91), et ses
-    // messages doivent rester dans la langue du client.
+    // le client demande une langue de l'app : React n'y joint le cookie qu'au changement de mot de passe (issue #91), et ses
+    // messages doivent rester dans la langue du client. Une langue non prise en charge laisse le cookie s'appliquer.
     var cultureCookie = new CookieRequestCultureProvider();
     foreach (var provider in o.RequestCultureProviders.OfType<CookieRequestCultureProvider>().ToList())
         o.RequestCultureProviders.Remove(provider);
     o.RequestCultureProviders.Insert(0, new CustomRequestCultureProvider(context =>
-        sleeptracker.Controllers.Api.ApiProblems.IsApiRequest(context.Request) && context.Request.Headers.AcceptLanguage.Count > 0
+        sleeptracker.Controllers.Api.ApiProblems.IsApiRequest(context.Request)
+        && context.Request.GetTypedHeaders().AcceptLanguage.Any(language => cultures.Any(culture =>
+            string.Equals(language.Value.Value?.Split('-')[0], culture.Name, StringComparison.OrdinalIgnoreCase)))
             ? Task.FromResult<ProviderCultureResult?>(null)
             : cultureCookie.DetermineProviderCultureResult(context)));
 });

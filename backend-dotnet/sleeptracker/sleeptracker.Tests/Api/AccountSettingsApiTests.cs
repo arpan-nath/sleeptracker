@@ -69,6 +69,19 @@ public sealed class AccountSettingsApiTests(ApiFactory factory) : IClassFixture<
     }
 
     [Fact]
+    public async Task Langue_non_prise_en_charge_garde_le_cookie_de_langue()
+    {
+        var user = await TestAccounts.CreateAsync(factory, "User");
+        using var api = factory.ClientFor(user.Id, "de");
+        api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Des%7Cuic%3Des");
+
+        var empty = await api.PutAsJsonAsync("/api/account/password", new { });
+
+        Assert.Equal("Introduzca su contraseña actual.",
+            (await ProblemAsync(empty)).GetProperty("errors").GetProperty("currentPassword")[0].GetString());
+    }
+
+    [Fact]
     public async Task Mot_de_passe_refuse_avec_les_erreurs_par_champ()
     {
         var user = await TestAccounts.CreateAsync(factory, "User");
