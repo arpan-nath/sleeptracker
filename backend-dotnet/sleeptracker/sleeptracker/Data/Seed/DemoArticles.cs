@@ -11,23 +11,27 @@ public static class DemoArticles
     // Id des types créés par ReferenceData (HasData)
     private const int Conseil = 1, Temoignage = 2, Science = 3;
 
-    // Couvertures locales (wwwroot/img/demo/articles/, sources et licences dans SOURCES.md), par slug d'article
-    private static readonly Dictionary<string, string> Covers = new()
-    {
-        ["heure-de-coucher-reguliere"] = "/img/demo/articles/heure-de-coucher-reguliere.webp",
-        ["ecrans-avant-de-dormir"] = "/img/demo/articles/ecrans-avant-de-dormir.webp",
-        ["routine-du-soir"] = "/img/demo/articles/routine-du-soir.webp"
-    };
+    // Couvertures locales (wwwroot/img/demo/articles/, sources et licences dans SOURCES.md) : une par article, brouillon
+    // compris, au nom du slug. L'ordre sert aussi à la rotation des couvertures du jeu manuel (ManualTestData).
+    private static readonly string[] CoverSlugs =
+    [
+        "heure-de-coucher-reguliere", "ecrans-avant-de-dormir", "routine-du-soir",
+        "cafeine-et-sommeil", "chambre-propice-au-sommeil", "brouillon-sieste"
+    ];
+    private static readonly Dictionary<string, string> Covers = CoverSlugs.ToDictionary(slug => slug, slug => $"/img/demo/articles/{slug}.webp");
+    internal static IReadOnlyList<string> CoverUrls { get; } = CoverSlugs.Select(slug => Covers[slug]).ToArray();
 
     public static async Task SeedAsync(ApplicationDbContext context, string authorUserId)
     {
         if (await context.Articles.AnyAsync())
         {
-            // Déjà semé : rien n'est recréé ni dupliqué, seule la couverture des articles de démonstration est remise à jour.
-            // Slug ET compte de démonstration : un article écrit par quelqu'un d'autre sous le même slug garde son image.
+            // Déjà semé : rien n'est recréé ni dupliqué ; un article de démonstration sans couverture (null ou blanche)
+            // reçoit la sienne, une couverture choisie par un admin est gardée. Slug ET compte de démonstration : un
+            // article écrit par quelqu'un d'autre sous le même slug n'est pas touché. Couverture vide testée en mémoire.
             foreach (var existing in await context.Articles
-                         .Where(a => a.AuthorUserId == authorUserId && Covers.Keys.Contains(a.Slug)).ToListAsync())
-                existing.CoverImageUrl = Covers[existing.Slug];
+                         .Where(a => a.AuthorUserId == authorUserId && CoverSlugs.Contains(a.Slug)).ToListAsync())
+                if (string.IsNullOrWhiteSpace(existing.CoverImageUrl))
+                    existing.CoverImageUrl = Covers[existing.Slug];
             await context.SaveChangesAsync();
             return;
         }
