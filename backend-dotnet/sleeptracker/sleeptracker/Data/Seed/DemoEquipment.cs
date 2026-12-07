@@ -1,7 +1,8 @@
 // Data/Seed/DemoEquipment.cs — produits affiliés de démonstration, ajoutés par DatabaseSeeder en développement
 // seulement (jamais par une migration). Liens marchands fictifs (example.com) ; descriptions sans allégation de santé.
 // Images locales (wwwroot/img/demo/materiel/, sources et licences dans SOURCES.md) : la démo fonctionne hors ligne.
-// Idempotent : un produit déjà présent (même lien marchand) n'est pas recréé ; son image est remise à celle définie ici.
+// Idempotent : un produit déjà présent (même lien marchand) n'est pas recréé ; il ne reçoit l'image définie ici que si
+// la sienne est vide (null ou blanche) : une image choisie par un admin n'est jamais écrasée.
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Models;
 
@@ -12,12 +13,15 @@ public static class DemoEquipment
     // Id des catégories créées par ReferenceData (HasData)
     private const int Accessoire = 1, Literie = 2, Aromatherapie = 3, Environnement = 4, Reveil = 5;
 
+    // Chemin d'une image locale de wwwroot/img/demo/materiel/ (aussi utilisé par le jeu manuel)
+    internal static string Image(string name) => $"/img/demo/materiel/{name}.webp";
+
     public static async Task SeedAsync(ApplicationDbContext context)
     {
         Equipment Make(int order, int category, string name, string description, string slug, string image) => new()
         {
             DisplayOrder = order, CategoryId = category, Name = name, Description = description,
-            ImageUrl = $"/img/demo/materiel/{image}.webp",
+            ImageUrl = Image(image),
             AffiliateUrl = $"https://www.example.com/sleeptrack/{slug}"
         };
 
@@ -43,7 +47,7 @@ public static class DemoEquipment
         {
             if (!existing.TryGetValue(item.AffiliateUrl, out var current))
                 context.Equipment.Add(item);
-            else
+            else if (string.IsNullOrWhiteSpace(current.ImageUrl))
                 current.ImageUrl = item.ImageUrl;
         }
 
