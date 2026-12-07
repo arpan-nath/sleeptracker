@@ -58,7 +58,9 @@ Vérification visuelle du panneau Razor sous la navigation, génération réelle
 
 ## Conservation du dernier rapport
 
-Le serveur conserve au plus 200 derniers rapports en mémoire, un par compte et langue, pendant 30 minutes sans prolongation à la lecture. Un redémarrage ou une éviction du cache les efface. Aucun rapport n’est stocké dans localStorage ni dans la base.
+Le serveur conserve au plus 200 derniers rapports en mémoire, un par compte, pendant 30 minutes sans prolongation à la lecture. Un redémarrage ou une éviction du cache les efface. Aucun rapport n’est stocké dans localStorage ni dans la base.
+
+Un changement de langue ne fait pas disparaître le rapport. Les chiffres, la période et l’heure de génération restent ceux de l’original ; seule la prose IA est réécrite dans la nouvelle langue, à partir exactement des mêmes données. Cette version est conservée pour cette langue dans la même entrée, sans prolonger les 30 minutes, et n’ajoute aucune trace au journal. Si l’IA est indisponible, la prose d’origine est affichée et une nouvelle tentative a lieu à la lecture suivante. Une nouvelle génération remplace l’original et efface ses versions traduites.
 
 `GET /Admin/LatestSummary` relit les droits et le statut du compte avant toute restitution, avec `Cache-Control: no-store`. Un changement de rôles invalide l’entrée. Sur la vue d’ensemble, le rapport doit correspondre aux dates et au regroupement sélectionnés ; sur les autres pages, sa période d’origine est affichée. Sa date de génération et un avertissement indiquent que les données peuvent avoir changé. « Actualiser mon rapport » reste une action manuelle, soumise à la limite existante.
 
@@ -72,7 +74,7 @@ Après génération ou restauration, « Agrandir le rapport » ouvre le même co
 
 ## Aperçu et export PDF
 
-« Aperçu PDF » compose un PDF à partir du rapport conservé, sans nouvel appel IA. Le document contient la période, l'heure de génération, les chiffres de référence, les constats et les limites. Ses libellés suivent la langue active du rapport. La pagination et les polices embarquées prennent en charge les accents FR/EN/ES.
+« Aperçu PDF » compose un PDF à partir du rapport conservé, sans nouvelle génération ; seule une version traduite encore absente sollicite l’IA. Le document contient la période, l'heure de génération, les chiffres de référence, les constats et les limites. Ses libellés et sa prose suivent la langue active de l’interface. La pagination et les polices embarquées prennent en charge les accents FR/EN/ES.
 
 `GET /Admin/SummaryPdf` exige la date de génération exacte et revérifie le compte actif et ses rôles avant et après composition. Une version expirée, remplacée ou absente retourne 410. La réponse n'est pas mise en cache HTTP. L'aperçu utilise une URL temporaire du navigateur ; le bouton de téléchargement reprend exactement ces mêmes octets. La fermeture libère cette URL. Un lien permet d'ouvrir l'aperçu dans un nouvel onglet si le lecteur intégré du navigateur n'est pas disponible.
 
