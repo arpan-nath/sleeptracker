@@ -52,6 +52,23 @@ public sealed class AdminReactLoginTests(ApiFactory factory) : IClassFixture<Api
         Assert.Contains("/Identity/Account/ForgotPassword?returnUrl=", html, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task Inscription_invalide_conserve_les_sorties_React_depuis_le_champ_cache()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var page = await client.GetStringAsync("/Identity/Account/Register?returnUrl=%2Fapp%2F");
+        var response = await client.PostAsync("/Identity/Account/Register", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["ReturnUrl"] = "/app/", ["__RequestVerificationToken"] = TestAccounts.Token(page)
+        }));
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("href=\"/app/home\"", html);
+        Assert.Contains("href=\"/app/articles\"", html);
+        Assert.Contains("href=\"/app/equipment\"", html);
+        Assert.Contains("action=\"/Identity/Account/Register?returnUrl=%2Fapp%2F\"", html);
+    }
+
     [Theory]
     [InlineData("Login")]
     [InlineData("Register")]

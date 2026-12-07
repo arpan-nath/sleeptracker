@@ -320,3 +320,13 @@ Validation : 52 tests backend réussis (AuthTests, AdminReactLoginTests, Interfa
 retours de déconnexion et les liens publics de sa confirmation ; 7 tests Node réussis (API et démarrage réel du
 module React avec frontières OIDC/React simulées) ; build et lint React réussis. Accès navigateur indisponible :
 parcours visuel non rejoué. Redémarrer le backend pour charger les nouvelles URI de déconnexion et les vues Identity.
+
+## Inscription — contexte après validation et instance locale
+
+Le formulaire d’inscription conserve explicitement `ReturnUrl` dans son action POST ; la navigation Identity sait
+également le lire dans le champ caché d’un formulaire soumis sans query string. Un formulaire invalide garde donc
+les sorties React. Validation : 33 tests réussis (AdminReactLoginTests et CriticalFlowsTests, versions Razor incluses).
+Le backend local 5175 servait encore une ancienne compilation Debug : relancé avec le code courant. Vérification
+HTTP réelle sur 5175 et via Vite 5173 : logo `/app/home`, articles `/app/articles`, matériel `/app/equipment`,
+confidentialité `/app/privacy` et action du formulaire avec retour `/app/`. Aucun compte créé dans la BD locale
+pour ce contrôle (les inscriptions automatisées utilisent la base de test).

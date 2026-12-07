@@ -11,6 +11,9 @@ public static class IdentityNavigation
         if (!context.Request.Path.StartsWithSegments("/Identity")) return false;
         if (context.Items.TryGetValue(typeof(IdentityNavigation), out var cached)) return cached is true;
         var returnUrl = context.Request.Query["ReturnUrl"].ToString();
+        // Les formulaires Identity conservent aussi le retour dans un champ caché (réaffichage après validation).
+        if (string.IsNullOrEmpty(returnUrl) && context.Request.HasFormContentType)
+            returnUrl = (await context.Request.ReadFormAsync(context.RequestAborted))["ReturnUrl"].ToString();
         var interaction = context.RequestServices.GetRequiredService<IIdentityServerInteractionService>();
         // Seuls des chemins locaux React ou un contexte OIDC validé déterminent l'interface.
         var react = returnUrl == "/app" || returnUrl.StartsWith("/app/", StringComparison.OrdinalIgnoreCase);

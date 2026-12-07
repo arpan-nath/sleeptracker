@@ -59,7 +59,7 @@
             </div>
         }
 
-        <form method="post" novalidate data-st-auth-form>
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate data-st-auth-form>
             <input type="hidden" asp-for="ReturnUrl" />
             <h2 class="st-auth__section" id="st-account-title">@Localizer["Your account"]</h2>
 
