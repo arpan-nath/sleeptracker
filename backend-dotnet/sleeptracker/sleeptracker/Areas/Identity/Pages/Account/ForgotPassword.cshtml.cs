@@ -19,6 +19,7 @@ namespace sleeptracker.Areas.Identity.Pages.Account;
 public class ForgotPasswordModel(
     IBackgroundTaskQueue queue,
     IOptions<PasswordResetOptions> options,
+    IOptions<IdentityServerSettings> identityServer,
     IWebHostEnvironment environment,
     ILogger<ForgotPasswordModel> logger) : PageModel
 {
@@ -56,10 +57,14 @@ public class ForgotPasswordModel(
         {
             var email = Input.Email;
             var culture = CultureInfo.CurrentUICulture.Name;
-            // Demande faite depuis React : le lien du courriel garde le retour vers React
+            // Demande faite depuis React : le lien garde le retour vers React et s'ouvre sur l'origine qui sert React
+            // (en développement, Vite), seulement si elle figure dans IdentityServer:ReactOrigins.
             var returnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
+            var linkBase = returnUrl is not null
+                ? identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) ?? baseUrl
+                : baseUrl;
             await queue.EnqueueAsync(PasswordResetOptions.TaskName,
-                (services, ct) => services.GetRequiredService<IPasswordResetMailer>().SendAsync(email, baseUrl, culture, returnUrl, ct),
+                (services, ct) => services.GetRequiredService<IPasswordResetMailer>().SendAsync(email, linkBase, culture, returnUrl, ct),
                 cancellationToken);
         }
         else

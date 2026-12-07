@@ -55,6 +55,26 @@ public sealed class IdentityServerSettings
     /// <summary>Origines qui servent le client React (ex. https://sleeptrack.exemple.com). Développement : Vite.</summary>
     public string[] ReactOrigins { get; set; } = ["http://localhost:5173", "http://127.0.0.1:5173"];
 
+    /// <summary>Origines valides de <see cref="ReactOrigins"/> (http(s), sans chemin, identifiants ni paramètres), sans « / » final.</summary>
+    public string[] ValidReactOrigins() => ReactOrigins
+        .Select(value => Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) ? uri : null)
+        .Where(uri => uri is not null
+                      && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                      && string.IsNullOrEmpty(uri.UserInfo)
+                      && uri.AbsolutePath == "/"
+                      && uri.Query.Length == 0
+                      && uri.Fragment.Length == 0)
+        .Select(uri => uri!.GetLeftPart(UriPartial.Authority))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToArray();
+
+    /// <summary>Origine de la requête (en-tête Origin) si elle figure dans <see cref="ReactOrigins"/> ; sinon null.</summary>
+    public string? MatchReactOrigin(string? requestOrigin) =>
+        Uri.TryCreate(requestOrigin, UriKind.Absolute, out var origin)
+            ? ValidReactOrigins().FirstOrDefault(value =>
+                string.Equals(value, origin.GetLeftPart(UriPartial.Authority), StringComparison.OrdinalIgnoreCase))
+            : null;
+
     /// <summary>Secret du client MCP. Vide : le client MCP n'existe pas (aucun jeton ne peut être demandé pour lui).</summary>
     public string? McpClientSecret { get; set; }
 

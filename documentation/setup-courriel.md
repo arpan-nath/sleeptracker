@@ -67,8 +67,8 @@ Les deux clients utilisent les mêmes envois côté serveur. Avec Mailpit et `Sm
 | Résumé hebdomadaire | `/app/reports`, « Activer pour … » (`POST /api/reports/weekly-summary`) | `/Reports`, même bouton |
 | Mot de passe oublié | Connexion ouverte depuis React, puis « Mot de passe oublié ? » | `/Identity/Account/ForgotPassword` |
 
-- **Mot de passe oublié depuis React** : en développement, laisser `PasswordReset:PublicBaseUrl` vide. Le lien part alors de l'adresse de la requête, celle de Vite (`http://localhost:5173`), qui relaie `/Identity`. Le lien garde le retour React : après le nouveau mot de passe et la connexion, l'usager revient sur son écran React (voir [compte.md](compte.md)).
-- **Résumé hebdomadaire** : la section n'apparaît, dans React comme dans Razor, que si le SMTP **et** `PasswordReset:PublicBaseUrl` sont configurés. Son lien mène à `/Reports` de cette adresse ; avec l'adresse de Vite, ce lien ne s'ouvre pas en développement (Vite ne relaie pas les pages Razor). Le résumé part au démarrage de l'app puis toutes les heures, pour la dernière semaine complète qui a des scores, dans la langue préférée du compte.
+- **Mot de passe oublié depuis React** : le lien s'ouvre sur l'origine de Vite (`http://localhost:5173`, autorisée par défaut dans `IdentityServer:ReactOrigins`), qui relaie `/Identity`, même si `PasswordReset:PublicBaseUrl` vise le backend. Il garde le retour React : après le nouveau mot de passe et la connexion, l'usager revient sur son écran React (voir [compte.md](compte.md)).
+- **Résumé hebdomadaire** : la section n'apparaît, dans React comme dans Razor, que si le SMTP **et** `PasswordReset:PublicBaseUrl` sont configurés. Son lien mène à `/Reports` de cette adresse : en développement, la mettre sur le backend (`http://localhost:5175`), car Vite ne relaie pas les pages Razor. Le résumé part au démarrage de l'app puis toutes les heures, pour la dernière semaine complète qui a des scores, dans la langue préférée du compte.
 
 ## Paramètres
 

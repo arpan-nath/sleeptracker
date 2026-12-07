@@ -26,6 +26,7 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     private const string PublicBaseUrl = "https://sleeptrack.test";
     private const string Forgot = "/Identity/Account/ForgotPassword";
     private const string Reset = "/Identity/Account/ResetPassword";
+    private const string ReactOrigin = "http://localhost:5173";
 
     [Fact]
     public async Task Lien_recu_par_courriel_permet_de_choisir_un_nouveau_mot_de_passe()
@@ -60,12 +61,13 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
         using var browser = Browser(app);
         const string returnUrl = "%2Fapp%2Freports";
 
-        var forgot = $"{Forgot}?ReturnUrl={returnUrl}";
-        var requested = await browser.PostAsync(forgot, Form(await browser.GetStringAsync(forgot), new() { ["Input.Email"] = email }));
+        var requested = await RequestLinkFromAsync(browser, $"?ReturnUrl={returnUrl}", email, ReactOrigin);
         Assert.Equal(HttpStatusCode.Redirect, requested.StatusCode);
 
+        // Le lien s'ouvre sur l'origine qui sert React (autorisée par IdentityServer:ReactOrigins), pas sur PublicBaseUrl
         var body = (await mail.NextAsync()).TextBody;
         var link = ResetLink().Match(body);
+        Assert.StartsWith($"{ReactOrigin}{Reset}?code=", link.Value);
         Assert.Contains($"{link.Value}&returnUrl={returnUrl}", body);
 
         var resetUrl = $"{Reset}?code={CodeOf(link.Value)}&returnUrl={returnUrl}";
@@ -85,16 +87,36 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
-    public async Task Lien_demande_depuis_Razor_ne_reprend_pas_un_retour_hors_de_React()
+    public async Task Lien_demande_depuis_React_avec_une_origine_non_autorisee_part_de_PublicBaseUrl()
     {
         var (app, mail) = App();
         var email = await CreateUserAsync(app);
         using var browser = Browser(app);
 
-        var forgot = $"{Forgot}?ReturnUrl=%2FReports";
-        await browser.PostAsync(forgot, Form(await browser.GetStringAsync(forgot), new() { ["Input.Email"] = email }));
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, "https://attaquant.example");
 
-        Assert.DoesNotContain("returnUrl", (await mail.NextAsync()).TextBody, StringComparison.OrdinalIgnoreCase);
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.DoesNotContain("attaquant.example", body);
+        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+    }
+
+    [Theory]
+    [InlineData("%2FReports")]
+    [InlineData("%2Fapp%2F..%2FReports")]
+    [InlineData("%2Fapp%2F%252e%252e%2FReports")]
+    [InlineData("%2Fapp%2F..%5CReports")]
+    public async Task Lien_demande_depuis_Razor_ne_reprend_pas_un_retour_hors_de_React(string returnUrl)
+    {
+        var (app, mail) = App();
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        // Même avec une origine React autorisée, une demande Razor garde PublicBaseUrl et aucun retour
+        await RequestLinkFromAsync(browser, $"?ReturnUrl={returnUrl}", email, ReactOrigin);
+
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -220,6 +242,17 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     {
         var page = await client.GetStringAsync(Forgot);
         return await client.PostAsync(Forgot, Form(page, new() { ["Input.Email"] = email }));
+    }
+
+    private static async Task<HttpResponseMessage> RequestLinkFromAsync(HttpClient client, string query, string email, string origin)
+    {
+        var page = await client.GetStringAsync(Forgot + query);
+        using var request = new HttpRequestMessage(HttpMethod.Post, Forgot + query)
+        {
+            Content = Form(page, new() { ["Input.Email"] = email })
+        };
+        request.Headers.Add("Origin", origin);
+        return await client.SendAsync(request);
     }
 
     private static async Task<HttpResponseMessage> ResetAsync(HttpClient client, string code, string email, string password)

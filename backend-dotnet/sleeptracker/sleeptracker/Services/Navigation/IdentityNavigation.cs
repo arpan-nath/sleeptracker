@@ -39,8 +39,14 @@ public static class IdentityNavigation
         return IsReactPath(returnUrl) ? returnUrl : "/app/";
     }
 
-    private static bool IsReactPath(string returnUrl) =>
-        returnUrl == "/app" || returnUrl.StartsWith("/app/", StringComparison.OrdinalIgnoreCase);
+    private static bool IsReactPath(string returnUrl)
+    {
+        var path = returnUrl.Split('?', '#')[0];
+        if (path != "/app" && !path.StartsWith("/app/", StringComparison.OrdinalIgnoreCase)) return false;
+        // Le navigateur résout « . », « .. » (même encodés) et « \ » : /app/../Reports mènerait à /Reports.
+        var decoded = Uri.UnescapeDataString(path);
+        return !decoded.Contains('\\') && decoded.Split('/').All(segment => segment is not ("." or ".."));
+    }
 
     public static string Path(string path, bool react) => !react ? path : path switch
     {
