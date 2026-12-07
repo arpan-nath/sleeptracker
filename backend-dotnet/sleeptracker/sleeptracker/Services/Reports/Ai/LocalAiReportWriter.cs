@@ -15,7 +15,7 @@ public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptio
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         MaxDepth = 16
     };
-    private static readonly string[] AdviceKeys = ["regular-hours", "sleep-time", "bedroom"];
+    private static readonly string[] AdviceKeys = [.. ReportAdvice.Keys];
 
     public bool IsAvailable => true; // Configuré ; une panne réseau est traitée lors de la génération, sans débit.
 
@@ -73,22 +73,11 @@ public sealed class LocalAiReportWriter(HttpClient client, IOptions<LocalAiOptio
                 throw new InvalidOperationException("Contenu IA invalide.");
 
             var result = new ReportRecommendationsDto("ollama:" + settings.Model, narrative.Summary,
-                keys.Select(Advice).ToList());
+                keys.Select(key => ReportAdvice.Localize(localizer, key)).ToList());
             if (!result.IsValid()) throw new InvalidOperationException("Contenu IA invalide.");
             return result;
         });
     }
-
-    private ReportRecommendationDto Advice(string key) => key switch
-    {
-        "regular-hours" => new(localizer["Keep regular hours."],
-            localizer["Aim for consistent bedtimes and wake-up times."]),
-        "sleep-time" => new(localizer["Protect your sleep time."],
-            localizer["Leave enough time in bed to meet your sleep goal."]),
-        "bedroom" => new(localizer["Make your bedroom comfortable."],
-            localizer["Keep your bedroom quiet, dark and comfortable."]),
-        _ => throw new InvalidOperationException("Conseil de rapport inconnu.")
-    };
 
     private sealed record Narrative(string Summary, IReadOnlyList<string> Items);
 

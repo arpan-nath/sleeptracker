@@ -61,7 +61,7 @@ public sealed class ReportLanguageTests : IDisposable
         db.SaveChanges();
         storage = new FileReportStorage(Options.Create(new ReportOptions { StorageDirectory = storageDirectory }), new Host());
         service = new ReportService(db, new UserClock(db, new Clock(), NullLogger<UserClock>.Instance), writer, storage, queue,
-            mail, new Clock(), NullLogger<ReportService>.Instance);
+            mail, Localizer(), new Clock(), NullLogger<ReportService>.Instance);
     }
 
     public void Dispose()

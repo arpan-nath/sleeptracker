@@ -1,6 +1,8 @@
 // Services/Reports/ReportGenerator.cs — génération d'un rapport en arrière-plan (tâche « report-pdf »).
 // 1. Chiffres calculés par l'app (ReportScoresBuilder, et HabitScoreLinks pour les liens habitudes → score) ; 2. texte rédigé par IAiReportWriter à partir de ces chiffres ;
 // 3. PDF ; 4. dans une même transaction : rapport terminé et débit de 1 crédit.
+// Le texte est rédigé dans la langue de la demande, puis dans les deux autres langues (issue #104) : un échec dans
+// ces langues supplémentaires est seulement journalisé, la page reconstitue alors le texte à la lecture.
 // Au moindre échec (IA, réponse invalide, PDF, solde), le rapport en cours est retiré : aucun crédit n'est débité,
 // l'erreur est journalisée avec l'identifiant du rapport et l'utilisateur est prévenu.
 using System.Data;
@@ -64,12 +66,13 @@ public sealed class ReportGenerator(
             var recommendations = await writer.WriteAsync(scores, cancellationToken);
             if (!recommendations.IsValid())
                 throw new InvalidOperationException("Réponse du rédacteur IA invalide (texte vide ou trop long).");
+            var text = await TranslateAsync(reportId, scores, recommendations, cancellationToken);
 
             var created = ReportTime.ToLocal(report.CreatedAt, zone);
             var pdf = renderer.Render(PdfModel(scores, recommendations, created));
             fileName = await storage.SaveAsync(reportId, pdf, cancellationToken);
 
-            if (!await CompleteAsync(reportId, report.UserId, scores, recommendations, fileName, cancellationToken))
+            if (!await CompleteAsync(reportId, report.UserId, scores, text, fileName, cancellationToken))
                 throw new InvalidOperationException("Solde insuffisant ou rapport retiré avant la fin de la génération.");
             logger.LogInformation("Rapport {ReportId} généré : 1 crédit utilisé.", reportId);
             await NotifyAsync(report.UserId, reportId, ready: true);
@@ -138,11 +141,57 @@ public sealed class ReportGenerator(
         };
     }
 
+    /// <summary>
+    /// Texte enregistré : celui de la langue de la demande (culture courante), plus celui des deux autres langues.
+    /// Pour l'IA, chaque langue reprend les conseils choisis dans la langue de la demande (mêmes identifiants), avec
+    /// le résumé rédigé dans cette langue. Un échec ou une réponse invalide n'écarte que la langue concernée.
+    /// </summary>
+    private async Task<StoredReportText> TranslateAsync(int reportId, ReportScoresDto scores,
+        ReportRecommendationsDto recommendations, CancellationToken cancellationToken)
+    {
+        var language = ReportCulture.Current;
+        var translations = new Dictionary<string, StoredReportTranslation>(StringComparer.Ordinal)
+        {
+            [language] = new(recommendations.Summary, recommendations.Items)
+        };
+        var adviceKeys = recommendations.Source == ReportRecommendationsDto.DemoSource
+            ? null
+            : ReportAdvice.Recognize(localizer, recommendations.Items)?.Keys;
+
+        foreach (var other in ReportCulture.Languages.Where(l => l != language))
+        {
+            try
+            {
+                using (ReportCulture.Use(other))
+                {
+                    var written = await writer.WriteAsync(scores, cancellationToken);
+                    var items = adviceKeys is null
+                        ? written.Items
+                        : adviceKeys.Select(key => ReportAdvice.Localize(localizer, key)).ToList();
+                    var translated = new ReportRecommendationsDto(recommendations.Source, written.Summary, items);
+                    if (!translated.IsValid())
+                    {
+                        logger.LogWarning("Rapport {ReportId} : texte invalide en {Language}, langue reconstituée à la lecture.", reportId, other);
+                        continue;
+                    }
+                    translations[other] = new(translated.Summary, translated.Items);
+                }
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Sans le message : il pourrait reprendre la réponse du fournisseur
+                logger.LogWarning("Rapport {ReportId} : texte non rédigé en {Language} ({Error}), langue reconstituée à la lecture.",
+                    reportId, other, ex.GetType().Name);
+            }
+        }
+        return ReportTextResolver.Store(recommendations, language, translations);
+    }
+
     private async Task<bool> CompleteAsync(int reportId, string userId, ReportScoresDto scores,
-        ReportRecommendationsDto recommendations, string fileName, CancellationToken cancellationToken)
+        StoredReportText text, string fileName, CancellationToken cancellationToken)
     {
         var scoresJson = JsonSerializer.Serialize(scores, ReportJson.Options);
-        var recommendationsJson = JsonSerializer.Serialize(recommendations, ReportJson.Options);
+        var recommendationsJson = JsonSerializer.Serialize(text, ReportJson.Options);
         return await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             // Sérialisable, comme le webhook Stripe : le solde de départ ne peut pas changer avant le débit

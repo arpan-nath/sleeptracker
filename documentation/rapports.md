@@ -100,7 +100,14 @@ Ce ticket ne met pas en place un hébergement permanent en production.
 - **Score et contenu** : le modèle rédige le résumé et sélectionne des identifiants de conseils généraux.
   C# contrôle ces identifiants et fournit les textes traduits. Les pistes sur les habitudes sont calculées dans
   SleepTrack. Le résumé reste en texte libre, avec les limites de fidélité que cela implique.
-- **Langue** : FR / EN / ES selon la demande ; le texte stocké n'est pas retraduit lors d'un changement de langue ultérieur.
+- **Langue** (#104) : le texte est rédigé dans la langue de la demande (un échec fait échouer le rapport, sans débit),
+  puis dans les deux autres langues, sans crédit supplémentaire ; un échec dans ces langues est seulement journalisé.
+  Les conseils IA reprennent dans chaque langue les identifiants choisis dans la langue de la demande.
+  `RecommendationsJson` garde `source`, `summary`, `items` et ajoute `language` et `translations` (langue → `summary`, `items`).
+  À la lecture, le texte de la langue courante est servi s'il existe. Sinon (rapports plus anciens, langue manquante) :
+  texte de démonstration recalculé depuis les chiffres ; texte d'origine s'il est déjà dans cette langue ; sinon conseils
+  IA retraduits d'après leurs identifiants et résumé factuel reconstitué depuis les chiffres, signalé comme tel
+  (`summaryFromScores`). Aucun appel à l'IA ni débit lors d'un changement de langue.
 - **Exécution** : la file existante traite les tâches une à une. Une génération lente retarde les autres tâches ;
   le délai est borné et aucune relance automatique n'est ajoutée.
 

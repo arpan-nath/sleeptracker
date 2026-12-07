@@ -1668,6 +1668,9 @@
   <data name="Written by AI from your scores" xml:space="preserve">
     <value>Redactado por la IA a partir de sus puntuaciones</value>
   </data>
+  <data name="Summary written by SleepTrack from your scores: the AI text exists only in the report's original language." xml:space="preserve">
+    <value>Resumen redactado por SleepTrack a partir de sus puntuaciones: el texto de la IA solo existe en el idioma original del informe.</value>
+  </data>
   <data name="SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack." xml:space="preserve">
     <value>SleepTrack ofrece seguimiento e información, nunca un diagnóstico médico. La puntuación la calcula SleepTrack.</value>
   </data>
