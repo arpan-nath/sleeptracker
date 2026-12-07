@@ -75,6 +75,7 @@
 /* Période rapide : trois boutons qui remplissent les deux dates (sélecteur segmenté du tableau de bord) */
 .st-period {
     display: flex; gap: 2px; width: 100%;
+    position: relative; isolation: isolate;
     padding: 4px; border-radius: var(--st-radius-control);
     background: var(--st-soft);
     border: 1px solid var(--st-control-border);
@@ -86,10 +87,26 @@
 }
 .st-period__btn:hover { color: var(--bs-body-color); }
 .st-period__btn[aria-pressed="true"] {
-    background: var(--st-card-bg); color: var(--bs-body-color);
-    box-shadow: var(--st-card-shadow);
+    border-radius: 999px;
+    background: var(--bs-body-color); color: var(--bs-body-bg);
+    box-shadow: none;
 }
+.st-period[data-st-period-pill]::before {
+    content: ""; position: absolute; z-index: 0; inset-block: 4px; left: 0;
+    width: var(--st-period-w); transform: translateX(var(--st-period-x));
+    border-radius: 999px; background: var(--bs-body-color); pointer-events: none;
+}
+.st-period[data-st-period-pill="ready"]::before {
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), width .35s cubic-bezier(.22, 1, .36, 1);
+}
+.st-period[data-st-period-pill] .st-period__btn { position: relative; z-index: 1; transition: color .25s ease-out; }
+.st-period[data-st-period-pill] .st-period__btn[aria-pressed="true"] { background: transparent; }
 .st-period__btn:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .st-period[data-st-period-pill]::before,
+    .st-period[data-st-period-pill] .st-period__btn { transition: none; }
+}
 
 .st-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .st-dates .form-control {

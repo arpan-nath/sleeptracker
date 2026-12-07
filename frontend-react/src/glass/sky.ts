@@ -1,17 +1,17 @@
 // src/glass/sky.ts — moment de la journée du fond photo (essai « verre », option B), selon l'heure de l'appareil.
-// Mêmes fondus que la page d'accueil (wwwroot/js/pages/home.js) : aube 6 h 00 → 6 h 55, nuit 23 h 10 → 0 h 30 ;
-// en plus, l'après-midi 11 h 30 → 12 h 30 (l'accueil n'a pas de moment de jour).
+// Aube 6 h 00 → 6 h 55, comme la page d'accueil (wwwroot/js/pages/home.js) ; après-midi 11 h 30 → 12 h 30 ; nuit
+// 22 h 00 → 22 h 30, au début du crépuscule de l'accueil (22 h), pour que la soirée n'affiche plus la photo de jour.
 import { useEffect, useState } from 'react'
 
 export type Moment = 'night' | 'morning' | 'afternoon'
 
 export const moments: readonly Moment[] = ['night', 'morning', 'afternoon']
 
-// Minutes depuis minuit ; la nuit commence avant minuit et se termine après (24 h 30 = 0 h 30 le lendemain)
+// Minutes depuis minuit
 const fades: ReadonlyArray<{ to: Moment; start: number; end: number }> = [
   { to: 'morning', start: 6 * 60, end: 6 * 60 + 55 },
   { to: 'afternoon', start: 11 * 60 + 30, end: 12 * 60 + 30 },
-  { to: 'night', start: 23 * 60 + 10, end: 24 * 60 + 30 },
+  { to: 'night', start: 22 * 60, end: 22 * 60 + 30 },
 ]
 
 export type Sky = {

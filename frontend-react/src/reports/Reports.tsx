@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import {
   createReport, getReportPdf, getReportStatus, getReports, sendReportEmail, setWeeklySummary,
@@ -79,6 +79,8 @@ export default function Reports() {
   const [weeklyNotice, setWeeklyNotice] = useState<DatedNotice | null>(null)
   const [weeklySubscribedOverride, setWeeklySubscribedOverride] = useState<{ search: string; value: boolean } | null>(null)
   const [completionNotice, setCompletionNotice] = useState<DatedNotice | null>(null)
+  const periodRef = useRef<HTMLDivElement>(null)
+  const maxQuickRange = state.status === 'ready' ? state.data.maxRangeDays : null
 
   const reloadPage = useCallback(() => setReload((value) => value + 1), [])
 
@@ -143,6 +145,32 @@ export default function Reports() {
     const timer = window.setInterval(() => { void check() }, 2500)
     return () => { stopped = true; window.clearInterval(timer); if (reloadTimer !== undefined) window.clearTimeout(reloadTimer) }
   }, [location.search, pendingRequestId, reloadPage, t])
+
+  // La pastille du menu utilise les mesures fractionnaires pour glisser entre les liens.
+  // On reprend le même mouvement pour garder une transition fluide entre les périodes.
+  useLayoutEffect(() => {
+    const group = periodRef.current
+    if (!group) return
+    let frame = 0
+    const place = () => {
+      const active = group.querySelector<HTMLButtonElement>('.st-period__btn[aria-pressed="true"]')
+      if (!active) { group.removeAttribute('data-st-period-pill'); return }
+      const button = active.getBoundingClientRect()
+      const box = group.getBoundingClientRect()
+      group.style.setProperty('--st-period-x', `${button.left - box.left - group.clientLeft + group.scrollLeft}px`)
+      group.style.setProperty('--st-period-w', `${button.width}px`)
+      if (!group.hasAttribute('data-st-period-pill')) {
+        group.setAttribute('data-st-period-pill', '')
+        frame = requestAnimationFrame(() => group.setAttribute('data-st-period-pill', 'ready'))
+      }
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(group)
+    group.querySelectorAll('.st-period__btn').forEach((button) => observer.observe(button))
+    void document.fonts?.ready.then(place)
+    return () => { observer.disconnect(); cancelAnimationFrame(frame) }
+  }, [lang, maxQuickRange, preset])
 
   const pendingCount = state.status === 'ready' ? state.data.page.reports.filter((report) => report.isPending).length : 0
   const onReportUpdated = useCallback((update: { reportId: number; status: 'ready' | 'failed' }) => {
@@ -307,7 +335,7 @@ export default function Reports() {
             <form className="st-new" noValidate onSubmit={submit}>
               <fieldset className="st-presets">
                 <legend className="st-label">{t('Quick period')}</legend>
-                <div className="st-period" role="group" aria-label={t('Quick period')}>
+                <div className="st-period" ref={periodRef} role="group" aria-label={t('Quick period')}>
                   {[7, 30, data!.maxRangeDays].filter((days, index, all) => all.indexOf(days) === index).map((days) => (
                     <button key={days} type="button" className="st-period__btn" aria-pressed={preset === days}
                             onClick={() => {
@@ -344,7 +372,7 @@ export default function Reports() {
               </p>
               <button type="submit" className="btn btn-st st-new__submit" disabled={!canGenerate || generationBusy}
                       aria-describedby={`st-generation-feedback${canGenerate ? '' : ' st-blocked'}`} aria-busy={generationBusy}>
-                {generationBusy ? t('Being generated…') : t('Generate the report')}{' '}
+                {generationBusy ? t('Report in progress…') : t('Generate the report')}{' '}
                 {!generationBusy && <span className="st-cost">{t('{0} credit', number(1))}</span>}
               </button>
               <div className="st-generation-feedback">

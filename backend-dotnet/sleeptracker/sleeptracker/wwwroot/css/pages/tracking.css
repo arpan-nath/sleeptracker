@@ -159,9 +159,9 @@
 .st-rating legend { float: none; width: auto; padding: 0; font-size: 1rem; }
 .st-rating legend span { font-weight: 400; color: var(--st-muted); }
 /* 5 par ligne quand la colonne est étroite (jamais une pastille seule sur sa ligne), 10 quand le formulaire
-   prend toute la largeur. Pas de 10 à partir de 1400 px : la colonne (476 px) est plus étroite que 10 × 44 px + espaces. */
+   prend assez de largeur. Pas de 10 à partir de 1400 px : la colonne (476 px) est plus étroite que 10 × 44 px + espaces. */
 .st-rating__scale { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-@media (min-width: 576px) and (max-width: 991.98px) {
+@media (min-width: 768px) and (max-width: 991.98px) {
     .st-rating__scale { grid-template-columns: repeat(10, 1fr); }
 }
 .st-rating__scale input { position: absolute; opacity: 0; pointer-events: none; }

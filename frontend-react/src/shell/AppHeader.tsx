@@ -1,7 +1,8 @@
-// src/shell/AppHeader.tsx — en-tête du client React (issue #86), même structure et mêmes classes que _Header.cshtml
-// (espace membre) : logo, liens de navigation, langue, thème, menu du compte. Sous 1200 px, les liens passent dans un
-// menu « burger » (et la langue et le thème aussi sous 576 px), ouvert sans Bootstrap JS (classe .show de Bootstrap).
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+// src/shell/AppHeader.tsx — en-tête du client React (issue #86), même structure et mêmes classes que _Header.cshtml :
+// logo, liens de navigation, langue, thème, menu du compte.
+// En-tête en verre dans tous les espaces React : logo, navigation en pilule et actions au-dessus du fond photo.
+// La navigation défile sous le logo aux largeurs réduites (glass/glass.css), y compris dans l'espace admin.
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
 import { appRoutes, followLink, type Screen } from '../router'
@@ -10,7 +11,7 @@ import { adminNavItems, navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
 
 export default function AppHeader({ screen, publicMode = false, adminSpace = false }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const links = adminSpace ? adminNavItems
     : publicMode ? publicNavItems.filter(item => item.key === 'articles' || item.key === 'equipment') : navItems
   // Logo : accueil de l'espace courant, comme _Header.cshtml
@@ -22,36 +23,44 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
     setThemeState(next)
   }
 
-  // Menu burger (< 1200 px) : se ferme au changement d'écran, avec Échap et au clic à l'extérieur de l'en-tête
-  const [menuOpen, setMenuOpen] = useState(false)
-  const header = useRef<HTMLElement>(null)
-  const toggler = useRef<HTMLButtonElement>(null)
-  const navId = useId()
-  // Changement d'écran : le menu se referme (état ajusté pendant le rendu, sans effet en cascade)
-  const [menuScreen, setMenuScreen] = useState(screen)
-  if (menuScreen !== screen) {
-    setMenuScreen(screen)
-    setMenuOpen(false)
-  }
-  useEffect(() => {
-    if (!menuOpen) return
-    const outside = (event: PointerEvent) => {
-      if (!header.current?.contains(event.target as Node)) setMenuOpen(false)
+  // Pastille du lien actif : elle glisse entre les liens et se recalcule si l'écran, la langue ou leur largeur change.
+  const navRef = useRef<HTMLUListElement>(null)
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    let frame = 0
+    const place = () => {
+      const active = nav.querySelector<HTMLElement>('.nav-link.active')
+      if (!active) { nav.removeAttribute('data-st-pill'); return }
+      // Mesures fractionnaires : sur téléphone, les liens s'étirent et offsetWidth arrondirait la pastille
+      const link = active.getBoundingClientRect()
+      const box = nav.getBoundingClientRect()
+      nav.style.setProperty('--st-pill-x', `${link.left - box.left - nav.clientLeft + nav.scrollLeft}px`)
+      nav.style.setProperty('--st-pill-w', `${link.width}px`)
+      // Première position sans glissement ; ensuite seulement, la pastille glisse
+      if (!nav.hasAttribute('data-st-pill')) {
+        nav.setAttribute('data-st-pill', '')
+        frame = requestAnimationFrame(() => nav.setAttribute('data-st-pill', 'ready'))
+      }
+      // Pilule qui défile (téléphone, tablette) : le lien actif reste visible
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2
     }
-    document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
-  }, [menuOpen])
-  const onKeyDown = (event: KeyboardEvent) => {
-    // Le menu du compte gère son propre Échap (il est fermé ici si l'événement lui revient)
-    if (event.key !== 'Escape' || !menuOpen || event.defaultPrevented) return
-    setMenuOpen(false)
-    toggler.current?.focus()
-  }
+    place()
+    // La pilule garde sa taille quand un lien change de largeur (police chargée, langue) : on observe aussi les liens
+    const observer = new ResizeObserver(place)
+    observer.observe(nav)
+    nav.querySelectorAll('.nav-link').forEach((link) => observer.observe(link))
+    void document.fonts?.ready.then(place)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [screen, lang, links.length])
 
   return (
-    <header className="st-header sticky-top" ref={header} onKeyDown={onKeyDown}>
-      <nav className="navbar navbar-expand-xl" aria-label={t('Main navigation')}>
-        <div className="container-xxl">
+    <header className="st-header sticky-top st-header--glass">
+      <nav className="navbar navbar-expand" aria-label={t('Main navigation')}>
+        <div className="container-xxl st-app-header">
           <a className="navbar-brand st-brand" href={home} onClick={(event) => followLink(event, home)}>
             <span className="st-brand__icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
@@ -64,7 +73,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
 
           {/* Actions : à droite sur ordinateur, à côté du logo sur téléphone */}
           <div className="st-header__actions d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
-            <div className="d-none d-sm-flex align-items-center gap-2">
+            <div className="d-flex align-items-center gap-1 gap-sm-2">
               <Preferences selectId="st-lang-select" theme={theme} onToggleTheme={toggleTheme} />
             </div>
             {publicMode ? (
@@ -76,15 +85,10 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                 <a className="btn btn-st" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
               </>
             ) : <UserMenu adminSpace={adminSpace} />}
-            <button ref={toggler} className="navbar-toggler st-icon-btn" type="button"
-                    aria-controls={navId} aria-expanded={menuOpen} aria-label={t('Menu')}
-                    onClick={() => setMenuOpen((open) => !open)}>
-              <span className="navbar-toggler-icon" />
-            </button>
           </div>
 
-          <div className={`collapse navbar-collapse${menuOpen ? ' show' : ''}`} id={navId}>
-            <ul className="navbar-nav mx-auto">
+          <div className="navbar-collapse st-app-header__links">
+            <ul className="navbar-nav mx-auto st-app-header__nav" ref={navRef}>
               {links.map((item) => {
                 const active = !!item.screens?.includes(screen)
                 return (
@@ -98,9 +102,6 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                 )
               })}
             </ul>
-            <div className="st-menu-prefs d-flex d-sm-none align-items-center gap-2">
-              <Preferences selectId="st-lang-select-menu" theme={theme} onToggleTheme={toggleTheme} />
-            </div>
           </div>
         </div>
       </nav>
@@ -108,7 +109,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
   )
 }
 
-/** Langue et thème : dans la barre (≥ 576 px) et dans le menu burger (< 576 px), comme dans _Header.cshtml. */
+/** Langue et thème : visibles dans l'en-tête en verre à toutes les largeurs. */
 function Preferences({ selectId, theme, onToggleTheme }: { selectId: string; theme: Theme; onToggleTheme: () => void }) {
   const { t, lang, setLang } = useI18n()
   return (
