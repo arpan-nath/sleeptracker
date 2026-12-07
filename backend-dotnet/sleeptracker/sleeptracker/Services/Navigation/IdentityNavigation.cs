@@ -64,6 +64,8 @@ public static class IdentityNavigation
         "/WriterApplications" => "/app/writer-application",
         "/Writer/Articles" => "/app/writer/articles",
         "/Identity/Account/Manage" => "/app/profile",
+        "/Identity/Account/Manage/ChangePassword" => "/app/account/password",
+        "/Identity/Account/Manage/PersonalData" => "/app/account/data",
         _ => path
     };
 }
