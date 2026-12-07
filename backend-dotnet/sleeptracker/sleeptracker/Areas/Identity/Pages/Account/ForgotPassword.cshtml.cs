@@ -66,8 +66,10 @@ public class ForgotPasswordModel(
             var linkBase = baseUrl;
             if (returnUrl is not null && identityServer.Value.MatchReactOrigin(baseUrl) is null)
             {
+                // Le jeton ne doit jamais circuler en clair sur le réseau : origine HTTPS, ou HTTP sur la machine locale
                 if ((environment.IsDevelopment() || environment.IsEnvironment("Testing")) && new Uri(baseUrl).IsLoopback
-                    && identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) is { } reactOrigin)
+                    && identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) is { } reactOrigin
+                    && new Uri(reactOrigin) is var origin && (origin.Scheme == Uri.UriSchemeHttps || origin.IsLoopback))
                     linkBase = reactOrigin;
                 else
                     returnUrl = null;

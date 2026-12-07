@@ -136,6 +136,29 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task Origine_React_en_HTTP_sur_le_reseau_ne_remplace_pas_l_adresse_du_lien()
+    {
+        const string lanOrigin = "http://192.168.1.20:5173";
+        var mail = new RecordingEmailSender();
+        var app = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("PasswordReset:PublicBaseUrl", LocalBackend);
+            builder.UseSetting("IdentityServer:ReactOrigins:2", lanOrigin);
+            builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(mail));
+        });
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, lanOrigin);
+
+        // Le jeton circulerait en clair sur le réseau : le lien garde l'adresse locale, sans retour React
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.DoesNotContain(lanOrigin, body);
+        Assert.Contains($"{LocalBackend}{Reset}?code=", body);
+        Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Retour_React_racine_devient_le_chemin_servi_par_le_client()
     {
         var (app, mail) = App(publicBaseUrl: LocalBackend);
