@@ -7,12 +7,12 @@
     font-weight: 500;
     text-decoration: none;
     text-underline-offset: .2em;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 .st-audit__link:hover { text-decoration: underline; }
 .st-audit__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; border-radius: .25rem; }
 [data-bs-theme="dark"] .st-audit__link { color: var(--bs-link-color); }
-.st-audit__details { color: var(--st-muted); font-size: .875rem; overflow-wrap: anywhere; }
+.st-audit__details { color: var(--st-muted); font-size: .875rem; overflow-wrap: break-word; }
 /* Laisser les dates et catégories se répartir sans écraser les libellés des actions. */
 .st-audit .st-admin__table time { white-space: normal; }
 .st-audit .st-admin__table .st-chip { white-space: normal; }
@@ -35,15 +35,13 @@
 .st-admin__table.st-audit__table time,
 .st-admin__table.st-audit__table .st-chip { white-space: normal; }
 .st-admin__table.st-audit__table .st-admin__name { overflow-wrap: normal; }
+/* Dès 768 px : colonnes dimensionnées par leur contenu (jamais de chevauchement) ; sous la largeur minimale, la carte
+   (.st-admin__card, overflow-x: auto) défile horizontalement au lieu d'écraser les pastilles et les courriels. */
 @media (min-width: 768px) {
-    .st-admin__table.st-audit__table { table-layout: fixed; }
-    .st-admin__table.st-audit__table th, .st-admin__table.st-audit__table td { padding: .75rem; }
-    .st-audit__table th:nth-child(1) { width: 14%; }
-    .st-audit__table th:nth-child(2) { width: 16%; }
-    .st-audit__table th:nth-child(3) { width: 14%; }
-    .st-audit__table th:nth-child(4) { width: 13%; }
-    .st-audit__table th:nth-child(5), .st-audit__table th:nth-child(6) { width: 15%; }
-    .st-audit__table th:nth-child(7) { width: 13%; }
+    .st-admin__table.st-audit__table { table-layout: auto; min-width: 62rem; }
+    .st-admin__table.st-audit__table th, .st-admin__table.st-audit__table td { padding: .75rem; vertical-align: top; }
+    .st-audit__table .st-audit__details { display: inline-block; min-width: 8rem; }
+    .st-audit__table .st-admin__name { min-width: 7rem; }
 }
 @media (max-width: 767.98px) {
     .st-admin__table.st-audit__table td:nth-child(n+4) { flex-basis: 100%; }

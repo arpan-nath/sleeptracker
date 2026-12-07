@@ -116,7 +116,8 @@ public sealed class AdminOverviewHttpTests(ApiFactory factory) : IClassFixture<A
             Assert.Equal(System.Net.HttpStatusCode.OK, (await superAdmin.GetAsync("/Admin/Articles?state=Submitted")).StatusCode);
             Assert.Equal(System.Net.HttpStatusCode.OK, (await superAdmin.GetAsync("/Admin/WriterApplications?status=Pending")).StatusCode);
             Assert.Contains("href=\"/Admin/Audit\"", superHtml);
-            Assert.Contains(secretTargetEmail, superHtml);
+            // Le tableau insère un point de coupure <wbr> après l'arobase (lisibilité des courriels)
+            Assert.Contains(secretTargetEmail.Replace("@", "@<wbr>"), superHtml);
 
             // AdminUtilisateur voit le lien vers /Admin/Audit mais JAMAIS l'événement AdminManagement sur /Admin.
             var userAdminHtml = await userAdmin.GetStringAsync("/Admin");

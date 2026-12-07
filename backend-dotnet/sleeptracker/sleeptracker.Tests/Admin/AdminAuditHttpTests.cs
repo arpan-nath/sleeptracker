@@ -253,4 +253,31 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
             Assert.Contains("Actif → Suspendu", sysHtml);
         }
     }
+
+    [Fact]
+    public async Task Les_courriels_du_tableau_Razor_se_coupent_apres_l_arobase()
+    {
+        var (superAdmin, superAdminId, adminEmail) = await Login("SuperAdmin");
+        using (superAdmin)
+        {
+            var (targetId, targetEmail) = await CreateUser("coupure");
+            using (var db = factory.NewDb())
+            {
+                db.AuditLogs.Add(new AuditLog
+                {
+                    PerformedByUserId = superAdminId,
+                    AffectedUserId = targetId,
+                    Action = AuditAction.ChangeUserStatus,
+                    Category = AuditCategory.UserManagement,
+                    Details = "{\"PreviousStatus\":\"Active\",\"Status\":\"Suspended\"}",
+                    CreatedAt = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync();
+            }
+            var html = await superAdmin.GetStringAsync($"/Admin/Audit?search={targetEmail}");
+            var (local, domain) = (targetEmail.Split('@')[0], targetEmail.Split('@')[1]);
+            Assert.Contains($">{local}@<wbr>{domain}</a>", html);
+            Assert.Contains($">{adminEmail.Split('@')[0]}@<wbr>{adminEmail.Split('@')[1]}</a>", html);
+        }
+    }
 }
