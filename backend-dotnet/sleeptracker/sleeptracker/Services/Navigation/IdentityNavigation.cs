@@ -36,7 +36,9 @@ public static class IdentityNavigation
         var returnUrl = context.Request.Query["ReturnUrl"].ToString();
         if (string.IsNullOrEmpty(returnUrl) && context.Request.HasFormContentType)
             returnUrl = (await context.Request.ReadFormAsync(context.RequestAborted))["ReturnUrl"].ToString();
-        return IsReactPath(returnUrl) ? returnUrl : "/app/";
+        if (!IsReactPath(returnUrl)) return "/app/";
+        // Le client est servi sous /app/ : /app seul n'existe pas (404 avec Vite)
+        return returnUrl.Split('?', '#')[0] == "/app" ? "/app/" + returnUrl[4..] : returnUrl;
     }
 
     private static bool IsReactPath(string returnUrl)

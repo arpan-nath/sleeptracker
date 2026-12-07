@@ -61,9 +61,14 @@ public class ForgotPasswordModel(
             // il s'ouvre sur l'origine de Vite si elle figure dans IdentityServer:ReactOrigins. Hors développement, React
             // est servi sur l'adresse publique : PublicBaseUrl reste la seule base, l'en-tête Origin n'est jamais repris.
             var returnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
-            var linkBase = returnUrl is not null && (environment.IsDevelopment() || environment.IsEnvironment("Testing"))
-                ? identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) ?? baseUrl
-                : baseUrl;
+            var linkBase = baseUrl;
+            if (returnUrl is not null && (environment.IsDevelopment() || environment.IsEnvironment("Testing")))
+            {
+                if (identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) is { } reactOrigin)
+                    linkBase = reactOrigin;
+                else
+                    returnUrl = null; // Sans origine React vérifiée, l'adresse du lien ne sert peut-être pas React
+            }
             await queue.EnqueueAsync(PasswordResetOptions.TaskName,
                 (services, ct) => services.GetRequiredService<IPasswordResetMailer>().SendAsync(email, linkBase, culture, returnUrl, ct),
                 cancellationToken);

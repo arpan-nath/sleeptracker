@@ -87,7 +87,7 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
-    public async Task Lien_demande_depuis_React_avec_une_origine_non_autorisee_part_de_PublicBaseUrl()
+    public async Task Lien_demande_depuis_React_avec_une_origine_non_autorisee_part_de_PublicBaseUrl_sans_retour()
     {
         var (app, mail) = App();
         var email = await CreateUserAsync(app);
@@ -95,9 +95,23 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
 
         await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, "https://attaquant.example");
 
+        // PublicBaseUrl ne sert peut-être pas React (en développement, le backend) : pas de retour React promis
         var body = (await mail.NextAsync()).TextBody;
         Assert.DoesNotContain("attaquant.example", body);
         Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Retour_React_racine_devient_le_chemin_servi_par_le_client()
+    {
+        var (app, mail) = App();
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp", email, ReactOrigin);
+
+        Assert.Contains("&returnUrl=%2Fapp%2F", (await mail.NextAsync()).TextBody);
     }
 
     [Theory]
