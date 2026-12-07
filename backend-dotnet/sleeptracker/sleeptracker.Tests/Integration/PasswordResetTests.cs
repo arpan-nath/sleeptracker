@@ -104,7 +104,23 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
-    public async Task Lien_demande_depuis_React_garde_l_adresse_publique_configuree()
+    public async Task Lien_demande_depuis_React_garde_l_adresse_publique_qui_sert_React()
+    {
+        var (app, mail) = App(publicAddressServesReact: true);
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, ReactOrigin);
+
+        // L'adresse publique figure dans IdentityServer:ReactOrigins : elle reste la base, avec le retour React
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.DoesNotContain(ReactOrigin, body);
+        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.Contains("&returnUrl=%2Fapp%2Freports", body);
+    }
+
+    [Fact]
+    public async Task Lien_demande_depuis_React_quitte_une_adresse_publique_qui_ne_sert_pas_React()
     {
         var (app, mail) = App();
         var email = await CreateUserAsync(app);
@@ -112,10 +128,9 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
 
         await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, ReactOrigin);
 
-        // Une adresse publique sert aussi React (ex. un autre appareil) : elle reste la base, avec le retour React
+        // Ex. un tunnel vers le seul backend Razor : le retour /app/… y mènerait à une 404
         var body = (await mail.NextAsync()).TextBody;
-        Assert.DoesNotContain(ReactOrigin, body);
-        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.Contains($"{ReactOrigin}{Reset}?code=", body);
         Assert.Contains("&returnUrl=%2Fapp%2Freports", body);
     }
 
@@ -243,12 +258,15 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
 
     // ---------- Outils ----------
 
-    private (WebApplicationFactory<Program> App, RecordingEmailSender Mail) App(int maxRequests = 50, string publicBaseUrl = PublicBaseUrl)
+    private (WebApplicationFactory<Program> App, RecordingEmailSender Mail) App(
+        int maxRequests = 50, string publicBaseUrl = PublicBaseUrl, bool publicAddressServesReact = false)
     {
         var mail = new RecordingEmailSender();
         var app = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("PasswordReset:PublicBaseUrl", publicBaseUrl);
+            // Comme en déploiement quand l'image sert React : l'adresse publique est une origine React
+            if (publicAddressServesReact) builder.UseSetting("IdentityServer:ReactOrigins:2", publicBaseUrl);
             builder.UseSetting("PasswordReset:MaxRequestsPerWindow", maxRequests.ToString());
             builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(mail));
         });

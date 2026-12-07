@@ -57,19 +57,19 @@ public class ForgotPasswordModel(
         {
             var email = Input.Email;
             var culture = CultureInfo.CurrentUICulture.Name;
-            // Demande faite depuis React : le lien garde le retour vers React. Une adresse publique (hors développement,
-            // ou un tunnel en développement) sert aussi React : elle reste la base. En développement (et tests
-            // d'intégration) sans adresse publique ou avec une adresse locale (le backend, qui ne sert pas React), le lien
-            // s'ouvre sur l'origine de Vite si elle figure dans IdentityServer:ReactOrigins.
+            // Demande faite depuis React : le lien garde le retour vers React, s'il s'ouvre sur une origine qui sert React
+            // (IdentityServer:ReactOrigins). Hors développement, l'adresse publique y figure quand l'app sert React. En
+            // développement (et tests d'intégration), si l'adresse du lien ne sert pas React (ex. le backend local), il
+            // s'ouvre sur l'origine de Vite, seulement si elle est autorisée. Sinon, le lien n'a pas de retour React.
             var returnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
             var linkBase = baseUrl;
-            if (returnUrl is not null && (environment.IsDevelopment() || environment.IsEnvironment("Testing"))
-                && !HasPublicAddress())
+            if (returnUrl is not null && identityServer.Value.MatchReactOrigin(baseUrl) is null)
             {
-                if (identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) is { } reactOrigin)
+                if ((environment.IsDevelopment() || environment.IsEnvironment("Testing"))
+                    && identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) is { } reactOrigin)
                     linkBase = reactOrigin;
                 else
-                    returnUrl = null; // Sans origine React vérifiée, l'adresse du lien ne sert peut-être pas React
+                    returnUrl = null;
             }
             await queue.EnqueueAsync(PasswordResetOptions.TaskName,
                 (services, ct) => services.GetRequiredService<IPasswordResetMailer>().SendAsync(email, linkBase, culture, returnUrl, ct),
@@ -83,10 +83,6 @@ public class ForgotPasswordModel(
         var react = await IdentityNavigation.IsReactAsync(HttpContext);
         return RedirectToPage("./ForgotPasswordConfirmation", new { returnUrl = react ? Request.Query["ReturnUrl"].ToString() : null });
     }
-
-    /// <summary>PublicBaseUrl est configurée et vise une autre machine que celle-ci (pas localhost ni 127.0.0.1).</summary>
-    private bool HasPublicAddress() =>
-        PasswordResetOptions.IsValidBaseUrl(options.Value.PublicBaseUrl) && !new Uri(options.Value.PublicBaseUrl!).IsLoopback;
 
     /// <summary>Adresse configurée ; en développement seulement, celle de la requête.</summary>
     private string? PublicBaseUrl() =>
