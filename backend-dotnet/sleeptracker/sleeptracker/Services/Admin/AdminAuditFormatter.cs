@@ -21,6 +21,12 @@ public static class AdminAuditFormatter
         _ => "unknown"
     };
 
+    // Courriel HTML-encodé avec un point de coupure après l'arobase (évite les coupures lettre par lettre dans le tableau)
+    public static Microsoft.AspNetCore.Html.HtmlString BreakableEmail(string email) =>
+        email.IndexOf('@') is var at && at >= 0
+            ? new(System.Net.WebUtility.HtmlEncode(email[..(at + 1)]) + "<wbr>" + System.Net.WebUtility.HtmlEncode(email[(at + 1)..]))
+            : new(System.Net.WebUtility.HtmlEncode(email));
+
     public static string ActionKey(AuditAction action) => "AuditAction." + action;
     public static string CategoryKey(AuditCategory category) => "AuditCategory." + category;
 
