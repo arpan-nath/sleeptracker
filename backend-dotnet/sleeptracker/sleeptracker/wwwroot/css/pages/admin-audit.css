@@ -80,8 +80,10 @@
     .st-admin__shortcuts .st-admin__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* Recherche sur sa propre ligne, avec une largeur de formulaire plutôt que toute la carte. */
-.st-audit__search {
+/* Recherche sur sa propre ligne, avec une largeur de formulaire plutôt que toute la carte.
+   Spécificité 0,2,0 : l'emporte sur « .st-admin__search { flex: 1 1 16rem } » d'admin.css (0,1,0) quel que soit l'ordre
+   d'injection des feuilles en React (la feuille enfant précède celle de AdminLayout). */
+.st-audit .st-audit__search {
     flex: 0 0 auto;
     align-self: flex-start;
     width: min(100%, 32rem);

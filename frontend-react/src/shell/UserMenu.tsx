@@ -7,16 +7,21 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { signOut } from '../auth/auth'
 import { useI18n } from '../i18n/context'
-import { appRoutes, followLink } from '../router'
+import { appRoutes, followLink, useLocation } from '../router'
 import { useAccountAccess } from './accountAccess'
 
-/** Sécurité du compte d'un administrateur : page Identity partagée par les deux interfaces. */
+/**
+ * Sécurité du compte d'un administrateur : page Identity partagée par les deux interfaces. Elle reçoit l'écran React
+ * courant comme ReturnUrl (issue #92) : son header et sa navigation ramènent alors dans React, pas vers /Admin (404 Vite).
+ */
 const accountSecurity = '/Identity/Account/Manage/ChangePassword'
 
 export default function UserMenu({ adminSpace = false }: { adminSpace?: boolean }) {
   const { t } = useI18n()
   // Droits inconnus (chargement, échec) : ni « Mes articles » ni l'administration ; le serveur reste la source de vérité
   const access = useAccountAccess()
+  const { pathname, search } = useLocation()
+  const securityHref = `${accountSecurity}?ReturnUrl=${encodeURIComponent(pathname + search)}`
 
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -96,7 +101,7 @@ export default function UserMenu({ adminSpace = false }: { adminSpace?: boolean 
             <li><a className="dropdown-item" href={appRoutes.profile} onClick={go(appRoutes.profile)}>{t('My profile')}</a></li>
           </>
         ) : (
-          <li><a className="dropdown-item" href={accountSecurity}>{t('Account security')}</a></li>
+          <li><a className="dropdown-item" href={securityHref}>{t('Account security')}</a></li>
         )}
         {switchTo && <li><a className="dropdown-item" href={switchTo.href} onClick={go(switchTo.href)}>{t(switchTo.label)}</a></li>}
         <li><hr className="dropdown-divider" /></li>
