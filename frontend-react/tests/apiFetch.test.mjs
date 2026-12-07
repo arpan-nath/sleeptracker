@@ -82,3 +82,33 @@ test('synthèse, restauration et PDF demandent explicitement la nouvelle langue'
     assert.ok(!calls.at(-2).url.includes('download=true'))
   }
 })
+
+test('seul le changement de mot de passe joint le cookie de session, toujours avec le jeton', async (t) => {
+  const source = await readFile(new URL('../src/api/accountSettings.ts', import.meta.url), 'utf8')
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  })
+  const account = await import(`data:text/javascript;base64,${Buffer.from(outputText.replaceAll("'./apiFetch'", JSON.stringify(apiUrl))).toString('base64')}`)
+  const previous = globalThis.document
+  globalThis.document = { documentElement: { lang: 'fr' } }
+  t.after(() => { globalThis.document = previous })
+  api.setAccessTokenProvider(() => 'jeton-de-test')
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    calls.push({ url, method: init.method ?? 'GET', credentials: init.credentials })
+    assert.equal(init.headers.get('Authorization'), 'Bearer jeton-de-test')
+    return url.endsWith('/password') && init.method === 'PUT'
+      ? new Response(null, { status: 204 })
+      : new Response('{}', { headers: { 'Content-Type': 'application/json' } })
+  })
+
+  await account.getPasswordState()
+  assert.equal(await account.changePassword({ currentPassword: 'a', newPassword: 'b', confirmPassword: 'b' }), undefined)
+  await account.deleteAccount('a', true)
+
+  assert.deepEqual(calls.map(c => `${c.method} ${c.url} ${c.credentials}`), [
+    'GET /api/account/password omit',
+    'PUT /api/account/password same-origin',
+    'POST /api/account/deletion omit',
+  ])
+})

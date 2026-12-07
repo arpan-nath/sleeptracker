@@ -57,6 +57,9 @@ public sealed class AccountSettingsApiController(
             errors.Add(new(nameof(request.ConfirmPassword), "mismatch", "The two passwords do not match."));
         if (errors.Count > 0) return NotChanged(errors);
 
+        // Session lue avant le changement : après, son tampon de sécurité est périmé et le cookie serait refusé (et effacé).
+        // Le client React ne joint ce cookie qu'à cet appel (apiFetchWithSession, issue #91).
+        var session = await SessionAsync();
         var result = await users.ChangePasswordAsync(user, request.CurrentPassword!, request.NewPassword!);
         if (!result.Succeeded)
         {
@@ -67,7 +70,7 @@ public sealed class AccountSettingsApiController(
         }
 
         // Le mot de passe change le tampon de sécurité : on renouvelle le cookie de l'app (« vous restez connecté »)
-        if (signIn.IsSignedIn(await SessionAsync())) await signIn.RefreshSignInAsync(user);
+        if (signIn.IsSignedIn(session)) await signIn.RefreshSignInAsync(user);
         logger.LogInformation("Mot de passe changé.");
         return NoContent();
     }

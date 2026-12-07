@@ -43,8 +43,29 @@ public sealed class AccountSettingsApiTests(ApiFactory factory) : IClassFixture<
 
         Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
         Assert.True(await PasswordIsAsync(user.Id, NewPassword));
-        // « Vous restez connecté sur cet appareil » : le cookie de l'app est renouvelé
-        Assert.Contains(changed.Headers.GetValues("Set-Cookie"), c => c.StartsWith(".AspNetCore.Identity.Application=", StringComparison.Ordinal));
+        // « Vous restez connecté sur cet appareil » : le cookie de l'app est renouvelé, pas effacé (issue #91)
+        Assert.Contains(changed.Headers.GetValues("Set-Cookie"), c =>
+            c.StartsWith(".AspNetCore.Identity.Application=", StringComparison.Ordinal)
+            && !c.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal));
+
+        // La session de l'app (cookie seul, comme au rechargement du client React) reste ouverte
+        browser.DefaultRequestHeaders.Remove(ApiFactory.UserHeader);
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/Dashboard")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Messages_de_l_API_dans_la_langue_du_client_meme_avec_le_cookie_de_langue_Razor()
+    {
+        var user = await TestAccounts.CreateAsync(factory, "User");
+        using var api = factory.ClientFor(user.Id, "es");
+        // Le changement de mot de passe React joint le cookie de l'app (issue #91), dont la langue choisie dans Razor
+        api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Dfr%7Cuic%3Dfr");
+
+        var empty = await api.PutAsJsonAsync("/api/account/password", new { });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+        Assert.Equal("Introduzca su contraseña actual.",
+            (await ProblemAsync(empty)).GetProperty("errors").GetProperty("currentPassword")[0].GetString());
     }
 
     [Fact]

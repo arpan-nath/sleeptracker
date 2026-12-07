@@ -55,8 +55,16 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
     o.DefaultRequestCulture = new RequestCulture("fr");
     o.SupportedCultures = cultures;
     o.SupportedUICultures = cultures;
-    // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language
-    o.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
+    // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language, sauf sur /api quand
+    // le client envoie sa langue : React n'y joint le cookie de l'app qu'au changement de mot de passe (issue #91), et ses
+    // messages doivent rester dans la langue du client.
+    var cultureCookie = new CookieRequestCultureProvider();
+    foreach (var provider in o.RequestCultureProviders.OfType<CookieRequestCultureProvider>().ToList())
+        o.RequestCultureProviders.Remove(provider);
+    o.RequestCultureProviders.Insert(0, new CustomRequestCultureProvider(context =>
+        sleeptracker.Controllers.Api.ApiProblems.IsApiRequest(context.Request) && context.Request.Headers.AcceptLanguage.Count > 0
+            ? Task.FromResult<ProviderCultureResult?>(null)
+            : cultureCookie.DetermineProviderCultureResult(context)));
 });
 // Aucune chaîne de connexion dans le dépôt : chaque développeur met la sienne dans ses user-secrets,
 // lus seulement en environnement Development (voir documentation/setup-base-de-donnees.md).
