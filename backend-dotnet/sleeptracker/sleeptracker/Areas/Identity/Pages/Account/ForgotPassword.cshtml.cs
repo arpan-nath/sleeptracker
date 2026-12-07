@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using sleeptracker.Services.Background;
 using sleeptracker.Services.Identity;
+using sleeptracker.Services.Navigation;
 
 namespace sleeptracker.Areas.Identity.Pages.Account;
 
@@ -18,6 +19,7 @@ namespace sleeptracker.Areas.Identity.Pages.Account;
 public class ForgotPasswordModel(
     IBackgroundTaskQueue queue,
     IOptions<PasswordResetOptions> options,
+    IOptions<IdentityServerSettings> identityServer,
     IWebHostEnvironment environment,
     ILogger<ForgotPasswordModel> logger) : PageModel
 {
@@ -55,8 +57,25 @@ public class ForgotPasswordModel(
         {
             var email = Input.Email;
             var culture = CultureInfo.CurrentUICulture.Name;
+            // Demande faite depuis React : le lien garde le retour vers React, s'il s'ouvre sur une origine qui sert React
+            // (IdentityServer:ReactOrigins). Hors développement, l'adresse publique y figure quand l'app sert React. En
+            // développement (et tests d'intégration), une adresse locale qui ne sert pas React (le backend) est remplacée
+            // par l'origine de Vite, si elle est autorisée. Sinon, le lien garde son adresse, sans retour React : une
+            // adresse publique (ex. un tunnel) doit rester joignable depuis un autre appareil.
+            var returnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
+            var linkBase = baseUrl;
+            if (returnUrl is not null && identityServer.Value.MatchReactOrigin(baseUrl) is null)
+            {
+                // Le jeton ne doit jamais circuler en clair sur le réseau : origine HTTPS, ou HTTP sur la machine locale
+                if ((environment.IsDevelopment() || environment.IsEnvironment("Testing")) && new Uri(baseUrl).IsLoopback
+                    && identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString()) is { } reactOrigin
+                    && new Uri(reactOrigin) is var origin && (origin.Scheme == Uri.UriSchemeHttps || origin.IsLoopback))
+                    linkBase = reactOrigin;
+                else
+                    returnUrl = null;
+            }
             await queue.EnqueueAsync(PasswordResetOptions.TaskName,
-                (services, ct) => services.GetRequiredService<IPasswordResetMailer>().SendAsync(email, baseUrl, culture, ct),
+                (services, ct) => services.GetRequiredService<IPasswordResetMailer>().SendAsync(email, linkBase, culture, returnUrl, ct),
                 cancellationToken);
         }
         else
@@ -64,7 +83,7 @@ public class ForgotPasswordModel(
             logger.LogWarning("PasswordReset:PublicBaseUrl n'est pas configurée : aucun lien de réinitialisation envoyé.");
         }
 
-        var react = await sleeptracker.Services.Navigation.IdentityNavigation.IsReactAsync(HttpContext);
+        var react = await IdentityNavigation.IsReactAsync(HttpContext);
         return RedirectToPage("./ForgotPasswordConfirmation", new { returnUrl = react ? Request.Query["ReturnUrl"].ToString() : null });
     }
 

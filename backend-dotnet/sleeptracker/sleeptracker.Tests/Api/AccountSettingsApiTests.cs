@@ -43,8 +43,62 @@ public sealed class AccountSettingsApiTests(ApiFactory factory) : IClassFixture<
 
         Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
         Assert.True(await PasswordIsAsync(user.Id, NewPassword));
-        // « Vous restez connecté sur cet appareil » : le cookie de l'app est renouvelé
-        Assert.Contains(changed.Headers.GetValues("Set-Cookie"), c => c.StartsWith(".AspNetCore.Identity.Application=", StringComparison.Ordinal));
+        // « Vous restez connecté sur cet appareil » : le cookie de l'app est renouvelé, pas effacé (issue #91)
+        Assert.Contains(changed.Headers.GetValues("Set-Cookie"), c =>
+            c.StartsWith(".AspNetCore.Identity.Application=", StringComparison.Ordinal)
+            && !c.StartsWith(".AspNetCore.Identity.Application=;", StringComparison.Ordinal));
+
+        // La session de l'app (cookie seul, comme au rechargement du client React) reste ouverte
+        browser.DefaultRequestHeaders.Remove(ApiFactory.UserHeader);
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/Dashboard")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Messages_de_l_API_dans_la_langue_du_client_meme_avec_le_cookie_de_langue_Razor()
+    {
+        var user = await TestAccounts.CreateAsync(factory, "User");
+        using var api = factory.ClientFor(user.Id, "es");
+        // Le changement de mot de passe React joint le cookie de l'app (issue #91), dont la langue choisie dans Razor
+        api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Dfr%7Cuic%3Dfr");
+
+        foreach (var path in new[] { "/api/account/password", "/api/account/password/" })
+        {
+            var empty = await api.PutAsJsonAsync(path, new { });
+
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+            Assert.Equal("Introduzca su contraseña actual.",
+                (await ProblemAsync(empty)).GetProperty("errors").GetProperty("currentPassword")[0].GetString());
+        }
+    }
+
+    [Theory]
+    [InlineData("de")]
+    [InlineData("de, fr;q=0")]
+    public async Task Sans_langue_acceptable_le_cookie_de_langue_s_applique(string acceptLanguage)
+    {
+        var user = await TestAccounts.CreateAsync(factory, "User");
+        using var api = factory.CreateClient(new() { AllowAutoRedirect = false });
+        api.DefaultRequestHeaders.Add(ApiFactory.UserHeader, user.Id);
+        api.DefaultRequestHeaders.TryAddWithoutValidation("Accept-Language", acceptLanguage);
+        api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Des%7Cuic%3Des");
+
+        var empty = await api.PutAsJsonAsync("/api/account/password", new { });
+
+        Assert.Equal("Introduzca su contraseña actual.",
+            (await ProblemAsync(empty)).GetProperty("errors").GetProperty("currentPassword")[0].GetString());
+    }
+
+    [Fact]
+    public async Task Hors_changement_de_mot_de_passe_le_cookie_de_langue_reste_prioritaire_sur_l_API()
+    {
+        var user = await TestAccounts.CreateAsync(factory, "User");
+        using var api = factory.ClientFor(user.Id, "fr");
+        api.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Des%7Cuic%3Des");
+
+        var deletion = await api.PostAsJsonAsync("/api/account/deletion", new { });
+
+        Assert.Equal("Introduzca su contraseña actual.",
+            (await ProblemAsync(deletion)).GetProperty("errors").GetProperty("password")[0].GetString());
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public static class IdentityNavigation
             returnUrl = (await context.Request.ReadFormAsync(context.RequestAborted))["ReturnUrl"].ToString();
         var interaction = context.RequestServices.GetRequiredService<IIdentityServerInteractionService>();
         // Seuls des chemins locaux React ou un contexte OIDC validé déterminent l'interface.
-        var react = returnUrl == "/app" || returnUrl.StartsWith("/app/", StringComparison.OrdinalIgnoreCase);
+        var react = IsReactPath(returnUrl);
         if (!react && returnUrl.StartsWith("/connect/", StringComparison.OrdinalIgnoreCase))
             react = (await interaction.GetAuthorizationContextAsync(returnUrl, context.RequestAborted))?.Client.ClientId == ApiAuth.ReactClientId;
         var logoutId = context.Request.Query["logoutId"].ToString();
@@ -24,6 +24,30 @@ public static class IdentityNavigation
             react = (await interaction.GetLogoutContextAsync(logoutId, context.RequestAborted))?.ClientId == ApiAuth.ReactClientId;
         context.Items[typeof(IdentityNavigation)] = react;
         return react;
+    }
+
+    /// <summary>
+    /// Chemin React où revenir après une page Identity ouverte depuis React (ex. le lien d'un courriel) ; null depuis Razor.
+    /// Seul un chemin local sous /app est repris : un retour OIDC (/connect/…), qui expire, devient l'accueil React.
+    /// </summary>
+    public static async Task<string?> ReactReturnUrlAsync(HttpContext context)
+    {
+        if (!await IsReactAsync(context)) return null;
+        var returnUrl = context.Request.Query["ReturnUrl"].ToString();
+        if (string.IsNullOrEmpty(returnUrl) && context.Request.HasFormContentType)
+            returnUrl = (await context.Request.ReadFormAsync(context.RequestAborted))["ReturnUrl"].ToString();
+        if (!IsReactPath(returnUrl)) return "/app/";
+        // Le client est servi sous /app/ : /app seul n'existe pas (404 avec Vite)
+        return returnUrl.Split('?', '#')[0] == "/app" ? "/app/" + returnUrl[4..] : returnUrl;
+    }
+
+    private static bool IsReactPath(string returnUrl)
+    {
+        var path = returnUrl.Split('?', '#')[0];
+        if (path != "/app" && !path.StartsWith("/app/", StringComparison.OrdinalIgnoreCase)) return false;
+        // Le navigateur résout « . », « .. » (même encodés) et « \ » : /app/../Reports mènerait à /Reports.
+        var decoded = Uri.UnescapeDataString(path);
+        return !decoded.Contains('\\') && decoded.Split('/').All(segment => segment is not ("." or ".."));
     }
 
     public static string Path(string path, bool react) => !react ? path : path switch

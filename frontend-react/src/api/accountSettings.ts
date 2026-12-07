@@ -1,6 +1,6 @@
 // src/api/accountSettings.ts — réglages du compte (issue #86) : mot de passe, export et suppression
 // (Controllers/Api/AccountSettingsApiController.cs, mêmes règles que les pages Identity Manage).
-import { apiBlobFetch, apiFetch } from './apiFetch'
+import { apiBlobFetch, apiFetch, apiFetchWithSession } from './apiFetch'
 
 export interface ChangePassword {
   currentPassword: string
@@ -13,8 +13,9 @@ export function getPasswordState(): Promise<{ hasPassword: boolean }> {
   return apiFetch('/api/account/password')
 }
 
+/** Le cookie de session est joint : le serveur le renouvelle, et l'usager reste connecté sur cet appareil. */
 export function changePassword(input: ChangePassword): Promise<void> {
-  return apiFetch<void>('/api/account/password', { method: 'PUT', body: JSON.stringify(input) })
+  return apiFetchWithSession<void>('/api/account/password', { method: 'PUT', body: JSON.stringify(input) })
 }
 
 /** Fichier JSON de toutes les données de l'utilisateur. */

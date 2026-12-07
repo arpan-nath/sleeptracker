@@ -26,6 +26,8 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     private const string PublicBaseUrl = "https://sleeptrack.test";
     private const string Forgot = "/Identity/Account/ForgotPassword";
     private const string Reset = "/Identity/Account/ResetPassword";
+    private const string ReactOrigin = "http://localhost:5173";
+    private const string LocalBackend = "http://localhost:5175";
 
     [Fact]
     public async Task Lien_recu_par_courriel_permet_de_choisir_un_nouveau_mot_de_passe()
@@ -50,6 +52,141 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
 
         Assert.Equal(HttpStatusCode.Redirect, (await LogInAsync(Browser(app), email, NewPassword)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await LogInAsync(Browser(app), email, OldPassword)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Lien_demande_depuis_React_ramene_a_React_apres_la_connexion()
+    {
+        var (app, mail) = App(publicBaseUrl: LocalBackend);
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+        const string returnUrl = "%2Fapp%2Freports";
+
+        var requested = await RequestLinkFromAsync(browser, $"?ReturnUrl={returnUrl}", email, ReactOrigin);
+        Assert.Equal(HttpStatusCode.Redirect, requested.StatusCode);
+
+        // Le lien s'ouvre sur l'origine qui sert React (autorisée par IdentityServer:ReactOrigins), pas sur le backend local
+        var body = (await mail.NextAsync()).TextBody;
+        var link = ResetLink().Match(body);
+        Assert.StartsWith($"{ReactOrigin}{Reset}?code=", link.Value);
+        Assert.Contains($"{link.Value}&returnUrl={returnUrl}", body);
+
+        var resetUrl = $"{Reset}?code={CodeOf(link.Value)}&returnUrl={returnUrl}";
+        var page = await browser.GetStringAsync(resetUrl);
+        Assert.Contains("name=\"ReturnUrl\" value=\"/app/reports\"", page);
+        Assert.Contains($"href=\"/Identity/Account/Login?returnUrl={returnUrl}\"", page);
+
+        var changed = await browser.PostAsync(Reset, Form(page, new()
+        {
+            ["Input.Code"] = CodeOf(link.Value), ["Input.Email"] = email,
+            ["Input.Password"] = NewPassword, ["Input.ConfirmPassword"] = NewPassword, ["ReturnUrl"] = "/app/reports"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, changed.StatusCode);
+        var confirmation = changed.Headers.Location!.OriginalString;
+        Assert.Equal($"/Identity/Account/ResetPasswordConfirmation?returnUrl={returnUrl}", confirmation);
+        Assert.Contains($"href=\"/Identity/Account/Login?returnUrl={returnUrl}\"", await browser.GetStringAsync(confirmation));
+    }
+
+    [Fact]
+    public async Task Lien_demande_depuis_React_avec_une_origine_non_autorisee_part_du_backend_sans_retour()
+    {
+        var (app, mail) = App(publicBaseUrl: LocalBackend);
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, "https://attaquant.example");
+
+        // Le backend local ne sert pas React : pas de retour React promis
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.DoesNotContain("attaquant.example", body);
+        Assert.Contains($"{LocalBackend}{Reset}?code=", body);
+        Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Lien_demande_depuis_React_garde_l_adresse_publique_qui_sert_React()
+    {
+        var (app, mail) = App(publicAddressServesReact: true);
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, ReactOrigin);
+
+        // L'adresse publique figure dans IdentityServer:ReactOrigins : elle reste la base, avec le retour React
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.DoesNotContain(ReactOrigin, body);
+        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.Contains("&returnUrl=%2Fapp%2Freports", body);
+    }
+
+    [Fact]
+    public async Task Lien_demande_depuis_React_garde_une_adresse_publique_qui_ne_sert_pas_React_sans_retour()
+    {
+        var (app, mail) = App();
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, ReactOrigin);
+
+        // Ex. un tunnel vers le seul backend Razor : joignable d'un autre appareil, mais /app/… y mènerait à une 404
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.DoesNotContain(ReactOrigin, body);
+        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Origine_React_en_HTTP_sur_le_reseau_ne_remplace_pas_l_adresse_du_lien()
+    {
+        const string lanOrigin = "http://192.168.1.20:5173";
+        var mail = new RecordingEmailSender();
+        var app = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("PasswordReset:PublicBaseUrl", LocalBackend);
+            builder.UseSetting("IdentityServer:ReactOrigins:2", lanOrigin);
+            builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(mail));
+        });
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", email, lanOrigin);
+
+        // Le jeton circulerait en clair sur le réseau : le lien garde l'adresse locale, sans retour React
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.DoesNotContain(lanOrigin, body);
+        Assert.Contains($"{LocalBackend}{Reset}?code=", body);
+        Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Retour_React_racine_devient_le_chemin_servi_par_le_client()
+    {
+        var (app, mail) = App(publicBaseUrl: LocalBackend);
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp", email, ReactOrigin);
+
+        Assert.Contains("&returnUrl=%2Fapp%2F", (await mail.NextAsync()).TextBody);
+    }
+
+    [Theory]
+    [InlineData("%2FReports")]
+    [InlineData("%2Fapp%2F..%2FReports")]
+    [InlineData("%2Fapp%2F%252e%252e%2FReports")]
+    [InlineData("%2Fapp%2F..%5CReports")]
+    public async Task Lien_demande_depuis_Razor_ne_reprend_pas_un_retour_hors_de_React(string returnUrl)
+    {
+        var (app, mail) = App();
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        // Même avec une origine React autorisée, une demande Razor garde PublicBaseUrl et aucun retour
+        await RequestLinkFromAsync(browser, $"?ReturnUrl={returnUrl}", email, ReactOrigin);
+
+        var body = (await mail.NextAsync()).TextBody;
+        Assert.Contains($"{PublicBaseUrl}{Reset}?code=", body);
+        Assert.DoesNotContain("returnUrl", body, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -136,6 +273,19 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task Limite_atteinte_depuis_React_garde_le_retour_React()
+    {
+        var (app, _) = App(maxRequests: 1, publicBaseUrl: LocalBackend);
+        using var browser = Browser(app);
+
+        Assert.Equal(HttpStatusCode.Redirect, (await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", "a@test.local", ReactOrigin)).StatusCode);
+        var limited = await RequestLinkFromAsync(browser, "?ReturnUrl=%2Fapp%2Freports", "b@test.local", ReactOrigin);
+
+        Assert.Equal(HttpStatusCode.SeeOther, limited.StatusCode);
+        Assert.Equal($"{Forgot}?limited=true&returnUrl=%2Fapp%2Freports", limited.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
     public async Task Connexion_propose_le_lien_mot_de_passe_oublie()
     {
         var (app, _) = App();
@@ -145,12 +295,15 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
 
     // ---------- Outils ----------
 
-    private (WebApplicationFactory<Program> App, RecordingEmailSender Mail) App(int maxRequests = 50)
+    private (WebApplicationFactory<Program> App, RecordingEmailSender Mail) App(
+        int maxRequests = 50, string publicBaseUrl = PublicBaseUrl, bool publicAddressServesReact = false)
     {
         var mail = new RecordingEmailSender();
         var app = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("PasswordReset:PublicBaseUrl", PublicBaseUrl);
+            builder.UseSetting("PasswordReset:PublicBaseUrl", publicBaseUrl);
+            // Comme en déploiement quand l'image sert React : l'adresse publique est une origine React
+            if (publicAddressServesReact) builder.UseSetting("IdentityServer:ReactOrigins:2", publicBaseUrl);
             builder.UseSetting("PasswordReset:MaxRequestsPerWindow", maxRequests.ToString());
             builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(mail));
         });
@@ -175,6 +328,17 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     {
         var page = await client.GetStringAsync(Forgot);
         return await client.PostAsync(Forgot, Form(page, new() { ["Input.Email"] = email }));
+    }
+
+    private static async Task<HttpResponseMessage> RequestLinkFromAsync(HttpClient client, string query, string email, string origin)
+    {
+        var page = await client.GetStringAsync(Forgot + query);
+        using var request = new HttpRequestMessage(HttpMethod.Post, Forgot + query)
+        {
+            Content = Form(page, new() { ["Input.Email"] = email })
+        };
+        request.Headers.Add("Origin", origin);
+        return await client.SendAsync(request);
     }
 
     private static async Task<HttpResponseMessage> ResetAsync(HttpClient client, string code, string email, string password)

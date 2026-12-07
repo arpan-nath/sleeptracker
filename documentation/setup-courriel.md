@@ -57,6 +57,19 @@ dotnet test --filter "FullyQualifiedName~Courriel_avec_piece_jointe_arrive_dans_
 
 Si Mailpit ne tourne pas, ce test est marqué « ignoré » au lieu d'échouer. Le test supprime son courriel à la fin. Pour voir un courriel dans <http://localhost:8025>, commenter le bloc de ménage à la fin du test.
 
+## 4. Tester depuis React et Razor (issue #91)
+
+Les deux clients utilisent les mêmes envois côté serveur. Avec Mailpit et `Smtp:*` configurés comme ci-dessus, vérifier :
+
+| Envoi | Depuis React (<http://localhost:5173/app/>) | Depuis Razor (<http://localhost:5175>) |
+|---|---|---|
+| Rapport par courriel (PDF joint) | `/app/reports`, « Envoyer par courriel » (`POST /api/reports/{id}/email`) | `/Reports`, « Envoyer par courriel » |
+| Résumé hebdomadaire | `/app/reports`, « Activer pour … » (`POST /api/reports/weekly-summary`) | `/Reports`, même bouton |
+| Mot de passe oublié | Connexion ouverte depuis React, puis « Mot de passe oublié ? » | `/Identity/Account/ForgotPassword` |
+
+- **Mot de passe oublié depuis React** : en développement, le lien s'ouvre sur l'origine de Vite (`http://localhost:5173`, autorisée par défaut dans `IdentityServer:ReactOrigins`), qui relaie `/Identity`, même si `PasswordReset:PublicBaseUrl` vise le backend. Une adresse publique (ex. un tunnel) reste toujours la base du lien ; le retour React n'est gardé que si elle figure dans `IdentityServer:ReactOrigins`. Il garde le retour React : après le nouveau mot de passe et la connexion, l'usager revient sur son écran React (voir [compte.md](compte.md)).
+- **Résumé hebdomadaire** : la section n'apparaît, dans React comme dans Razor, que si le SMTP **et** `PasswordReset:PublicBaseUrl` sont configurés. Son lien mène à `/Reports` de cette adresse : en développement, la mettre sur le backend (`http://localhost:5175`), car Vite ne relaie pas les pages Razor. Le résumé part au démarrage de l'app puis toutes les heures, pour la dernière semaine complète qui a des scores, dans la langue préférée du compte.
+
 ## Paramètres
 
 Le résumé hebdomadaire utilise aussi `PasswordReset:PublicBaseUrl` pour le lien vers Rapports. Lorsque cette adresse et le SMTP sont configurés, les usagers peuvent activer l’envoi depuis Rapports. Le résumé couvre la dernière semaine complète, du lundi au dimanche, et part à partir du lundi à 8 h dans le fuseau de l’usager si cette semaine contient des scores.

@@ -72,7 +72,7 @@ async function readProblem(response: Response): Promise<Partial<ProblemBody>> {
  * Appelle l'API et renvoie le corps JSON. Sans jeton valide (401), lance la connexion et ne se résout jamais.
  * Toute autre erreur HTTP lève une ApiError ; une panne réseau lève l'erreur de fetch (TypeError).
  */
-async function authorizedFetch(path: string, init: RequestInit, accept: string): Promise<Response> {
+async function authorizedFetch(path: string, init: RequestInit, accept: string, withSession = false): Promise<Response> {
   const headers = new Headers(init.headers)
   headers.set('Accept', accept)
   // Langue des messages d'erreur de l'API : celle du client (posée sur <html lang> par I18nProvider).
@@ -86,8 +86,9 @@ async function authorizedFetch(path: string, init: RequestInit, accept: string):
   const token = await getAccessToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  // Les API utilisent uniquement le JWT, y compris pour les écritures et les PDF.
-  const response = await fetch(path, { ...init, headers, credentials: 'omit' })
+  // Les API utilisent uniquement le JWT, y compris pour les écritures et les PDF. Seul apiFetchWithSession joint aussi
+  // le cookie de l'app (même origine), pour que le serveur puisse le renouveler.
+  const response = await fetch(path, { ...init, headers, credentials: withSession ? 'same-origin' : 'omit' })
 
   if (response.status === 401) {
     void unauthorizedHandler()
@@ -114,6 +115,18 @@ async function authorizedFetch(path: string, init: RequestInit, accept: string):
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await authorizedFetch(path, init, 'application/json')
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}
+
+/**
+ * Comme apiFetch, mais joint aussi le cookie de session de l'app (même origine) en plus du jeton. Réservé au changement
+ * de mot de passe (issue #91) : le nouveau tampon de sécurité invalide le cookie, que seul le serveur peut renouveler
+ * s'il le reçoit ; sans lui, la session de l'app (et donc le client au rechargement) serait fermée. L'accès reste
+ * autorisé par le jeton : le cookie seul ne suffit jamais pour /api.
+ */
+export async function apiFetchWithSession<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await authorizedFetch(path, init, 'application/json', true)
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

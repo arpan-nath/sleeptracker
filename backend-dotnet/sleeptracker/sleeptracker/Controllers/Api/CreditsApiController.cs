@@ -101,29 +101,9 @@ public sealed class CreditsApiController(
         return new CheckoutReturnUrls(successUrl, cancelUrl);
     }
 
-    private string? ReactOrigin()
-    {
-        var allowed = identityServer.Value.ReactOrigins
-            .Select(value => Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) ? uri : null)
-            .Where(uri => uri is not null
-                          && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
-                          && string.IsNullOrEmpty(uri.UserInfo)
-                          && uri.AbsolutePath == "/"
-                          && uri.Query.Length == 0
-                          && uri.Fragment.Length == 0)
-            .Select(uri => uri!.GetLeftPart(UriPartial.Authority))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-
-        if (Uri.TryCreate(Request.Headers.Origin.ToString(), UriKind.Absolute, out var requestOrigin))
-        {
-            var requestAuthority = requestOrigin.GetLeftPart(UriPartial.Authority);
-            if (allowed.FirstOrDefault(value => string.Equals(value, requestAuthority, StringComparison.OrdinalIgnoreCase)) is { } matched)
-                return matched;
-        }
-
-        return allowed.FirstOrDefault();
-    }
+    private string? ReactOrigin() =>
+        identityServer.Value.MatchReactOrigin(Request.Headers.Origin.ToString())
+        ?? identityServer.Value.ValidReactOrigins().FirstOrDefault();
 
     private ObjectResult CheckoutUnavailable() =>
         Problem(statusCode: StatusCodes.Status503ServiceUnavailable,

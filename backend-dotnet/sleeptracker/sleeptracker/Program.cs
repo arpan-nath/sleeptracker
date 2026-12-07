@@ -55,8 +55,27 @@ builder.Services.Configure<RequestLocalizationOptions>(o =>
     o.DefaultRequestCulture = new RequestCulture("fr");
     o.SupportedCultures = cultures;
     o.SupportedUICultures = cultures;
-    // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language
-    o.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
+    // Le cookie écrit par CultureController passe avant la query string et l'en-tête Accept-Language. Seule exception :
+    // PUT /api/account/password, le seul appel où React joint le cookie de l'app (issue #91). Ses messages suivent la langue
+    // du client (première langue acceptée parmi fr, en et es) ; sans langue acceptable, le cookie s'applique.
+    var cultureCookie = new CookieRequestCultureProvider();
+    foreach (var provider in o.RequestCultureProviders.OfType<CookieRequestCultureProvider>().ToList())
+        o.RequestCultureProviders.Remove(provider);
+    o.RequestCultureProviders.Insert(0, new CustomRequestCultureProvider(context =>
+    {
+        if (HttpMethods.IsPut(context.Request.Method)
+            && string.Equals(context.Request.Path.Value?.TrimEnd('/'), "/api/account/password", StringComparison.OrdinalIgnoreCase))
+        {
+            var language = context.Request.GetTypedHeaders().AcceptLanguage
+                .Where(value => value.Quality is not 0)
+                .OrderByDescending(value => value.Quality ?? 1)
+                .Select(value => cultures.FirstOrDefault(culture =>
+                    string.Equals(value.Value.Value?.Split('-')[0], culture.Name, StringComparison.OrdinalIgnoreCase)))
+                .FirstOrDefault(culture => culture is not null);
+            if (language is not null) return Task.FromResult<ProviderCultureResult?>(new ProviderCultureResult(language.Name));
+        }
+        return cultureCookie.DetermineProviderCultureResult(context);
+    }));
 });
 // Aucune chaîne de connexion dans le dépôt : chaque développeur met la sienne dans ses user-secrets,
 // lus seulement en environnement Development (voir documentation/setup-base-de-donnees.md).
@@ -125,18 +144,22 @@ builder.Services.AddRateLimiter(o =>
             });
     });
     // Retour au formulaire avec un message localisé, plutôt qu'une page 429 vide
-    o.OnRejected = (context, _) =>
+    o.OnRejected = async (context, _) =>
     {
         var http = context.HttpContext;
         if (http.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>()?.PolicyName == "admin-summary")
         {
             http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
             http.Response.Headers.RetryAfter = "60";
-            return ValueTask.CompletedTask;
+            return;
         }
+        // Demande faite depuis React : le formulaire réaffiché garde son retour (/app/… ou OIDC encore valide), comme la
+        // redirection de ForgotPassword (issue #91). Seule la query string est lue : jamais le corps d'une demande rejetée.
+        var returnUrl = http.Request.Query["ReturnUrl"].ToString();
+        var react = returnUrl.Length > 0 && await sleeptracker.Services.Navigation.IdentityNavigation.IsReactAsync(http);
         http.Response.StatusCode = StatusCodes.Status303SeeOther;
-        http.Response.Headers.Location = http.Request.PathBase + "/Identity/Account/ForgotPassword?limited=true";
-        return ValueTask.CompletedTask;
+        http.Response.Headers.Location = http.Request.PathBase + "/Identity/Account/ForgotPassword?limited=true"
+            + (react ? "&returnUrl=" + Uri.EscapeDataString(returnUrl) : "");
     };
 });
 // Avec AddIdentity, les chemins par défaut sont /Account/... (404) : on pointe vers l'area Identity
