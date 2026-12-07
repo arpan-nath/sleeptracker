@@ -23,8 +23,10 @@ public static class DemoArticles
     {
         if (await context.Articles.AnyAsync())
         {
-            // Déjà semé : rien n'est recréé ni dupliqué, seule la couverture des articles de démonstration est remise à jour
-            foreach (var existing in await context.Articles.Where(a => Covers.Keys.Contains(a.Slug)).ToListAsync())
+            // Déjà semé : rien n'est recréé ni dupliqué, seule la couverture des articles de démonstration est remise à jour.
+            // Slug ET compte de démonstration : un article écrit par quelqu'un d'autre sous le même slug garde son image.
+            foreach (var existing in await context.Articles
+                         .Where(a => a.AuthorUserId == authorUserId && Covers.Keys.Contains(a.Slug)).ToListAsync())
                 existing.CoverImageUrl = Covers[existing.Slug];
             await context.SaveChangesAsync();
             return;

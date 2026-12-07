@@ -126,6 +126,29 @@ public sealed class DemoImagesSeedTests : IDisposable
     }
 
     [Fact]
+    public async Task Le_seed_ne_touche_pas_un_article_d_un_autre_auteur_avec_le_meme_slug()
+    {
+        const string cover = "https://example.com/ma-couverture.jpg";
+        db.Users.Add(new AppUser
+        {
+            Id = "autre", UserName = "autre", NormalizedUserName = "AUTRE", Email = "autre@test", TargetSleepHours = 8,
+            DateOfBirth = new(2000, 1, 1), Timezone = "UTC", Goal = "Test", SecurityStamp = "initial"
+        });
+        db.Articles.Add(new Article
+        {
+            AuthorUserId = "autre", Slug = "routine-du-soir", Title = "Écrit à la main", TypeId = 1,
+            Summary = "Résumé", Body = "Contenu", CoverImageUrl = cover
+        });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        await DemoArticles.SeedAsync(db, AuthorId);
+        db.ChangeTracker.Clear();
+
+        Assert.Equal(cover, (await db.Articles.SingleAsync()).CoverImageUrl);
+    }
+
+    [Fact]
     public async Task Le_seed_des_articles_ne_recree_pas_un_article_supprime()
     {
         await DemoArticles.SeedAsync(db, AuthorId);
