@@ -126,4 +126,18 @@ Sandbox de test du projet, CLI Stripe 1.55.15, `stripe listen` vers `https://loc
 
 **Formulaire de paiement absent lors de l’audit : pas un défaut de l’application.** Dans le navigateur intégré à l’outil d’automatisation, la page Checkout reste entièrement blanche 10 à 20 secondes avant d’afficher le formulaire. Dans Chrome, le squelette de chargement apparaît aussitôt et le formulaire est prêt en moins de 3 secondes. La capture de l’audit a été prise pendant ce délai. Pour un test automatisé, attendre l’apparition du formulaire avant de conclure.
 
+## Achat depuis React et Razor (issue #88, 2026-12-06)
+
+Avant correctif, l’achat depuis `/app/credits` échouait toujours (« We could not open checkout ») : `POST /api/credits/checkout` répondait 500, car l’attribut `[Range]` de `CreateCreditCheckoutRequest` visait la propriété du record (`property:`) au lieu du paramètre de son constructeur, ce que MVC refuse à chaque liaison. L’attribut est maintenant sur le paramètre. `CreditsApiTests` passe par le vrai pipeline HTTP (corps JSON, validation, URL de retour React, commande `Pending`) : ces tests échouaient avant le correctif.
+
+Parcours réel : sandbox de test du projet, CLI Stripe 1.55.15 (API `2026-11-18.endive`), `stripe listen` vers `http://localhost:5185/payments/stripe/webhook`, backend de la branche en développement sur 5185, Vite sur 5186 (ajouté à `IdentityServer:ReactOrigins`), compte `test-005` (solde de départ : 20).
+
+| Cas | Résultat |
+| --- | --- |
+| Achat depuis `/app/credits` avec `4242 4242 4242 4242` | Checkout s’ouvre ; webhook 200 ; retour sur `/app/credits?payment=returned` ; solde 20 → 50. |
+| Achat depuis `/Credits` (Razor) | Webhook 200 ; retour sur `/Credits?payment=returned` ; solde 50 → 80. |
+| Relivraison du premier événement (`stripe events resend`) | 200 ; toujours une seule transaction `Purchase` par session ; solde 80. |
+
+Si les achats reviennent sans crédit en local, comparer `Stripe:WebhookSecret` avec le secret affiché par `stripe listen --print-secret` : un secret d’un autre écouteur ou d’une autre destination fait refuser chaque événement (400).
+
 Références : [exécution après paiement](https://docs.stripe.com/checkout/fulfillment.md?ui=full-page), [signatures et relivraisons](https://docs.stripe.com/events/manage-webhook-endpoints), [version d’API du SDK](https://github.com/stripe/stripe-dotnet/blob/v53.2.0/src/Stripe.net/Constants/ApiVersion.cs).

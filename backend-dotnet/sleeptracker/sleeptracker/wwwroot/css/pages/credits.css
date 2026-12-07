@@ -6,6 +6,9 @@
 .st-credits__heading { font-size: 1.2rem; font-weight: 700; margin: 0 0 1rem; }
 .st-credits__panel, .st-credits__balance { padding: var(--st-card-pad); border-radius: var(--st-card-radius); background: var(--st-card-bg); box-shadow: var(--st-card-shadow); min-width: 0; }
 .st-credits__balance { flex-shrink: 0; min-width: 12rem; }
+/* React : le solde reçoit le focus après « Actualiser le solde » (le bouton disparaît avec le message). */
+.st-credits__balance:focus { outline: none; }
+.st-credits__balance:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 3px; }
 .st-credits__balance-value { font-size: 2.5rem; font-weight: 700; line-height: 1.2; font-family: var(--st-font); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .st-credits__muted { color: var(--st-muted); }
 .st-credits__package { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
