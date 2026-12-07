@@ -27,9 +27,11 @@ export default function Credits() {
   const [reload, setReload] = useState(0)
   const location = useLocation()
   const { payment, checkout } = returnNoticeOf(location.search)
-  // Après « Actualiser le solde », le bouton disparaît avec le message : le focus passe au solde rechargé.
-  const focusBalance = useRef(false)
+  // Après « Actualiser le solde », le bouton disparaît avec le message : le focus passe au solde rechargé,
+  // ou à « Réessayer » si le chargement échoue.
+  const focusAfterRefresh = useRef(false)
   const balanceRef = useRef<HTMLDivElement>(null)
+  const retryRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     let current = true
@@ -44,11 +46,13 @@ export default function Credits() {
   }, [reload])
 
   useEffect(() => {
-    if (state.status !== 'ready' || !focusBalance.current) return
-    focusBalance.current = false
+    if (state.status === 'loading' || !focusAfterRefresh.current) return
+    focusAfterRefresh.current = false
     // Seulement si le focus s'est perdu avec le bouton : ne pas reprendre un contrôle atteint pendant le chargement.
     const active = document.activeElement
-    if (!active || active === document.body) balanceRef.current?.focus()
+    if (active && active !== document.body) return
+    if (state.status === 'ready') balanceRef.current?.focus()
+    else retryRef.current?.focus()
   }, [state])
 
   const retry = () => {
@@ -58,7 +62,7 @@ export default function Credits() {
 
   // Retour de Stripe lu une seule fois : le message quitte l'adresse (sans nouvelle entrée d'historique), comme sur Razor.
   const refreshAfterPayment = () => {
-    focusBalance.current = true
+    focusAfterRefresh.current = true
     navigate(withoutPaymentReturn(location.pathname, location.search, window.location.hash), { replace: true })
     retry()
   }
@@ -85,7 +89,7 @@ export default function Credits() {
       {state.status === 'error' && (
         <div className="st-app-state st-app-state--error" role="alert">
           <p>{t('The credits could not be loaded. Check your connection, then try again.')}</p>
-          <button type="button" className="btn btn-st-ghost" onClick={retry}>{t('Try again')}</button>
+          <button ref={retryRef} type="button" className="btn btn-st-ghost" onClick={retry}>{t('Try again')}</button>
         </div>
       )}
       {state.status === 'ready' && <CreditContent data={state.data} />}
