@@ -26,7 +26,7 @@ export default function AuditTable({ entries, full = false, returnTo, forAccount
     return <span className="st-admin__sub">{fallback === 'System' ? t('System') : '—'}</span>
   }
   return (
-    <table className={forAccount ? "st-admin__table" : "st-admin__table st-audit__table"} role="table">
+    <table className={forAccount ? "st-admin__table st-audit__table st-audit__table--account" : "st-admin__table st-audit__table"} role="table">
       <thead role="rowgroup"><tr role="row">
         <th role="columnheader" scope="col">{t('Date (UTC)')}</th>
         <th role="columnheader" scope="col">{t('Action')}</th>

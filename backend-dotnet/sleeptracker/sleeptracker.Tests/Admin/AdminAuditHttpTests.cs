@@ -283,4 +283,30 @@ public sealed class AdminAuditHttpTests(ApiFactory factory) : IClassFixture<ApiF
             Assert.Contains($">{adminEmail.Split('@')[0]}@<wbr>{adminEmail.Split('@')[1]}</a>", html);
         }
     }
+
+    [Fact]
+    public async Task L_historique_Razor_d_un_compte_utilise_le_tableau_d_audit_responsive()
+    {
+        var (superAdmin, superAdminId, adminEmail) = await Login("SuperAdmin");
+        using (superAdmin)
+        {
+            var (targetId, _) = await CreateUser("historique");
+            using (var db = factory.NewDb())
+            {
+                db.AuditLogs.Add(new AuditLog
+                {
+                    PerformedByUserId = superAdminId,
+                    AffectedUserId = targetId,
+                    Action = AuditAction.ChangeUserStatus,
+                    Category = AuditCategory.UserManagement,
+                    Details = "{\"PreviousStatus\":\"Active\",\"Status\":\"Suspended\"}",
+                    CreatedAt = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync();
+            }
+            var html = await superAdmin.GetStringAsync($"/Admin/Users/{targetId}");
+            Assert.Contains("class=\"st-admin__table st-audit__table st-audit__table--account\"", html);
+            Assert.Contains($">{adminEmail.Replace("@", "@<wbr>")}</a>", html);
+        }
+    }
 }

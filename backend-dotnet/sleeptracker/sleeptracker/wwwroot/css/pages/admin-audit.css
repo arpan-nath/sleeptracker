@@ -35,6 +35,8 @@
 .st-admin__table.st-audit__table time,
 .st-admin__table.st-audit__table .st-chip { white-space: normal; }
 .st-admin__table.st-audit__table .st-admin__name { overflow-wrap: normal; }
+/* Fiche de compte : aucun mot coupé au milieu dans « Détails » ; seul un courriel peut l'être, en dernier recours. */
+.st-audit__table--account .st-audit__details { overflow-wrap: break-word; }
 /* Largeur disponible pour le tableau (base 16 px dès 768 px). .container-xxl reste fluide sous 1400 px, puis vaut 1320 px.
    Razor, dès 992 px : carte = 3/4 du conteneur (col-lg-9) - 24 px (gouttière g-4) - 2 px (bordures).
    React : glass.css porte la marge du conteneur de 12 à 28 px, soit carte = 3/4 x (conteneur - 32 px) - 26 px.
@@ -45,7 +47,7 @@
    date 96 + action 130 (« d’administration ») + type 121 + catégorie 139 (« Authentification »)
    + 2 courriels x 128 + détails 112 + 8 (retrait de la 1re colonne) = 862 px. À 1200 px la carte React est trop
    étroite ; à 1280 px elle garde 898 px même avec une barre de défilement de 15 px. En dessous, chaque ligne est
-   empilée. L'aperçu à 6 colonnes suit la même règle. */
+   empilée. L'aperçu à 6 colonnes et l'historique d'une fiche de compte à 5 colonnes (même carte) suivent la même règle. */
 @media (min-width: 1280px) {
     .st-admin__table.st-audit__table { table-layout: auto; font-size: .875rem; }
     .st-admin__table.st-audit__table th, .st-admin__table.st-audit__table td { padding: .75rem .5rem; vertical-align: top; }

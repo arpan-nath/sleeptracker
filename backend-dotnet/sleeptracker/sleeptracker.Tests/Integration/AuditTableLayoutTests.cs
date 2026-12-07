@@ -95,6 +95,18 @@ public sealed class AuditTableLayoutTests
     }
 
     [Fact]
+    public void L_historique_d_un_compte_suit_la_mise_en_page_du_journal_sans_couper_les_mots()
+    {
+        // Sans .st-audit__table, le tableau restait en colonnes dès 768 px et coupait « Connexi / on »
+        var table = File.ReadAllText(Path.Combine(RepositoryRoot(), "frontend-react", "src", "admin", "AuditTable.tsx"));
+        Assert.Contains("forAccount ? \"st-admin__table st-audit__table st-audit__table--account\" : \"st-admin__table st-audit__table\"", table);
+        var audit = Css("admin-audit.css");
+        Assert.Matches(@"\.st-admin__table\.st-audit__table \.st-admin__name\s*\{[^}]*overflow-wrap:\s*normal", audit);
+        // « Détails » hérite de « anywhere » : sur cette fiche, un mot ne se coupe que s'il dépasse une ligne entière
+        Assert.Matches(@"\.st-audit__table--account \.st-audit__details\s*\{[^}]*overflow-wrap:\s*break-word", audit);
+    }
+
+    [Fact]
     public void Le_tableau_React_coupe_les_courriels_apres_l_arobase()
     {
         var table = File.ReadAllText(Path.Combine(RepositoryRoot(), "frontend-react", "src", "admin", "AuditTable.tsx"));
