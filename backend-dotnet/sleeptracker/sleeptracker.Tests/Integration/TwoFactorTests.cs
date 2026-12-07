@@ -167,7 +167,8 @@ public sealed partial class TwoFactorTests(ApiFactory factory) : IClassFixture<A
         }));
     }
 
-    private async Task<(HttpClient Client, string UserId, string Email)> SignedInAsync()
+    /// <summary>Compte connecté ; role « AdminUtilisateur » seul : administrateur sans espace usager.</summary>
+    private async Task<(HttpClient Client, string UserId, string Email)> SignedInAsync(string role = "User")
     {
         _ = factory.Server;
         var email = $"deux-facteurs-{Guid.NewGuid():N}@test.local";
@@ -178,7 +179,7 @@ public sealed partial class TwoFactorTests(ApiFactory factory) : IClassFixture<A
             var user = new AppUser { UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
                 Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1) };
             Assert.True((await users.CreateAsync(user, Password)).Succeeded);
-            Assert.True((await users.AddToRoleAsync(user, "User")).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
             userId = user.Id;
         }
         var client = Browser();

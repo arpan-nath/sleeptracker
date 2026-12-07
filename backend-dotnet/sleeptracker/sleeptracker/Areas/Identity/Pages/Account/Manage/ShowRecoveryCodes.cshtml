@@ -16,6 +16,6 @@
         }
     </ul>
     <div class="st-account__actions">
-        <a class="btn btn-st" asp-page="./TwoFactorAuthentication">@Localizer["I have saved my codes"]</a>
+        <a class="btn btn-st" asp-page="./TwoFactorAuthentication" asp-route-ReturnUrl="@Model.ReturnUrl">@Localizer["I have saved my codes"]</a>
     </div>
 </section>
