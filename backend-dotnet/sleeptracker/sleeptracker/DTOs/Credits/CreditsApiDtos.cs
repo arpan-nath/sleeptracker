@@ -16,6 +16,9 @@ public sealed record CreditTransactionApiDto(int Id, string Type, int Amount, in
 public sealed record CreditPackageApiDto(int Id, int Credits, decimal PriceUsd);
 
 // Attribut sur le paramètre du constructeur : sur la propriété (property:), MVC refuse le record à chaque requête (500).
-public sealed record CreateCreditCheckoutRequest([System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)] int PackageId);
+// Message : clé de SharedResource.{fr,en,es}.resx, la même que pour un forfait inexistant (404).
+public sealed record CreateCreditCheckoutRequest(
+    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue,
+        ErrorMessage = "This offer is no longer available. Choose an available offer below.")] int PackageId);
 
 public sealed record CreditCheckoutApiDto(string Url);

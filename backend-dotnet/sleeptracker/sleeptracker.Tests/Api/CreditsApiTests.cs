@@ -52,23 +52,38 @@ public sealed class CreditsApiTests(ApiFactory factory) : IClassFixture<ApiFacto
     [Fact]
     public async Task Achat_react_sans_configuration_stripe_repond_503_et_non_500()
     {
-        using var client = factory.ClientFor(ApiFactory.UserA);
+        // Clé vide imposée : une configuration Stripe héritée de l'environnement ne doit pas fausser le test.
+        var gateway = new FakeGateway();
+        using var unconfigured = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Stripe:SecretKey", "");
+            builder.ConfigureTestServices(services => services.AddScoped<IStripeCheckoutGateway>(_ => gateway));
+        });
+        using var client = unconfigured.CreateClient();
+        client.DefaultRequestHeaders.Add(ApiFactory.UserHeader, ApiFactory.UserA);
         await using var db = factory.NewDb();
         var package = await db.CreditPackages.AsNoTracking().FirstAsync(p => p.IsActive);
 
         var response = await client.PostAsJsonAsync(Url, new { packageId = package.Id });
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Null(gateway.ReturnUrls);
     }
 
-    [Fact]
-    public async Task Achat_react_refuse_un_forfait_invalide()
+    [Theory]
+    [InlineData("fr", "Cette offre n’est plus disponible. Choisissez une offre disponible ci-dessous.")]
+    [InlineData("es", "Esta oferta ya no está disponible. Elige una de las ofertas disponibles abajo.")]
+    public async Task Achat_react_refuse_un_forfait_invalide_avec_un_message_localise(string culture, string message)
     {
-        using var client = factory.ClientFor(ApiFactory.UserA);
+        using var client = factory.ClientFor(ApiFactory.UserA, culture);
 
         var response = await client.PostAsJsonAsync(Url, new { packageId = 0 });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var errors = problem.GetProperty("errors").EnumerateObject().Single();
+        Assert.Equal("packageId", errors.Name, ignoreCase: true);
+        Assert.Equal(message, errors.Value[0].GetString());
     }
 
     private sealed class FakeGateway : IStripeCheckoutGateway
