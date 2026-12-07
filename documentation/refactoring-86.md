@@ -346,3 +346,10 @@ Le bouton client est maintenant grisé, désactivé et libellé « En cours de g
 qu’une demande/rapport est en attente. Le badge de coût est masqué pendant cet état. Le retour de succès indique
 simplement « Votre rapport est prêt. » (FR/EN/ES), sans « Chargement… ». Les mises à jour SignalR et le sondage
 existants réactivent le bouton au rafraîchissement de l’état final. Build/lint réussis ; pas d’essai visuel réalisé.
+
+## Tableaux sous les graphiques du dashboard React
+
+Chaque graphique (durée, évolution des scores, horaires) est regroupé avec son tableau dans une colonne propre.
+Les boutons conservent leurs états indépendants et leurs liens aria-controls ; un tableau ouvert ne s’étend plus
+sur la largeur des deux graphiques. Cartes, traductions, pagination et données inchangées. Build/lint réussis.
+Contrôle de code effectué ; rendu mobile/ordinateur à confirmer en navigateur (accès indisponible dans le chat).

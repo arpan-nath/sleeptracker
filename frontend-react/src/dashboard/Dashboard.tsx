@@ -8,6 +8,7 @@ import Pagination from '../Pagination'
 import { usePagination } from '../usePagination'
 import { useI18n } from '../i18n/context'
 import { localDate } from '../i18n/format'
+import chartTablesCss from './chart-tables.css?inline'
 import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css?inline'
 import { appRoutes, followLink } from '../router'
 import { usePageStyles } from '../usePageStyles'
@@ -33,7 +34,7 @@ const PlusIcon = () => (
 )
 
 export default function Dashboard() {
-  usePageStyles(dashboardCss)
+  usePageStyles(dashboardCss + chartTablesCss)
   const i18n = useI18n()
   const { t } = i18n
   const [period, setPeriod] = useState(periodFromUrl)
@@ -348,7 +349,8 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
         </section>
 
         {/* ===================== DURÉE ===================== */}
-        <section className="st-card st-chart-card" aria-labelledby="st-duration-title">
+        <div className="st-chart-stack">
+          <section className="st-card st-chart-card" aria-labelledby="st-duration-title">
           <div className="st-card__head">
             <h2 className="st-card__title" id="st-duration-title">{t('Sleep duration')}</h2>
             <span className="st-chip">{t('Goal: {0}', target)}</span>
@@ -375,11 +377,13 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
                      columns={[t('Actual sleep time')]}
                      rows={data.nights.map((n) => ({ key: n.id, head: dayLong(n.date), cells: [duration(n.actualSleepMinutes)] }))} />
         )}
+        </div>
       </div>
 
       {hasPeriodNights && (
         <div className="st-grid st-grid--6-6 st-chart-pair st-chart-pair--enhanced">
           {/* ===================== ÉVOLUTION DU SCORE ===================== */}
+          <div className="st-chart-stack">
           <section className="st-card st-chart-card" aria-labelledby="st-trend-title">
             <div className="st-card__head">
               <h2 className="st-card__title" id="st-trend-title">{t('Score trend')}</h2>
@@ -414,7 +418,9 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
                                point.habitScore === null ? '—' : `${point.habitScore}/100`],
                      }))} />
 
+          </div>
           {/* ===================== RÉGULARITÉ ===================== */}
+          <div className="st-chart-stack">
           <section className="st-card st-chart-card" aria-labelledby="st-routine-title">
             <div className="st-card__head">
               <h2 className="st-card__title" id="st-routine-title">{t('Bedtime and wake-up times')}</h2>
@@ -436,6 +442,7 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
                      caption={t('Bedtime and wake-up times, last {0} days', data.period)}
                      columns={[t('Bedtime'), t('Wake-up time')]}
                      rows={data.nights.map((n) => ({ key: n.id, head: dayLong(n.date), cells: [clock(n.bedtime), clock(n.wakeTime)] }))} />
+          </div>
         </div>
       )}
 
@@ -611,7 +618,7 @@ function ChartDataToggle({ chartId, expanded, onClick }: {
   )
 }
 
-/** Tableau accessible associé au graphique, sur une rangée dédiée. */
+/** Tableau accessible placé sous son graphique, dans la même colonne. */
 function DataTable({ chartId, expanded, caption, columns, rows, dateHeading }: {
   chartId: string
   expanded: boolean
