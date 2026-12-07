@@ -157,7 +157,7 @@ export default function Tracking() {
   const [form, setForm] = useState<FormValues>(() => emptyForm(browserToday()))
   const [errors, setErrors] = useState<Errors>(noErrors)
   const [saving, setSaving] = useState(false)
-  const [status, setStatus] = useState<{ text: string; error: boolean; nearForm?: boolean } | null>(null)
+  const [status, setStatus] = useState<{ text: string; error: boolean; placement?: 'form' | 'history' } | null>(null)
   const [preview, setPreview] = useState<Preview>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<SleepEntry | null>(null)
@@ -181,9 +181,9 @@ export default function Tracking() {
   const savingRef = useRef(false)
 
   /** Confirmation annoncée par les lecteurs d'écran : vider puis remplir, pour qu'un même texte soit relu. */
-  const announce = useCallback((key: MessageKey, error = false, nearForm = false) => {
+  const announce = useCallback((key: MessageKey, error = false, placement?: 'form' | 'history') => {
     setStatus(null)
-    window.setTimeout(() => setStatus({ text: i18n.t(key), error, nearForm }), 50)
+    window.setTimeout(() => setStatus({ text: i18n.t(key), error, placement }), 50)
   }, [i18n])
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
@@ -370,7 +370,7 @@ export default function Tracking() {
       if (updated) navigate(appRoutes.tracking, { replace: true })
       setReload((n) => n + 1)
       if (!updated) history.setPage(1)
-      announce(updated ? 'Night updated.' : 'Night saved.', false, true)
+      announce(updated ? 'Night updated.' : 'Night saved.', false, 'form')
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         // Nuit supprimée entre-temps (autre onglet, page Razor)
@@ -447,7 +447,7 @@ export default function Tracking() {
       }
       setReload((n) => n + 1)
       history.setPage(1)
-      announce("Night saved with yesterday's values.", false, true)
+      announce("Night saved with yesterday's values.", false, 'form')
     } catch (error) {
       // Date déjà saisie (autre onglet) : l'historique est rechargé pour afficher la nuit et retirer la carte
       if (error instanceof ApiError && error.status === 409) setReload((n) => n + 1)
@@ -490,12 +490,12 @@ export default function Tracking() {
     if (!entry) return
     try {
       await deleteSleepEntry(entry.id)
-      announce('Night deleted.')
+      announce('Night deleted.', false, 'history')
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) announce('This night no longer exists.')
+      if (error instanceof ApiError && error.status === 404) announce('This night no longer exists.', false, 'history')
       else {
         dialog.current?.close()
-        announce('The server could not be reached. Check your connection, then try again.', true)
+        announce('The server could not be reached. Check your connection, then try again.', true, 'history')
         return
       }
     }
@@ -550,8 +550,8 @@ export default function Tracking() {
       </header>
 
       {/* Toujours présent (vide au repos) : les confirmations y sont annoncées */}
-      <p className={status && !status.nearForm ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
-        {!status?.nearForm ? status?.text : null}
+      <p className={status && !status.placement ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
+        {!status?.placement ? status?.text : null}
       </p>
 
       <div className="st-track__layout">
@@ -676,7 +676,7 @@ export default function Tracking() {
               )}
             </div>
             <p className="st-save-feedback" role="status" aria-live="polite" aria-atomic="true">
-              {status?.nearForm ? status.text : ''}
+              {status?.placement === 'form' ? status.text : ''}
             </p>
           </form>
         </section>
@@ -709,6 +709,11 @@ export default function Tracking() {
                 <span className="st-chip">{list.length === 1 ? t('{0} night', 1) : t('{0} nights', list.length)}</span>
               )}
             </div>
+
+            <p className={`st-save-feedback st-save-feedback--deletion${status?.placement === 'history' && status.error ? ' st-save-feedback--error' : ''}`}
+               role="status" aria-live="polite" aria-atomic="true">
+              {status?.placement === 'history' ? status.text : ''}
+            </p>
 
             <Pagination page={history.page} pageCount={history.pageCount} setPage={history.setPage} />
 

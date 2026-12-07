@@ -128,7 +128,7 @@ export default function Habits() {
   const [form, setForm] = useState<FormValues>(() => emptyForm(browserToday()))
   const [errors, setErrors] = useState<Errors>(noErrors)
   const [saving, setSaving] = useState(false)
-  const [status, setStatus] = useState<{ text: string; error: boolean; nearForm?: boolean } | null>(null)
+  const [status, setStatus] = useState<{ text: string; error: boolean; placement?: 'form' | 'history' } | null>(null)
   const [pendingDelete, setPendingDelete] = useState<HabitEntry | null>(null)
   const [focusErrors, setFocusErrors] = useState(0)
 
@@ -141,9 +141,9 @@ export default function Habits() {
   const entriesRef = useRef<HabitEntry[] | null>(null)
 
   /** Confirmation annoncée par les lecteurs d'écran : vider puis remplir, pour qu'un même texte soit relu. */
-  const announce = useCallback((key: MessageKey, error = false, nearForm = false) => {
+  const announce = useCallback((key: MessageKey, error = false, placement?: 'form' | 'history') => {
     setStatus(null)
-    window.setTimeout(() => setStatus({ text: i18n.t(key), error, nearForm }), 50)
+    window.setTimeout(() => setStatus({ text: i18n.t(key), error, placement }), 50)
   }, [i18n])
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
@@ -259,7 +259,7 @@ export default function Habits() {
       if (updated) navigate(appRoutes.habits, { replace: true })
       setReload((n) => n + 1)
       if (!updated) history.setPage(1)
-      announce(updated ? 'Day updated.' : 'Day saved.', false, true)
+      announce(updated ? 'Day updated.' : 'Day saved.', false, 'form')
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         // Journée supprimée entre-temps (autre onglet, page Razor)
@@ -298,12 +298,12 @@ export default function Habits() {
     if (!entry) return
     try {
       await deleteHabitEntry(entry.id)
-      announce('Day deleted.')
+      announce('Day deleted.', false, 'history')
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) announce('This day no longer exists.')
+      if (error instanceof ApiError && error.status === 404) announce('This day no longer exists.', false, 'history')
       else {
         dialog.current?.close()
-        announce('The server could not be reached. Check your connection, then try again.', true)
+        announce('The server could not be reached. Check your connection, then try again.', true, 'history')
         return
       }
     }
@@ -363,8 +363,8 @@ export default function Habits() {
       </header>
 
       {/* Toujours présent (vide au repos) : les confirmations y sont annoncées */}
-      <p className={status && !status.nearForm ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
-        {!status?.nearForm ? status?.text : null}
+      <p className={status && !status.placement ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
+        {!status?.placement ? status?.text : null}
       </p>
 
       <div className="st-habits__layout">
@@ -436,7 +436,7 @@ export default function Habits() {
               )}
             </div>
             <p className="st-save-feedback" role="status" aria-live="polite" aria-atomic="true">
-              {status?.nearForm ? status.text : ''}
+              {status?.placement === 'form' ? status.text : ''}
             </p>
           </form>
         </section>
@@ -482,6 +482,11 @@ export default function Habits() {
                 <span className="st-chip">{list.length === 1 ? t('{0} day', 1) : t('{0} days', list.length)}</span>
               )}
             </div>
+
+            <p className={`st-save-feedback st-save-feedback--deletion${status?.placement === 'history' && status.error ? ' st-save-feedback--error' : ''}`}
+               role="status" aria-live="polite" aria-atomic="true">
+              {status?.placement === 'history' ? status.text : ''}
+            </p>
 
             <Pagination page={history.page} pageCount={history.pageCount} setPage={history.setPage} />
 

@@ -355,3 +355,10 @@ Textes traduits et annonces aria-live conservés. Les erreurs de validation et r
 Revue de code des états et tokens selon impeccable ; build/lint réussis. Rendu visuel non vérifié dans ce chat.
 
 Confirmation visuelle demandée ensuite : texte de succès en vert via `--bs-success-text-emphasis`, adapté aux thèmes Bootstrap clair/sombre ; position et espacement conservés.
+
+## Retours de suppression discrets
+
+Les confirmations de suppression des nuits/journées React sont maintenant placées dans la carte Historique,
+en texte ambre (`--bs-warning-text-emphasis`) et sans bandeau global. Les échecs de suppression restent au même
+endroit mais en rouge (`--bs-danger-text-emphasis`). Zone réservée, textes FR/EN/ES et annonces aria-live conservés ;
+la modale de confirmation préalable reste inchangée. Build/lint réussis, rendu visuel non vérifié dans ce chat.
