@@ -1,3 +1,4 @@
+import AdminNotice from './AdminNotice'
 // Liste administrative : mêmes filtres, actions et classes que Views/AdminArticles/Index.cshtml.
 import { useEffect, useState } from 'react'
 import { ApiError } from '../api/apiFetch'
@@ -54,7 +55,7 @@ export default function AdminArticles() {
   return <div className="st-article-admin">
     <header className="st-admin__head d-flex flex-wrap justify-content-between align-items-end gap-3"><div><h1 className="st-admin__title">{t('Manage articles')}</h1><p className="st-admin__intro">{t('Write drafts and choose which articles appear publicly.')}</p></div>
       <a className="btn btn-st" href={link(appRoutes.newAdminArticle)} onClick={e => followLink(e, link(appRoutes.newAdminArticle))}>{t('New article')}</a></header>
-    {notice && <p className="st-article-admin__notice" role="status">{t(notice)}</p>}
+    <AdminNotice text={notice ? t(notice) : ''} occurrence={`${search}:${reload}`} tone={noticeKey === 'deleted' || noticeKey === 'rejected' ? 'danger' : noticeKey === 'unpublished' ? 'warning' : 'success'} />
     {error && <div className="st-article-admin__notice" role="alert"><p>{error}</p><button className="btn btn-st-ghost" onClick={() => { setLoading(true); setReload(n => n + 1) }}>{t('Try again')}</button></div>}
     {loading && <p role="status">{t('Loading…')}</p>}
     <section className="st-admin__card" aria-label={t('Manage articles')} aria-busy={loading}>

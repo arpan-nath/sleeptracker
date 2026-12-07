@@ -1,3 +1,4 @@
+import AdminNotice from './AdminNotice'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { applicationStatuses, decideApplication, getApplication, getApplicationCv, type ApplicationDetails } from '../api/adminWriterApplications'
@@ -85,7 +86,7 @@ export default function AdminWriterApplicationDetails({ accept = false }: { acce
       <form className="st-writer__actions" onSubmit={e => { void decide(e) }}><button className="btn btn-st" disabled={busy}>{t('Confirm acceptance')}</button><a className="btn btn-st-ghost" href={detailUrl} onClick={e => followLink(e, detailUrl)}>{t('Cancel')}</a></form>
     </section> : <>
       <section className="st-writer__panel mb-4" aria-labelledby="motivation-title"><h2 className="st-writer__heading" id="motivation-title">{t('Motivation')}</h2><p className="st-writer__text">{application.motivation}</p><p><strong>{t(applicationStatuses[application.status])}</strong></p>
-        {application.status === 0 ? <button className="btn btn-st-ghost" disabled={downloading || busy} onClick={() => { void download() }}>{t('Download private CV')}</button> : <p role="status">{t("The decision has been recorded and the applicant's CV has been deleted.")}</p>}
+        {application.status === 0 ? <button className="btn btn-st-ghost" disabled={downloading || busy} onClick={() => { void download() }}>{t('Download private CV')}</button> : <AdminNotice text={t("The decision has been recorded and the applicant's CV has been deleted.")} tone={application.status === 1 ? 'success' : 'danger'} />}
         {application.rejectionReason && <><h3 className="st-writer__heading">{t('Rejection reason')}</h3><p className="st-writer__text">{application.rejectionReason}</p></>}
       </section>
       {application.status === 0 && (data.self ? <p className="st-writer__notice">{t('Another administrator must review your application.')}</p> : <section className="st-writer__panel mb-4" aria-labelledby="decision-title"><h2 className="st-writer__heading" id="decision-title">{t('Decision')}</h2>

@@ -1,3 +1,4 @@
+import AdminNotice from './AdminNotice'
 // Fiche et confirmations : mêmes services et styles que les vues AdminUsers Razor.
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/apiFetch'
@@ -24,6 +25,7 @@ export default function AdminUserDetails() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [noticeTone, setNoticeTone] = useState<'success' | 'warning'>('success')
   const [confirmation, setConfirmation] = useState<RoleConfirmation | 'suspend' | null>(null)
   const confirmRef = useRef<HTMLElement>(null)
   const errorRef = useRef<HTMLDivElement>(null)
@@ -34,7 +36,7 @@ export default function AdminUserDetails() {
   }, [id, reload, lang, t])
   useEffect(() => { if (confirmation) confirmRef.current?.focus() }, [confirmation])
   useEffect(() => { if (error) errorRef.current?.focus() }, [error])
-  const perform = async (operation: () => Promise<ChangeResult>) => {
+  const perform = async (operation: () => Promise<ChangeResult>, tone: 'success' | 'warning' = 'success') => {
     if (busy) return
     setBusy(true); setError(''); setNotice('')
     try {
@@ -42,7 +44,7 @@ export default function AdminUserDetails() {
       setConfirmation(null)
       // Reprendre l'authentification pour renouveler les rôles du JWT et les droits de navigation.
       if (result.reauthenticate) { window.location.reload(); return }
-      setNotice(result.message); setReload(n => n + 1)
+      setNoticeTone(tone); setNotice(result.message); setReload(n => n + 1)
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.'))
       // Une confirmation périmée doit être préparée et relue de nouveau.
@@ -52,7 +54,7 @@ export default function AdminUserDetails() {
   const roleChange = async (action: RoleAction) => {
     if (!data || busy) return
     if (!data.self && !(action.assigned && data.privilegedRoles.includes(action.role))) {
-      await perform(() => changeUserRole(id, action)); return
+      await perform(() => changeUserRole(id, action), 'warning'); return
     }
     setBusy(true); setError('')
     try { setConfirmation(await prepareUserRole(id, action)) }
@@ -68,7 +70,7 @@ export default function AdminUserDetails() {
     <a className="st-admin__back" href={back} onClick={e => followLink(e, back)}>{t(back.startsWith(appRoutes.adminAudit) ? 'Audit log' : 'Back to users')}</a>
     <header className="st-admin__head"><h1 className="st-admin__title">{data?.user.email ?? t('Manage account')}</h1></header>
     {error && <div className="st-user-admin__notice st-user-admin__notice--error" role="alert" ref={errorRef} tabIndex={-1}><p>{error}</p><button className="btn btn-st-ghost" disabled={busy} onClick={() => setReload(n => n + 1)}>{t('Try again')}</button></div>}
-    {notice && <p className="st-user-admin__notice" role="status">{notice}</p>}
+    <AdminNotice text={notice} tone={noticeTone} occurrence={`${id}:${reload}`} />
     {!data && !error && <p role="status">{t('Loading…')}</p>}
     {confirmation && <section className="st-admin__card st-admin__section mb-4" ref={confirmRef} tabIndex={-1} aria-labelledby="confirm-user">
       <h2 className="st-admin__h2" id="confirm-user">{confirmation === 'suspend' ? t('Suspend account') : t(confirmation.assigned ? 'Assign the {0} role?' : 'Remove the {0} role?', roleLabel(confirmation.role))}</h2>
@@ -78,7 +80,7 @@ export default function AdminUserDetails() {
         <p>{t('Its open sessions will end and it must sign in again.')}</p></>}
         <p>{t('The change is recorded.')}</p>
       </>}
-      <div className="d-flex flex-wrap gap-2"><button className="btn btn-st" disabled={busy} onClick={() => { void perform(() => confirmation === 'suspend' ? changeUserStatus(id, true) : changeUserRole(id, { role: confirmation.role, assigned: confirmation.assigned, confirmation: confirmation.token })) }}>{confirmation === 'suspend' ? t('Confirm suspension') : t(confirmation.assigned ? 'Assign {0}' : 'Remove {0}', roleLabel(confirmation.role))}</button><button className="btn btn-st-ghost" disabled={busy} onClick={() => setConfirmation(null)}>{t('Cancel')}</button></div>
+      <div className="d-flex flex-wrap gap-2"><button className="btn btn-st" disabled={busy} onClick={() => { void perform(() => confirmation === 'suspend' ? changeUserStatus(id, true) : changeUserRole(id, { role: confirmation.role, assigned: confirmation.assigned, confirmation: confirmation.token }), 'warning') }}>{confirmation === 'suspend' ? t('Confirm suspension') : t(confirmation.assigned ? 'Assign {0}' : 'Remove {0}', roleLabel(confirmation.role))}</button><button className="btn btn-st-ghost" disabled={busy} onClick={() => setConfirmation(null)}>{t('Cancel')}</button></div>
     </section>}
     {data && <>
       <section className="st-admin__card"><div className="st-admin__section"><h2 className="st-admin__h2">{t('Account status')}</h2><div className="st-admin__statusrow"><span className={`st-chip ${data.user.status === 0 ? 'st-chip--ok' : 'st-chip--danger'}`}>{t(statuses[data.user.status])}</span>

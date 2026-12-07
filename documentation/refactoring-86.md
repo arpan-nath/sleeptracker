@@ -369,3 +369,12 @@ Les suppressions indiquent maintenant la date localisée (« La nuit/la journée
 via le token danger adapté aux thèmes. Les confirmations de saisie et suppression disparaissent après cinq secondes ;
 le délai est renouvelé pour chaque nouveau message et nettoyé au démontage. Les erreurs restent visibles.
 Traductions FR/EN/ES ajoutées ; build/lint réussis, rendu et délai en navigateur non vérifiés dans ce chat.
+
+## Confirmations admin temporaires et fondu
+
+Composant commun `AdminNotice` pour les confirmations React des articles, matériel, comptes/rôles, candidatures et
+synthèse IA. Texte discret sans fond de bandeau ; succès vert, suppression/refus rouge, dépublication et changements
+sensibles ambre. Après cinq secondes, fondu anime.js v4 de 220 ms ; disparition immédiate avec réduction des animations.
+Le composant réserve sa place, nettoie délais/animation au démontage et renouvelle le délai à la nouvelle confirmation.
+Les erreurs et états en cours ne sont pas masqués automatiquement ; les statuts de compte/candidature restent dans
+les données affichées. Build et lint réussis. Vérification du rendu et du fondu en navigateur restant à faire.

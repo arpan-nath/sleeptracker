@@ -1,3 +1,4 @@
+import AdminNotice from './AdminNotice'
 // src/admin/AdminAiReport.tsx — rapport administratif IA de la colonne latérale (issue #86), comme
 // Views/Shared/_AdminAiReport.cshtml et wwwroot/js/admin-summary.js : générer ou rafraîchir le rapport de la période
 // affichée (sinon les 30 derniers jours), le lire en grand, prévisualiser puis télécharger son PDF.
@@ -218,7 +219,7 @@ export default function AdminAiReport() {
         <button className="btn btn-st-ghost w-100 mt-2" type="button" aria-haspopup="dialog" onClick={(e) => open({ kind: 'report' }, e.currentTarget)}>{t('Expand report')}</button>
         <button className="btn btn-st-ghost w-100 mt-2" type="button" aria-haspopup="dialog" onClick={(e) => { void previewPdf(e.currentTarget) }}>{t('Preview PDF')}</button>
       </>}
-      <p className="st-admin__count mt-2" role="status" aria-live="polite">{status ? t(status) : ''}</p>
+      <AdminNotice text={status ? t(status) : ''} temporary={status === 'Summary generated.' || status === 'Last report restored. It is kept for 30 minutes.'} tone={failed ? 'danger' : 'success'} />
       {result && <div className="st-admin-report__body" tabIndex={0} role="region" aria-label={t('Administrative AI report')}>{content(result)}</div>}
 
       {/* Fenêtre de lecture (rapport agrandi ou aperçu PDF) : <dialog> natif, focus piégé, Échap ferme, retour au bouton */}

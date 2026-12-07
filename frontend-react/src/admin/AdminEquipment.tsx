@@ -1,3 +1,4 @@
+import AdminNotice from './AdminNotice'
 import { useEffect, useState } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { getAdminEquipment, type EquipmentPage } from '../api/adminEquipment'
@@ -43,7 +44,7 @@ export default function AdminEquipment() {
   return <div className="st-equipment-admin">
     <header className="st-admin__head d-flex flex-wrap justify-content-between align-items-end gap-3"><div><h1 className="st-admin__title">{t('Manage equipment')}</h1><p className="st-admin__intro">{t('Manage the products shown on the equipment page.')}</p></div>
       <a className="btn btn-st" href={link(appRoutes.newAdminProduct)} onClick={e => followLink(e, link(appRoutes.newAdminProduct))}>{t('New product')}</a></header>
-    {notice && <p className="st-equipment-admin__notice" role="status">{t(notice)}</p>}
+    <AdminNotice text={notice ? t(notice) : ''} occurrence={search} tone={noticeKey === 'deleted' ? 'danger' : 'success'} />
     {error && <div className="st-equipment-admin__notice" role="alert"><p>{error}</p><button className="btn btn-st-ghost" onClick={() => { setLoading(true); setReload(n => n + 1) }}>{t('Try again')}</button></div>}
     {loading && <p role="status">{t('Loading…')}</p>}
     <section className="st-admin__card" aria-label={t('Manage equipment')} aria-busy={loading}>
