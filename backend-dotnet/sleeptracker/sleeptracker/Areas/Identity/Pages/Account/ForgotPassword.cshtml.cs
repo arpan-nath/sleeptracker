@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using sleeptracker.Services.Background;
 using sleeptracker.Services.Identity;
+using sleeptracker.Services.Navigation;
 
 namespace sleeptracker.Areas.Identity.Pages.Account;
 
@@ -55,8 +56,10 @@ public class ForgotPasswordModel(
         {
             var email = Input.Email;
             var culture = CultureInfo.CurrentUICulture.Name;
+            // Demande faite depuis React : le lien du courriel garde le retour vers React
+            var returnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
             await queue.EnqueueAsync(PasswordResetOptions.TaskName,
-                (services, ct) => services.GetRequiredService<IPasswordResetMailer>().SendAsync(email, baseUrl, culture, ct),
+                (services, ct) => services.GetRequiredService<IPasswordResetMailer>().SendAsync(email, baseUrl, culture, returnUrl, ct),
                 cancellationToken);
         }
         else
@@ -64,7 +67,7 @@ public class ForgotPasswordModel(
             logger.LogWarning("PasswordReset:PublicBaseUrl n'est pas configurée : aucun lien de réinitialisation envoyé.");
         }
 
-        var react = await sleeptracker.Services.Navigation.IdentityNavigation.IsReactAsync(HttpContext);
+        var react = await IdentityNavigation.IsReactAsync(HttpContext);
         return RedirectToPage("./ForgotPasswordConfirmation", new { returnUrl = react ? Request.Query["ReturnUrl"].ToString() : null });
     }
 

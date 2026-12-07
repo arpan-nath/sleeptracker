@@ -53,6 +53,51 @@ public sealed partial class PasswordResetTests(ApiFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task Lien_demande_depuis_React_ramene_a_React_apres_la_connexion()
+    {
+        var (app, mail) = App();
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+        const string returnUrl = "%2Fapp%2Freports";
+
+        var forgot = $"{Forgot}?ReturnUrl={returnUrl}";
+        var requested = await browser.PostAsync(forgot, Form(await browser.GetStringAsync(forgot), new() { ["Input.Email"] = email }));
+        Assert.Equal(HttpStatusCode.Redirect, requested.StatusCode);
+
+        var body = (await mail.NextAsync()).TextBody;
+        var link = ResetLink().Match(body);
+        Assert.Contains($"{link.Value}&returnUrl={returnUrl}", body);
+
+        var resetUrl = $"{Reset}?code={CodeOf(link.Value)}&returnUrl={returnUrl}";
+        var page = await browser.GetStringAsync(resetUrl);
+        Assert.Contains("name=\"ReturnUrl\" value=\"/app/reports\"", page);
+        Assert.Contains($"href=\"/Identity/Account/Login?returnUrl={returnUrl}\"", page);
+
+        var changed = await browser.PostAsync(Reset, Form(page, new()
+        {
+            ["Input.Code"] = CodeOf(link.Value), ["Input.Email"] = email,
+            ["Input.Password"] = NewPassword, ["Input.ConfirmPassword"] = NewPassword, ["ReturnUrl"] = "/app/reports"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, changed.StatusCode);
+        var confirmation = changed.Headers.Location!.OriginalString;
+        Assert.Equal($"/Identity/Account/ResetPasswordConfirmation?returnUrl={returnUrl}", confirmation);
+        Assert.Contains($"href=\"/Identity/Account/Login?returnUrl={returnUrl}\"", await browser.GetStringAsync(confirmation));
+    }
+
+    [Fact]
+    public async Task Lien_demande_depuis_Razor_ne_reprend_pas_un_retour_hors_de_React()
+    {
+        var (app, mail) = App();
+        var email = await CreateUserAsync(app);
+        using var browser = Browser(app);
+
+        var forgot = $"{Forgot}?ReturnUrl=%2FReports";
+        await browser.PostAsync(forgot, Form(await browser.GetStringAsync(forgot), new() { ["Input.Email"] = email }));
+
+        Assert.DoesNotContain("returnUrl", (await mail.NextAsync()).TextBody, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Lien_deja_utilise_ou_illisible_est_refuse_avec_un_seul_message()
     {
         var (app, mail) = App();

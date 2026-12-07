@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using sleeptracker.Enums;
 using sleeptracker.Models;
 using sleeptracker.Services.Identity;
+using sleeptracker.Services.Navigation;
 
 namespace sleeptracker.Areas.Identity.Pages.Account;
 
@@ -24,6 +25,9 @@ public class ResetPasswordModel(UserManager<AppUser> users, ILogger<ResetPasswor
     /// <summary>Lien inutilisable : le formulaire est remplacé par une demande de nouveau lien.</summary>
     public string? FormError { get; private set; }
 
+    /// <summary>Lien demandé depuis React : chemin React gardé jusqu'à la connexion ; null depuis Razor.</summary>
+    public string? ReturnUrl { get; private set; }
+
     // Chaînes nullables : pas de [Required] implicite (message anglais), les contrôles sont faits ci-dessous
     public class InputModel
     {
@@ -33,9 +37,10 @@ public class ResetPasswordModel(UserManager<AppUser> users, ILogger<ResetPasswor
         public string? ConfirmPassword { get; set; }
     }
 
-    public void OnGet(string? code = null)
+    public async Task OnGetAsync(string? code = null)
     {
         Input.Code = code;
+        ReturnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
         if (string.IsNullOrWhiteSpace(code))
         {
             FormError = InvalidLink;
@@ -45,6 +50,7 @@ public class ResetPasswordModel(UserManager<AppUser> users, ILogger<ResetPasswor
 
     public async Task<IActionResult> OnPostAsync()
     {
+        ReturnUrl = await IdentityNavigation.ReactReturnUrlAsync(HttpContext);
         Input.Email = Input.Email?.Trim();
         if (DecodeToken(Input.Code) is not { } token)
         {
@@ -88,7 +94,7 @@ public class ResetPasswordModel(UserManager<AppUser> users, ILogger<ResetPasswor
         await users.ResetAccessFailedCountAsync(user);
         await users.SetLockoutEndDateAsync(user, null);
         logger.LogInformation("Mot de passe réinitialisé pour l'utilisateur {UserId}.", user.Id);
-        return RedirectToPage("./ResetPasswordConfirmation");
+        return RedirectToPage("./ResetPasswordConfirmation", new { returnUrl = ReturnUrl });
     }
 
     private static string? DecodeToken(string? code)

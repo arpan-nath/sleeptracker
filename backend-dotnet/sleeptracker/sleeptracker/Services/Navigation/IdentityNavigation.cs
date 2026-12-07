@@ -16,7 +16,7 @@ public static class IdentityNavigation
             returnUrl = (await context.Request.ReadFormAsync(context.RequestAborted))["ReturnUrl"].ToString();
         var interaction = context.RequestServices.GetRequiredService<IIdentityServerInteractionService>();
         // Seuls des chemins locaux React ou un contexte OIDC validé déterminent l'interface.
-        var react = returnUrl == "/app" || returnUrl.StartsWith("/app/", StringComparison.OrdinalIgnoreCase);
+        var react = IsReactPath(returnUrl);
         if (!react && returnUrl.StartsWith("/connect/", StringComparison.OrdinalIgnoreCase))
             react = (await interaction.GetAuthorizationContextAsync(returnUrl, context.RequestAborted))?.Client.ClientId == ApiAuth.ReactClientId;
         var logoutId = context.Request.Query["logoutId"].ToString();
@@ -25,6 +25,22 @@ public static class IdentityNavigation
         context.Items[typeof(IdentityNavigation)] = react;
         return react;
     }
+
+    /// <summary>
+    /// Chemin React où revenir après une page Identity ouverte depuis React (ex. le lien d'un courriel) ; null depuis Razor.
+    /// Seul un chemin local sous /app est repris : un retour OIDC (/connect/…), qui expire, devient l'accueil React.
+    /// </summary>
+    public static async Task<string?> ReactReturnUrlAsync(HttpContext context)
+    {
+        if (!await IsReactAsync(context)) return null;
+        var returnUrl = context.Request.Query["ReturnUrl"].ToString();
+        if (string.IsNullOrEmpty(returnUrl) && context.Request.HasFormContentType)
+            returnUrl = (await context.Request.ReadFormAsync(context.RequestAborted))["ReturnUrl"].ToString();
+        return IsReactPath(returnUrl) ? returnUrl : "/app/";
+    }
+
+    private static bool IsReactPath(string returnUrl) =>
+        returnUrl == "/app" || returnUrl.StartsWith("/app/", StringComparison.OrdinalIgnoreCase);
 
     public static string Path(string path, bool react) => !react ? path : path switch
     {

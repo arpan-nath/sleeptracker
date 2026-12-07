@@ -46,7 +46,8 @@ public interface IPasswordResetMailer
     /// </summary>
     /// <param name="baseUrl">Adresse publique de l'app, sans « / » final.</param>
     /// <param name="culture">Langue de la demande (fr, en, es) : objet et texte du courriel.</param>
-    Task SendAsync(string email, string baseUrl, string culture, CancellationToken cancellationToken = default);
+    /// <param name="returnUrl">Chemin React (/app/…) quand la demande vient de React : le lien y ramène après la connexion.</param>
+    Task SendAsync(string email, string baseUrl, string culture, string? returnUrl = null, CancellationToken cancellationToken = default);
 }
 
 public sealed class PasswordResetMailer(
@@ -58,7 +59,8 @@ public sealed class PasswordResetMailer(
 {
     public const string ResetPath = "/Identity/Account/ResetPassword";
 
-    public async Task SendAsync(string email, string baseUrl, string culture, CancellationToken cancellationToken = default)
+    public async Task SendAsync(string email, string baseUrl, string culture, string? returnUrl = null,
+        CancellationToken cancellationToken = default)
     {
         var user = await users.FindByEmailAsync(email);
         // Courriel inconnu, compte suspendu ou désactivé : aucun courriel, et rien dans le journal qui identifie l'adresse
@@ -71,6 +73,8 @@ public sealed class PasswordResetMailer(
         var token = await users.GeneratePasswordResetTokenAsync(user);
         var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
         var link = $"{baseUrl.TrimEnd('/')}{ResetPath}?code={code}";
+        if (!string.IsNullOrEmpty(returnUrl))
+            link += $"&returnUrl={Uri.EscapeDataString(returnUrl)}";
 
         var previousCulture = CultureInfo.CurrentCulture;
         var previousUiCulture = CultureInfo.CurrentUICulture;
