@@ -1,0 +1,10 @@
+/* Retour local à l’action, sans bandeau ni déplacement des colonnes. */
+.st-save-feedback {
+  min-block-size: 3em;
+  margin: 0.75rem 0 0;
+  color: var(--st-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

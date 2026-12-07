@@ -22,6 +22,7 @@ import { useI18n } from '../i18n/context'
 import { localDate, localTime } from '../i18n/format'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
+import saveFeedbackCss from '../forms/save-feedback.css?inline'
 import { usePageStyles } from '../usePageStyles'
 
 // ---------- Formulaire ----------
@@ -114,7 +115,7 @@ type Errors = FormErrors<Field>
 // ---------- Page ----------
 
 export default function Habits() {
-  usePageStyles(habitsCss)
+  usePageStyles(habitsCss + saveFeedbackCss)
   const i18n = useI18n()
   const { t, dayLong } = i18n
 
@@ -127,7 +128,7 @@ export default function Habits() {
   const [form, setForm] = useState<FormValues>(() => emptyForm(browserToday()))
   const [errors, setErrors] = useState<Errors>(noErrors)
   const [saving, setSaving] = useState(false)
-  const [status, setStatus] = useState<{ text: string; error: boolean } | null>(null)
+  const [status, setStatus] = useState<{ text: string; error: boolean; nearForm?: boolean } | null>(null)
   const [pendingDelete, setPendingDelete] = useState<HabitEntry | null>(null)
   const [focusErrors, setFocusErrors] = useState(0)
 
@@ -140,9 +141,9 @@ export default function Habits() {
   const entriesRef = useRef<HabitEntry[] | null>(null)
 
   /** Confirmation annoncée par les lecteurs d'écran : vider puis remplir, pour qu'un même texte soit relu. */
-  const announce = useCallback((key: MessageKey, error = false) => {
+  const announce = useCallback((key: MessageKey, error = false, nearForm = false) => {
     setStatus(null)
-    window.setTimeout(() => setStatus({ text: i18n.t(key), error }), 50)
+    window.setTimeout(() => setStatus({ text: i18n.t(key), error, nearForm }), 50)
   }, [i18n])
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
@@ -258,7 +259,7 @@ export default function Habits() {
       if (updated) navigate(appRoutes.habits, { replace: true })
       setReload((n) => n + 1)
       if (!updated) history.setPage(1)
-      announce(updated ? 'Day updated.' : 'Day saved.')
+      announce(updated ? 'Day updated.' : 'Day saved.', false, true)
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         // Journée supprimée entre-temps (autre onglet, page Razor)
@@ -362,8 +363,8 @@ export default function Habits() {
       </header>
 
       {/* Toujours présent (vide au repos) : les confirmations y sont annoncées */}
-      <p className={status ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
-        {status?.text}
+      <p className={status && !status.nearForm ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
+        {!status?.nearForm ? status?.text : null}
       </p>
 
       <div className="st-habits__layout">
@@ -434,6 +435,9 @@ export default function Habits() {
                 </a>
               )}
             </div>
+            <p className="st-save-feedback" role="status" aria-live="polite" aria-atomic="true">
+              {status?.nearForm ? status.text : ''}
+            </p>
           </form>
         </section>
 

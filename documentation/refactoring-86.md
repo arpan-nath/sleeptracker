@@ -346,3 +346,10 @@ Le bouton client est maintenant grisé, désactivé et libellé « En cours de g
 qu’une demande/rapport est en attente. Le badge de coût est masqué pendant cet état. Le retour de succès indique
 simplement « Votre rapport est prêt. » (FR/EN/ES), sans « Chargement… ». Les mises à jour SignalR et le sondage
 existants réactivent le bouton au rafraîchissement de l’état final. Build/lint réussis ; pas d’essai visuel réalisé.
+
+## Confirmations discrètes après saisie des scores
+
+Dans les pages React Sommeil et Habitudes, les confirmations d’enregistrement/modification (y compris « comme hier »)
+s’affichent sous les boutons du formulaire dans une zone réservée, sans bandeau vert en haut ni modale bloquante.
+Textes traduits et annonces aria-live conservés. Les erreurs de validation et retours de suppression restent inchangés.
+Revue de code des états et tokens selon impeccable ; build/lint réussis. Rendu visuel non vérifié dans ce chat.

@@ -21,6 +21,7 @@ import { useI18n } from '../i18n/context'
 import { localDate, localTime } from '../i18n/format'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
+import saveFeedbackCss from '../forms/save-feedback.css?inline'
 import { usePageStyles } from '../usePageStyles'
 
 // ---------- Formulaire ----------
@@ -143,7 +144,7 @@ type Errors = FormErrors<Field>
 // ---------- Page ----------
 
 export default function Tracking() {
-  usePageStyles(trackingCss)
+  usePageStyles(trackingCss + saveFeedbackCss)
   const i18n = useI18n()
   const { t, dayLong } = i18n
 
@@ -156,7 +157,7 @@ export default function Tracking() {
   const [form, setForm] = useState<FormValues>(() => emptyForm(browserToday()))
   const [errors, setErrors] = useState<Errors>(noErrors)
   const [saving, setSaving] = useState(false)
-  const [status, setStatus] = useState<{ text: string; error: boolean } | null>(null)
+  const [status, setStatus] = useState<{ text: string; error: boolean; nearForm?: boolean } | null>(null)
   const [preview, setPreview] = useState<Preview>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<SleepEntry | null>(null)
@@ -180,9 +181,9 @@ export default function Tracking() {
   const savingRef = useRef(false)
 
   /** Confirmation annoncée par les lecteurs d'écran : vider puis remplir, pour qu'un même texte soit relu. */
-  const announce = useCallback((key: MessageKey, error = false) => {
+  const announce = useCallback((key: MessageKey, error = false, nearForm = false) => {
     setStatus(null)
-    window.setTimeout(() => setStatus({ text: i18n.t(key), error }), 50)
+    window.setTimeout(() => setStatus({ text: i18n.t(key), error, nearForm }), 50)
   }, [i18n])
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
@@ -369,7 +370,7 @@ export default function Tracking() {
       if (updated) navigate(appRoutes.tracking, { replace: true })
       setReload((n) => n + 1)
       if (!updated) history.setPage(1)
-      announce(updated ? 'Night updated.' : 'Night saved.')
+      announce(updated ? 'Night updated.' : 'Night saved.', false, true)
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         // Nuit supprimée entre-temps (autre onglet, page Razor)
@@ -446,7 +447,7 @@ export default function Tracking() {
       }
       setReload((n) => n + 1)
       history.setPage(1)
-      announce("Night saved with yesterday's values.")
+      announce("Night saved with yesterday's values.", false, true)
     } catch (error) {
       // Date déjà saisie (autre onglet) : l'historique est rechargé pour afficher la nuit et retirer la carte
       if (error instanceof ApiError && error.status === 409) setReload((n) => n + 1)
@@ -549,8 +550,8 @@ export default function Tracking() {
       </header>
 
       {/* Toujours présent (vide au repos) : les confirmations y sont annoncées */}
-      <p className={status ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
-        {status?.text}
+      <p className={status && !status.nearForm ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
+        {!status?.nearForm ? status?.text : null}
       </p>
 
       <div className="st-track__layout">
@@ -674,6 +675,9 @@ export default function Tracking() {
                 </a>
               )}
             </div>
+            <p className="st-save-feedback" role="status" aria-live="polite" aria-atomic="true">
+              {status?.nearForm ? status.text : ''}
+            </p>
           </form>
         </section>
 
