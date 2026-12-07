@@ -44,6 +44,9 @@ public sealed class AdminReportCacheTests
         Assert.Same(report,cache.Read("alice","fr",["SuperAdmin"]));
         Assert.Null(cache.Read("bob","fr",["SuperAdmin"]));
         Assert.Null(cache.Read("alice","es",["SuperAdmin"]));
+        // Changer de langue ne fait pas disparaître le rapport : l'original reste disponible pour être traduit (#103).
+        Assert.Same(report,cache.Source("alice",["SuperAdmin"]));
+        Assert.Null(cache.Source("bob",["SuperAdmin"]));
         Assert.Null(cache.Read("alice","fr",["SuperAdmin"],from:new(2026,11,2)));
         Assert.Null(cache.Read("alice","fr",["SuperAdmin"],period:StatisticsPeriod.Day));
         Assert.Same(report,cache.Read("alice","fr",["SuperAdmin"],report.Data.From,report.Data.To,StatisticsPeriod.Week));
@@ -65,5 +68,124 @@ public sealed class AdminReportCacheTests
         Assert.NotNull(cache.Read("alice","fr",["SuperAdmin"]));
         clock.Now=clock.Now.AddMinutes(1);
         Assert.Null(cache.Read("alice","fr",["SuperAdmin"]));
+    }
+
+    private static AdminSummaryResult Traduction(AdminSummaryResult source, string langue)
+        => source with { Report = new($"Bilan {langue}",[],$"Limites {langue}") };
+
+    [Fact]
+    public void Changement_de_langue_conserve_l_original_et_lit_la_traduction_dans_sa_langue()
+    {
+        using var cache=new AdminReportCache(new Clock());
+        var report=Report;
+        cache.Save("alice","fr",["SuperAdmin"],report);
+        Assert.Null(cache.Read("alice","en",["SuperAdmin"]));
+        var source=cache.Source("alice",["SuperAdmin"]);
+        Assert.Same(report,source);
+        var english=Traduction(source!,"en");
+        Assert.Same(english,cache.AddTranslation("alice","en",["SuperAdmin"],source!,english));
+        Assert.Same(english,cache.Read("alice","en",["SuperAdmin"]));
+        Assert.Same(report.Data,cache.Read("alice","en",["SuperAdmin"])!.Data);
+        Assert.Same(report,cache.Read("alice","fr",["SuperAdmin"]));
+        Assert.Same(report,cache.Source("alice",["SuperAdmin"]));
+        Assert.Null(cache.Read("alice","es",["SuperAdmin"]));
+        var spanish=Traduction(source!,"es");
+        Assert.Same(spanish,cache.AddTranslation("alice","es",["SuperAdmin"],source!,spanish));
+        Assert.Same(spanish,cache.Read("alice","es",["SuperAdmin"]));
+        Assert.Same(english,cache.Read("alice","en",["SuperAdmin"]));
+    }
+
+    [Fact]
+    public void Traduction_ne_prolonge_pas_les_trente_minutes()
+    {
+        var clock=new Clock(); using var cache=new AdminReportCache(clock);
+        var report=Report;
+        cache.Save("alice","fr",["SuperAdmin"],report);
+        clock.Now=clock.Now.AddMinutes(20);
+        var english=Traduction(report,"en");
+        Assert.Same(english,cache.AddTranslation("alice","en",["SuperAdmin"],report,english));
+        clock.Now=clock.Now.AddMinutes(9);
+        Assert.Same(english,cache.Read("alice","en",["SuperAdmin"]));
+        clock.Now=clock.Now.AddMinutes(1);
+        Assert.Null(cache.Read("alice","en",["SuperAdmin"]));
+        Assert.Null(cache.Read("alice","fr",["SuperAdmin"]));
+        Assert.Null(cache.Source("alice",["SuperAdmin"]));
+    }
+
+    [Fact]
+    public void Nouvelle_generation_efface_les_traductions_et_refuse_l_ancien_original()
+    {
+        using var cache=new AdminReportCache(new Clock());
+        var first=Report;
+        cache.Save("alice","fr",["SuperAdmin"],first);
+        var english=Traduction(first,"en");
+        Assert.Same(english,cache.AddTranslation("alice","en",["SuperAdmin"],first,english));
+        var second=Report with { GeneratedAt = first.GeneratedAt.AddMinutes(1) };
+        cache.Save("alice","fr",["SuperAdmin"],second);
+        Assert.Null(cache.Read("alice","en",["SuperAdmin"]));
+        Assert.Same(second,cache.Source("alice",["SuperAdmin"]));
+        // Une traduction de l'ancien rapport, terminée après la nouvelle génération, n'est pas conservée.
+        Assert.Null(cache.AddTranslation("alice","es",["SuperAdmin"],first,Traduction(first,"es")));
+        Assert.Null(cache.Read("alice","es",["SuperAdmin"]));
+        Assert.Same(second,cache.Read("alice","fr",["SuperAdmin"]));
+    }
+
+    [Fact]
+    public void Changement_de_roles_invalide_l_original_et_refuse_la_traduction()
+    {
+        using var cache=new AdminReportCache(new Clock());
+        var report=Report;
+        cache.Save("alice","fr",["SuperAdmin"],report);
+        Assert.Null(cache.Source("alice",["AdminMateriel"]));
+        Assert.Null(cache.AddTranslation("alice","en",["AdminMateriel"],report,Traduction(report,"en")));
+        Assert.Null(cache.Read("alice","en",["AdminMateriel"]));
+
+        cache.Save("bob","fr",["SuperAdmin"],report);
+        Assert.Null(cache.AddTranslation("bob","en",["AdminMateriel"],report,Traduction(report,"en")));
+        Assert.Null(cache.Read("bob","en",["SuperAdmin"]));
+        Assert.Null(cache.Read("bob","en",["AdminMateriel"]));
+    }
+
+    [Fact]
+    public void Premiere_traduction_enregistree_l_emporte()
+    {
+        using var cache=new AdminReportCache(new Clock());
+        var report=Report;
+        cache.Save("alice","fr",["SuperAdmin"],report);
+        var first=Traduction(report,"en");
+        var second=report with { Report = new("Autre bilan en",[],"Limites") };
+        Assert.Same(first,cache.AddTranslation("alice","en",["SuperAdmin"],report,first));
+        Assert.Same(first,cache.AddTranslation("alice","en",["SuperAdmin"],report,second));
+        Assert.Same(first,cache.Read("alice","en",["SuperAdmin"]));
+    }
+
+    [Fact]
+    public void Original_respecte_les_memes_filtres_que_la_lecture()
+    {
+        using var cache=new AdminReportCache(new Clock());
+        var report=Report with { Data = Report.Data with { ComparisonMode = StatisticsComparisonMode.Custom } };
+        cache.Save("alice","fr",["SuperAdmin"],report);
+        Assert.Null(cache.Source("alice",["SuperAdmin"],from:new(2026,11,2)));
+        Assert.Null(cache.Source("alice",["SuperAdmin"],to:new(2026,11,29)));
+        Assert.Null(cache.Source("alice",["SuperAdmin"],period:StatisticsPeriod.Day));
+        Assert.Null(cache.Source("alice",["SuperAdmin"],comparisonMode:StatisticsComparisonMode.None));
+        Assert.Null(cache.Source("alice",["SuperAdmin"],comparisonMode:StatisticsComparisonMode.Custom,referenceFrom:new(2026,10,3),referenceTo:report.Data.PreviousTo));
+        Assert.Same(report,cache.Source("alice",["SuperAdmin"],report.Data.From,report.Data.To,StatisticsPeriod.Week,
+            StatisticsComparisonMode.Custom,report.Data.PreviousFrom,report.Data.PreviousTo));
+        // Un filtre qui ne correspond pas ne supprime pas l'entrée.
+        Assert.Same(report,cache.Source("alice",["SuperAdmin"]));
+    }
+
+    [Fact]
+    public void Original_expire_avec_la_revue_du_jour()
+    {
+        var clock=new Clock { Now = new(2026,12,5,23,55,0,TimeSpan.Zero) };
+        using var cache=new AdminReportCache(clock);
+        var report=Report with { Data = Report.Data with { Today = new(new(2026,12,5), []) } };
+        cache.Save("alice","fr",["SuperAdmin"],report);
+        Assert.Same(report,cache.Source("alice",["SuperAdmin"]));
+        clock.Now=clock.Now.AddMinutes(5);
+        Assert.Null(cache.Source("alice",["SuperAdmin"]));
+        Assert.Null(cache.AddTranslation("alice","en",["SuperAdmin"],report,Traduction(report,"en")));
     }
 }

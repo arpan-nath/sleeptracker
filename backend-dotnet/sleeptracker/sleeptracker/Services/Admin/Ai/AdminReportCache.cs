@@ -25,5 +25,12 @@ public sealed class AdminReportCache(TimeProvider time) : IDisposable
             && (comparisonMode is null || report.Data.ComparisonMode == comparisonMode)
             && (comparisonMode != StatisticsComparisonMode.Custom || (report.Data.PreviousFrom == referenceFrom && report.Data.PreviousTo == referenceTo)) ? report : null;
     }
+    // TODO #103 : rapport d'origine de l'entrée, quelle que soit sa langue (mêmes contrôles et filtres que Read).
+    public AdminSummaryResult? Source(string actor, IEnumerable<string> roles,
+        DateOnly? from = null, DateOnly? to = null, StatisticsPeriod? period = null, StatisticsComparisonMode? comparisonMode = null, DateOnly? referenceFrom = null, DateOnly? referenceTo = null)
+        => null;
+    // TODO #103 : ajoute la version traduite d'une entrée encore valide, sans prolonger son expiration.
+    public AdminSummaryResult? AddTranslation(string actor, string language, IEnumerable<string> roles, AdminSummaryResult source, AdminSummaryResult translated)
+        => null;
     public void Dispose() => cache.Dispose();
 }
