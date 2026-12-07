@@ -40,7 +40,7 @@ public sealed class AuditTableLayoutTests
         Assert.DoesNotMatch(@"\.st-audit__table th:nth-child\(\d\)[^{]*\{\s*width:\s*\d+%", audit);
         // Une largeur minimale (62rem) dépassait la carte (934 px à 1280 px) et imposait un défilement horizontal
         Assert.DoesNotMatch(@"\.st-audit__table\s*\{[^}]*min-width", audit);
-        var wide = Media(audit, "min-width: 1200px");
+        var wide = Media(audit, "min-width: 1280px");
         Assert.Matches(@"\.st-admin__table\.st-audit__table\s*\{[^}]*table-layout:\s*auto;[^}]*font-size:\s*\.875rem", wide);
         Assert.Matches(@"\.st-audit__table th,[^{]*\.st-audit__table td\s*\{[^}]*padding:\s*\.75rem \.5rem", wide);
         // La première colonne garde 1rem à gauche, comme les lignes empilées : le texte ne colle pas au bord de la carte
@@ -48,18 +48,18 @@ public sealed class AuditTableLayoutTests
     }
 
     [Fact]
-    public void Sous_1200_px_le_tableau_d_audit_est_empile_avec_ses_etiquettes()
+    public void Sous_1280_px_le_tableau_d_audit_est_empile_avec_ses_etiquettes()
     {
         var audit = Css("admin-audit.css");
-        // De 768 à 1199 px la carte (718 à 965 px) ne contient pas les 7 colonnes : même affichage que sur téléphone
-        var stacked = Media(audit, "max-width: 1199.98px");
+        // De 768 à 1279 px la carte ne contient pas toujours les 7 colonnes : même affichage que sur téléphone
+        var stacked = Media(audit, "max-width: 1279.98px");
         Assert.Matches(@"\.st-audit__table thead\s*\{[^}]*clip-path:\s*inset\(50%\)", stacked);
         Assert.Matches(@"\.st-audit__table tr\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap", stacked);
         Assert.Matches(@"\.st-audit__table tr::after\s*\{[^}]*flex-basis:\s*100%", stacked);
         Assert.Matches(@"\.st-audit__table td:nth-child\(n\+4\)\s*\{[^}]*flex-basis:\s*100%", stacked);
         // admin.css masque les étiquettes dès 768 px : la vue empilée doit les réafficher
         Assert.Matches(@"\.st-audit__table \.st-admin__mlabel\s*\{[^}]*position:\s*static;[^}]*clip-path:\s*none", stacked);
-        // Aucune règle de mise en colonnes ne s'applique entre 768 et 1199 px
+        // Aucune règle de mise en colonnes ne s'applique entre 768 et 1279 px
         Assert.DoesNotContain("st-audit__table", Media(audit, "min-width: 768px"));
     }
 
@@ -72,12 +72,26 @@ public sealed class AuditTableLayoutTests
         Assert.Matches(@"\.st-audit__link\s*\{[^}]*overflow-wrap:\s*anywhere", audit);
         Assert.Matches(@"\.st-audit__details\s*\{[^}]*overflow-wrap:\s*anywhere", audit);
         // Tableau d'audit en colonnes : largeur plancher pour ne pas s'écraser lettre par lettre
-        var wide = Media(audit, "min-width: 1200px");
+        var wide = Media(audit, "min-width: 1280px");
         Assert.Matches(@"\.st-audit__table \.st-audit__link,[^{]*\.st-audit__details\s*\{[^}]*display:\s*inline-block", wide);
         Assert.Matches(@"\.st-audit__table \.st-audit__link\s*\{[^}]*min-width:\s*7rem", wide);
         Assert.Matches(@"\.st-audit__table \.st-audit__details\s*\{[^}]*min-width:\s*6rem", wide);
         // « Système » et « Compte supprimé » héritent de « anywhere » (admin.css) et s'écraseraient de la même façon
         Assert.Matches(@"\.st-audit__table \.st-admin__sub\s*\{[^}]*overflow-wrap:\s*break-word", wide);
+    }
+
+    [Fact]
+    public void Le_seuil_des_colonnes_laisse_assez_de_place_a_la_carte_React()
+    {
+        // glass.css élargit la marge du conteneur React : la carte y est plus étroite qu'en Razor
+        var glass = File.ReadAllText(Path.Combine(RepositoryRoot(), "frontend-react", "src", "glass", "glass.css"));
+        int Pixels(string pattern) => int.Parse(System.Text.RegularExpressions.Regex.Match(glass, pattern).Groups[1].Value);
+        var padding = Pixels(@"--st-pane-inset:\s*(\d+)px") + Pixels(@"padding-inline:\s*calc\(var\(--st-pane-inset\) \+ (\d+)px\)");
+        var breakpoint = int.Parse(System.Text.RegularExpressions.Regex.Match(Css("admin-audit.css"),
+            @"@media \(min-width: (\d+)px\) \{\s*\.st-admin__table\.st-audit__table").Groups[1].Value);
+        // Barre de défilement de 15 px, rangée g-4 (+24 px), col-lg-9, puis gouttière (24 px) et bordures (2 px)
+        var card = 0.75 * (breakpoint - 15 - 2 * padding + 24) - 26;
+        Assert.True(card >= 862, $"Carte React de {card} px au seuil de {breakpoint} px : les 7 colonnes en demandent 862.");
     }
 
     [Fact]

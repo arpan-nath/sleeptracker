@@ -36,13 +36,17 @@
 .st-admin__table.st-audit__table .st-chip { white-space: normal; }
 .st-admin__table.st-audit__table .st-admin__name { overflow-wrap: normal; }
 /* Largeur disponible pour le tableau (base 16 px dès 768 px). .container-xxl reste fluide sous 1400 px, puis vaut 1320 px.
-   Dès 992 px : carte = 3/4 du conteneur (col-lg-9) - 24 px (gouttière g-4) - 2 px (bordures) ; avant : conteneur - 26 px.
-   768 px : 742 | 991 : 965 | 992 : 718 | 1199 : 873 | 1200 : 874 | 1280 : 934 | 1400 et plus : 964 px.
+   Razor, dès 992 px : carte = 3/4 du conteneur (col-lg-9) - 24 px (gouttière g-4) - 2 px (bordures).
+   React : glass.css porte la marge du conteneur de 12 à 28 px, soit carte = 3/4 x (conteneur - 32 px) - 26 px.
+   Fenêtre :   768 |  992 | 1200 | 1280 | 1400 et plus
+   Razor :     742 |  718 |  874 |  934 |  964 px
+   React :     710 |  694 |  850 |  910 |  940 px
    Planchers estimés des 7 colonnes en 14 px avec 16 px de marges internes, mots les plus longs en FR / EN / ES :
    date 96 + action 130 (« d’administration ») + type 121 + catégorie 139 (« Authentification »)
-   + 2 courriels x 128 + détails 112 + 8 (retrait de la 1re colonne) = 862 px. Les colonnes tiennent donc dès 1200 px
-   (874 px, ou 862 px avec une barre de défilement verticale de 15 px) ; en dessous, chaque ligne est empilée. L'aperçu à 6 colonnes suit la même règle. */
-@media (min-width: 1200px) {
+   + 2 courriels x 128 + détails 112 + 8 (retrait de la 1re colonne) = 862 px. À 1200 px la carte React est trop
+   étroite ; à 1280 px elle garde 898 px même avec une barre de défilement de 15 px. En dessous, chaque ligne est
+   empilée. L'aperçu à 6 colonnes suit la même règle. */
+@media (min-width: 1280px) {
     .st-admin__table.st-audit__table { table-layout: auto; font-size: .875rem; }
     .st-admin__table.st-audit__table th, .st-admin__table.st-audit__table td { padding: .75rem .5rem; vertical-align: top; }
     .st-admin__table.st-audit__table th:first-child, .st-admin__table.st-audit__table td:first-child { padding-inline-start: 1rem; }
@@ -53,8 +57,8 @@
     .st-audit__table .st-audit__details { min-width: 6rem; }
     .st-audit__table .st-admin__sub { overflow-wrap: break-word; }
 }
-/* Sous 1200 px : même empilement que le tableau admin sur téléphone (admin.css), étendu aux tablettes et petits portables. */
-@media (max-width: 1199.98px) {
+/* Sous 1280 px : même empilement que le tableau admin sur téléphone (admin.css), étendu aux tablettes et petits portables. */
+@media (max-width: 1279.98px) {
     .st-admin__table.st-audit__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .st-admin__table.st-audit__table tr { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: .85rem 1rem; border-top: 1px solid var(--st-control-border); }
     .st-admin__table.st-audit__table tbody tr:first-child { border-top: 0; }
