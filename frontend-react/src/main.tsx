@@ -39,8 +39,14 @@ async function hasAppSession(): Promise<boolean> {
 
 // Articles et matériel sont publics dans les deux interfaces, comme la page 404 ; les autres écrans exigent un jeton.
 const path = window.location.pathname.replace(/\/+$/, '')
+const entry = path === appRoutes.dashboard.replace(/\/+$/, '')
+const showVisitor = () => {
+  // L’entrée de l’app reste accueillante après déconnexion ; les liens membres explicites exigent la connexion.
+  if (entry) window.history.replaceState(null, '', appRoutes.home)
+  render(<App publicMode />)
+}
 const notFound = screenOf(path) === 'notFound' && path !== `${appRoutes.dashboard}callback`
-if (path === appRoutes.home || path === appRoutes.privacy || path === appRoutes.equipment || path === appRoutes.articles || articleSlugOf(path) !== null || notFound) {
+if (entry || path === appRoutes.home || path === appRoutes.privacy || path === appRoutes.equipment || path === appRoutes.articles || articleSlugOf(path) !== null || notFound) {
   userManager.getUser()
     .then(async (user) => {
       if (user && !user.expired) {
@@ -50,10 +56,10 @@ if (path === appRoutes.home || path === appRoutes.privacy || path === appRoutes.
         // passe, puis retour sur cette page avec son menu de membre (issue #86)
         await signIn()
       } else {
-        render(<App publicMode />)
+        showVisitor()
       }
     })
-    .catch(() => render(<App publicMode />))
+    .catch(showVisitor)
 } else {
   ensureSignedIn()
     .then((signedIn) => {

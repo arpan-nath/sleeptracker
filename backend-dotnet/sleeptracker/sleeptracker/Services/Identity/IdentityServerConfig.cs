@@ -94,7 +94,8 @@ public static class IdentityServerConfig
             RequireClientSecret = false,
             RequireConsent = false,
             RedirectUris = origins.Select(o => $"{o}{ApiAuth.ReactBasePath}callback").ToList(),
-            PostLogoutRedirectUris = origins.Select(o => $"{o}{ApiAuth.ReactBasePath}").ToList(),
+            // Garder /app/ pour les onglets ouverts avant la mise à jour ; les nouveaux retours visent l’accueil public.
+            PostLogoutRedirectUris = origins.SelectMany(o => new[] { $"{o}{ApiAuth.ReactBasePath}", $"{o}{ApiAuth.ReactBasePath}home" }).ToList(),
             AllowedCorsOrigins = origins,
             AllowedScopes =
             {

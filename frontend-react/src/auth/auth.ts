@@ -13,7 +13,7 @@ export const userManager = new UserManager({
   authority: origin,
   client_id: 'sleeptrack-react',
   redirect_uri: `${origin}${callbackPath}`,
-  post_logout_redirect_uri: `${origin}${base}`,
+  post_logout_redirect_uri: `${origin}${base}home`,
   response_type: 'code',
   scope: 'openid profile sleeptrack.api',
   userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),

@@ -158,6 +158,6 @@ public sealed partial class InterfaceSeparationTests(ApiFactory factory) : IClas
         var react = sleeptracker.Services.Identity.IdentityServerConfig.Clients(settings)
             .Single(c => c.ClientId == sleeptracker.Services.Identity.ApiAuth.ReactClientId);
         Assert.Equal(["http://localhost:5173/app/callback", "https://sleeptrack.example/app/callback"], react.RedirectUris);
-        Assert.Equal(["http://localhost:5173/app/", "https://sleeptrack.example/app/"], react.PostLogoutRedirectUris);
+        Assert.Equal(["http://localhost:5173/app/", "http://localhost:5173/app/home", "https://sleeptrack.example/app/", "https://sleeptrack.example/app/home"], react.PostLogoutRedirectUris);
     }
 }

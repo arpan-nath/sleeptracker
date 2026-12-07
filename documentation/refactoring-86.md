@@ -308,3 +308,15 @@ React. Logo, articles, matériel et confidentialité restent sous `/app/` ; les 
 leurs liens. Connexion/inscription/mot de passe oublié conservent le contexte de retour. Aucun élargissement du proxy.
 Tests HTTP réels : 44 réussis (AdminReactLoginTests, InterfaceSeparationTests, PasswordReset), avec parcours OIDC,
 liens des trois pages partagées et rejet d’un retour externe pour la sélection de l’interface. Pas de refonte visuelle.
+
+## Accueil public après déconnexion React
+
+`post_logout_redirect_uri` vise maintenant `/app/home`, autorisé explicitement dans IdentityServer. L’ancien retour
+`/app/` reste accepté pour les onglets déjà ouverts. Sans session, l’entrée `/app/` affiche l’accueil React au lieu
+de déclencher une connexion ; avec une session existante, le tableau de bord reprend son échange OIDC. Un accès
+explicite à `/app/tracking` ou aux autres pages membres reste protégé.
+
+Validation : 52 tests backend réussis (AuthTests, AdminReactLoginTests, InterfaceSeparationTests), dont les deux
+retours de déconnexion et les liens publics de sa confirmation ; 7 tests Node réussis (API et démarrage réel du
+module React avec frontières OIDC/React simulées) ; build et lint React réussis. Accès navigateur indisponible :
+parcours visuel non rejoué. Redémarrer le backend pour charger les nouvelles URI de déconnexion et les vues Identity.

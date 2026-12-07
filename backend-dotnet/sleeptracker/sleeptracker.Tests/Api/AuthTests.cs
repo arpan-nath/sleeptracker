@@ -91,21 +91,25 @@ public sealed partial class AuthTests(ApiFactory factory) : IClassFixture<ApiFac
 
     // ---------- Déconnexion : retour dans l'interface qui l'a demandée (issue #86) ----------
 
-    [Fact]
-    public async Task La_deconnexion_lancee_par_React_revient_dans_le_client_React()
+    [Theory]
+    [InlineData("http://localhost:5173/app/")]
+    [InlineData("http://localhost:5173/app/home")]
+    public async Task La_deconnexion_lancee_par_React_revient_dans_le_client_React(string returnUrl)
     {
         var client = await SignedInClientAsync($"logout-react-{Guid.NewGuid():N}@test.local");
         var idToken = (await TokensAsync(client)).GetProperty("id_token").GetString()!;
 
         // Comme oidc-client-ts (signoutRedirect) : point de fin de session avec l'adresse de retour enregistrée
         var endSession = await client.GetAsync($"/connect/endsession?id_token_hint={idToken}" +
-            $"&post_logout_redirect_uri={Uri.EscapeDataString("http://localhost:5173/app/")}");
+            $"&post_logout_redirect_uri={Uri.EscapeDataString(returnUrl)}");
         var logoutPage = endSession.Headers.Location!;
         Assert.Contains("/Identity/Account/Logout", logoutPage.ToString());
         Assert.Contains("logoutId=", logoutPage.ToString());
 
         var page = await client.GetStringAsync(logoutPage);
-        Assert.Contains("href=\"http://localhost:5173/app/\"", page);
+        Assert.Contains($"href=\"{returnUrl}\"", page);
+        Assert.Contains("href=\"/app/articles\"", page);
+        Assert.Contains("href=\"/app/equipment\"", page);
         var logoutId = Regex.Match(page, "name=\"LogoutId\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
         Assert.NotEmpty(logoutId);
 
@@ -114,7 +118,7 @@ public sealed partial class AuthTests(ApiFactory factory) : IClassFixture<ApiFac
             ["LogoutId"] = logoutId, ["__RequestVerificationToken"] = AntiforgeryToken().Match(page).Groups[1].Value
         }));
         Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
-        Assert.Equal("http://localhost:5173/app/", post.Headers.Location!.ToString());
+        Assert.Equal(returnUrl, post.Headers.Location!.ToString());
         // La session de l'app est bien fermée
         var dashboard = await client.GetAsync("/Dashboard");
         Assert.Contains("/Identity/Account/Login", dashboard.Headers.Location!.ToString());
