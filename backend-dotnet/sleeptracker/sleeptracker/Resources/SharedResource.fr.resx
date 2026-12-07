@@ -1501,6 +1501,9 @@
   <data name="My reports" xml:space="preserve">
     <value>Mes rapports</value>
   </data>
+  <data name="This report does not exist." xml:space="preserve">
+    <value>Ce rapport n’existe pas.</value>
+  </data>
   <data name="Up to 1 night will be analysed." xml:space="preserve">
     <value>Jusqu’à 1 nuit sera analysée.</value>
   </data>
@@ -2576,6 +2579,7 @@
   <data name="Use at most {0} characters." xml:space="preserve"><value>Utilisez au maximum {0} caractères.</value></data>
   <data name="Use at least {0} characters." xml:space="preserve"><value>Utilisez au moins {0} caractères.</value></data>
   <data name="Enter a valid whole number." xml:space="preserve"><value>Saisissez un nombre entier valide.</value></data>
+  <data name="This article does not exist." xml:space="preserve"><value>Cet article n’existe pas.</value></data>
   <data name="AI summary of this period" xml:space="preserve"><value>Synthèse IA de cette période</value></data>
   <data name="Only statistics available to your roles are sent to the local AI. Verify its interpretation against the figures above." xml:space="preserve"><value>Seules les statistiques autorisées pour vos rôles sont transmises à l’IA locale. Vérifiez son interprétation à l’aide des chiffres ci-dessus.</value></data>
   <data name="Summarize this period" xml:space="preserve"><value>Résumer cette période</value></data>

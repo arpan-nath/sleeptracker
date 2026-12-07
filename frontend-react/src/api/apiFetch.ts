@@ -1,11 +1,15 @@
 // src/api/apiFetch.ts — appel commun à l'API (/api) : jeton d'accès, 401, erreurs ProblemDetails par champ.
 // /api n'accepte que les jetons d'accès (issue #45) : src/auth/auth.ts branche le jeton avec setAccessTokenProvider
-// (« Authorization: Bearer ») et la reconnexion avec setUnauthorizedHandler.
+// (« Authorization: Bearer ») et la reconnexion avec setUnauthorizedHandler. publicApiFetch est réservé aux lectures
+// publiques, sans jeton ni cookie.
 
-/** Fournit le jeton d'accès courant, ou null sans jeton (session par cookie). */
+/** Fournit le jeton d'accès courant, ou null sans jeton. */
 export type AccessTokenProvider = () => Promise<string | null> | string | null
 
 let accessTokenProvider: AccessTokenProvider = () => null
+
+/** Accueil de l'administration du client (appRoutes.admin), sans dépendre du routeur. */
+const adminRoute = `${import.meta.env.BASE_URL}admin`
 
 export function setAccessTokenProvider(provider: AccessTokenProvider): void {
   accessTokenProvider = provider
@@ -68,39 +72,68 @@ async function readProblem(response: Response): Promise<Partial<ProblemBody>> {
  * Appelle l'API et renvoie le corps JSON. Sans jeton valide (401), lance la connexion et ne se résout jamais.
  * Toute autre erreur HTTP lève une ApiError ; une panne réseau lève l'erreur de fetch (TypeError).
  */
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function authorizedFetch(path: string, init: RequestInit, accept: string): Promise<Response> {
   const headers = new Headers(init.headers)
-  headers.set('Accept', 'application/json')
+  headers.set('Accept', accept)
   // Langue des messages d'erreur de l'API : celle du client (posée sur <html lang> par I18nProvider).
-  // Le cookie de culture de l'app Razor, s'il existe, reste prioritaire côté serveur.
+  // Aucun cookie Razor n’est transmis : les deux interfaces gardent leur langue.
   if (!headers.has('Accept-Language') && document.documentElement.lang) {
     headers.set('Accept-Language', document.documentElement.lang)
   }
-  if (init.body !== undefined && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  if (init.body !== undefined && !(typeof FormData !== 'undefined' && init.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
   const token = await getAccessToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  const response = await fetch(path, { ...init, headers, credentials: 'same-origin' })
+  // Les API utilisent uniquement le JWT, y compris pour les écritures et les PDF.
+  const response = await fetch(path, { ...init, headers, credentials: 'omit' })
 
   if (response.status === 401) {
     void unauthorizedHandler()
-    return new Promise<T>(() => {})
+    return new Promise<Response>(() => {})
   }
   // Ces API appartiennent exclusivement à l'espace usager. Un compte administratif
   // (y compris après un changement de rôles) doit quitter le client React. Le serveur
   // marque ce refus d'un en-tête : les autres 403 (ex. compte suspendu) restent des ApiError.
   if (response.status === 403 && response.headers.get('X-SleepTrack-Space') === 'admin') {
-    window.location.replace('/Admin')
-    return new Promise<T>(() => {})
+    // Administration du client React (issue #86) : on reste dans la même interface
+    window.location.replace(adminRoute)
+    return new Promise<Response>(() => {})
   }
   if (!response.ok) {
     const problem = await readProblem(response)
     if (response.status === 403 && problem.code === 'profile_incomplete') {
-      window.location.replace('/Identity/Account/Manage')
-      return new Promise<T>(() => {})
+      window.location.replace('/app/profile')
+      return new Promise<Response>(() => {})
     }
     throw new ApiError(response.status, problem)
   }
+  return response
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await authorizedFetch(path, init, 'application/json')
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}
+
+/** Lecture authentifiée d'un fichier binaire (PDF) avec les mêmes règles 401/403 que l'API JSON. */
+export async function apiBlobFetch(path: string, init: RequestInit = {}): Promise<Blob> {
+  const response = await authorizedFetch(path, init, 'application/pdf')
+  return response.blob()
+}
+
+/** Appelle une lecture publique sans identité de session et sans redirection vers la connexion sur 401. */
+export async function publicApiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  headers.set('Accept', 'application/json')
+  if (!headers.has('Accept-Language') && document.documentElement.lang) {
+    headers.set('Accept-Language', document.documentElement.lang)
+  }
+
+  const response = await fetch(path, { ...init, headers, credentials: 'omit' })
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

@@ -59,7 +59,8 @@
             </div>
         }
 
-        <form method="post" novalidate data-st-auth-form>
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate data-st-auth-form>
+            <input type="hidden" asp-for="ReturnUrl" />
             <h2 class="st-auth__section" id="st-account-title">@Localizer["Your account"]</h2>
 
             @if (!string.IsNullOrWhiteSpace(Model.Input.ReferralCode) && Model.Input.ReferralCode.Length <= ReferralService.MaxCodeLength)
@@ -189,7 +190,7 @@
 
     <p class="st-auth__switch">
         @Localizer["Already have an account?"]
-        <a asp-page="./Login">@Localizer["Log in"]</a>
+        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">@Localizer["Log in"]</a>
     </p>
 </div>
 

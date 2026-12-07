@@ -23,12 +23,12 @@
 /* Titre rendu focalisable (retour de focus après une suppression) : pas de contour au clic */
 .st-history .st-card__title:focus:not(:focus-visible) { outline: none; }
 
-/* En-tête du client React : liens à côté du logo ou en dessous sur téléphone.
-   Autorise le retour à la ligne entre les liens quand les libellés dépassent la largeur disponible. */
-.st-app-header__nav { flex-wrap: wrap; gap: 4px; }
-@media (max-width: 575.98px) {
-    .st-app-header__nav { order: 3; width: 100%; padding-top: 4px; }
-}
+/* Coque du client React (issue #86) : en-tête et pied de page reprennent les classes de _Header.cshtml et _Footer.cshtml
+   (layout.css). Comme « body > main » dans l'app Razor, le contenu occupe la hauteur libre : le pied de page reste en bas. */
+#root { display: flex; flex-direction: column; flex: 1 0 auto; }
+#root > main { flex: 1 0 auto; }
+/* Le bouton de déconnexion est un <button> (pas un lien) : même largeur et même alignement que les liens du menu */
+.st-dropdown button.dropdown-item { width: 100%; text-align: start; }
 
 /* Chargement à la demande des écrans (issue #69) : chargement et échec d'un écran, affichés par la coque avant que la
    feuille propre à l'écran (dashboard.css, tracking.css…) soit chargée. La carte reprend les tokens de .st-card. */

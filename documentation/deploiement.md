@@ -7,10 +7,12 @@ L'app se déploie dans un conteneur configuré **uniquement par variables d'envi
 Depuis la racine du dépôt :
 
 ```bash
-docker build -t sleeptracker backend-dotnet/sleeptracker
+docker build -f backend-dotnet/sleeptracker/Dockerfile -t sleeptracker .
 ```
 
-`backend-dotnet/sleeptracker/Dockerfile` compile l'app avec le SDK .NET 10, puis la copie dans l'image `aspnet:10.0` (Ubuntu). L'app tourne sous l'utilisateur non root `app`, sur le port **8080**, avec `tini` en PID 1. Une erreur de démarrage (par exemple une configuration manquante) arrête donc le conteneur avec un code d'erreur, et `docker stop` l'arrête proprement.
+Le contexte est la racine du dépôt : l'image contient aussi le client React. `backend-dotnet/sleeptracker/Dockerfile` construit le client (`frontend-react`, Node 22, `npm ci` puis `npm run build`), compile l'app avec le SDK .NET 10, puis copie les deux dans l'image `aspnet:10.0` (Ubuntu). Le fichier `Dockerfile.dockerignore` voisin limite le contexte aux sources (sans `node_modules`, `bin`, `obj` ni clés locales).
+
+Les deux interfaces sont servies par le même conteneur, sur la même origine : les pages Razor (`/`, `/Dashboard`…) et le client React sous `/app/`. Toute adresse `/app/...`, y compris un lien direct ou un rafraîchissement, reçoit `index.html` et le routeur React choisit l'écran. Sans build React (`ReactClient__RootPath` vide ou dossier absent), seules les pages Razor sont servies. L'app tourne sous l'utilisateur non root `app`, sur le port **8080**, avec `tini` en PID 1. Une erreur de démarrage (par exemple une configuration manquante) arrête donc le conteneur avec un code d'erreur, et `docker stop` l'arrête proprement.
 
 ## 2. Appliquer les migrations (bundle)
 
@@ -59,7 +61,8 @@ Les clés de configuration s'écrivent avec `__` à la place de `:` (`Smtp:Host`
 | `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__Username`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Non | Envoi de courriels. Sans `Smtp__Host`, l'envoi est désactivé (voir [setup-courriel.md](setup-courriel.md)). |
 | `PasswordReset__PublicBaseUrl` | Pour « mot de passe oublié » | Adresse publique de l'app (ex. `https://sleeptrack.example`), base du lien de réinitialisation envoyé par courriel. Sans elle, aucun lien n'est envoyé hors développement (voir [compte.md](compte.md)). |
 | `Stripe__PublicBaseUrl` | Pour l'achat de crédits | Adresse publique HTTPS de l'app, base des retours de Stripe Checkout. Sans elle, l'achat est indisponible hors développement (voir [stripe-mode-test.md](stripe-mode-test.md)). |
-| `IdentityServer__ReactOrigins__0`… | Si le client React est servi | Origines du client React (adresse de retour `<origine>/app/callback`). Voir [authentification.md](authentification.md). |
+| `ReactClient__RootPath` | Non | Dossier du build React servi sous `/app`, `/app/react-client` dans l'image. |
+| `IdentityServer__ReactOrigins__0`… | Si le client React est servi | Origines du client React : **l'adresse publique de l'app** quand l'image sert React (ex. `https://sleeptrack.example`). Sert à la connexion (`<origine>/app/callback`), à la déconnexion et aux retours Stripe des achats lancés depuis React. La valeur par défaut (`http://localhost:5173`) ne vaut qu'en développement. Voir [authentification.md](authentification.md). |
 | `IdentityServer__KeyPath` | Non | Clés de signature des jetons, `/home/app/keys/identityserver` par défaut dans l'image : sur le même volume persistant que les clés de chiffrement. |
 | `IdentityServer__McpClientSecret` | Non | Secret du client MCP. Sans lui, le client MCP n'existe pas. |
 | `Duende__IdentityServer__LicenseKey` | En production | Licence Duende IdentityServer. Sans elle, l'app fonctionne mais journalise une erreur de licence. |
@@ -83,12 +86,15 @@ Les clés des services ajoutés plus tard (paiement, IA…) suivent la même rè
 Avec le SQL Server de `docker-compose.yml` démarré (voir [setup-base-de-donnees.md](setup-base-de-donnees.md)) :
 
 ```bash
-docker build -t sleeptracker backend-dotnet/sleeptracker
+docker build -f backend-dotnet/sleeptracker/Dockerfile -t sleeptracker .
 docker run --rm -p 8080:8080 \
   -e 'ConnectionStrings__DefaultConnection=Server=host.docker.internal,1433;Database=SleepTracker;User Id=sa;Password=VOTRE_MOT_DE_PASSE;TrustServerCertificate=True;' \
+  -e IdentityServer__ReactOrigins__0=http://localhost:8080 \
   sleeptracker
 curl http://localhost:8080/health
 ```
+
+Razor : http://localhost:8080/ · React : http://localhost:8080/app/
 
 `host.docker.internal` désigne le poste depuis le conteneur. Docker Desktop affiche un avertissement sur les clés non chiffrées : c'est normal en local.
 

@@ -1,0 +1,18 @@
+/* Retour local à l’action, sans bandeau ni déplacement des colonnes. */
+.st-save-feedback {
+  min-block-size: 3em;
+  margin: 0.75rem 0 0;
+  color: var(--bs-success-text-emphasis);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.st-save-feedback--deletion {
+  color: var(--bs-danger-text-emphasis);
+  margin-block: 0 0.75rem;
+}
+.st-save-feedback--error {
+  color: var(--bs-danger-text-emphasis);
+}

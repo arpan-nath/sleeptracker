@@ -1,3 +1,4 @@
+import TimedNotice from '../forms/TimedNotice'
 // src/tracking/Tracking.tsx — suivi du sommeil en React (issue #61) : mêmes contenus, classes et textes que /Tracking
 // (Views/Tracking/Index.cshtml et _Duration.cshtml), à partir de /api/sleep-entries. Aucun calcul : durées et scores
 // viennent du serveur. Différence avec Razor : la modification et la suppression se font sans recharger la page.
@@ -21,6 +22,7 @@ import { useI18n } from '../i18n/context'
 import { localDate, localTime } from '../i18n/format'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
+import saveFeedbackCss from '../forms/save-feedback.css?inline'
 import { usePageStyles } from '../usePageStyles'
 
 // ---------- Formulaire ----------
@@ -143,7 +145,7 @@ type Errors = FormErrors<Field>
 // ---------- Page ----------
 
 export default function Tracking() {
-  usePageStyles(trackingCss)
+  usePageStyles(trackingCss + saveFeedbackCss)
   const i18n = useI18n()
   const { t, dayLong } = i18n
 
@@ -156,7 +158,8 @@ export default function Tracking() {
   const [form, setForm] = useState<FormValues>(() => emptyForm(browserToday()))
   const [errors, setErrors] = useState<Errors>(noErrors)
   const [saving, setSaving] = useState(false)
-  const [status, setStatus] = useState<{ text: string; error: boolean } | null>(null)
+  const [status, setStatus] = useState<{ text: string; error: boolean; placement?: 'form' | 'history' } | null>(null)
+
   const [preview, setPreview] = useState<Preview>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<SleepEntry | null>(null)
@@ -180,9 +183,9 @@ export default function Tracking() {
   const savingRef = useRef(false)
 
   /** Confirmation annoncée par les lecteurs d'écran : vider puis remplir, pour qu'un même texte soit relu. */
-  const announce = useCallback((key: MessageKey, error = false) => {
+  const announce = useCallback((key: MessageKey, error = false, placement?: 'form' | 'history', ...args: Array<string | number>) => {
     setStatus(null)
-    window.setTimeout(() => setStatus({ text: i18n.t(key), error }), 50)
+    window.setTimeout(() => setStatus({ text: i18n.t(key, ...args), error, placement }), 50)
   }, [i18n])
 
   // « Aujourd'hui » dans le fuseau de l'utilisateur : date par défaut et date maximale, comme la vue Razor
@@ -369,7 +372,7 @@ export default function Tracking() {
       if (updated) navigate(appRoutes.tracking, { replace: true })
       setReload((n) => n + 1)
       if (!updated) history.setPage(1)
-      announce(updated ? 'Night updated.' : 'Night saved.')
+      announce(updated ? 'Night updated.' : 'Night saved.', false, 'form')
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         // Nuit supprimée entre-temps (autre onglet, page Razor)
@@ -446,7 +449,7 @@ export default function Tracking() {
       }
       setReload((n) => n + 1)
       history.setPage(1)
-      announce("Night saved with yesterday's values.")
+      announce("Night saved with yesterday's values.", false, 'form')
     } catch (error) {
       // Date déjà saisie (autre onglet) : l'historique est rechargé pour afficher la nuit et retirer la carte
       if (error instanceof ApiError && error.status === 409) setReload((n) => n + 1)
@@ -489,12 +492,12 @@ export default function Tracking() {
     if (!entry) return
     try {
       await deleteSleepEntry(entry.id)
-      announce('Night deleted.')
+      announce('The night of {0} was deleted.', false, 'history', dayLong(entry.date))
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) announce('This night no longer exists.')
+      if (error instanceof ApiError && error.status === 404) announce('This night no longer exists.', false, 'history')
       else {
         dialog.current?.close()
-        announce('The server could not be reached. Check your connection, then try again.', true)
+        announce('The server could not be reached. Check your connection, then try again.', true, 'history')
         return
       }
     }
@@ -549,9 +552,8 @@ export default function Tracking() {
       </header>
 
       {/* Toujours présent (vide au repos) : les confirmations y sont annoncées */}
-      <p className={status ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'} role="status">
-        {status?.text}
-      </p>
+      <TimedNotice className={status && !status.placement ? `st-status${status.error ? ' st-status--error' : ''}` : 'visually-hidden'}
+                   text={!status?.placement ? status?.text ?? '' : ''} temporary={!status?.error} />
 
       <div className="st-track__layout">
 
@@ -674,6 +676,8 @@ export default function Tracking() {
                 </a>
               )}
             </div>
+            <TimedNotice className="st-save-feedback" text={status?.placement === 'form' ? status.text : ''}
+                         temporary={!status?.error} />
           </form>
         </section>
 
@@ -705,6 +709,9 @@ export default function Tracking() {
                 <span className="st-chip">{list.length === 1 ? t('{0} night', 1) : t('{0} nights', list.length)}</span>
               )}
             </div>
+
+            <TimedNotice className={`st-save-feedback st-save-feedback--deletion${status?.placement === 'history' && status.error ? ' st-save-feedback--error' : ''}`}
+                         text={status?.placement === 'history' ? status.text : ''} temporary={!status?.error} />
 
             <Pagination page={history.page} pageCount={history.pageCount} setPage={history.setPage} />
 

@@ -12,12 +12,16 @@ using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Controllers.Api;
 
-[ApiController]
-// Jeton d'accès avec la portée « sleeptrack.api » (client React) ; le cookie des pages Razor ne suffit pas
+// Jeton d'accès avec la portée « sleeptrack.api » (client React) ; le cookie des pages Razor ne suffit pas.
+// Espace usager : les comptes administratifs purs reçoivent 403 (voir AdminApiControllerBase pour l'administration).
 [Authorize(Policy = ApiAuth.UserPolicy)]
+public abstract class ApiControllerBase(IStringLocalizer<SharedResource> localizer) : ApiControllerCore(localizer);
+
+/// <summary>Réponses et utilisateur communs à toutes les API, sans politique d'accès : chaque base choisit la sienne.</summary>
+[ApiController]
 [ProducesResponseType(StatusCodes.Status403Forbidden)]
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-public abstract class ApiControllerBase(IStringLocalizer<SharedResource> localizer) : ControllerBase
+public abstract class ApiControllerCore(IStringLocalizer<SharedResource> localizer) : ControllerBase
 {
     protected IStringLocalizer<SharedResource> Localizer => localizer;
 

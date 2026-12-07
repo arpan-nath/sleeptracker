@@ -38,8 +38,13 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
 
     // ---------- Inscription ----------
 
-    [Fact]
-    public async Task Inscription_par_la_page_offre_exactement_10_credits()
+    [Theory]
+    [InlineData(null, "/Dashboard")]
+    [InlineData("/app/articles?type=1", "/app/articles?type=1")]
+    [InlineData("/Reports", "/Reports")]
+    [InlineData("https://example.com", "/Dashboard")]
+    [InlineData("//example.com", "/Dashboard")]
+    public async Task Inscription_par_la_page_offre_exactement_10_credits(string? returnUrl, string destination)
     {
         var email = $"inscription-{Guid.NewGuid():N}@test.local";
         var client = Browser();
@@ -47,31 +52,36 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
 
         var response = await client.PostAsync("/Identity/Account/Register", Form(page, new()
         {
+            ["ReturnUrl"] = returnUrl ?? "",
             ["Input.Email"] = email, ["Input.Password"] = Password, ["Input.ConfirmPassword"] = Password,
             ["Input.DateOfBirth"] = "2000-01-01", ["Input.Timezone"] = "America/Toronto", ["Input.TargetSleepHours"] = "8",
             ["Input.Goal"] = "Dormir plus régulièrement", ["Input.AcceptSleepDataProcessing"] = "true"
         }));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(destination, response.Headers.Location!.ToString());
         await using var db = factory.NewDb();
         var userId = await db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync();
         var grant = Assert.Single(await db.CreditTransactions.Where(t => t.UserId == userId).ToListAsync());
         Assert.Equal((CreditTransactionType.FreeGrant, 10, 10), (grant.Type, grant.Amount, grant.Balance));
-        // Connecté par l'inscription : la page des crédits affiche ce solde
-        Assert.Contains("st-credits__balance-value mb-0\">10<", await client.GetStringAsync("/Credits"));
+        // L'écran des crédits (/api/credits, issue #86) affiche ce solde
+        using var api = factory.ClientFor(userId);
+        Assert.Contains("\"balance\":10,", await api.GetStringAsync("/api/credits"));
     }
 
     [Fact]
     public async Task Le_lien_de_parrainage_des_credits_est_repris_par_l_inscription()
     {
         var (referrer, referrerId) = await SignedInAsync();
-        using var referrerClient = referrer;
-        var creditsPage = await referrerClient.GetStringAsync("/Credits");
-        var link = Regex.Match(creditsPage, "id=\"st-referral-link\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
-        var registration = new Uri(WebUtility.HtmlDecode(link));
+        referrer.Dispose();
+        // L'écran React des crédits construit le lien d'inscription à partir de ce code (issue #86)
+        using var api = factory.ClientFor(referrerId);
+        using var credits = JsonDocument.Parse(await api.GetStringAsync("/api/credits"));
+        var referralCode = credits.RootElement.GetProperty("referralCode").GetString();
+        Assert.False(string.IsNullOrEmpty(referralCode));
 
         using var guest = Browser();
-        var page = await guest.GetStringAsync(registration.PathAndQuery);
+        var page = await guest.GetStringAsync($"/Identity/Account/Register?referral={Uri.EscapeDataString(referralCode!)}");
         var code = Regex.Match(page, "name=\"Input.ReferralCode\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
         Assert.NotEmpty(code);
         var email = $"filleul-{Guid.NewGuid():N}@test.local";
@@ -110,19 +120,21 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
             (bobNight, bobReport) = (night.Id, report.Id);
         }
 
-        // Pages Razor : la nuit de Bob n'est pas proposée à la modification, ses rapports sont introuvables
+        // Pages Razor : la nuit de Bob n'est pas proposée à la modification, ses PDF déjà publiés sont introuvables
         var edit = await alice.GetAsync($"/Tracking?edit={bobNight}");
         Assert.Equal(HttpStatusCode.Redirect, edit.StatusCode);
         Assert.DoesNotContain("note-privee-de-bob", await alice.GetStringAsync("/Tracking"));
-        Assert.Equal(HttpStatusCode.NotFound, (await alice.GetAsync($"/Reports?id={bobReport}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await alice.GetAsync($"/Reports/Download/{bobReport}")).StatusCode);
-        var reports = await alice.GetStringAsync("/Reports");
-        Assert.Equal(HttpStatusCode.NotFound, (await alice.PostAsync($"/Reports/Email/{bobReport}", Form(reports, new()))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await alice.GetAsync($"/Reports/Preview/{bobReport}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await alice.GetAsync($"/Reports/PreviewStatus/{bobReport}")).StatusCode);
 
-        // /api : même règle pour un autre utilisateur authentifié
+        // /api : même règle pour un autre utilisateur authentifié (nuits, et rapports de l'écran React, issue #86)
         var api = factory.ClientFor(ApiFactory.UserA);
         Assert.Equal(HttpStatusCode.NotFound, (await api.GetAsync($"/api/sleep-entries/{bobNight}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await api.DeleteAsync($"/api/sleep-entries/{bobNight}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await api.GetAsync($"/api/reports?id={bobReport}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await api.GetAsync($"/api/reports/{bobReport}/pdf/download")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await api.PostAsync($"/api/reports/{bobReport}/email", null)).StatusCode);
         await using var check = factory.NewDb();
         Assert.True(await check.SleepEntries.AnyAsync(e => e.Id == bobNight));
     }
@@ -136,26 +148,31 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
             builder.UseSetting("PasswordReset:PublicBaseUrl", "https://sleeptrack.example");
         });
         var (client, userId) = await SignedInAsync(app: app);
-        using var reports = client;
-        var page = await reports.GetStringAsync("/Reports");
-        Assert.Contains("name=\"enabled\" value=\"true\"", page);
-
-        var rejected = await reports.PostAsync("/Reports/WeeklySummary", new FormUrlEncodedContent(new Dictionary<string, string>
+        using var browser = client;
+        // L'ancien formulaire MVC exige toujours le jeton antiforgery
+        var rejected = await browser.PostAsync("/Reports/WeeklySummary", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["enabled"] = "true"
         }));
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
-        var enabled = await reports.PostAsync("/Reports/WeeklySummary", Form(page, new() { ["enabled"] = "true" }));
-        Assert.Equal(HttpStatusCode.Redirect, enabled.StatusCode);
-        page = await reports.GetStringAsync(enabled.Headers.Location);
-        Assert.Contains("name=\"enabled\" value=\"false\"", page);
+
+        // Écran React des rapports (issue #86)
+        using var reports = ApiClient(app, userId);
+        using (var page = JsonDocument.Parse(await reports.GetStringAsync("/api/reports")))
+            Assert.True(page.RootElement.GetProperty("weeklySummaryAvailable").GetBoolean());
+        var enabled = await reports.PostAsJsonAsync("/api/reports/weekly-summary", new { enabled = true });
+        Assert.Equal(HttpStatusCode.OK, enabled.StatusCode);
+        Assert.Contains("\"subscribed\":true", await enabled.Content.ReadAsStringAsync());
         await using var db = factory.NewDb();
         var user = await db.Users.AsNoTracking().SingleAsync(u => u.Id == userId);
         Assert.Equal(user.Email, user.WeeklySummaryEmail);
 
-        var disabled = await reports.PostAsync("/Reports/WeeklySummary", Form(page, new() { ["enabled"] = "false" }));
-        Assert.Equal(HttpStatusCode.Redirect, disabled.StatusCode);
+        var disabled = await reports.PostAsJsonAsync("/api/reports/weekly-summary", new { enabled = false });
+        Assert.Equal(HttpStatusCode.OK, disabled.StatusCode);
         Assert.Null(await db.Users.Where(u => u.Id == userId).Select(u => u.WeeklySummaryEmail).SingleAsync());
+        // Choix absent : refusé avant d'atteindre le service (400 de [ApiController], ApiProblems.InvalidModelState)
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await reports.PostAsJsonAsync("/api/reports/weekly-summary", new { })).StatusCode);
     }
 
     // ---------- Recalcul du score ----------
@@ -199,37 +216,37 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
             for (var i = 0; i < 5; i++) db.SleepEntries.Add(NewNight(userId, Day(i)));
             await db.SaveChangesAsync();
         }
-        var page = await client.GetStringAsync("/Reports");
-        var body = new Dictionary<string, string>
-        {
-            ["Form.DateRangeStart"] = Day(4).ToString("yyyy-MM-dd"), ["Form.DateRangeEnd"] = Day(0).ToString("yyyy-MM-dd")
-        };
+        // Demande par l'écran React (/api/reports, issue #86)
+        using var api = ApiClient(app, userId);
+        var body = new { dateRangeStart = Day(4), dateRangeEnd = Day(0) };
 
-        var first = await client.PostAsync("/Reports/Create", Form(page, new(body)));
-        var second = await client.PostAsync("/Reports/Create", Form(page, new(body)));
+        var first = await api.PostAsJsonAsync("/api/reports", body);
+        var second = await api.PostAsJsonAsync("/api/reports", body);
         writer.Release();
         await WaitForReportsAsync(userId);
 
-        Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, second.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
         await using var check = factory.NewDb();
         var report = Assert.Single(await check.Reports.Where(r => r.UserId == userId).ToListAsync());
         var spend = Assert.Single(await check.CreditTransactions
             .Where(t => t.UserId == userId && t.Type == CreditTransactionType.Spend).ToListAsync());
         Assert.Equal((-1, 2, $"report:{report.Id}"), (spend.Amount, spend.Balance, spend.ReferenceId));
-        var pdf = await client.GetAsync($"/Reports/Download/{report.Id}");
+        // PDF de l'écran React : téléchargement nommé, aperçu en ligne, mêmes octets
+        var pdf = await api.GetAsync($"/api/reports/{report.Id}/pdf/download");
         var fileName = pdf.Content.Headers.ContentDisposition!.FileNameStar;
         Assert.EndsWith(".pdf", fileName);
-        var inlineUrl = $"/Reports/Pdf/{report.Id}/{fileName}";
-        var reportPage = await client.GetStringAsync($"/Reports?id={report.Id}");
-        Assert.Contains($"href=\"{inlineUrl}\"", reportPage);
-        Assert.Contains("target=\"_blank\"", reportPage);
-        var inlinePdf = await client.GetAsync(inlineUrl);
+        Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
+        var inlinePdf = await api.GetAsync($"/api/reports/{report.Id}/pdf");
         Assert.Equal(HttpStatusCode.OK, inlinePdf.StatusCode);
         Assert.Equal("application/pdf", inlinePdf.Content.Headers.ContentType!.MediaType);
         Assert.Equal("inline", inlinePdf.Content.Headers.ContentDisposition!.DispositionType);
-        Assert.Equal(await pdf.Content.ReadAsByteArrayAsync(), await inlinePdf.Content.ReadAsByteArrayAsync());
-        Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
+        var bytes = await pdf.Content.ReadAsByteArrayAsync();
+        Assert.Equal(bytes, await inlinePdf.Content.ReadAsByteArrayAsync());
+        // Liens déjà publiés (courriels, favoris) : l'ancienne adresse en ligne sert toujours le même PDF
+        var legacy = await client.GetAsync($"/Reports/Pdf/{report.Id}/{fileName}");
+        Assert.Equal(HttpStatusCode.OK, legacy.StatusCode);
+        Assert.Equal(bytes, await legacy.Content.ReadAsByteArrayAsync());
     }
 
     private sealed class HeldWriter : IAiReportWriter
@@ -254,14 +271,13 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
             db.SleepEntries.Add(NewNight(userId, Day(0)));
             await db.SaveChangesAsync();
         }
-        var page = await client.GetStringAsync("/Reports");
+        client.Dispose();
+        using var api = factory.ClientFor(userId);
 
-        var response = await client.PostAsync("/Reports/Create", Form(page, new()
-        {
-            ["Form.DateRangeStart"] = Day(0).ToString("yyyy-MM-dd"), ["Form.DateRangeEnd"] = Day(0).ToString("yyyy-MM-dd")
-        }));
+        var response = await api.PostAsJsonAsync("/api/reports", new { dateRangeStart = Day(0), dateRangeEnd = Day(0) });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Contains("insufficient_credits", await response.Content.ReadAsStringAsync());
         await using var check = factory.NewDb();
         Assert.False(await check.Reports.AnyAsync(r => r.UserId == userId));
         Assert.False(await check.CreditTransactions.AnyAsync(t => t.UserId == userId));
@@ -303,6 +319,15 @@ public sealed partial class CriticalFlowsTests(ApiFactory factory) : IClassFixtu
 
     private HttpClient Browser() =>
         factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    /// <summary>Client /api de l'écran React (jeton de test X-Test-User), aussi pour une app reconfigurée.</summary>
+    private static HttpClient ApiClient(WebApplicationFactory<Program> app, string userId)
+    {
+        var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.Add(ApiFactory.UserHeader, userId);
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("fr");
+        return client;
+    }
 
     /// <summary>Compte créé directement, puis connecté par la vraie page de connexion (cookie conservé).</summary>
     private async Task<(HttpClient Client, string UserId)> SignedInAsync(int? credits = null,

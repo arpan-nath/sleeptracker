@@ -1,0 +1,16 @@
+# Contexte de l'image (racine du dépôt, voir Dockerfile) : seulement les sources de l'app et du client React.
+# BuildKit lit ce fichier à côté du Dockerfile, quel que soit le contexte.
+**
+!backend-dotnet/sleeptracker/sleeptracker/
+!frontend-react/
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/.idea/
+**/.vs/
+**/node_modules/
+frontend-react/dist/
+**/efbundle*
+# Clés de signature et de protection des données locales : jamais dans l'image
+backend-dotnet/sleeptracker/sleeptracker/keys/

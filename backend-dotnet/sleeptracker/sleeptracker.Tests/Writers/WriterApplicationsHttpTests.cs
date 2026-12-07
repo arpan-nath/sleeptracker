@@ -11,8 +11,11 @@ namespace sleeptracker.Tests.Writers;
 public sealed class WriterApplicationsHttpTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private static string Token(string html)=>Regex.Match(html,"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
-    private async Task<HttpClient> Login(string role, string culture = "fr")
+    private async Task<HttpClient> Login(string role, string culture = "fr") => (await LoginWithId(role, culture)).Client;
+
+    private async Task<(HttpClient Client, string Id)> LoginWithId(string role, string culture = "fr")
     {
+        string id;
         _ = factory.Server;
         var email = $"{Guid.NewGuid():N}@writers.test";
         using (var scope = factory.Services.CreateScope())
@@ -23,6 +26,7 @@ public sealed class WriterApplicationsHttpTests(ApiFactory factory) : IClassFixt
             var user = new AppUser { UserName=email, Email=email, DateOfBirth=new(2000,1,1), Timezone="UTC",TargetSleepHours=8,Goal="Test" };
             Assert.True((await users.CreateAsync(user,"MotDePasse123!")).Succeeded);
             Assert.True((await users.AddToRoleAsync(user,role)).Succeeded);
+            id = user.Id;
         }
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect=false });
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(culture);
@@ -30,7 +34,14 @@ public sealed class WriterApplicationsHttpTests(ApiFactory factory) : IClassFixt
         var login = await client.PostAsync("/Identity/Account/Login",new FormUrlEncodedContent(new Dictionary<string,string>
         { ["Input.Email"]=email, ["Input.Password"]="MotDePasse123!", ["__RequestVerificationToken"]=Token(page) }));
         Assert.Equal(HttpStatusCode.Redirect,login.StatusCode);
-        return client;
+        return (client, id);
+    }
+
+    private static MultipartFormDataContent Upload(string motivation, byte[] pdf)
+    {
+        var upload=new MultipartFormDataContent();upload.Add(new StringContent(motivation),"motivation");
+        var file=new ByteArrayContent(pdf);file.Headers.ContentType=new MediaTypeHeaderValue("application/pdf");upload.Add(file,"cv","cv.pdf");
+        return upload;
     }
 
     [Theory]
@@ -46,40 +57,54 @@ public sealed class WriterApplicationsHttpTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Parcours_candidat_refus_prive_et_requete_sans_antiforgery()
     {
-        using var client=await Login("User");using var admin=await Login("AdminUtilisateur");
-        var page=await client.GetStringAsync("/WriterApplications");
-        using var upload=new MultipartFormDataContent();upload.Add(new StringContent("Motivation HTTP"),"motivation");
-        var file=new ByteArrayContent(WriterApplicationServiceTests.Pdf());file.Headers.ContentType=new MediaTypeHeaderValue("application/pdf");upload.Add(file,"cv","cv.pdf");
-        upload.Add(new StringContent(Token(page)),"__RequestVerificationToken");
-        Assert.Equal(HttpStatusCode.Redirect,(await client.PostAsync("/WriterApplications",upload)).StatusCode);
+        var (client,userId)=await LoginWithId("User");using var candidate=client;using var admin=await Login("AdminUtilisateur");
+        // Dépôt par l'écran React (/api/writer-applications, issue #86)
+        using var api=factory.ClientFor(userId);
+        using var upload=Upload("Motivation HTTP",WriterApplicationServiceTests.Pdf());
+        var submitted=await api.PostAsync("/api/writer-applications",upload);
+        Assert.Equal(HttpStatusCode.OK,submitted.StatusCode);Assert.Contains("\"status\":\"Saved\"",await submitted.Content.ReadAsStringAsync());
         int id;using(var db=factory.NewDb())id=await db.WriterApplications.Where(a=>a.Motivation=="Motivation HTTP").Select(a=>a.Id).SingleAsync();
         Assert.Equal(HttpStatusCode.Redirect,(await client.GetAsync($"/Admin/WriterApplications/{id}/cv")).StatusCode);
         var pdf=await admin.GetAsync($"/Admin/WriterApplications/{id}/cv");Assert.Equal(HttpStatusCode.OK,pdf.StatusCode);
         Assert.Equal("attachment",pdf.Content.Headers.ContentDisposition!.DispositionType);Assert.True(pdf.Headers.CacheControl!.NoStore);
-        page=await admin.GetStringAsync($"/Admin/WriterApplications/{id}");
+        var page=await admin.GetStringAsync($"/Admin/WriterApplications/{id}");
         var invalid=await admin.PostAsync($"/Admin/WriterApplications/{id}/decision",new FormUrlEncodedContent(new Dictionary<string,string>{{"accepted","false"},{"reason",""},{"__RequestVerificationToken",Token(page)}}));
         Assert.Equal(HttpStatusCode.BadRequest,invalid.StatusCode);
         var done=await admin.PostAsync($"/Admin/WriterApplications/{id}/decision",new FormUrlEncodedContent(new Dictionary<string,string>{{"accepted","false"},{"reason","Motif HTTP"},{"__RequestVerificationToken",Token(page)}}));
         Assert.Equal(HttpStatusCode.Redirect,done.StatusCode);Assert.Equal(HttpStatusCode.NotFound,(await admin.GetAsync($"/Admin/WriterApplications/{id}/cv")).StatusCode);
-        Assert.Contains("Motif HTTP",await client.GetStringAsync("/WriterApplications"));
-        Assert.Equal(HttpStatusCode.BadRequest,(await client.PostAsync("/WriterApplications",new MultipartFormDataContent())).StatusCode);
+        // Le motif du refus est visible par le candidat seulement, dans son propre espace
+        Assert.Contains("Motif HTTP",await api.GetStringAsync("/api/writer-applications"));
+        // L'ancien formulaire MVC exige toujours le jeton antiforgery
+        Assert.Equal(HttpStatusCode.BadRequest,(await candidate.PostAsync("/WriterApplications",new MultipartFormDataContent())).StatusCode);
     }
     [Theory]
     [InlineData("/WriterApplications")]
     [InlineData("/WriterApplications/")]
     [InlineData("/writerapplications/")]
-    public async Task Limite_requete_et_configuration_affichee(string path)
+    public async Task Limite_requete_MVC_reaffiche_le_formulaire_Razor_avec_le_message(string path)
     {
-        using var client=await Login("User");var html=await client.GetStringAsync("/WriterApplications");Assert.Contains("5 Mo",WebUtility.HtmlDecode(html));
+        using var client=await Login("User");
         using var upload=new MultipartFormDataContent();upload.Add(new ByteArrayContent(new byte[6*1024*1024]),"cv","cv.pdf");
         var response=await client.PostAsync(path,upload);
         Assert.Equal(HttpStatusCode.SeeOther,response.StatusCode);
-        var errorPage=await client.GetAsync(response.Headers.Location);
-        Assert.Equal(HttpStatusCode.RequestEntityTooLarge,errorPage.StatusCode);
-        var errorHtml=WebUtility.HtmlDecode(await errorPage.Content.ReadAsStringAsync());
-        Assert.Contains("aria-invalid=\"true\"",errorHtml);
-        Assert.Contains("5 Mo",errorHtml);
-        Assert.Contains("enctype=\"multipart/form-data\"",errorHtml);
+        var page=await client.GetAsync(response.Headers.Location);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge,page.StatusCode);
+        Assert.Null(page.Headers.Location);
+        Assert.Contains("cv", (await page.Content.ReadAsStringAsync()).ToLowerInvariant());
+    }
+    [Fact]
+    public async Task Limite_requete_API_413_et_configuration_exposee()
+    {
+        var (client,userId)=await LoginWithId("User");client.Dispose();
+        using var api=factory.ClientFor(userId);
+        Assert.Contains("\"maxCvSizeMb\":5",await api.GetStringAsync("/api/writer-applications"));
+        using var upload=new MultipartFormDataContent();upload.Add(new ByteArrayContent(new byte[6*1024*1024]),"cv","cv.pdf");
+        var response=await api.PostAsync("/api/writer-applications",upload);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge,response.StatusCode);
+        Assert.Contains("\"cv\"",await response.Content.ReadAsStringAsync());
+        using var empty=new MultipartFormDataContent();empty.Add(new StringContent("Motivation"),"motivation");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,(await api.PostAsync("/api/writer-applications",empty)).StatusCode);
+        await using var db=factory.NewDb();Assert.False(db.WriterApplications.Any(a=>a.UserId==userId));
     }
 
     [Fact]

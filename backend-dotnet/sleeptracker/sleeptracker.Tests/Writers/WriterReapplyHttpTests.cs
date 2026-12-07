@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -47,38 +48,46 @@ public sealed class WriterReapplyHttpTests(ApiFactory factory) : IClassFixture<A
         return list.Select(a => a.Id).ToList();
     }
 
-    [Theory]
-    [InlineData("fr", "Vous pourrez déposer une nouvelle candidature à partir du", "Candidatures restantes pour ce compte : 4.")]
-    [InlineData("en", "You can submit a new application from", "Applications remaining for this account: 4.")]
-    [InlineData("es", "Podrá enviar una nueva solicitud a partir del", "Solicitudes restantes para esta cuenta: 4.")]
-    public async Task Apres_un_refus_la_page_donne_la_date_puis_le_formulaire(string culture, string waitText, string remainingText)
+    // L'écran React (issue #86) rédige les messages à partir de l'admissibilité renvoyée par /api/writer-applications
+    private async Task<JsonElement> MineAsync(string userId)
     {
-        var (client, id) = await Login("User", culture);
-        await Rejected(id, 1);
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/WriterApplications"));
-        Assert.Contains("Motif du refus", html);
-        Assert.Contains(waitText, html);
-        Assert.DoesNotContain("enctype=\"multipart/form-data\"", html);
-
-        // Délai écoulé : le formulaire revient, avec le nombre de candidatures restantes
-        var (client2, id2) = await Login("User", culture);
-        await Rejected(id2, 20);
-        html = WebUtility.HtmlDecode(await client2.GetStringAsync("/WriterApplications"));
-        Assert.Contains("enctype=\"multipart/form-data\"", html);
-        Assert.Contains(remainingText, html);
+        using var api = factory.ClientFor(userId);
+        using var json = JsonDocument.Parse(await api.GetStringAsync("/api/writer-applications"));
+        return json.RootElement.Clone();
     }
 
-    [Theory]
-    [InlineData("fr", "La limite pour ce compte est de 5")]
-    [InlineData("en", "The limit for this account is 5")]
-    [InlineData("es", "El límite para esta cuenta es 5")]
-    public async Task Limite_atteinte_sans_formulaire(string culture, string text)
+    [Fact]
+    public async Task Apres_un_refus_l_API_donne_la_date_puis_rouvre_le_depot()
     {
-        var (client, id) = await Login("User", culture);
+        var (client, id) = await Login("User", "fr");
+        client.Dispose();
+        await Rejected(id, 1);
+        var mine = await MineAsync(id);
+        Assert.Equal("Rejected", mine.GetProperty("application").GetProperty("status").GetString());
+        Assert.Equal("Motif du refus", mine.GetProperty("application").GetProperty("rejectionReason").GetString());
+        var eligibility = mine.GetProperty("eligibility");
+        Assert.Equal("ReapplyTooSoon", eligibility.GetProperty("blocker").GetString());
+        Assert.True(eligibility.GetProperty("reapplyAt").GetDateTime() > DateTime.UtcNow);
+
+        // Délai écoulé : le dépôt est de nouveau possible, avec le nombre de candidatures restantes
+        var (client2, id2) = await Login("User", "fr");
+        client2.Dispose();
+        await Rejected(id2, 20);
+        eligibility = (await MineAsync(id2)).GetProperty("eligibility");
+        Assert.Equal(JsonValueKind.Null, eligibility.GetProperty("blocker").ValueKind);
+        Assert.Equal(4, eligibility.GetProperty("remaining").GetInt32());
+    }
+
+    [Fact]
+    public async Task Limite_atteinte_bloque_le_depot()
+    {
+        var (client, id) = await Login("User", "fr");
+        client.Dispose();
         await Rejected(id, 200, 150, 100, 60, 30);
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/WriterApplications"));
-        Assert.Contains(text, html);
-        Assert.DoesNotContain("enctype=\"multipart/form-data\"", html);
+        var eligibility = (await MineAsync(id)).GetProperty("eligibility");
+        Assert.Equal("LimitReached", eligibility.GetProperty("blocker").GetString());
+        Assert.Equal(0, eligibility.GetProperty("remaining").GetInt32());
+        Assert.Equal(5, eligibility.GetProperty("max").GetInt32());
     }
 
     [Fact]

@@ -1,0 +1,30 @@
+/* Même emplacement pendant la demande et la génération : aucun bandeau au-dessus des colonnes. */
+.st-generation-feedback {
+  display: grid;
+  margin-block-start: 0.75rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--st-muted);
+}
+.st-generation-feedback > p {
+  grid-area: 1 / 1;
+  margin: 0;
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+.st-generation-feedback__space {
+  visibility: hidden;
+  pointer-events: none;
+}
+.st-generation-feedback__message--error {
+  color: var(--bs-danger-text-emphasis);
+}
+
+/* État asynchrone : bouton natif désactivé, neutre et lisible dans les deux thèmes. */
+.st-new__submit[aria-busy="true"] {
+  --bs-btn-disabled-bg: var(--bs-secondary-bg);
+  --bs-btn-disabled-border-color: var(--st-control-border);
+  --bs-btn-disabled-color: var(--bs-body-color);
+  --bs-btn-disabled-opacity: 1;
+}

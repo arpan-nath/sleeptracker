@@ -150,6 +150,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 // Identity (/Identity/Account/Login) ; les pages Razor gardent le cookie. Voir documentation/authentification.md.
 var identityServer = builder.Configuration.GetSection(IdentityServerSettings.SectionName).Get<IdentityServerSettings>()
                      ?? new IdentityServerSettings();
+builder.Services.Configure<IdentityServerSettings>(builder.Configuration.GetSection(IdentityServerSettings.SectionName));
 builder.Services
     .AddIdentityServer(o =>
     {
@@ -179,6 +180,7 @@ builder.Services.AddAuthentication()
         o => o.ForwardDefault = IdentityServerConstants.LocalApi.AuthenticationScheme);
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, ActiveAccountHandler>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, UserSpaceHandler>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, AdminRoleHandler>();
 builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, UserSpaceDeniedResultHandler>();
 builder.Services.AddAuthorization(o =>
 {
@@ -195,6 +197,24 @@ builder.Services.AddAuthorization(o =>
         .AddAuthenticationSchemes(ApiAuth.Scheme)
         .RequireAuthenticatedUser()
         .RequireClaim("scope", ApiAuth.ApiScope));
+    o.AddPolicy(ApiAuth.AccountPolicy, p => p
+        .AddRequirements(new ActiveAccountRequirement())
+        .AddAuthenticationSchemes(ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireClaim("scope", ApiAuth.ApiScope));
+    // Administration React (issue #86) : mêmes rôles que les politiques Razor ci-dessus, relus en base
+    foreach (var (name, roles) in new (string, IReadOnlyList<string>)[]
+             {
+                 (ApiAuth.AdminPolicy, AdminAccess.Roles), (ApiAuth.AdminUsersPolicy, AdminUserAccess.Roles),
+                 (ApiAuth.AdminArticlesPolicy, AdminArticleAccess.Roles), (ApiAuth.AdminEquipmentPolicy, AdminEquipmentAccess.Roles),
+                 (ApiAuth.AdminAuditPolicy, AdminAuditAccess.Roles), (ApiAuth.WriterReviewPolicy, WriterReviewAccess.Roles)
+             })
+        o.AddPolicy(name, p => p
+            .AddRequirements(new ActiveAccountRequirement())
+            .AddRequirements(new AdminRoleRequirement(roles))
+            .AddAuthenticationSchemes(ApiAuth.Scheme)
+            .RequireAuthenticatedUser()
+            .RequireClaim("scope", ApiAuth.ApiScope));
     o.AddPolicy(ApiAuth.McpPolicy, p => p
         .AddRequirements(new ActiveAccountRequirement())
         .AddAuthenticationSchemes(ApiAuth.Scheme)
@@ -341,6 +361,9 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Client React en production (issue #86) : build servi sous /app quand ReactClient:RootPath est configuré
+var reactClientRoot = ReactClientHosting.RootPath(app.Configuration, app.Environment);
+if (reactClientRoot is not null) app.UseReactClientFiles(reactClientRoot);
 app.UseRequestLocalization();
 // /api : 401, 403, 404… sans corps reçoivent un ProblemDetails, comme les erreurs des contrôleurs
 app.UseWhen(ctx => ApiProblems.IsApiRequest(ctx.Request), api => api.UseStatusCodePages());
@@ -383,6 +406,7 @@ app.MapControllerRoute(
 app.MapRazorPages()
     .WithStaticAssets();
 app.MapHub<ScoreHub>(ScoreHub.Path);
+if (reactClientRoot is not null) app.MapReactClientFallback(reactClientRoot);
 app.MapHealthChecks("/health").AllowAnonymous();
 // Document OpenAPI (/openapi/v1.json) et Swagger UI (/swagger) : développement et tests d'intégration seulement
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))

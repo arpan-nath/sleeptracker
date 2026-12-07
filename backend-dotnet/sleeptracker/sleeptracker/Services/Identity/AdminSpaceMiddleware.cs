@@ -9,8 +9,10 @@ public sealed class AdminSpaceMiddleware(RequestDelegate next)
     {
         if (AdminAccess.IsAllowed(context.User) && !AdminAccess.HasUserSpace(context.User) && IsUserPage(context))
         {
+            // Chaque interface garde son administration : /app → administration React, sinon /Admin (Razor)
             if (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
-                context.Response.Redirect(context.Request.PathBase + "/Admin");
+                context.Response.Redirect(context.Request.PathBase
+                    + (context.Request.Path.StartsWithSegments("/app") ? "/app/admin" : "/Admin"));
             else context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
@@ -33,6 +35,8 @@ public sealed class AdminSpaceMiddleware(RequestDelegate next)
         var action = context.Request.RouteValues["action"]?.ToString();
         var page = context.Request.RouteValues["page"]?.ToString();
         if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/hubs")) return false;
+        // Administration du client React (issue #86) : ni espace usager ni profil personnel, comme /Admin
+        if (context.Request.Path.StartsWithSegments("/app/admin")) return false;
         if (context.Request.Path.StartsWithSegments("/app")) return true;
         if (page is not null)
             return page.Equals("/Account/Register", StringComparison.OrdinalIgnoreCase)

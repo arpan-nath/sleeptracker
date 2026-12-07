@@ -13,7 +13,7 @@ export const userManager = new UserManager({
   authority: origin,
   client_id: 'sleeptrack-react',
   redirect_uri: `${origin}${callbackPath}`,
-  post_logout_redirect_uri: `${origin}${base}`,
+  post_logout_redirect_uri: `${origin}${base}home`,
   response_type: 'code',
   scope: 'openid profile sleeptrack.api',
   userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
@@ -25,6 +25,14 @@ export const userManager = new UserManager({
 /** Part vers la page de connexion de l'app ; on revient ensuite sur la page courante. */
 export function signIn(): Promise<void> {
   return userManager.signinRedirect({ state: window.location.pathname + window.location.search })
+}
+
+/**
+ * Déconnexion (issue #86) : oublie le jeton du client, puis termine la session de l'app chez IdentityServer.
+ * La page de déconnexion de l'app demande une confirmation (elle ne déconnecte que sur un POST) puis revient à l'accueil.
+ */
+export function signOut(): Promise<void> {
+  return userManager.signoutRedirect()
 }
 
 /**

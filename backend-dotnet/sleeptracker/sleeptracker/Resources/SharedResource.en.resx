@@ -1501,6 +1501,9 @@
   <data name="My reports" xml:space="preserve">
     <value>My reports</value>
   </data>
+  <data name="This report does not exist." xml:space="preserve">
+    <value>This report does not exist.</value>
+  </data>
   <data name="Up to 1 night will be analysed." xml:space="preserve">
     <value>Up to 1 night will be analysed.</value>
   </data>
@@ -2576,6 +2579,7 @@
   <data name="Use at most {0} characters." xml:space="preserve"><value>Use at most {0} characters.</value></data>
   <data name="Use at least {0} characters." xml:space="preserve"><value>Use at least {0} characters.</value></data>
   <data name="Enter a valid whole number." xml:space="preserve"><value>Enter a valid whole number.</value></data>
+  <data name="This article does not exist." xml:space="preserve"><value>This article does not exist.</value></data>
   <data name="AI summary of this period" xml:space="preserve"><value>AI summary of this period</value></data>
   <data name="Only statistics available to your roles are sent to the local AI. Verify its interpretation against the figures above." xml:space="preserve"><value>Only statistics available to your roles are sent to the local AI. Verify its interpretation against the figures above.</value></data>
   <data name="Summarize this period" xml:space="preserve"><value>Summarize this period</value></data>

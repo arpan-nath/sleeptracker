@@ -61,3 +61,6 @@ export function editIdFrom(search: string): number | null {
 }
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Identifiant du compteur de caractères d'un champ (CharacterCount), à ajouter à son aria-describedby. */
+export const counterId = (fieldId: string) => `${fieldId}-counter`

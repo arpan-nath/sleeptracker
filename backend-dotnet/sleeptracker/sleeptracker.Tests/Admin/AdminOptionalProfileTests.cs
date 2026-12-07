@@ -81,15 +81,16 @@ public sealed class AdminOptionalProfileTests(ApiFactory factory) : IClassFixtur
         using var client = await TestAccounts.LoginAsync(factory, account);
         var response = await client.GetAsync("/Dashboard");
         Assert.Equal(System.Net.HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains("/Identity/Account/Manage", response.Headers.Location!.ToString());
+        Assert.Equal("/Identity/Account/Manage", response.Headers.Location!.ToString());
         Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync("/Admin")).StatusCode);
-        Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync("/Identity/Account/Manage")).StatusCode);
+        using var profileRedirect = await client.GetAsync("/Identity/Account/Manage");
+        Assert.Equal(HttpStatusCode.OK, profileRedirect.StatusCode);
         using var api = factory.ClientFor(account.Id);
         using var incomplete = await api.GetAsync("/api/dashboard");
         Assert.Equal(HttpStatusCode.Forbidden, incomplete.StatusCode);
         using var problem = JsonDocument.Parse(await incomplete.Content.ReadAsStringAsync());
         Assert.Equal("profile_incomplete", problem.RootElement.GetProperty("code").GetString());
-        Assert.Equal("/Identity/Account/Manage", problem.RootElement.GetProperty("profileUrl").GetString());
+        Assert.Equal("/app/profile", problem.RootElement.GetProperty("profileUrl").GetString());
         Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/account/access")).StatusCode);
         // La connexion a modifié le tampon de concurrence dans une autre requête.
         using var profileScope = factory.Services.CreateScope();
