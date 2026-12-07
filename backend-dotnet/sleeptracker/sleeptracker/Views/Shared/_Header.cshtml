@@ -142,8 +142,9 @@
                 }
                 else
                 {
-                    <a class="btn btn-st-ghost d-none d-md-inline-flex" href="@AuthPath("Login")">@L["Log in"]</a>
-                    <a class="btn btn-st" href="@AuthPath("Register")">@L["Sign up"]</a>
+                    @* < md : « Connexion » reste dans la barre, « Inscription » passe dans le menu replié *@
+                    <a class="btn btn-st-ghost" href="@AuthPath("Login")">@L["Log in"]</a>
+                    <a class="btn btn-st d-none d-md-inline-flex" href="@AuthPath("Register")">@L["Sign up"]</a>
                 }
 
                 <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
@@ -165,9 +166,9 @@
                     }
                     @if (!isAuthenticated)
                     {
-                        @* < md : le bouton « Connexion » de la barre est masqué faute de place, il passe dans le menu *@
+                        @* < md : le bouton « Inscription » de la barre est masqué faute de place, il passe dans le menu *@
                         <li class="nav-item d-md-none">
-                            <a class="nav-link" href="@AuthPath("Login")">@L["Log in"]</a>
+                            <a class="nav-link" href="@AuthPath("Register")">@L["Sign up"]</a>
                         </li>
                     }
                 </ul>

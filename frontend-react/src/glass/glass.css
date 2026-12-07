@@ -218,11 +218,11 @@ body:has(.st-glass)::before {
     .st-header--glass .st-app-header__nav .nav-item { flex: 1 0 auto; }
     .st-header--glass .st-app-header__nav .nav-link { justify-content: center; padding-inline: 14px !important; }
 }
-/* Petit téléphone, visiteur : le bouton « Inscription » ne laisse pas la place au nom à côté de la langue et du thème.
+/* Petit téléphone, visiteur : le bouton « Connexion » ne laisse pas la place au nom à côté de la langue et du thème.
    Le logo se réduit à son icône ; le nom reste lu par les lecteurs d'écran (même technique que .visually-hidden). */
-@media (max-width: 399.98px) {
-    .st-header--glass .st-app-header:has(.st-header__actions .btn-st) .st-brand { padding-right: 4px; }
-    .st-header--glass .st-app-header:has(.st-header__actions .btn-st) .st-brand__name {
+@media (max-width: 479.98px) {
+    .st-header--glass .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand { padding-right: 4px; }
+    .st-header--glass .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand__name {
         position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
         overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
