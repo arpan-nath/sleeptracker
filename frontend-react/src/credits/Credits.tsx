@@ -46,7 +46,9 @@ export default function Credits() {
   useEffect(() => {
     if (state.status !== 'ready' || !focusBalance.current) return
     focusBalance.current = false
-    balanceRef.current?.focus()
+    // Seulement si le focus s'est perdu avec le bouton : ne pas reprendre un contrôle atteint pendant le chargement.
+    const active = document.activeElement
+    if (!active || active === document.body) balanceRef.current?.focus()
   }, [state])
 
   const retry = () => {
