@@ -11,7 +11,7 @@ import { statisticsPresets } from './statisticsPresets'
 import { setSummarySelection } from './summarySelection'
 
 type Metric = { key: keyof StatisticsPoint; label: MessageKey; measured?: boolean }
-export default function AdminStatistics() {
+export default function AdminStatistics({ hasManualTestData = false }: { hasManualTestData?: boolean }) {
   const { t, lang } = useI18n()
   const [query, setQuery] = useState<Partial<StatisticsQuery>>({})
   const [results, setResults] = useState<Results | null>(null)
@@ -74,8 +74,7 @@ export default function AdminStatistics() {
   const mode = query.comparisonMode ?? 'Previous'
   if (results?.access.hasPeriodStatistics === false) return null
   return <section className="st-admin__section-block st-stats" aria-labelledby="admin-stats-title" aria-busy={loading}>
-    <h2 id="admin-stats-title" className="st-admin__h2">{t('Activity by period')}</h2>
-    <p className="st-admin__intro">{t('Dates use UTC. Weeks start on Monday. The first and last periods may be partial.')}</p>
+    <div className="st-admin__section-head"><h2 id="admin-stats-title" className="st-admin__h2">{t('Activity by period')}</h2></div>
     <form className="st-admin__panel mb-3" onSubmit={e => e.preventDefault()}>
       <div className="row g-3">
         <fieldset className="col-12">
@@ -106,12 +105,17 @@ export default function AdminStatistics() {
           <p className="st-admin__count">{t('Custom mode uses these dates. Previous period automatically uses the immediately preceding interval of equal duration.')}</p>
           <div className="row g-3"><div className="col-12 col-sm-6">{field('referenceFrom', 'Start date')}</div><div className="col-12 col-sm-6">{field('referenceTo', 'End date')}</div></div>
         </fieldset>}
-        <div className="col-12"><p className="st-admin__count">{t('Select up to 10 years, or up to 367 days with daily grouping.')}</p></div>
+        <div className="col-12">
+          <p className="st-admin__count">
+            {t('Dates use UTC. Weeks start on Monday. The first and last periods may be partial.')}{' '}
+            {t('Select up to 10 years, or up to 367 days with daily grouping.')}
+          </p>
+        </div>
       </div>
     </form>
-    {loading && <p role="status">{t('Loading…')}</p>}
-    {failed && <div role="alert"><p>{t('Check the highlighted fields before continuing.')}</p>
-      {Object.keys(errors).length === 0 && <><p>{t('The server could not be reached. Check your connection, then try again.')}</p><button className="btn btn-st-ghost" onClick={() => { setLoading(true); setAttempt(n => n + 1) }}>{t('Try again')}</button></>}
+    {loading && <div className="st-admin__card st-admin__section mb-3" role="status"><p className="st-admin__count mb-0">{t('Loading…')}</p></div>}
+    {failed && <div className="st-admin__card st-admin__section mb-3" role="alert"><p className="mb-2">{t('Check the highlighted fields before continuing.')}</p>
+      {Object.keys(errors).length === 0 && <><p className="st-admin__count mb-3">{t('The server could not be reached. Check your connection, then try again.')}</p><button className="btn btn-st-ghost" onClick={() => { setLoading(true); setAttempt(n => n + 1) }}>{t('Try again')}</button></>}
     </div>}
     {results && <>
       <div className="row g-3 st-admin__metrics" aria-label={t('Analyzed period')} aria-busy={loading}>
@@ -126,19 +130,26 @@ export default function AdminStatistics() {
           </div>
         ))}
       </div>
-      <details className="mt-2 mb-3 st-stats__method"><summary>{t('About these figures')}</summary>
-        <p className="st-admin__count">{results.collectionStartedAt ? t('Account activity and article views have been collected since {0} UTC. Earlier periods are unavailable; overlapping periods are partial.', shortDateTime(lang, results.collectionStartedAt)) : t('Account activity and article view collection has not started yet.')}</p>
-        <p className="st-admin__count">{t('Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors.')}</p>
-        <p className="st-admin__count">{t('Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded.')}</p>
-      </details>
-      <h3 className="st-admin__h2">{t(results.comparisonMode === 0 ? 'Comparison disabled' : 'Period comparison')}</h3>
-      {comparison ? <>
-        <p className="st-admin__count">{t('Analyzed: {0} to {1}. Reference: {2} to {3}. Dates in UTC.', shortDate(lang, results.from), shortDate(lang, results.to), shortDate(lang, comparison.previousFrom), shortDate(lang, comparison.previousTo))}</p>
-        {unequal && <p className="st-admin__count">{t('These periods have different durations. Compare daily averages instead of totals. Daily averages are not available for distinct active accounts.')}</p>}
-        {results.from <= comparison.previousTo && comparison.previousFrom <= results.to && <p className="st-admin__count">{t('These periods overlap: some events belong to both intervals.')}</p>}
-        <p id="stats-comparison-help" className="st-admin__count">{t('Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the reference value is zero.')}</p>
-        <div className="st-admin__card mb-4">
-          <div className="st-stats__scroll" role="region" aria-label={t('Period comparison')} aria-describedby="stats-comparison-help" tabIndex={0}>
+      <div className="st-admin__card st-stats__method-card mt-3 mb-4">
+        <details className="st-stats__method"><summary className="fw-semibold">{t('About these figures')}</summary>
+          {hasManualTestData && <p className="st-admin__count">{t('This database contains manual test data. Statistics include fictitious accounts and purchases.')}</p>}
+          <p className="st-admin__count">{results.collectionStartedAt ? t('Account activity and article views have been collected since {0} UTC. Earlier periods are unavailable; overlapping periods are partial.', shortDateTime(lang, results.collectionStartedAt)) : t('Account activity and article view collection has not started yet.')}</p>
+          <p className="st-admin__count">{t('Active accounts are distinct signed-in accounts using a page or API. Article views include anonymous visits and reloads, not unique visitors.')}</p>
+          <p className="st-admin__count">{t('Registrations count accounts still stored. Completed reports use their request date. Free credits are excluded.')}</p>
+        </details>
+      </div>
+      <div className="st-admin__card mb-4">
+        <div className="st-admin__section">
+          <h3 className="st-admin__h2">{t(results.comparisonMode === 0 ? 'Comparison disabled' : 'Period comparison')}</h3>
+          {comparison ? <>
+            <p className="st-admin__note">{t('Analyzed: {0} to {1}. Reference: {2} to {3}. Dates in UTC.', shortDate(lang, results.from), shortDate(lang, results.to), shortDate(lang, comparison.previousFrom), shortDate(lang, comparison.previousTo))}</p>
+            {unequal && <p className="st-admin__note">{t('These periods have different durations. Compare daily averages instead of totals. Daily averages are not available for distinct active accounts.')}</p>}
+            {results.from <= comparison.previousTo && comparison.previousFrom <= results.to && <p className="st-admin__note">{t('These periods overlap: some events belong to both intervals.')}</p>}
+            <p id="stats-comparison-help" className="st-admin__note">{t('Changes are unavailable for incomplete periods, including today. Percentages are unavailable when the reference value is zero.')}</p>
+          </> : <p className="st-admin__note">{t(results.comparisonMode === 0 ? 'Only the analyzed period is shown. No comparison is sent to the AI.' : 'A previous period of equal duration is unavailable at the start of the calendar.')}</p>}
+        </div>
+        {comparison && (
+          <div className="st-stats__scroll st-stats__scroll--bordered" role="region" aria-label={t('Period comparison')} aria-describedby="stats-comparison-help" tabIndex={0}>
             <table className="st-stats__table"><caption className="visually-hidden">{t('Period comparison')}</caption><thead><tr>
               {(['Chart metric', 'Analyzed period', 'Reference period', ...(unequal ? ['Analyzed average per day', 'Reference average per day', 'Daily average difference'] : ['Difference', 'Change (%)'])] as MessageKey[]).map(label => <th scope="col" key={label}>{t(label)}</th>)}
             </tr></thead><tbody>{comparison.metrics.map(row => <tr key={row.label}>
@@ -148,8 +159,8 @@ export default function AdminStatistics() {
               {unequal ? <><td>{decimal2(lang, row.currentDailyAverage)}</td><td>{decimal2(lang, row.previousDailyAverage)}</td><td>{signed(lang, row.dailyAverageDifference, 2)}</td></> : <><td>{signed(lang, row.difference)}</td><td>{row.percentChange == null ? '—' : `${signed(lang, row.percentChange, 0, 1)} %`}</td></>}
             </tr>)}</tbody></table>
           </div>
-        </div>
-      </> : <p>{t(results.comparisonMode === 0 ? 'Only the analyzed period is shown. No comparison is sent to the AI.' : 'A previous period of equal duration is unavailable at the start of the calendar.')}</p>}
+        )}
+      </div>
       {selected && <div className="st-admin__card p-3">
         <label className="form-label" htmlFor="stats-metric">{t('Chart metric')}</label><select id="stats-metric" className="form-select" value={selected.key} onChange={e => setMetricKey(e.target.value as keyof StatisticsPoint)}>{metrics.map(m => <option key={m.key} value={m.key}>{t(m.label)}</option>)}</select>
         <StatisticsChart labels={results.points.map(p => shortDate(lang, p.start))} values={results.points.map(p => value(p, selected))} name={t(selected.label)} />
@@ -161,7 +172,10 @@ export default function AdminStatistics() {
             <tbody>{results.points.map(p => <tr key={p.start}><th scope="row">{shortDate(lang, p.start)}</th>{metrics.map(m => <td key={m.key}>{count(lang, value(p, m))}</td>)}</tr>)}</tbody>
           </table></div></details>
       </div>
-      {results.access.articles && <><h3 className="st-admin__h2 mt-4">{t('Most viewed articles in this selection')}</h3>{results.articles.length === 0 ? <p>{t('No article views recorded in this selection.')}</p> : <ol className="st-stats__articles">{results.articles.map(a => <li key={a.articleId}><span>{a.title ?? t('Deleted article')}</span><strong>{t('{0} views', count(lang, a.views))}</strong></li>)}</ol>}</>}
+      {results.access.articles && <section className="st-admin__card st-admin__section mt-3">
+        <h3 className="st-admin__h2 mb-2">{t('Most viewed articles in this selection')}</h3>
+        {results.articles.length === 0 ? <p className="st-admin__note mb-0">{t('No article views recorded in this selection.')}</p> : <ol className="st-stats__articles mb-0">{results.articles.map(a => <li key={a.articleId}><span>{a.title ?? t('Deleted article')}</span><strong>{t('{0} views', count(lang, a.views))}</strong></li>)}</ol>}
+      </section>}
     </>}
   </section>
 }

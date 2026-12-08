@@ -24,6 +24,9 @@
 .st-stats__chart { position: relative; height: 18rem; }
 .st-stats__scroll { max-height: 28rem; overflow: auto; margin-top: .75rem; }
 .st-admin__card > .st-stats__scroll { margin-top: 0; }
+.st-stats__scroll--bordered { border-top: 1px solid var(--st-control-border); }
+.st-stats__method-card { padding: .85rem 1.25rem; }
+.st-stats__method summary { cursor: pointer; }
 .st-stats__scroll:focus-visible { outline: 2px solid var(--st-brand-strong); outline-offset: 2px; }
 .st-stats__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-family: var(--st-font); }
 .st-stats__table th, .st-stats__table td { padding: .75rem 1rem; border-bottom: 1px solid var(--st-control-border); text-align: end; }

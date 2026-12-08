@@ -68,7 +68,6 @@ export default function AdminOverview() {
   return (
     <>
       {header}
-      {overview.hasManualTestData && <p className="st-admin__hint mb-3">{t('This database contains manual test data. Statistics include fictitious accounts and purchases.')}</p>}
       {quick.length > 0 && (
         <section className="st-admin__section-block st-admin__shortcuts" aria-labelledby="admin-queues-heading">
           <div className="st-admin__section-head"><h2 id="admin-queues-heading" className="st-admin__h2">{t('Quick access')}</h2></div>
@@ -89,7 +88,7 @@ export default function AdminOverview() {
           </div>
         </section>
       )}
-      <AdminStatistics />
+      <AdminStatistics hasManualTestData={overview.hasManualTestData} />
       {overview.canViewAudit && (
         <section className="st-admin__section-block" aria-labelledby="admin-recent-audit-heading">
           <div className="st-admin__section-head">
