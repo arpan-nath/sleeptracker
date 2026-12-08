@@ -30,7 +30,8 @@ public sealed class AdminEquipmentController(IAdminEquipmentService equipment, I
         var e = await equipment.GetAsync(id, ct);
         if (e is null) return NotFound();
         return View(await EditorAsync(id, new EquipmentInputModel { Name=e.Name, Description=e.Description, ImageUrl=e.ImageUrl,
-            AffiliateUrl=e.AffiliateUrl, CategoryId=e.CategoryId, DisplayOrder=e.DisplayOrder }, ct));
+            AffiliateUrl=e.AffiliateUrl, CategoryId=e.CategoryId, DisplayOrder=e.DisplayOrder,
+            NameEn=e.NameEn, DescriptionEn=e.DescriptionEn, NameEs=e.NameEs, DescriptionEs=e.DescriptionEs }, ct));
     }
     [HttpPost("new"), ValidateAntiForgeryToken]
     public Task<IActionResult> Create([Bind(Prefix = "Form")] EquipmentInputModel form, CancellationToken ct) => SaveAsync(null, form, ct);

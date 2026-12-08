@@ -58,14 +58,14 @@
                 @foreach (var product in Model.Products)
                 {
                     <tr role="row">
-                        <td role="cell"><span class="st-admin__name">@product.Name</span></td>
+                        <td role="cell"><span class="st-admin__name">@product.DisplayName</span></td>
                         <td role="cell"><span class="visually-hidden">@Localizer["Category"]: </span>@Localizer[product.CategoryName]</td>
                         <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Display order"]: </span>@product.DisplayOrder</td>
                         <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Total clicks"]: </span>@product.AffiliateClickCount.ToString("N0")</td>
                         <td role="cell" class="st-admin__cell-actions">
                             <div class="st-admin__row-actions">
-                                <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@product.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Edit {0}", product.Name]">@Localizer["Edit"]</a>
-                                <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@product.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Delete {0}", product.Name]">@Localizer["Delete"]</a>
+                                <a class="btn btn-st-ghost" asp-action="Edit" asp-route-id="@product.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Edit {0}", product.DisplayName]">@Localizer["Edit"]</a>
+                                <a class="btn btn-st-ghost" asp-action="Delete" asp-route-id="@product.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Delete {0}", product.DisplayName]">@Localizer["Delete"]</a>
                             </div>
                         </td>
                     </tr>

@@ -37,6 +37,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<EquipmentComment> EquipmentComments => Set<EquipmentComment>();
     public DbSet<EquipmentLike> EquipmentLikes => Set<EquipmentLike>();
+    public DbSet<EquipmentTranslation> EquipmentTranslations => Set<EquipmentTranslation>();
 
     public DbSet<WriterApplication> WriterApplications => Set<WriterApplication>();
 
@@ -83,6 +84,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         ConfigureEquipment(modelBuilder);
         ConfigureEquipmentComment(modelBuilder);
         ConfigureEquipmentLike(modelBuilder);
+        ConfigureEquipmentTranslation(modelBuilder);
 
         ConfigureAuditLog(modelBuilder);
         var application = modelBuilder.Entity<WriterApplication>();
@@ -587,6 +589,33 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
         entity.HasOne(x => x.Equipment)
             .WithMany(x => x.Likes)
+            .HasForeignKey(x => x.EquipmentId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+
+    private static void ConfigureEquipmentTranslation(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<EquipmentTranslation>();
+
+        // Une seule traduction par produit et par langue
+        entity.HasKey(x => new { x.EquipmentId, x.Language });
+
+        // Le français est dans Equipment : la table ne garde que l'anglais et l'espagnol
+        entity.ToTable(t => t.HasCheckConstraint("CK_EquipmentTranslation_Language", "Language IN ('en', 'es')"));
+
+        entity.Property(x => x.Language)
+            .HasMaxLength(2)
+            .IsRequired();
+
+        entity.Property(x => x.Name)
+            .HasMaxLength(200)
+            .IsRequired();
+
+        entity.Property(x => x.Description)
+            .IsRequired();
+
+        entity.HasOne(x => x.Equipment)
+            .WithMany(x => x.Translations)
             .HasForeignKey(x => x.EquipmentId)
             .OnDelete(DeleteBehavior.Cascade);
     }

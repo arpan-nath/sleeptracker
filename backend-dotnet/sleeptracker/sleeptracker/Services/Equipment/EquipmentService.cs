@@ -47,10 +47,18 @@ public sealed class EquipmentService(ApplicationDbContext db, ILogger<EquipmentS
         if (selected.Count > 0)
             query = query.Where(e => selected.Contains(e.CategoryId));
 
+        // Nom et description dans la langue d'interface, sinon en français (#96) ; le tri suit le nom affiché
+        var language = EquipmentLanguages.Current();
         var items = await query
+            .Select(e => new
+            {
+                e.Id, e.DisplayOrder, e.ImageUrl, e.AffiliateUrl, CategoryId = e.Category.Id, CategoryName = e.Category.Name,
+                Name = e.Translations.Where(t => t.Language == language).Select(t => t.Name).FirstOrDefault() ?? e.Name,
+                Description = e.Translations.Where(t => t.Language == language).Select(t => t.Description).FirstOrDefault() ?? e.Description
+            })
             .OrderBy(e => e.DisplayOrder).ThenBy(e => e.Name)
             .Select(e => new EquipmentItemDto(e.Id, e.Name, e.Description, e.ImageUrl, e.AffiliateUrl,
-                new EquipmentCategoryDto(e.Category.Id, e.Category.Name)))
+                new EquipmentCategoryDto(e.CategoryId, e.CategoryName)))
             .ToListAsync(cancellationToken);
 
         // Un produit sans lien marchand valide n'est pas proposé (son bouton « Voir chez le marchand » ne mènerait nulle part)

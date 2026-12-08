@@ -1,0 +1,138 @@
+// Nom et description des produits en anglais et en espagnol (#96) : affichage dans la langue d'interface, repli sur
+// le français, enregistrement et retrait par l'admin, validation et recherche. EF Core sur SQLite en mémoire.
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using sleeptracker.Data;
+using sleeptracker.DTOs.Equipment;
+using sleeptracker.Services;
+using sleeptracker.Tests.Scoring;
+using sleeptracker.Tests.Support;
+
+namespace sleeptracker.Tests.Equipment;
+
+public sealed class EquipmentTranslationTests : IDisposable
+{
+    private readonly SqliteConnection connection = new("DataSource=:memory:");
+    private readonly ApplicationDbContext db;
+    private readonly AdminEquipmentService admin;
+    private readonly EquipmentService equipment;
+
+    private static SaveEquipmentCommand Mask => new(null, "Masque de nuit", "Bloque la lumière.", null,
+        "https://example.com/masque", 1, 10, NameEn: "Sleep mask", DescriptionEn: "Blocks the light.");
+    private static SaveEquipmentCommand Pillow => new(null, "Oreiller", "Housse lavable.", null,
+        "https://example.com/oreiller", 2, 10, NameEs: "Almohada", DescriptionEs: "Funda lavable.");
+
+    public EquipmentTranslationTests()
+    {
+        connection.Open();
+        db = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(connection).Options);
+        db.Database.EnsureCreated();
+        admin = new(db);
+        equipment = new(db, NullLogger<EquipmentService>.Instance);
+    }
+
+    public void Dispose() { db.Dispose(); connection.Dispose(); }
+
+    private async Task<IReadOnlyList<EquipmentItemDto>> PublicListAsync(string culture)
+    {
+        using var scope = CultureScope.Use(culture);
+        return (await equipment.GetListAsync(null)).Items;
+    }
+
+    [Fact]
+    public async Task Catalogue_public_dans_la_langue_choisie_avec_repli_sur_le_francais()
+    {
+        Assert.Equal(EquipmentSaveStatus.Saved, (await admin.SaveAsync(Mask)).Status);
+        Assert.Equal(EquipmentSaveStatus.Saved, (await admin.SaveAsync(Pillow)).Status);
+
+        // Même ordre d'affichage : le tri secondaire suit le nom affiché dans chaque langue
+        var en = await PublicListAsync("en");
+        Assert.Equal(["Oreiller", "Sleep mask"], en.Select(i => i.Name));
+        Assert.Equal(["Housse lavable.", "Blocks the light."], en.Select(i => i.Description));
+
+        var es = await PublicListAsync("es");
+        Assert.Equal(["Almohada", "Masque de nuit"], es.Select(i => i.Name));
+        Assert.Equal(["Funda lavable.", "Bloque la lumière."], es.Select(i => i.Description));
+
+        Assert.Equal(["Masque de nuit", "Oreiller"], (await PublicListAsync("fr")).Select(i => i.Name));
+        // Langue non prise en charge : le français
+        Assert.Equal(["Masque de nuit", "Oreiller"], (await PublicListAsync("de")).Select(i => i.Name));
+    }
+
+    [Fact]
+    public async Task Admin_relit_modifie_et_retire_les_traductions()
+    {
+        await admin.SaveAsync(Mask);
+        var saved = Assert.Single(await admin.GetListAsync());
+        Assert.Equal(("Masque de nuit", "Sleep mask", "Blocks the light.", null, null),
+            (saved.Name, saved.NameEn, saved.DescriptionEn, saved.NameEs, saved.DescriptionEs));
+        using (CultureScope.Use("en")) Assert.Equal("Sleep mask", (await admin.GetAsync(saved.Id))!.DisplayName);
+        using (CultureScope.Use("es")) Assert.Equal("Masque de nuit", (await admin.GetAsync(saved.Id))!.DisplayName);
+
+        // Modification : l'anglais change, l'espagnol est ajouté (espaces retirés)
+        Assert.Equal(EquipmentSaveStatus.Saved, (await admin.SaveAsync(Mask with
+        {
+            Id = saved.Id, NameEn = "  Eye mask ", NameEs = "Antifaz", DescriptionEs = "Bloquea la luz."
+        })).Status);
+        db.ChangeTracker.Clear();
+        var updated = (await admin.GetAsync(saved.Id))!;
+        Assert.Equal(("Eye mask", "Blocks the light.", "Antifaz", "Bloquea la luz."),
+            (updated.NameEn, updated.DescriptionEn, updated.NameEs, updated.DescriptionEs));
+        Assert.Equal(2, await db.EquipmentTranslations.CountAsync());
+
+        // Deux champs vides (ou blancs) : la traduction est retirée, le français reste
+        Assert.Equal(EquipmentSaveStatus.Saved, (await admin.SaveAsync(Mask with
+        {
+            Id = saved.Id, NameEn = " ", DescriptionEn = null, NameEs = "Antifaz", DescriptionEs = "Bloquea la luz."
+        })).Status);
+        db.ChangeTracker.Clear();
+        Assert.Equal("es", (await db.EquipmentTranslations.SingleAsync()).Language);
+        Assert.Equal(["Masque de nuit"], (await PublicListAsync("en")).Select(i => i.Name));
+    }
+
+    [Theory]
+    [InlineData("Sleep mask", null, null, null, "descriptionEn")]
+    [InlineData(null, "Blocks the light.", null, null, "nameEn")]
+    [InlineData(null, null, "Antifaz", "", "descriptionEs")]
+    [InlineData(null, null, " ", "Bloquea la luz.", "nameEs")]
+    public async Task Traduction_incomplete_refusee_sans_ecriture(string? nameEn, string? descriptionEn, string? nameEs, string? descriptionEs, string field)
+    {
+        var result = await admin.SaveAsync(Mask with { NameEn = nameEn, DescriptionEn = descriptionEn, NameEs = nameEs, DescriptionEs = descriptionEs });
+        Assert.Equal(EquipmentSaveStatus.InvalidInput, result.Status);
+        var error = Assert.Single(result.Errors);
+        Assert.Equal(field, char.ToLowerInvariant(error.Field[0]) + error.Field[1..]);
+        Assert.Equal("required", error.Code);
+        Assert.Empty(await db.Equipment.ToListAsync());
+        Assert.Empty(await db.EquipmentTranslations.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Nom_traduit_limite_a_200_caracteres()
+    {
+        Assert.Equal(EquipmentSaveStatus.Saved, (await admin.SaveAsync(Mask with { NameEn = new string('a', 200) })).Status);
+        var result = await admin.SaveAsync(Pillow with { NameEs = new string('a', 201) });
+        Assert.Equal(EquipmentSaveStatus.InvalidInput, result.Status);
+        Assert.Equal(("NameEs", "invalid_length"), (Assert.Single(result.Errors).Field, result.Errors[0].Code));
+        Assert.Single(await db.Equipment.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Recherche_admin_par_nom_dans_les_trois_langues()
+    {
+        await admin.SaveAsync(Mask);
+        await admin.SaveAsync(Pillow);
+        Assert.Equal(["Masque de nuit"], (await admin.GetListAsync(search: "sleep")).Select(p => p.Name));
+        Assert.Equal(["Oreiller"], (await admin.GetListAsync(search: "ALMO")).Select(p => p.Name));
+        Assert.Equal(["Oreiller"], (await admin.GetListAsync(search: "oreil")).Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task Suppression_du_produit_retire_ses_traductions()
+    {
+        await admin.SaveAsync(Mask);
+        var product = Assert.Single(await admin.GetListAsync());
+        Assert.True(await admin.DeleteAsync(product.Id));
+        Assert.Empty(await db.EquipmentTranslations.ToListAsync());
+    }
+}
