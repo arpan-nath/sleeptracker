@@ -11,12 +11,12 @@
     gap: 1.25rem;
 }
 .st-admin__aside { display: contents; }
-.st-admin__nav { order: 1; }
 .st-admin__content { order: 2; min-width: 0; }
 .st-admin__ai { order: 3; }
 
 /* ---------- Navigation (barre latérale carte, unifiée avec « Mon compte ») ---------- */
 .st-admin__nav {
+    order: 1;
     position: relative;
     display: flex;
     gap: .375rem;
