@@ -114,7 +114,7 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
         db.Equipment.Include(e => e.Translations).SingleOrDefaultAsync(e => e.Id == id, ct);
 
     // Ne jamais écraser le compteur, IsFeatured ou IsSponsored avec des données du formulaire.
-    private static void Apply(Equipment product, SaveEquipmentCommand command, string name, string description, string? image,
+    private void Apply(Equipment product, SaveEquipmentCommand command, string name, string description, string? image,
         string affiliate, IEnumerable<(string Language, string Name, string Description)?> translations)
     {
         product.Name = name; product.Description = description; product.ImageUrl = image;
@@ -125,6 +125,13 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
             if (translatedName.Length == 0) { if (current is not null) product.Translations.Remove(current); continue; }
             if (current is null) product.Translations.Add(current = new EquipmentTranslation { Language = language });
             current.Name = translatedName; current.Description = translatedDescription;
+            // Nom et description écrits ensemble : deux enregistrements simultanés ne mélangent pas leurs paires
+            var entry = db.Entry(current);
+            if (entry.State is EntityState.Unchanged or EntityState.Modified)
+            {
+                entry.Property(t => t.Name).IsModified = true;
+                entry.Property(t => t.Description).IsModified = true;
+            }
         }
     }
 

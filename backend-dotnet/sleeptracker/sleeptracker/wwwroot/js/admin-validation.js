@@ -41,6 +41,9 @@
             if (serverError?.value === field.value && serverError.message) return serverError.message;
             serverErrors.delete(field);
             if (field.validity.badInput) return field.type === 'date' ? text.date : text.number;
+            // Paire de champs (nom et description traduits) : tous deux remplis ou tous deux vides
+            const partner = pairOf(field);
+            if (partner && !value && partner.value.trim()) return field.dataset.stPairMissing || text.required;
             if (field.required && !value) return field.dataset.stRequired || field.dataset.valRequired || text.required;
             if (!value) return '';
             if (field.maxLength >= 0 && value.length > field.maxLength) return format(text.maximum, field.maxLength);
@@ -72,6 +75,9 @@
                 const url = new URL(value);
                 return ['http:', 'https:'].includes(url.protocol) && !!url.hostname && !url.username && !url.password;
             } catch { return false; }
+        }
+        function pairOf(field) {
+            return field.dataset.stPair ? document.getElementById(field.dataset.stPair) : null;
         }
         function errorElement(field) {
             return (field.getAttribute('aria-describedby') || '').split(/\s+/)
@@ -115,6 +121,9 @@
             field.addEventListener('input', () => {
                 updateCounter(field);
                 if (submitted || touched.has(field)) validate(field);
+                // Le refus serveur de l'autre champ de la paire ne tient plus quand celui-ci change
+                const partner = pairOf(field);
+                if (partner) { serverErrors.delete(partner); if (submitted || touched.has(partner)) validate(partner); }
                 if (field.name === 'Password') {
                     const confirmation = form.elements.namedItem('ConfirmPassword');
                     if (confirmation && (submitted || touched.has(confirmation))) validate(confirmation);

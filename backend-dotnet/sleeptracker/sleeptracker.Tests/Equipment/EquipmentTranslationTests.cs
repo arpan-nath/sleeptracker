@@ -192,7 +192,8 @@ public sealed class EquipmentTranslationTests : IDisposable
     {
         await admin.SaveAsync(Pillow);
         var id = (await db.Equipment.SingleAsync()).Id;
-        var concurrent = new InsertOnce(connection, id);
+        var concurrent = new BeforeSaveOnce(connection, other =>
+            other.EquipmentTranslations.Add(new() { EquipmentId = id, Language = "en", Name = "Autre admin", Description = "Autre" }));
         using var racing = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseSqlite(connection).AddInterceptors(concurrent).Options);
 
@@ -205,7 +206,28 @@ public sealed class EquipmentTranslationTests : IDisposable
         Assert.Equal(("Pillow", "Washable cover."), (english.Name, english.Description));
     }
 
-    private sealed class InsertOnce(SqliteConnection connection, int equipmentId) : SaveChangesInterceptor
+    // Un autre admin change la description anglaise pendant qu'on enregistre seulement un nouveau nom : la paire
+    // soumise est écrite en entier (aucun mélange du nom de l'un et de la description de l'autre)
+    [Fact]
+    public async Task Enregistrements_simultanes_ne_melangent_pas_nom_et_description()
+    {
+        await admin.SaveAsync(Mask);
+        var id = (await db.Equipment.SingleAsync()).Id;
+        var concurrent = new BeforeSaveOnce(connection, other =>
+            other.EquipmentTranslations.Single(t => t.EquipmentId == id && t.Language == "en").Description = "Autre admin");
+        using var racing = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite(connection).AddInterceptors(concurrent).Options);
+
+        Assert.Equal(EquipmentSaveStatus.Saved, (await new AdminEquipmentService(racing).SaveAsync(Mask with { Id = id, NameEn = "Eye mask" })).Status);
+
+        Assert.True(concurrent.Done);
+        db.ChangeTracker.Clear();
+        var english = await db.EquipmentTranslations.SingleAsync(t => t.EquipmentId == id && t.Language == "en");
+        Assert.Equal(("Eye mask", "Blocks the light."), (english.Name, english.Description));
+    }
+
+    // Exécute une écriture concurrente (autre contexte, même base) juste avant le premier enregistrement
+    private sealed class BeforeSaveOnce(SqliteConnection connection, Action<ApplicationDbContext> change) : SaveChangesInterceptor
     {
         public bool Done { get; private set; }
         public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
@@ -215,7 +237,7 @@ public sealed class EquipmentTranslationTests : IDisposable
             {
                 Done = true;
                 using var other = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(connection).Options);
-                other.EquipmentTranslations.Add(new() { EquipmentId = equipmentId, Language = "en", Name = "Autre admin", Description = "Autre" });
+                change(other);
                 await other.SaveChangesAsync(cancellationToken);
             }
             return result;
