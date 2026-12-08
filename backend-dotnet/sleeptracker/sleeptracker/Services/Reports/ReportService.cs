@@ -2,10 +2,13 @@ using sleeptracker.Enums;
 // Services/Reports/ReportService.cs — demande, liste et téléchargement des rapports (EF Core, filtré par userId).
 // Un rapport est « en cours » tant que Report.PdfPath est vide. Son crédit est réservé (le solde utilisable est le
 // solde moins les rapports en cours), puis débité par ReportGenerator quand le PDF est prêt.
+// Le texte d'un rapport est servi dans la langue courante (ReportTextResolver, issue #104), son PDF aussi : rendu à
+// la demande par ReportPdfSource, avec repli sur le fichier enregistré à la génération.
 using System.Data;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Common;
 using sleeptracker.DTOs.Reports;
@@ -20,9 +23,10 @@ public sealed class ReportService(
     ApplicationDbContext db,
     IUserClock userClock,
     IAiReportWriter writer,
-    IReportStorage storage,
+    IReportPdfSource pdfs,
     IBackgroundTaskQueue queue,
     IEmailSender email,
+    IStringLocalizer<SharedResource> localizer,
     TimeProvider time,
     ILogger<ReportService> logger) : IReportService
 {
@@ -57,8 +61,8 @@ public sealed class ReportService(
             var scores = Read<ReportScoresDto>(row.ScoresJson, row.Id);
             reports.Add(new ReportListItemDto(row.Id, row.DateRangeStart, row.DateRangeEnd, created, false, scores?.Nights, scores?.AverageScore));
             if (selected is null && scores is not null && (selectedId is null || selectedId == row.Id)
-                && Read<ReportRecommendationsDto>(row.RecommendationsJson, row.Id) is { } recommendations)
-                selected = new ReportDetailDto(row.Id, created, scores, recommendations);
+                && Read<StoredReportText>(row.RecommendationsJson, row.Id) is { } text)
+                selected = new ReportDetailDto(row.Id, created, scores, ReportTextResolver.Resolve(localizer, text, scores));
         }
 
         var pending = reports.Count(r => r.IsPending);
@@ -167,24 +171,15 @@ public sealed class ReportService(
         string userId, int reportId, bool auditDownload, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        var report = await db.Reports.AsNoTracking()
-            .Where(r => r.Id == reportId && r.UserId == userId && r.PdfPath != null)
-            .Select(r => new { r.DateRangeStart, r.DateRangeEnd, r.PdfPath })
-            .SingleOrDefaultAsync(cancellationToken);
-        if (report is null) return null;
-
-        var content = await storage.ReadAsync(report.PdfPath!, cancellationToken);
-        if (content is null)
-        {
-            logger.LogWarning("Fichier PDF absent pour le rapport {ReportId}.", reportId);
-            return null;
-        }
+        // Rendu dans la langue courante (lecture seule : aucun crédit, aucun recalcul des chiffres)
+        var file = await pdfs.ReadAsync(userId, reportId, cancellationToken);
+        if (file is null) return null;
         if (auditDownload)
         {
             AuditTrail.Add(db, userId, AuditAction.DownloadReport, AuditCategory.Report, new { ReportId = reportId }, time.GetUtcNow().UtcDateTime);
             await db.SaveChangesAsync(cancellationToken);
         }
-        return new ReportFileDto(content, ReportText.FileName(report.DateRangeStart, report.DateRangeEnd));
+        return file;
     }
 
     /// <summary>Règles de la plage : dates présentes, début ≤ fin, fin pas dans le futur, au plus 90 jours.</summary>

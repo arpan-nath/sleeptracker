@@ -1,5 +1,5 @@
 // DTOs/Reports/ReportDtos.cs — contrats des rapports premium (cahier des charges 4.F et 4.I).
-// ReportScoresDto est enregistré tel quel dans Report.ScoresJson, ReportRecommendationsDto dans Report.RecommendationsJson.
+// ReportScoresDto est enregistré tel quel dans Report.ScoresJson, StoredReportText dans Report.RecommendationsJson.
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
@@ -115,9 +115,33 @@ public sealed record ReportRecommendationsDto(string Source, string Summary, IRe
         && Items.All(i => i is not null
                           && !string.IsNullOrWhiteSpace(i.Title) && i.Title.Length <= MaxTitleLength
                           && !string.IsNullOrWhiteSpace(i.Text) && i.Text.Length <= MaxTextLength);
+
+    /// <summary>
+    /// Vrai si le résumé a été reconstitué par SleepTrack à partir des chiffres, faute de texte de l'IA dans la langue
+    /// courante (rapport IA lu dans une autre langue que celle de sa génération, issue #104). Les conseils restent
+    /// ceux de l'IA, traduits.
+    /// </summary>
+    public bool SummaryFromScores { get; init; }
 }
 
 public sealed record ReportRecommendationDto(string Title, string Text);
+
+/// <summary>
+/// Format de Report.RecommendationsJson (issue #104). Source, Summary et Items : texte de la langue de la demande,
+/// seuls champs des rapports plus anciens. Language : langue de la demande (fr, en, es). Translations : texte par
+/// langue obtenue à la génération, langue de la demande comprise. Absents (null) dans les rapports plus anciens.
+/// </summary>
+public sealed record StoredReportText
+{
+    public string Source { get; init; } = string.Empty;
+    public string Summary { get; init; } = string.Empty;
+    public IReadOnlyList<ReportRecommendationDto> Items { get; init; } = [];
+    public string? Language { get; init; }
+    public IReadOnlyDictionary<string, StoredReportTranslation>? Translations { get; init; }
+}
+
+/// <summary>Résumé et conseils d'un rapport dans une langue.</summary>
+public sealed record StoredReportTranslation(string Summary, IReadOnlyList<ReportRecommendationDto> Items);
 
 /// <summary>Une ligne de « Mes rapports ». En cours tant que le PDF n'existe pas.</summary>
 public sealed record ReportListItemDto(int Id, DateOnly Start, DateOnly End, DateTime CreatedAt, bool IsPending, int? Nights, int? AverageScore);
