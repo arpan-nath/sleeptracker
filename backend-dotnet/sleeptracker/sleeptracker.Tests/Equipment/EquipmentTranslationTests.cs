@@ -4,6 +4,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using sleeptracker.Data;
+using sleeptracker.Data.Seed;
 using sleeptracker.DTOs.Equipment;
 using sleeptracker.Services;
 using sleeptracker.Tests.Scoring;
@@ -134,5 +135,27 @@ public sealed class EquipmentTranslationTests : IDisposable
         var product = Assert.Single(await admin.GetListAsync());
         Assert.True(await admin.DeleteAsync(product.Id));
         Assert.Empty(await db.EquipmentTranslations.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Seed_demo_ajoute_les_traductions_manquantes_sans_ecraser_celles_de_l_admin()
+    {
+        await DemoEquipment.SeedAsync(db);
+        Assert.Equal(16, await db.EquipmentTranslations.CountAsync());
+        Assert.Contains("Cotton sleep mask", (await PublicListAsync("en")).Select(i => i.Name));
+
+        // Produit déjà présent : l'anglais saisi par un admin reste, l'espagnol retiré revient
+        var mask = await db.Equipment.Include(e => e.Translations).SingleAsync(e => e.AffiliateUrl.EndsWith("/masque-de-nuit"));
+        mask.Translations.Single(t => t.Language == "en").Name = "Admin mask";
+        mask.Translations.Remove(mask.Translations.Single(t => t.Language == "es"));
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        await DemoEquipment.SeedAsync(db);
+        db.ChangeTracker.Clear();
+        Assert.Equal(8, await db.Equipment.CountAsync());
+        Assert.Equal(16, await db.EquipmentTranslations.CountAsync());
+        Assert.Contains("Admin mask", (await PublicListAsync("en")).Select(i => i.Name));
+        Assert.Contains("Antifaz de algodón", (await PublicListAsync("es")).Select(i => i.Name));
     }
 }
