@@ -7,7 +7,8 @@ namespace sleeptracker.Data.Seed;
 
 public static class DatabaseSeeder
 {
-    private const string DemoEmail = "demo@sleeptracker.local";
+    public const string DemoEmail = "demo@sleeptracker.local";
+    internal const string DemoPassword = "SleepTracker123!";
 
     public static async Task SeedAsync(IServiceProvider services)
     {
@@ -29,12 +30,16 @@ public static class DatabaseSeeder
         await DemoAdministrator.SeedAsync(scope.ServiceProvider);
         await DemoRoleAdministrators.SeedAsync(scope.ServiceProvider);
 
-        // Articles de démonstration (développement seulement), écrits par le compte de démonstration
+        // Données de démonstration (développement seulement), associées au compte de démonstration
         if (await userManager.FindByEmailAsync(DemoEmail) is { } demo)
         {
             await DemoArticles.SeedAsync(context, demo.Id);
             // 10 crédits offerts, comme à une inscription : la démonstration des rapports en a besoin
             await DemoCredits.SeedAsync(context, demo.Id);
+            // Nuits, habitudes, scores, séries, régularité/irrégularités et expérience personnelle
+            await DemoSleepData.SeedAsync(scope.ServiceProvider, demo);
+            // Compte ami parrainé et récompense de parrainage (+1 crédit)
+            await DemoReferral.SeedAsync(scope.ServiceProvider, demo);
         }
 
         // Matériel de démonstration (développement seulement)
@@ -118,7 +123,7 @@ public static class DatabaseSeeder
 
         var result = await userManager.CreateAsync(
             user,
-            "SleepTracker123!"
+            DemoPassword
         );
 
         if (!result.Succeeded)

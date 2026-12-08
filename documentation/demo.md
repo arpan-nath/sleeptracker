@@ -5,10 +5,10 @@ Parcours d’environ 15 minutes qui montre l’évolution demandée par le cahie
 ## Préparation (avant la démo)
 
 1. `docker compose up -d` à la racine (SQL Server et Mailpit), puis attendre que SQL Server soit prêt (`docker compose logs -f sqlserver`).
-2. Depuis `backend-dotnet/sleeptracker/` : `dotnet run --project sleeptracker` (<http://localhost:5175>). Le compte de démonstration est créé au premier lancement, avec 10 crédits mais sans aucune nuit : saisir une dizaine de nuits récentes dans `/Tracking` avant la démo (tableau de bord, régularité et rapports en ont besoin).
+2. Depuis `backend-dotnet/sleeptracker/` : `dotnet run --project sleeptracker` (<http://localhost:5175>). Le compte de démonstration (`demo@sleeptracker.local`) est initialisé au lancement avec ses crédits (10 de bienvenue + 1 de parrainage), plus d’un mois de nuits et d’habitudes jusqu’à hier (aujourd’hui reste libre pour démontrer la saisie en direct, avec 6 nuits sur les 7 derniers jours, une série en cours de 10 jours, un record antérieur de 14 jours, des défis de régularité avec quelques irrégularités et une expérience personnelle en cours), ainsi qu’un compte ami parrainé (`ami.demo@sleeptracker.local`).
 3. Depuis `frontend-react/` : `npm run dev` (<http://localhost:5173/app/>).
 4. Optionnel, pour repartir de données propres : `docker compose down -v`, puis `docker compose up -d`, puis relancer l’app. Le seed recrée tout.
-5. Ouvrir deux fenêtres de navigateur côte à côte et garder le compte de démonstration sous la main : `demo@sleeptracker.local`, mot de passe dans `Data/Seed/DatabaseSeeder.cs`.
+5. Ouvrir deux fenêtres de navigateur côte à côte et garder le compte de démonstration sous la main : `demo@sleeptracker.local` (et le compte ami parrainé `ami.demo@sleeptracker.local`), mot de passe dans `Data/Seed/DatabaseSeeder.cs`.
 
 ## Déroulé
 
