@@ -242,6 +242,19 @@ body:has(.st-glass)::before {
 }
 .st-header--glass .st-app-header__nav[data-st-pill] .nav-link.active { background: transparent; }
 
+/* Espace admin : la pilule unique reprend l'accent de la barre latérale (évite l'inversion blanc vif en sombre) */
+.st-header--glass.st-header--admin .st-app-header__nav .nav-link.active {
+    background: var(--st-brand-strong);
+    color: var(--st-on-brand);
+}
+.st-header--glass.st-header--admin .st-app-header__nav[data-st-pill]::before {
+    background: var(--st-brand-strong);
+}
+.st-header--glass.st-header--admin .st-app-header__nav[data-st-pill] .nav-link.active {
+    background: transparent;
+    color: var(--st-on-brand);
+}
+
 .st-header--glass .st-icon-btn { color: var(--bs-body-color); }
 .st-header--glass .st-icon-btn:hover { background-color: var(--st-glass-soft); color: var(--bs-link-color); }
 
@@ -321,6 +334,9 @@ body:has(.st-glass)::before {
         width: 100%; justify-content: center; gap: 4px;
         padding-top: 6px; border-top: 1px solid var(--bs-border-color);
     }
+    /* Sur mobile/tablette, l'espace admin a déjà sa propre barre d'onglets : évite la rangée « Admin » redondante
+       (!important : .navbar-expand .navbar-collapse de Bootstrap impose display: flex !important) */
+    .st-header--admin .st-app-header__links { display: none !important; }
 }
 /* Téléphone : pilule sur toute la largeur, liens répartis */
 @media (max-width: 575.98px) {

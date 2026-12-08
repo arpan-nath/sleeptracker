@@ -5,7 +5,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
-import { appRoutes, followLink, type Screen } from '../router'
+import { appRoutes, followLink, isAdminScreen, type Screen } from '../router'
 import { currentTheme, setTheme, type Theme } from '../theme'
 import { adminNavItems, navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
@@ -76,6 +76,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
     'st-header sticky-top',
     glass ? 'st-header--glass' : 'st-header--solid',
     compact ? 'st-header--compact' : '',
+    adminSpace ? 'st-header--admin' : '',
     scrolled ? 'is-scrolled' : '',
   ].filter(Boolean).join(' ')
 
@@ -112,7 +113,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
           <div className="navbar-collapse st-app-header__links">
             <ul className="navbar-nav mx-auto st-app-header__nav" ref={navRef}>
               {links.map((item) => {
-                const active = !!item.screens?.includes(screen)
+                const active = (item.key === 'admin' && isAdminScreen(screen)) || !!item.screens?.includes(screen)
                 return (
                   <li className="nav-item" key={item.key}>
                     <a className={`nav-link${active ? ' active' : ''}`} href={item.href}

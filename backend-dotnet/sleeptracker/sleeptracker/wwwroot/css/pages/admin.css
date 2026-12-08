@@ -3,6 +3,18 @@
    dans une carte, pastilles de statut. Composants partagés par toutes les listes admin. */
 .st-admin { padding-block: clamp(1rem, 3vw, 2rem) 3rem; }
 
+/* Disposition : sur mobile, onglets → contenu principal (<h1> tout de suite visible) → rapport IA en dessous ;
+   sur ordinateur (≥ 992 px), colonne latérale collante (1/4) + contenu principal (3/4). */
+.st-admin__layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+.st-admin__aside { display: contents; }
+.st-admin__nav { order: 1; }
+.st-admin__content { order: 2; min-width: 0; }
+.st-admin__ai { order: 3; }
+
 /* ---------- Navigation (barre latérale carte, unifiée avec « Mon compte ») ---------- */
 .st-admin__nav {
     display: flex;
@@ -42,7 +54,23 @@
 }
 .st-admin__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 @media (min-width: 992px) {
-    .st-admin__aside { position: sticky; top: 5.5rem; align-self: flex-start; }
+    .st-admin__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+        gap: 1.5rem;
+        align-items: start;
+    }
+    .st-admin__aside {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        position: sticky;
+        top: 5.5rem;
+        align-self: flex-start;
+        max-height: calc(100dvh - 6.5rem);
+        overflow-y: auto;
+    }
+    .st-admin__nav, .st-admin__content, .st-admin__ai { order: 0; }
     .st-admin__nav { flex-direction: column; gap: .25rem; padding: .625rem; overflow: visible; }
     .st-admin__link { width: 100%; white-space: normal; }
 }
@@ -243,6 +271,27 @@
 .st-admin__card .btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: var(--st-touch); }
 .st-admin__card a.btn-st-ghost { color: var(--bs-body-color); }
 .st-admin__card a.btn-st { color: var(--bs-btn-color); }
+.st-admin__card .btn-st:disabled {
+    opacity: .68;
+    background-color: var(--st-brand-strong);
+    border-color: var(--st-brand-strong);
+    color: var(--st-on-brand);
+}
+/* Action sensible (ex. Suspendre le compte) : teinte d'avertissement/danger discrète, 100 % tokens Bootstrap */
+.btn-st-danger-ghost {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+    --bs-btn-bg: var(--bs-danger-bg-subtle);
+    --bs-btn-border-color: var(--bs-danger-border-subtle);
+    --bs-btn-hover-color: var(--bs-danger-text-emphasis);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--bs-danger-bg-subtle) 70%, var(--bs-danger-border-subtle));
+    --bs-btn-hover-border-color: var(--bs-danger-text-emphasis);
+    --bs-btn-active-color: var(--bs-danger-text-emphasis);
+    --bs-btn-active-bg: color-mix(in srgb, var(--bs-danger-bg-subtle) 55%, var(--bs-danger-border-subtle));
+    --bs-btn-active-border-color: var(--bs-danger-text-emphasis);
+    --bs-btn-focus-box-shadow: none;
+    font-weight: 600;
+}
+.btn-st-danger-ghost:focus-visible { outline: 2px solid var(--bs-danger-text-emphasis); outline-offset: 2px; }
 .st-admin__card :is(a, button):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 .st-admin__confirm { max-width: 42rem; padding: 1.5rem; }
 .st-admin__consequences { margin: 1rem 0 1.25rem; padding-inline-start: 1.2rem; }
@@ -267,12 +316,11 @@
 .st-user-create .form-check-input:checked { background-color: var(--st-brand-strong); border-color: var(--st-brand-strong); }
 
 /* Rapport dans l'espace sous la navigation ; son texte reste lisible sans agrandir toute la colonne. */
-.st-admin-report__body { max-height: 50vh; overflow-y: auto; overflow-wrap: anywhere; padding-inline-end: .5rem; }
+.st-admin-report__desc { margin-top: .35rem; }
+.st-admin-report__dates { margin: .5rem 0 .9rem; font-weight: 500; }
+.st-admin-report__body { max-height: 50vh; overflow-y: auto; overflow-wrap: anywhere; padding-inline-end: .5rem; margin-top: .75rem; }
 .st-admin-report__body h3 { margin-top: 1.5rem; }
 .st-admin-report__body p { line-height: 1.6; }
-@media (min-width: 992px) {
-    .st-admin__aside { max-height: calc(100dvh - 6.5rem); overflow-y: auto; }
-}
 
 /* Lecture longue : une seule zone défilante, indépendante de la colonne admin. */
 .st-admin-report-modal .modal-content { background: var(--st-card-bg); color: var(--bs-body-color); }

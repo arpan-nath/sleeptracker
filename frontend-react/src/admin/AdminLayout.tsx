@@ -49,8 +49,8 @@ export default function AdminLayout({ screen, children }: { screen: AdminScreen;
 
   return (
     <div className="container-xxl st-admin">
-      <div className="row g-4">
-        <aside className="col-12 col-lg-3 st-admin__aside">
+      <div className="st-admin__layout">
+        <aside className="st-admin__aside">
           <nav className="st-admin__nav" ref={nav} aria-label={t('Administration navigation')}>
             {visible.map((section) => {
               const current = !!section.screens?.includes(screen)
@@ -67,9 +67,11 @@ export default function AdminLayout({ screen, children }: { screen: AdminScreen;
               </a>
             )}
           </nav>
-          <AdminAiReport key={lang} />
+          <div className="st-admin__ai">
+            <AdminAiReport key={lang} />
+          </div>
         </aside>
-        <div className="col-12 col-lg-9 st-admin__content">{children}</div>
+        <div className="st-admin__content">{children}</div>
       </div>
     </div>
   )
