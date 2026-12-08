@@ -18,6 +18,8 @@ import AppHeader from './shell/AppHeader'
 const AdminWriterApplications = lazy(() => import('./admin/AdminWriterApplications'))
 const AdminWriterApplicationDetails = lazy(() => import('./admin/AdminWriterApplicationDetails'))
 const AdminAudit = lazy(() => import('./admin/AdminAudit'))
+const AdminSupport = lazy(() => import('./admin/AdminSupport'))
+const AdminSupportRequest = lazy(() => import('./admin/AdminSupportRequest'))
 const AdminUsers = lazy(() => import('./admin/AdminUsers'))
 const AdminUserDetails = lazy(() => import('./admin/AdminUserDetails'))
 const AdminUserCreate = lazy(() => import('./admin/AdminUserCreate'))
@@ -39,6 +41,9 @@ const Profile = lazy(() => import('./profile/Profile'))
 const AccountPassword = lazy(() => import('./profile/AccountPassword'))
 const AccountTwoFactor = lazy(() => import('./profile/AccountTwoFactor'))
 const AccountData = lazy(() => import('./profile/AccountData'))
+const Support = lazy(() => import('./profile/Support'))
+const SupportNew = lazy(() => import('./profile/SupportNew'))
+const SupportRequest = lazy(() => import('./profile/SupportRequest'))
 const WriterArticles = lazy(() => import('./writer/WriterArticles'))
 const WriterArticleEditor = lazy(() => import('./writer/WriterArticleEditor'))
 const WriterArticleDetails = lazy(() => import('./writer/WriterArticleDetails'))
@@ -54,6 +59,8 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'adminWriterApplication', title: 'Review application', heading: 'Review application' },
   { screen: 'adminWriterApplicationAccept', title: 'Accept application', heading: 'Accept application' },
   { screen: 'adminAudit', title: 'Audit log', heading: 'Audit log' },
+  { screen: 'adminSupport', title: 'Support', heading: 'Support' },
+  { screen: 'adminSupportRequest', title: 'Support', heading: 'Support' },
   { screen: 'adminUsers', title: 'Manage users', heading: 'Manage users' },
   { screen: 'adminUser', title: 'Manage account', heading: 'Manage account' },
   { screen: 'adminUserNew', title: 'Create account', heading: 'Create account' },
@@ -79,6 +86,9 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'accountPassword', title: 'Password', heading: 'My account' },
   { screen: 'accountTwoFactor', title: 'Two-factor authentication', heading: 'My account' },
   { screen: 'accountData', title: 'My data', heading: 'My account' },
+  { screen: 'accountSupport', title: 'Support', heading: 'My account' },
+  { screen: 'accountSupportNew', title: 'New request', heading: 'My account' },
+  { screen: 'accountSupportRequest', title: 'Support', heading: 'My account' },
   { screen: 'writerArticles', title: 'My articles', heading: 'My articles' },
   { screen: 'writerArticleNew', title: 'New article', heading: 'New article' },
   { screen: 'writerArticle', title: 'My articles', heading: 'My articles' },
@@ -96,6 +106,8 @@ function AdminScreenContent({ screen }: { screen: AdminScreen }) {
     case 'adminWriterApplication': return <AdminWriterApplicationDetails />
     case 'adminWriterApplicationAccept': return <AdminWriterApplicationDetails accept />
     case 'adminAudit': return <AdminAudit />
+    case 'adminSupport': return <AdminSupport />
+    case 'adminSupportRequest': return <AdminSupportRequest />
     case 'adminUsers': return <AdminUsers />
     case 'adminUser': return <AdminUserDetails />
     case 'adminUserNew': return <AdminUserCreate />
@@ -125,6 +137,9 @@ function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boo
     case 'accountPassword': return <AccountPassword />
     case 'accountTwoFactor': return <AccountTwoFactor />
     case 'accountData': return <AccountData />
+    case 'accountSupport': return <Support />
+    case 'accountSupportNew': return <SupportNew />
+    case 'accountSupportRequest': return <SupportRequest />
     case 'writerApplication': return <WriterApplication />
     case 'writerArticles': return <WriterArticles />
     case 'writerArticleNew':

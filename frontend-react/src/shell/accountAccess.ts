@@ -10,6 +10,8 @@ export interface AdminSections {
   users: boolean
   writerApplications: boolean
   audit: boolean
+  /** Assistance (issue #109) : file du support */
+  support: boolean
 }
 
 export interface AccountAccess {
