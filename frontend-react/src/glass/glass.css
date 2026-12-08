@@ -87,7 +87,7 @@ body:has(.st-glass)::before {
 /* Surfaces douces dans les cartes : même verre, plus léger.
    Tableau de bord : lignes de nuits (limitées à .st-nights : la section d'accueil porte aussi .st-night), pavés d'expérience, pastilles. Suivi et habitudes : durée calculée, saisie
    express, entrée en cours de modification, icône d'état vide. */
-.st-glass :is(.st-nights .st-night a, .st-exp__cell, .st-exp__item, .st-exp__status:not(:empty), .st-chip,
+.st-glass :is(.st-nights .st-night a, .st-exp__cell, .st-exp__item, .st-exp__status:not(:empty), .st-chip:not(.st-audit__importance),
               .st-duration, .st-express:not(.st-express--empty, .st-express--prefilled), .st-entry.is-editing, .st-empty__icon) {
     background: var(--st-glass-soft);
 }
