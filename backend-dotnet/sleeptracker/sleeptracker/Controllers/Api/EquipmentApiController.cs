@@ -35,7 +35,7 @@ public sealed class EquipmentApiController(
 
         return new EquipmentApiListDto(
             list.Items.Select(item => new EquipmentApiItemDto(
-                item.Id, item.Name, item.Description, item.ImageUrl, Localized(item.Category))).ToList(),
+                item.Id, item.Name, item.Description, item.ImageUrl, Localized(item.Category), item.Language)).ToList(),
             list.Categories.Select(Localized).ToList(),
             list.SelectedCategoryIds);
     }

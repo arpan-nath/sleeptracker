@@ -58,7 +58,7 @@
                 @foreach (var product in Model.Products)
                 {
                     <tr role="row">
-                        <td role="cell"><span class="st-admin__name">@product.DisplayName</span></td>
+                        <td role="cell"><span class="st-admin__name" lang="@product.DisplayLanguage">@product.DisplayName</span></td>
                         <td role="cell"><span class="visually-hidden">@Localizer["Category"]: </span>@Localizer[product.CategoryName]</td>
                         <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Display order"]: </span>@product.DisplayOrder</td>
                         <td role="cell" class="st-admin__num"><span class="st-admin__mlabel">@Localizer["Total clicks"]: </span>@product.AffiliateClickCount.ToString("N0")</td>

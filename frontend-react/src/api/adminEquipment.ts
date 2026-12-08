@@ -3,7 +3,7 @@ import { apiFetch } from './apiFetch'
 export interface EquipmentInput { name: string; description: string; nameEn: string; descriptionEn: string; nameEs: string; descriptionEs: string; imageUrl: string; affiliateUrl: string; categoryId: number | null; displayOrder: number | null }
 type Translated = 'nameEn' | 'descriptionEn' | 'nameEs' | 'descriptionEs'
 // displayName : nom dans la langue d'interface, sinon en français ; name et description restent la version française.
-export interface AdminProduct extends Omit<EquipmentInput, 'imageUrl' | 'categoryId' | 'displayOrder' | Translated> { id: number; imageUrl: string | null; categoryId: number; displayOrder: number; categoryName: string; affiliateClickCount: number; displayName: string; nameEn: string | null; descriptionEn: string | null; nameEs: string | null; descriptionEs: string | null }
+export interface AdminProduct extends Omit<EquipmentInput, 'imageUrl' | 'categoryId' | 'displayOrder' | Translated> { id: number; imageUrl: string | null; categoryId: number; displayOrder: number; categoryName: string; affiliateClickCount: number; displayName: string; displayLanguage: string; nameEn: string | null; descriptionEn: string | null; nameEs: string | null; descriptionEs: string | null }
 export interface Category { id: number; name: string }
 export interface EquipmentPage { items: AdminProduct[]; categories: Category[]; page: number; pageCount: number; total: number }
 const endpoint = '/api/admin/equipment'

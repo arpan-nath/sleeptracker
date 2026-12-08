@@ -200,7 +200,8 @@ public sealed class AdminEquipmentHttpTests(ApiFactory factory) : IClassFixture<
         Assert.Contains("Versión en inglés (opcional)",page);
         Assert.Contains(spanish,WebUtility.HtmlDecode(await client.GetStringAsync("/Admin/Equipment?search="+Uri.EscapeDataString(name))));
         using(var visitor=factory.ClientFor(null,"es")) Assert.Contains(spanish,WebUtility.HtmlDecode(await visitor.GetStringAsync("/Equipment")));
-        using(var visitor=factory.ClientFor(null,"en")) Assert.Contains(name,WebUtility.HtmlDecode(await visitor.GetStringAsync("/Equipment")));
+        using(var visitor=factory.ClientFor(null,"en"))
+            Assert.Contains($"lang=\"fr\">{name}</h2>",WebUtility.HtmlDecode(await visitor.GetStringAsync("/Equipment")));
 
         // Description espagnole vidée : refus localisé, lié au champ, saisie conservée et rien d'écrit
         form["Form.DescriptionEs"]="";

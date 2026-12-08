@@ -2,6 +2,7 @@
 // le français, enregistrement et retrait par l'admin, validation et recherche. EF Core sur SQLite en mémoire.
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
 using sleeptracker.Data;
 using sleeptracker.Data.Seed;
@@ -56,6 +57,9 @@ public sealed class EquipmentTranslationTests : IDisposable
         Assert.Equal(["Almohada", "Masque de nuit"], es.Select(i => i.Name));
         Assert.Equal(["Funda lavable.", "Bloque la lumière."], es.Select(i => i.Description));
 
+        // Langue réelle du contenu, pour l'attribut lang : le français de repli reste marqué « fr »
+        Assert.Equal(["fr", "en"], en.Select(i => i.Language));
+        Assert.Equal(["es", "fr"], es.Select(i => i.Language));
         Assert.Equal(["Masque de nuit", "Oreiller"], (await PublicListAsync("fr")).Select(i => i.Name));
         // Langue non prise en charge : le français
         Assert.Equal(["Masque de nuit", "Oreiller"], (await PublicListAsync("de")).Select(i => i.Name));
@@ -68,8 +72,10 @@ public sealed class EquipmentTranslationTests : IDisposable
         var saved = Assert.Single(await admin.GetListAsync());
         Assert.Equal(("Masque de nuit", "Sleep mask", "Blocks the light.", null, null),
             (saved.Name, saved.NameEn, saved.DescriptionEn, saved.NameEs, saved.DescriptionEs));
-        using (CultureScope.Use("en")) Assert.Equal("Sleep mask", (await admin.GetAsync(saved.Id))!.DisplayName);
-        using (CultureScope.Use("es")) Assert.Equal("Masque de nuit", (await admin.GetAsync(saved.Id))!.DisplayName);
+        using (CultureScope.Use("en"))
+            Assert.Equal(("Sleep mask", "en"), ((await admin.GetAsync(saved.Id))!.DisplayName, (await admin.GetAsync(saved.Id))!.DisplayLanguage));
+        using (CultureScope.Use("es"))
+            Assert.Equal(("Masque de nuit", "fr"), ((await admin.GetAsync(saved.Id))!.DisplayName, (await admin.GetAsync(saved.Id))!.DisplayLanguage));
 
         // Modification : l'anglais change, l'espagnol est ajouté (espaces retirés)
         Assert.Equal(EquipmentSaveStatus.Saved, (await admin.SaveAsync(Mask with
@@ -165,5 +171,54 @@ public sealed class EquipmentTranslationTests : IDisposable
         Assert.Equal(16, await db.EquipmentTranslations.CountAsync());
         Assert.Contains("Admin mask", (await PublicListAsync("en")).Select(i => i.Name));
         Assert.Contains("Antifaz de algodón", (await PublicListAsync("es")).Select(i => i.Name));
+    }
+
+    [Fact]
+    public async Task Seed_demo_ne_traduit_pas_un_produit_dont_le_francais_a_change()
+    {
+        await DemoEquipment.SeedAsync(db);
+        var mask = await db.Equipment.Include(e => e.Translations).SingleAsync(e => e.AffiliateUrl.EndsWith("/masque-de-nuit"));
+        mask.Name = "Masque en soie"; mask.Translations.Clear();
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        await DemoEquipment.SeedAsync(db);
+        Assert.False(await db.EquipmentTranslations.AnyAsync(t => t.EquipmentId == mask.Id));
+    }
+
+    // Un autre admin ajoute la même langue entre la lecture et l'écriture : pas d'erreur 500, la saisie est appliquée
+    [Fact]
+    public async Task Ajout_simultane_de_la_meme_langue_reapplique_la_saisie()
+    {
+        await admin.SaveAsync(Pillow);
+        var id = (await db.Equipment.SingleAsync()).Id;
+        var concurrent = new InsertOnce(connection, id);
+        using var racing = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite(connection).AddInterceptors(concurrent).Options);
+
+        var result = await new AdminEquipmentService(racing).SaveAsync(Pillow with { Id = id, NameEn = "Pillow", DescriptionEn = "Washable cover." });
+
+        Assert.Equal(EquipmentSaveStatus.Saved, result.Status);
+        Assert.True(concurrent.Done);
+        db.ChangeTracker.Clear();
+        var english = await db.EquipmentTranslations.SingleAsync(t => t.EquipmentId == id && t.Language == "en");
+        Assert.Equal(("Pillow", "Washable cover."), (english.Name, english.Description));
+    }
+
+    private sealed class InsertOnce(SqliteConnection connection, int equipmentId) : SaveChangesInterceptor
+    {
+        public bool Done { get; private set; }
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
+            InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            if (!Done)
+            {
+                Done = true;
+                using var other = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(connection).Options);
+                other.EquipmentTranslations.Add(new() { EquipmentId = equipmentId, Language = "en", Name = "Autre admin", Description = "Autre" });
+                await other.SaveChangesAsync(cancellationToken);
+            }
+            return result;
+        }
     }
 }

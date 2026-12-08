@@ -3,7 +3,8 @@
 // Images locales (wwwroot/img/demo/materiel/, sources et licences dans SOURCES.md) : la démo fonctionne hors ligne.
 // Idempotent : un produit déjà présent (même lien marchand) n'est pas recréé ; il ne reçoit l'image définie ici que si
 // la sienne est vide (null ou blanche) : une image choisie par un admin n'est jamais écrasée. De même, il reçoit les
-// versions anglaise et espagnole qui lui manquent (#96), sans remplacer une traduction déjà saisie.
+// versions anglaise et espagnole qui lui manquent (#96), sans remplacer une traduction déjà saisie, et seulement si son
+// nom et sa description français sont encore ceux d'origine (sinon la traduction ne correspondrait plus à la fiche).
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Models;
 
@@ -75,8 +76,9 @@ public static class DemoEquipment
             {
                 if (string.IsNullOrWhiteSpace(current.ImageUrl))
                     current.ImageUrl = item.ImageUrl;
-                foreach (var translation in item.Translations.Where(t => current.Translations.All(c => c.Language != t.Language)))
-                    current.Translations.Add(translation);
+                if (current.Name == item.Name && current.Description == item.Description)
+                    foreach (var translation in item.Translations.Where(t => current.Translations.All(c => c.Language != t.Language)))
+                        current.Translations.Add(translation);
             }
         }
 

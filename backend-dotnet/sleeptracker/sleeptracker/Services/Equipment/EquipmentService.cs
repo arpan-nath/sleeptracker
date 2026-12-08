@@ -54,11 +54,12 @@ public sealed class EquipmentService(ApplicationDbContext db, ILogger<EquipmentS
             {
                 e.Id, e.DisplayOrder, e.ImageUrl, e.AffiliateUrl, CategoryId = e.Category.Id, CategoryName = e.Category.Name,
                 Name = e.Translations.Where(t => t.Language == language).Select(t => t.Name).FirstOrDefault() ?? e.Name,
-                Description = e.Translations.Where(t => t.Language == language).Select(t => t.Description).FirstOrDefault() ?? e.Description
+                Description = e.Translations.Where(t => t.Language == language).Select(t => t.Description).FirstOrDefault() ?? e.Description,
+                Language = e.Translations.Any(t => t.Language == language) ? language! : "fr"
             })
             .OrderBy(e => e.DisplayOrder).ThenBy(e => e.Name)
             .Select(e => new EquipmentItemDto(e.Id, e.Name, e.Description, e.ImageUrl, e.AffiliateUrl,
-                new EquipmentCategoryDto(e.CategoryId, e.CategoryName)))
+                new EquipmentCategoryDto(e.CategoryId, e.CategoryName), e.Language))
             .ToListAsync(cancellationToken);
 
         // Un produit sans lien marchand valide n'est pas proposé (son bouton « Voir chez le marchand » ne mènerait nulle part)

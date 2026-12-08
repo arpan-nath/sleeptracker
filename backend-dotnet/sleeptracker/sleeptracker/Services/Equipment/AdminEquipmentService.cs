@@ -14,6 +14,7 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
     private static Expression<Func<Equipment, AdminEquipmentDto>> Projection(string? language) => e => new(
         e.Id, e.Name, e.Description, e.ImageUrl, e.AffiliateUrl, e.CategoryId, e.Category.Name, e.DisplayOrder, e.AffiliateClickCount,
         e.Translations.Where(t => t.Language == language).Select(t => t.Name).FirstOrDefault() ?? e.Name,
+        e.Translations.Any(t => t.Language == language) ? language! : "fr",
         e.Translations.Where(t => t.Language == "en").Select(t => t.Name).FirstOrDefault(),
         e.Translations.Where(t => t.Language == "en").Select(t => t.Description).FirstOrDefault(),
         e.Translations.Where(t => t.Language == "es").Select(t => t.Name).FirstOrDefault(),
@@ -81,10 +82,41 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
             Translation("es", command.NameEs, command.DescriptionEs, errors)
         };
         if (errors.Count > 0) return new(EquipmentSaveStatus.InvalidInput, errors);
-        var product = command.Id is { } id ? await db.Equipment.Include(e => e.Translations).SingleOrDefaultAsync(e => e.Id == id, ct) : null;
+        var product = command.Id is { } id ? await LoadAsync(id, ct) : null;
         if (command.Id is not null && product is null) return EquipmentSaveStatus.NotFound;
         if (product is null) { product = new Equipment(); db.Equipment.Add(product); }
-        // Ne jamais écraser le compteur, IsFeatured ou IsSponsored avec des données du formulaire.
+        Apply(product, command, name, description, image, affiliate, translations);
+        if (command.Id is null)
+        {
+            await AuditTrail.SaveCreationAsync(db, actorId, AuditAction.CreateEquipment, AuditCategory.Equipment,
+                () => new { EquipmentId = product.Id }, ct);
+            return EquipmentSaveStatus.Saved;
+        }
+        AuditTrail.Add(db, actorId, AuditAction.UpdateEquipment, AuditCategory.Equipment, new { EquipmentId = product.Id });
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Un autre admin a ajouté la même langue (clé produit + langue) ou supprimé le produit entre la lecture et
+            // l'écriture : on relit la fiche et on réapplique une fois, la dernière écriture gagne comme pour les autres champs.
+            db.ChangeTracker.Clear();
+            product = await LoadAsync(command.Id!.Value, ct);
+            if (product is null) return EquipmentSaveStatus.NotFound;
+            Apply(product, command, name, description, image, affiliate, translations);
+            AuditTrail.Add(db, actorId, AuditAction.UpdateEquipment, AuditCategory.Equipment, new { EquipmentId = product.Id });
+            await db.SaveChangesAsync(ct);
+        }
+        return EquipmentSaveStatus.Saved;
+    }
+    private Task<Equipment?> LoadAsync(int id, CancellationToken ct) =>
+        db.Equipment.Include(e => e.Translations).SingleOrDefaultAsync(e => e.Id == id, ct);
+
+    // Ne jamais écraser le compteur, IsFeatured ou IsSponsored avec des données du formulaire.
+    private static void Apply(Equipment product, SaveEquipmentCommand command, string name, string description, string? image,
+        string affiliate, IEnumerable<(string Language, string Name, string Description)?> translations)
+    {
         product.Name = name; product.Description = description; product.ImageUrl = image;
         product.AffiliateUrl = affiliate; product.CategoryId = command.CategoryId; product.DisplayOrder = command.DisplayOrder;
         foreach (var (language, translatedName, translatedDescription) in translations.Where(t => t is not null).Select(t => t!.Value))
@@ -94,16 +126,8 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
             if (current is null) product.Translations.Add(current = new EquipmentTranslation { Language = language });
             current.Name = translatedName; current.Description = translatedDescription;
         }
-        if (command.Id is null)
-            await AuditTrail.SaveCreationAsync(db, actorId, AuditAction.CreateEquipment, AuditCategory.Equipment,
-                () => new { EquipmentId = product.Id }, ct);
-        else
-        {
-            AuditTrail.Add(db, actorId, AuditAction.UpdateEquipment, AuditCategory.Equipment, new { EquipmentId = product.Id });
-            await db.SaveChangesAsync(ct);
-        }
-        return EquipmentSaveStatus.Saved;
     }
+
     // Traduction facultative : les deux champs absents (null) la laissent telle quelle (client à l'ancien format), les deux
     // champs vides la retirent, un seul champ rempli est refusé.
     private static (string Language, string Name, string Description)? Translation(string language, string? name, string? description, List<FieldError> errors)
