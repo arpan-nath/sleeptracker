@@ -149,4 +149,17 @@ public sealed class AdminReactLoginTests(ApiFactory factory) : IClassFixture<Api
         using var razor = await LoginAsync(factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }), mixed.Email!, "/Tracking");
         Assert.Equal("/Tracking", razor.Headers.Location!.ToString());
     }
+
+    [Fact]
+    public async Task Usager_connecte_depuis_accueil_React_arrive_au_tableau_de_bord()
+    {
+        var user = await TestAccounts.CreateAsync(factory, "User");
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var fromHome = await LoginAsync(client, user.Email!, "/app/home");
+        Assert.Equal(HttpStatusCode.Redirect, fromHome.StatusCode);
+        Assert.Equal("/app/", fromHome.Headers.Location!.ToString());
+
+        using var fromArticles = await LoginAsync(factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }), user.Email!, "/app/articles");
+        Assert.Equal("/app/articles", fromArticles.Headers.Location!.ToString());
+    }
 }

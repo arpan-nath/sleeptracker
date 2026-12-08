@@ -3,11 +3,12 @@
 // candidature rédacteur, articles et matériel ; navigation sans rechargement (src/router.ts).
 // Les pages non migrées restent dans l’application Razor.
 import { lazy, Suspense, useEffect, useRef } from 'react'
+import { prefersReducedMotion } from './forms/formUtils'
 import SkyBackdrop from './glass/SkyBackdrop'
 import { useScreenEntrance } from './glass/useScreenEntrance'
 import { useI18n } from './i18n/context'
 import type { MessageKey } from './i18n/messages'
-import { isAdminScreen, screenOf, useLocation, type Screen } from './router'
+import { isAdminScreen, screenOf, useLocation, type AdminScreen, type Screen } from './router'
 import ScreenLoadError, { appStatusId, ScreenLoading } from './ScreenLoadError'
 import AppFooter from './shell/AppFooter'
 import AppHeader from './shell/AppHeader'
@@ -87,25 +88,30 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'article', title: 'Articles', heading: 'Articles' },
 ]
 
+function AdminScreenContent({ screen }: { screen: AdminScreen }) {
+  switch (screen) {
+    case 'adminWriterApplications': return <AdminWriterApplications />
+    case 'adminWriterApplication': return <AdminWriterApplicationDetails />
+    case 'adminWriterApplicationAccept': return <AdminWriterApplicationDetails accept />
+    case 'adminAudit': return <AdminAudit />
+    case 'adminUsers': return <AdminUsers />
+    case 'adminUser': return <AdminUserDetails />
+    case 'adminUserNew': return <AdminUserCreate />
+    case 'adminEquipment': return <AdminEquipment />
+    case 'adminProductNew':
+    case 'adminProductEdit': return <AdminEquipmentEditor />
+    case 'adminProductDelete': return <AdminEquipmentEditor remove />
+    case 'adminArticles': return <AdminArticles />
+    case 'adminArticleNew':
+    case 'adminArticleEdit': return <WriterArticleEditor admin />
+    case 'adminArticleReview': return <AdminArticleDecision />
+    case 'adminArticleDelete': return <AdminArticleDecision remove />
+    case 'admin': return <AdminOverview />
+  }
+}
+
 function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boolean }) {
   switch (screen) {
-    case 'adminWriterApplications': return <AdminLayout screen={screen}><AdminWriterApplications /></AdminLayout>
-    case 'adminWriterApplication': return <AdminLayout screen={screen}><AdminWriterApplicationDetails /></AdminLayout>
-    case 'adminWriterApplicationAccept': return <AdminLayout screen={screen}><AdminWriterApplicationDetails accept /></AdminLayout>
-    case 'adminAudit': return <AdminLayout screen={screen}><AdminAudit /></AdminLayout>
-    case 'adminUsers': return <AdminLayout screen={screen}><AdminUsers /></AdminLayout>
-    case 'adminUser': return <AdminLayout screen={screen}><AdminUserDetails /></AdminLayout>
-    case 'adminUserNew': return <AdminLayout screen={screen}><AdminUserCreate /></AdminLayout>
-    case 'adminEquipment': return <AdminLayout screen={screen}><AdminEquipment /></AdminLayout>
-    case 'adminProductNew':
-    case 'adminProductEdit': return <AdminLayout screen={screen}><AdminEquipmentEditor /></AdminLayout>
-    case 'adminProductDelete': return <AdminLayout screen={screen}><AdminEquipmentEditor remove /></AdminLayout>
-    case 'adminArticles': return <AdminLayout screen={screen}><AdminArticles /></AdminLayout>
-    case 'adminArticleNew':
-    case 'adminArticleEdit': return <AdminLayout screen={screen}><WriterArticleEditor admin /></AdminLayout>
-    case 'adminArticleReview': return <AdminLayout screen={screen}><AdminArticleDecision /></AdminLayout>
-    case 'adminArticleDelete': return <AdminLayout screen={screen}><AdminArticleDecision remove /></AdminLayout>
-    case 'admin': return <AdminLayout screen={screen}><AdminOverview /></AdminLayout>
     case 'home': return <Home publicMode={publicMode} />
     case 'notFound': return <NotFound publicMode={publicMode} />
     case 'privacy': return <Privacy publicMode={publicMode} />
@@ -142,38 +148,57 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
     if (screen !== 'article') document.title = `${t(current.title)} - SleepTrack`
   }, [t, current, screen])
 
-  // Changement de page : retour en haut et focus sur le contenu, comme après un chargement de page
+  // Changement de page : retour en haut en douceur et focus sur le contenu, comme après un chargement de page
   const previous = useRef(page)
   useEffect(() => {
     if (previous.current === page) return
     previous.current = page
-    window.scrollTo(0, 0)
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    }
     document.getElementById('main')?.focus({ preventScroll: true })
   }, [page])
 
   // La page d'accueil a ses propres ciels plein écran : pas de fond photo ni de panneau verre par-dessus
   const useGlass = screen !== 'home'
 
-  // Essai « verre » : entrée animée de chaque écran (titre, puis cartes), comme dans la vidéo de référence
+  // Entrée animée de chaque écran (titre, puis cartes) à chaque changement de page
   const mainRef = useRef<HTMLElement>(null)
-  useScreenEntrance(mainRef, screen, useGlass)
+  useScreenEntrance(mainRef, page, useGlass)
+
+  const adminSpace = isAdminScreen(screen)
 
   return (
     <>
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
       {useGlass && <SkyBackdrop />}
-      <AppHeader adminSpace={isAdminScreen(screen)} screen={screen} publicMode={publicMode} glass={useGlass} />
+      <AppHeader adminSpace={adminSpace} screen={screen} publicMode={publicMode} glass={useGlass} />
       {/* Annonce « Chargement… » d'un écran chargé à la demande (remplie par ScreenLoading) */}
       <p id={appStatusId} className="visually-hidden" role="status" />
       <main id="main" className={useGlass ? 'st-glass' : undefined} tabIndex={-1} ref={mainRef}>
-        {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
-        <ScreenLoadError key={page} heading={current.heading}>
-          <Suspense fallback={<ScreenLoading heading={current.heading} />}>
-            <ScreenContent screen={screen} publicMode={publicMode} />
-          </Suspense>
-        </ScreenLoadError>
+        {/* Espace admin : garde la barre latérale et le rapport IA montés entre les sections pour une navigation fluide */}
+        {adminSpace ? (
+          <ScreenLoadError key="admin-layout" heading={current.heading}>
+            <Suspense fallback={<ScreenLoading heading={current.heading} />}>
+              <AdminLayout screen={screen}>
+                <ScreenLoadError key={page} heading={current.heading}>
+                  <Suspense fallback={<ScreenLoading heading={current.heading} />}>
+                    <AdminScreenContent screen={screen} />
+                  </Suspense>
+                </ScreenLoadError>
+              </AdminLayout>
+            </Suspense>
+          </ScreenLoadError>
+        ) : (
+          /* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */
+          <ScreenLoadError key={page} heading={current.heading}>
+            <Suspense fallback={<ScreenLoading heading={current.heading} />}>
+              <ScreenContent screen={screen} publicMode={publicMode} />
+            </Suspense>
+          </ScreenLoadError>
+        )}
       </main>
-      <AppFooter adminSpace={isAdminScreen(screen)} publicMode={publicMode} />
+      <AppFooter adminSpace={adminSpace} publicMode={publicMode} />
     </>
   )
 }

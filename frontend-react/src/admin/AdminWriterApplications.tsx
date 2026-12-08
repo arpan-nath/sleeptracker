@@ -5,7 +5,9 @@ import { applicationStatuses, getApplications, type ApplicationPage } from '../a
 import { useI18n } from '../i18n/context'
 import { appRoutes, followLink, navigate, useLocation } from '../router'
 import { usePageStyles } from '../usePageStyles'
-import { shortDateTime } from './format'
+import { clearAdminCache, deleteAdminCache, readAdminCache, writeAdminCache } from './adminCache'
+import { DelayedLoading } from './adminLoading'
+import { count, shortDateTime } from './format'
 import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/writer-applications.css?inline'
 
 export default function AdminWriterApplications() {
@@ -17,16 +19,29 @@ export default function AdminWriterApplications() {
   const [term, setTerm] = useState(applied)
   const [previous, setPrevious] = useState(applied)
   if (previous !== applied) { setPrevious(applied); setTerm(applied) }
-  const [result, setResult] = useState<{ query: string; data?: ApplicationPage; error?: string } | null>(null)
+  const cacheKey = `writer-apps:${lang}:${search}`
+  const [result, setResult] = useState<{ query: string; data?: ApplicationPage; error?: string; forbidden?: boolean } | null>(() => {
+    const cached = readAdminCache<ApplicationPage>(cacheKey)
+    return cached ? { query: search, data: cached } : null
+  })
   const [reload, setReload] = useState(0)
   useEffect(() => {
     let active = true
-    getApplications(search, lang).then(data => { if (active) setResult({ query: search, data }) })
-      .catch((e: unknown) => { if (active) setResult({ query: search, error: e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.') }) })
+    getApplications(search, lang).then(data => {
+      writeAdminCache(cacheKey, data)
+      if (active) setResult({ query: search, data })
+    })
+      .catch((e: unknown) => {
+        if (e instanceof ApiError && e.status === 403) clearAdminCache()
+        else deleteAdminCache(cacheKey)
+        if (!active) return
+        if (e instanceof ApiError && e.status === 403) setResult({ query: search, forbidden: true })
+        else setResult({ query: search, error: e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.') })
+      })
     return () => { active = false }
-  }, [search, lang, t, reload])
+  }, [search, lang, t, reload, cacheKey])
   const current = result?.query === search ? result : null
-  const data = current?.data
+  const data = current?.data ?? result?.data
   const filtered = !!(applied || params.get('status'))
   const url = (key: string, value: string) => {
     const next = new URLSearchParams(search)
@@ -41,13 +56,20 @@ export default function AdminWriterApplications() {
   }
   const detailUrl = (id: number) => appRoutes.adminWriterApplication(id) + '?returnTo=' + encodeURIComponent(appRoutes.adminWriterApplications + search)
   return <div className="st-writer"><header className="st-admin__head"><h1 className="st-admin__title">{t('Writer applications')}</h1><p className="st-admin__intro">{t('Review motivations and private CVs. Pending applications appear first.')}</p></header>
-    {!current && <p className="st-admin__count" role="status">{t('Loading…')}</p>}
+    {current?.forbidden ? <section className="st-admin__card st-admin__section" role="alert">
+      <p className="mb-3">{t('You do not have access to this administration section.')}</p>
+      <a className="btn btn-st-ghost" href={appRoutes.admin} onClick={e => followLink(e, appRoutes.admin)}>{t('Back to overview')}</a>
+    </section> : <>
+    <DelayedLoading active={!current && !data} />
     {current?.error && <div className="st-writer__notice" role="alert"><p>{current.error}</p><button className="btn btn-st-ghost" onClick={() => setReload(n => n + 1)}>{t('Try again')}</button></div>}
     <section className="st-admin__card" aria-label={t('Writer applications')} aria-busy={!current}>
       <form className="st-admin__toolbar flex-column align-items-stretch" role="search" onSubmit={e => { e.preventDefault(); filter('search', term.trim()) }}>
         <div className="d-flex flex-wrap gap-2"><label className="visually-hidden" htmlFor="writer-search">{t('Search by email')}</label><input className="form-control w-auto flex-grow-1" id="writer-search" type="search" maxLength={256} value={term} onChange={e => setTerm(e.target.value)} placeholder={t('Search by email')} /><button className="btn btn-st">{t('Search')}</button></div>
-        <div><label className="form-label" htmlFor="writer-status">{t('Status')}</label><select className="form-select" id="writer-status" value={params.get('status') ?? ''} onChange={e => filter('status', e.target.value)}><option value="">{t('All statuses')}</option>{applicationStatuses.map(s => <option value={s} key={s}>{t(s)}</option>)}</select></div>
-        {filtered && <div><a className="btn btn-st-ghost" href={appRoutes.adminWriterApplications} onClick={e => { setTerm(''); followLink(e, appRoutes.adminWriterApplications) }}>{t('Clear filters')}</a></div>}
+        <div className="row g-3 align-items-end">
+          <div className="col-12 col-md-6 col-lg-4"><label className="form-label" htmlFor="writer-status">{t('Status')}</label><select className="form-select" id="writer-status" value={params.get('status') ?? ''} onChange={e => filter('status', e.target.value)}><option value="">{t('All statuses')}</option>{applicationStatuses.map(s => <option value={s} key={s}>{t(s)}</option>)}</select></div>
+          {filtered && <div className="col-auto"><a className="btn btn-st-ghost" href={appRoutes.adminWriterApplications} onClick={e => { setTerm(''); followLink(e, appRoutes.adminWriterApplications) }}>{t('Clear filters')}</a></div>}
+        </div>
+        {data && data.pageCount <= 1 && <p className="st-admin__count mb-0" role="status">{t('{0} results', count(lang, data.applications.length))}</p>}
       </form>
       {data && (data.applications.length === 0 ? <p className="st-admin__section mb-0">{t(filtered ? 'No writer applications match these filters.' : 'No writer applications yet.')}</p> : <>
         <table className="st-admin__table" role="table"><thead role="rowgroup"><tr role="row"><th scope="col">{t('Email')}</th><th scope="col">{t('Status')}</th><th scope="col">{t('Submitted on')}</th><th scope="col"><span className="visually-hidden">{t('Actions')}</span></th></tr></thead><tbody role="rowgroup">{data.applications.map(a => <tr key={a.id} role="row">
@@ -61,5 +83,6 @@ export default function AdminWriterApplications() {
         </div></nav>
       </>)}
     </section>
+    </>}
   </div>
 }

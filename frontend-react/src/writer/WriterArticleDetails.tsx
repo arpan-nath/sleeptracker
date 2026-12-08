@@ -6,6 +6,7 @@ import { getMyArticle, submitArticle, type WriterArticle } from '../api/writerAr
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, useLocation, writerArticleIdOf } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
 import { noticeOf, notices, statusLabel, useWriterStyles } from './common'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'notFound' } | { status: 'ready'; article: WriterArticle }
@@ -50,7 +51,7 @@ export default function WriterArticleDetails() {
     return (
       <div className="container-xxl st-admin st-article-admin">
         <header className="st-admin__head"><h1 className="st-admin__title">{t('My articles')}</h1></header>
-        {state.status === 'loading' && <p className="st-app-state" role="status">{t('Loading…')}</p>}
+        <DelayedLoading active={state.status === 'loading'} />
         {state.status === 'notFound' && <div className="st-article-admin__panel"><p>{t('This article does not exist.')}</p>{back}</div>}
         {state.status === 'error' && (
           <div className="st-app-state st-app-state--error" role="alert">

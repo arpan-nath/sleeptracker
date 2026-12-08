@@ -9,7 +9,7 @@
     string ClientPath(string path) => Url.Content("~" + IdentityNavigation.Path(path, react));
     var reactReturn = await IdentityNavigation.ReactReturnUrlAsync(Context);
     var authReturn = react ? Context.Request.Query["ReturnUrl"].ToString() : null;
-    if (react && string.IsNullOrEmpty(authReturn)) authReturn = "/app/home";
+    if (react && string.IsNullOrEmpty(authReturn)) authReturn = "/app/";
     string AuthPath(string page) => Url.Page("/Account/" + page, new { area = "Identity", returnUrl = authReturn })!;
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdmin = sleeptracker.Services.AdminAccess.IsAdminSpace(Context);

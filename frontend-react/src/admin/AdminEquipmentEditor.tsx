@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { adminProductIdOf, adminEquipmentReturn, followLink, navigate, useLocation } from '../router'
 import { usePageStyles } from '../usePageStyles'
+import { DelayedLoading } from './adminLoading'
 import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/admin-equipment.css?inline'
 
 type Field = keyof EquipmentInput
@@ -119,7 +120,7 @@ export default function AdminEquipmentEditor({ remove = false }: { remove?: bool
   const cancel = <a className="btn btn-st-ghost" href={back} onClick={e => followLink(e, back)}>{t('Cancel')}</a>
   return <div className="st-equipment-admin"><header className="st-admin__head"><h1 className="st-admin__title">{t(title)}</h1>{!remove && <p className="st-admin__intro">{t('Saved changes are immediately visible on the public equipment page.')}</p>}</header>
     {loadError && <div className="st-equipment-admin__notice" role="alert"><p>{loadError instanceof ApiError ? loadError.message : t('The server could not be reached. Check your connection, then try again.')}</p>{cancel}</div>}
-    {!loaded && !loadError && <p role="status">{t('Loading…')}</p>}
+    <DelayedLoading active={!loaded && !loadError} className="" />
     {(general || Object.keys(errors).length > 0) && <div className="st-equipment-admin__notice" role="alert" tabIndex={-1} ref={summaryRef}><p className="fw-semibold">{general || t('The product was not saved. Check the fields below.')}</p><ul>{Object.entries(errors).flatMap(([field, messages]) => messages.map(message => <li key={field + message}>{fields.some(f => f.key === field) ? <a href={`#product-${field}`}>{message}</a> : message}</li>))}</ul></div>}
     {loaded && <form className="st-equipment-admin__panel" noValidate onSubmit={e => { void submit(e) }}>
       {remove ? <><h2 className="st-equipment-admin__heading" lang={shownLanguage}>{shownName}</h2><p>{t('This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone.')}</p></> : <>

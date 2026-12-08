@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/context'
 import { messages, type MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate } from '../router'
 import { usePageStyles } from '../usePageStyles'
+import { DelayedLoading } from './adminLoading'
 import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/admin-users.css?inline'
 
 type Field = keyof NewAccount
@@ -83,7 +84,7 @@ export default function AdminUserCreate() {
   }
   return <><header className="st-admin__head"><h1 className="st-admin__title">{t('Create account')}</h1><p className="st-admin__intro">{t('Create an account without leaving your administrator session. Share the initial password securely with its owner.')}</p></header>
     {(general || Object.keys(errors).length > 0) && <div className="st-user-admin__notice st-user-admin__notice--error" role="alert" tabIndex={-1} ref={summary}><p>{(general && localized(general)) || t('Your account was not created. Check the fields marked below.')}</p><ul>{Object.entries(errors).flatMap(([key, messages]) => messages.map(message => <li key={key + message}>{key === 'roles' || fields.some(f => f.key === key) ? <a href={key === 'roles' ? '#account-roles' : '#account-' + key}>{localized(message)}</a> : localized(message)}</li>))}</ul>{!options && <button className="btn btn-st-ghost" onClick={() => setReload(n => n + 1)}>{t('Try again')}</button>}</div>}
-    {!options && !general && <p role="status">{t('Loading…')}</p>}
+    <DelayedLoading active={!options && !general} className="" />
     {options && <section className="st-admin__card st-admin__section st-user-admin st-user-create"><form noValidate onSubmit={e => { void submit(e) }}><fieldset disabled={busy}><div className="row g-3">
       <fieldset className="col-12" id="account-roles" aria-describedby="error-roles" aria-invalid={!!errors.roles}><legend className="fs-6">{t('Roles')}</legend><p className="st-admin__intro">{t('Select User or Writer to also allow the personal space. Administrative roles grant only their own permissions.')}</p><div className="d-flex flex-wrap gap-3 mt-2">{options.allowedRoles.map(role => <div className="form-check" key={role}><input className="form-check-input" type="checkbox" id={'role-' + role} checked={roles.includes(role)} onChange={e => { setRoles(current => e.target.checked ? [...current, role] : current.filter(r => r !== role)); setErrors({}) }} /><label className="form-check-label" htmlFor={'role-' + role}>{t(role as MessageKey)}</label></div>)}</div><p className="st-user-admin__error mb-0" id="error-roles">{errors.roles?.map(localized).join(' ')}</p></fieldset>
       {field('email')}{field('password')}{field('confirmPassword')}
