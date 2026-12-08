@@ -91,7 +91,9 @@ body:has(.st-glass)::before {
               .st-duration, .st-express:not(.st-express--empty, .st-express--prefilled), .st-entry.is-editing, .st-empty__icon) {
     background: var(--st-glass-soft);
 }
+.st-glass .st-nights .st-night a { transition: background-color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1); }
 .st-glass .st-nights .st-night a:hover { background: color-mix(in srgb, var(--st-brand) 12%, var(--st-glass-soft)); }
+.st-glass .st-nights .st-night a:active { transform: scale(.985); }
 .st-glass .st-exp__cell--diff { background: color-mix(in srgb, var(--st-data) 8%, var(--st-glass-soft)); }
 .st-glass .st-chip--done { background: color-mix(in srgb, var(--st-data) 18%, var(--st-glass-soft)); }
 /* Les tableaux de données gardent le verre de leur carte */
@@ -119,8 +121,12 @@ body:has(.st-glass)::before {
     -webkit-backdrop-filter: var(--st-glass-blur);
     backdrop-filter: var(--st-glass-blur);
 }
-.st-glass .st-period__link { border-radius: 999px; color: var(--bs-body-color); }
+.st-glass .st-period__link {
+    border-radius: 999px; color: var(--bs-body-color);
+    transition: background-color .16s ease-out, color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
+}
 .st-glass .st-period__link:hover { background: var(--st-glass-soft); }
+.st-glass .st-period__link:active { transform: scale(.96); }
 .st-glass .st-period__link[aria-current="page"] {
     background: var(--bs-body-color); color: var(--bs-body-bg);
     box-shadow: none;
@@ -231,7 +237,10 @@ body:has(.st-glass)::before {
 /* Pastille qui glisse d'un écran à l'autre (App.tsx mesure le lien actif : --st-pill-x, --st-pill-w).
    Sans mesure (data-st-pill absent), le lien actif garde son propre fond ci-dessus. */
 .st-header--glass .st-app-header__nav { position: relative; }
-.st-header--glass .st-app-header__nav .nav-link { position: relative; transition: color .25s ease-out; }
+.st-header--glass .st-app-header__nav .nav-link {
+    position: relative;
+    transition: background-color .16s ease-out, color .22s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
+}
 .st-header--glass .st-app-header__nav[data-st-pill]::before {
     content: ""; position: absolute; top: 4px; bottom: 4px; left: 0;
     width: var(--st-pill-w); transform: translateX(var(--st-pill-x));
@@ -375,6 +384,10 @@ body:has(.st-glass)::before {
 }
 @media (prefers-reduced-motion: reduce) {
     .st-sky__layer,
+    .st-glass .st-nights .st-night a,
+    .st-glass .st-period__link,
     .st-header--glass .st-app-header__nav .nav-link,
     .st-header--glass .st-app-header__nav[data-st-pill="ready"]::before { transition: none; }
+    .st-glass .st-nights .st-night a:active,
+    .st-glass .st-period__link:active { transform: none; }
 }

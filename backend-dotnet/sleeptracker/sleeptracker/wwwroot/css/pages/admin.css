@@ -17,6 +17,7 @@
 
 /* ---------- Navigation (barre latérale carte, unifiée avec « Mon compte ») ---------- */
 .st-admin__nav {
+    position: relative;
     display: flex;
     gap: .375rem;
     padding: .5rem;
@@ -28,6 +29,8 @@
     box-shadow: var(--st-card-shadow);
 }
 .st-admin__link {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: .65rem;
@@ -39,8 +42,9 @@
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color .15s ease, color .15s ease;
+    transition: background-color .16s ease-out, color .18s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
 }
+.st-admin__link:active { transform: scale(.97); }
 .st-admin__link svg { flex: 0 0 20px; }
 .st-admin__link:hover { background: var(--st-soft); color: var(--bs-body-color); }
 .st-admin__link[aria-current] {
@@ -51,6 +55,31 @@
 .st-admin__link[aria-current]:hover {
     background: var(--st-brand-strong-hover);
     color: var(--st-on-brand);
+}
+/* Pastille active glissante dans React (AdminLayout.tsx mesure --st-nav-x/y/w/h) ; sans mesure, le fond ci-dessus reste actif */
+.st-admin__nav[data-st-nav-pill]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--st-nav-w);
+    height: var(--st-nav-h);
+    transform: translate3d(var(--st-nav-x), var(--st-nav-y), 0);
+    border-radius: var(--st-radius-control);
+    background: var(--st-brand-strong);
+    pointer-events: none;
+    z-index: 0;
+}
+.st-admin__nav[data-st-nav-pill="ready"]::before {
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1),
+                width .28s cubic-bezier(.22, 1, .36, 1),
+                height .28s cubic-bezier(.22, 1, .36, 1);
+}
+.st-admin__nav[data-st-nav-pill] .st-admin__link[aria-current] {
+    background: transparent;
+}
+.st-admin__nav[data-st-nav-pill] .st-admin__link[aria-current]:hover {
+    background: color-mix(in srgb, var(--st-on-brand) 10%, transparent);
 }
 .st-admin__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 @media (min-width: 992px) {
@@ -80,8 +109,14 @@
 .st-admin__head { margin-bottom: 1.5rem; }
 .st-admin__title { margin: 0; font-family: var(--st-font-brand); font-size: clamp(1.5rem, 1.25rem + .8vw, 1.85rem); font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
 .st-admin__intro { color: var(--st-muted); margin: .5rem 0 0; max-width: 56rem; overflow-wrap: anywhere; }
-.st-admin__back { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; min-height: var(--st-touch); margin-bottom: .25rem; color: var(--st-muted); text-decoration: none; overflow-wrap: anywhere; }
+.st-admin__back {
+    display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; min-height: var(--st-touch);
+    margin-bottom: .25rem; color: var(--st-muted); text-decoration: none; overflow-wrap: anywhere;
+    transition: color .15s ease-out;
+}
+.st-admin__back svg { transition: transform .16s cubic-bezier(.2, 0, 0, 1); }
 .st-admin__back:hover { color: var(--bs-body-color); text-decoration: underline; text-underline-offset: .2em; }
+.st-admin__back:hover svg { transform: translateX(-2px); }
 .st-admin__back:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 
 /* ---------- Vue d'ensemble, files d'attente et activité ---------- */
@@ -134,13 +169,16 @@
     box-shadow: var(--st-card-shadow);
     color: var(--bs-body-color);
     text-decoration: none;
-    transition: border-color .15s ease, background-color .15s ease;
+    transition: border-color .18s ease-out, background-color .18s ease-out, box-shadow .18s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
 }
 .st-admin__quick:hover {
     background: var(--st-soft);
     border-color: var(--bs-link-color);
     color: var(--bs-body-color);
 }
+.st-admin__quick:active { transform: scale(.985); }
+.st-admin__quick-arrow { transition: transform .18s cubic-bezier(.2, 0, 0, 1); }
+.st-admin__quick:hover .st-admin__quick-arrow { transform: translateX(3px); }
 .st-admin__quick:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 .st-admin__quick-head {
     display: flex;
@@ -208,6 +246,7 @@
     color: var(--st-muted); font-size: .8rem; font-weight: 600;
 }
 .st-admin__table td { padding: .35rem 1.25rem; border-top: 1px solid var(--st-control-border); vertical-align: middle; }
+.st-admin__table tbody tr { transition: background-color .14s ease-out; }
 .st-admin__table tbody tr:first-child td { border-top: 0; }
 .st-admin__table tbody tr:hover { background: var(--st-soft); }
 .st-admin__table .st-admin__num { text-align: end; }
@@ -290,7 +329,9 @@
     --bs-btn-active-border-color: var(--bs-danger-text-emphasis);
     --bs-btn-focus-box-shadow: none;
     font-weight: 600;
+    transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
 }
+.btn-st-danger-ghost:not(:disabled):not(.disabled):active { transform: scale(.96); }
 .btn-st-danger-ghost:focus-visible { outline: 2px solid var(--bs-danger-text-emphasis); outline-offset: 2px; }
 .st-admin__card :is(a, button):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 .st-admin__confirm { max-width: 42rem; padding: 1.5rem; }
@@ -308,8 +349,19 @@
     .st-admin__table time { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
+    .st-admin__nav[data-st-nav-pill="ready"]::before,
     .st-admin__link,
-    .st-admin__quick { transition: none; }
+    .st-admin__back,
+    .st-admin__back svg,
+    .st-admin__quick,
+    .st-admin__quick-arrow,
+    .st-admin__table tbody tr,
+    .btn-st-danger-ghost { transition: none; }
+    .st-admin__link:active,
+    .st-admin__quick:active,
+    .st-admin__quick:hover .st-admin__quick-arrow,
+    .st-admin__back:hover svg,
+    .btn-st-danger-ghost:not(:disabled):not(.disabled):active { transform: none; }
 }
 
 /* Création de comptes : cases à cocher aux couleurs du système. */

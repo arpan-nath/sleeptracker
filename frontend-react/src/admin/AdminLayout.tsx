@@ -1,8 +1,9 @@
 // src/admin/AdminLayout.tsx — cadre de l'administration React (issue #86), comme Views/Shared/_AdminLayout.cshtml : menu
 // latéral (onglets défilants sur téléphone) avec les sections ouvertes au compte, puis le contenu de l'écran.
 // Les sections viennent de /api/account/access (rôles relus en base) ; chaque API refait ses propres contrôles.
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import adminCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/admin.css?inline'
+import { prefersReducedMotion } from '../forms/formUtils'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, type AdminScreen } from '../router'
@@ -40,12 +41,44 @@ export default function AdminLayout({ screen, children }: { screen: AdminScreen;
   const nav = useRef<HTMLElement>(null)
   const visible = sections.filter((s) => s.key === 'overview' || (access?.administration && s.visible(access.administration)))
 
-  // Barre d'onglets défilante (téléphone) : garder l'onglet courant visible, sans toucher au focus ni au défilement vertical
-  useEffect(() => {
+  // Pastille active qui glisse entre les sections (verticalement sur ordinateur, horizontalement sur téléphone)
+  // et garde l'onglet courant visible dans la barre défilante mobile sans toucher au focus.
+  useLayoutEffect(() => {
     const element = nav.current
-    const current = element?.querySelector<HTMLElement>('[aria-current]')
-    if (element && current && element.scrollWidth > element.clientWidth) element.scrollLeft = current.offsetLeft - element.offsetLeft - 8
-  }, [screen, visible.length])
+    if (!element) return
+    let frame = 0
+    const place = () => {
+      const current = element.querySelector<HTMLElement>('.st-admin__link[aria-current]')
+      if (!current) {
+        element.removeAttribute('data-st-nav-pill')
+        return
+      }
+      const link = current.getBoundingClientRect()
+      const box = element.getBoundingClientRect()
+      element.style.setProperty('--st-nav-x', `${link.left - box.left - element.clientLeft + element.scrollLeft}px`)
+      element.style.setProperty('--st-nav-y', `${link.top - box.top - element.clientTop + element.scrollTop}px`)
+      element.style.setProperty('--st-nav-w', `${link.width}px`)
+      element.style.setProperty('--st-nav-h', `${link.height}px`)
+      if (element.getAttribute('data-st-nav-pill') !== 'ready') {
+        element.setAttribute('data-st-nav-pill', '')
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(() => element.setAttribute('data-st-nav-pill', 'ready'))
+      }
+      if (element.scrollWidth > element.clientWidth) {
+        const target = Math.max(0, current.offsetLeft - element.offsetLeft - 8)
+        element.scrollTo({ left: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      }
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(element)
+    element.querySelectorAll('.st-admin__link').forEach((link) => observer.observe(link))
+    void document.fonts?.ready.then(place)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [screen, lang, visible.length])
 
   return (
     <div className="container-xxl st-admin">

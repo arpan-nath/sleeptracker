@@ -11,15 +11,17 @@ import { useLayoutEffect, type RefObject } from 'react'
 import { prefersReducedMotion } from '../forms/formUtils'
 
 const EASE = 'out(3)'
-// Cartes des écrans (et échec de chargement d'un écran) ; un tableau de données replié reste hors de l'animation
-const CARDS = '.st-card, .st-app-state--error'
+// Cartes des écrans (espace usager, administration et échec de chargement) ; un tableau replié reste hors animation
+const CARDS = '.st-card, .st-admin__card, .st-admin__panel, .st-admin__quick, .st-admin__metric, .st-app-state--error'
 // Scores entiers qui défilent : « 82 » dans « 82/100 », pas les durées ni les décimales
 const COUNTERS = '.st-kpi__value, .st-ring__label strong, .st-last-score__value, .st-habit-score__value, .st-streak__value strong'
-// Au-delà, l'entrée est forcément finie (la plus longue dure 40 × 6 + 140 + 400 ms) : on impose l'état final
-const SAFETY_MS = 1500
-// Décalage entre deux cartes, plafonné à la 7e : au-delà, les cartes arrivent ensemble
-const STAGGER_MS = 40
-const STAGGER_MAX = 6
+// Au-delà, l'entrée est forcément finie : on impose l'état final
+const SAFETY_MS = 1400
+// Décalage entre deux cartes, plafonné à la 6e : au-delà, les cartes arrivent ensemble
+const STAGGER_MS = 35
+const STAGGER_MAX = 5
+// Fenêtre courte après le premier lot pour animer aussi les blocs chargés en parallèle (ex. stats admin)
+const FOLLOWUP_MS = 450
 
 type Finish = () => void
 
@@ -29,13 +31,18 @@ function clear(elements: Element[]) {
     const { style } = el as HTMLElement
     style.removeProperty('opacity')
     style.removeProperty('filter')
+    style.removeProperty('transform')
   }
 }
 
-/** Fondu flou → net de quelques éléments ; renvoie de quoi l'arrêter net dans son état final. */
-function reveal(elements: Element[], from: { opacity: number; blur?: number }, duration: number, delay: number): Finish {
+/** Entrée douce (opacité, léger glissement vertical et flou optionnel) ; renvoie de quoi l'arrêter dans son état final. */
+function reveal(elements: Element[], from: { opacity: number; blur?: number; y?: number }, duration: number, delay: number): Finish {
   const params: AnimationParams = { opacity: [from.opacity, 1], duration, delay, ease: EASE, onComplete: () => clear(elements) }
   utils.set(elements, { opacity: from.opacity })
+  if (from.y !== undefined) {
+    utils.set(elements, { translateY: from.y })
+    params.translateY = [from.y, 0]
+  }
   // Pas de filtre sur une carte : il gênerait son propre flou d'arrière-plan (backdrop-filter)
   if (from.blur !== undefined) {
     utils.set(elements, { filter: `blur(${from.blur}px)` })
@@ -89,25 +96,27 @@ function revealCards(cards: HTMLElement[], finishers: Finish[]) {
   cards.forEach((card, i) => {
     const delay = Math.min(i, STAGGER_MAX) * STAGGER_MS
     const content = [...card.children]
-    // La plaque de verre d'abord, son contenu juste après (fondu simple, sans flou)
-    finishers.push(reveal([card], { opacity: 0 }, 260, delay))
-    if (content.length) finishers.push(reveal(content, { opacity: 0 }, 340, delay + 140))
+    // La carte glisse et apparaît en douceur, puis son contenu suit sans flou
+    finishers.push(reveal([card], { opacity: 0, y: 8 }, 280, delay))
+    if (content.length) finishers.push(reveal(content, { opacity: 0 }, 240, delay + 70))
     for (const el of card.querySelectorAll<HTMLElement>(COUNTERS)) {
       const node = el.firstChild
-      if (node?.nodeType === Node.TEXT_NODE && /^\d+$/.test(node.textContent ?? '')) finishers.push(countUp(node, delay + 140))
+      if (node?.nodeType === Node.TEXT_NODE && /^\d+$/.test(node.textContent ?? '')) finishers.push(countUp(node, delay + 90))
     }
   })
 }
 
-/** Anime l'entrée de l'écran affiché dans `main` à chaque changement d'écran (et au premier affichage). */
-export function useScreenEntrance(main: RefObject<HTMLElement | null>, screen: string, enabled = true): void {
+/** Anime l'entrée de l'écran affiché dans `main` à chaque changement de page (et au premier affichage). */
+export function useScreenEntrance(main: RefObject<HTMLElement | null>, page: string, enabled = true): void {
   useLayoutEffect(() => {
     const root = main.current
     if (!enabled || !root || prefersReducedMotion()) return
     let titleDone = false
-    let cardsDone = false
+    let followupArmed = false
+    const seen = new WeakSet<HTMLElement>()
     const finishers: Finish[] = []
     let safety = 0
+    let followup = 0
     const finishAll = () => {
       for (const finish of finishers.splice(0)) finish()
     }
@@ -117,32 +126,37 @@ export function useScreenEntrance(main: RefObject<HTMLElement | null>, screen: s
     }
 
     // Les cartes arrivent souvent après le titre (écran chargé à la demande, puis données de l'API) : on attend leur
-    // première apparition, avant que le navigateur ne les affiche (MutationObserver), puis on arrête d'observer.
+    // apparition avant affichage (MutationObserver), puis on cesse d'observer après une courte fenêtre de suivi.
     const run = () => {
       try {
+        // Dans l'espace admin, seule la colonne de contenu change : la barre latérale et le rapport IA restent stables
+        const scope = root.querySelector<HTMLElement>('.st-admin__content') ?? root
         if (!titleDone) {
-          const h1 = root.querySelector<HTMLElement>('h1')
+          const h1 = scope.querySelector<HTMLElement>('h1')
           if (h1) {
             titleDone = true
-            finishers.push(reveal([h1.closest<HTMLElement>('header') ?? h1], { opacity: 0, blur: 6 }, 380, 0))
+            finishers.push(reveal([h1.closest<HTMLElement>('header') ?? h1], { opacity: 0, blur: 4, y: 6 }, 300, 0))
             armSafety()
           }
         }
-        if (!cardsDone) {
-          const cards = [...root.querySelectorAll<HTMLElement>(CARDS)].filter((card) => !card.closest('[hidden]'))
-          if (cards.length) {
-            cardsDone = true
-            revealCards(cards, finishers)
-            armSafety()
+        const cards = [...scope.querySelectorAll<HTMLElement>(CARDS)].filter(
+          (card) => !seen.has(card) && !card.closest('[hidden]') && !card.closest('.st-admin__aside') && !card.parentElement?.closest(CARDS),
+        )
+        if (cards.length) {
+          for (const card of cards) seen.add(card)
+          revealCards(cards, finishers)
+          armSafety()
+          if (!followupArmed) {
+            followupArmed = true
+            followup = window.setTimeout(() => observer.disconnect(), FOLLOWUP_MS)
           }
         }
       } catch (error) {
         // anime.js indisponible ou en erreur : le contenu s'affiche sans animation
         console.warn('Animation d\'entrée ignorée', error)
         finishAll()
-        titleDone = cardsDone = true
+        observer.disconnect()
       }
-      if (titleDone && cardsDone) observer.disconnect()
     }
     const observer = new MutationObserver(run)
     observer.observe(root, { childList: true, subtree: true })
@@ -152,8 +166,9 @@ export function useScreenEntrance(main: RefObject<HTMLElement | null>, screen: s
     return () => {
       observer.disconnect()
       window.clearTimeout(stopWaiting)
+      window.clearTimeout(followup)
       window.clearTimeout(safety)
       finishAll() // écran quitté en pleine animation : rien ne reste à moitié affiché
     }
-  }, [main, screen, enabled])
+  }, [main, page, enabled])
 }

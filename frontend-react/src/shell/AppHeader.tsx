@@ -53,8 +53,9 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
       nav.style.setProperty('--st-pill-x', `${link.left - box.left - nav.clientLeft + nav.scrollLeft}px`)
       nav.style.setProperty('--st-pill-w', `${link.width}px`)
       // Première position sans glissement ; ensuite seulement, la pastille glisse
-      if (!nav.hasAttribute('data-st-pill')) {
+      if (nav.getAttribute('data-st-pill') !== 'ready') {
         nav.setAttribute('data-st-pill', '')
+        cancelAnimationFrame(frame)
         frame = requestAnimationFrame(() => nav.setAttribute('data-st-pill', 'ready'))
       }
       // Pilule qui défile (téléphone, tablette) : le lien actif reste visible
@@ -198,8 +199,8 @@ function Preferences({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: ()
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
-        <ul id={menuId} className={`dropdown-menu dropdown-menu-end st-dropdown st-lang__menu${open ? ' show' : ''}`}
-            data-bs-popper="static">
+        <ul id={menuId} className={`dropdown-menu dropdown-menu-end st-dropdown st-dropdown--animated st-lang__menu${open ? ' show' : ''}`}
+            data-bs-popper="static" aria-hidden={!open}>
           {languages.map((l) => {
             const active = l === lang
             return (
