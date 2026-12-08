@@ -43,6 +43,14 @@ function defaultSelection(): SummarySelection {
 
 type Reader = { kind: 'report' } | { kind: 'pdf'; status: MessageKey | null; url: string | null }
 
+// Rapport replié dans la colonne : le choix suit l'admin d'une page à l'autre (le composant est remonté et le rapport
+// restauré depuis le cache du serveur), jusqu'à la fermeture de l'onglet ou la prochaine génération.
+const hiddenKey = 'st-admin-report-hidden'
+const readHidden = () => { try { return sessionStorage.getItem(hiddenKey) === '1' } catch { return false } }
+const storeHidden = (hidden: boolean) => {
+  try { if (hidden) sessionStorage.setItem(hiddenKey, '1'); else sessionStorage.removeItem(hiddenKey) } catch { /* stockage indisponible : choix limité à la page */ }
+}
+
 export default function AdminAiReport() {
   const { t, lang } = useI18n()
   const shared = useSummarySelection()
@@ -55,6 +63,8 @@ export default function AdminAiReport() {
   const [generating, setGenerating] = useState(false)
   const [failed, setFailed] = useState(false)
   const [reader, setReader] = useState<Reader | null>(null)
+  const [hidden, setHidden] = useState(readHidden)
+  const toggleHidden = () => { storeHidden(!hidden); setHidden(!hidden) }
   const request = useRef(0)
   const shown = useRef(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -92,6 +102,8 @@ export default function AdminAiReport() {
       const generated = await generateSummary(selection, lang)
       if (request.current !== id) return
       setResult(generated); shown.current = true; setFailed(false); setStatus('Summary generated.')
+      // Un rapport demandé à l'instant se lit tout de suite
+      storeHidden(false); setHidden(false)
     } catch (error) {
       if (request.current !== id) return
       const code = error instanceof ApiError ? error.status : 0
@@ -219,9 +231,14 @@ export default function AdminAiReport() {
       {result && <>
         <button className="btn btn-st-ghost w-100 mt-2" type="button" aria-haspopup="dialog" onClick={(e) => open({ kind: 'report' }, e.currentTarget)}>{t('Expand report')}</button>
         <button className="btn btn-st-ghost w-100 mt-2" type="button" aria-haspopup="dialog" onClick={(e) => { void previewPdf(e.currentTarget) }}>{t('Preview PDF')}</button>
+        <button className="btn btn-st-ghost w-100 mt-2" type="button" aria-controls="admin-ai-body" aria-expanded={!hidden} onClick={toggleHidden}>
+          {t(hidden ? 'Show report' : 'Hide report')}
+        </button>
       </>}
       <AdminNotice text={status ? t(status) : ''} temporary={status === 'Summary generated.' || status === 'Last report restored. It is kept for 30 minutes.'} tone={failed ? 'danger' : 'success'} />
-      {result && <div className="st-admin-report__body" tabIndex={0} role="region" aria-label={t('Administrative AI report')}>{content(result)}</div>}
+      {result && <div className="st-admin-report__body" id="admin-ai-body" tabIndex={0} role="region" aria-label={t('Administrative AI report')} hidden={hidden}>
+        {content(result)}
+      </div>}
 
       {/* Fenêtre de lecture (rapport agrandi ou aperçu PDF) : <dialog> natif, focus piégé, Échap ferme, retour au bouton */}
       <dialog ref={dialog} className="st-admin-report-modal w-100 border-0 p-0 bg-transparent" aria-labelledby="admin-ai-reader-title"

@@ -10,6 +10,23 @@
     const result = panel.querySelector('[data-st-ai-result]');
     const expand = panel.querySelector('[data-st-ai-expand]');
     const pdfButton = panel.querySelector('[data-st-ai-pdf]');
+    const toggle = panel.querySelector('[data-st-ai-toggle]');
+    // Rapport replié : mémorisé pour l'onglet (même clé que le client React), rouvert par une nouvelle génération.
+    // result.hidden reste réservé à « aucun rapport affiché » ; le repli passe par la classe d-none.
+    const hiddenKey = 'st-admin-report-hidden';
+    let collapsed = false;
+    try { collapsed = sessionStorage.getItem(hiddenKey) === '1'; } catch { /* stockage indisponible */ }
+    function applyCollapsed() {
+        result.classList.toggle('d-none', collapsed);
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+        toggle.textContent = collapsed ? toggle.dataset.showLabel : toggle.dataset.hideLabel;
+    }
+    function setCollapsed(value) {
+        collapsed = value;
+        try { if (value) sessionStorage.setItem(hiddenKey, '1'); else sessionStorage.removeItem(hiddenKey); } catch { /* choix limité à la page */ }
+        applyCollapsed();
+    }
+    toggle.addEventListener('click', () => setCollapsed(!collapsed));
     let generatedAt, pdfRequest, pdfObjectUrl, opener;
     const reader = document.querySelector('[data-st-ai-modal]');
     const readerBody = reader.querySelector('[data-st-ai-modal-body]');
@@ -71,7 +88,7 @@
     });
     function hideReport() {
         modal?.hide(); readerBody.replaceChildren();
-        clearPdf(); result.hidden = true; expand.hidden = true; pdfButton.hidden = true;
+        clearPdf(); result.hidden = true; expand.hidden = true; pdfButton.hidden = true; toggle.hidden = true;
     }
     let pending;
     button.hidden = false;
@@ -157,6 +174,7 @@
         form.elements.namedItem('referenceTo').value = data.data.previousTo;
         generatedAt = data.generatedAt; pdfButton.hidden = !modal;
         result.hidden = false; expand.hidden = !modal; button.textContent = text.refresh;
+        toggle.hidden = false; applyCollapsed();
     }
     async function restore() {
         pending?.abort(); const request = new AbortController(); pending = request;
@@ -207,7 +225,7 @@
             }
             const data = await response.json();
             if (pending !== request) return;
-            render(data); status.textContent = text.done;
+            setCollapsed(false); render(data); status.textContent = text.done;
         } catch (error) {
             if (error.name !== 'AbortError' && pending === request) status.textContent = text.unavailable;
         } finally {

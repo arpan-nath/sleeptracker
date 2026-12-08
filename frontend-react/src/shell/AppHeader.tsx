@@ -1,13 +1,14 @@
 // src/shell/AppHeader.tsx — en-tête du client React (issue #86), même structure et mêmes classes que _Header.cshtml :
 // logo, liens de navigation, langue, thème, menu du compte.
 // En-tête en verre dans les espaces React, sauf l'accueil qui garde une version opaque au-dessus de ses photos.
-// La navigation défile sous le logo aux largeurs réduites (glass/glass.css), y compris dans l'espace admin.
+// La navigation défile sous le logo aux largeurs réduites (glass/glass.css). L'espace admin n'a pas de liens dans
+// l'en-tête : ses sections sont dans le menu latéral (src/admin/AdminLayout.tsx) et le menu du compte indique l'espace.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
-import { appRoutes, followLink, isAdminScreen, type Screen } from '../router'
+import { appRoutes, followLink, type Screen } from '../router'
 import { currentTheme, setTheme, type Theme } from '../theme'
-import { adminNavItems, navItems, publicNavItems } from './navigation'
+import { navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
 import { useScrollableNav } from './useScrollableNav'
 
@@ -19,7 +20,7 @@ const languageNames: Record<Language, string> = {
 
 export default function AppHeader({ screen, publicMode = false, adminSpace = false, glass = true }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean; glass?: boolean }) {
   const { t, lang } = useI18n()
-  const links = adminSpace ? adminNavItems
+  const links = adminSpace ? []
     : publicMode ? publicNavItems.filter(item => item.key === 'articles' || item.key === 'equipment') : navItems
   const compact = links.length <= 3
   // Logo : accueil de l'espace courant, comme _Header.cshtml
@@ -172,10 +173,10 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
             ) : <UserMenu adminSpace={adminSpace} />}
           </div>
 
-          <div className="navbar-collapse st-app-header__links">
+          {links.length > 0 && <div className="navbar-collapse st-app-header__links">
             <ul className="navbar-nav mx-auto st-app-header__nav" ref={navRef}>
               {links.map((item) => {
-                const active = (item.key === 'admin' && isAdminScreen(screen)) || !!item.screens?.includes(screen)
+                const active = !!item.screens?.includes(screen)
                 return (
                   <li className="nav-item" key={item.key}>
                     <a className={`nav-link${active ? ' active' : ''}`} href={item.href}
@@ -187,7 +188,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                 )
               })}
             </ul>
-          </div>
+          </div>}
         </div>
       </nav>
     </header>

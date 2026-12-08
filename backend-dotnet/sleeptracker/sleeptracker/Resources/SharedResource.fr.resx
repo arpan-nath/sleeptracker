@@ -2860,6 +2860,8 @@
   <data name="View the equipment catalog" xml:space="preserve"><value>Voir le catalogue matériel</value></data>
   <data name="Expand report" xml:space="preserve"><value>Agrandir le rapport</value></data>
   <data name="Close report" xml:space="preserve"><value>Fermer le rapport</value></data>
+  <data name="Hide report" xml:space="preserve"><value>Masquer le rapport</value></data>
+  <data name="Show report" xml:space="preserve"><value>Afficher le rapport</value></data>
   <data name="Preview PDF" xml:space="preserve"><value>Aperçu PDF</value></data>
   <data name="Preparing the PDF preview…" xml:space="preserve"><value>Préparation de l’aperçu PDF…</value></data>
   <data name="Download PDF" xml:space="preserve"><value>Télécharger le PDF</value></data>
