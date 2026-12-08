@@ -83,7 +83,7 @@ public sealed class DemoSeedDataTests
             var created = await users.CreateAsync(demo, DatabaseSeeder.DemoPassword);
             Assert.True(created.Succeeded);
             await users.AddToRoleAsync(demo, RegistrationRules.UserRole);
-            await DemoCredits.SeedAsync(db, demo.Id);
+            await DemoCredits.SeedAsync(db, demo.Id, scope.ServiceProvider.GetRequiredService<TimeProvider>());
             return demo;
         }
 
