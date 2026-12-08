@@ -80,6 +80,10 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
     adminSpace ? 'st-header--admin' : '',
     scrolled ? 'is-scrolled' : '',
   ].filter(Boolean).join(' ')
+  // Depuis l'accueil public ou une 404, la connexion / inscription mène au tableau de bord (/app/) plutôt que de renvoyer à la vitrine
+  const authReturn = encodeURIComponent(
+    screen === 'home' || screen === 'notFound' ? appRoutes.dashboard : window.location.pathname + window.location.search,
+  )
 
   return (
     <header className={headerClass}>
@@ -102,11 +106,10 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
             </div>
             {publicMode ? (
               <>
-                <a className="btn btn-st-ghost st-header__login"
-                   href={'/Identity/Account/Login?ReturnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>
+                <a className="btn btn-st-ghost st-header__login" href={'/Identity/Account/Login?ReturnUrl=' + authReturn}>
                   {t('Log in')}
                 </a>
-                <a className="btn btn-st d-none d-md-inline-flex" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
+                <a className="btn btn-st d-none d-md-inline-flex" href={'/Identity/Account/Register?returnUrl=' + authReturn}>{t('Sign up')}</a>
               </>
             ) : <UserMenu adminSpace={adminSpace} />}
           </div>
@@ -128,7 +131,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
               {/* < md : « Inscription » quitte la barre (place à « Connexion ») et reste accessible ici */}
               {publicMode && (
                 <li className="nav-item d-md-none">
-                  <a className="nav-link" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
+                  <a className="nav-link" href={'/Identity/Account/Register?returnUrl=' + authReturn}>{t('Sign up')}</a>
                 </li>
               )}
             </ul>
