@@ -1,4 +1,5 @@
 import { apiBlobFetch, apiFetch } from './apiFetch'
+import type { Language } from '../i18n/messages'
 
 export interface ReportNight {
   date: string
@@ -65,6 +66,8 @@ export interface ReportDetail {
     source: string
     summary: string
     items: Array<{ title: string; text: string }>
+    /** Vrai quand le texte de l'IA n'existe pas dans la langue demandée : résumé rédigé par SleepTrack depuis les scores. */
+    summaryFromScores?: boolean
   }
 }
 
@@ -100,19 +103,24 @@ export interface ReportsPageResponse {
   maxRangeDays: number
 }
 
-export function getReports(search = ''): Promise<ReportsPageResponse> {
-  return apiFetch<ReportsPageResponse>(`/api/reports${search}`)
+// Langue passée explicitement (issue #104) : résumé, recommandations, PDF et courriel suivent la langue affichée,
+// même si <html lang> n'est pas encore à jour au moment de l'appel (effet du parent I18nProvider exécuté après).
+const languageHeaders = (lang: Language) => ({ 'Accept-Language': lang })
+
+export function getReports(search: string, lang: Language): Promise<ReportsPageResponse> {
+  return apiFetch<ReportsPageResponse>(`/api/reports${search}`, { headers: languageHeaders(lang) })
 }
 
-export function createReport(dateRangeStart: string, dateRangeEnd: string): Promise<{ id: number }> {
+export function createReport(dateRangeStart: string, dateRangeEnd: string, lang: Language): Promise<{ id: number }> {
   return apiFetch<{ id: number }>('/api/reports', {
     method: 'POST',
+    headers: languageHeaders(lang),
     body: JSON.stringify({ dateRangeStart, dateRangeEnd }),
   })
 }
 
-export function sendReportEmail(id: number): Promise<{ status: 'emailed' | 'email-unavailable' }> {
-  return apiFetch<{ status: 'emailed' | 'email-unavailable' }>(`/api/reports/${id}/email`, { method: 'POST' })
+export function sendReportEmail(id: number, lang: Language): Promise<{ status: 'emailed' | 'email-unavailable' }> {
+  return apiFetch<{ status: 'emailed' | 'email-unavailable' }>(`/api/reports/${id}/email`, { method: 'POST', headers: languageHeaders(lang) })
 }
 
 export function setWeeklySummary(enabled: boolean): Promise<{ status: string; subscribed: boolean }> {
@@ -126,6 +134,6 @@ export function getReportStatus(id: number): Promise<{ ready: boolean }> {
   return apiFetch<{ ready: boolean }>(`/api/reports/${id}/status`, { cache: 'no-store' })
 }
 
-export function getReportPdf(id: number): Promise<Blob> {
-  return apiBlobFetch(`/api/reports/${id}/pdf`)
+export function getReportPdf(id: number, lang: Language): Promise<Blob> {
+  return apiBlobFetch(`/api/reports/${id}/pdf`, { headers: languageHeaders(lang) })
 }

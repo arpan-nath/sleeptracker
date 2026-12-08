@@ -39,6 +39,8 @@ public static class DatabaseSeeder
 
         // Matériel de démonstration (développement seulement)
         await DemoEquipment.SeedAsync(context);
+        // Jeu manuel déjà en base (--seed-manual-test-data) : complète ses images manquantes, sans en écraser aucune
+        await ManualTestData.FillMissingImagesAsync(context);
     }
 
     /// <summary>Rôles de l'app : « User » est donné à chaque inscription, les autres à l'administration.</summary>

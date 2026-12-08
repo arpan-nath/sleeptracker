@@ -1,4 +1,7 @@
 using System.Net;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using sleeptracker.Services.Admin.Ai;
 using sleeptracker.Tests.Api;
 using sleeptracker.Tests.Support;
 namespace sleeptracker.Tests.Admin;
@@ -53,5 +56,24 @@ public sealed class AdminSummaryHttpTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Contains("data-st-ai-form",html);
         Assert.Equal(HttpStatusCode.ServiceUnavailable,(await client.PostAsync("/Admin/Summary",AdminListContextTests.Fields(html,
             ("from","2026-01-01"),("to","2026-01-31"),("period","Day")))).StatusCode);
+    }
+    [Fact]
+    public async Task Apercu_razor_et_pdf_restent_disponibles_apres_un_changement_de_langue()
+    {
+        var actor=await TestAccounts.CreateAsync(factory,"SuperAdmin");
+        var report=AdminReportPdfTests.Example with { Data = AdminReportPdfTests.Example.Data with { Today = AdminReportPdfTests.Example.Data.Today! with {
+            Date = DateOnly.FromDateTime(factory.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime) } } };
+        factory.Services.GetRequiredService<AdminReportCache>().Save(actor.Id,"fr",["SuperAdmin"],report);
+        using var client=await TestAccounts.LoginAsync(factory,actor);
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
+        var latest=await client.GetAsync("/Admin/LatestSummary");
+        Assert.Equal(HttpStatusCode.OK,latest.StatusCode);
+        Assert.True(latest.Headers.CacheControl?.NoStore);
+        using var json=JsonDocument.Parse(await latest.Content.ReadAsStringAsync());
+        Assert.Equal(report.GeneratedAt,json.RootElement.GetProperty("generatedAt").GetDateTime().ToUniversalTime());
+        Assert.Equal("2026-11-01",json.RootElement.GetProperty("data").GetProperty("from").GetString());
+        var pdf=await client.GetAsync("/Admin/SummaryPdf?generatedAt="+Uri.EscapeDataString(report.GeneratedAt.ToString("O")));
+        Assert.Equal(HttpStatusCode.OK,pdf.StatusCode);
+        Assert.Equal("application/pdf",pdf.Content.Headers.ContentType?.MediaType);
     }
 }

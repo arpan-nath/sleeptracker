@@ -86,7 +86,7 @@ export default function Reports() {
 
   useEffect(() => {
     let current = true
-    getReports(location.search)
+    getReports(location.search, lang)
       .then((data) => {
         if (!current) return
         setState({ status: 'ready', data })
@@ -114,7 +114,8 @@ export default function Reports() {
         setState({ status: 'error', notFound: error instanceof ApiError && error.status === 404 })
       })
     return () => { current = false }
-  }, [location.search, reload, t])
+    // lang : un changement de langue recharge le rapport sélectionné (gardé dans location.search) dans la nouvelle langue
+  }, [lang, location.search, reload, t])
 
   // Les anciens liens MVC avec un id ou un requestId arrivent ici directement. Le statut est sondé jusqu'à la fin.
   const pendingRequestId = state.status === 'ready' ? state.data.pendingRequestId : null
@@ -215,7 +216,7 @@ export default function Reports() {
     setServerDateErrors({ start: null, end: null })
     setSubmitBusy(true)
     try {
-      const result = await createReport(start, end)
+      const result = await createReport(start, end, lang)
       setNotice(null)
       setCompletionNotice(null)
       navigate(`${appRoutes.reports}?requestId=${result.id}`)
@@ -236,7 +237,7 @@ export default function Reports() {
     if (emailBusy) return
     setEmailBusy(true)
     try {
-      const result = await sendReportEmail(id)
+      const result = await sendReportEmail(id, lang)
       setNotice(result.status === 'emailed'
         ? { search: location.search, text: t('The report is being sent to {0}. It should arrive in a few minutes.', page?.maskedEmail ?? ''), error: false }
         : { search: location.search, text: t('Sending by email is not available at the moment. You can still open the PDF.'), error: true })
@@ -265,7 +266,7 @@ export default function Reports() {
     const pdfWindow = window.open('', '_blank')
     if (pdfWindow) pdfWindow.opener = null
     try {
-      const blob = await getReportPdf(id)
+      const blob = await getReportPdf(id, lang)
       const url = URL.createObjectURL(blob)
       if (pdfWindow) {
         pdfWindow.location.href = url
@@ -613,8 +614,10 @@ function ReportContent({ report, page, onPdf, onEmail, emailBusy }: {
       <section className="st-advice" aria-labelledby="st-advice-title">
         <div className="st-advice__head">
           <h3 className="st-report__h3" id="st-advice-title">{t('Summary and recommendations')}</h3>
-          <span className="st-chip">{t(recommendations.source === 'demo'
-            ? 'Demonstration text written from your scores (no AI provider configured)' : 'Written by AI from your scores')}</span>
+          <span className="st-chip">{t(recommendations.summaryFromScores
+            ? 'Summary written from your scores (AI text in the original language only)'
+            : recommendations.source === 'demo'
+              ? 'Demonstration text written from your scores (no AI provider configured)' : 'Written by AI from your scores')}</span>
         </div>
         <p className="st-advice__summary">{recommendations.summary}</p>
         <ol className="st-advice__list">{recommendations.items.map((item, index) => <li key={`${item.title}-${index}`}><strong>{item.title}</strong> {item.text}</li>)}</ol>

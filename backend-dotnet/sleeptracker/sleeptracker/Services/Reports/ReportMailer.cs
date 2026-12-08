@@ -1,6 +1,7 @@
 using sleeptracker.Enums;
 // Services/Reports/ReportMailer.cs — envoi d'un rapport terminé par courriel (tâche « report-email », issue #35).
-// Seulement à l'adresse du compte, avec le PDF en pièce jointe, dans la langue de la demande. Un échec d'envoi est
+// Seulement à l'adresse du compte, dans la langue de la demande : courriel et PDF en pièce jointe, rendu dans cette
+// langue par ReportPdfSource (repli : fichier enregistré à la génération, issue #104). Un échec d'envoi est
 // journalisé avec l'identifiant du rapport, sans l'adresse.
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
@@ -13,13 +14,13 @@ namespace sleeptracker.Services.Reports;
 
 public interface IReportMailer
 {
-    /// <param name="culture">Langue de la demande (fr, en, es) : objet et texte du courriel.</param>
+    /// <param name="culture">Langue de la demande (fr, en, es) : objet, texte du courriel et PDF joint.</param>
     Task SendAsync(string userId, int reportId, string culture, CancellationToken cancellationToken = default);
 }
 
 public sealed class ReportMailer(
     ApplicationDbContext db,
-    IReportStorage storage,
+    IReportPdfSource pdfs,
     IEmailSender sender,
     IStringLocalizer<SharedResource> localizer,
     ILogger<ReportMailer> logger) : IReportMailer
@@ -29,17 +30,11 @@ public sealed class ReportMailer(
         // Le rapport doit être terminé et appartenir à l'utilisateur ; l'adresse vient toujours de son compte
         var report = await db.Reports.AsNoTracking()
             .Where(r => r.Id == reportId && r.UserId == userId && r.PdfPath != null)
-            .Select(r => new { r.DateRangeStart, r.DateRangeEnd, r.PdfPath, r.User.Email })
+            .Select(r => new { r.DateRangeStart, r.DateRangeEnd, r.User.Email })
             .SingleOrDefaultAsync(cancellationToken);
         if (report is null || string.IsNullOrWhiteSpace(report.Email))
         {
             logger.LogWarning("Rapport {ReportId} introuvable ou compte sans adresse : courriel non envoyé.", reportId);
-            return;
-        }
-        var pdf = await storage.ReadAsync(report.PdfPath!, cancellationToken);
-        if (pdf is null)
-        {
-            logger.LogError("Fichier PDF absent pour le rapport {ReportId} : courriel non envoyé.", reportId);
             return;
         }
 
@@ -48,9 +43,14 @@ public sealed class ReportMailer(
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            // PDF rendu dans la langue du courriel, pas dans celle de la génération
+            var pdf = await pdfs.ReadAsync(userId, reportId, cancellationToken);
+            if (pdf is null)
+            {
+                logger.LogError("PDF indisponible pour le rapport {ReportId} : courriel non envoyé.", reportId);
+                return;
+            }
             var range = ReportText.Range(localizer, report.DateRangeStart, report.DateRangeEnd);
-            var fileName = string.Create(CultureInfo.InvariantCulture,
-                $"sleeptrack-report-{report.DateRangeStart:yyyy-MM-dd}-{report.DateRangeEnd:yyyy-MM-dd}.pdf");
             var message = new EmailMessage(
                 report.Email,
                 localizer["Your SleepTrack sleep report: {0}", range],
@@ -59,7 +59,7 @@ public sealed class ReportMailer(
                     localizer["Your sleep report ({0}) is attached as a PDF.", range].Value,
                     localizer["SleepTrack provides tracking and information, never a medical diagnosis."].Value,
                     localizer["You received this email because you asked for it from the My reports page."].Value),
-                Attachments: [new EmailAttachment(fileName, "application/pdf", pdf)]);
+                Attachments: [new EmailAttachment(pdf.FileName, "application/pdf", pdf.Content)]);
 
             var status = await sender.SendAsync(message, cancellationToken);
             if (status == EmailSendStatus.Sent)

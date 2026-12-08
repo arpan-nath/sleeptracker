@@ -17,14 +17,17 @@ public sealed class DemoAiReportWriter(IStringLocalizer<SharedResource> localize
     {
         cancellationToken.ThrowIfCancellationRequested();
         logger.LogInformation("Rapport rédigé par le texte de démonstration (aucun fournisseur d'IA configuré).");
+        return Task.FromResult(Write(localizer, scores));
+    }
 
+    /// <summary>
+    /// Texte de démonstration dans la langue de CurrentUICulture. Aussi utilisé à la lecture pour afficher un rapport
+    /// de démonstration dans la langue courante (issue #104).
+    /// </summary>
+    public static ReportRecommendationsDto Write(IStringLocalizer localizer, ReportScoresDto scores)
+    {
         var sleep = DurationText.Format(localizer, scores.AverageSleepMinutes);
         var target = DurationText.Format(localizer, scores.TargetSleepMinutes);
-        var summary = scores.AverageScore is { } average
-            ? localizer["Over {0} nights, your average Sleep Score is {1}/100 and you slept {2} per night on average, for a goal of {3}.",
-                scores.Nights, average, sleep, target].Value
-            : localizer["Over {0} nights, you slept {1} per night on average, for a goal of {2}.",
-                scores.Nights, sleep, target].Value;
 
         // Composante la plus faible d'abord (part de son maximum) ; sans score, l'écart à l'objectif décide de la durée
         var parts = new (string Key, decimal Ratio)[]
@@ -34,16 +37,31 @@ public sealed class DemoAiReportWriter(IStringLocalizer<SharedResource> localize
             ("routine", scores.AverageRoutineScore is { } r ? r / SleepScoreCalculator.MaxRoutinePoints : 1m)
         };
         var items = parts.OrderBy(p => p.Ratio).ThenBy(p => p.Key, StringComparer.Ordinal)
-            .Select(p => Item(p.Key, scores, sleep, target))
+            .Select(p => Item(localizer, p.Key, scores, sleep, target))
             .ToList();
 
-        return Task.FromResult(new ReportRecommendationsDto(ReportRecommendationsDto.DemoSource, summary, items));
+        return new ReportRecommendationsDto(ReportRecommendationsDto.DemoSource, Summary(localizer, scores), items);
+    }
+
+    /// <summary>
+    /// Résumé factuel (nuits, score moyen, durée moyenne et objectif), sans jugement ni diagnostic. Sert aussi de résumé
+    /// à un rapport IA lu dans une autre langue que celle de sa génération (issue #104).
+    /// </summary>
+    public static string Summary(IStringLocalizer localizer, ReportScoresDto scores)
+    {
+        var sleep = DurationText.Format(localizer, scores.AverageSleepMinutes);
+        var target = DurationText.Format(localizer, scores.TargetSleepMinutes);
+        return scores.AverageScore is { } average
+            ? localizer["Over {0} nights, your average Sleep Score is {1}/100 and you slept {2} per night on average, for a goal of {3}.",
+                scores.Nights, average, sleep, target].Value
+            : localizer["Over {0} nights, you slept {1} per night on average, for a goal of {2}.",
+                scores.Nights, sleep, target].Value;
     }
 
     private static decimal DurationRatio(ReportScoresDto scores) =>
         scores.TargetSleepMinutes <= 0 ? 1m : Math.Min(1m, (decimal)scores.AverageSleepMinutes / scores.TargetSleepMinutes);
 
-    private ReportRecommendationDto Item(string key, ReportScoresDto scores, string sleep, string target) => key switch
+    private static ReportRecommendationDto Item(IStringLocalizer localizer, string key, ReportScoresDto scores, string sleep, string target) => key switch
     {
         "duration" => new(localizer["Protect your sleep time."],
             localizer["Your actual sleep averages {0} for a goal of {1}. Choose a bedtime that leaves enough time in bed to reach it.", sleep, target]),
