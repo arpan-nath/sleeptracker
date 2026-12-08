@@ -8,7 +8,7 @@ namespace sleeptracker.Services.Payments;
 
 public sealed class StripeCheckoutGateway(IOptions<StripeOptions> options, IStripeClient? client = null) : IStripeCheckoutGateway
 {
-    public async Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default)
+    public async Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, string? country, CancellationToken cancellationToken = default)
     {
         var config = options.Value;
         config.ValidateCheckout();
@@ -23,6 +23,9 @@ public sealed class StripeCheckoutGateway(IOptions<StripeOptions> options, IStri
             // Prix fixé en USD ; Stripe l'affiche et le facture dans la devise locale du client
             // (CAD, EUR…) selon sa localisation. La session et le webhook restent en USD.
             AdaptivePricing = new SessionAdaptivePricingOptions { Enabled = true },
+            // Clé de test seulement (ValidateCheckout) : Stripe choisit la devise d'après ce courriel de simulation
+            // de pays, et non d'après l'adresse IP. Le pays vient du fuseau horaire du profil.
+            CustomerEmail = TestLocationEmail(country),
             SuccessUrl = returnUrls.SuccessUrl,
             CancelUrl = returnUrls.CancelUrl,
             LineItems = [new SessionLineItemOptions
@@ -38,6 +41,13 @@ public sealed class StripeCheckoutGateway(IOptions<StripeOptions> options, IStri
         if (session.Livemode || string.IsNullOrWhiteSpace(session.Id) || string.IsNullOrWhiteSpace(session.Url))
             throw new InvalidOperationException("Session Checkout de test invalide.");
         return new(session.Id, session.Url);
+    }
+
+    // Courriel documenté par Stripe pour simuler un pays en mode test ; null si le code pays est invalide.
+    public static string? TestLocationEmail(string? country)
+    {
+        var code = (country ?? "").Trim().ToUpperInvariant();
+        return code.Length == 2 && code.All(char.IsAsciiLetterUpper) ? $"test+location_{code}@example.com" : null;
     }
 
     public StripeCheckoutEvent? Verify(string payload, string signature)

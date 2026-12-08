@@ -92,7 +92,7 @@ public sealed class CreditsApiTests(ApiFactory factory) : IClassFixture<ApiFacto
         public const string CheckoutUrl = "https://checkout.stripe.com/c/pay/cs_test_achat_react";
         public CheckoutReturnUrls? ReturnUrls { get; private set; }
 
-        public Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls,
+        public Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, string? country,
             CancellationToken cancellationToken = default)
         {
             ReturnUrls = returnUrls;

@@ -13,8 +13,9 @@ public sealed class PaymentService(ApplicationDbContext db, IStripeCheckoutGatew
     public async Task<CheckoutDto?> CreateCheckoutAsync(string userId, int packageId, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        if (!await db.Users.AnyAsync(u => u.Id == userId && u.Status == AccountStatus.Active, cancellationToken))
-            return null;
+        var user = await db.Users.AsNoTracking().Where(u => u.Id == userId && u.Status == AccountStatus.Active)
+            .Select(u => new { u.Timezone }).SingleOrDefaultAsync(cancellationToken);
+        if (user is null) return null;
         var package = await db.CreditPackages.AsNoTracking()
             .Where(p => p.Id == packageId && p.IsActive)
             .Select(p => new CreditPackageDto(p.Id, p.Name, p.Credits, p.PriceUsd))
@@ -23,7 +24,7 @@ public sealed class PaymentService(ApplicationDbContext db, IStripeCheckoutGatew
         if (package.PriceUsd <= 0 || package.Credits <= 0 || decimal.Round(package.PriceUsd, 2) != package.PriceUsd)
             throw new InvalidOperationException("Forfait payant invalide.");
 
-        var checkout = await stripe.CreateAsync(package, returnUrls, cancellationToken);
+        var checkout = await stripe.CreateAsync(package, returnUrls, TimeZoneRegions.CountryOf(user.Timezone), cancellationToken);
         db.Orders.Add(new Order
         {
             UserId = userId, CreditPackageId = package.Id, StripeSessionId = checkout.SessionId,

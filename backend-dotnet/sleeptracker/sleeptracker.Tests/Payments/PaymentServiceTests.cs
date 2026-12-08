@@ -41,10 +41,12 @@ public sealed class PaymentServiceTests : IDisposable
     private sealed class Gateway : IStripeCheckoutGateway
     {
         public CreditPackageDto? Requested { get; private set; }
+        public string? Country { get; private set; }
         public StripeCheckoutEvent? Event { get; set; } = Paid;
-        public Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default)
+        public Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, string? country, CancellationToken cancellationToken = default)
         {
             Requested = package;
+            Country = country;
             cancellationToken.ThrowIfCancellationRequested();
             return Task.FromResult(new CheckoutDto("cs_test_checkout", "https://checkout.stripe.com/test"));
         }
@@ -69,10 +71,21 @@ public sealed class PaymentServiceTests : IDisposable
     private Task<WebhookResult> DeliverAsync() => service.HandleWebhookAsync("payload", "signature");
 
     [Fact]
+    public async Task Checkout_transmet_le_pays_du_fuseau_horaire_du_profil()
+    {
+        var user = await db.Users.SingleAsync(u => u.Id == "alice");
+        user.Timezone = "Europe/Paris";
+        await db.SaveChangesAsync();
+        await CreateAsync();
+        Assert.Equal("FR", gateway.Country);
+    }
+
+    [Fact]
     public async Task Checkout_utilise_le_forfait_et_ne_credite_pas()
     {
         await CreateAsync();
         Assert.Equal((30, 10m), (gateway.Requested!.Credits, gateway.Requested.PriceUsd));
+        Assert.Equal("CA", gateway.Country);
         var order = await db.Orders.SingleAsync();
         Assert.Equal((OrderStatus.Pending, 30, 10m, "alice"), (order.Status, order.CreditsGranted, order.AmountUsd, order.UserId));
         Assert.Single(await db.CreditTransactions.ToListAsync());

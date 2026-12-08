@@ -29,6 +29,7 @@
     <ItemGroup>
       <!-- Polices du PDF des rapports (Inter, Fraunces ; licence OFL dans Assets/Fonts) -->
       <EmbeddedResource Include="Assets\Fonts\*.ttf" />
+      <EmbeddedResource Include="Assets\TimeZones\zone.tab" LogicalName="sleeptracker.zone.tab" />
     </ItemGroup>
 
 </Project>

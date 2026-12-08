@@ -51,6 +51,7 @@ Chaque push sur `main` (et chaque pipeline de MR de la branche `deploiement-vps`
 
 ### 6. Services externes (si le temps le permet)
 - [ ] Stripe test : webhook vers `https://<DOMAIN>/payments/stripe/webhook`, puis `Stripe__SecretKey` et `Stripe__WebhookSecret` dans `app.env`, puis `docker compose -f docker-compose.prod.yml up -d app`
+- [ ] Devise locale : changer le fuseau horaire du profil (ex. Europe/Paris), puis ouvrir Crédits : prix approximatif en EUR (taux BCE via `api.frankfurter.dev`, accès sortant requis) et Checkout Stripe en EUR. Un VPN ne change rien
 - [ ] SMTP dans `app.env`, essai de « mot de passe oublié »
 - [ ] Ollama sur le Mac via Tailscale (`OLLAMA_HOST=0.0.0.0` sur le Mac, Tailscale sur les deux machines), `Reports__Ai__*` dans `app.env`
 

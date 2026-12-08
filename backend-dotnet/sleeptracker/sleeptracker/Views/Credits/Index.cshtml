@@ -73,12 +73,22 @@
                     </div>
                     <form asp-controller="Payments" asp-action="Checkout" method="post" data-st-checkout>
                         <input type="hidden" name="packageId" value="@package.Id" />
-                        <p class="st-credits__price mb-3">@Localizer["{0} USD", package.PriceUsd.ToString("N2", CultureInfo.CurrentCulture)]</p>
+                        @if (Model.LocalPrice is { } local)
+                        {
+                            <p class="st-credits__price mb-1">@Localizer["About {0} {1}", local.Convert(package.PriceUsd).ToString("N" + local.Decimals, CultureInfo.CurrentCulture), local.Currency]</p>
+                            <p class="st-credits__muted mb-3">@Localizer["{0} USD", package.PriceUsd.ToString("N2", CultureInfo.CurrentCulture)]</p>
+                        }
+                        else
+                        {
+                            <p class="st-credits__price mb-3">@Localizer["{0} USD", package.PriceUsd.ToString("N2", CultureInfo.CurrentCulture)]</p>
+                        }
                         <button type="submit" class="btn btn-st" disabled="@(!Model.CheckoutAvailable)"
                                 aria-describedby="@(!Model.CheckoutAvailable ? "st-checkout-unavailable" : null)">
                             @Localizer["Buy {0} credits", Number(package.Credits)]
                         </button>
-                        <p class="st-credits__muted st-credits__payment-note mt-2 mb-0">@Localizer["Checkout is handled by Stripe, in your local currency when available."]</p>
+                        <p class="st-credits__muted st-credits__payment-note mt-2 mb-0">@(Model.LocalPrice is { } note
+                            ? Localizer["Estimated from the time zone in your profile. Stripe charges in {0} at its own exchange rate.", note.Currency]
+                            : Localizer["Checkout is handled by Stripe, in your local currency when available."])</p>
                     </form>
                 </div>
             }

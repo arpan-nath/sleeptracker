@@ -9,6 +9,7 @@ public sealed record StripeCheckoutEvent(string Type, string SessionId, string P
 
 public interface IStripeCheckoutGateway
 {
-    Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, CancellationToken cancellationToken = default);
+    // country : pays du client déduit de son fuseau horaire (code ISO à deux lettres), pour la devise locale de Checkout.
+    Task<CheckoutDto> CreateAsync(CreditPackageDto package, CheckoutReturnUrls returnUrls, string? country, CancellationToken cancellationToken = default);
     StripeCheckoutEvent? Verify(string payload, string signature);
 }

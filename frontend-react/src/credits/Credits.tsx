@@ -124,6 +124,8 @@ function Balance({ value, ref }: { value: number; ref: Ref<HTMLDivElement> }) {
 function CreditContent({ data }: { data: CreditsOverview }) {
   const { t, lang } = useI18n()
   const number = (value: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(value)
+  const decimals = (value: number, digits: number) =>
+    new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
   const referralsComplete = data.referralCreditsEarned >= data.referralRewardLimit
   const referralUrl = data.referralCode
     ? `${window.location.origin}/Identity/Account/Register?referral=${encodeURIComponent(data.referralCode)}&returnUrl=${encodeURIComponent(appRoutes.dashboard)}`
@@ -182,16 +184,25 @@ function CreditContent({ data }: { data: CreditsOverview }) {
                   <p className="st-credits__muted mb-0">{t('Use your credits when you generate a premium report.')}</p>
                 </div>
                 <form onSubmit={(event) => { event.preventDefault(); void checkout(creditPackage.id) }}>
-                  <p className="st-credits__price mb-3">
-                    {t('{0} USD', new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(creditPackage.priceUsd))}
-                  </p>
+                  {data.localCurrency && creditPackage.localPrice !== null ? (
+                    <>
+                      <p className="st-credits__price mb-1">
+                        {t('About {0} {1}', decimals(creditPackage.localPrice, data.localCurrencyDecimals), data.localCurrency)}
+                      </p>
+                      <p className="st-credits__muted mb-3">{t('{0} USD', decimals(creditPackage.priceUsd, 2))}</p>
+                    </>
+                  ) : (
+                    <p className="st-credits__price mb-3">{t('{0} USD', decimals(creditPackage.priceUsd, 2))}</p>
+                  )}
                   <button type="submit" className="btn btn-st"
                           disabled={!data.checkoutAvailable || pendingPackage !== null}
                           aria-describedby={!data.checkoutAvailable ? 'st-checkout-unavailable' : undefined}>
                     {t('Buy {0} credits', number(creditPackage.credits))}
                   </button>
                   <p className="st-credits__muted st-credits__payment-note mt-2 mb-0">
-                    {t('Checkout is handled by Stripe, in your local currency when available.')}
+                    {data.localCurrency
+                      ? t('Estimated from the time zone in your profile. Stripe charges in {0} at its own exchange rate.', data.localCurrency)
+                      : t('Checkout is handled by Stripe, in your local currency when available.')}
                   </p>
                 </form>
               </div>

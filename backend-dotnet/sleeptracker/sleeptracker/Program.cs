@@ -311,6 +311,16 @@ builder.Services.AddHttpClient<sleeptracker.Services.Admin.Ai.IAdminSummaryWrite
 builder.Services.AddScoped<IAdminAccountCreationService, AdminAccountCreationService>();
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection("Stripe"));
 builder.Services.AddScoped<IStripeCheckoutGateway, StripeCheckoutGateway>();
+// Devise locale d'après le fuseau du profil : taux BCE (Frankfurter), jamais d'appel réseau pendant les tests.
+if (builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddSingleton<IExchangeRates, NoExchangeRates>();
+else
+    builder.Services.AddHttpClient<IExchangeRates, FrankfurterExchangeRates>(client =>
+    {
+        client.BaseAddress = new Uri(FrankfurterExchangeRates.BaseUrl);
+        client.Timeout = TimeSpan.FromSeconds(3);
+    });
+builder.Services.AddScoped<ILocalPricing, LocalPricing>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 // Masque les liens vers les pages dont le contrôleur n'existe pas encore (header, footer, vues)
 builder.Services.AddSingleton<RouteAvailability>();

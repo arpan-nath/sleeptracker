@@ -9,7 +9,7 @@ using sleeptracker.Services.Payments;
 namespace sleeptracker.Controllers;
 
 [Authorize(Policy = "UserSpace")]
-public sealed class CreditsController(ICreditService credits, IOptions<StripeOptions> stripe, IHostEnvironment environment) : Controller
+public sealed class CreditsController(ICreditService credits, ILocalPricing localPricing, IOptions<StripeOptions> stripe, IHostEnvironment environment) : Controller
 {
     public const string ErrorKey = "CreditsError";
 
@@ -28,6 +28,7 @@ public sealed class CreditsController(ICreditService credits, IOptions<StripeOpt
         var overview = await credits.GetAsync(userId, cancellationToken);
         return View(new CreditsViewModel(overview, available, notice)
         {
+            LocalPrice = await localPricing.ForUserAsync(userId, cancellationToken),
             ReferralUrl = overview.ReferralCode is { } code
                 ? Url.Page("/Account/Register", pageHandler: null, values: new { area = "Identity", referral = code }, protocol: Request.Scheme)
                 : null
