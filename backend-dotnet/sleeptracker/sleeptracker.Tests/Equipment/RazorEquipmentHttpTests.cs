@@ -2,6 +2,10 @@
 // étiquette masquée (.visually-hidden) et auto-application progressive (data-st-auto-filter, <noscript>).
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using sleeptracker.Models;
 using sleeptracker.Tests.Api;
 
 namespace sleeptracker.Tests.Equipment;
@@ -110,5 +114,52 @@ public sealed class RazorEquipmentHttpTests(ApiFactory factory) : IClassFixture<
         Assert.Contains("Masque-Http-Cat1", mergedHtml);
         Assert.DoesNotContain("Oreiller-Http-Cat2", mergedHtml);
         Assert.Contains("Diffuseur-Http-Cat3", mergedHtml);
+    }
+
+    [Fact]
+    public async Task Membre_connecte_peut_aimer_un_produit_depuis_la_page_Razor()
+    {
+        await SeedEquipmentAsync();
+        int itemId;
+        await using (var db = factory.NewDb())
+            itemId = db.Equipment.Single(e => e.Name == "Masque-Http-Cat1").Id;
+
+        const string password = "MotDePasse123!";
+        var email = $"equip-member-{Guid.NewGuid():N}@test.local";
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = new AppUser
+            {
+                UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
+                Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1)
+            };
+            Assert.True((await users.CreateAsync(user, password)).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, "User")).Succeeded);
+        }
+
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var loginPage = await client.GetStringAsync("/Identity/Account/Login");
+        var loginToken = Regex.Match(loginPage, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""").Groups[1].Value;
+        var loginRes = await client.PostAsync("/Identity/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = password,
+            ["__RequestVerificationToken"] = loginToken
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, loginRes.StatusCode);
+
+        var pageHtml = await client.GetStringAsync("/Equipment");
+        Assert.Contains("data-st-like-form", pageHtml);
+        var token = Regex.Match(pageHtml, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""").Groups[1].Value;
+
+        var likeReq = new HttpRequestMessage(HttpMethod.Post, $"/Equipment/{itemId}/like")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token })
+        };
+        likeReq.Headers.Accept.ParseAdd("application/json");
+        var likeRes = await client.SendAsync(likeReq);
+        Assert.Equal(HttpStatusCode.OK, likeRes.StatusCode);
+        Assert.Contains("\"liked\":true", await likeRes.Content.ReadAsStringAsync());
     }
 }

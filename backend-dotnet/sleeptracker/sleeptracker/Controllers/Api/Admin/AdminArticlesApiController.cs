@@ -65,6 +65,14 @@ public sealed class AdminArticlesApiController(IAdminArticleService articles, IW
     public async Task<IActionResult> Delete(int id, CancellationToken ct) =>
         await articles.DeleteAsync(id, ct, UserId) ? NoContent() : NotFoundProblem("This article does not exist.");
 
+    [HttpGet("{id:int}/comments")]
+    public async Task<IActionResult> Comments(int id, CancellationToken ct) =>
+        await articles.GetCommentsAsync(id, ct) is { } result ? Ok(result) : NotFoundProblem("This article does not exist.");
+
+    [HttpDelete("{id:int}/comments/{commentId:int}")]
+    public async Task<IActionResult> DeleteComment(int id, int commentId, CancellationToken ct) =>
+        await articles.DeleteCommentAsync(id, commentId, ct, UserId) ? NoContent() : NotFoundProblem("This comment does not exist.");
+
     public sealed record ReviewInput(bool? Accepted, string? Reason, string? SubmissionToken);
     [HttpPost("{id:int}/review")]
     public async Task<IActionResult> Review(int id, ReviewInput input, CancellationToken ct)

@@ -49,7 +49,7 @@ export const appRoutes = {
   adminProduct: (id: number, action: 'edit' | 'delete') => `${base}admin/equipment/${id}/${action}`,
   adminArticles: `${base}admin/articles`,
   newAdminArticle: `${base}admin/articles/new`,
-  adminArticle: (id: number, action: 'edit' | 'review' | 'delete') => `${base}admin/articles/${id}/${action}`,
+  adminArticle: (id: number, action: 'edit' | 'review' | 'delete' | 'comments') => `${base}admin/articles/${id}/${action}`,
   articles: articlesUrl(),
   filteredArticles: articlesUrl,
   article: (slug: string) => `${base}articles/${encodeURIComponent(slug)}`,
@@ -65,7 +65,7 @@ function equipmentUrl(categoryIds: number[] = []): string {
 export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountTwoFactor' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | 'notFound' | AdminScreen
 
 /** Écrans de l'administration : en-tête, menu et pied de page de l'espace administratif. */
-export type AdminScreen = 'adminWriterApplications' | 'adminWriterApplication' | 'adminWriterApplicationAccept' | 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete'
+export type AdminScreen = 'adminWriterApplications' | 'adminWriterApplication' | 'adminWriterApplicationAccept' | 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete' | 'adminArticleComments'
 export const isAdminScreen = (screen: Screen): screen is AdminScreen => screen.startsWith('admin')
 
 export function screenOf(pathname: string): Screen {
@@ -98,7 +98,7 @@ export function screenOf(pathname: string): Screen {
   if (adminProductIdOf(path) !== null) return path.endsWith('/delete') ? 'adminProductDelete' : 'adminProductEdit'
   if (path === appRoutes.adminArticles) return 'adminArticles'
   if (path === appRoutes.newAdminArticle) return 'adminArticleNew'
-  if (adminArticleIdOf(path) !== null) return path.endsWith('/review') ? 'adminArticleReview' : path.endsWith('/delete') ? 'adminArticleDelete' : 'adminArticleEdit'
+  if (adminArticleIdOf(path) !== null) return path.endsWith('/review') ? 'adminArticleReview' : path.endsWith('/delete') ? 'adminArticleDelete' : path.endsWith('/comments') ? 'adminArticleComments' : 'adminArticleEdit'
   if (articleSlugOf(path)) return 'article'
   if (path === appRoutes.dashboard.replace(/\/+$/, '')) return 'dashboard'
   // Adresse inconnue : page 404, comme Home/StatusCode dans Razor
@@ -159,7 +159,7 @@ export function useLocation(): { pathname: string; search: string } {
 }
 
 export function adminArticleIdOf(pathname: string): number | null {
-  const match = /\/admin\/articles\/(\d+)\/(edit|review|delete)\/?$/.exec(pathname)
+  const match = /\/admin\/articles\/(\d+)\/(edit|review|delete|comments)\/?$/.exec(pathname)
   return match ? Number(match[1]) : null
 }
 

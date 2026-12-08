@@ -99,4 +99,60 @@ public sealed class AdminArticlesApiTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await admin.PostAsJsonAsync($"{Url}/{id}/review", new { accepted = false, submissionToken = token })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsJsonAsync($"{Url}/{id}/review", new { accepted = true, submissionToken = token })).StatusCode);
     }
+
+    [Fact]
+    public async Task Moderation_commentaires_liste_supprime_et_journalise_dans_l_audit()
+    {
+        var adminAccount = await TestAccounts.CreateAsync(factory, "AdminArticle");
+        var readerAccount = await TestAccounts.CreateAsync(factory, "User");
+        using var admin = factory.ClientFor(adminAccount.Id);
+        using var reader = factory.ClientFor(readerAccount.Id);
+
+        var title = "Moderation " + Guid.NewGuid().ToString("N");
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsJsonAsync(Url, Draft(title))).StatusCode);
+        int articleId;
+        string slug;
+        await using (var db = factory.NewDb())
+        {
+            var article = await db.Articles.SingleAsync(a => a.Title == title);
+            articleId = article.Id;
+            slug = article.Slug;
+        }
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"{Url}/{articleId}/publish", null)).StatusCode);
+
+        // Le lecteur commente et aime l'article
+        Assert.Equal(HttpStatusCode.OK, (await reader.PostAsync($"/api/articles/{slug}/like", null)).StatusCode);
+        var posted = await reader.PostAsJsonAsync($"/api/articles/{slug}/comments", new { content = "Commentaire à modérer." });
+        Assert.Equal(HttpStatusCode.Created, posted.StatusCode);
+        var commentId = (await Json(posted)).GetProperty("id").GetInt32();
+
+        // L'utilisateur ordinaire n'a pas accès à la modération admin (403)
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.GetAsync($"{Url}/{articleId}/comments")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.DeleteAsync($"{Url}/{articleId}/comments/{commentId}")).StatusCode);
+
+        // L'admin voit les compteurs dans la liste et le commentaire dans l'écran de modération
+        var list = await Json(await admin.GetAsync(Url + "?search=" + Uri.EscapeDataString(title)));
+        var row = list.GetProperty("items")[0];
+        Assert.Equal(1, row.GetProperty("likeCount").GetInt32());
+        Assert.Equal(1, row.GetProperty("commentCount").GetInt32());
+
+        var comments = await Json(await admin.GetAsync($"{Url}/{articleId}/comments"));
+        Assert.Equal(1, comments.GetProperty("likeCount").GetInt32());
+        var item = Assert.Single(comments.GetProperty("comments").EnumerateArray());
+        Assert.Equal(commentId, item.GetProperty("id").GetInt32());
+        Assert.Equal("Commentaire à modérer.", item.GetProperty("content").GetString());
+
+        // Suppression par l'admin + journalisation AuditAction.ModerateComment
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"{Url}/{articleId}/comments/{commentId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.DeleteAsync($"{Url}/{articleId}/comments/{commentId}")).StatusCode);
+
+        await using (var db = factory.NewDb())
+        {
+            Assert.False(await db.ArticleComments.AnyAsync(c => c.Id == commentId));
+            var log = await db.AuditLogs.OrderByDescending(l => l.Id)
+                .FirstOrDefaultAsync(l => l.Action == sleeptracker.Enums.AuditAction.ModerateComment && l.PerformedByUserId == adminAccount.Id);
+            Assert.NotNull(log);
+            Assert.Equal(readerAccount.Id, log.AffectedUserId);
+        }
+    }
 }

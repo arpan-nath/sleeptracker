@@ -122,4 +122,38 @@ public sealed class EquipmentHttpTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(frenchCategories.Length, englishCategories.Length);
         Assert.NotEqual(frenchCategories, englishCategories);
     }
+
+    [Fact]
+    public async Task Jaime_materiel_exige_un_jeton_bascule_et_remonte_dans_la_liste()
+    {
+        await SeedEquipmentAsync();
+        int id;
+        await using (var db = factory.NewDb())
+            id = db.Equipment.Single(e => e.Name == "Masque-Http-Cat1").Id;
+
+        using var anonymous = factory.ClientFor(null);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsync($"/api/equipment/{id}/like", null)).StatusCode);
+
+        using var userA = factory.ClientFor(ApiFactory.UserA);
+        using var likeRes = await userA.PostAsync($"/api/equipment/{id}/like", null);
+        Assert.Equal(HttpStatusCode.OK, likeRes.StatusCode);
+        using var likeDoc = JsonDocument.Parse(await likeRes.Content.ReadAsStringAsync());
+        Assert.True(likeDoc.RootElement.GetProperty("liked").GetBoolean());
+        Assert.Equal(1, likeDoc.RootElement.GetProperty("likeCount").GetInt32());
+
+        using var listRes = await userA.GetAsync("/api/equipment");
+        Assert.Equal(HttpStatusCode.OK, listRes.StatusCode);
+        using var listDoc = JsonDocument.Parse(await listRes.Content.ReadAsStringAsync());
+        var item = listDoc.RootElement.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("id").GetInt32() == id);
+        Assert.True(item.GetProperty("likedByCurrentUser").GetBoolean());
+        Assert.Equal(1, item.GetProperty("likeCount").GetInt32());
+
+        using var unlikeRes = await userA.PostAsync($"/api/equipment/{id}/like", null);
+        Assert.Equal(HttpStatusCode.OK, unlikeRes.StatusCode);
+        using var unlikeDoc = JsonDocument.Parse(await unlikeRes.Content.ReadAsStringAsync());
+        Assert.False(unlikeDoc.RootElement.GetProperty("liked").GetBoolean());
+        Assert.Equal(0, unlikeDoc.RootElement.GetProperty("likeCount").GetInt32());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await userA.PostAsync("/api/equipment/2147483647/like", null)).StatusCode);
+    }
 }

@@ -29,11 +29,11 @@ public static class AuditTrail
     }
 
     public static void Add(ApplicationDbContext db, string? actorId, AuditAction action, AuditCategory category,
-        object? details = null, DateTime? at = null)
+        object? details = null, DateTime? at = null, string? affectedUserId = null)
     {
         db.AuditLogs.Add(new AuditLog
         {
-            PerformedByUserId = actorId, Action = action, Category = category,
+            PerformedByUserId = actorId, AffectedUserId = affectedUserId, Action = action, Category = category,
             Details = details is null ? null : JsonSerializer.Serialize(details),
             CreatedAt = at ?? DateTime.UtcNow
         });

@@ -1,6 +1,6 @@
-// src/api/articles.ts — GET /api/articles et /api/articles/{slug} (issue #86) : contrat de ArticleListDto et
-// ArticleDetailDto (backend-dotnet/…/DTOs/Articles/ArticleDtos.cs). Noms de types déjà traduits par le serveur.
-import { publicApiFetch } from './apiFetch'
+// src/api/articles.ts — /api/articles : liste, détail, j’aime et commentaires.
+// Contrat de ArticleListDto et ArticleDetailDto (backend-dotnet/…/DTOs/Articles/ArticleDtos.cs).
+import { apiFetch, optionalAuthApiFetch } from './apiFetch'
 
 export interface ArticleOption {
   id: number
@@ -16,6 +16,9 @@ export interface ArticleSummary {
   /** Date de publication (UTC) */
   publishedAt: string
   tags: ArticleOption[]
+  likeCount: number
+  commentCount: number
+  likedByCurrentUser: boolean
 }
 
 export interface ArticleList {
@@ -36,9 +39,23 @@ export interface ArticleBlock {
 
 export const blockKind = { paragraph: 0, heading: 1, list: 2 } as const
 
-export interface ArticleDetail extends ArticleSummary {
+export interface ArticleComment {
+  id: number
+  authorName: string
+  content: string
+  createdAt: string
+  canDelete: boolean
+}
+
+export interface ArticleLikeStatus {
+  liked: boolean
+  likeCount: number
+}
+
+export interface ArticleDetail extends Omit<ArticleSummary, 'commentCount'> {
   body: ArticleBlock[]
   related: ArticleSummary[]
+  comments: ArticleComment[]
 }
 
 export function getArticles(type: number | null, tag: number | null): Promise<ArticleList> {
@@ -46,9 +63,28 @@ export function getArticles(type: number | null, tag: number | null): Promise<Ar
   if (type !== null) query.set('type', String(type))
   if (tag !== null) query.set('tag', String(tag))
   const search = query.toString()
-  return publicApiFetch<ArticleList>(`/api/articles${search ? `?${search}` : ''}`)
+  return optionalAuthApiFetch<ArticleList>(`/api/articles${search ? `?${search}` : ''}`)
 }
 
 export function getArticle(slug: string): Promise<ArticleDetail> {
-  return publicApiFetch<ArticleDetail>(`/api/articles/${encodeURIComponent(slug)}`)
+  return optionalAuthApiFetch<ArticleDetail>(`/api/articles/${encodeURIComponent(slug)}`)
+}
+
+export function toggleArticleLike(slug: string): Promise<ArticleLikeStatus> {
+  return apiFetch<ArticleLikeStatus>(`/api/articles/${encodeURIComponent(slug)}/like`, {
+    method: 'POST',
+  })
+}
+
+export function addArticleComment(slug: string, content: string): Promise<ArticleComment> {
+  return apiFetch<ArticleComment>(`/api/articles/${encodeURIComponent(slug)}/comments`, {
+    method: 'POST',
+    body: JSON.stringify({ content }),
+  })
+}
+
+export function deleteArticleComment(slug: string, commentId: number): Promise<void> {
+  return apiFetch<void>(`/api/articles/${encodeURIComponent(slug)}/comments/${commentId}`, {
+    method: 'DELETE',
+  })
 }
