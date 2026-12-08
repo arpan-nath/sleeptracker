@@ -7,9 +7,12 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { getAccessToken } from '../api/apiFetch'
 import { getSupportUnread } from '../api/support'
 
-export interface SupportUpdate { requestId: number; unread: number }
+/** reason : « reply » (nouvelle réponse du support), « read » (lue dans un autre onglet) ou « resolved ». */
+export interface SupportUpdate { requestId: number; unread: number; reason: 'reply' | 'read' | 'resolved' }
 
 let unread = 0
+// Avis SignalR reçus : une relecture HTTP partie avant le dernier avis ne remet pas une valeur périmée
+let updates = 0
 const listeners = new Set<() => void>()
 const updateListeners = new Set<(update: SupportUpdate) => void>()
 let users = 0
@@ -23,7 +26,10 @@ export function setSupportUnread(value: number): void {
 
 /** Relit le compteur (après la lecture d'un fil, par exemple). */
 export function refreshSupportUnread(): void {
-  getSupportUnread().then((result) => setSupportUnread(result.unread)).catch(() => { /* compteur inchangé */ })
+  const startedAt = updates
+  getSupportUnread()
+    .then((result) => { if (updates === startedAt) setSupportUnread(result.unread) })
+    .catch(() => { /* compteur inchangé */ })
 }
 
 function connect(): void {
@@ -34,6 +40,7 @@ function connect(): void {
     .build()
   connection.on('SupportUpdated', (update: SupportUpdate) => {
     if (!Number.isInteger(update?.requestId) || !Number.isInteger(update?.unread)) return
+    updates += 1
     setSupportUnread(update.unread)
     updateListeners.forEach((listener) => listener(update))
   })

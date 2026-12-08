@@ -24,7 +24,7 @@ export default function AdminSupportRequest() {
   const id = adminSupportRequestIdOf(pathname)!
   const back = returnTo(search)
   const [data, setData] = useState<{ thread: SupportThread; self: boolean } | null>(null)
-  const [loadError, setLoadError] = useState<'missing' | 'network' | null>(null)
+  const [loadError, setLoadError] = useState<'missing' | 'forbidden' | 'network' | null>(null)
   const [status, setStatus] = useState<MessageKey | null>(null)
   const [body, setBody] = useState('')
   const [bodyError, setBodyError] = useState<string | null>(null)
@@ -43,7 +43,10 @@ export default function AdminSupportRequest() {
         setData(result)
         setLoadError(null)
       })
-      .catch((error: unknown) => { if (active) setLoadError(error instanceof ApiError && error.status === 404 ? 'missing' : 'network') })
+      .catch((error: unknown) => {
+        if (!active) return
+        setLoadError(error instanceof ApiError && error.status === 404 ? 'missing' : error instanceof ApiError && error.status === 403 ? 'forbidden' : 'network')
+      })
     return () => { active = false }
   }, [id, reload])
   useEffect(() => {
@@ -73,6 +76,7 @@ export default function AdminSupportRequest() {
         setBodyError(error.fieldErrors.body?.[0] ?? null)
         setFormError(t('Your message was not sent. Check the highlighted field.'))
       } else if (error instanceof ApiError && error.status === 409) {
+        setFormError(error.message)
         load()
       } else {
         setFormError(t('The server could not be reached. Check your connection, then try again.'))
@@ -102,7 +106,7 @@ export default function AdminSupportRequest() {
       <DelayedLoading active={!data && !loadError} />
       {loadError && (
         <div className="st-status st-status--error" role="alert">
-          <p>{t(loadError === 'missing' ? 'This request was not found.' : 'The server could not be reached. Check your connection, then try again.')}</p>
+          <p>{t(loadError === 'missing' ? 'This request was not found.' : loadError === 'forbidden' ? 'Access denied' : 'The server could not be reached. Check your connection, then try again.')}</p>
           {loadError === 'network' && <button className="btn btn-st-ghost" type="button" onClick={() => { load() }}>{t('Try again')}</button>}
         </div>
       )}

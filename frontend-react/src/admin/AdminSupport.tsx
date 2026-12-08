@@ -1,6 +1,7 @@
 // src/admin/AdminSupport.tsx — file du support (issue #109), comme Views/AdminSupport/Index.cshtml : onglets par statut
 // avec leur nombre, demandes ouvertes les plus anciennes d'abord.
 import { useEffect, useState } from 'react'
+import { ApiError } from '../api/apiFetch'
 import { getSupportQueue, supportStatuses, type SupportQueue, type SupportStatus } from '../api/support'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
@@ -23,14 +24,14 @@ export default function AdminSupport() {
   const status: SupportStatus = requested && supportStatuses.includes(requested) ? requested : 'Open'
   const page = Math.max(1, Number(params.get('page')) || 1)
   const [data, setData] = useState<SupportQueue | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<'forbidden' | 'network' | false>(false)
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let active = true
     getSupportQueue(status, page)
       .then((result) => { if (active) { setData(result); setFailed(false) } })
-      .catch(() => { if (active) setFailed(true) })
+      .catch((error: unknown) => { if (active) setFailed(error instanceof ApiError && error.status === 403 ? 'forbidden' : 'network') })
     return () => { active = false }
   }, [status, page, reload])
   const retry = () => { setFailed(false); setReload((n) => n + 1) }
@@ -59,8 +60,8 @@ export default function AdminSupport() {
         <DelayedLoading active={!current && !failed} />
         {failed && (
           <div className="st-status st-status--error" role="alert">
-            <p>{t('The server could not be reached. Check your connection, then try again.')}</p>
-            <button className="btn btn-st-ghost" type="button" onClick={retry}>{t('Try again')}</button>
+            <p>{t(failed === 'forbidden' ? 'Access denied' : 'The server could not be reached. Check your connection, then try again.')}</p>
+            {failed === 'network' && <button className="btn btn-st-ghost" type="button" onClick={retry}>{t('Try again')}</button>}
           </div>
         )}
         {current && current.requests.length === 0 && <p className="st-admin__section mb-0">{t(emptyText[status])}</p>}

@@ -16,10 +16,10 @@ public sealed class SupportServiceTests : IDisposable
 {
     private sealed class RecordingNotifier : ISupportNotifier
     {
-        public List<(string UserId, int RequestId, int Unread)> Calls { get; } = [];
-        public Task SupportUpdatedAsync(string userId, int requestId, int unread, CancellationToken cancellationToken = default)
+        public List<(string UserId, int RequestId, int Unread, string Reason)> Calls { get; } = [];
+        public Task SupportUpdatedAsync(string userId, int requestId, int unread, string reason, CancellationToken cancellationToken = default)
         {
-            Calls.Add((userId, requestId, unread));
+            Calls.Add((userId, requestId, unread, reason));
             return Task.CompletedTask;
         }
     }
@@ -155,7 +155,7 @@ public sealed class SupportServiceTests : IDisposable
 
         Assert.Equal(SupportResult.Saved, (await service.ReplyAsStaffAsync("AdminUtilisateur", id, "Pouvez-vous réessayer ?")).Status);
         Assert.Equal(1, await service.CountUnreadAsync("User"));
-        Assert.Equal(("User", id, 1), Assert.Single(notifier.Calls));
+        Assert.Equal(("User", id, 1, "reply"), Assert.Single(notifier.Calls));
         var listed = Assert.Single((await service.GetMineAsync("User", 1)).Requests);
         Assert.True(listed.Unread);
         Assert.Equal(SupportRequestStatus.AwaitingUser, listed.Status);
@@ -163,7 +163,7 @@ public sealed class SupportServiceTests : IDisposable
         // Ouvrir le fil vaut lecture, et le compteur des autres onglets est mis à jour
         var thread = await service.GetForUserAsync("User", id);
         Assert.Equal(0, await service.CountUnreadAsync("User"));
-        Assert.Equal(("User", id, 0), notifier.Calls[^1]);
+        Assert.Equal(("User", id, 0, "read"), notifier.Calls[^1]);
         Assert.True(thread!.Messages[^1].FromSupport);
         Assert.Null(thread.Messages[^1].StaffEmail);
 
@@ -171,6 +171,7 @@ public sealed class SupportServiceTests : IDisposable
         Assert.Equal(SupportRequestStatus.Open, (await service.GetForStaffAsync("SuperAdmin", id))!.Status);
 
         Assert.Equal(SupportResult.Saved, await service.ResolveAsStaffAsync("SuperAdmin", id));
+        Assert.Equal(("User", id, 0, "resolved"), notifier.Calls[^1]);
         var resolved = await service.GetForStaffAsync("SuperAdmin", id);
         Assert.Equal(SupportRequestStatus.Resolved, resolved!.Status);
         Assert.NotNull(resolved.ResolvedAt);
@@ -190,7 +191,12 @@ public sealed class SupportServiceTests : IDisposable
         await service.ReplyAsStaffAsync("SuperAdmin", id, "Réponse");
         Assert.Equal(SupportResult.Saved, await service.ResolveAsUserAsync("User", id));
         Assert.Equal(0, await service.CountUnreadAsync("User"));
+        // Le compteur des autres onglets est averti que la réponse ne compte plus comme non lue
+        Assert.Equal(("User", id, 0, "read"), notifier.Calls[^1]);
+        var calls = notifier.Calls.Count;
         Assert.Equal(SupportResult.Saved, await service.ResolveAsUserAsync("User", id));
+        Assert.Equal(calls, notifier.Calls.Count);
+        Assert.Equal(SupportRequestStatus.Resolved, (await service.GetForUserAsync("User", id))!.Status);
     }
 
     [Fact]

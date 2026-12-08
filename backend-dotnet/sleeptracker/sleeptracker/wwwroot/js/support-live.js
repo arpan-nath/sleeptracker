@@ -1,5 +1,5 @@
 // wwwroot/js/support-live.js — assistance (#109) : réponses du support en temps réel (hub /hubs/score, message
-// « SupportUpdated » : { requestId, unread }). Met à jour le compteur du menu du compte et de « Mon compte », et
+// « SupportUpdated » : { requestId, unread, reason }). Met à jour le compteur du menu du compte et de « Mon compte », et
 // signale une nouvelle réponse sur le fil ouvert. Sans SignalR (script bloqué, connexion refusée), tout est à jour
 // au prochain chargement : rien ne dépend de ce script.
 (function () {
@@ -25,16 +25,19 @@
     function onUpdate(update) {
         if (!update || typeof update.unread !== "number" || update.unread < 0) return;
         render(update.unread);
-        // Fil ouvert : annonce et lien pour afficher la nouvelle réponse (la page n'est jamais rechargée d'office)
-        if (thread && String(update.requestId) === thread.getAttribute("data-st-support-thread")) {
+        // Fil ouvert : annonce et lien pour afficher la nouvelle réponse ou la résolution (la page n'est jamais rechargée
+        // d'office). Une simple lecture dans un autre onglet (reason « read ») n'annonce rien.
+        var reason = update.reason === "reply" ? "reply" : update.reason === "resolved" ? "resolved" : null;
+        if (reason && thread && String(update.requestId) === thread.getAttribute("data-st-support-thread")) {
             var notice = thread.querySelector("[data-st-support-notice]");
-            if (notice && !notice.firstChild) {
+            if (notice) {
+                notice.textContent = "";
                 var text = document.createElement("p");
                 text.className = "st-status";
-                text.textContent = notice.getAttribute("data-text") + " ";
+                text.textContent = notice.getAttribute("data-" + reason + "-text") + " ";
                 var link = document.createElement("a");
                 link.href = notice.getAttribute("data-href");
-                link.textContent = notice.getAttribute("data-link");
+                link.textContent = notice.getAttribute("data-" + reason + "-link");
                 text.appendChild(link);
                 notice.appendChild(text);
             }

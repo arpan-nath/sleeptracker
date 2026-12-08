@@ -57,8 +57,9 @@
         <p class="st-status" role="status">@status</p>
     }
     @* Région annoncée, vide au chargement : support-live.js y écrit l'avis d'une nouvelle réponse *@
-    <div role="status" data-st-support-notice data-text="@Localizer["The support team has replied."]"
-         data-link="@Localizer["Show the reply"]" data-href="@Url.Page("./SupportRequest", new { id = thread.Id })#st-latest"></div>
+    <div role="status" data-st-support-notice data-href="@Url.Page("./SupportRequest", new { id = thread.Id })#st-latest"
+         data-reply-text="@Localizer["The support team has replied."]" data-reply-link="@Localizer["Show the reply"]"
+         data-resolved-text="@Localizer["The request is marked as resolved."]" data-resolved-link="@Localizer["Refresh"]"></div>
 
     <ol class="st-thread" aria-label="@Localizer["Messages"]">
         @for (var i = 0; i < thread.Messages.Count; i++)

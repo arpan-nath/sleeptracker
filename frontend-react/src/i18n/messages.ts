@@ -3346,6 +3346,7 @@ const accountWriter = {
 // Assistance (issue #109) : mêmes traductions que SharedResource.{fr,en,es}.resx
 const support = {
   fr: {
+    "Access denied": "Accès refusé",
     "your support requests and their messages;": "vos demandes d’assistance et leurs messages ;",
     "Support": "Assistance",
     "unread replies": "réponses non lues",
@@ -3421,6 +3422,7 @@ const support = {
     "This request is already resolved.": "Cette demande est déjà résolue.",
   },
   en: {
+    "Access denied": "Access denied",
     "your support requests and their messages;": "your support requests and their messages;",
     "Support": "Support",
     "unread replies": "unread replies",
@@ -3496,6 +3498,7 @@ const support = {
     "This request is already resolved.": "This request is already resolved.",
   },
   es: {
+    "Access denied": "Acceso denegado",
     "your support requests and their messages;": "sus solicitudes de asistencia y sus mensajes;",
     "Support": "Asistencia",
     "unread replies": "respuestas sin leer",

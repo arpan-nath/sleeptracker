@@ -71,35 +71,33 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
         var marked = await db.SupportRequests.Where(r => r.Id == id && r.UserId == userId && r.UserHasUnread)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.UserHasUnread, false), ct);
         var thread = await ThreadAsync(id, userId, staff: false, ct);
-        if (thread is not null && marked > 0) await NotifyAsync(userId, id, ct);
+        if (thread is not null && marked > 0) await NotifyAsync(userId, id, "read", ct);
         return thread;
     }
 
     public async Task<SaveResult<SupportResult>> ReplyAsUserAsync(string userId, int id, string? body, CancellationToken ct = default)
     {
         var text = Normalize(body);
-        var request = await db.SupportRequests.SingleOrDefaultAsync(r => r.Id == id && r.UserId == userId, ct);
-        if (request is null) return SupportResult.NotFound;
+        var request = await StateAsync(id, ct);
+        if (request is null || request.UserId != userId) return SupportResult.NotFound;
         if (request.Status == SupportRequestStatus.Resolved) return SupportResult.Resolved;
         if (BodyError(text) is { } error) return new(SupportResult.InvalidInput, [error]);
 
-        var now = Now;
-        request.Messages.Add(new SupportMessage { Body = text, CreatedAt = now });
-        request.Status = SupportRequestStatus.Open;
-        request.UpdatedAt = now;
-        request.UserHasUnread = false;
-        await db.SaveChangesAsync(ct);
-        return SupportResult.Saved;
+        var result = await AppendAsync(id, new SupportMessage { Body = text }, SupportRequestStatus.Open, unread: false, ct);
+        // Répondre vaut lecture : le compteur des autres onglets suit
+        if (result == SupportResult.Saved && request.UserHasUnread) await NotifyAsync(userId, id, "read", ct);
+        return result;
     }
 
     public async Task<SupportResult> ResolveAsUserAsync(string userId, int id, CancellationToken ct = default)
     {
-        var request = await db.SupportRequests.SingleOrDefaultAsync(r => r.Id == id && r.UserId == userId, ct);
-        if (request is null) return SupportResult.NotFound;
-        if (request.Status == SupportRequestStatus.Resolved) return SupportResult.Saved;
-        Resolve(request);
-        request.UserHasUnread = false;
-        await db.SaveChangesAsync(ct);
+        var request = await StateAsync(id, ct);
+        if (request is null || request.UserId != userId) return SupportResult.NotFound;
+        var now = Now;
+        var resolved = await db.SupportRequests.Where(r => r.Id == id && r.Status != SupportRequestStatus.Resolved)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, SupportRequestStatus.Resolved).SetProperty(r => r.ResolvedAt, now)
+                .SetProperty(r => r.UpdatedAt, now).SetProperty(r => r.UserHasUnread, false), ct);
+        if (resolved > 0 && request.UserHasUnread) await NotifyAsync(userId, id, "read", ct);
         return SupportResult.Saved;
     }
 
@@ -130,44 +128,63 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
     {
         if (!await IsStaffAsync(staffId, ct)) return SupportResult.Forbidden;
         var text = Normalize(body);
-        var request = await db.SupportRequests.SingleOrDefaultAsync(r => r.Id == id, ct);
+        var request = await StateAsync(id, ct);
         if (request is null) return SupportResult.NotFound;
         // Un compte qui a les deux espaces ne répond pas à sa propre demande
         if (request.UserId == staffId) return SupportResult.Forbidden;
         if (request.Status == SupportRequestStatus.Resolved) return SupportResult.Resolved;
         if (BodyError(text) is { } error) return new(SupportResult.InvalidInput, [error]);
 
-        var now = Now;
-        request.Messages.Add(new SupportMessage { Body = text, CreatedAt = now, FromSupport = true, StaffUserId = staffId });
-        request.Status = SupportRequestStatus.AwaitingUser;
-        request.UpdatedAt = now;
-        request.UserHasUnread = true;
-        await db.SaveChangesAsync(ct);
-        await NotifyAsync(request.UserId, id, ct);
-        return SupportResult.Saved;
+        var result = await AppendAsync(id, new SupportMessage { Body = text, FromSupport = true, StaffUserId = staffId },
+            SupportRequestStatus.AwaitingUser, unread: true, ct);
+        if (result == SupportResult.Saved) await NotifyAsync(request.UserId, id, "reply", ct);
+        return result;
     }
 
     public async Task<SupportResult> ResolveAsStaffAsync(string staffId, int id, CancellationToken ct = default)
     {
         if (!await IsStaffAsync(staffId, ct)) return SupportResult.Forbidden;
-        var request = await db.SupportRequests.SingleOrDefaultAsync(r => r.Id == id, ct);
+        var request = await StateAsync(id, ct);
         if (request is null) return SupportResult.NotFound;
         if (request.UserId == staffId) return SupportResult.Forbidden;
-        if (request.Status == SupportRequestStatus.Resolved) return SupportResult.Saved;
-        Resolve(request);
-        await db.SaveChangesAsync(ct);
-        await NotifyAsync(request.UserId, id, ct);
+        var now = Now;
+        var resolved = await db.SupportRequests.Where(r => r.Id == id && r.Status != SupportRequestStatus.Resolved)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, SupportRequestStatus.Resolved).SetProperty(r => r.ResolvedAt, now)
+                .SetProperty(r => r.UpdatedAt, now), ct);
+        if (resolved > 0) await NotifyAsync(request.UserId, id, "resolved", ct);
         return SupportResult.Saved;
     }
 
-    private DateTime Now => time.GetUtcNow().UtcDateTime;
+    private sealed record RequestState(string UserId, SupportRequestStatus Status, bool UserHasUnread);
 
-    private void Resolve(SupportRequest request)
-    {
-        request.Status = SupportRequestStatus.Resolved;
-        request.ResolvedAt = Now;
-        request.UpdatedAt = request.ResolvedAt.Value;
-    }
+    private Task<RequestState?> StateAsync(int id, CancellationToken ct) =>
+        db.SupportRequests.AsNoTracking().Where(r => r.Id == id)
+            .Select(r => new RequestState(r.UserId, r.Status, r.UserHasUnread)).SingleOrDefaultAsync(ct);
+
+    /// <summary>
+    /// Ajoute un message et change le statut en une seule transaction. Le changement de statut est conditionnel : une
+    /// demande résolue entre la lecture et l'écriture (l'autre partie a cliqué « Marquer comme résolue ») ne reçoit ni
+    /// message ni nouveau statut, et la réponse est refusée (Resolved).
+    /// </summary>
+    private Task<SupportResult> AppendAsync(int id, SupportMessage message, SupportRequestStatus status, bool unread, CancellationToken ct) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var now = Now;
+            var updated = await db.SupportRequests.Where(r => r.Id == id && r.Status != SupportRequestStatus.Resolved)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, status).SetProperty(r => r.UpdatedAt, now)
+                    .SetProperty(r => r.UserHasUnread, unread), ct);
+            if (updated == 0) return SupportResult.Resolved;
+            message.SupportRequestId = id;
+            message.CreatedAt = now;
+            db.SupportMessages.Add(message);
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            return SupportResult.Saved;
+        });
+
+    private DateTime Now => time.GetUtcNow().UtcDateTime;
 
     /// <summary>Retours à la ligne unifiés et espaces de début et de fin retirés ; le texte reste tel quel sinon.</summary>
     private static string Normalize(string? body) => (body ?? "").Replace("\r\n", "\n").Replace('\r', '\n').Trim();
@@ -216,11 +233,11 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
             && db.UserRoles.Any(ur => ur.UserId == userId && db.Roles.Any(r => r.Id == ur.RoleId && SupportAccess.Roles.Contains(r.Name!))), ct);
 
     /// <summary>Avis en temps réel : un échec SignalR ne doit pas annuler une réponse déjà enregistrée.</summary>
-    private async Task NotifyAsync(string userId, int requestId, CancellationToken ct)
+    private async Task NotifyAsync(string userId, int requestId, string reason, CancellationToken ct)
     {
         try
         {
-            await notifier.SupportUpdatedAsync(userId, requestId, await CountUnreadAsync(userId, ct), ct);
+            await notifier.SupportUpdatedAsync(userId, requestId, await CountUnreadAsync(userId, ct), reason, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

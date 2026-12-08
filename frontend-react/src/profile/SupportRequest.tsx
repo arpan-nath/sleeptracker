@@ -53,7 +53,12 @@ export default function SupportRequest() {
       latest.current?.focus()
     }
   }, [thread])
-  useSupportUpdates(useCallback((update) => { if (update.requestId === id && update.unread > 0) setReplied(true) }, [id]))
+  // Fil ouvert : une nouvelle réponse est annoncée (sans recharger d'office) ; une résolution recharge le fil
+  useSupportUpdates(useCallback((update) => {
+    if (update.requestId !== id) return
+    if (update.reason === 'reply') setReplied(true)
+    else if (update.reason === 'resolved') { setStatus('The request is marked as resolved.'); load() }
+  }, [id, load]))
 
   const reply = async (event: FormEvent) => {
     event.preventDefault()
@@ -75,7 +80,8 @@ export default function SupportRequest() {
         setBodyError(error.fieldErrors.body?.[0] ?? null)
         setFormError(t('Your message was not sent. Check the highlighted field.'))
       } else if (error instanceof ApiError && error.status === 409) {
-        load()
+        // Résolue entre-temps : le texte tapé reste dans le champ pour pouvoir le copier dans une nouvelle demande
+        setFormError(error.message)
       } else {
         setFormError(t('The server could not be reached. Check your connection, then try again.'))
       }
