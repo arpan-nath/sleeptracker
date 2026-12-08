@@ -101,3 +101,4 @@ secret_detection:
 include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Secret-Detection.gitlab-ci.yml
+  - local: deploy/gitlab-ci-deploy.yml
