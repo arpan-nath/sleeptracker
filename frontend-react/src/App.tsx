@@ -161,11 +161,11 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
   return (
     <>
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
-      <SkyBackdrop />
+      {screen !== 'home' && <SkyBackdrop />}
       <AppHeader adminSpace={isAdminScreen(screen)} screen={screen} publicMode={publicMode} />
       {/* Annonce « Chargement… » d'un écran chargé à la demande (remplie par ScreenLoading) */}
       <p id={appStatusId} className="visually-hidden" role="status" />
-      <main id="main" className="st-glass" tabIndex={-1} ref={mainRef}>
+      <main id="main" className={screen === 'home' ? 'st-home-main' : 'st-glass'} tabIndex={-1} ref={mainRef}>
         {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
         <ScreenLoadError key={page} heading={current.heading}>
           <Suspense fallback={<ScreenLoading heading={current.heading} />}>

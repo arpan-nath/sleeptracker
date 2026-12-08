@@ -39,15 +39,14 @@ export default function Home({ publicMode }: { publicMode: boolean }) {
  if(!data) return <div className="container-xxl py-5"><h1>{t('Home')}</h1><p role="status">{t(failed ? 'The server could not be reached. Check your connection, then try again.' : 'Loading…')}</p>{failed && <button className="btn btn-st" onClick={()=>window.location.reload()}>{t('Try again')}</button>}</div>
  return (<div ref={root}>
 <div className="st-home">
+    <div className="st-home__scene" aria-hidden="true" data-st-home-scene>
+        <img className="st-home__sky" src={nuit22h} width="1920" height="1080" alt="" fetchPriority="high" data-st-sky="dusk"/>
+        <img className="st-home__sky st-home__sky--later" src={nuit03h} width="1920" height="1080" alt="" loading="eager" data-st-sky="night"/>
+        <img className="st-home__sky st-home__sky--later" src={nuit07h} width="1920" height="1080" alt="" loading="eager" data-st-sky="dawn"/>
+    </div>
 
-    
     <section className="st-night" aria-labelledby="st-night-title" data-st-night>
         <div className="st-night__stage" aria-hidden="true">
-            <img className="st-night__sky" src={nuit22h} width="1920" height="1080" alt="" fetchPriority="high" data-st-sky="dusk"/>
-            <img className="st-night__sky st-night__sky--later" src={nuit03h} width="1920" height="1080" alt="" loading="lazy" data-st-sky="night"/>
-            <img className="st-night__sky st-night__sky--later" src={nuit07h} width="1920" height="1080" alt="" loading="lazy" data-st-sky="dawn"/>
-            <span className="st-night__veil"></span>
-
             <div className="st-clock">
                 <ol className="st-clock__ticks list-unstyled">
                     {[22,23,0,1,2,3,4,5,6,7].map(h => <li key={h}>{Clock(h,0)}</li>)}

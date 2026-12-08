@@ -7,6 +7,7 @@ export function startHomeScene(root, text, animation) {
     const EASE = "out(4)";
     const clamp01 = v => Math.max(0, Math.min(1, v));
     const home = root.querySelector(".st-home");
+    const skyImages = home?.querySelectorAll("[data-st-sky]") ?? [];
 
     // Même format que la vue : « 22 h 40 » en français, format court de la langue sinon
     const timeFormat = text.lang === "fr" ? null
@@ -25,8 +26,8 @@ export function startHomeScene(root, text, animation) {
     /* ---------- 1. La nuit ---------- */
     const night = root.querySelector("[data-st-night]");
     if (night) {
-        const skyNight = night.querySelector('[data-st-sky="night"]');
-        const skyDawn = night.querySelector('[data-st-sky="dawn"]');
+        const skyNight = skyImages[1];
+        const skyDawn = skyImages[2];
         const clock = night.querySelector("[data-st-clock]");
         const clockLabel = night.querySelector("[data-st-clock-text]");
         const chapters = [...night.querySelectorAll("[data-st-chap]")];
@@ -66,8 +67,10 @@ export function startHomeScene(root, text, animation) {
         function update() {
             ticking = false;
             const t = minutesAt(window.scrollY);
-            if (skyNight) skyNight.style.opacity = clamp01((t - 70) / 80);    // 23 h 10 -> 0 h 30
-            if (skyDawn) skyDawn.style.opacity = clamp01((t - 480) / 55);     // 6 h 00 -> 6 h 55
+            const pageRange = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const pageProgress = clamp01(window.scrollY / pageRange);
+            if (skyNight) skyNight.style.opacity = clamp01((pageProgress - .28) / .28);
+            if (skyDawn) skyDawn.style.opacity = clamp01((pageProgress - .68) / .27);
             if (clock) clock.style.setProperty("--p", (t / 540).toFixed(4));
             const label = format(t);
             if (clockLabel && label !== lastLabel) { clockLabel.textContent = label; lastLabel = label; }

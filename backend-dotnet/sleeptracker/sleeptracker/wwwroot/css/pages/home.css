@@ -8,9 +8,143 @@
     /* Hauteur du header collant, mise à jour par home.js : la scène de la nuit se colle juste dessous */
     --st-header-h: 72px;
     --st-stage-h: calc(100vh - var(--st-header-h));
+    --st-muted: var(--st-night-muted);
+    --st-subtle: var(--st-night-muted);
+    --st-data: var(--st-night-data);
+    --st-chart-grid: var(--st-night-line);
+    --bs-body-bg: var(--st-night);
+    --bs-body-color: var(--st-night-text);
+    --bs-secondary-bg: var(--st-night-raised);
+    --bs-border-color: var(--st-night-line);
+    --bs-link-color: var(--st-night-accent);
+    --bs-link-hover-color: var(--st-night-text);
+    color: var(--st-night-text);
 }
 @supports (height: 100dvh) {
     .st-home { --st-stage-h: calc(100dvh - var(--st-header-h)); }
+}
+
+/* Les photos de la nuit couvrent l'accueil au complet, jusque derrière le footer.
+   Le calque sombre garde les textes lisibles sans flou ni filtre de verre. */
+body:has(.st-home__scene) {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--st-night);
+    background-image: none;
+}
+body:has(.st-home__scene) .st-header {
+    background: color-mix(in srgb, var(--st-night) 84%, transparent);
+    border-bottom: 1px solid var(--st-night-line);
+    color: var(--st-night-text);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+body:has(.st-home__scene) .st-header :is(.navbar-brand, .nav-link, .st-icon-btn) { color: var(--st-night-text); }
+body:has(.st-home__scene) .st-header .nav-link.active { color: var(--st-night-accent); }
+body:has(.st-home__scene) .st-footer {
+    background: color-mix(in srgb, var(--st-night) 86%, transparent);
+    border-top-color: var(--st-night-line);
+    color: var(--st-night-text);
+}
+body:has(.st-home__scene) .st-footer :is(.st-footer__tagline, .st-footer__title, .st-footer__bottom, .st-footer__links a) {
+    color: var(--st-night-muted);
+}
+body:has(.st-home__scene) .st-footer .st-footer__links a:hover { color: var(--st-night-accent); }
+body:has(.st-home__scene) .st-footer .st-brand { color: var(--st-night-text); }
+body:has(.st-home__scene) :is(.st-header, .st-footer) a:focus-visible { outline-color: var(--st-night-accent); }
+
+.st-home__scene {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--st-night);
+    pointer-events: none;
+}
+.st-home__sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+}
+.st-home__sky--later { opacity: 0; }
+.st-home__scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+        color-mix(in srgb, var(--st-night) 74%, transparent) 0%,
+        color-mix(in srgb, var(--st-night) 56%, transparent) 48%,
+        color-mix(in srgb, var(--st-night) 34%, transparent) 100%);
+}
+
+/* En-tête React sans flou : ses îlots ont des fonds opaques. */
+.st-header--home .st-app-header { padding-inline: var(--bs-gutter-x); }
+.st-header--home :is(.st-brand, .st-app-header__nav, .st-lang .form-select, .st-icon-btn, .st-user-toggle) {
+    background-color: var(--st-night-raised);
+    border: 1px solid var(--st-night-line);
+    box-shadow: none;
+    color: var(--st-night-text);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.st-header--home .st-brand { padding: 4px 18px 4px 4px; border-radius: 999px; }
+.st-header--home .st-brand__icon { border-radius: 50%; }
+.st-header--home .st-app-header__nav { flex-wrap: nowrap; gap: 2px; padding: 4px; border-radius: 999px; position: relative; }
+.st-header--home .st-app-header__nav .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--st-control-h);
+    padding-block: 0;
+    padding-inline: 16px !important;
+    border-radius: 999px;
+    font-size: .95rem;
+    color: var(--st-night-text);
+    position: relative;
+    transition: color .25s ease-out;
+}
+.st-header--home .st-app-header__nav .nav-link:not(.active):hover { background: var(--st-night); }
+.st-header--home .st-app-header__nav .nav-link.active { background: var(--st-brand-strong); color: var(--st-on-brand); font-weight: 600; }
+.st-header--home .st-app-header__nav[data-st-pill]::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: var(--st-pill-w);
+    transform: translateX(var(--st-pill-x));
+    border-radius: 999px;
+    background: var(--st-brand-strong);
+}
+.st-header--home .st-app-header__nav[data-st-pill="ready"]::before {
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), width .35s cubic-bezier(.22, 1, .36, 1);
+}
+.st-header--home .st-app-header__nav[data-st-pill] .nav-link.active { background: transparent; }
+.st-header--home .st-lang .form-select { border-radius: 999px; }
+.st-header--home .st-icon-btn:hover { background-color: var(--st-night); color: var(--st-night-accent); }
+.st-header--home .st-user-toggle { border-radius: 999px; padding: 3px; }
+.st-header--home .st-user-toggle.dropdown-toggle::after { display: none; }
+.st-header--home .st-app-header__nav .nav-link:focus-visible { z-index: 1; }
+
+@media (max-width: 575.98px) {
+    .st-header--home .st-header__mobile-auth {
+        background: var(--st-night-raised);
+        border-color: var(--st-night-line);
+        box-shadow: var(--st-card-shadow);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .st-home__scene::after {
+        background: linear-gradient(180deg,
+            color-mix(in srgb, var(--st-night) 66%, transparent) 0%,
+            color-mix(in srgb, var(--st-night) 54%, transparent) 58%,
+            color-mix(in srgb, var(--st-night) 72%, transparent) 100%);
+    }
 }
 
 .st-home [data-st-count],
@@ -37,7 +171,7 @@
 /* =============================== LA NUIT =============================== */
 .st-night {
     position: relative;
-    background: var(--st-night);
+    background: transparent;
     color: var(--st-night-text);
 }
 .st-night .st-sample { color: var(--st-night-muted); }
@@ -49,35 +183,6 @@
     height: var(--st-stage-h);
     overflow: hidden;
 }
-.st-night__sky {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 62%;
-}
-.st-night__sky--later { opacity: 0; }
-.st-night__veil {
-    position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(90deg, color-mix(in srgb, var(--st-night) 72%, transparent) 0%, color-mix(in srgb, var(--st-night) 45%, transparent) 42%, transparent 72%),
-        /* Bande sombre à droite : les heures de l'horloge restent lisibles sur l'horizon clair */
-        linear-gradient(270deg, color-mix(in srgb, var(--st-night) 78%, transparent) 0%, color-mix(in srgb, var(--st-night) 60%, transparent) 9rem, transparent 16rem),
-        linear-gradient(0deg, color-mix(in srgb, var(--st-night) 35%, transparent) 0%, transparent 25%);
-}
-
-/* Mobile : le texte couvre toute la largeur, voile plus uniforme */
-@media (max-width: 991.98px) {
-    .st-night__veil {
-        background: linear-gradient(180deg,
-            color-mix(in srgb, var(--st-night) 60%, transparent) 0%,
-            color-mix(in srgb, var(--st-night) 52%, transparent) 55%,
-            color-mix(in srgb, var(--st-night) 70%, transparent) 100%);
-    }
-}
-
 /* Horloge 22 h -> 7 h */
 .st-clock {
     position: absolute;
@@ -216,16 +321,14 @@
 }
 .st-chap__link:hover { color: var(--st-night-accent); }
 
-/* Les chapitres suivants sont des cartes translucides posées sur le ciel */
+/* Les chapitres suivants ont un fond sombre sans flou, pour rester lisibles sur les trois photos. */
 .st-chap:not(.st-chap--intro) {
     margin-block: 34vh;
     padding: 24px 26px;
     border-radius: 18px;
-    /* 72 % : texte secondaire >= 4,5:1 même sur l'aube */
-    background: color-mix(in srgb, var(--st-night) 72%, transparent);
+    /* 86 % : texte secondaire lisible même sur la photo de l'aube */
+    background: color-mix(in srgb, var(--st-night) 86%, transparent);
     border: 1px solid var(--st-night-line);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
     scroll-margin-top: calc(var(--st-header-h) + 34vh);
 }
 .st-chap:last-child { margin-bottom: 30vh; }
@@ -305,11 +408,15 @@
 .st-score__parts dd { margin: 2px 0 0; font-size: 1.125rem; font-weight: 500; }
 
 /* =============================== SECTIONS =============================== */
-.st-csec { padding-block: var(--st-c-section-y); }
+.st-csec {
+    padding-block: var(--st-c-section-y);
+    background: color-mix(in srgb, var(--st-night) 86%, transparent);
+    color: var(--st-night-text);
+}
 .st-csec--tight { padding-block: calc(var(--st-c-section-y) * .5); }
 .st-csec--band {
-    background: var(--bs-secondary-bg);
-    border-block: 1px solid var(--bs-border-color);
+    background: color-mix(in srgb, var(--st-night) 90%, transparent);
+    border-block: 1px solid var(--st-night-line);
 }
 .st-csec__title {
     margin: 0 0 1rem;
@@ -331,7 +438,7 @@
     max-width: 32rem;
     font-size: 1.0625rem;
     line-height: 1.65;
-    color: var(--st-muted);
+    color: var(--st-night-muted);
     text-wrap: pretty;
 }
 
@@ -363,7 +470,7 @@
     gap: 8px 12px;
     margin-top: 14px;
     font-size: .9375rem;
-    color: var(--st-muted);
+    color: var(--st-night-muted);
 }
 .st-diary__data { margin-top: 10px; font-size: .9375rem; }
 .st-diary__data summary {
@@ -371,10 +478,15 @@
     align-items: center;
     min-height: var(--st-touch);
     cursor: pointer;
-    color: var(--bs-link-color);
+    color: var(--st-night-accent);
     font-weight: 500;
 }
-.st-diary__data table { margin-top: 10px; }
+.st-diary__data table {
+    margin-top: 10px;
+    --bs-table-color: var(--st-night-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--st-night-line);
+}
 
 /* ---------- Tarifs ---------- */
 .st-plans {
@@ -406,8 +518,8 @@
     line-height: 1;
 }
 .st-plans__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.st-plans__list li { position: relative; padding-left: 1.6rem; line-height: 1.55; color: var(--st-muted); }
-.st-plans__list li strong { color: var(--bs-body-color); }
+.st-plans__list li { position: relative; padding-left: 1.6rem; line-height: 1.55; color: var(--st-night-muted); }
+.st-plans__list li strong { color: var(--st-night-text); }
 .st-plans__list li::before {
     content: "";
     position: absolute;
@@ -434,25 +546,16 @@
     text-decoration: none;
 }
 .st-more__name { font-family: var(--st-font-brand); font-weight: 500; font-size: 1.375rem; }
-.st-more__text { color: var(--st-muted); }
+.st-more__text { color: var(--st-night-muted); }
 .st-more__link:hover .st-more__name { color: var(--bs-link-color); }
 
-/* ---------- Appel final : l'aube (claire dans les deux thèmes) ---------- */
+/* ---------- Appel final : l'aube ---------- */
 .st-dawn {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
     padding-block: clamp(5rem, 12vw, 9rem);
-    background: var(--st-sky-dawn) url("../../img/home/nuit-07h.webp") 50% 62% / cover no-repeat;
-    color: var(--st-night);
+    background: color-mix(in srgb, var(--st-night) 86%, transparent);
+    color: var(--st-night-text);
     text-align: center;
-}
-.st-dawn::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: color-mix(in srgb, var(--st-sky-dawn) 45%, transparent);
 }
 .st-dawn__inner { display: grid; justify-items: center; gap: 22px; }
 .st-dawn__title {
@@ -472,17 +575,17 @@
     justify-content: center;
     gap: 12px;
 }
-/* L'aube reste claire en mode sombre : le bouton secondaire garde le texte nuit */
+/* Le bouton secondaire conserve un contraste lisible sur le fond sombre de l'aube. */
 .st-dawn .btn-st-ghost {
-    --bs-btn-color: var(--st-night);
-    --bs-btn-border-color: color-mix(in srgb, var(--st-night) 40%, transparent);
-    --bs-btn-hover-color: var(--st-night);
-    --bs-btn-hover-bg: color-mix(in srgb, var(--st-sky-dawn) 70%, transparent);
-    --bs-btn-hover-border-color: var(--st-night);
-    --bs-btn-active-color: var(--st-night);
-    --bs-btn-active-bg: color-mix(in srgb, var(--st-sky-dawn) 85%, transparent);
-    --bs-btn-active-border-color: var(--st-night);
-    background-color: color-mix(in srgb, var(--st-sky-dawn) 55%, transparent);
+    --bs-btn-color: var(--st-night-text);
+    --bs-btn-border-color: var(--st-night-line);
+    --bs-btn-hover-color: var(--st-night-text);
+    --bs-btn-hover-bg: var(--st-night-raised);
+    --bs-btn-hover-border-color: var(--st-night-muted);
+    --bs-btn-active-color: var(--st-night-text);
+    --bs-btn-active-bg: var(--st-night-raised);
+    --bs-btn-active-border-color: var(--st-night-muted);
+    background-color: var(--st-night-raised);
 }
 .st-dawn .btn-st-ghost:hover { background-color: var(--bs-btn-hover-bg); }
 
@@ -492,10 +595,13 @@
     line-height: 1.6;
     text-align: center;
     text-wrap: pretty;
-    color: var(--st-subtle);
+    padding: .75rem 1rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--st-night) 86%, transparent);
+    color: var(--st-night-muted);
 }
 
-/* Focus clavier : couleur de marque, accent clair sur la nuit, nuit sur l'aube */
+/* Focus clavier : couleur de marque, accent clair sur les fonds sombres. */
 .st-home a:not(.btn):focus-visible,
 .st-home summary:focus-visible {
     outline: 2px solid var(--bs-link-color);
@@ -503,7 +609,6 @@
     border-radius: 6px;
 }
 .st-night a:not(.btn):focus-visible { outline-color: var(--st-night-accent); }
-/* Boutons : même contour que components.css, recoloré pour rester au-dessus de 3:1 (#72) :
-   accent sur la nuit (6,7:1), nuit sur l'aube (15,7:1 sur --st-sky-dawn) */
+/* Boutons : même contour que components.css, recoloré pour rester contrasté sur les fonds sombres. */
 .st-night .btn:focus-visible { outline-color: var(--st-night-accent); }
-.st-dawn .btn:focus-visible { outline-color: var(--st-night); }
+.st-dawn .btn:focus-visible { outline-color: var(--st-night-accent); }
