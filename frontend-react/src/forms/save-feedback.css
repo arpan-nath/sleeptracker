@@ -1,7 +1,7 @@
-/* Retour local à l’action, sans bandeau ni déplacement des colonnes. */
+/* Retour local à l’action : replié sans message, compact dès qu’une confirmation s’affiche. */
 .st-save-feedback {
-  min-block-size: 3em;
-  margin: 0.75rem 0 0;
+  min-block-size: 1.5em;
+  margin: 0.625rem 0 0;
   color: var(--bs-success-text-emphasis);
   font-size: 0.875rem;
   line-height: 1.5;
@@ -9,10 +9,20 @@
   overflow-wrap: anywhere;
 }
 
+.st-save-feedback:empty {
+  min-block-size: 0;
+  margin: 0;
+}
+
 .st-save-feedback--deletion {
   color: var(--bs-danger-text-emphasis);
-  margin-block: 0 0.75rem;
+  margin-block: 0 0.625rem;
 }
+
+.st-save-feedback--deletion:empty {
+  margin-block: 0;
+}
+
 .st-save-feedback--error {
   color: var(--bs-danger-text-emphasis);
 }
