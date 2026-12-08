@@ -22,6 +22,14 @@ public sealed class SupportServiceTests : IDisposable
             Calls.Add((userId, requestId, unread, reason));
             return Task.CompletedTask;
         }
+
+        public List<(IReadOnlyList<string> StaffIds, int RequestId, int Open, string Reason)> StaffCalls { get; } = [];
+        public Task SupportQueueUpdatedAsync(IReadOnlyList<string> staffIds, int requestId, int open, string reason,
+            CancellationToken cancellationToken = default)
+        {
+            StaffCalls.Add((staffIds, requestId, open, reason));
+            return Task.CompletedTask;
+        }
     }
 
     private readonly SqliteConnection connection = new("DataSource=:memory:");
@@ -182,6 +190,45 @@ public sealed class SupportServiceTests : IDisposable
         Assert.Equal(SupportResult.Resolved, (await service.ReplyAsUserAsync("User", id, "encore")).Status);
         Assert.Equal(SupportResult.Resolved, (await service.ReplyAsStaffAsync("SuperAdmin", id, "encore")).Status);
         Assert.Equal(3, await db.SupportMessages.CountAsync());
+    }
+
+    [Fact]
+    public async Task Le_support_est_averti_en_direct_sauf_l_auteur_et_les_comptes_suspendus()
+    {
+        static string[] Sorted(IReadOnlyList<string> ids) => [.. ids.Order()];
+        var both = new[] { "AdminUtilisateur", "SuperAdmin" };
+
+        var id = await Open();
+        var created = Assert.Single(notifier.StaffCalls);
+        Assert.Equal((id, 1, "created"), (created.RequestId, created.Open, created.Reason));
+        Assert.Equal(both, Sorted(created.StaffIds));
+        Assert.Equal(1, await service.CountOpenAsync());
+
+        // Le membre qui répond n'est pas averti de sa propre réponse ; la demande quitte la file des ouvertes
+        await service.ReplyAsStaffAsync("AdminUtilisateur", id, "Réessayez.");
+        var answered = notifier.StaffCalls[^1];
+        Assert.Equal((id, 0, "answered"), (answered.RequestId, answered.Open, answered.Reason));
+        Assert.Equal(["SuperAdmin"], Sorted(answered.StaffIds));
+
+        await service.ReplyAsUserAsync("User", id, "Toujours bloqué.");
+        var replied = notifier.StaffCalls[^1];
+        Assert.Equal((id, 1, "reply"), (replied.RequestId, replied.Open, replied.Reason));
+        Assert.Equal(both, Sorted(replied.StaffIds));
+
+        // Rôles et statut relus en base : un membre suspendu ne reçoit plus rien
+        var suspended = await db.Users.SingleAsync(u => u.Id == "SuperAdmin");
+        suspended.Status = AccountStatus.Suspended;
+        await db.SaveChangesAsync();
+        await service.ResolveAsUserAsync("User", id);
+        var resolved = notifier.StaffCalls[^1];
+        Assert.Equal((id, 0, "resolved"), (resolved.RequestId, resolved.Open, resolved.Reason));
+        Assert.Equal(["AdminUtilisateur"], Sorted(resolved.StaffIds));
+
+        // Rien n'a changé : aucun avis
+        var calls = notifier.StaffCalls.Count;
+        await service.ResolveAsUserAsync("User", id);
+        Assert.Equal(SupportResult.Resolved, (await service.ReplyAsUserAsync("User", id, "encore")).Status);
+        Assert.Equal(calls, notifier.StaffCalls.Count);
     }
 
     [Fact]

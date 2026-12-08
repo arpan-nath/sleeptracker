@@ -29,11 +29,17 @@
     </header>
     <section class="st-admin__card" aria-labelledby="st-support-list-title">
         <h2 class="visually-hidden" id="st-support-list-title">@Localizer[SupportText.Status(Model.Status, true)]</h2>
+        @* Nouvelle demande ou réponse pendant la lecture : annonce et lien, la liste n'est jamais rechargée d'office *@
+        <div role="status" data-st-support-queue-notice data-href="@(Context.Request.Path + Context.Request.QueryString)"
+             data-text="@Localizer["There is new activity in the requests."]" data-link="@Localizer["Refresh"]"></div>
         <nav class="st-support__tabs" aria-label="@Localizer["Request status"]">
             @foreach (var tab in tabs)
             {
                 <a class="st-support__tab" href="@StatusUrl(tab.Status)" aria-current="@(tab.Status == Model.Status ? "page" : null)">
-                    @Localizer[SupportText.Status(tab.Status, true)] <span class="st-support__tab-count">@tab.Count</span>
+                    @Localizer[SupportText.Status(tab.Status, true)]
+                    @* Razor écrit toujours un attribut data-* : le compteur en direct n'est posé que sur « Ouvertes » *@
+                    @if (tab.Status == SupportRequestStatus.Open) { <span class="st-support__tab-count" data-st-support-open-count>@tab.Count</span> }
+                    else { <span class="st-support__tab-count">@tab.Count</span> }
                 </a>
             }
         </nav>

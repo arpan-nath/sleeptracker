@@ -1749,6 +1749,18 @@
   <data name="Support" xml:space="preserve">
     <value>Support</value>
   </data>
+  <data name="requests awaiting a reply" xml:space="preserve">
+    <value>requests awaiting a reply</value>
+  </data>
+  <data name="The user has replied." xml:space="preserve">
+    <value>The user has replied.</value>
+  </data>
+  <data name="Another support member has replied." xml:space="preserve">
+    <value>Another support member has replied.</value>
+  </data>
+  <data name="There is new activity in the requests." xml:space="preserve">
+    <value>There is new activity in the requests.</value>
+  </data>
   <data name="unread replies" xml:space="preserve">
     <value>unread replies</value>
   </data>

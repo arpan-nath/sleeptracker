@@ -24,6 +24,10 @@ public sealed class AdminSupportApiController(ISupportService support, IStringLo
         return Ok(await support.GetQueueAsync(status, page, ct));
     }
 
+    /// <summary>Demandes qui attendent une réponse du support : compteur du menu d'administration.</summary>
+    [HttpGet("open")]
+    public async Task<IActionResult> Open(CancellationToken ct) => Ok(new { Open = await support.CountOpenAsync(ct) });
+
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Details(int id, CancellationToken ct)
     {

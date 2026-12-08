@@ -92,8 +92,12 @@ public sealed class SupportHttpTests(ApiFactory factory) : IClassFixture<ApiFact
         using var api = factory.ClientFor(actor.Id);
         Assert.Equal(HttpStatusCode.Forbidden, (await api.GetAsync("/api/admin/support")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsJsonAsync("/api/admin/support/1/messages", new { body = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.GetAsync("/api/admin/support/open")).StatusCode);
+        // Avis en direct du support : réservés aux deux rôles, par jeton comme par cookie
+        Assert.Equal(HttpStatusCode.Forbidden, (await api.PostAsync("/hubs/support/negotiate?negotiateVersion=1", null)).StatusCode);
         using var browser = await TestAccounts.LoginAsync(factory, actor);
         Assert.Equal(HttpStatusCode.Redirect, (await browser.GetAsync("/Admin/Support")).StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, (await browser.PostAsync("/hubs/support/negotiate?negotiateVersion=1", null)).StatusCode);
     }
 
     [Theory]
@@ -106,6 +110,14 @@ public sealed class SupportHttpTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/Admin/Support")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/Admin/Support?status=Resolved")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync("/Admin/Support/999999")).StatusCode);
+        // Compteur du menu d'administration et avis en direct, sans espace usager (cookie Razor et jeton React)
+        Assert.Contains("data-st-support-queue-badge", await browser.GetStringAsync("/Admin/Support"));
+        Assert.Equal(HttpStatusCode.OK, (await browser.PostAsync("/hubs/support/negotiate?negotiateVersion=1", null)).StatusCode);
+        using var api = factory.ClientFor(actor.Id);
+        Assert.Equal(HttpStatusCode.OK, (await api.PostAsync("/hubs/support/negotiate?negotiateVersion=1", null)).StatusCode);
+        var open = await api.GetAsync("/api/admin/support/open");
+        Assert.Equal(HttpStatusCode.OK, open.StatusCode);
+        Assert.True((await Json(open)).GetProperty("open").GetInt32() >= 0);
     }
 
     [Fact]

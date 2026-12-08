@@ -37,6 +37,9 @@ public static class ApiAuth
     /// <summary>Hub des scores : cookie des pages Razor, ou jeton utilisateur du client React.</summary>
     public const string HubPolicy = "ScoreHub";
 
+    /// <summary>Hub du support (#109) : cookie de l'administration Razor ou jeton du client React, rôles du support.</summary>
+    public const string SupportHubPolicy = "SupportHub";
+
     public const string ApiScope = "sleeptrack.api";
     public const string McpScope = "sleeptrack.mcp";
     public const string ApiResourceName = "sleeptrack";

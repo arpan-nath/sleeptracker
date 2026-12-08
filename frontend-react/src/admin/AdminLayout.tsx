@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, type AdminScreen } from '../router'
 import { useAccountAccess, type AdminSections } from '../shell/accountAccess'
+import { useSupportOpen } from '../shell/supportQueue'
 import { usePageStyles } from '../usePageStyles'
 import AdminAiReport from './AdminAiReport'
 
@@ -42,6 +43,8 @@ export default function AdminLayout({ screen, children }: { screen: AdminScreen;
   const access = useAccountAccess()
   const nav = useRef<HTMLElement>(null)
   const visible = sections.filter((s) => s.key === 'overview' || (access?.administration && s.visible(access.administration)))
+  // Assistance (#109) : demandes qui attendent le support, en direct
+  const supportOpen = useSupportOpen(!!access?.administration?.support)
 
   // Pastille active qui glisse entre les sections (verticalement sur ordinateur, horizontalement sur téléphone)
   // et garde l'onglet courant visible dans la barre défilante mobile sans toucher au focus.
@@ -93,6 +96,9 @@ export default function AdminLayout({ screen, children }: { screen: AdminScreen;
                 <a key={section.key} className="st-admin__link" href={section.href} aria-current={current ? 'page' : undefined}
                    onClick={section.screens ? (e) => followLink(e, section.href) : undefined}>
                   {section.icon}<span>{t(section.label)}</span>
+                  {section.key === 'support' && supportOpen > 0 && (
+                    <span className="st-count">{supportOpen}<span className="visually-hidden"> {t('requests awaiting a reply')}</span></span>
+                  )}
                 </a>
               )
             })}

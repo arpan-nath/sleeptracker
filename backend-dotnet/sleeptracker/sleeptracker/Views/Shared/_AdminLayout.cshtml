@@ -1,7 +1,11 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<sleeptracker.SharedResource> Localizer
+@inject sleeptracker.Services.Support.ISupportService Support
 @{
     Layout = "_Layout";
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    // Assistance (#109) : demandes qui attendent le support, mises à jour en direct par support-staff-live.js
+    var supportStaff = sleeptracker.Services.Support.SupportAccess.IsAllowed(User);
+    var supportOpen = supportStaff ? await Support.CountOpenAsync(Context.RequestAborted) : 0;
     // Icônes de la navigation : SVG inline 20 px, trait currentColor, décoratives (#74)
     var icons = new Dictionary<string, string>
     {
@@ -44,7 +48,7 @@
                 }
                 @if (sleeptracker.Services.Support.SupportAccess.IsAllowed(User))
                 {
-                    <a class="st-admin__link" asp-controller="AdminSupport" asp-action="Index" aria-current="@(controller == "AdminSupport" ? "page" : null)">@Icon("AdminSupport")<span>@Localizer["Support"]</span></a>
+                    <a class="st-admin__link" asp-controller="AdminSupport" asp-action="Index" aria-current="@(controller == "AdminSupport" ? "page" : null)">@Icon("AdminSupport")<span>@Localizer["Support"]</span><span class="st-count" data-st-support-queue-badge hidden="@(supportOpen == 0)"><span data-st-support-queue-count>@supportOpen</span><span class="visually-hidden"> @Localizer["requests awaiting a reply"]</span></span></a>
                 }
                 @if (sleeptracker.Services.AdminAuditAccess.IsAllowed(User))
                 {
@@ -149,6 +153,10 @@
     }))</script>
     <script src="~/js/admin-summary.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-filters.js" asp-append-version="true" defer></script>
+    @if (supportStaff)
+    {
+        <script src="~/js/support-staff-live.js" asp-append-version="true" defer></script>
+    }
     <script>
         // Barre d'onglets défilante (téléphone) : garder l'onglet courant visible, sans toucher au focus ni au défilement vertical
         (function () {

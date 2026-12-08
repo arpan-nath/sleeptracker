@@ -9,6 +9,7 @@ import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { chipClass, reportRange, statusKey, topicKey, useSupportStyles, utcDateTime } from '../profile/supportCommon'
 import { adminSupportRequestIdOf, appRoutes, followLink, useLocation } from '../router'
+import { refreshSupportOpen, useSupportQueueUpdates } from '../shell/supportQueue'
 import { DelayedLoading } from './adminLoading'
 
 /** Retour vers la liste : seulement une adresse de la file du support (pas de destination arbitraire). */
@@ -32,6 +33,7 @@ export default function AdminSupportRequest() {
   const [busy, setBusy] = useState(false)
   const latest = useRef<HTMLLIElement>(null)
   const focusLatest = useRef(false)
+  const [replied, setReplied] = useState<'reply' | 'answered' | null>(null)
 
   const [reload, setReload] = useState(0)
   const load = useCallback(() => setReload((n) => n + 1), [])
@@ -49,6 +51,13 @@ export default function AdminSupportRequest() {
       })
     return () => { active = false }
   }, [id, reload])
+  // Fil ouvert : une réponse de l'utilisateur ou d'un autre membre est annoncée (sans recharger d'office, la réponse en
+  // cours de saisie reste) ; une résolution recharge le fil
+  useSupportQueueUpdates(useCallback((update) => {
+    if (update.requestId !== id) return
+    if (update.reason === 'reply' || update.reason === 'answered') setReplied(update.reason)
+    else if (update.reason === 'resolved') { setReplied(null); setStatus('The request is marked as resolved.'); load() }
+  }, [id, load]))
   useEffect(() => {
     if (data && focusLatest.current) {
       focusLatest.current = false
@@ -69,8 +78,10 @@ export default function AdminSupportRequest() {
       await replyToSupportRequest(id, body)
       setBody('')
       setStatus('Your reply has been sent. The user is notified in SleepTrack.')
+      setReplied(null)
       focusLatest.current = true
       load()
+      refreshSupportOpen()
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {
         setBodyError(error.fieldErrors.body?.[0] ?? null)
@@ -90,7 +101,9 @@ export default function AdminSupportRequest() {
     try {
       await resolveSupportRequest(id)
       setStatus('The request is marked as resolved.')
+      setReplied(null)
       load()
+      refreshSupportOpen()
     } catch {
       setFormError(t('The server could not be reached. Check your connection, then try again.'))
     } finally { setBusy(false) }
@@ -130,7 +143,15 @@ export default function AdminSupportRequest() {
             )}
           </header>
 
-          <div role="status">{status && <p className="st-status">{t(status)}</p>}</div>
+          <div role="status">
+            {status && <p className="st-status">{t(status)}</p>}
+            {replied && (
+              <p className="st-status">
+                {t(replied === 'reply' ? 'The user has replied.' : 'Another support member has replied.')}{' '}
+                <button type="button" className="btn btn-link p-0 align-baseline" onClick={() => { setReplied(null); focusLatest.current = true; load() }}>{t('Show the reply')}</button>
+              </p>
+            )}
+          </div>
 
           <ol className="st-thread" aria-label={t('Messages')}>
             {thread.messages.map((message, index) => {

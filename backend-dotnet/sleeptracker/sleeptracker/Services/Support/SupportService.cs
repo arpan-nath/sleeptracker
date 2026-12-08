@@ -1,7 +1,8 @@
 // Services/Support/SupportService.cs — demandes d'assistance (#109).
 // Statuts : l'utilisateur ouvre ou répond → Open ; le support répond → AwaitingUser ; l'un ou l'autre résout → Resolved
 // (fil en lecture seule : une nouvelle demande remplace la réouverture). Aucun courriel : l'utilisateur est averti dans
-// l'application (compteur de réponses non lues, message SignalR).
+// l'application (compteur de réponses non lues, message SignalR) ; le support aussi (compteur des demandes ouvertes,
+// message SignalR sur /hubs/support).
 using Microsoft.EntityFrameworkCore;
 using sleeptracker.Data;
 using sleeptracker.DTOs.Common;
@@ -62,6 +63,7 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
         };
         db.SupportRequests.Add(request);
         await db.SaveChangesAsync(ct);
+        await NotifyStaffAsync(request.Id, "created", userId, ct);
         return (SupportResult.Saved, request.Id);
     }
 
@@ -84,8 +86,10 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
         if (BodyError(text) is { } error) return new(SupportResult.InvalidInput, [error]);
 
         var result = await AppendAsync(id, new SupportMessage { Body = text }, SupportRequestStatus.Open, unread: false, ct);
+        if (result != SupportResult.Saved) return result;
         // Répondre vaut lecture : le compteur des autres onglets suit
-        if (result == SupportResult.Saved && request.UserHasUnread) await NotifyAsync(userId, id, "read", ct);
+        if (request.UserHasUnread) await NotifyAsync(userId, id, "read", ct);
+        await NotifyStaffAsync(id, "reply", userId, ct);
         return result;
     }
 
@@ -97,9 +101,16 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
         var resolved = await db.SupportRequests.Where(r => r.Id == id && r.Status != SupportRequestStatus.Resolved)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, SupportRequestStatus.Resolved).SetProperty(r => r.ResolvedAt, now)
                 .SetProperty(r => r.UpdatedAt, now).SetProperty(r => r.UserHasUnread, false), ct);
-        if (resolved > 0 && request.UserHasUnread) await NotifyAsync(userId, id, "read", ct);
+        if (resolved > 0)
+        {
+            if (request.UserHasUnread) await NotifyAsync(userId, id, "read", ct);
+            await NotifyStaffAsync(id, "resolved", userId, ct);
+        }
         return SupportResult.Saved;
     }
+
+    public Task<int> CountOpenAsync(CancellationToken ct = default) =>
+        db.SupportRequests.CountAsync(r => r.Status == SupportRequestStatus.Open, ct);
 
     public async Task<SupportQueueDto> GetQueueAsync(SupportRequestStatus status, int page, CancellationToken ct = default)
     {
@@ -137,7 +148,10 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
 
         var result = await AppendAsync(id, new SupportMessage { Body = text, FromSupport = true, StaffUserId = staffId },
             SupportRequestStatus.AwaitingUser, unread: true, ct);
-        if (result == SupportResult.Saved) await NotifyAsync(request.UserId, id, "reply", ct);
+        if (result != SupportResult.Saved) return result;
+        await NotifyAsync(request.UserId, id, "reply", ct);
+        // Les autres membres du support : la demande quitte la file des ouvertes
+        await NotifyStaffAsync(id, "answered", staffId, ct);
         return result;
     }
 
@@ -151,7 +165,11 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
         var resolved = await db.SupportRequests.Where(r => r.Id == id && r.Status != SupportRequestStatus.Resolved)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, SupportRequestStatus.Resolved).SetProperty(r => r.ResolvedAt, now)
                 .SetProperty(r => r.UpdatedAt, now), ct);
-        if (resolved > 0) await NotifyAsync(request.UserId, id, "resolved", ct);
+        if (resolved > 0)
+        {
+            await NotifyAsync(request.UserId, id, "resolved", ct);
+            await NotifyStaffAsync(id, "resolved", staffId, ct);
+        }
         return SupportResult.Saved;
     }
 
@@ -229,8 +247,12 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
     }
 
     private Task<bool> IsStaffAsync(string userId, CancellationToken ct) =>
-        db.Users.AnyAsync(u => u.Id == userId && u.Status == AccountStatus.Active
-            && db.UserRoles.Any(ur => ur.UserId == userId && db.Roles.Any(r => r.Id == ur.RoleId && SupportAccess.Roles.Contains(r.Name!))), ct);
+        Staff().AnyAsync(u => u.Id == userId, ct);
+
+    /// <summary>Membres actifs du support, rôles lus en base.</summary>
+    private IQueryable<AppUser> Staff() =>
+        db.Users.Where(u => u.Status == AccountStatus.Active
+            && db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && SupportAccess.Roles.Contains(r.Name!))));
 
     /// <summary>Avis en temps réel : un échec SignalR ne doit pas annuler une réponse déjà enregistrée.</summary>
     private async Task NotifyAsync(string userId, int requestId, string reason, CancellationToken ct)
@@ -242,6 +264,23 @@ public sealed class SupportService(ApplicationDbContext db, ISupportNotifier not
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Avis d'assistance non envoyé pour la demande {RequestId}", requestId);
+        }
+    }
+
+    /// <summary>
+    /// Avis au support : la demande a changé et le nombre de demandes ouvertes a pu changer. L'auteur du changement
+    /// n'est pas averti de sa propre action (son écran est déjà à jour).
+    /// </summary>
+    private async Task NotifyStaffAsync(int requestId, string reason, string actorId, CancellationToken ct)
+    {
+        try
+        {
+            var staffIds = await Staff().Where(u => u.Id != actorId).Select(u => u.Id).ToListAsync(ct);
+            await notifier.SupportQueueUpdatedAsync(staffIds, requestId, await CountOpenAsync(ct), reason, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Avis au support non envoyé pour la demande {RequestId}", requestId);
         }
     }
 }

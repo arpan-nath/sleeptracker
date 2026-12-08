@@ -256,6 +256,13 @@ builder.Services.AddAuthorization(o =>
         .RequireAuthenticatedUser()
         .RequireAssertion(ctx => ctx.User.HasClaim("scope", ApiAuth.ApiScope)
                                  || ctx.User.Identities.Any(i => i.AuthenticationType == IdentityConstants.ApplicationScheme)));
+    o.AddPolicy(ApiAuth.SupportHubPolicy, p => p
+        .AddRequirements(new ActiveAccountRequirement())
+        .AddRequirements(new AdminRoleRequirement(SupportAccess.Roles))
+        .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireAssertion(ctx => ctx.User.HasClaim("scope", ApiAuth.ApiScope)
+                                 || ctx.User.Identities.Any(i => i.AuthenticationType == IdentityConstants.ApplicationScheme)));
 });
 // Utilisateur SignalR : NameIdentifier (cookie) ou « sub » (jeton)
 builder.Services.AddSingleton<IUserIdProvider, UserIdProvider>();
@@ -438,6 +445,7 @@ app.MapControllerRoute(
 app.MapRazorPages()
     .WithStaticAssets();
 app.MapHub<ScoreHub>(ScoreHub.Path);
+app.MapHub<SupportHub>(SupportHub.Path);
 if (reactClientRoot is not null) app.MapReactClientFallback(reactClientRoot);
 app.MapHealthChecks("/health").AllowAnonymous();
 // Document OpenAPI (/openapi/v1.json) et Swagger UI (/swagger) : développement et tests d'intégration seulement

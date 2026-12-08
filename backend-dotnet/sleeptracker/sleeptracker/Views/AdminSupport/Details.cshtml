@@ -47,6 +47,10 @@
         </header>
 
         @if (status is not null) { <p class="st-status" role="status">@status</p> }
+        <div role="status" data-st-support-staff-thread="@Model.Id" data-href="@(Context.Request.Path + Context.Request.QueryString)#st-latest"
+             data-reply-text="@Localizer["The user has replied."]" data-reply-link="@Localizer["Show the reply"]"
+             data-answered-text="@Localizer["Another support member has replied."]" data-answered-link="@Localizer["Show the reply"]"
+             data-resolved-text="@Localizer["The request is marked as resolved."]" data-resolved-link="@Localizer["Refresh"]"></div>
 
         <ol class="st-thread" aria-label="@Localizer["Messages"]">
             @for (var i = 0; i < Model.Messages.Count; i++)

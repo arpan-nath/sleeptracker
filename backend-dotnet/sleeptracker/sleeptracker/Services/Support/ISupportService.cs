@@ -29,6 +29,9 @@ public interface ISupportService
     Task<SaveResult<SupportResult>> ReplyAsUserAsync(string userId, int id, string? body, CancellationToken ct = default);
     Task<SupportResult> ResolveAsUserAsync(string userId, int id, CancellationToken ct = default);
 
+    /// <summary>Nombre de demandes qui attendent une réponse du support (statut Open).</summary>
+    Task<int> CountOpenAsync(CancellationToken ct = default);
+
     /// <summary>File du support pour un statut. Ouvertes : la plus ancienne sans réponse d'abord.</summary>
     Task<SupportQueueDto> GetQueueAsync(SupportRequestStatus status, int page, CancellationToken ct = default);
 

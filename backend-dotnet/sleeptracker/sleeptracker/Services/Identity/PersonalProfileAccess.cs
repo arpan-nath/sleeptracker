@@ -31,6 +31,7 @@ public sealed class ApiPersonalProfileMiddleware(RequestDelegate next)
             && !path.Equals(new PathString("/api/account/profile"), StringComparison.OrdinalIgnoreCase)
             // L'administration ne demande pas le profil personnel, comme /Admin (AdminSpaceMiddleware)
             && !path.StartsWithSegments("/api/admin", StringComparison.OrdinalIgnoreCase)
+            && !path.StartsWithSegments(sleeptracker.Hubs.SupportHub.Path, StringComparison.OrdinalIgnoreCase)
             && await PersonalProfileAccess.IsIncompleteAsync(context, db))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;

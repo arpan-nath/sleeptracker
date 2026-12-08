@@ -1,12 +1,13 @@
 // src/admin/AdminSupport.tsx — file du support (issue #109), comme Views/AdminSupport/Index.cshtml : onglets par statut
 // avec leur nombre, demandes ouvertes les plus anciennes d'abord.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { getSupportQueue, supportStatuses, type SupportQueue, type SupportStatus } from '../api/support'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { statusKey, topicKey, useSupportStyles, utcDateTime } from '../profile/supportCommon'
 import { appRoutes, followLink, useLocation } from '../router'
+import { refreshSupportOpen, useSupportQueueUpdates } from '../shell/supportQueue'
 import { DelayedLoading } from './adminLoading'
 
 const emptyText: Record<SupportStatus, MessageKey> = {
@@ -35,6 +36,11 @@ export default function AdminSupport() {
     return () => { active = false }
   }, [status, page, reload])
   const retry = () => { setFailed(false); setReload((n) => n + 1) }
+  // Nouvelle demande ou réponse pendant la lecture : annonce et bouton, la liste n'est jamais rechargée d'office
+  // (le focus clavier resterait sur une ligne qui disparaît)
+  const [changed, setChanged] = useState(false)
+  useSupportQueueUpdates(useCallback(() => setChanged(true), []))
+  const refresh = () => { setChanged(false); refreshSupportOpen(); setReload((n) => n + 1) }
 
   const listUrl = (s: SupportStatus, n = 1) => `${appRoutes.adminSupport(s)}${n > 1 ? `&page=${n}` : ''}`
   const returnTo = listUrl(status, page)
@@ -50,6 +56,14 @@ export default function AdminSupport() {
       </header>
       <section className="st-admin__card" aria-labelledby="st-support-list-title">
         <h2 className="visually-hidden" id="st-support-list-title">{t(statusKey(status, true))}</h2>
+        <div role="status">
+          {changed && (
+            <p className="st-status">
+              {t('There is new activity in the requests.')}{' '}
+              <button type="button" className="btn btn-link p-0 align-baseline" onClick={refresh}>{t('Refresh')}</button>
+            </p>
+          )}
+        </div>
         <nav className="st-support__tabs" aria-label={t('Request status')}>
           {supportStatuses.map((s) => (
             <a key={s} className="st-support__tab" href={listUrl(s)} aria-current={s === status ? 'page' : undefined} onClick={(e) => followLink(e, listUrl(s))}>

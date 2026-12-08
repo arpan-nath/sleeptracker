@@ -3420,6 +3420,10 @@ const support = {
     "This request was not found.": "Cette demande est introuvable.",
     "This request is resolved. Open a new request if you still need help.": "Cette demande est résolue. Ouvrez une nouvelle demande si vous avez encore besoin d’aide.",
     "This request is already resolved.": "Cette demande est déjà résolue.",
+    "requests awaiting a reply": "demandes en attente de réponse",
+    "The user has replied.": "L’utilisateur a répondu.",
+    "Another support member has replied.": "Un autre membre du support a répondu.",
+    "There is new activity in the requests.": "Il y a du nouveau dans les demandes.",
   },
   en: {
     "Access denied": "Access denied",
@@ -3496,6 +3500,10 @@ const support = {
     "This request was not found.": "This request was not found.",
     "This request is resolved. Open a new request if you still need help.": "This request is resolved. Open a new request if you still need help.",
     "This request is already resolved.": "This request is already resolved.",
+    "requests awaiting a reply": "requests awaiting a reply",
+    "The user has replied.": "The user has replied.",
+    "Another support member has replied.": "Another support member has replied.",
+    "There is new activity in the requests.": "There is new activity in the requests.",
   },
   es: {
     "Access denied": "Acceso denegado",
@@ -3572,6 +3580,10 @@ const support = {
     "This request was not found.": "No se encontró esta solicitud.",
     "This request is resolved. Open a new request if you still need help.": "Esta solicitud está resuelta. Abra una nueva solicitud si aún necesita ayuda.",
     "This request is already resolved.": "Esta solicitud ya está resuelta.",
+    "requests awaiting a reply": "solicitudes pendientes de respuesta",
+    "The user has replied.": "El usuario ha respondido.",
+    "Another support member has replied.": "Otro miembro de asistencia ha respondido.",
+    "There is new activity in the requests.": "Hay novedades en las solicitudes.",
   },
 } as const
 

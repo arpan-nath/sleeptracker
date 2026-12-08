@@ -64,6 +64,7 @@ export const resolveMySupportRequest = (id: number) => apiFetch<void>(`${mine}/$
 
 export const getSupportQueue = (status: SupportStatus, page = 1) =>
   apiFetch<SupportQueue>(`${admin}?status=${status}&page=${page}`)
+export const getSupportOpenCount = () => apiFetch<{ open: number }>(`${admin}/open`)
 export const getSupportRequest = (id: number) => apiFetch<{ thread: SupportThread; self: boolean }>(`${admin}/${id}`)
 export const replyToSupportRequest = (id: number, body: string) => apiFetch<void>(`${admin}/${id}/messages`, json({ body }))
 export const resolveSupportRequest = (id: number) => apiFetch<void>(`${admin}/${id}/resolve`, { method: 'POST' })
