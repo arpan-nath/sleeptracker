@@ -2,7 +2,7 @@
 // logo, liens de navigation, langue, thème, menu du compte.
 // En-tête en verre dans tous les espaces React : logo, navigation en pilule et actions au-dessus du fond photo.
 // La navigation défile sous le logo aux largeurs réduites (glass/glass.css), y compris dans l'espace admin.
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
 import { appRoutes, followLink, type Screen } from '../router'
@@ -10,18 +10,33 @@ import { currentTheme, setTheme, type Theme } from '../theme'
 import { adminNavItems, navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
 
-export default function AppHeader({ screen, publicMode = false, adminSpace = false }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean }) {
+const languageNames: Record<Language, string> = {
+  fr: 'Français',
+  en: 'English',
+  es: 'Español',
+}
+
+export default function AppHeader({ screen, publicMode = false, adminSpace = false, glass = true }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean; glass?: boolean }) {
   const { t, lang } = useI18n()
   const links = adminSpace ? adminNavItems
     : publicMode ? publicNavItems.filter(item => item.key === 'articles' || item.key === 'equipment') : navItems
+  const compact = links.length <= 3
   // Logo : accueil de l'espace courant, comme _Header.cshtml
   const home = adminSpace ? appRoutes.admin : appRoutes.home
   const [theme, setThemeState] = useState<Theme>(currentTheme)
+  const [scrolled, setScrolled] = useState(false)
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     setTheme(next)
     setThemeState(next)
   }
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Pastille du lien actif : elle glisse entre les liens et se recalcule si l'écran, la langue ou leur largeur change.
   const navRef = useRef<HTMLUListElement>(null)
@@ -57,8 +72,15 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
     }
   }, [screen, lang, links.length])
 
+  const headerClass = [
+    'st-header sticky-top',
+    glass ? 'st-header--glass' : 'st-header--solid',
+    compact ? 'st-header--compact' : '',
+    scrolled ? 'is-scrolled' : '',
+  ].filter(Boolean).join(' ')
+
   return (
-    <header className="st-header sticky-top st-header--glass">
+    <header className={headerClass}>
       <nav className="navbar navbar-expand" aria-label={t('Main navigation')}>
         <div className="container-xxl st-app-header">
           <a className="navbar-brand st-brand" href={home} onClick={(event) => followLink(event, home)}>
@@ -73,8 +95,8 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
 
           {/* Actions : à droite sur ordinateur, à côté du logo sur téléphone */}
           <div className="st-header__actions d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
-            <div className="d-flex align-items-center gap-1 gap-sm-2">
-              <Preferences selectId="st-lang-select" theme={theme} onToggleTheme={toggleTheme} />
+            <div className="st-prefs">
+              <Preferences theme={theme} onToggleTheme={toggleTheme} />
             </div>
             {publicMode ? (
               <>
@@ -115,17 +137,96 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
   )
 }
 
-/** Langue et thème : visibles dans l'en-tête en verre à toutes les largeurs. */
-function Preferences({ selectId, theme, onToggleTheme }: { selectId: string; theme: Theme; onToggleTheme: () => void }) {
+/** Langue (menu déroulant thématisé) et thème : regroupés dans une capsule compacte. */
+function Preferences({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
   const { t, lang, setLang } = useI18n()
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const menuId = useId()
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (event: Event) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+    }
+  }, [open])
+
+  const items = () => [...(root.current?.querySelectorAll<HTMLElement>('.dropdown-item') ?? [])]
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      setOpen(false)
+      toggle.current?.focus()
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      if (!open) {
+        setOpen(true)
+        requestAnimationFrame(() => (step > 0 ? items()[0] : items().at(-1))?.focus())
+      } else {
+        const list = items()
+        const index = list.indexOf(document.activeElement as HTMLElement)
+        list[(index + step + list.length) % list.length]?.focus()
+      }
+    }
+  }
+
   return (
     <>
-      <div className="st-lang">
-        <label className="visually-hidden" htmlFor={selectId}>{t('Language')}</label>
-        <select id={selectId} className="form-select form-select-sm" value={lang}
-                onChange={(e) => setLang(e.target.value as Language)}>
-          {languages.map((l) => <option key={l} value={l} lang={l}>{l.toUpperCase()}</option>)}
-        </select>
+      <div className="dropdown st-lang" ref={root} onKeyDown={onKeyDown}>
+        <button
+          ref={toggle}
+          id="st-lang-select"
+          type="button"
+          className={`btn st-lang__toggle${open ? ' show' : ''}`}
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label={`${t('Language')}: ${languageNames[lang]}`}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span className="st-lang__code">{lang.toUpperCase()}</span>
+          <svg className="st-lang__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <ul id={menuId} className={`dropdown-menu dropdown-menu-end st-dropdown st-lang__menu${open ? ' show' : ''}`}
+            data-bs-popper="static">
+          {languages.map((l) => {
+            const active = l === lang
+            return (
+              <li key={l}>
+                <button
+                  type="button"
+                  lang={l}
+                  className={`dropdown-item st-lang__item${active ? ' active' : ''}`}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={() => {
+                    setLang(l)
+                    setOpen(false)
+                    toggle.current?.focus()
+                  }}
+                >
+                  <span className="st-lang__item-code">{l.toUpperCase()}</span>
+                  <span className="st-lang__item-name">{languageNames[l]}</span>
+                  {active && (
+                    <svg className="st-lang__check" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  )}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       </div>
       <button type="button" className="btn st-icon-btn" aria-label={t('Dark mode')}
               aria-pressed={theme === 'dark'} onClick={onToggleTheme}>

@@ -16,10 +16,15 @@ export function startHomeScene(root, text, animation) {
         return timeFormat.format(new Date(2000, 0, 1, h, m));
     }
 
-    // La scène se colle sous le header collant : sa hauteur réelle (menu ouvert, zoom) remplace la valeur par défaut
+    // La scène se colle sous le header collant : sa hauteur réelle (menu ouvert, zoom, mobile) remplace la valeur par défaut
     const header = document.querySelector(".st-header");
     function measureHeader() {
         if (home && header) home.style.setProperty("--st-header-h", header.offsetHeight + "px");
+    }
+    if (header && "ResizeObserver" in window) {
+        const headerObserver = new ResizeObserver(measureHeader);
+        headerObserver.observe(header);
+        cleanups.push(() => headerObserver.disconnect());
     }
 
     /* ---------- 1. La nuit ---------- */
@@ -165,13 +170,21 @@ export function startHomeScene(root, text, animation) {
           .add(fades, { opacity: 1, translateY: 0, duration: 320, delay: stagger(90) }, "-=200");
     }
 
-    function onceVisible(target, fn) {
-        if (!target || !("IntersectionObserver" in window)) return;
+    function onceVisible(target, fn, threshold = .4) {
+        if (!target || !("IntersectionObserver" in window)) { fn(); return; }
+        let fired = false;
+        const trigger = () => { if (fired) return; fired = true; io.disconnect(); window.removeEventListener("scroll", check); fn(); };
+        const check = () => {
+            const rect = target.getBoundingClientRect();
+            if (rect.top < window.innerHeight * .95 && rect.bottom > 0) trigger();
+        };
         const io = new IntersectionObserver(es => {
-            if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); }
-        }, { threshold: .4 });
+            if (es.some(e => e.isIntersecting)) trigger();
+        }, { threshold });
         io.observe(target);
-        cleanups.push(()=>io.disconnect());
+        window.addEventListener("scroll", check, { passive: true });
+        cleanups.push(() => { io.disconnect(); window.removeEventListener("scroll", check); });
+        check();
     }
 
     const score = root.querySelector(".st-chap--score [data-st-count]");
@@ -187,10 +200,10 @@ export function startHomeScene(root, text, animation) {
         });
     }
 
-    if (diary && diary.getBoundingClientRect().top > window.innerHeight) {
+    if (diary && diary.getBoundingClientRect().top > window.innerHeight * .95) {
         const bars = diary.querySelectorAll("[data-st-diary-rows] rect");
         utils.set(bars, { scaleX: 0, transformOrigin: "0% 50%", transformBox: "fill-box" });
-        onceVisible(diary, () => animate(bars, { scaleX: 1, duration: 360, delay: stagger(28), ease: EASE }));
+        onceVisible(diary, () => animate(bars, { scaleX: 1, duration: 360, delay: stagger(28), ease: EASE }), .05);
     }
 
  return cleanup;

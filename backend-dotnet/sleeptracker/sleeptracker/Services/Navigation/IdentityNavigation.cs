@@ -1,4 +1,5 @@
 using Duende.IdentityServer.Services;
+using Microsoft.Extensions.Options;
 using sleeptracker.Services.Identity;
 
 namespace sleeptracker.Services.Navigation;
@@ -22,6 +23,13 @@ public static class IdentityNavigation
         var logoutId = context.Request.Query["logoutId"].ToString();
         if (!react && !string.IsNullOrEmpty(logoutId))
             react = (await interaction.GetLogoutContextAsync(logoutId, context.RequestAborted))?.ClientId == ApiAuth.ReactClientId;
+        // Accès direct via une origine dédiée React (ex. proxy Vite) sans ReturnUrl : évite les liens Razor 404.
+        if (!react && string.IsNullOrEmpty(returnUrl) && string.IsNullOrEmpty(logoutId))
+        {
+            var settings = context.RequestServices.GetService<IOptions<IdentityServerSettings>>()?.Value;
+            var requestOrigin = $"{context.Request.Scheme}://{context.Request.Host}";
+            react = settings?.MatchReactOrigin(requestOrigin) is not null;
+        }
         context.Items[typeof(IdentityNavigation)] = react;
         return react;
     }

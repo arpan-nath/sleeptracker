@@ -164,3 +164,13 @@ body > main {
 }
 
 .st-history[id] { scroll-margin-top: 88px; }
+
+/* Évite la double flèche native dans les <select class="form-select"> (flèche Bootstrap uniquement) */
+select.form-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+select.form-select::picker-icon {
+    display: none;
+}

@@ -57,17 +57,55 @@
     white-space: nowrap;
 }
 
-/* Langue : largeur fixe pour que FR / EN / ES occupent la même place */
-.st-lang .form-select {
-    width: 74px; height: var(--st-control-h);
-    border-color: var(--st-control-border);
-    border-radius: 10px; font-weight: 600;
-    background-color: var(--bs-secondary-bg);
+/* Préférences (langue + thème) regroupées discrètement pour laisser ressortir Connexion / Inscription */
+.st-prefs {
+    display: inline-flex; align-items: center; gap: 2px;
 }
-.st-lang .form-select:focus {
-    border-color: var(--bs-link-color);
-    box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+
+/* Langue : bouton compact ouvrant un menu déroulant thématisé (plus de liste système native) */
+.st-lang__toggle {
+    --bs-btn-focus-box-shadow: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: var(--st-control-h); padding: 0 10px;
+    border: 0; border-radius: 10px;
+    background: transparent; color: var(--bs-body-color);
+    font-size: .875rem; font-weight: 600; letter-spacing: .02em;
+    transition: background-color .15s ease, color .15s ease;
 }
+.st-lang__toggle:hover,
+.st-lang__toggle.show {
+    background: var(--st-soft);
+    color: var(--bs-link-color);
+}
+.st-lang__toggle:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
+}
+.st-lang__chevron {
+    color: var(--st-subtle);
+    transition: transform .18s ease;
+}
+.st-lang__toggle.show .st-lang__chevron {
+    transform: rotate(180deg);
+    color: currentColor;
+}
+.st-lang__menu {
+    --bs-dropdown-min-width: 168px;
+    margin-top: 8px;
+}
+.st-lang__item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: start;
+    font-weight: 500;
+}
+.st-lang__item-code {
+    width: 24px;
+    font-size: .78rem; font-weight: 700; letter-spacing: .04em;
+    opacity: .72;
+}
+.st-lang__item.active .st-lang__item-code { opacity: 1; }
+.st-lang__item-name { flex: 1 1 auto; }
+.st-lang__check { flex: none; margin-left: auto; }
 
 /* Bouton icône (thème, burger) */
 .st-icon-btn {
@@ -143,7 +181,7 @@
 
 @media (max-width: 480px) {
     :root, :root[data-bs-theme] { --st-control-h: 36px; }
-    .st-lang .form-select { width: 64px; padding-left: 10px; }
+    .st-lang__toggle { padding: 0 8px; }
     .st-user-toggle::after { display: none; }
 }
 
