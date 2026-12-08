@@ -252,19 +252,6 @@ body:has(.st-glass)::before {
 }
 .st-header--glass .st-app-header__nav[data-st-pill] .nav-link.active { background: transparent; }
 
-/* Espace admin : la pilule unique reprend l'accent de la barre latérale (évite l'inversion blanc vif en sombre) */
-.st-header--glass.st-header--admin .st-app-header__nav .nav-link.active {
-    background: var(--st-brand-strong);
-    color: var(--st-on-brand);
-}
-.st-header--glass.st-header--admin .st-app-header__nav[data-st-pill]::before {
-    background: var(--st-brand-strong);
-}
-.st-header--glass.st-header--admin .st-app-header__nav[data-st-pill] .nav-link.active {
-    background: transparent;
-    color: var(--st-on-brand);
-}
-
 .st-header--glass .st-icon-btn { color: var(--bs-body-color); }
 .st-header--glass .st-icon-btn:hover { background-color: var(--st-glass-soft); color: var(--bs-link-color); }
 
@@ -282,7 +269,7 @@ body:has(.st-glass)::before {
 .st-header--glass .st-user-toggle.dropdown-toggle::after { display: none; }
 .st-header--glass .st-app-header__nav .nav-link:focus-visible { z-index: 1; }
 
-/* Navigation courte (visiteur : Articles | Matériel, ou admin compact) : 1 seule ligne dès 992 px */
+/* Navigation courte (visiteur : Articles | Matériel ; admin, sans liens) : 1 seule ligne dès 992 px */
 @media (min-width: 992px) {
     .st-header--compact .navbar > .st-app-header {
         display: grid;
@@ -344,9 +331,6 @@ body:has(.st-glass)::before {
         width: 100%; justify-content: center; gap: 4px;
         padding-top: 6px; border-top: 1px solid var(--bs-border-color);
     }
-    /* Sur mobile/tablette, l'espace admin a déjà sa propre barre d'onglets : évite la rangée « Admin » redondante
-       (!important : .navbar-expand .navbar-collapse de Bootstrap impose display: flex !important) */
-    .st-header--admin .st-app-header__links { display: none !important; }
 }
 /* Pilule défilante (#101) : quand elle déborde, des liens sont cachés d'un côté (data-st-more, posé par
    src/shell/useScrollableNav.ts) ; la pilule s'efface de ce côté, signe qu'elle continue. Masque opaque en currentColor :

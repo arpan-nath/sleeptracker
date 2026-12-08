@@ -2854,6 +2854,8 @@
   <data name="View the equipment catalog" xml:space="preserve"><value>Ver el catálogo de equipos</value></data>
   <data name="Expand report" xml:space="preserve"><value>Ampliar el informe</value></data>
   <data name="Close report" xml:space="preserve"><value>Cerrar el informe</value></data>
+  <data name="Hide report" xml:space="preserve"><value>Ocultar el informe</value></data>
+  <data name="Show report" xml:space="preserve"><value>Mostrar el informe</value></data>
   <data name="Preview PDF" xml:space="preserve"><value>Vista previa del PDF</value></data>
   <data name="Preparing the PDF preview…" xml:space="preserve"><value>Preparando la vista previa del PDF…</value></data>
   <data name="Download PDF" xml:space="preserve"><value>Descargar PDF</value></data>

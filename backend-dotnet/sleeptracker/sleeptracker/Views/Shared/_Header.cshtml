@@ -34,10 +34,7 @@
         navLinks.Add(("Articles", "/Articles", L["Articles"]));
         navLinks.Add(("Equipment", "/Equipment", L["Equipment"]));
     }
-    if (isAdmin)
-    {
-        navLinks.Add(("Admin", "/Admin", L["Admin"]));
-    }
+    // Espace admin : aucun lien au centre, le logo ramène à /Admin et le menu du compte indique l'espace
     navLinks.RemoveAll(l => !Routes.Exists(l.Controller));
     navLinks = navLinks.Select(l => (l.Controller, IdentityNavigation.Path(l.Path, react), l.Label)).ToList();
 
@@ -179,7 +176,8 @@
                     <a class="btn btn-st d-none d-md-inline-flex" href="@AuthPath("Register")">@L["Sign up"]</a>
                 }
 
-                <button class="navbar-toggler st-icon-btn" type="button" data-bs-toggle="collapse"
+                @* Sans lien de navigation (espace admin), le burger ne sert qu'aux préférences, déjà dans la barre dès sm *@
+                <button class="navbar-toggler st-icon-btn @(navLinks.Count == 0 && isAuthenticated ? "d-sm-none" : null)" type="button" data-bs-toggle="collapse"
                         data-bs-target="#st-nav" aria-controls="st-nav" aria-expanded="false"
                         aria-label="@L["Menu"]">
                     <span class="navbar-toggler-icon"></span>

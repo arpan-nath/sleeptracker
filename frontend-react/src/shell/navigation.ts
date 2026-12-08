@@ -24,8 +24,8 @@ export const navItems: NavItem[] = [
   { key: 'equipment', href: appRoutes.equipment, label: 'Equipment', footerLabel: 'Equipment', screens: ['equipment'] },
 ]
 
-/** Administration (issue #86) : un seul lien, comme _Header.cshtml dans l'espace administratif ; les sections sont dans
- * le menu latéral (src/admin/AdminLayout.tsx). */
+/** Administration (issue #86) : un seul lien, dans le pied de page seulement (l'en-tête admin n'a pas de liens) ; les
+ * sections sont dans le menu latéral (src/admin/AdminLayout.tsx). */
 export const adminNavItems: NavItem[] = [
   { key: 'admin', href: appRoutes.admin, label: 'Admin', footerLabel: 'Admin', screens: ['admin'] },
 ]
