@@ -29,6 +29,7 @@ public static class ApiAuth
     public const string AdminEquipmentPolicy = "ApiAdminEquipment";
     public const string AdminAuditPolicy = "ApiAdminAudit";
     public const string WriterReviewPolicy = "ApiWriterReview";
+    public const string SupportPolicy = "ApiSupport";
 
     /// <summary>Client MCP (client credentials) avec la portée <see cref="McpScope"/>.</summary>
     public const string McpPolicy = "McpClient";

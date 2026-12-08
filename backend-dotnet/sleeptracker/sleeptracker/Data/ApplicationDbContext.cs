@@ -47,6 +47,9 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
+    public DbSet<SupportRequest> SupportRequests => Set<SupportRequest>();
+    public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -98,7 +101,25 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         application.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         application.HasOne(x => x.ReviewedByUser).WithMany().HasForeignKey(x => x.ReviewedByUserId).OnDelete(DeleteBehavior.NoAction);
 
+        ConfigureSupport(modelBuilder);
+
         ReferenceData.Seed(modelBuilder);
+    }
+
+    /// <summary>Assistance (#109) : demandes supprimées avec le compte, messages avec leur demande.</summary>
+    private static void ConfigureSupport(ModelBuilder modelBuilder)
+    {
+        var request = modelBuilder.Entity<SupportRequest>();
+        request.Property(x => x.Topic).HasConversion<string>().HasMaxLength(20);
+        request.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+        request.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        request.HasIndex(x => new { x.UserId, x.UpdatedAt });
+        request.HasIndex(x => new { x.Status, x.UpdatedAt });
+
+        var message = modelBuilder.Entity<SupportMessage>();
+        message.Property(x => x.Body).HasMaxLength(2000).IsRequired();
+        message.Property(x => x.StaffUserId).HasMaxLength(450);
+        message.HasOne(x => x.Request).WithMany(x => x.Messages).HasForeignKey(x => x.SupportRequestId).OnDelete(DeleteBehavior.Cascade);
     }
 
     private static void ConfigureAppUser(ModelBuilder modelBuilder)

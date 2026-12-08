@@ -1101,6 +1101,85 @@ namespace sleeptracker.Migrations
                         });
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.SupportMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("FromSupport")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("StaffUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("SupportRequestId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SupportRequestId");
+
+                    b.ToTable("SupportMessages");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.SupportRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReportId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("UserHasUnread")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "UpdatedAt");
+
+                    b.HasIndex("UserId", "UpdatedAt");
+
+                    b.ToTable("SupportRequests");
+                });
+
             modelBuilder.Entity("sleeptracker.Models.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -1540,6 +1619,28 @@ namespace sleeptracker.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.SupportMessage", b =>
+                {
+                    b.HasOne("sleeptracker.Models.SupportRequest", "Request")
+                        .WithMany("Messages")
+                        .HasForeignKey("SupportRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.SupportRequest", b =>
+                {
+                    b.HasOne("sleeptracker.Models.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("sleeptracker.Models.UserExperiment", b =>
                 {
                     b.HasOne("sleeptracker.Models.AppUser", "User")
@@ -1642,6 +1743,11 @@ namespace sleeptracker.Migrations
             modelBuilder.Entity("sleeptracker.Models.EquipmentCategory", b =>
                 {
                     b.Navigation("Equipment");
+                });
+
+            modelBuilder.Entity("sleeptracker.Models.SupportRequest", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("sleeptracker.Models.Tag", b =>

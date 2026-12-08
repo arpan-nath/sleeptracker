@@ -12,7 +12,7 @@ public sealed record AccountAccessDto(bool CanAccessAdministration, string Displ
     bool HasUserSpace = false, AdminSectionsDto? Administration = null);
 
 /// <summary>Sections de l'administration ouvertes au compte (mêmes rôles que les politiques Razor).</summary>
-public sealed record AdminSectionsDto(bool Articles, bool Equipment, bool Users, bool WriterApplications, bool Audit);
+public sealed record AdminSectionsDto(bool Articles, bool Equipment, bool Users, bool WriterApplications, bool Audit, bool Support = false);
 public interface IAccountAccessService
 {
     Task<AccountAccessDto> GetAsync(string userId, CancellationToken ct = default);
@@ -35,6 +35,6 @@ public sealed class AccountAccessService(ApplicationDbContext db) : IAccountAcce
             roles.Contains("User") || roles.Contains(WriterRole),
             admin ? new(AdminArticleAccess.Roles.Any(roles.Contains), AdminEquipmentAccess.Roles.Any(roles.Contains),
                 AdminUserAccess.Roles.Any(roles.Contains), sleeptracker.Services.Writers.WriterReviewAccess.Roles.Any(roles.Contains),
-                AdminAuditAccess.Roles.Any(roles.Contains)) : null);
+                AdminAuditAccess.Roles.Any(roles.Contains), sleeptracker.Services.Support.SupportAccess.Roles.Any(roles.Contains)) : null);
     }
 }
