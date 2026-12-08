@@ -303,3 +303,6 @@ a.st-history__item:hover { background: color-mix(in srgb, var(--st-brand) 10%, v
     .st-report__actions .btn { width: 100%; justify-content: center; }
     .st-dates { grid-template-columns: 1fr; }
 }
+
+/* Assistance (#109) : lien discret sous la date du rapport */
+.st-report__problem { display: inline-block; margin-top: 6px; font-size: .9rem; font-weight: 500; }

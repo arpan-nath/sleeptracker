@@ -19,10 +19,10 @@ public sealed partial class UiSidebarAndButtonsTests(ApiFactory factory) : IClas
     // ---------- Barre latérale « Mon compte » (HTML rendu) ----------
 
     [Theory]
-    [InlineData("", 4)]
-    [InlineData("/ChangePassword", 4)]
-    [InlineData("/TwoFactorAuthentication", 4)]
-    [InlineData("/PersonalData", 4)]
+    [InlineData("", 5)]
+    [InlineData("/ChangePassword", 5)]
+    [InlineData("/TwoFactorAuthentication", 5)]
+    [InlineData("/PersonalData", 5)]
     public async Task Navigation_du_compte_utilisateur_affiche_des_icones_svg_20px_et_un_lien_actif(string page, int expectedLinks)
     {
         var client = await SignedInAsync();

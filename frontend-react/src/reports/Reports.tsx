@@ -530,6 +530,9 @@ function ReportContent({ report, page, onPdf, onEmail, emailBusy }: {
         <div>
           <h2 className="st-report__title" id="st-report-title">{range}</h2>
           <p className="st-report__meta">{t('Nights analysed: {0} · generated on {1}', number(scores.nights), displayTimestamp(report.createdAt, lang))}</p>
+          {/* Assistance (issue #109) : ouvre une demande « Rapports » avec ce rapport joint */}
+          <a className="st-link st-report__problem" href={appRoutes.newSupportRequest(report.id)}
+             onClick={(e) => followLink(e, appRoutes.newSupportRequest(report.id))}>{t('Report a problem with this report')}</a>
         </div>
         <div className="st-report__actions">
           <button type="button" className="btn btn-st" onClick={() => void openPdf()} disabled={pdfBusy}>

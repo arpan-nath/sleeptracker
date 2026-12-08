@@ -18,4 +18,7 @@ public class ScoreHub : Hub
 
     /// <summary>Rapport premium terminé ou en échec : { reportId, status: "ready" | "failed" }.</summary>
     public const string ReportUpdated = "ReportUpdated";
+
+    /// <summary>Demande d'assistance modifiée (réponse du support, résolution, lecture) : { requestId, unread } (#109).</summary>
+    public const string SupportUpdated = "SupportUpdated";
 }

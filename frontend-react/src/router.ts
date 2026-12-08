@@ -30,6 +30,10 @@ export const appRoutes = {
   accountPassword: `${base}account/password`,
   accountTwoFactor: `${base}account/two-factor`,
   accountData: `${base}account/data`,
+  // Assistance (issue #109) : demandes de l'utilisateur, nouvelle demande (rapport joint facultatif), fil
+  accountSupport: `${base}account/support`,
+  newSupportRequest: (reportId?: number) => `${base}account/support/new${reportId ? `?reportId=${reportId}` : ''}`,
+  supportRequest: (id: number) => `${base}account/support/${id}`,
   writerApplication: `${base}writer-application`,
   // Espace rédacteur (issue #86)
   writerArticles: `${base}writer/articles`,
@@ -41,6 +45,8 @@ export const appRoutes = {
   adminWriterApplications: `${base}admin/writer-applications`,
   adminWriterApplication: (id: number, accept = false) => `${base}admin/writer-applications/${id}${accept ? '/accept' : ''}`,
   adminAudit: `${base}admin/audit`,
+  adminSupport: (status?: string) => `${base}admin/support${status ? `?status=${status}` : ''}`,
+  adminSupportRequest: (id: number) => `${base}admin/support/${id}`,
   adminUsers: `${base}admin/users`,
   newAdminUser: `${base}admin/users/new`,
   adminUser: (id: string) => `${base}admin/users/${encodeURIComponent(id)}`,
@@ -62,10 +68,10 @@ function equipmentUrl(categoryIds: number[] = []): string {
   return appRoutes.equipment + (search ? '?' + search : '')
 }
 
-export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountTwoFactor' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | 'notFound' | AdminScreen
+export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountTwoFactor' | 'accountData' | 'accountSupport' | 'accountSupportNew' | 'accountSupportRequest' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | 'notFound' | AdminScreen
 
 /** Écrans de l'administration : en-tête, menu et pied de page de l'espace administratif. */
-export type AdminScreen = 'adminWriterApplications' | 'adminWriterApplication' | 'adminWriterApplicationAccept' | 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete' | 'adminArticleComments'
+export type AdminScreen = 'adminSupport' | 'adminSupportRequest' | 'adminWriterApplications' | 'adminWriterApplication' | 'adminWriterApplicationAccept' | 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete' | 'adminArticleComments'
 export const isAdminScreen = (screen: Screen): screen is AdminScreen => screen.startsWith('admin')
 
 export function screenOf(pathname: string): Screen {
@@ -80,6 +86,9 @@ export function screenOf(pathname: string): Screen {
   if (path === appRoutes.accountPassword) return 'accountPassword'
   if (path === appRoutes.accountTwoFactor) return 'accountTwoFactor'
   if (path === appRoutes.accountData) return 'accountData'
+  if (path === appRoutes.accountSupport) return 'accountSupport'
+  if (path === `${appRoutes.accountSupport}/new`) return 'accountSupportNew'
+  if (supportRequestIdOf(path) !== null) return 'accountSupportRequest'
   if (path === appRoutes.writerApplication) return 'writerApplication'
   if (path === appRoutes.writerArticles) return 'writerArticles'
   if (path === appRoutes.newWriterArticle) return 'writerArticleNew'
@@ -89,6 +98,8 @@ export function screenOf(pathname: string): Screen {
   if (path === appRoutes.adminWriterApplications) return 'adminWriterApplications'
   if (adminWriterApplicationIdOf(path) !== null) return path.endsWith('/accept') ? 'adminWriterApplicationAccept' : 'adminWriterApplication'
   if (path === appRoutes.adminAudit) return 'adminAudit'
+  if (path === appRoutes.adminSupport()) return 'adminSupport'
+  if (adminSupportRequestIdOf(path) !== null) return 'adminSupportRequest'
   if (path === appRoutes.adminUsers) return 'adminUsers'
   if (path === appRoutes.newAdminUser) return 'adminUserNew'
   if (adminUserIdOf(path) !== null) return 'adminUser'
@@ -103,6 +114,18 @@ export function screenOf(pathname: string): Screen {
   if (path === appRoutes.dashboard.replace(/\/+$/, '')) return 'dashboard'
   // Adresse inconnue : page 404, comme Home/StatusCode dans Razor
   return 'notFound'
+}
+
+/** Identifiant de la demande d'assistance de l'utilisateur (/app/account/support/{id}), ou null. */
+export function supportRequestIdOf(pathname: string): number | null {
+  const match = /\/account\/support\/(\d+)\/?$/.exec(pathname)
+  return match ? Number(match[1]) : null
+}
+
+/** Identifiant de la demande ouverte dans la file du support (/app/admin/support/{id}), ou null. */
+export function adminSupportRequestIdOf(pathname: string): number | null {
+  const match = /\/admin\/support\/(\d+)\/?$/.exec(pathname)
+  return match ? Number(match[1]) : null
 }
 
 /** Identifiant de l'article du rédacteur (/app/writer/articles/{id} ou …/{id}/edit), ou null. */

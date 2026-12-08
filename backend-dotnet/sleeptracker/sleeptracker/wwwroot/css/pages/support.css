@@ -1,0 +1,162 @@
+/* wwwroot/css/pages/support.css — assistance (#109) : demandes de l'utilisateur (Mon compte) et file du support
+   (administration). Un fil se lit comme un échange de courriels : messages empilés, pleine largeur, du plus ancien au
+   plus récent ; la réponse du support est teintée. Tokens seulement : aucune couleur en dur. */
+
+/* ---------- Liste des demandes ---------- */
+.st-support__head {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    gap: 12px 24px; margin-bottom: 20px;
+}
+.st-support__head > div { flex: 1 1 18rem; min-width: 0; }
+.st-support__head .btn { display: inline-flex; align-items: center; min-height: var(--st-touch); padding-inline: 18px; }
+
+.st-support__empty {
+    margin: 0; padding: 20px 0 4px;
+    border-top: 1px solid var(--bs-border-color);
+    color: var(--st-muted);
+}
+
+.st-support__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--bs-border-color); }
+.st-support__list > li { border-bottom: 1px solid var(--bs-border-color); }
+.st-support__item {
+    display: grid; gap: 6px;
+    margin-inline: -12px; padding: 14px 12px;
+    border-radius: var(--st-radius-control);
+    color: var(--bs-body-color); text-decoration: none;
+    transition: background-color .15s ease;
+}
+.st-support__item:hover { background: var(--st-soft); color: var(--bs-body-color); text-decoration: none; }
+.st-support__item:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+
+.st-support__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.st-support__topic { font-weight: 600; }
+.st-support__item.is-unread .st-support__topic { font-weight: 700; }
+.st-support__new {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--bs-link-color); font-size: .85rem; font-weight: 600;
+}
+.st-support__new::before {
+    content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor;
+}
+.st-support__preview {
+    color: var(--st-muted);
+    overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.st-support__meta { color: var(--st-muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.st-support__muted { color: var(--st-muted); }
+.st-support__help { margin: 6px 0 0; color: var(--st-muted); font-size: .875rem; }
+
+.st-support .st-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .65rem; font-size: .8rem; line-height: 1.5; white-space: nowrap; }
+.st-support .st-chip__dot { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.st-support .st-chip--ok, .st-support .st-chip--pending { color: var(--bs-body-color); }
+.st-support .st-chip--ok .st-chip__dot { background: var(--st-data); }
+.st-support .st-chip--pending .st-chip__dot { background: var(--st-brand-strong); }
+[data-bs-theme="dark"] .st-support .st-chip--pending .st-chip__dot { background: var(--bs-link-color); }
+.st-support .st-chip--outline { background: transparent; border: 1px solid var(--st-control-border); color: var(--bs-body-color); font-weight: 500; }
+.st-support .st-chip--outline .st-chip__dot { background: var(--st-subtle); }
+
+.st-support__pager {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-top: 18px;
+}
+
+/* ---------- Formulaires ---------- */
+.st-support .st-support__textarea { min-height: 9rem; line-height: 1.6; }
+.st-support__back { margin: 0 0 12px; }
+.st-support__back a { font-weight: 600; text-decoration: none; }
+.st-support__back a::before { content: "← "; }
+.st-support__back a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Fil ---------- */
+.st-thread__head {
+    display: grid; gap: 6px;
+    padding-bottom: 18px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.st-thread__title { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.st-thread__report { overflow-wrap: anywhere; }
+.st-thread__report a { font-weight: 600; }
+
+.st-thread { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.st-thread__msg {
+    padding: 16px 18px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-radius-control);
+    background: var(--st-card-bg);
+    scroll-margin-top: 6rem;
+}
+.st-thread__msg--support { background: var(--st-soft); border-color: var(--st-control-border); }
+.st-thread__msg:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+.st-thread__author {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+    margin: 0 0 8px; min-width: 0; overflow-wrap: anywhere;
+}
+.st-thread__author time { color: var(--st-muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.st-thread__body { max-width: 72ch; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+
+.st-thread__reply { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--bs-border-color); }
+.st-thread__actions { margin-top: 14px; }
+.st-thread__resolve {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px 16px; margin-top: 18px; padding-top: 16px;
+    border-top: 1px dashed var(--bs-border-color);
+}
+.st-thread__resolve p { flex: 1 1 16rem; }
+.st-thread__closed {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px 16px; margin-top: 20px; padding: 14px 16px;
+    border: 1px solid var(--bs-border-color); border-radius: var(--st-radius-control);
+    color: var(--st-muted);
+}
+.st-thread__closed p { flex: 1 1 18rem; }
+.st-thread__reply .btn, .st-thread__resolve .btn, .st-thread__closed .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: var(--st-touch); padding-inline: 18px;
+}
+
+/* ---------- File du support (administration) ---------- */
+.st-support__tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.st-support__tab {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: var(--st-touch); padding: .5rem .9rem;
+    border: 1px solid var(--bs-border-color); border-radius: var(--st-radius-control);
+    color: var(--st-muted); font-weight: 500; text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+.st-support__tab:hover { background: var(--st-soft); color: var(--bs-body-color); text-decoration: none; }
+.st-support__tab:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+.st-support__tab[aria-current="page"] {
+    background: var(--st-brand-strong); border-color: var(--st-brand-strong);
+    color: var(--st-on-brand); font-weight: 600;
+}
+.st-support__tab-count { font-variant-numeric: tabular-nums; font-weight: 700; }
+.st-support__cell-preview { max-width: 28rem; }
+/* Les cartes de l'administration n'ont pas de marge intérieure (tableaux pleine largeur) : le fil et les onglets en ont une */
+.st-admin__card.st-support__card { padding: var(--st-card-pad); margin-bottom: var(--st-gap); }
+.st-admin__card > .st-support__tabs { padding: 16px 16px 0; }
+.st-admin__card > [role="alert"].st-status { margin: 16px; }
+
+/* Messages et erreurs dans l'administration (auth.css n'y est pas chargé) : mêmes rendus que « Mon compte » */
+.st-admin .st-support .st-status {
+    margin: 0 0 20px; padding: 10px 14px; border-radius: 10px;
+    background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis);
+    border: 1px solid var(--bs-success-border-subtle);
+    font-weight: 600;
+}
+.st-admin .st-support .st-status--error {
+    background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis);
+    border-color: var(--bs-danger-border-subtle);
+}
+.st-admin .st-support .st-error { margin: 6px 0 0; font-size: .875rem; font-weight: 600; color: var(--bs-danger-text-emphasis); }
+/* Compteur de caractères du client React (classe partagée avec les formulaires d'administration) */
+.st-support .st-admin__hint { margin: 4px 0 0; color: var(--st-muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.st-support [role="status"] > .st-status:last-child, .st-support [role="status"]:empty { margin-bottom: 0; }
+.st-support [role="status"]:not(:empty) { margin-bottom: 20px; }
+
+@media (max-width: 575.98px) {
+    .st-support__head .btn, .st-thread__reply .btn, .st-thread__resolve .btn, .st-thread__closed .btn { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-support__item, .st-support__tab { transition: none; }
+}

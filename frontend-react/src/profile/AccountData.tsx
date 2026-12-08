@@ -79,6 +79,7 @@ export default function AccountData() {
               <li>{t('your account, profile and preferences;')}</li>
               <li>{t('your nights, habits and Sleep Scores;')}</li>
               <li>{t('your reports, credit transactions and purchases;')}</li>
+              <li>{t('your support requests and their messages;')}</li>
               <li>{t('your comments and likes.')}</li>
             </ul>
             {downloadFailed && <p className="st-status st-status--error" role="alert">{t('Your data could not be downloaded. Check your connection, then try again.')}</p>}

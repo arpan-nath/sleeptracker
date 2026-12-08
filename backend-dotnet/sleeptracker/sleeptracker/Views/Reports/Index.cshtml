@@ -282,6 +282,8 @@
                     <div>
                         <h2 class="st-report__title" id="st-report-title">@ReportText.Range(Localizer, scores.Start, scores.End)</h2>
                         <p class="st-report__meta">@Localizer["Nights analysed: {0} · generated on {1}", scores.Nights, ReportText.LongDate(Localizer, report.CreatedAt)]</p>
+                        @* Assistance (#109) : ouvre une demande « Rapports » avec ce rapport joint *@
+                        <a class="st-link st-report__problem" href="@Url.Page("/Account/Manage/SupportNew", new { area = "Identity", reportId = report.Id })">@Localizer["Report a problem with this report"]</a>
                     </div>
                     <div class="st-report__actions">
                         <a class="btn btn-st" asp-route="ReportPdf" asp-route-id="@report.Id"

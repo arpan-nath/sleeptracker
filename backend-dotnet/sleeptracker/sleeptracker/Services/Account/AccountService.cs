@@ -132,7 +132,16 @@ public sealed class AccountService(
             equipmentComments = await db.EquipmentComments.AsNoTracking().Where(c => c.UserId == userId).OrderBy(c => c.CreatedAt)
                 .Select(c => new { c.EquipmentId, c.Content, c.CreatedAt }).ToListAsync(cancellationToken),
             equipmentLikes = await db.EquipmentLikes.AsNoTracking().Where(l => l.UserId == userId).OrderBy(l => l.CreatedAt)
-                .Select(l => new { l.EquipmentId, l.CreatedAt }).ToListAsync(cancellationToken)
+                .Select(l => new { l.EquipmentId, l.CreatedAt }).ToListAsync(cancellationToken),
+            // Demandes d'assistance (#109) et leurs fils, sans le compte du membre du support qui a répondu
+            supportRequests = await db.SupportRequests.AsNoTracking().Where(r => r.UserId == userId).OrderBy(r => r.CreatedAt)
+                .Select(r => new
+                {
+                    topic = r.Topic.ToString(), status = r.Status.ToString(), r.ReportId, r.CreatedAt, r.ResolvedAt,
+                    messages = r.Messages.OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)
+                        .Select(m => new { m.FromSupport, m.Body, m.CreatedAt }).ToList()
+                })
+                .ToListAsync(cancellationToken)
         };
 
         db.AuditLogs.Add(Audit(userId, AuditAction.ExportUserData));

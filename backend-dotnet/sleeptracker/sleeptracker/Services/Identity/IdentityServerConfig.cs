@@ -29,12 +29,16 @@ public static class ApiAuth
     public const string AdminEquipmentPolicy = "ApiAdminEquipment";
     public const string AdminAuditPolicy = "ApiAdminAudit";
     public const string WriterReviewPolicy = "ApiWriterReview";
+    public const string SupportPolicy = "ApiSupport";
 
     /// <summary>Client MCP (client credentials) avec la portée <see cref="McpScope"/>.</summary>
     public const string McpPolicy = "McpClient";
 
     /// <summary>Hub des scores : cookie des pages Razor, ou jeton utilisateur du client React.</summary>
     public const string HubPolicy = "ScoreHub";
+
+    /// <summary>Hub du support (#109) : cookie de l'administration Razor ou jeton du client React, rôles du support.</summary>
+    public const string SupportHubPolicy = "SupportHub";
 
     public const string ApiScope = "sleeptrack.api";
     public const string McpScope = "sleeptrack.mcp";

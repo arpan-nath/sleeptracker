@@ -1,0 +1,111 @@
+@using System.Security.Claims
+@using sleeptracker.Enums
+@using sleeptracker.Services.Support
+@model sleeptracker.DTOs.Support.SupportThreadDto
+@* Views/AdminSupport/Details.cshtml — fil d'une demande vu par le support (#109) : l'utilisateur voit les réponses
+   signées « Équipe SleepTrack » ; ici, le courriel du membre qui a répondu est indiqué en plus. *@
+@{
+    Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Request no. {0}", Model.Id].Value;
+    var resolved = Model.Status == SupportRequestStatus.Resolved;
+    var self = Model.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var bodyError = ViewData.ModelState.TryGetValue("Body", out var state) && state.Errors.Count > 0
+        ? Localizer[state.Errors[0].ErrorMessage].Value : null;
+    var status = ViewData["Status"] switch
+    {
+        "sent" => Localizer["Your reply has been sent. The user is notified in SleepTrack."].Value,
+        "resolved" => Localizer["The request is marked as resolved."].Value,
+        _ => null
+    };
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/support.css" asp-append-version="true" /> }
+<div class="st-support">
+    <header class="st-admin__head">
+        <h1 class="st-admin__title">@Localizer["Request no. {0}", Model.Id]</h1>
+        <p class="st-admin__intro">@Model.Email</p>
+    </header>
+    <section class="st-admin__card st-support__card" aria-labelledby="st-thread-title">
+        <header class="st-thread__head">
+            <div class="st-support__row">
+                <h2 class="st-thread__title" id="st-thread-title">@Localizer[SupportText.Topic(Model.Topic)]</h2>
+                <span class="st-chip @SupportText.Chip(Model.Status)"><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[SupportText.Status(Model.Status, true)]</span>
+            </div>
+            <p class="st-support__meta mb-0">@Localizer["Opened {0}", SupportText.Utc(Model.CreatedAt) + " " + Localizer["UTC"].Value]</p>
+            @if (Model.ReportId is { } reportId)
+            {
+                <p class="st-thread__report mb-0">
+                    @Localizer["Related report:"]
+                    @if (Model.Report is { } report)
+                    {
+                        <span>@Localizer["Report no. {0}", report.Id] · @SupportText.ReportRange(report.Start, report.End)</span>
+                    }
+                    else
+                    {
+                        <span class="st-support__muted">@Localizer["Report no. {0}", reportId] · @Localizer["Report deleted"]</span>
+                    }
+                </p>
+            }
+        </header>
+
+        @if (status is not null) { <p class="st-status" role="status">@status</p> }
+        <div role="status" data-st-support-staff-thread="@Model.Id" data-href="@(Context.Request.Path + Context.Request.QueryString)#st-latest"
+             data-reply-text="@Localizer["The user has replied."]" data-reply-link="@Localizer["Show the reply"]"
+             data-answered-text="@Localizer["Another support member has replied."]" data-answered-link="@Localizer["Show the reply"]"
+             data-resolved-text="@Localizer["The request is marked as resolved."]" data-resolved-link="@Localizer["Refresh"]"></div>
+
+        <ol class="st-thread" aria-label="@Localizer["Messages"]">
+            @for (var i = 0; i < Model.Messages.Count; i++)
+            {
+                var message = Model.Messages[i];
+                var last = i == Model.Messages.Count - 1;
+                <li class="st-thread__msg@(message.FromSupport ? " st-thread__msg--support" : null)" id="@(last ? "st-latest" : null)" tabindex="@(last ? "-1" : null)">
+                    <p class="st-thread__author">
+                        <strong>@(message.FromSupport ? Localizer["SleepTrack team"] : Model.Email)</strong>
+                        @if (message.FromSupport)
+                        {
+                            <span class="st-support__muted">@(message.StaffEmail ?? Localizer["Former support member"].Value)</span>
+                        }
+                        <time datetime="@SupportText.Iso(message.CreatedAt)">@SupportText.Utc(message.CreatedAt) @Localizer["UTC"]</time>
+                    </p>
+                    <div class="st-thread__body">@message.Body</div>
+                </li>
+            }
+        </ol>
+
+        @if (resolved)
+        {
+            <p class="st-thread__closed mb-0">@Localizer["This request is resolved. The conversation is read-only."]</p>
+        }
+        else if (self)
+        {
+            <p class="st-thread__closed mb-0">@Localizer["This is your own request: another support member must answer it."]</p>
+        }
+        else
+        {
+            <form method="post" asp-action="Reply" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" class="st-thread__reply" novalidate>
+                @if (bodyError is not null)
+                {
+                    <p class="st-status st-status--error" role="alert">@Localizer["Your message was not sent. Check the highlighted field."]</p>
+                }
+                <label class="form-label" for="st-reply-body">@Localizer["Your reply"]</label>
+                <textarea class="form-control st-support__textarea" id="st-reply-body" name="body" rows="5" maxlength="2000" required
+                          aria-invalid="@(bodyError is null ? null : "true")" aria-describedby="st-reply-help@(bodyError is null ? null : " st-reply-error")">@ViewData["Body"]</textarea>
+                <p class="st-support__help" id="st-reply-help">@Localizer["Up to 2000 characters. The user sees it signed “SleepTrack team”."]</p>
+                @if (bodyError is not null) { <p class="st-error" id="st-reply-error">@bodyError</p> }
+                <div class="st-thread__actions">
+                    <button type="submit" class="btn btn-st">@Localizer["Send reply"]</button>
+                </div>
+            </form>
+            <form method="post" asp-action="Resolve" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" class="st-thread__resolve">
+                <p class="st-support__help mb-0">@Localizer["Problem solved? The user can still read the conversation but can no longer reply."]</p>
+                <button type="submit" class="btn btn-st-ghost">@Localizer["Mark as resolved"]</button>
+            </form>
+        }
+    </section>
+    <a class="btn btn-st-ghost" href="@ViewData["AdminListReturnUrl"]">@Localizer["Back to requests"]</a>
+</div>
+@section Scripts {
+    @if (ViewData["Status"] as string == "sent")
+    {
+        <script>document.getElementById("st-latest")?.focus();</script>
+    }
+}

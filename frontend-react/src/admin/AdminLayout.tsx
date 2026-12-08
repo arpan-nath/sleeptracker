@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, type AdminScreen } from '../router'
 import { useAccountAccess, type AdminSections } from '../shell/accountAccess'
+import { useSupportOpen } from '../shell/supportQueue'
 import { usePageStyles } from '../usePageStyles'
 import AdminAiReport from './AdminAiReport'
 
@@ -30,6 +31,8 @@ const sections: Section[] = [
     icon: svg(<><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3" /></>) },
   { key: 'applications', href: appRoutes.adminWriterApplications, screens: ['adminWriterApplications', 'adminWriterApplication', 'adminWriterApplicationAccept'], label: 'Writer applications', visible: (s) => s.writerApplications,
     icon: svg(<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>) },
+  { key: 'support', href: appRoutes.adminSupport(), screens: ['adminSupport', 'adminSupportRequest'], label: 'Support', visible: (s) => s.support,
+    icon: svg(<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />) },
   { key: 'audit', href: appRoutes.adminAudit, screens: ['adminAudit'], label: 'Audit log', visible: (s) => s.audit,
     icon: svg(<><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></>) },
 ]
@@ -40,6 +43,8 @@ export default function AdminLayout({ screen, children }: { screen: AdminScreen;
   const access = useAccountAccess()
   const nav = useRef<HTMLElement>(null)
   const visible = sections.filter((s) => s.key === 'overview' || (access?.administration && s.visible(access.administration)))
+  // Assistance (#109) : demandes qui attendent le support, en direct
+  const supportOpen = useSupportOpen(!!access?.administration?.support)
 
   // Pastille active qui glisse entre les sections (verticalement sur ordinateur, horizontalement sur téléphone)
   // et garde l'onglet courant visible dans la barre défilante mobile sans toucher au focus.
@@ -91,6 +96,9 @@ export default function AdminLayout({ screen, children }: { screen: AdminScreen;
                 <a key={section.key} className="st-admin__link" href={section.href} aria-current={current ? 'page' : undefined}
                    onClick={section.screens ? (e) => followLink(e, section.href) : undefined}>
                   {section.icon}<span>{t(section.label)}</span>
+                  {section.key === 'support' && supportOpen > 0 && (
+                    <span className="st-count">{supportOpen}<span className="visually-hidden"> {t('requests awaiting a reply')}</span></span>
+                  )}
                 </a>
               )
             })}

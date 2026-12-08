@@ -291,3 +291,25 @@
 main { min-width: 0; }
 main .row > * { min-width: 0; }
 main :is(img, video, iframe, canvas) { max-width: 100%; }
+
+/* ---------- Assistance (#109) : réponses du support non lues ----------
+   Compteur dans le menu du compte et la navigation « Mon compte », point sur l'avatar. Le nombre est aussi lu
+   (texte masqué « réponses non lues ») : l'information ne repose pas sur la couleur. */
+.st-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.4rem; height: 1.4rem; padding-inline: .4rem; margin-inline-start: auto;
+    border-radius: 999px;
+    background: var(--st-brand-strong); color: var(--st-on-brand);
+    font-size: .75rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.st-count[hidden] { display: none; }
+[aria-current="page"] > .st-count { background: var(--st-on-brand); color: var(--st-brand-strong); }
+.st-dropdown__support { display: flex; align-items: center; gap: 10px; }
+.st-avatar--initial { position: relative; }
+.st-avatar__dot {
+    position: absolute; top: -3px; right: -3px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--st-brand-strong);
+    border: 2px solid var(--st-card-bg);
+}
+.st-avatar__dot[hidden] { display: none; }

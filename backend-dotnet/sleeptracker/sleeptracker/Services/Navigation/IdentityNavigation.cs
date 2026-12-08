@@ -74,6 +74,7 @@ public static class IdentityNavigation
         "/Identity/Account/Manage" => "/app/profile",
         "/Identity/Account/Manage/ChangePassword" => "/app/account/password",
         "/Identity/Account/Manage/PersonalData" => "/app/account/data",
+        "/Identity/Account/Manage/Support" => "/app/account/support",
         _ => path
     };
 }

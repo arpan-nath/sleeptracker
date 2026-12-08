@@ -9,6 +9,7 @@ import { signOut } from '../auth/auth'
 import { useI18n } from '../i18n/context'
 import { appRoutes, followLink, useLocation } from '../router'
 import { useAccountAccess } from './accountAccess'
+import { useSupportUnread } from './supportUnread'
 
 /**
  * Sécurité du compte d'un administrateur : page Identity partagée par les deux interfaces. Elle reçoit l'écran React
@@ -77,6 +78,8 @@ export default function UserMenu({ adminSpace = false }: { adminSpace?: boolean 
   const initial = name ? name[0].toUpperCase() : '?'
   // Comme Razor : les liens de l'espace usager seulement hors de l'administration et pour un compte qui y a droit
   const userLinks = !adminSpace && access?.hasUserSpace !== false
+  // Assistance (issue #109) : réponses du support non lues, dans l'espace usager seulement
+  const unread = useSupportUnread(userLinks && access?.hasUserSpace === true)
   const switchTo = access?.canAccessAdministration && access.hasUserSpace
     ? (adminSpace ? { href: appRoutes.dashboard, label: 'Switch to user space' as const } : { href: appRoutes.admin, label: 'Switch to administration' as const })
     : null
@@ -85,9 +88,9 @@ export default function UserMenu({ adminSpace = false }: { adminSpace?: boolean 
     <div className="dropdown" ref={root} onKeyDown={onKeyDown}>
       <button ref={toggle} className={`btn st-user-toggle dropdown-toggle${open ? ' show' : ''}`} type="button"
               aria-expanded={open} aria-controls={menuId}
-              aria-label={name ? `${name}, ${t('Account menu')}` : t('Account menu')}
+              aria-label={[name, t('Account menu'), unread > 0 ? t('New support reply') : ''].filter(Boolean).join(', ')}
               onClick={() => setOpen((value) => !value)}>
-        <span className="st-avatar st-avatar--initial" aria-hidden="true">{initial}</span>
+        <span className="st-avatar st-avatar--initial" aria-hidden="true">{initial}{unread > 0 && <span className="st-avatar__dot" />}</span>
         {name && <span className="st-user-name d-none d-sm-inline-block fw-semibold">{name}</span>}
       </button>
       {/* data-bs-popper : positionnement statique de Bootstrap (aligné à droite, sous le bouton) sans Popper */}
@@ -99,6 +102,12 @@ export default function UserMenu({ adminSpace = false }: { adminSpace?: boolean 
             <li><a className="dropdown-item" href={appRoutes.writerApplication} onClick={go(appRoutes.writerApplication)}>{t('Become a writer')}</a></li>
             {access?.isWriter && <li><a className="dropdown-item" href={appRoutes.writerArticles} onClick={go(appRoutes.writerArticles)}>{t('My articles')}</a></li>}
             <li><a className="dropdown-item" href={appRoutes.profile} onClick={go(appRoutes.profile)}>{t('My profile')}</a></li>
+            <li>
+              <a className="dropdown-item st-dropdown__support" href={appRoutes.accountSupport} onClick={go(appRoutes.accountSupport)}>
+                {t('Support')}
+                {unread > 0 && <span className="st-count">{unread}<span className="visually-hidden"> {t('unread replies')}</span></span>}
+              </a>
+            </li>
           </>
         ) : (
           <li><a className="dropdown-item" href={securityHref}>{t('Account security')}</a></li>

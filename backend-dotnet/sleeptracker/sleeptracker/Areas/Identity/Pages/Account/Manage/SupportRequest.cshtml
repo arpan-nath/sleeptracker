@@ -1,0 +1,118 @@
+@page "{id:int}"
+@* Areas/Identity/Pages/Account/Manage/SupportRequest.cshtml — fil d'une demande d'assistance (#109), comme un
+   échange de courriels : messages empilés du plus ancien au plus récent, réponse en bas. Une demande résolue
+   reste lisible, sans réponse possible. *@
+@model SupportRequestModel
+@using sleeptracker.Enums
+@using sleeptracker.Services.Support
+@{
+    var thread = Model.Thread;
+    var topic = Localizer[SupportText.Topic(thread.Topic)].Value;
+    ViewData["Title"] = Localizer["Request no. {0}", thread.Id].Value;
+    ViewData["AccountPage"] = "support";
+    var resolved = thread.Status == SupportRequestStatus.Resolved;
+    var bodyError = ViewData.ModelState.TryGetValue("Body", out var state) && state.Errors.Count > 0
+        ? Localizer[state.Errors[0].ErrorMessage].Value : null;
+    var status = Model.Status switch
+    {
+        "created" => Localizer["Your request has been sent. The support team will reply here."].Value,
+        "sent" => Localizer["Your message has been sent."].Value,
+        "resolved" => Localizer["The request is marked as resolved."].Value,
+        _ => null
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/support.css" asp-append-version="true"/>
+}
+
+<p class="st-support__back"><a asp-page="./Support">@Localizer["Back to my requests"]</a></p>
+
+<section class="st-account__card st-support" aria-labelledby="st-thread-title" data-st-support-thread="@thread.Id">
+    <header class="st-thread__head">
+        <div class="st-support__row">
+            <h2 class="st-account__card-title mb-0" id="st-thread-title">@topic</h2>
+            <span class="st-chip @SupportText.Chip(thread.Status)"><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[SupportText.Status(thread.Status, false)]</span>
+        </div>
+        <p class="st-support__meta mb-0">
+            @Localizer["Request no. {0}", thread.Id] ·
+            @Localizer["Opened {0}", SupportText.Local(thread.CreatedAt, Model.Timezone)]
+        </p>
+        @if (thread.ReportId is not null)
+        {
+            <p class="st-thread__report mb-0">
+                @if (thread.Report is { } report)
+                {
+                    @Localizer["Related report:"] <a href="@Url.Action("Index", "Reports", new { id = report.Id })">@SupportText.ReportRange(report.Start, report.End)</a>
+                }
+                else
+                {
+                    @Localizer["Related report:"] <span class="st-support__muted">@Localizer["Report deleted"]</span>
+                }
+            </p>
+        }
+    </header>
+
+    @if (status is not null)
+    {
+        <p class="st-status" role="status">@status</p>
+    }
+    @* Région annoncée, vide au chargement : support-live.js y écrit l'avis d'une nouvelle réponse *@
+    <div role="status" data-st-support-notice data-href="@Url.Page("./SupportRequest", new { id = thread.Id })#st-latest"
+         data-reply-text="@Localizer["The support team has replied."]" data-reply-link="@Localizer["Show the reply"]"
+         data-resolved-text="@Localizer["The request is marked as resolved."]" data-resolved-link="@Localizer["Refresh"]"></div>
+
+    <ol class="st-thread" aria-label="@Localizer["Messages"]">
+        @for (var i = 0; i < thread.Messages.Count; i++)
+        {
+            var message = thread.Messages[i];
+            var last = i == thread.Messages.Count - 1;
+            <li class="st-thread__msg@(message.FromSupport ? " st-thread__msg--support" : null)" id="@(last ? "st-latest" : null)" tabindex="@(last ? "-1" : null)">
+                <p class="st-thread__author">
+                    <strong>@(message.FromSupport ? Localizer["SleepTrack team"] : Localizer["You"])</strong>
+                    <time datetime="@SupportText.Iso(message.CreatedAt)">@SupportText.Local(message.CreatedAt, Model.Timezone)</time>
+                </p>
+                <div class="st-thread__body">@message.Body</div>
+            </li>
+        }
+    </ol>
+
+    @if (resolved)
+    {
+        <div class="st-thread__closed">
+            <p class="mb-0">@Localizer["This request is resolved. You can still read it; to ask something else, open a new request."]</p>
+            <a class="btn btn-st-ghost" asp-page="./SupportNew">@Localizer["Open a new request"]</a>
+        </div>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Reply" asp-route-id="@thread.Id" class="st-thread__reply" novalidate>
+            @if (bodyError is not null)
+            {
+                <p class="st-status st-status--error" role="alert">@Localizer["Your message was not sent. Check the highlighted field."]</p>
+            }
+            <div class="st-field">
+                <label class="form-label" for="st-reply-body">@Localizer["Your reply"]</label>
+                <textarea class="form-control st-support__textarea" id="st-reply-body" name="Body" rows="5" maxlength="2000" required
+                          aria-invalid="@(bodyError is null ? null : "true")" aria-describedby="st-reply-help@(bodyError is null ? null : " st-reply-error")">@Model.Body</textarea>
+                <p class="st-support__help" id="st-reply-help">@Localizer["Up to 2000 characters. Do not include your password."]</p>
+                @if (bodyError is not null) { <p class="st-error" id="st-reply-error">@bodyError</p> }
+            </div>
+            <div class="st-account__actions">
+                <button type="submit" class="btn btn-st">@Localizer["Send"]</button>
+            </div>
+        </form>
+        <form method="post" asp-page-handler="Resolve" asp-route-id="@thread.Id" class="st-thread__resolve">
+            <p class="st-support__help mb-0">@Localizer["Problem solved? Close the request; it stays in your history."]</p>
+            <button type="submit" class="btn btn-st-ghost">@Localizer["Mark as resolved"]</button>
+        </form>
+    }
+</section>
+@section Scripts {
+    @if (Model.Status is "sent" or "created")
+    {
+        <script>
+            // Après un envoi : le focus va au message envoyé (lecteurs d'écran et clavier repartent de là)
+            document.getElementById("st-latest")?.focus();
+        </script>
+    }
+}

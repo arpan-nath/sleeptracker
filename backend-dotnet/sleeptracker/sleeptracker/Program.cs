@@ -1,4 +1,5 @@
 using System.Globalization;
+using sleeptracker.Services.Support;
 using sleeptracker.Services.Writers;
 using Duende.IdentityServer;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -47,6 +48,9 @@ builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeAreaPage("Identity", "/Account/Manage/Index", "UserSpace");
     options.Conventions.AuthorizeAreaPage("Identity", "/Account/Manage/PersonalData", "UserSpace");
+    // Assistance (#109) : demandes de l'espace usager
+    foreach (var page in new[] { "/Account/Manage/Support", "/Account/Manage/SupportNew", "/Account/Manage/SupportRequest" })
+        options.Conventions.AuthorizeAreaPage("Identity", page, "UserSpace");
 });
 
 var cultures = new[] { "fr", "en", "es" }.Select(c => new CultureInfo(c)).ToList();
@@ -208,6 +212,7 @@ builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationM
 builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy(WriterReviewAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(WriterReviewAccess.Roles));
+    o.AddPolicy(SupportAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(SupportAccess.Roles));
     o.AddPolicy(AdminUserAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminUserAccess.Roles));
     o.AddPolicy(AdminAuditAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAuditAccess.Roles));
     o.AddPolicy(AdminAccess.Policy, p => p.RequireAuthenticatedUser().RequireRole(AdminAccess.Roles));
@@ -230,7 +235,8 @@ builder.Services.AddAuthorization(o =>
              {
                  (ApiAuth.AdminPolicy, AdminAccess.Roles), (ApiAuth.AdminUsersPolicy, AdminUserAccess.Roles),
                  (ApiAuth.AdminArticlesPolicy, AdminArticleAccess.Roles), (ApiAuth.AdminEquipmentPolicy, AdminEquipmentAccess.Roles),
-                 (ApiAuth.AdminAuditPolicy, AdminAuditAccess.Roles), (ApiAuth.WriterReviewPolicy, WriterReviewAccess.Roles)
+                 (ApiAuth.AdminAuditPolicy, AdminAuditAccess.Roles), (ApiAuth.WriterReviewPolicy, WriterReviewAccess.Roles),
+                 (ApiAuth.SupportPolicy, SupportAccess.Roles)
              })
         o.AddPolicy(name, p => p
             .AddRequirements(new ActiveAccountRequirement())
@@ -246,6 +252,13 @@ builder.Services.AddAuthorization(o =>
     o.AddPolicy(ApiAuth.HubPolicy, p => p
         .AddRequirements(new UserSpaceRequirement())
         .AddRequirements(new ActiveAccountRequirement())
+        .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ApiAuth.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireAssertion(ctx => ctx.User.HasClaim("scope", ApiAuth.ApiScope)
+                                 || ctx.User.Identities.Any(i => i.AuthenticationType == IdentityConstants.ApplicationScheme)));
+    o.AddPolicy(ApiAuth.SupportHubPolicy, p => p
+        .AddRequirements(new ActiveAccountRequirement())
+        .AddRequirements(new AdminRoleRequirement(SupportAccess.Roles))
         .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ApiAuth.Scheme)
         .RequireAuthenticatedUser()
         .RequireAssertion(ctx => ctx.User.HasClaim("scope", ApiAuth.ApiScope)
@@ -279,6 +292,8 @@ builder.Services.AddOptions<WriterApplicationOptions>().BindConfiguration(Writer
     .Validate(o => o.ReapplyDelayDays is >= 0 and <= 365, "WriterApplications:ReapplyDelayDays doit être compris entre 0 et 365.")
     .Validate(o => o.MaxApplications is >= 1 and <= 20, "WriterApplications:MaxApplications doit être compris entre 1 et 20.").ValidateOnStart();
 builder.Services.AddScoped<IWriterApplicationService, WriterApplicationService>();
+builder.Services.AddSingleton<ISupportNotifier, SignalRSupportNotifier>();
+builder.Services.AddScoped<ISupportService, SupportService>();
 builder.Services.AddScoped<ICreditService, CreditService>();
 builder.Services.AddScoped<ReferralService>();
 builder.Services.AddHostedService<ReferralWorker>();
@@ -430,6 +445,7 @@ app.MapControllerRoute(
 app.MapRazorPages()
     .WithStaticAssets();
 app.MapHub<ScoreHub>(ScoreHub.Path);
+app.MapHub<SupportHub>(SupportHub.Path);
 if (reactClientRoot is not null) app.MapReactClientFallback(reactClientRoot);
 app.MapHealthChecks("/health").AllowAnonymous();
 // Document OpenAPI (/openapi/v1.json) et Swagger UI (/swagger) : développement et tests d'intégration seulement
