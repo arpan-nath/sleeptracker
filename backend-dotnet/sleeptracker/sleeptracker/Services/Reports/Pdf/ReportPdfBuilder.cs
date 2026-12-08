@@ -38,6 +38,7 @@ public static class ReportPdfBuilder
             Title = ReportText.Range(localizer, scores.Start, scores.End),
             Meta = localizer["Nights analysed: {0} · generated on {1}", scores.Nights,
                 ReportText.LongDate(localizer, created)],
+            CreatedAt = created,
             Kpis =
             [
                 new(localizer["Average score"], scores.AverageScore is { } s ? $"{s}/100" : "—"),

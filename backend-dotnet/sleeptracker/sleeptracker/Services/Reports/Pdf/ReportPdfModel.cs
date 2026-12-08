@@ -9,6 +9,9 @@ public sealed record ReportPdfModel
     public required string Brand { get; init; }
     public required string Title { get; init; }
     public required string Meta { get; init; }
+    /// <summary>Date de la demande (fuseau du profil) : date du document, pour que chaque rendu du même rapport
+    /// donne les mêmes octets.</summary>
+    public DateTime CreatedAt { get; init; }
     public required IReadOnlyList<ReportPdfKpi> Kpis { get; init; }
     public required string PartsTitle { get; init; }
     public required IReadOnlyList<ReportPdfPart> Parts { get; init; }
