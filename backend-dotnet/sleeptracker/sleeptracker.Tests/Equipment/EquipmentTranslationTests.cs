@@ -82,6 +82,14 @@ public sealed class EquipmentTranslationTests : IDisposable
             (updated.NameEn, updated.DescriptionEn, updated.NameEs, updated.DescriptionEs));
         Assert.Equal(2, await db.EquipmentTranslations.CountAsync());
 
+        // Champs absents (null, client à l'ancien format) : traductions inchangées
+        Assert.Equal(EquipmentSaveStatus.Saved, (await admin.SaveAsync(Mask with
+        {
+            Id = saved.Id, NameEn = null, DescriptionEn = null, NameEs = null, DescriptionEs = null
+        })).Status);
+        db.ChangeTracker.Clear();
+        Assert.Equal(2, await db.EquipmentTranslations.CountAsync());
+
         // Deux champs vides (ou blancs) : la traduction est retirée, le français reste
         Assert.Equal(EquipmentSaveStatus.Saved, (await admin.SaveAsync(Mask with
         {

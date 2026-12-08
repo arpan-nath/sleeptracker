@@ -87,7 +87,7 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
         // Ne jamais écraser le compteur, IsFeatured ou IsSponsored avec des données du formulaire.
         product.Name = name; product.Description = description; product.ImageUrl = image;
         product.AffiliateUrl = affiliate; product.CategoryId = command.CategoryId; product.DisplayOrder = command.DisplayOrder;
-        foreach (var (language, translatedName, translatedDescription) in translations)
+        foreach (var (language, translatedName, translatedDescription) in translations.Where(t => t is not null).Select(t => t!.Value))
         {
             var current = product.Translations.SingleOrDefault(t => t.Language == language);
             if (translatedName.Length == 0) { if (current is not null) product.Translations.Remove(current); continue; }
@@ -104,9 +104,11 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
         }
         return EquipmentSaveStatus.Saved;
     }
-    // Traduction facultative : les deux champs vides la retirent, un seul champ rempli est refusé.
-    private static (string Language, string Name, string Description) Translation(string language, string? name, string? description, List<FieldError> errors)
+    // Traduction facultative : les deux champs absents (null) la laissent telle quelle (client à l'ancien format), les deux
+    // champs vides la retirent, un seul champ rempli est refusé.
+    private static (string Language, string Name, string Description)? Translation(string language, string? name, string? description, List<FieldError> errors)
     {
+        if (name is null && description is null) return null;
         var (n, d) = (name?.Trim() ?? "", description?.Trim() ?? "");
         var (nameField, descriptionField, nameMissing, descriptionMissing) = language == "en"
             ? ("NameEn", "DescriptionEn", "Enter the English name, or clear the English description.", "Enter the English description, or clear the English name.")

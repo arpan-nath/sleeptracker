@@ -7,8 +7,10 @@ export interface AdminProduct extends Omit<EquipmentInput, 'imageUrl' | 'categor
 export interface Category { id: number; name: string }
 export interface EquipmentPage { items: AdminProduct[]; categories: Category[]; page: number; pageCount: number; total: number }
 const endpoint = '/api/admin/equipment'
-export const getAdminEquipment = (query: string) => apiFetch<EquipmentPage>(endpoint + query)
+// Langue passée explicitement : juste après un changement, <html lang> (lu par apiFetch) n'est pas encore à jour.
+const inLanguage = (lang?: string): RequestInit | undefined => lang ? { headers: { 'Accept-Language': lang } } : undefined
+export const getAdminEquipment = (query: string, lang?: string) => apiFetch<EquipmentPage>(endpoint + query, inLanguage(lang))
 export const getAdminProduct = (id: number) => apiFetch<AdminProduct>(`${endpoint}/${id}`)
-export const getAdminCategories = () => apiFetch<Category[]>(endpoint + '/categories')
+export const getAdminCategories = (lang?: string) => apiFetch<Category[]>(endpoint + '/categories', inLanguage(lang))
 export const saveAdminProduct = (id: number | null, input: EquipmentInput) => apiFetch<void>(id === null ? endpoint : `${endpoint}/${id}`, { method: id === null ? 'POST' : 'PUT', body: JSON.stringify(input) })
 export const deleteAdminProduct = (id: number) => apiFetch<void>(`${endpoint}/${id}`, { method: 'DELETE' })

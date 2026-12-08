@@ -6,7 +6,7 @@ namespace sleeptracker.DTOs.Equipment;
 public sealed record AdminEquipmentDto(int Id, string Name, string Description, string? ImageUrl,
     string AffiliateUrl, int CategoryId, string CategoryName, int DisplayOrder, long AffiliateClickCount,
     string DisplayName, string? NameEn, string? DescriptionEn, string? NameEs, string? DescriptionEs);
-// Les traductions vides (nom et description) sont supprimées ; une traduction demande les deux champs.
+// Traductions : nom et description null (champs absents) = inchangée ; vides = retirée ; une traduction demande les deux champs.
 public sealed record SaveEquipmentCommand(int? Id, string Name, string Description, string? ImageUrl,
     string AffiliateUrl, int CategoryId, int DisplayOrder,
     string? NameEn = null, string? DescriptionEn = null, string? NameEs = null, string? DescriptionEs = null);

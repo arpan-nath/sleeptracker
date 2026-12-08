@@ -140,7 +140,12 @@ public sealed class AdminEquipmentApiTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
         var errors = (await Json(refused)).GetProperty("errors");
         Assert.Equal("Introduce la descripción en inglés, o borra el nombre en inglés.", errors.GetProperty("descriptionEn")[0].GetString());
-        using var db = factory.NewDb();
-        Assert.Equal("Factual description", (await db.EquipmentTranslations.SingleAsync(t => t.EquipmentId == id)).Description);
+        using (var db = factory.NewDb())
+            Assert.Equal("Factual description", (await db.EquipmentTranslations.SingleAsync(t => t.EquipmentId == id)).Description);
+
+        // Requête à l'ancien format (sans champs de traduction) : la version anglaise est conservée
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsJsonAsync($"{Url}/{id}", Input(name, 1))).StatusCode);
+        using (var db = factory.NewDb())
+            Assert.Equal(english, (await db.EquipmentTranslations.SingleAsync(t => t.EquipmentId == id)).Name);
     }
 }

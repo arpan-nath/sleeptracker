@@ -28,7 +28,7 @@ export default function AdminEquipment() {
   const link = (url: string) => url + '?returnTo=' + encodeURIComponent(appRoutes.adminEquipment + search)
   useEffect(() => {
     let active = true
-    getAdminEquipment(search).then(result => { if (active) { setData(result); setError(''); setLoading(false) } })
+    getAdminEquipment(search, lang).then(result => { if (active) { setData(result); setError(''); setLoading(false) } })
       .catch((e: unknown) => { if (active) { setData(null); setLoading(false); setError(e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.')) } })
     return () => { active = false }
   }, [search, lang, t, reload])
