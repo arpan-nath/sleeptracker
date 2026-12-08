@@ -20,7 +20,7 @@ export default function AdminAudit() {
   if (previous !== applied) { setPrevious(applied); setTerm(applied) }
   const [options, setOptions] = useState<AuditOptions | null>(null)
   const [optionError, setOptionError] = useState('')
-  const [result, setResult] = useState<{ data?: AuditPage; error?: string; fields?: Record<string, string[]>; query: string; language: string } | null>(null)
+  const [result, setResult] = useState<{ data?: AuditPage; error?: string; fields?: Record<string, string[]>; query: string } | null>(null)
   const [reload, setReload] = useState(0)
   useEffect(() => {
     let active = true
@@ -29,12 +29,12 @@ export default function AdminAudit() {
   }, [lang, t, reload])
   useEffect(() => {
     let active = true
-    getAuditPage(search, lang).then(data => { if (active) setResult({ data, query: search, language: lang }) }).catch((e: unknown) => {
-      if (active) setResult({ query: search, language: lang, error: e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.'), fields: e instanceof ApiError ? e.fieldErrors : {} })
+    getAuditPage(search, lang).then(data => { if (active) setResult({ data, query: search }) }).catch((e: unknown) => {
+      if (active) setResult({ query: search, error: e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.'), fields: e instanceof ApiError ? e.fieldErrors : {} })
     })
     return () => { active = false }
   }, [search, lang, t, reload])
-  const current = result?.query === search && result.language === lang ? result : null
+  const current = result?.query === search ? result : null
   const data = current?.data
   const errors = current?.fields ?? {}
   const filtered = ['search', 'roleFilter', 'category', 'importance', 'action', 'from', 'to'].some(key => !!params.get(key))

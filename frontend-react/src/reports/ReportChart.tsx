@@ -1,6 +1,7 @@
 import { CategoryScale, Chart, LineController, LineElement, LinearScale, PointElement, Tooltip } from 'chart.js'
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import type { ReportNight } from '../api/reports'
+import { useChartAnimation } from '../glass/useChartAnimation'
 import { useI18n } from '../i18n/context'
 
 Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip)
@@ -8,6 +9,8 @@ Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearS
 export default function ReportChart({ nights }: { nights: ReportNight[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const { t, lang, dayShort, dayLong } = useI18n()
+  // Animation : seulement à l'arrivée de nouvelles nuits, pas au redessin (langue, thème)
+  const chartAnimation = useEffectEvent(useChartAnimation(nights))
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -42,7 +45,7 @@ export default function ReportChart({ nights }: { nights: ReportNight[] }) {
         },
         options: {
           maintainAspectRatio: false,
-          animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 400 },
+          animation: chartAnimation(),
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { display: false },
