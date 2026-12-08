@@ -140,7 +140,7 @@ export function TicketScreen() {
                 selectionColor={c.brand}
                 cursorColor={c.brand}
                 multiline
-                maxLength={4000}
+                maxLength={2000}
                 style={[styles.input, { color: c.text, backgroundColor: c.cardBg, borderColor: c.controlBorder }]}
               />
               <Pressable

@@ -1,8 +1,9 @@
 # SleepTrack mobile (Expo)
 
-App React Native / Expo (SDK 58) de SleepTrack. Première fonctionnalité : la messagerie de support (#108).
-Elle utilise les mêmes API, la même connexion (Duende IdentityServer) et SignalR que le client React.
-Voir aussi [documentation/messagerie-support.md](../documentation/messagerie-support.md).
+App React Native / Expo (SDK 58) de SleepTrack. Première fonctionnalité : les demandes d'assistance (#108), côté utilisateur.
+Elle utilise l'API d'assistance de #109 (`/api/support`), la même connexion (Duende IdentityServer) et le même
+hub SignalR (`/hubs/score`, message `SupportUpdated`) que le client React. Voir aussi
+[documentation/application-mobile.md](../documentation/application-mobile.md).
 
 ## Démo sur n'importe quel PC (Expo Go)
 
@@ -34,8 +35,11 @@ Sur le téléphone : l'app **Expo Go** (Play Store ou App Store). Téléphone et
    ```
 3. Scanner le code QR avec Expo Go (Android) ou l'appareil photo (iPhone), puis « Se connecter » avec un compte
    utilisateur. Sur Android, la page « Vous êtes connecté » s'affiche : toucher « Ouvrir l'app SleepTrack ».
-   Sur iPhone, le retour dans l'app est automatique. Pour répondre, ouvrir l'administration React (`/app/admin/support`) avec un compte
-   SuperAdmin, GestionnaireAdministrateur ou AdminUtilisateur.
+   Sur iPhone, le retour dans l'app est automatique. Pour répondre, ouvrir l'administration (React : `/app/admin/support` ; Razor :
+   `/Admin/Support`) avec un compte SuperAdmin ou AdminUtilisateur.
+
+Si l'app affiche « La connexion n'a pas abouti » sur Android, fermer les onglets de Chrome restés ouverts
+(une ancienne page « Vous êtes connecté » peut y rester), puis toucher de nouveau « Se connecter ».
 
 ### Si le Wi-Fi bloque les connexions entre appareils (réseau d'école)
 

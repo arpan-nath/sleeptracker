@@ -1,6 +1,6 @@
-// src/screens/NewTicketScreen.tsx — nouvelle demande : sujet à choisir (Rapports, Crédits, Compte), description et
+// src/screens/NewTicketScreen.tsx — nouvelle demande : sujet à choisir (Rapports, Crédits, Compte, Autre), description et
 // rapport terminé facultatif.
-// Les limites viennent de l'API (/api/support/options) ; les erreurs par champ, traduites, aussi.
+// Rapports proposés par l'API (/api/support/reports) ; erreurs par champ traduites par le serveur.
 import { router } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
