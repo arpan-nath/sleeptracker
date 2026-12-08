@@ -1,0 +1,29 @@
+@page
+@* Areas/Identity/Pages/Account/ReturnToApp.cshtml — connexion réussie depuis l'app mobile (#108) : retour vers l'app. *@
+@model ReturnToAppModel
+@{
+    ViewData["Title"] = Localizer["You're signed in"].Value;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/auth.css" asp-append-version="true"/>
+}
+
+<div class="container-xxl st-auth">
+    <header class="st-auth__head">
+        <span class="st-brand__icon st-auth__logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>
+            </svg>
+        </span>
+        <h1 class="st-auth__title">@Localizer["You're signed in"]</h1>
+        <p class="st-auth__sub">@Localizer["Go back to the SleepTrack app to continue."]</p>
+    </header>
+
+    <section class="st-auth__card">
+        <div class="st-auth__actions">
+            <a class="btn btn-st" href="@Model.Link">@Localizer["Open the SleepTrack app"]</a>
+        </div>
+    </section>
+</div>

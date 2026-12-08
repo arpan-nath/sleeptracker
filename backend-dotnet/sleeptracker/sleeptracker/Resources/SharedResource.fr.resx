@@ -2969,4 +2969,13 @@
   <data name="No comments on this article." xml:space="preserve"><value>Aucun commentaire sur cet article.</value></data>
   <data name="Review and remove inappropriate reader comments." xml:space="preserve"><value>Consultez les commentaires des lecteurs et supprimez les contenus inappropriés.</value></data>
   <data name="Comments ({0})" xml:space="preserve"><value>Commentaires ({0})</value></data>
+  <data name="You're signed in" xml:space="preserve">
+    <value>Vous êtes connecté</value>
+  </data>
+  <data name="Go back to the SleepTrack app to continue." xml:space="preserve">
+    <value>Retournez dans l'app SleepTrack pour continuer.</value>
+  </data>
+  <data name="Open the SleepTrack app" xml:space="preserve">
+    <value>Ouvrir l'app SleepTrack</value>
+  </data>
 </root>
