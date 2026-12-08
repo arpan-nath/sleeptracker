@@ -1,0 +1,6 @@
+# Certificat Let's Encrypt automatique pour $DOMAIN (ports 80 et 443 ouverts requis).
+# Caddy relaie aussi les WebSockets de SignalR (/hubs) et transmet X-Forwarded-Proto à l'app.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080
+}

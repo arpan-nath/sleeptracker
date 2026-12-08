@@ -1,0 +1,79 @@
+# Production SleepTrack sur un VPS : Caddy (HTTPS) → app (Razor + React + API + SignalR) → SQL Server.
+# Copié dans /opt/sleeptracker par le job GitLab deploy_vps, lancé par deploy.sh.
+# Fichiers à côté, jamais dans le dépôt : .env (DOMAIN, SQLSERVER_PASSWORD, APP_IMAGE) et app.env (Stripe, SMTP…).
+name: sleeptracker
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      # Express : gratuite en production (base ≤ 10 Go), contrairement à Developer.
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD:?SQLSERVER_PASSWORD manquant dans .env}
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+    # Jamais exposé sur Internet : seulement 127.0.0.1, pour un tunnel SSH (Azure Data Studio, DBeaver…).
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Les volumes nommés sont créés par root ; l'app tourne sous l'utilisateur « app » (UID 1654).
+  # Sans ce chown, l'écriture des clés et des PDF échoue (Permission denied).
+  init-volumes:
+    image: busybox:1.37
+    command: chown -R 1654:1654 /keys /reports
+    volumes:
+      - app-keys:/keys
+      - app-reports:/reports
+    restart: "no"
+
+  app:
+    image: "${APP_IMAGE:?APP_IMAGE manquant, lancer deploy.sh}"
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      init-volumes:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=SleepTracker;User Id=sa;Password=${SQLSERVER_PASSWORD};TrustServerCertificate=True;"
+      IdentityServer__ReactOrigins__0: "https://${DOMAIN}"
+      PasswordReset__PublicBaseUrl: "https://${DOMAIN}"
+      Stripe__PublicBaseUrl: "https://${DOMAIN}"
+    env_file:
+      - path: app.env
+        required: false
+    volumes:
+      - app-keys:/home/app/keys
+      - app-reports:/home/app/reports
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN manquant dans .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  sql-data:
+  app-keys:
+  app-reports:
+  caddy-data:
+  caddy-config:

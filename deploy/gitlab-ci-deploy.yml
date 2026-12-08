@@ -1,0 +1,37 @@
+# Livraison continue vers le VPS. Inclus depuis .gitlab-ci.yml :
+#   include:
+#     - local: deploy/gitlab-ci-deploy.yml
+# L'image est construite SUR le VPS (pas de Docker-in-Docker ni de registre requis sur le GitLab du cégep).
+# Variables CI/CD (Settings › CI/CD › Variables) :
+#   DEPLOY_HOST      IP du VPS
+#   DEPLOY_USER      utilisateur SSH membre du groupe docker : deploy
+#   DEPLOY_DOMAIN    domaine public, ex. 20.240.199.93.sslip.io
+#   SSH_PRIVATE_KEY  type « File » : clé privée ed25519 dédiée à la CI
+#   SSH_KNOWN_HOSTS  sortie de : ssh-keyscan -t ed25519 <DEPLOY_HOST>
+# Ne PAS définir DEPLOY_DB_CONNECTION_STRING : la base n'est pas exposée, deploy.sh applique les migrations sur le VPS.
+# Déclenchement : chaque push sur main, et les pipelines de MR de la branche deploiement-vps (pour tester avant la fusion).
+
+deploy_vps:
+  stage: deploy
+  image: alpine:3.22
+  needs: [migrations_bundle]
+  resource_group: production
+  environment:
+    name: production
+    url: https://$DEPLOY_DOMAIN
+  before_script:
+    - apk add --no-cache openssh-client tar gzip
+    - chmod 600 "$SSH_PRIVATE_KEY"
+    - mkdir -p ~/.ssh && echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - export SSH="ssh -i $SSH_PRIVATE_KEY $DEPLOY_USER@$DEPLOY_HOST"
+  script:
+    # Sources nécessaires à l'image seulement (le Dockerfile.dockerignore filtre le reste)
+    - tar czf /tmp/src.tgz --exclude=node_modules --exclude=bin --exclude=obj backend-dotnet/sleeptracker frontend-react
+    - scp -i "$SSH_PRIVATE_KEY" /tmp/src.tgz deploy/docker-compose.prod.yml deploy/Caddyfile deploy/deploy.sh
+        backend-dotnet/sleeptracker/efbundle "$DEPLOY_USER@$DEPLOY_HOST:/opt/sleeptracker/"
+    - $SSH "set -e; cd /opt/sleeptracker; rm -rf src; mkdir src; tar xzf src.tgz -C src; rm src.tgz;
+        docker build -f src/backend-dotnet/sleeptracker/Dockerfile -t sleeptracker:$CI_COMMIT_SHORT_SHA src"
+    - $SSH "APP_IMAGE=sleeptracker:$CI_COMMIT_SHORT_SHA sh /opt/sleeptracker/deploy.sh"
+  rules:
+    - if: '$DEPLOY_HOST && $CI_COMMIT_BRANCH == "main"'
+    - if: '$DEPLOY_HOST && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "deploiement-vps"'
