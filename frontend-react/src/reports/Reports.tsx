@@ -7,6 +7,8 @@ import {
 import Pagination from '../Pagination'
 import { useI18n, type I18n } from '../i18n/context'
 import { appRoutes, followLink, navigate, useLocation } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
+import { deleteScreenCache, readScreenCache, writeScreenCache } from '../shell/screenCache'
 import { usePagination } from '../usePagination'
 import { useReportStyles } from './common'
 import ReportChart from './ReportChart'
@@ -65,10 +67,12 @@ export default function Reports() {
   const i18n = useI18n()
   const { t, lang, number, nights } = i18n
   const location = useLocation()
-  const [state, setState] = useState<PageState>({ status: 'loading' })
+  const cacheKey = `reports:${lang}:${location.search}`
+  const initialCached = readScreenCache<ReportsPageResponse>(cacheKey)
+  const [state, setState] = useState<PageState>(() => (initialCached ? { status: 'ready', data: initialCached } : { status: 'loading' }))
   const [reload, setReload] = useState(0)
-  const [start, setStart] = useState('')
-  const [end, setEnd] = useState('')
+  const [start, setStart] = useState(() => initialCached?.dateRangeStart ?? '')
+  const [end, setEnd] = useState(() => initialCached?.dateRangeEnd ?? '')
   const [preset, setPreset] = useState<number | null>(null)
   const [submitBusy, setSubmitBusy] = useState(false)
   const [submitError, setSubmitError] = useState<{ search: string; text: string } | null>(null)
@@ -88,6 +92,7 @@ export default function Reports() {
     let current = true
     getReports(location.search, lang)
       .then((data) => {
+        writeScreenCache(cacheKey, data)
         if (!current) return
         setState({ status: 'ready', data })
         setSubmitBusy(false)
@@ -110,12 +115,13 @@ export default function Reports() {
         }
       })
       .catch((error: unknown) => {
+        deleteScreenCache(cacheKey)
         if (!current) return
         setState({ status: 'error', notFound: error instanceof ApiError && error.status === 404 })
       })
     return () => { current = false }
     // lang : un changement de langue recharge le rapport sélectionné (gardé dans location.search) dans la nouvelle langue
-  }, [lang, location.search, reload, t])
+  }, [lang, location.search, reload, t, cacheKey])
 
   // Les anciens liens MVC avec un id ou un requestId arrivent ici directement. Le statut est sondé jusqu'à la fin.
   const pendingRequestId = state.status === 'ready' ? state.data.pendingRequestId : null
@@ -293,7 +299,7 @@ export default function Reports() {
   }
 
   if (state.status === 'loading') {
-    return <div className="container-xxl st-reports"><h1 className="st-reports__title">{t('Sleep reports')}</h1><p className="st-app-state" role="status">{t('Loading reports…')}</p></div>
+    return <div className="container-xxl st-reports"><h1 className="st-reports__title">{t('Sleep reports')}</h1><DelayedLoading active text="Loading reports…" /></div>
   }
   if (state.status === 'error') {
     const message = state.notFound ? t('This report does not exist.') : t('The reports could not be loaded. Check your connection, then try again.')

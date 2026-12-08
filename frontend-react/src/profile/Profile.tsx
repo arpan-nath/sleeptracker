@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { getProfile, saveProfile, type ProfilePageData, type UpdateProfile } from '../api/profile'
 import { useI18n } from '../i18n/context'
+import { DelayedLoading } from '../shell/DelayedLoading'
 import type { Language } from '../i18n/messages'
 import AccountNav from './AccountNav'
 import { useProfileStyles } from './common'
@@ -122,7 +123,7 @@ export default function Profile() {
             {page?.needsPersonalProfile && <p className="st-status" role="status">{t('Complete your personal profile before using sleep tracking. Your administrative access remains available.')}</p>}
             {saved && <p className="st-status" role="status">{t('Your profile has been saved.')}</p>}
             {saveError && <p className="st-status st-status--error" role="alert">{t('Your profile was not saved. Check the fields marked below.')}</p>}
-            {loading && <p className="st-help" role="status">{t('Loading your profile…')}</p>}
+            <DelayedLoading active={loading} text="Loading your profile…" className="st-help" />
             {loadError && <div className="st-status st-status--error" role="alert"><p>{t('Your profile could not be loaded. Check your connection, then try again.')}</p><button className="btn btn-st-ghost" type="button" onClick={() => { void load() }}>{t('Try again')}</button></div>}
 
             {page && form && (

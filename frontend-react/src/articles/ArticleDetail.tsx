@@ -6,6 +6,8 @@ import { ApiError } from '../api/apiFetch'
 import { blockKind, getArticle, type ArticleDetail as ArticleDetailData } from '../api/articles'
 import { useI18n } from '../i18n/context'
 import { appRoutes, articleSlugOf, followLink, useLocation } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
+import { deleteScreenCache, readScreenCache, writeScreenCache } from '../shell/screenCache'
 import ArticleCardMeta from './ArticleCardMeta'
 import { useArticleStyles, usePublishedOn } from './common'
 
@@ -20,22 +22,29 @@ export default function ArticleDetail() {
   const { t } = useI18n()
   const { pathname } = useLocation()
   const slug = articleSlugOf(pathname) ?? ''
-  // App.tsx remonte cet écran à chaque article (key) : l'état part toujours de « chargement »
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const cacheKey = `article:${slug}`
+  const [state, setState] = useState<State>(() => {
+    const cached = readScreenCache<ArticleDetailData>(cacheKey)
+    return cached ? { status: 'ready', article: cached } : { status: 'loading' }
+  })
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let isCurrent = true
     getArticle(slug)
-      .then((article) => { if (isCurrent) setState({ status: 'ready', article }) })
+      .then((article) => {
+        writeScreenCache(cacheKey, article)
+        if (isCurrent) setState({ status: 'ready', article })
+      })
       .catch((error: unknown) => {
+        deleteScreenCache(cacheKey)
         if (!isCurrent) return
         if (error instanceof ApiError && error.status === 404) { setState({ status: 'notFound' }); return }
         console.warn('Article indisponible', error instanceof ApiError ? error.status : error)
         setState({ status: 'error' })
       })
     return () => { isCurrent = false }
-  }, [slug, reload])
+  }, [slug, reload, cacheKey])
 
   // Titre de l'onglet : celui de l'article une fois chargé, sinon « Articles » (dans la langue choisie)
   const title = state.status === 'ready' ? state.article.title : t('Articles')
@@ -56,7 +65,7 @@ export default function ArticleDetail() {
       {state.status === 'loading' && (
         <>
           <h1 className="st-app-screen__title">{t('Articles')}</h1>
-          <p className="st-app-state" role="status">{t('Loading the article…')}</p>
+          <DelayedLoading active text="Loading the article…" />
         </>
       )}
       {state.status === 'error' && (

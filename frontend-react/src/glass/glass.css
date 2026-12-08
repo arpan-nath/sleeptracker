@@ -382,12 +382,19 @@ body:has(.st-glass)::before {
         --st-glass-line: var(--bs-border-color);
     }
 }
+@keyframes st-loading-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.st-loading { animation: st-loading-fade .18s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
     .st-sky__layer,
     .st-glass .st-nights .st-night a,
     .st-glass .st-period__link,
     .st-header--glass .st-app-header__nav .nav-link,
     .st-header--glass .st-app-header__nav[data-st-pill="ready"]::before { transition: none; }
+    .st-loading { animation: none; }
     .st-glass .st-nights .st-night a:active,
     .st-glass .st-period__link:active { transform: none; }
 }

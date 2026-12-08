@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { changePassword, getPasswordState } from '../api/accountSettings'
 import { ApiError } from '../api/apiFetch'
 import { useI18n } from '../i18n/context'
+import { DelayedLoading } from '../shell/DelayedLoading'
 import AccountNav from './AccountNav'
 import { useProfileStyles } from './common'
 import PasswordField from './PasswordField'
@@ -65,7 +66,7 @@ export default function AccountPassword() {
             <h2 className="st-account__card-title" id="st-password-title">{t('Change my password')}</h2>
             <p className="st-auth__text">{t('You stay signed in on this device after the change.')}</p>
 
-            {hasPassword === null && <p className="st-help" role="status">{t('Loading…')}</p>}
+            <DelayedLoading active={hasPassword === null} className="st-help" />
             {changed && <p className="st-status" role="status">{t('Your password has been changed.')}</p>}
             {failed && <p className="st-status st-status--error" role="alert">{t('Your password was not changed. Check the fields marked below.')}</p>}
 

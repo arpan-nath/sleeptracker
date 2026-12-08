@@ -4,6 +4,8 @@ import { ApiError } from '../api/apiFetch'
 import { createCreditCheckout, getCredits, type CreditTransactionType, type CreditsOverview } from '../api/credits'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
+import { DelayedLoading } from '../shell/DelayedLoading'
+import { deleteScreenCache, readScreenCache, writeScreenCache } from '../shell/screenCache'
 import { useCreditsStyles } from './common'
 import { returnNoticeOf, withoutPaymentReturn } from './paymentReturn'
 
@@ -23,7 +25,11 @@ const typeLabels: Record<CreditTransactionType, MessageKey> = {
 export default function Credits() {
   useCreditsStyles()
   const { t } = useI18n()
-  const [state, setState] = useState<PageState>({ status: 'loading' })
+  const cacheKey = 'credits'
+  const [state, setState] = useState<PageState>(() => {
+    const cached = readScreenCache<CreditsOverview>(cacheKey)
+    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
+  })
   const [reload, setReload] = useState(0)
   const location = useLocation()
   const { payment, checkout } = returnNoticeOf(location.search)
@@ -36,8 +42,12 @@ export default function Credits() {
   useEffect(() => {
     let current = true
     getCredits()
-      .then((data) => { if (current) setState({ status: 'ready', data }) })
+      .then((data) => {
+        writeScreenCache(cacheKey, data)
+        if (current) setState({ status: 'ready', data })
+      })
       .catch((error: unknown) => {
+        deleteScreenCache(cacheKey)
         if (!current) return
         console.warn('Crédits indisponibles', error instanceof ApiError ? error.status : error)
         setState({ status: 'error' })
@@ -85,7 +95,7 @@ export default function Credits() {
       )}
       {checkout && <p className="st-credits__notice" role="alert">{t(checkout)}</p>}
 
-      {state.status === 'loading' && <p className="st-app-state" role="status">{t('Loading credits…')}</p>}
+      <DelayedLoading active={state.status === 'loading'} text="Loading credits…" />
       {state.status === 'error' && (
         <div className="st-app-state st-app-state--error" role="alert">
           <p>{t('The credits could not be loaded. Check your connection, then try again.')}</p>

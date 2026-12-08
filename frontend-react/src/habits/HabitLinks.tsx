@@ -7,6 +7,7 @@ import {
   getHabitLinks, getHabitLinksNarrative, type HabitLink, type HabitLinksNarrative, type HabitLinksResponse,
 } from '../api/habitLinks'
 import { useI18n, type I18n } from '../i18n/context'
+import { DelayedLoading } from '../shell/DelayedLoading'
 
 type State =
   | { status: 'loading'; retrying?: boolean }
@@ -71,7 +72,7 @@ export default function HabitLinks({ version }: { version: number }) {
           <h2 ref={titleRef} className="st-card__title" id="st-links-title" tabIndex={-1}>{t('Habits and your score')}</h2>
         </div>
         {state.status === 'loading' ? (
-          <p className="st-links__why" role="status">{t('Loading…')}</p>
+          <DelayedLoading active className="st-links__why" />
         ) : (
           <div role="alert">
             <p className="st-links__why">

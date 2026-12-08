@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { getMyArticles, type WriterArticle } from '../api/writerArticles'
 import { useI18n } from '../i18n/context'
 import { appRoutes, followLink, useLocation } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
+import { deleteScreenCache, readScreenCache, writeScreenCache } from '../shell/screenCache'
 import { noticeOf, statusLabel, useWriterStyles } from './common'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; articles: WriterArticle[] }
@@ -13,14 +15,24 @@ export default function WriterArticles() {
   const { t } = useI18n()
   const { search } = useLocation()
   const notice = noticeOf(search)
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const cacheKey = 'writer-articles'
+  const [state, setState] = useState<State>(() => {
+    const cached = readScreenCache<WriterArticle[]>(cacheKey)
+    return cached ? { status: 'ready', articles: cached } : { status: 'loading' }
+  })
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let active = true
     getMyArticles()
-      .then((articles) => { if (active) setState({ status: 'ready', articles }) })
-      .catch(() => { if (active) setState({ status: 'error' }) })
+      .then((articles) => {
+        writeScreenCache(cacheKey, articles)
+        if (active) setState({ status: 'ready', articles })
+      })
+      .catch(() => {
+        deleteScreenCache(cacheKey)
+        if (active) setState({ status: 'error' })
+      })
     return () => { active = false }
   }, [reload])
 
@@ -36,7 +48,7 @@ export default function WriterArticles() {
       </header>
 
       {notice && <p className="st-article-admin__notice" role="status">{t(notice)}</p>}
-      {state.status === 'loading' && <p className="st-app-state" role="status">{t('Loading your articles…')}</p>}
+      <DelayedLoading active={state.status === 'loading'} text="Loading your articles…" />
       {state.status === 'error' && (
         <div className="st-app-state st-app-state--error" role="alert">
           <p>{t('Your articles could not be loaded. Check your connection, then try again.')}</p>

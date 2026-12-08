@@ -4,6 +4,8 @@ import { getEquipment, type EquipmentList } from '../api/equipment'
 import { backendRoutes } from '../dashboard/routes'
 import { useI18n } from '../i18n/context'
 import { appRoutes, followLink, navigate, useLocation } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
+import { deleteScreenCache, readScreenCache, writeScreenCache } from '../shell/screenCache'
 import { useEquipmentStyles } from './common'
 
 type State =
@@ -23,21 +25,29 @@ export default function Equipment() {
   const { search } = useLocation()
   const selectedCategoryIds = categoriesOf(search)
   const filterKey = selectedCategoryIds.join(',')
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const cacheKey = `equipment:${lang}:${filterKey}`
+  const [state, setState] = useState<State>(() => {
+    const cached = readScreenCache<EquipmentList>(cacheKey)
+    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
+  })
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let isCurrent = true
     const categoryIds = filterKey ? filterKey.split(',').map(Number) : []
     getEquipment(categoryIds, lang)
-      .then((data) => { if (isCurrent) setState({ status: 'ready', data }) })
+      .then((data) => {
+        writeScreenCache(cacheKey, data)
+        if (isCurrent) setState({ status: 'ready', data })
+      })
       .catch((error: unknown) => {
+        deleteScreenCache(cacheKey)
         if (!isCurrent) return
         console.warn('Matériel indisponible', error instanceof ApiError ? error.status : error)
-        setState({ status: 'error' })
+        setState((current) => (current.status === 'ready' ? current : { status: 'error' }))
       })
     return () => { isCurrent = false }
-  }, [filterKey, lang, reload])
+  }, [filterKey, lang, reload, cacheKey])
 
   const toggleCategory = (id: number, checked: boolean) => {
     const next = new Set(categoriesOf(search))
@@ -66,7 +76,7 @@ export default function Equipment() {
         </p>
       </aside>
 
-      {state.status === 'loading' && <p className="st-app-state" role="status">{t('Loading equipment…')}</p>}
+      <DelayedLoading active={state.status === 'loading'} text="Loading equipment…" />
       {state.status === 'error' && (
         <div className="st-app-state st-app-state--error" role="alert">
           <p>{t('The equipment could not be loaded. Check your connection, then try again.')}</p>
