@@ -13,6 +13,11 @@
 .st-equipment-admin__public { padding: .75rem .25rem; }
 .st-equipment-admin__notice { border: 1px solid var(--st-control-border); background: var(--st-soft); border-radius: var(--st-card-radius); padding: 1.25rem; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
 .st-equipment-admin__help { font-size: .875rem; color: var(--st-muted); margin-block: .5rem; }
+/* Versions anglaise et espagnole (#96) : un groupe par langue, séparé par un filet comme les lignes de la liste */
+.st-equipment-admin__lang { min-width: 0; margin: 0 0 1.5rem; padding: 1.5rem 0 0; border: 0; border-top: 1px solid var(--st-control-border); }
+/* float de Bootstrap conservé : la légende reste sous le filet, pas dans la bordure */
+.st-equipment-admin__legend { margin: 0; font-size: 1rem; font-weight: 700; }
+.st-equipment-admin__lang .st-equipment-admin__help { margin-top: .25rem; }
 .st-equipment-admin__error { color: var(--bs-danger-text-emphasis); display: block; font-size: .875rem; }
 .st-equipment-admin .form-control, .st-equipment-admin .form-select { border-color: var(--st-control-border); min-height: var(--st-control-h); }
 .st-equipment-admin .form-label { font-weight: 600; }

@@ -41,17 +41,18 @@
             if (serverError?.value === field.value && serverError.message) return serverError.message;
             serverErrors.delete(field);
             if (field.validity.badInput) return field.type === 'date' ? text.date : text.number;
+            // Paire de champs (nom et description traduits) : tous deux remplis ou tous deux vides
+            const partner = pairOf(field);
+            if (partner && !value && partner.value.trim()) return field.dataset.stPairMissing || text.required;
             if (field.required && !value) return field.dataset.stRequired || field.dataset.valRequired || text.required;
             if (!value) return '';
             if (field.maxLength >= 0 && value.length > field.maxLength) return format(text.maximum, field.maxLength);
             if (field.minLength > 0 && value.length < field.minLength) return format(text.minimum, field.minLength);
             if (field.type === 'email' && field.validity.typeMismatch) return text.email;
-            if (field.type === 'url') {
-                try {
-                    const url = new URL(value);
-                    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return text.url;
-                } catch { return text.url; }
-            }
+            if (field.type === 'url' && !isWebUrl(value)) return text.url;
+            // Image : adresse web, ou fichier local sous /img/ (même règle que ImageUrlRules.IsAllowed).
+            if (field.dataset.stImageUrl && !isWebUrl(value)
+                && (value.includes('..') || !/^\/img(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$/.test(value))) return field.dataset.stImageUrl;
             if (field.type === 'number') {
                 if (field.validity.rangeOverflow || field.validity.rangeUnderflow) return format(text.range, field.min, field.max);
                 if (!Number.isFinite(Number(value)) || field.validity.stepMismatch) return text.number;
@@ -68,6 +69,15 @@
                 if (new Set(value).size < policy.unique) return format(text.unique, policy.unique);
             }
             return '';
+        }
+        function isWebUrl(value) {
+            try {
+                const url = new URL(value);
+                return ['http:', 'https:'].includes(url.protocol) && !!url.hostname && !url.username && !url.password;
+            } catch { return false; }
+        }
+        function pairOf(field) {
+            return field.dataset.stPair ? document.getElementById(field.dataset.stPair) : null;
         }
         function errorElement(field) {
             return (field.getAttribute('aria-describedby') || '').split(/\s+/)
@@ -111,6 +121,9 @@
             field.addEventListener('input', () => {
                 updateCounter(field);
                 if (submitted || touched.has(field)) validate(field);
+                // Le refus serveur de l'autre champ de la paire ne tient plus quand celui-ci change
+                const partner = pairOf(field);
+                if (partner) { serverErrors.delete(partner); if (submitted || touched.has(partner)) validate(partner); }
                 if (field.name === 'Password') {
                     const confirmation = form.elements.namedItem('ConfirmPassword');
                     if (confirmation && (submitted || touched.has(confirmation))) validate(confirmation);

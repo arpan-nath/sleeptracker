@@ -54,6 +54,15 @@ public static class ReportText
             ? localizer["Demonstration text written from your scores (no AI provider configured)"]
             : localizer["Written by AI from your scores"];
 
+    /// <summary>
+    /// Comme <see cref="Source(IStringLocalizer, string)"/>, mais dit honnêtement quand le résumé a été reconstitué par
+    /// SleepTrack faute de texte de l'IA dans la langue courante (issue #104).
+    /// </summary>
+    public static string Source(IStringLocalizer localizer, ReportRecommendationsDto recommendations) =>
+        recommendations.SummaryFromScores
+            ? localizer["Summary written from your scores (AI text in the original language only)"]
+            : Source(localizer, recommendations.Source);
+
     public static string Disclaimer(IStringLocalizer localizer, string source) =>
         source == ReportRecommendationsDto.DemoSource
             ? localizer["SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack."]

@@ -47,23 +47,46 @@
     var displayName = User.Identity?.Name?.Split('@')[0] ?? string.Empty;
     var initial = string.IsNullOrEmpty(displayName) ? "?" : displayName[..1].ToUpperInvariant();
 
-    var languages = new[] { "fr", "en", "es" };
+    var languages = new[] { ("fr", "Français"), ("en", "English"), ("es", "Español") };
     var currentLang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var currentLangName = languages.FirstOrDefault(l => l.Item1 == currentLang).Item2 ?? currentLang.ToUpperInvariant();
     var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
 
-    // Langue + thème : dans la barre (≥ sm) et dans le menu burger (< sm), faute de place sur téléphone
+    // Langue (menu déroulant thématisé) + thème : dans la barre (≥ sm) et dans le menu burger (< sm)
     async Task RenderPreferences(string selectId)
     {
-        <form class="st-lang" method="post"
+        <form class="dropdown st-lang" method="post"
               asp-area="" asp-controller="Culture" asp-action="Set" asp-route-returnUrl="@returnUrl">
-            <label class="visually-hidden" for="@selectId">@L["Language"]</label>
-            <select id="@selectId" name="culture" class="form-select form-select-sm" data-st-autosubmit>
-                @foreach (var lang in languages)
+            <button id="@selectId" type="button" class="btn st-lang__toggle"
+                    data-bs-toggle="dropdown" aria-expanded="false"
+                    aria-label="@L["Language"] : @currentLangName">
+                <span class="st-lang__code">@currentLang.ToUpperInvariant()</span>
+                <svg class="st-lang__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end st-dropdown st-lang__menu">
+                @foreach (var (code, label) in languages)
                 {
-                    <option value="@lang" lang="@lang" selected="@(lang == currentLang)">@lang.ToUpperInvariant()</option>
+                    var active = code == currentLang;
+                    <li>
+                        <button type="submit" name="culture" value="@code" lang="@code"
+                                class="dropdown-item st-lang__item @(active ? "active" : null)"
+                                aria-current="@(active ? "true" : null)">
+                            <span class="st-lang__item-code">@code.ToUpperInvariant()</span>
+                            <span class="st-lang__item-name">@label</span>
+                            @if (active)
+                            {
+                                <svg class="st-lang__check" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            }
+                        </button>
+                    </li>
                 }
-            </select>
-            <noscript><button type="submit" class="btn btn-sm btn-st-ghost">@L["Apply"]</button></noscript>
+            </ul>
         </form>
 
         <button type="button" class="btn st-icon-btn" data-st-theme-toggle
@@ -99,7 +122,7 @@
 
             @* Actions : à droite sur desktop, à côté du logo sur mobile *@
             <div class="st-header__actions d-flex align-items-center gap-1 gap-sm-2 ms-auto order-xl-last">
-                <div class="d-none d-sm-flex align-items-center gap-2">
+                <div class="st-prefs d-none d-sm-inline-flex">
                     @{ await RenderPreferences("st-lang-select"); }
                 </div>
 

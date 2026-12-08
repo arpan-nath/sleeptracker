@@ -178,9 +178,17 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                     t.TotalPages();
                 });
             }))
-            .WithMetadata(new DocumentMetadata { Title = model.Title, Author = model.Brand, Language = model.Language })
+            .WithMetadata(new DocumentMetadata
+            {
+                Title = model.Title, Author = model.Brand, Language = model.Language,
+                // Date du rapport, pas l'heure du rendu : chaque lecture du même rapport donne les mêmes octets
+                CreationDate = DocumentDate(model.CreatedAt), ModifiedDate = DocumentDate(model.CreatedAt),
+            })
             .GeneratePdf();
     }
+
+    private static DateTimeOffset DocumentDate(DateTime value) =>
+        new(DateTime.SpecifyKind(value, DateTimeKind.Unspecified), TimeSpan.Zero);
 
     private static IContainer Cell(IContainer cell, int column)
     {

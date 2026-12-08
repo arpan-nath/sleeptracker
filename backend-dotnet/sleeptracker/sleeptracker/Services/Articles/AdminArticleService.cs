@@ -7,6 +7,7 @@ using sleeptracker.DTOs.Articles;
 using sleeptracker.DTOs.Common;
 using sleeptracker.Models;
 using sleeptracker.Enums;
+using sleeptracker.Services.Validation;
 
 namespace sleeptracker.Services;
 
@@ -71,9 +72,8 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         if (summary.Length is 0 or > 1000) errors.Add(new("Summary", "invalid_length", "A summary of 1 to 1000 characters is required."));
         if (body.Length == 0) errors.Add(new("Body", "required", "The article body is required."));
         if (Html().IsMatch(body)) errors.Add(new("Body", "html_forbidden", "Use plain text, headings and lists, without HTML."));
-        if (cover is not null && (cover.Length > 1000 || !Uri.TryCreate(cover, UriKind.Absolute, out var uri)
-            || (uri.Scheme != "http" && uri.Scheme != "https") || string.IsNullOrEmpty(uri.Host) || uri.UserInfo.Length > 0))
-            errors.Add(new("CoverImageUrl", "invalid_url", "Use an HTTP or HTTPS image URL without credentials."));
+        if (cover is not null && (cover.Length > 1000 || !ImageUrlRules.IsAllowed(cover)))
+            errors.Add(new("CoverImageUrl", "invalid_url", "Use an HTTP or HTTPS image URL without credentials, or a path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots."));
         if (tags.Any(t => t.Length > 100)) errors.Add(new("Tags", "too_long", "Each tag must contain at most 100 characters."));
         if (!await db.ArticleTypes.AnyAsync(t => t.Id == command.TypeId, cancellationToken))
             errors.Add(new("TypeId", "unknown_type", "Select an existing article type."));

@@ -20,6 +20,7 @@ import {
 import type { Dashboard } from '../api/dashboard'
 import type { I18n } from '../i18n/context'
 import { asDate } from '../i18n/format'
+import type { ChartAnimation } from '../glass/useChartAnimation'
 
 Chart.register(BarController, BarElement, LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip)
 
@@ -88,12 +89,11 @@ function palette(card: Element | null) {
   }
 }
 
-/** Construit les trois graphiques ; renvoie la fonction qui les détruit. */
-export function buildCharts(canvases: ChartCanvases, data: Dashboard, i18n: I18n, showHabitScore: boolean): () => void {
+/** Construit les trois graphiques ; renvoie la fonction qui les détruit. `animation` vient de useChartAnimation. */
+export function buildCharts(canvases: ChartCanvases, data: Dashboard, i18n: I18n, showHabitScore: boolean, animation: ChartAnimation): () => void {
   const nights = data.nights
   if (nights.length === 0) return () => {}
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const c = palette(canvases.duration?.closest('.st-card') ?? null)
   const { t } = i18n
   const minutesPerDay = 24 * 60
@@ -122,7 +122,7 @@ export function buildCharts(canvases: ChartCanvases, data: Dashboard, i18n: I18n
   function baseOptions<T extends 'bar' | 'line'>(): ChartOptions<T> {
     return {
       maintainAspectRatio: false,
-      animation: reduceMotion ? false : { duration: 400 },
+      animation,
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },

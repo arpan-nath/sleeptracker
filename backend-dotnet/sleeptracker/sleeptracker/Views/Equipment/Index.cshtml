@@ -82,7 +82,7 @@
                         <div class="st-product__media">
                             @if (item.ImageUrl is { Length: > 0 } image)
                             {
-                                <img class="st-product__image" src="@image" alt="" width="400" height="300" loading="lazy" decoding="async"/>
+                                <img class="st-product__image" src="@image" alt="@item.Name" lang="@item.Language" width="400" height="300" loading="lazy" decoding="async"/>
                             }
                             else
                             {
@@ -94,11 +94,11 @@
                         </div>
                         <div class="st-product__body">
                             <p class="st-product__category"><span class="st-chip">@Localizer[item.Category.Name]</span></p>
-                            <h2 class="st-product__name" id="st-product-@item.Id">@item.Name</h2>
-                            <p class="st-product__description">@item.Description</p>
+                            <h2 class="st-product__name" id="st-product-@item.Id" lang="@item.Language">@item.Name</h2>
+                            <p class="st-product__description" lang="@item.Language">@item.Description</p>
                             <a class="btn btn-st st-product__cta" asp-controller="Equipment" asp-action="Merchant" asp-route-id="@item.Id" target="_blank" rel="sponsored noopener">
                                 @Localizer["See at the merchant"]
-                                <span class="visually-hidden">: @item.Name @Localizer["(opens in a new tab)"]</span>
+                                <span class="visually-hidden">: <span lang="@item.Language">@item.Name</span> @Localizer["(opens in a new tab)"]</span>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using sleeptracker.Data.Seed;
 using sleeptracker.Tests.Support;
 
 namespace sleeptracker.Tests.Api;
@@ -49,6 +50,31 @@ public sealed class AdminArticlesApiTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync($"{Url}/{id}/unpublish", null)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"{Url}/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"{Url}/{id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Article_de_demo_enregistre_sans_changer_sa_couverture_locale()
+    {
+        // Base neuve : le seed des articles ne crée rien si un autre test en a déjà ajouté.
+        using var isolated = new ApiFactory();
+        var account = await TestAccounts.CreateAsync(isolated, "AdminArticle");
+        using (var db = isolated.NewDb()) await DemoArticles.SeedAsync(db, account.Id);
+        using var client = isolated.ClientFor(account.Id);
+        int id;
+        using (var db = isolated.NewDb()) id = (await db.Articles.SingleAsync(a => a.Slug == "routine-du-soir")).Id;
+        var article = (await Json(await client.GetAsync($"{Url}/{id}"))).GetProperty("article");
+        var cover = article.GetProperty("coverImageUrl").GetString();
+        Assert.StartsWith("/img/demo/articles/", cover);
+
+        var saved = await client.PutAsJsonAsync($"{Url}/{id}", new
+        {
+            title = article.GetProperty("title").GetString(), slug = article.GetProperty("slug").GetString(),
+            typeId = article.GetProperty("typeId").GetInt32(), summary = article.GetProperty("summary").GetString(),
+            body = article.GetProperty("body").GetString(), coverImageUrl = cover, tagsText = "routine"
+        });
+
+        Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
+        using (var db = isolated.NewDb()) Assert.Equal(cover, (await db.Articles.SingleAsync(a => a.Id == id)).CoverImageUrl);
     }
 
     [Fact]

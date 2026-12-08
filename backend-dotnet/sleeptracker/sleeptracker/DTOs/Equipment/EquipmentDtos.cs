@@ -9,7 +9,9 @@ public sealed record EquipmentItemDto(
     string Description,
     string? ImageUrl,
     string AffiliateUrl,
-    EquipmentCategoryDto Category);
+    EquipmentCategoryDto Category,
+    // Langue réelle du nom et de la description (fr, en, es) : le français de repli garde son attribut lang (#96)
+    string Language = "fr");
 
 public sealed record EquipmentListDto
 {

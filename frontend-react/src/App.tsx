@@ -154,9 +154,12 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
     document.getElementById('main')?.focus({ preventScroll: true })
   }, [page])
 
+  // La page d'accueil a ses propres ciels plein écran : pas de fond photo ni de panneau verre par-dessus
+  const useGlass = screen !== 'home'
+
   // Essai « verre » : entrée animée de chaque écran (titre, puis cartes), comme dans la vidéo de référence
   const mainRef = useRef<HTMLElement>(null)
-  useScreenEntrance(mainRef, screen, screen !== 'home')
+  useScreenEntrance(mainRef, screen, useGlass)
 
   return (
     <>

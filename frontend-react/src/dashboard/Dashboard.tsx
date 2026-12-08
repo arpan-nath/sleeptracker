@@ -1,12 +1,13 @@
 // src/dashboard/Dashboard.tsx — tableau de bord React (issue #44) : mêmes contenus, classes et textes que /Dashboard
 // (Views/Dashboard/Index.cshtml), à partir de GET /api/dashboard. Aucun calcul : tout vient du serveur.
 // Mise à jour en direct : à chaque « ScoreUpdated » (SignalR), les chiffres sont relus auprès du serveur.
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { ApiError } from '../api/apiFetch'
 import { defaultPeriod, getDashboard, periods, type Dashboard as DashboardData } from '../api/dashboard'
 import Pagination from '../Pagination'
 import { usePagination } from '../usePagination'
 import { useI18n } from '../i18n/context'
+import { useChartAnimation } from '../glass/useChartAnimation'
 import { localDate } from '../i18n/format'
 import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css?inline'
 import { appRoutes, followLink } from '../router'
@@ -211,12 +212,15 @@ function Content({ data, liveMessage }: { data: DashboardData; liveMessage: stri
   const scoreRef = useRef<HTMLCanvasElement>(null)
   const routineRef = useRef<HTMLCanvasElement>(null)
 
+  // Animation des graphiques : seulement à l'arrivée de nouvelles données, pas au redessin (langue, thème)
+  const chartAnimation = useEffectEvent(useChartAnimation(data))
+
   // Graphiques : reconstruits quand les données, la langue ou le thème (data-bs-theme) changent
   useEffect(() => {
-    let destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n, habitToggleRef.current?.checked ?? true)
+    let destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n, habitToggleRef.current?.checked ?? true, chartAnimation())
     const observer = new MutationObserver(() => {
       destroy()
-      destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n, habitToggleRef.current?.checked ?? true)
+      destroy = buildCharts({ duration: durationRef.current, score: scoreRef.current, routine: routineRef.current }, data, i18n, habitToggleRef.current?.checked ?? true, chartAnimation())
     })
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] })
     return () => {

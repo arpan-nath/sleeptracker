@@ -34,6 +34,15 @@ export function skyAt(minutes: number): Sky {
   return { to: fade.to, from, progress }
 }
 
+/** En mode clair, on évite la photo nocturne derrière le voile clair (rendu gris terne) : la nuit bascule sur le matin. */
+export function skyForTheme(sky: Sky, theme: 'light' | 'dark'): Sky {
+  if (theme !== 'light') return sky
+  const remap = (moment: Moment): Moment => (moment === 'night' ? 'morning' : moment)
+  const to = remap(sky.to)
+  const from = remap(sky.from)
+  return to === from ? { to, from, progress: 1 } : { to, from, progress: sky.progress }
+}
+
 function minutesNow(): number {
   const now = new Date()
   return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60

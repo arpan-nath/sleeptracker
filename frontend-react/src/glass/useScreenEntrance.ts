@@ -1,6 +1,8 @@
 // src/glass/useScreenEntrance.ts — entrée d'un écran React (essai « verre », option B), comme dans la vidéo de référence :
-// l'ancien écran disparaît d'un coup ; le titre passe du flou au net, les cartes apparaissent en plaques de verre puis
-// leur contenu se précise, une carte après l'autre ; les scores entiers défilent jusqu'à leur valeur.
+// l'ancien écran disparaît d'un coup ; le titre passe d'un léger flou au net, les cartes apparaissent en plaques de verre
+// puis leur contenu en fondu, une carte après l'autre ; les scores entiers défilent jusqu'à leur valeur.
+// Issue #100 : seul le titre est flouté (flouter le contenu de chaque carte, par-dessus leur backdrop-filter, coûte cher
+// et paraissait saccadé), et le décalage entre cartes est plafonné pour que l'entrée reste courte.
 // anime.js v4, toujours optionnel : rien n'est caché en CSS ; en cas d'erreur, d'animation interrompue (changement
 // d'écran) ou bloquée, tout est remis dans son état final, et jamais un faux chiffre ne reste affiché.
 // Rien ne bouge avec « réduire les animations ». Seulement à l'arrivée sur un écran (pas au changement de période).
@@ -13,8 +15,11 @@ const EASE = 'out(3)'
 const CARDS = '.st-card, .st-app-state--error'
 // Scores entiers qui défilent : « 82 » dans « 82/100 », pas les durées ni les décimales
 const COUNTERS = '.st-kpi__value, .st-ring__label strong, .st-last-score__value, .st-habit-score__value, .st-streak__value strong'
-// Au-delà, l'entrée est forcément finie (la plus longue dure 40 × 10 + 140 + 400 ms) : on impose l'état final
+// Au-delà, l'entrée est forcément finie (la plus longue dure 40 × 6 + 140 + 400 ms) : on impose l'état final
 const SAFETY_MS = 1500
+// Décalage entre deux cartes, plafonné à la 7e : au-delà, les cartes arrivent ensemble
+const STAGGER_MS = 40
+const STAGGER_MAX = 6
 
 type Finish = () => void
 
@@ -36,7 +41,13 @@ function reveal(elements: Element[], from: { opacity: number; blur?: number }, d
     utils.set(elements, { filter: `blur(${from.blur}px)` })
     params.filter = [`blur(${from.blur}px)`, 'blur(0px)']
   }
-  const animation = animate(elements, params)
+  let animation: ReturnType<typeof animate>
+  try {
+    animation = animate(elements, params)
+  } catch (error) {
+    clear(elements) // rien ne reste transparent si anime.js échoue après la mise en place
+    throw error
+  }
   return () => {
     animation.cancel()
     clear(elements)
@@ -76,11 +87,11 @@ function countUp(node: ChildNode, delay: number): Finish {
 
 function revealCards(cards: HTMLElement[], finishers: Finish[]) {
   cards.forEach((card, i) => {
-    const delay = Math.min(i, 10) * 40
+    const delay = Math.min(i, STAGGER_MAX) * STAGGER_MS
     const content = [...card.children]
-    // La plaque de verre d'abord, son contenu juste après
+    // La plaque de verre d'abord, son contenu juste après (fondu simple, sans flou)
     finishers.push(reveal([card], { opacity: 0 }, 260, delay))
-    if (content.length) finishers.push(reveal(content, { opacity: 0, blur: 8 }, 340, delay + 140))
+    if (content.length) finishers.push(reveal(content, { opacity: 0 }, 340, delay + 140))
     for (const el of card.querySelectorAll<HTMLElement>(COUNTERS)) {
       const node = el.firstChild
       if (node?.nodeType === Node.TEXT_NODE && /^\d+$/.test(node.textContent ?? '')) finishers.push(countUp(node, delay + 140))
@@ -113,7 +124,7 @@ export function useScreenEntrance(main: RefObject<HTMLElement | null>, screen: s
           const h1 = root.querySelector<HTMLElement>('h1')
           if (h1) {
             titleDone = true
-            finishers.push(reveal([h1.closest<HTMLElement>('header') ?? h1], { opacity: 0, blur: 10 }, 380, 0))
+            finishers.push(reveal([h1.closest<HTMLElement>('header') ?? h1], { opacity: 0, blur: 6 }, 380, 0))
             armSafety()
           }
         }

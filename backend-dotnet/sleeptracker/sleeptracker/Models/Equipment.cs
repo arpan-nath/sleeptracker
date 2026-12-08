@@ -15,4 +15,5 @@ public class Equipment
     public bool IsSponsored { get; set; }
     public ICollection<EquipmentComment> Comments { get; set; } = new List<EquipmentComment>();
     public ICollection<EquipmentLike> Likes { get; set; } = new List<EquipmentLike>();
+    public ICollection<EquipmentTranslation> Translations { get; set; } = new List<EquipmentTranslation>();
 }

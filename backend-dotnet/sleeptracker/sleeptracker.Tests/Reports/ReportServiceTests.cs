@@ -59,8 +59,8 @@ public sealed class ReportServiceTests : IDisposable
             new AppUser { Id = "bob", Email = "bob@exemple.com", Timezone = "UTC", TargetSleepHours = 8, Goal = "Test", DateOfBirth = new(2000, 1, 1) });
         db.SaveChanges();
         storage = new FileReportStorage(Options.Create(new ReportOptions { StorageDirectory = storageDirectory }), new Host());
-        service = new ReportService(db, new UserClock(db, new Clock(), NullLogger<UserClock>.Instance), writer, storage, queue,
-            mail, new Clock(), NullLogger<ReportService>.Instance);
+        service = new ReportService(db, new UserClock(db, new Clock(), NullLogger<UserClock>.Instance), writer, PdfSource(db), queue,
+            mail, Localizer(), new Clock(), NullLogger<ReportService>.Instance);
     }
 
     public void Dispose()
@@ -299,7 +299,9 @@ public sealed class ReportServiceTests : IDisposable
         Assert.DoesNotContain(db.AuditLogs, audit => audit.Action == AuditAction.DownloadReport);
         var file = await service.GetPdfAsync("alice", id);
         Assert.NotNull(file);
-        Assert.Equal(file.Content, preview.Content);
+        // Chaque lecture rend le PDF à nouveau (langue courante, issue #104) : QuestPDF y inscrit l'heure de création,
+        // deux rendus peuvent donc différer d'octets. On compare le contenu affiché, extrait par PdfPig.
+        Assert.Equal(ReportLanguageTests.PdfText(file.Content), ReportLanguageTests.PdfText(preview.Content));
         Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(file.Content, 0, 4));
         Assert.Equal($"sleeptrack-report-{Today.AddDays(-2):yyyy-MM-dd}-{Today:yyyy-MM-dd}.pdf", file.FileName);
         Assert.Equal((result.ReportId.Value, true), Assert.Single(notifier.Sent));
@@ -425,7 +427,10 @@ public sealed class ReportServiceTests : IDisposable
         Assert.Equal("alice@exemple.com", message.ToAddress);
         var attachment = Assert.Single(message.Attachments!);
         Assert.Equal("application/pdf", attachment.ContentType);
-        Assert.Equal((await service.GetPdfAsync("alice", id))!.Content, attachment.Content);
+        // Pièce jointe et téléchargement sont deux rendus du même rapport (heure de création propre à chacun) : même
+        // contenu affiché, comparé sur le texte extrait par PdfPig plutôt qu'octet par octet
+        Assert.Equal(ReportLanguageTests.PdfText((await service.GetPdfAsync("alice", id))!.Content),
+            ReportLanguageTests.PdfText(attachment.Content));
         Assert.Equal($"sleeptrack-report-{Today.AddDays(-6):yyyy-MM-dd}-{Today:yyyy-MM-dd}.pdf", attachment.FileName);
     }
 
@@ -482,7 +487,7 @@ public sealed class ReportServiceTests : IDisposable
             { Host = "localhost", Port = 1025, Security = SecureSocketOptions.None, TimeoutSeconds = 5 }),
             NullLogger<MailKitEmailSender>.Instance);
 
-        await new ReportMailer(NewContext(), storage, smtp, Localizer(), NullLogger<ReportMailer>.Instance).SendAsync("alice", id, "fr");
+        await Mailer(smtp).SendAsync("alice", id, "fr");
 
         var search = await mailpit.GetFromJsonAsync<MailpitSearch>($"search?query=to:\"{address}\"");
         var summary = Assert.Single(search!.Messages);
@@ -490,8 +495,12 @@ public sealed class ReportServiceTests : IDisposable
         var message = await mailpit.GetFromJsonAsync<MailpitMessage>($"message/{summary.Id}");
         var attachment = Assert.Single(message!.Attachments);
         Assert.Equal("application/pdf", attachment.ContentType);
-        Assert.Equal((await service.GetPdfAsync("alice", id))!.Content,
-            await mailpit.GetByteArrayAsync($"message/{summary.Id}/part/{attachment.PartId}"));
+        // Deux rendus du même rapport dans la langue du courriel : même texte, octets possiblement différents (heure
+        // de création du PDF)
+        ReportFileDto download;
+        using (CultureScope.Use("fr")) download = (await service.GetPdfAsync("alice", id))!;
+        Assert.Equal(ReportLanguageTests.PdfText(download.Content),
+            ReportLanguageTests.PdfText(await mailpit.GetByteArrayAsync($"message/{summary.Id}/part/{attachment.PartId}")));
         await mailpit.SendAsync(new HttpRequestMessage(HttpMethod.Delete, "messages") { Content = JsonContent.Create(new { IDs = new[] { summary.Id } }) });
     }
 
@@ -580,12 +589,22 @@ public sealed class ReportServiceTests : IDisposable
             Options.Create(new ScoringOptions()), Localizer(), new Clock(), generatorLog);
     }
 
+    private ReportPdfSource PdfSource(ApplicationDbContext context) =>
+        new(context, new QuestPdfReportRenderer(), storage, Localizer(), NullLogger<ReportPdfSource>.Instance);
+
+    // Même contexte pour le courriel et son PDF, comme une portée de QueuedTaskWorker
+    private ReportMailer Mailer(IEmailSender sender)
+    {
+        var context = NewContext();
+        return new ReportMailer(context, PdfSource(context), sender, Localizer(), NullLogger<ReportMailer>.Instance);
+    }
+
     // Exécute les tâches mises en file, chacune avec sa propre portée (comme QueuedTaskWorker)
     private async Task RunQueueAsync()
     {
         var services = new ServiceCollection()
             .AddScoped<IReportGenerator>(_ => Generator())
-            .AddScoped<IReportMailer>(_ => new ReportMailer(NewContext(), storage, mail, Localizer(), NullLogger<ReportMailer>.Instance))
+            .AddScoped<IReportMailer>(_ => Mailer(mail))
             .BuildServiceProvider();
         foreach (var work in queue.Work.ToList())
         {

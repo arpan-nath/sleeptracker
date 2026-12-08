@@ -1482,7 +1482,7 @@
   <data name="Article body" xml:space="preserve"><value>Article body</value></data>
   <data name="Separate paragraphs with a blank line. Use ## for headings and - for list items. HTML is not accepted." xml:space="preserve"><value>Separate paragraphs with a blank line. Use ## for headings and - for list items. HTML is not accepted.</value></data>
   <data name="Cover image URL (optional)" xml:space="preserve"><value>Cover image URL (optional)</value></data>
-  <data name="Use an absolute http:// or https:// image URL." xml:space="preserve"><value>Use an absolute http:// or https:// image URL.</value></data>
+  <data name="Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/articles/routine-du-soir.webp)." xml:space="preserve"><value>Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/articles/routine-du-soir.webp).</value></data>
   <data name="Tags (optional)" xml:space="preserve"><value>Tags (optional)</value></data>
   <data name="Separate tags with commas. New tags are created when saving; 100 characters maximum per tag." xml:space="preserve"><value>Separate tags with commas. New tags are created when saving; 100 characters maximum per tag.</value></data>
   <data name="Save draft" xml:space="preserve"><value>Save draft</value></data>
@@ -1493,7 +1493,6 @@
   <data name="A summary of 1 to 1000 characters is required." xml:space="preserve"><value>A summary of 1 to 1000 characters is required.</value></data>
   <data name="The article body is required." xml:space="preserve"><value>The article body is required.</value></data>
   <data name="Use plain text, headings and lists, without HTML." xml:space="preserve"><value>Use plain text, headings and lists, without HTML.</value></data>
-  <data name="Use an HTTP or HTTPS image URL without credentials." xml:space="preserve"><value>Use an HTTP or HTTPS image URL without credentials.</value></data>
   <data name="Each tag must contain at most 100 characters." xml:space="preserve"><value>Each tag must contain at most 100 characters.</value></data>
   <data name="Select an existing article type." xml:space="preserve"><value>Select an existing article type.</value></data>
   <data name="The tags changed during saving. Please try again." xml:space="preserve"><value>The tags changed during saving. Please try again.</value></data>
@@ -1668,6 +1667,9 @@
   </data>
   <data name="Written by AI from your scores" xml:space="preserve">
     <value>Written by AI from your scores</value>
+  </data>
+  <data name="Summary written from your scores (AI text in the original language only)" xml:space="preserve">
+    <value>Summary written from your scores (AI text in the original language only)</value>
   </data>
   <data name="SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack." xml:space="preserve">
     <value>SleepTrack provides tracking and information, never a medical diagnosis. The score is calculated by SleepTrack.</value>
@@ -2102,7 +2104,6 @@
   <data name="This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone." xml:space="preserve"><value>This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone.</value></data>
   <data name="Saved changes are immediately visible on the public equipment page." xml:space="preserve"><value>Saved changes are immediately visible on the public equipment page.</value></data>
   <data name="The product was not saved. Check the fields below." xml:space="preserve"><value>The product was not saved. Check the fields below.</value></data>
-  <data name="All fields except the image URL are required." xml:space="preserve"><value>All fields except the image URL are required.</value></data>
   <data name="Product name" xml:space="preserve"><value>Product name</value></data>
   <data name="Product description" xml:space="preserve"><value>Product description</value></data>
   <data name="Product category" xml:space="preserve"><value>Product category</value></data>
@@ -2685,4 +2686,19 @@
   <data name="Only the analyzed period is shown. No comparison is sent to the AI." xml:space="preserve"><value>Only the analyzed period is shown. No comparison is sent to the AI.</value></data>
   <data name="AuditAction.GenerateAdminReport" xml:space="preserve"><value>Administrative AI report generation</value></data>
   <data name="AuditAction.DownloadAdminReport" xml:space="preserve"><value>Administrative AI report PDF download</value></data>
+  <data name="Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/materiel/masque-de-nuit.webp)." xml:space="preserve"><value>Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/materiel/masque-de-nuit.webp).</value></data>
+  <data name="Use an HTTP or HTTPS image URL without credentials, or a path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots." xml:space="preserve"><value>Use an HTTP or HTTPS image URL without credentials, or a local path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots.</value></data>
+  <data name="Use 200 characters or fewer." xml:space="preserve"><value>Use 200 characters or fewer.</value></data>
+  <data name="Enter the English name, or clear the English description." xml:space="preserve"><value>Enter the English name, or clear the English description.</value></data>
+  <data name="Enter the English description, or clear the English name." xml:space="preserve"><value>Enter the English description, or clear the English name.</value></data>
+  <data name="Enter the Spanish name, or clear the Spanish description." xml:space="preserve"><value>Enter the Spanish name, or clear the Spanish description.</value></data>
+  <data name="Enter the Spanish description, or clear the Spanish name." xml:space="preserve"><value>Enter the Spanish description, or clear the Spanish name.</value></data>
+  <data name="Enter the name and description in French. The English and Spanish versions and the image URL are optional." xml:space="preserve"><value>Enter the name and description in French. The English and Spanish versions and the image URL are optional.</value></data>
+  <data name="English version (optional)" xml:space="preserve"><value>English version (optional)</value></data>
+  <data name="Spanish version (optional)" xml:space="preserve"><value>Spanish version (optional)</value></data>
+  <data name="Leave both fields empty to show the French version." xml:space="preserve"><value>Leave both fields empty to show the French version.</value></data>
+  <data name="English name" xml:space="preserve"><value>English name</value></data>
+  <data name="English description" xml:space="preserve"><value>English description</value></data>
+  <data name="Spanish name" xml:space="preserve"><value>Spanish name</value></data>
+  <data name="Spanish description" xml:space="preserve"><value>Spanish description</value></data>
 </root>

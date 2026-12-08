@@ -149,7 +149,7 @@ function Results({ data, selectedCategoryIds, onToggle }: {
               <article className="st-card st-product" aria-labelledby={'st-product-' + item.id}>
                 <div className="st-product__media">
                   {item.imageUrl ? (
-                    <img className="st-product__image" src={item.imageUrl} alt="" width="400" height="300"
+                    <img className="st-product__image" src={item.imageUrl} alt={item.name} lang={item.language} width="400" height="300"
                          loading="lazy" decoding="async" />
                   ) : (
                     <svg className="st-product__placeholder" width="40" height="40" viewBox="0 0 24 24" fill="none"
@@ -160,12 +160,12 @@ function Results({ data, selectedCategoryIds, onToggle }: {
                 </div>
                 <div className="st-product__body">
                   <p className="st-product__category"><span className="st-chip">{item.category.name}</span></p>
-                  <h2 className="st-product__name" id={'st-product-' + item.id}>{item.name}</h2>
-                  <p className="st-product__description">{item.description}</p>
+                  <h2 className="st-product__name" id={'st-product-' + item.id} lang={item.language}>{item.name}</h2>
+                  <p className="st-product__description" lang={item.language}>{item.description}</p>
                   <a className="btn btn-st st-product__cta" href={backendRoutes.equipmentMerchant(item.id)}
                      target="_blank" rel="sponsored noopener">
                     {t('See at the merchant')}{' '}
-                    <span className="visually-hidden">: {item.name} {t('(opens in a new tab)')}</span>
+                    <span className="visually-hidden">: <span lang={item.language}>{item.name}</span> {t('(opens in a new tab)')}</span>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
                          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M15 3h6v6" /><path d="M10 14 21 3" />
