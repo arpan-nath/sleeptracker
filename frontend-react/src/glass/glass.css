@@ -170,10 +170,47 @@ body:has(.st-glass)::before {
 }
 .st-header--solid .st-user-toggle.dropdown-toggle::after { display: none; }
 
-.st-header--glass :is(.st-brand, .st-app-header__nav, .st-lang .form-select, .st-icon-btn) {
+.st-header--glass :is(.st-brand, .st-app-header__nav, .st-prefs) {
     background-color: var(--st-glass-bg);
     border: 1px solid var(--st-glass-line);
     box-shadow: var(--st-card-shadow);
+    -webkit-backdrop-filter: var(--st-glass-blur);
+    backdrop-filter: var(--st-glass-blur);
+}
+.st-header--glass .st-prefs {
+    padding: 3px;
+    border-radius: 999px;
+}
+.st-header--glass .st-prefs .st-lang__toggle {
+    height: calc(var(--st-control-h) - 6px);
+    padding: 0 10px;
+    border-radius: 999px;
+}
+.st-header--glass .st-prefs .st-lang__toggle:hover,
+.st-header--glass .st-prefs .st-lang__toggle.show {
+    background: var(--st-glass-soft);
+}
+.st-header--glass .st-prefs .st-icon-btn {
+    width: calc(var(--st-control-h) - 6px);
+    height: calc(var(--st-control-h) - 6px);
+    border: 0; box-shadow: none; background: transparent;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    color: var(--bs-body-color);
+}
+.st-header--glass .st-prefs .st-icon-btn:hover {
+    background-color: var(--st-glass-soft);
+    color: var(--bs-link-color);
+}
+/* Cohérence des formes en mode verre : boutons d'action en pilule comme les autres îlots */
+.st-header--glass :is(.btn-st, .btn-st-ghost) {
+    border-radius: 999px;
+    padding-inline: 16px;
+}
+/* Menus déroulants (langue, compte) en verre harmonisé */
+.st-header--glass .st-dropdown {
+    background: color-mix(in srgb, var(--st-card-bg) 92%, transparent);
+    border: 1px solid var(--st-glass-line);
+    border-radius: 16px;
     -webkit-backdrop-filter: var(--st-glass-blur);
     backdrop-filter: var(--st-glass-blur);
 }
@@ -205,7 +242,6 @@ body:has(.st-glass)::before {
 }
 .st-header--glass .st-app-header__nav[data-st-pill] .nav-link.active { background: transparent; }
 
-.st-header--glass .st-lang .form-select { border-radius: 999px; }
 .st-header--glass .st-icon-btn { color: var(--bs-body-color); }
 .st-header--glass .st-icon-btn:hover { background-color: var(--st-glass-soft); color: var(--bs-link-color); }
 
