@@ -1,5 +1,6 @@
-// Issue #95 : sous 768 px, « Connexion » est l'action visible de la barre ; « Inscription » passe dans le menu replié.
-// À partir de 768 px, les deux boutons restent visibles comme avant. Razor : HTML rendu ; React : lecture de AppHeader.tsx.
+// Issue #95 (Razor, HTML rendu) : sous 768 px, « Connexion » est l'action visible de la barre ; « Inscription » passe dans
+// le menu replié. Issue #101 (React, lecture de AppHeader.tsx) : sous 576 px, « Connexion » et « Inscription » passent
+// dans un menu burger ; au-delà, les deux boutons restent dans la barre.
 using System.Text.RegularExpressions;
 using sleeptracker.Tests.Api;
 
@@ -44,21 +45,26 @@ public sealed class HeaderMobileAuthTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
-    public void React_connexion_est_visible_sous_768px_et_inscription_est_dans_la_navigation()
+    public void React_connexion_et_inscription_passent_dans_le_menu_burger_sous_576px()
     {
         var tsx = File.ReadAllText(Path.Combine(RepositoryRoot(), "frontend-react", "src", "shell", "AppHeader.tsx"));
 
-        var login = Regex.Match(tsx, "<a className=\"(?<c>[^\"]*)\"\\s+href=\\{'/Identity/Account/Login\\?ReturnUrl=");
-        Assert.True(login.Success, "Lien « Connexion » introuvable");
-        Assert.DoesNotContain("d-none", login.Groups["c"].Value);
+        // Barre : les deux boutons à partir de 576 px seulement
+        var login = Regex.Match(tsx, "<a className=\"(?<c>btn btn-st-ghost st-header__login[^\"]*)\"\\s+href=\\{'/Identity/Account/Login\\?ReturnUrl=");
+        Assert.True(login.Success, "Lien « Connexion » de la barre introuvable");
+        Assert.Contains("d-none d-sm-inline-flex", login.Groups["c"].Value);
+        var register = Regex.Match(tsx, "<a className=\"(?<c>btn btn-st d-[^\"]*)\" href=\\{'/Identity/Account/Register\\?returnUrl=");
+        Assert.True(register.Success, "Lien « Inscription » de la barre introuvable");
+        Assert.Contains("d-none d-sm-inline-flex", register.Groups["c"].Value);
 
-        var register = Regex.Match(tsx, "<a className=\"(?<c>[^\"]*)\" href=\\{'/Identity/Account/Register\\?returnUrl=");
-        Assert.True(register.Success, "Lien « Inscription » introuvable");
-        Assert.Contains("d-none d-md-inline-flex", register.Groups["c"].Value);
+        // Sous 576 px : bouton burger accessible et panneau avec les deux accès, mêmes retours que la barre
+        var burger = Regex.Match(tsx, "<div className=\"st-header__mobile-actions d-sm-none\">.*?</div>\\s*</div>", RegexOptions.Singleline).Value;
+        Assert.Contains("aria-controls=\"st-header-mobile-auth\"", burger);
+        Assert.Contains("aria-expanded={mobileMenuOpen}", burger);
+        Assert.Contains("'/Identity/Account/Login?ReturnUrl=' + authReturn", burger);
+        Assert.Contains("'/Identity/Account/Register?returnUrl=' + authReturn", burger);
 
-        // Entrée « Inscription » dans la navigation, sous md seulement, avec le même returnUrl
-        var item = Regex.Match(tsx, "<li className=\"nav-item d-md-none\".*?</li>", RegexOptions.Singleline).Value;
-        Assert.Contains("/Identity/Account/Register?returnUrl=", item);
-        Assert.Contains("t('Sign up')", item);
+        // La pilule de navigation ne contient plus d'entrée « Inscription »
+        Assert.DoesNotContain("nav-item d-md-none", tsx);
     }
 }

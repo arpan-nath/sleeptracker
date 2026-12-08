@@ -2,7 +2,7 @@
 // logo, liens de navigation, langue, thème, menu du compte.
 // En-tête en verre dans les espaces React, sauf l'accueil qui garde une version opaque au-dessus de ses photos.
 // La navigation défile sous le logo aux largeurs réduites (glass/glass.css), y compris dans l'espace admin.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
 import { appRoutes, followLink, isAdminScreen, type Screen } from '../router'
@@ -28,6 +28,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
+  const [scrolled, setScrolled] = useState(false)
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     setTheme(next)
@@ -78,13 +79,18 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
   // Pilule trop large pour l'écran : défilement à la molette et en la tirant, fondu du côté des liens cachés
   useScrollableNav(navRef, [screen, lang, links.length])
 
-  useEffect(() => { setMobileMenuOpen(false) }, [screen, publicMode])
+  // Changement d'écran ou d'espace : le burger se referme (état ajusté pendant le rendu, sans effet en cascade)
+  const [menuContext, setMenuContext] = useState(`${screen}|${publicMode}`)
+  if (menuContext !== `${screen}|${publicMode}`) {
+    setMenuContext(`${screen}|${publicMode}`)
+    setMobileMenuOpen(false)
+  }
   useEffect(() => {
     if (!mobileMenuOpen) return
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (!headerRef.current?.contains(event.target as Node)) setMobileMenuOpen(false)
     }
-    const closeOnEscape = (event: KeyboardEvent) => {
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape') return
       setMobileMenuOpen(false)
       mobileMenuButtonRef.current?.focus()
@@ -104,7 +110,8 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
 
   const headerClass = [
     'st-header sticky-top',
-    glass ? 'st-header--glass' : 'st-header--solid',
+    // Accueil : îlots opaques couleur nuit (#101, pages/home.css) ; autre écran sans verre : barre opaque de main
+    glass ? 'st-header--glass' : screen === 'home' ? 'st-header--home' : 'st-header--solid',
     compact ? 'st-header--compact' : '',
     adminSpace ? 'st-header--admin' : '',
     scrolled ? 'is-scrolled' : '',
@@ -115,7 +122,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
   )
 
   return (
-    <header ref={headerRef} className={`st-header sticky-top ${screen === 'home' ? 'st-header--home' : 'st-header--glass'}`}>
+    <header ref={headerRef} className={headerClass}>
       <nav className="navbar navbar-expand" aria-label={t('Main navigation')}>
         <div className="container-xxl st-app-header">
           <a className="navbar-brand st-brand" href={home} onClick={(event) => followLink(event, home)}>
@@ -136,10 +143,10 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
             {publicMode ? (
               <>
                 <a className="btn btn-st-ghost st-header__login d-none d-sm-inline-flex"
-                   href={'/Identity/Account/Login?ReturnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>
+                   href={'/Identity/Account/Login?ReturnUrl=' + authReturn}>
                   {t('Log in')}
                 </a>
-                <a className="btn btn-st d-none d-sm-inline-flex" href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>{t('Sign up')}</a>
+                <a className="btn btn-st d-none d-sm-inline-flex" href={'/Identity/Account/Register?returnUrl=' + authReturn}>{t('Sign up')}</a>
                 <div className="st-header__mobile-actions d-sm-none">
                   <button ref={mobileMenuButtonRef} type="button" className="btn st-icon-btn st-header__burger d-inline-flex"
                           aria-label={t(mobileMenuOpen ? 'Close menu' : 'Open menu')}
@@ -152,11 +159,11 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                   </button>
                   <div id="st-header-mobile-auth" className="st-header__mobile-auth" hidden={!mobileMenuOpen}>
                     <a className="btn btn-st-ghost"
-                       href={'/Identity/Account/Login?ReturnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>
+                       href={'/Identity/Account/Login?ReturnUrl=' + authReturn}>
                       {t('Log in')}
                     </a>
                     <a className="btn btn-st"
-                       href={'/Identity/Account/Register?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search)}>
+                       href={'/Identity/Account/Register?returnUrl=' + authReturn}>
                       {t('Sign up')}
                     </a>
                   </div>
@@ -179,12 +186,6 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                   </li>
                 )
               })}
-              {/* < md : « Inscription » quitte la barre (place à « Connexion ») et reste accessible ici */}
-              {publicMode && (
-                <li className="nav-item d-md-none">
-                  <a className="nav-link" href={'/Identity/Account/Register?returnUrl=' + authReturn}>{t('Sign up')}</a>
-                </li>
-              )}
             </ul>
           </div>
         </div>

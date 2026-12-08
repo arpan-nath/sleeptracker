@@ -134,15 +134,17 @@ public sealed partial class TwoFactorTests
     }
 
     [Fact]
-    public void Le_lien_2FA_du_client_React_transmet_le_retour()
+    public void Le_lien_2FA_du_client_React_ouvre_l_ecran_React()
     {
+        // Issue #101 : la double authentification est un écran React (/app/account/two-factor), comme les autres réglages
+        // du compte ; les pages Identity testées ci-dessus restent celles de l'interface Razor et des retours React (#92).
         var nav = File.ReadAllText(Path.Combine(RepositoryRoot(), "frontend-react", "src", "profile", "AccountNav.tsx"));
+        var router = File.ReadAllText(Path.Combine(RepositoryRoot(), "frontend-react", "src", "router.ts"));
 
-        // Le lien vers la page Identity (seul lien non React) porte un ReturnUrl vers l'écran React courant du compte
-        Assert.Matches(@"page: '2fa', href: backendRoutes\.accountTwoFactor[^}]*react: false", nav);
-        Assert.Matches(@"link\.react \? link\.href : link\.href \+ '\?ReturnUrl=' \+ encodeURIComponent\(returnTo\[current\]\)", nav);
-        Assert.Matches(@"profile: appRoutes\.profile, password: appRoutes\.accountPassword, data: appRoutes\.accountData", nav);
-        Assert.Contains("href={href(link)}", nav);
+        Assert.Contains("{ page: 'twoFactor', href: appRoutes.accountTwoFactor", nav);
+        Assert.Contains("onClick={(e) => followLink(e, link.href)}", nav);
+        Assert.DoesNotContain("/Identity/Account/Manage/TwoFactorAuthentication", nav);
+        Assert.Contains("accountTwoFactor: `${base}account/two-factor`", router);
     }
 
     // ---------- « Sécurité du compte » : administrateur sans espace usager (écrans React du compte refusés) ----------

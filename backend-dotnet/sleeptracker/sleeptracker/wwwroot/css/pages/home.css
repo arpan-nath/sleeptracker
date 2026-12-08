@@ -39,7 +39,7 @@ body:has(.st-home__scene) .st-header {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
-body:has(.st-home__scene) .st-header :is(.navbar-brand, .nav-link, .st-icon-btn) { color: var(--st-night-text); }
+body:has(.st-home__scene) .st-header :is(.navbar-brand, .nav-link, .st-icon-btn, .st-lang__toggle) { color: var(--st-night-text); }
 body:has(.st-home__scene) .st-header .nav-link.active { color: var(--st-night-accent); }
 body:has(.st-home__scene) .st-footer {
     background: color-mix(in srgb, var(--st-night) 86%, transparent);
@@ -123,6 +123,9 @@ body:has(.st-home__scene) :is(.st-header, .st-footer) a:focus-visible { outline-
 }
 .st-header--home .st-app-header__nav[data-st-pill] .nav-link.active { background: transparent; }
 .st-header--home .st-lang .form-select { border-radius: 999px; }
+/* Menu de langue thématisé (main, #105) : capsule nuit comme les autres îlots */
+.st-header--home .st-prefs .st-lang__toggle { border-radius: 999px; }
+.st-header--home .st-prefs .st-lang__toggle:is(:hover, .show) { background-color: var(--st-night); color: var(--st-night-accent); }
 .st-header--home .st-icon-btn:hover { background-color: var(--st-night); color: var(--st-night-accent); }
 .st-header--home .st-user-toggle { border-radius: 999px; padding: 3px; }
 .st-header--home .st-user-toggle.dropdown-toggle::after { display: none; }

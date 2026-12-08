@@ -297,58 +297,34 @@ body:has(.st-glass)::before {
 
 /* Navigation complète (6 liens membre) : passe sur 2 lignes sous 1280 px avec fond de barre continu */
 @media (max-width: 1279.98px) {
-    :is(.st-header--glass, .st-header--home) .navbar > .st-app-header { display: flex; flex-wrap: wrap; row-gap: 8px; }
-    /* !important : utilitaire order-xl-last de Bootstrap ; les actions restent sur la ligne du logo */
-    :is(.st-header--glass, .st-header--home) .st-app-header .st-header__actions { order: 2 !important; }
-    /* !important : .navbar-expand .navbar-collapse de Bootstrap (largeur du contenu) ; pas de filet du menu burger */
-    :is(.st-header--glass, .st-header--home) .st-app-header__links {
+    .st-header--glass:not(.st-header--compact),
+    .st-header--solid:not(.st-header--compact) {
+        background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+        border-bottom: 1px solid var(--st-glass-line, var(--bs-border-color));
+        -webkit-backdrop-filter: var(--st-glass-blur, blur(14px));
+        backdrop-filter: var(--st-glass-blur, blur(14px));
+    }
+    :is(.st-header--glass, .st-header--solid, .st-header--home):not(.st-header--compact) .navbar > .st-app-header {
+        display: flex; flex-wrap: wrap; row-gap: 8px;
+    }
+    :is(.st-header--glass, .st-header--solid, .st-header--home):not(.st-header--compact) .st-app-header .st-header__actions { order: 2 !important; }
+    :is(.st-header--glass, .st-header--solid, .st-header--home):not(.st-header--compact) .st-app-header__links {
         order: 3; flex-basis: 100% !important; min-width: 0; justify-content: center;
         margin: 0; padding: 0; border: 0;
     }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav {
+    :is(.st-header--glass, .st-header--solid, .st-header--home):not(.st-header--compact) .st-app-header__nav {
         max-width: 100%; margin-inline: auto !important;
         overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
     }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav::-webkit-scrollbar { display: none; }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav .nav-item { flex: 0 0 auto; }
-    /* Liens cachés d'un côté (data-st-more, src/shell/useScrollableNav.ts) : la pilule s'efface de ce côté, signe qu'elle
-       continue. Masque opaque en currentColor : seule son opacité compte. */
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav[data-st-more] { --st-fade: 36px; cursor: grab; }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav[data-st-more="end"] {
-        mask-image: linear-gradient(to right, currentColor calc(100% - var(--st-fade)), transparent);
-    }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav[data-st-more="start"] {
-        mask-image: linear-gradient(to right, transparent, currentColor var(--st-fade));
-    }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav[data-st-more="start end"] {
-        mask-image: linear-gradient(to right, transparent, currentColor var(--st-fade), currentColor calc(100% - var(--st-fade)), transparent);
-    }
-    /* En la tirant à la souris : main fermée, pas de sélection de texte ni de survol des liens */
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav[data-st-dragging] { cursor: grabbing; user-select: none; }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav[data-st-dragging] .nav-link { pointer-events: none; }
+    :is(.st-header--glass, .st-header--solid, .st-header--home):not(.st-header--compact) .st-app-header__nav::-webkit-scrollbar { display: none; }
+    :is(.st-header--glass, .st-header--solid, .st-header--home):not(.st-header--compact) .st-app-header__nav .nav-item { flex: 0 0 auto; }
 }
-/* Téléphone : la navigation reste dans sa pilule défilante ; le burger contient uniquement les accès au compte. */
-@media (max-width: 575.98px) {
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav { width: 100%; }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav .nav-item { flex: 1 0 auto; }
-    :is(.st-header--glass, .st-header--home) .st-app-header__nav .nav-link { justify-content: center; padding-inline: 14px !important; }
 
-    .st-header__mobile-actions { position: relative; }
-    .st-header__burger { align-items: center; justify-content: center; padding: 0; }
-    .st-header__burger svg { display: block; flex: none; }
-    .st-header__mobile-auth {
-        position: absolute;
-        top: calc(100% + .5rem);
-        inset-inline-end: 0;
-        z-index: 1021;
-        display: grid;
-        gap: .5rem;
-        width: min(17rem, calc(100vw - 2rem));
-        padding: .75rem;
-        border: 1px solid var(--st-glass-line);
-        border-radius: 16px;
-        background: var(--st-glass-bg);
-        box-shadow: var(--st-card-shadow);
+/* Navigation courte (visiteur) : passe sur 2 lignes sous 992 px seulement, ancrée dans une barre vitrée continue */
+@media (max-width: 991.98px) {
+    .st-header--compact.st-header--glass {
+        background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+        border-bottom: 1px solid var(--st-glass-line);
         -webkit-backdrop-filter: var(--st-glass-blur);
         backdrop-filter: var(--st-glass-blur);
     }
@@ -372,18 +348,57 @@ body:has(.st-glass)::before {
        (!important : .navbar-expand .navbar-collapse de Bootstrap impose display: flex !important) */
     .st-header--admin .st-app-header__links { display: none !important; }
 }
-/* Téléphone : pilule sur toute la largeur, liens répartis */
+/* Pilule défilante (#101) : quand elle déborde, des liens sont cachés d'un côté (data-st-more, posé par
+   src/shell/useScrollableNav.ts) ; la pilule s'efface de ce côté, signe qu'elle continue. Masque opaque en currentColor :
+   seule son opacité compte. Vaut pour toutes les variantes de l'en-tête (verre, opaque, courte). */
+.st-app-header__nav[data-st-more] { --st-fade: 36px; cursor: grab; }
+.st-app-header__nav[data-st-more="end"] {
+    mask-image: linear-gradient(to right, currentColor calc(100% - var(--st-fade)), transparent);
+}
+.st-app-header__nav[data-st-more="start"] {
+    mask-image: linear-gradient(to right, transparent, currentColor var(--st-fade));
+}
+.st-app-header__nav[data-st-more="start end"] {
+    mask-image: linear-gradient(to right, transparent, currentColor var(--st-fade), currentColor calc(100% - var(--st-fade)), transparent);
+}
+/* En la tirant à la souris : main fermée, pas de sélection de texte ni de survol des liens */
+.st-app-header__nav[data-st-dragging] { cursor: grabbing; user-select: none; }
+.st-app-header__nav[data-st-dragging] .nav-link { pointer-events: none; }
+
+/* Téléphone : la navigation reste dans sa pilule défilante ; le burger contient uniquement les accès au compte. */
 @media (max-width: 575.98px) {
-    :is(.st-header--glass, .st-header--solid) .st-app-header__nav { width: 100%; }
-    :is(.st-header--glass, .st-header--solid) .st-app-header__nav .nav-item { flex: 1 0 auto; }
-    :is(.st-header--glass, .st-header--solid) .st-app-header__nav .nav-link { justify-content: center; padding-inline: 12px !important; }
+    :is(.st-header--glass, .st-header--solid, .st-header--home) .st-app-header__nav { width: 100%; }
+    :is(.st-header--glass, .st-header--solid, .st-header--home) .st-app-header__nav .nav-item { flex: 1 0 auto; }
+    :is(.st-header--glass, .st-header--solid, .st-header--home) .st-app-header__nav .nav-link { justify-content: center; padding-inline: 12px !important; }
     .st-header--solid .navbar { min-height: auto; padding-block: 8px; }
+
+    .st-header__mobile-actions { position: relative; }
+    .st-header__burger { align-items: center; justify-content: center; padding: 0; }
+    .st-header__burger svg { display: block; flex: none; }
+    .st-header__mobile-auth {
+        position: absolute;
+        top: calc(100% + .5rem);
+        inset-inline-end: 0;
+        z-index: 1021;
+        display: grid;
+        gap: .5rem;
+        width: min(17rem, calc(100vw - 2rem));
+        padding: .75rem;
+        border: 1px solid var(--st-glass-line, var(--bs-border-color));
+        border-radius: 16px;
+        background: var(--st-glass-bg, var(--st-card-bg));
+        box-shadow: var(--st-card-shadow);
+        -webkit-backdrop-filter: var(--st-glass-blur, none);
+        backdrop-filter: var(--st-glass-blur, none);
+    }
+    .st-header__mobile-auth[hidden] { display: none !important; }
+    .st-header__mobile-auth .btn { width: 100%; justify-content: center; }
 }
 /* Petit téléphone, visiteur : le bouton « Connexion » ne laisse pas la place au nom à côté de la langue et du thème.
    Le logo se réduit à son icône ; le nom reste lu par les lecteurs d'écran (même technique que .visually-hidden). */
 @media (max-width: 479.98px) {
-    :is(.st-header--glass, .st-header--home) .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand { padding-right: 4px; }
-    :is(.st-header--glass, .st-header--home) .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand__name {
+    :is(.st-header--glass, .st-header--solid, .st-header--home) .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand { padding-right: 4px; }
+    :is(.st-header--glass, .st-header--solid, .st-header--home) .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand__name {
         position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
         overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
