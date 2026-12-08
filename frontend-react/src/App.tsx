@@ -151,18 +151,21 @@ export default function App({ publicMode = false }: { publicMode?: boolean }) {
     document.getElementById('main')?.focus({ preventScroll: true })
   }, [page])
 
+  // La page d'accueil a ses propres ciels plein écran : pas de fond photo ni de panneau verre par-dessus
+  const useGlass = screen !== 'home'
+
   // Essai « verre » : entrée animée de chaque écran (titre, puis cartes), comme dans la vidéo de référence
   const mainRef = useRef<HTMLElement>(null)
-  useScreenEntrance(mainRef, screen, screen !== 'home')
+  useScreenEntrance(mainRef, screen, useGlass)
 
   return (
     <>
       <a className="visually-hidden-focusable st-skip" href="#main">{t('Skip to content')}</a>
-      <SkyBackdrop />
-      <AppHeader adminSpace={isAdminScreen(screen)} screen={screen} publicMode={publicMode} />
+      {useGlass && <SkyBackdrop />}
+      <AppHeader adminSpace={isAdminScreen(screen)} screen={screen} publicMode={publicMode} glass={useGlass} />
       {/* Annonce « Chargement… » d'un écran chargé à la demande (remplie par ScreenLoading) */}
       <p id={appStatusId} className="visually-hidden" role="status" />
-      <main id="main" className="st-glass" tabIndex={-1} ref={mainRef}>
+      <main id="main" className={useGlass ? 'st-glass' : undefined} tabIndex={-1} ref={mainRef}>
         {/* key : un échec de chargement ne bloque que l'écran concerné ; changer d'écran repart de zéro */}
         <ScreenLoadError key={page} heading={current.heading}>
           <Suspense fallback={<ScreenLoading heading={current.heading} />}>

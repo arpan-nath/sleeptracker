@@ -2,7 +2,7 @@
 // logo, liens de navigation, langue, thème, menu du compte.
 // En-tête en verre dans tous les espaces React : logo, navigation en pilule et actions au-dessus du fond photo.
 // La navigation défile sous le logo aux largeurs réduites (glass/glass.css), y compris dans l'espace admin.
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
 import { appRoutes, followLink, type Screen } from '../router'
@@ -10,18 +10,27 @@ import { currentTheme, setTheme, type Theme } from '../theme'
 import { adminNavItems, navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
 
-export default function AppHeader({ screen, publicMode = false, adminSpace = false }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean }) {
+export default function AppHeader({ screen, publicMode = false, adminSpace = false, glass = true }: { screen: Screen; publicMode?: boolean; adminSpace?: boolean; glass?: boolean }) {
   const { t, lang } = useI18n()
   const links = adminSpace ? adminNavItems
     : publicMode ? publicNavItems.filter(item => item.key === 'articles' || item.key === 'equipment') : navItems
+  const compact = links.length <= 3
   // Logo : accueil de l'espace courant, comme _Header.cshtml
   const home = adminSpace ? appRoutes.admin : appRoutes.home
   const [theme, setThemeState] = useState<Theme>(currentTheme)
+  const [scrolled, setScrolled] = useState(false)
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     setTheme(next)
     setThemeState(next)
   }
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Pastille du lien actif : elle glisse entre les liens et se recalcule si l'écran, la langue ou leur largeur change.
   const navRef = useRef<HTMLUListElement>(null)
@@ -57,8 +66,15 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
     }
   }, [screen, lang, links.length])
 
+  const headerClass = [
+    'st-header sticky-top',
+    glass ? 'st-header--glass' : 'st-header--solid',
+    compact ? 'st-header--compact' : '',
+    scrolled ? 'is-scrolled' : '',
+  ].filter(Boolean).join(' ')
+
   return (
-    <header className="st-header sticky-top st-header--glass">
+    <header className={headerClass}>
       <nav className="navbar navbar-expand" aria-label={t('Main navigation')}>
         <div className="container-xxl st-app-header">
           <a className="navbar-brand st-brand" href={home} onClick={(event) => followLink(event, home)}>

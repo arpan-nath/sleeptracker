@@ -12,6 +12,20 @@ import { startHomeScene } from './homeScene.js'
 const nights = [[23,5,6,50],[22,55,6,40],[23,20,7,5],[23,40,7,15],[23,0,6,45],[22,50,6,30],[23,15,6,55],[23,35,7,10],[23,10,6,50],[22,58,6,42],[23,5,6,55],[23,25,7,0],[23,0,6,48],[23,10,6,55]]
 const awakenings = 3, latency = 25
 interface HomeData { freeCredits: number; minutesPerAwakening: number; routineWindowDays: number; maxTotalScore: number; maxDurationPoints: number; maxQualityPoints: number; maxRoutinePoints: number; exampleHours: number; exampleMinutes: number; package: { credits: number; priceUsd: number } | null }
+// Valeurs standard affichées immédiatement (évite un écran « Chargement… » sur la page d'accueil),
+// puis mises à jour en arrière-plan depuis GET /api/home.
+const defaultHomeData: HomeData = {
+  freeCredits: 10,
+  minutesPerAwakening: 5,
+  routineWindowDays: 14,
+  maxTotalScore: 100,
+  maxDurationPoints: 40,
+  maxQualityPoints: 30,
+  maxRoutinePoints: 30,
+  exampleHours: 7,
+  exampleMinutes: 5,
+  package: { credits: 30, priceUsd: 10 },
+}
 export default function Home({ publicMode }: { publicMode: boolean }) {
  const { t, lang } = useI18n()
  usePageStyles(css)
@@ -20,9 +34,8 @@ export default function Home({ publicMode }: { publicMode: boolean }) {
    return () => font.remove()
  },[])
  const root = useRef<HTMLDivElement>(null)
- const [data,setData] = useState<HomeData | null>(null)
- const [failed,setFailed] = useState(false)
- useEffect(() => { let active=true; publicApiFetch<HomeData>('/api/home').then(d=>{if(active)setData(d)}).catch(()=>{if(active)setFailed(true)}); return ()=>{active=false} },[])
+ const [data,setData] = useState<HomeData>(defaultHomeData)
+ useEffect(() => { let active=true; publicApiFetch<HomeData>('/api/home').then(d=>{if(active)setData(d)}).catch(()=>{}); return ()=>{active=false} },[])
  const Clock = (h: number,m: number) => lang==='fr' ? `${h}\u00a0h${m ? `\u00a0${String(m).padStart(2,'0')}` : ''}` : new Intl.DateTimeFormat(lang,{hour:'numeric',minute:m ? '2-digit' : undefined}).format(new Date(2000,0,1,h,m))
  const Value = (h: number,m: number) => new Intl.DateTimeFormat(lang,{hour:'numeric',minute:'2-digit'}).format(new Date(2000,0,1,h,m))
  const Iso = (h: number,m: number) => `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`
@@ -32,11 +45,10 @@ export default function Home({ publicMode }: { publicMode: boolean }) {
  const logIn = '/Identity/Account/Login?returnUrl='+encodeURIComponent(dashboard)
  const diaryLabel = t('Log of the last {0} nights: bedtime between {1} and {2}, wake-up between {3} and {4}', nights.length,Clock(22,50),Clock(23,40),Clock(6,30),Clock(7,15))
  useEffect(() => {
-   if(!data || !root.current) return
+   if(!root.current) return
    const clock=(h:number) => lang==='fr' ? `${h}\u00a0h` : new Intl.DateTimeFormat(lang,{hour:'numeric'}).format(new Date(2000,0,1,h))
    return startHomeScene(root.current,{lang,nightLabel:t('N-{0}', '{0}'),axis:[21,0,3,6,9].map(clock),nights:nights.map(([h,m,wh,wm])=>[Iso(h,m),Iso(wh,wm)])},anime)
- },[data,lang,t])
- if(!data) return <div className="container-xxl py-5"><h1>{t('Home')}</h1><p role="status">{t(failed ? 'The server could not be reached. Check your connection, then try again.' : 'Loading…')}</p>{failed && <button className="btn btn-st" onClick={()=>window.location.reload()}>{t('Try again')}</button>}</div>
+ },[lang,t])
  return (<div ref={root}>
 <div className="st-home">
 
@@ -126,8 +138,8 @@ export default function Home({ publicMode }: { publicMode: boolean }) {
                 </dl>
                 <p className="st-chap__text">
                     {t("Actual duration: {0} in bed − {1} − {2} × {3} =", t("{0} h {1:00}", 7, "45"),
-                        t("{0} min", latency), awakenings, t("{0} min", data.minutesPerAwakening))}
-                    <strong>{t("{0} h {1:00}", data.exampleHours, String(data.exampleMinutes).padStart(2,"0"))}</strong>.
+                        t("{0} min", latency), awakenings, t("{0} min", data.minutesPerAwakening))}{' '}
+                    <strong>{t("{0} h {1:00}", data.exampleHours, String(data.exampleMinutes).padStart(2,"0"))}</strong>.{' '}
                     {t("Your dashboard shows the new score right away, without reloading the page.")}
                 </p>
             </article>
@@ -242,7 +254,7 @@ export default function Home({ publicMode }: { publicMode: boolean }) {
     </section>
 
     <p className="container-xxl st-disclaimer">
-        {t("SleepTrack provides tracking and information, never a medical diagnosis.")}
+        {t("SleepTrack provides tracking and information, never a medical diagnosis.")}{' '}
         {t("If you have a sleep disorder, consult a health professional.")}
     </p>
 </div>

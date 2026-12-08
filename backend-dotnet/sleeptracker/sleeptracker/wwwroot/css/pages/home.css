@@ -452,7 +452,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: color-mix(in srgb, var(--st-sky-dawn) 45%, transparent);
+    background: color-mix(in srgb, var(--st-sky-dawn) 66%, transparent);
 }
 .st-dawn__inner { display: grid; justify-items: center; gap: 22px; }
 .st-dawn__title {
