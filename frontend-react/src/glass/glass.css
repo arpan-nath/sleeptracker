@@ -22,24 +22,28 @@
 .st-sky__layer--afternoon { background-image: url("/img/fonds/apres-midi.webp"); background-position: 30% 50%; }
 .st-sky__layer--night { background-image: url("/img/fonds/nuit.webp"); background-position: 70% 50%; }
 
-/* Panneau de verre (comme la vidéo de référence) : couvre la page en laissant une marge où la photo reste nette,
-   la floute légèrement et la voile. Voile plus fort en haut, où les titres sont posés directement dessus
-   (jusqu'à 360 px : en-tête replié sur téléphone compris). Il suit la hauteur de la page et défile avec elle. */
+/* Panneau de verre plein écran : couvre toute la fenêtre sans bordures sombres parasites sur les côtés,
+   floute doucement la photo de fond et applique un voile chaleureux en clair ou nocturne en sombre. */
 body:has(.st-glass) { position: relative; }
 body:has(.st-glass)::before {
-    content: ""; position: absolute; inset: var(--st-pane-inset); z-index: -1;
-    border: 1px solid var(--st-glass-line);
-    border-radius: var(--st-pane-radius);
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    border: 0;
+    border-radius: 0;
     background: linear-gradient(
-        color-mix(in srgb, var(--bs-body-bg) var(--st-sky-veil-top), transparent) 360px,
-        color-mix(in srgb, var(--bs-body-bg) var(--st-sky-veil), transparent) 520px);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+        160deg,
+        color-mix(in srgb, var(--bs-body-bg) var(--st-sky-veil-top), transparent) 0%,
+        color-mix(in srgb, var(--st-sky-dawn) var(--st-sky-veil), transparent) 100%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    pointer-events: none;
 }
-/* Le contenu reste à distance du bord du panneau */
-:is(.st-glass .container-xxl, .st-header--glass .st-app-header) { padding-inline: calc(var(--st-pane-inset) + 16px); }
-.st-header--glass { padding-top: var(--st-pane-inset); }
-/* Navigateur sans :has() : pas de panneau, le voile se pose directement sur la photo */
+[data-bs-theme="dark"] body:has(.st-glass)::before {
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--bs-body-bg) var(--st-sky-veil-top), transparent) 0%,
+        color-mix(in srgb, var(--bs-body-bg) var(--st-sky-veil), transparent) 100%);
+}
+/* Navigateur sans :has() : le voile se pose directement sur la photo */
 @supports not selector(:has(*)) {
     .st-sky::after {
         content: ""; position: absolute; inset: 0; z-index: 3;
@@ -48,32 +52,26 @@ body:has(.st-glass)::before {
 }
 
 /* ---------- Matières du verre ----------
-   Contraste (WCAG AA) vérifié sur les zones les plus sombres et les plus claires des trois photos : le verre garde
-   assez de la carte opaque pour que le texte secondaire reste ≥ 4,5:1. */
+   Contraste (WCAG AA) vérifié en clair (sur matin/après-midi avec voile pêche clair) et en sombre (sur nuit) :
+   le texte principal et secondaire reste ≥ 4,5:1 partout. */
 :is(body:has(.st-glass), .st-glass, .st-header--glass) {
-    --st-pane-inset: 12px;
-    --st-pane-radius: 28px;
-    --st-sky-veil-top: 72%;
-    --st-sky-veil: 45%;
-    --st-glass-bg: color-mix(in srgb, var(--st-card-bg) 62%, transparent);
-    --st-glass-soft: color-mix(in srgb, var(--st-soft) 50%, transparent);
-    --st-glass-line: color-mix(in srgb, var(--st-card-bg) 75%, transparent);
+    --st-sky-veil-top: 86%;
+    --st-sky-veil: 76%;
+    --st-glass-bg: color-mix(in srgb, var(--st-card-bg) 80%, transparent);
+    --st-glass-soft: color-mix(in srgb, var(--st-soft) 68%, transparent);
+    --st-glass-line: color-mix(in srgb, var(--bs-border-color) 85%, var(--st-card-bg));
     --st-glass-blur: blur(20px) saturate(150%);
     --st-card-radius: 20px;
     /* Sur le verre, le texte « discret » prend la teinte secondaire plus contrastée */
     --st-subtle: var(--st-muted);
 }
-/* En sombre : verre plus dense (le feu et la lune de la photo de nuit sont très clairs), bordure en fin reflet */
+/* En sombre : verre dense sur fond nocturne, bordure en fin reflet */
 [data-bs-theme="dark"] :is(body:has(.st-glass), .st-glass, .st-header--glass) {
-    --st-sky-veil-top: 72%;
-    --st-sky-veil: 60%;
-    --st-glass-bg: color-mix(in srgb, var(--st-card-bg) 72%, transparent);
-    --st-glass-soft: color-mix(in srgb, var(--st-soft) 55%, transparent);
+    --st-sky-veil-top: 78%;
+    --st-sky-veil: 66%;
+    --st-glass-bg: color-mix(in srgb, var(--st-card-bg) 76%, transparent);
+    --st-glass-soft: color-mix(in srgb, var(--st-soft) 60%, transparent);
     --st-glass-line: color-mix(in srgb, var(--bs-body-color) 14%, transparent);
-}
-/* Téléphone : marge et arrondi du panneau plus serrés */
-@media (max-width: 575.98px) {
-    :is(body:has(.st-glass), .st-glass, .st-header--glass) { --st-pane-inset: 6px; --st-pane-radius: 20px; }
 }
 /* En sombre, liens de texte dans l'accent de nuit (6,6:1 sur fond nuit) plutôt que la couleur de marque, trop juste
    sur le verre. Liens de texte seulement : la période, les lignes de nuits et les boutons gardent leurs couleurs. */
@@ -100,8 +98,11 @@ body:has(.st-glass)::before {
 .st-glass .table { --bs-table-bg: transparent; }
 
 /* ---------- En-têtes des écrans ---------- */
-/* Sous-titres posés sur la photo : couleur du texte principal plutôt que grisée */
-.st-glass :is(.st-dash__sub, .st-track__sub, .st-habits__sub) { color: var(--bs-body-color); font-weight: 500; }
+/* Sous-titres posés sur le fond vitré : lisibilité garantie dans les deux thèmes */
+.st-glass :is(.st-dash__sub, .st-track__sub, .st-habits__sub, .st-articles__sub, .st-equipment__sub, .st-privacy__sub) {
+    color: var(--bs-body-color);
+    font-weight: 500;
+}
 /* Liens vers les pages voisines (suivi, habitudes) : boutons secondaires en verre */
 .st-glass :is(.st-track__links, .st-habits__links) .btn-st-ghost {
     --bs-btn-bg: var(--st-glass-bg);
@@ -138,9 +139,37 @@ body:has(.st-glass)::before {
 .st-glass :is(.st-dash__disclaimer, .st-disclaimer) { margin-inline: auto; }
 
 /* ---------- Menu (en-tête du client React) ----------
-   Comme la vidéo de référence : plus de barre, trois îlots de verre posés sur la photo (logo, liens en pilule avec
-   l'écran affiché en pastille pleine, langue et thème). L'en-tête de l'app Razor (layout.css) ne change pas. */
-.st-header--glass { background: none; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+   Trois îlots de verre (logo, liens en pilule avec l'écran actif en pastille pleine, langue et thème).
+   Au défilement ou sur 2 lignes, un voile translucide continu évite que les titres défilent à travers la pilule. */
+.st-header--glass {
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.st-header--glass.is-scrolled {
+    background: color-mix(in srgb, var(--bs-body-bg) 82%, transparent);
+    border-bottom-color: var(--st-glass-line);
+    box-shadow: var(--st-card-shadow);
+    -webkit-backdrop-filter: var(--st-glass-blur);
+    backdrop-filter: var(--st-glass-blur);
+}
+/* Page d'accueil (/app/home) : barre unifiée semi-opaque, sans îlots flottants qui masquent le ciel ou les titres */
+.st-header--solid {
+    background: color-mix(in srgb, var(--bs-body-bg) 92%, transparent);
+    border-bottom: 1px solid var(--bs-border-color);
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+    backdrop-filter: saturate(160%) blur(12px);
+}
+.st-header--solid .st-app-header__nav { flex-wrap: nowrap; gap: 4px; }
+.st-header--solid .st-app-header__nav .nav-link {
+    display: flex; align-items: center;
+    min-height: var(--st-control-h); padding-block: 0; padding-inline: 14px !important;
+    border-radius: 10px;
+}
+.st-header--solid .st-user-toggle.dropdown-toggle::after { display: none; }
+
 .st-header--glass :is(.st-brand, .st-app-header__nav, .st-lang .form-select, .st-icon-btn) {
     background-color: var(--st-glass-bg);
     border: 1px solid var(--st-glass-line);
@@ -194,35 +223,81 @@ body:has(.st-glass)::before {
 .st-header--glass .st-user-toggle.dropdown-toggle::after { display: none; }
 .st-header--glass .st-app-header__nav .nav-link:focus-visible { z-index: 1; }
 
-/* Sous 1280 px : pas de menu burger, la pilule passe sous le logo, centrée, et défile si les libellés dépassent (FR, ES).
-   Entre 1200 et 1279 px, la grille à trois colonnes de layout.css laisserait déborder les six liens : retour au flex. */
+/* Navigation courte (visiteur : Articles | Matériel, ou admin compact) : 1 seule ligne dès 992 px */
+@media (min-width: 992px) {
+    .st-header--compact .navbar > .st-app-header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        column-gap: 20px;
+        align-items: center;
+    }
+    .st-header--compact .st-brand { grid-column: 1; justify-self: start; }
+    .st-header--compact .st-app-header__links { grid-column: 2; grid-row: 1; margin: 0; padding: 0; border: 0; }
+    .st-header--compact .st-header__actions { grid-column: 3; justify-self: end; order: 0 !important; }
+}
+
+/* Navigation complète (6 liens membre) : passe sur 2 lignes sous 1280 px avec fond de barre continu */
 @media (max-width: 1279.98px) {
-    .st-header--glass .navbar > .st-app-header { display: flex; flex-wrap: wrap; row-gap: 8px; }
-    /* !important : utilitaire order-xl-last de Bootstrap ; les actions restent sur la ligne du logo */
-    .st-header--glass .st-app-header .st-header__actions { order: 2 !important; }
-    /* !important : .navbar-expand .navbar-collapse de Bootstrap (largeur du contenu) ; pas de filet du menu burger */
-    .st-header--glass .st-app-header__links {
+    .st-header--glass:not(.st-header--compact),
+    .st-header--solid:not(.st-header--compact) {
+        background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+        border-bottom: 1px solid var(--st-glass-line, var(--bs-border-color));
+        -webkit-backdrop-filter: var(--st-glass-blur, blur(14px));
+        backdrop-filter: var(--st-glass-blur, blur(14px));
+    }
+    :is(.st-header--glass, .st-header--solid):not(.st-header--compact) .navbar > .st-app-header {
+        display: flex; flex-wrap: wrap; row-gap: 8px;
+    }
+    :is(.st-header--glass, .st-header--solid):not(.st-header--compact) .st-app-header .st-header__actions { order: 2 !important; }
+    :is(.st-header--glass, .st-header--solid):not(.st-header--compact) .st-app-header__links {
         order: 3; flex-basis: 100% !important; min-width: 0; justify-content: center;
         margin: 0; padding: 0; border: 0;
     }
-    .st-header--glass .st-app-header__nav {
+    :is(.st-header--glass, .st-header--solid):not(.st-header--compact) .st-app-header__nav {
         max-width: 100%; margin-inline: auto !important;
         overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
     }
-    .st-header--glass .st-app-header__nav::-webkit-scrollbar { display: none; }
-    .st-header--glass .st-app-header__nav .nav-item { flex: 0 0 auto; }
+    :is(.st-header--glass, .st-header--solid):not(.st-header--compact) .st-app-header__nav::-webkit-scrollbar { display: none; }
+    :is(.st-header--glass, .st-header--solid):not(.st-header--compact) .st-app-header__nav .nav-item { flex: 0 0 auto; }
+}
+
+/* Navigation courte (visiteur) : passe sur 2 lignes sous 992 px seulement, ancrée dans une barre vitrée continue */
+@media (max-width: 991.98px) {
+    .st-header--compact.st-header--glass {
+        background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+        border-bottom: 1px solid var(--st-glass-line);
+        -webkit-backdrop-filter: var(--st-glass-blur);
+        backdrop-filter: var(--st-glass-blur);
+    }
+    .st-header--compact .navbar > .st-app-header { display: flex; flex-wrap: wrap; row-gap: 8px; }
+    .st-header--compact .st-app-header .st-header__actions { order: 2 !important; }
+    .st-header--compact .st-app-header__links {
+        order: 3; flex-basis: 100% !important; min-width: 0; justify-content: center;
+        margin: 0; padding: 0; border: 0;
+    }
+    .st-header--compact .st-app-header__nav {
+        max-width: 100%; margin-inline: auto !important;
+        overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    }
+    .st-header--compact .st-app-header__nav::-webkit-scrollbar { display: none; }
+    .st-header--compact .st-app-header__nav .nav-item { flex: 0 0 auto; }
+    .st-header--solid .st-app-header__nav {
+        width: 100%; justify-content: center; gap: 4px;
+        padding-top: 6px; border-top: 1px solid var(--bs-border-color);
+    }
 }
 /* Téléphone : pilule sur toute la largeur, liens répartis */
 @media (max-width: 575.98px) {
-    .st-header--glass .st-app-header__nav { width: 100%; }
-    .st-header--glass .st-app-header__nav .nav-item { flex: 1 0 auto; }
-    .st-header--glass .st-app-header__nav .nav-link { justify-content: center; padding-inline: 14px !important; }
+    :is(.st-header--glass, .st-header--solid) .st-app-header__nav { width: 100%; }
+    :is(.st-header--glass, .st-header--solid) .st-app-header__nav .nav-item { flex: 1 0 auto; }
+    :is(.st-header--glass, .st-header--solid) .st-app-header__nav .nav-link { justify-content: center; padding-inline: 12px !important; }
+    .st-header--solid .navbar { min-height: auto; padding-block: 8px; }
 }
 /* Petit téléphone, visiteur : le bouton « Connexion » ne laisse pas la place au nom à côté de la langue et du thème.
    Le logo se réduit à son icône ; le nom reste lu par les lecteurs d'écran (même technique que .visually-hidden). */
 @media (max-width: 479.98px) {
-    .st-header--glass .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand { padding-right: 4px; }
-    .st-header--glass .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand__name {
+    :is(.st-header--glass, .st-header--solid) .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand { padding-right: 4px; }
+    :is(.st-header--glass, .st-header--solid) .st-app-header:has(.st-header__actions :is(.btn-st, .st-header__login)) .st-brand__name {
         position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
         overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
