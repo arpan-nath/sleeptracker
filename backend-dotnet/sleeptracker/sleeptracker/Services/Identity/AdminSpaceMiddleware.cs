@@ -35,6 +35,9 @@ public sealed class AdminSpaceMiddleware(RequestDelegate next)
         var action = context.Request.RouteValues["action"]?.ToString();
         var page = context.Request.RouteValues["page"]?.ToString();
         if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/hubs")) return false;
+        // Retour de connexion OIDC du client React : protocole, pas une page. Le rediriger (admin vers /app/admin,
+        // profil incomplet vers le profil) ferait perdre le code avant que le client le lise : boucle de connexion.
+        if (context.Request.Path.StartsWithSegments("/app/callback")) return false;
         // Administration du client React (issue #86) : ni espace usager ni profil personnel, comme /Admin
         if (context.Request.Path.StartsWithSegments("/app/admin")) return false;
         if (context.Request.Path.StartsWithSegments("/app")) return true;
