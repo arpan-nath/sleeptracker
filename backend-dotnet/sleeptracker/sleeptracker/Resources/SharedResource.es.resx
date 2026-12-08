@@ -1360,6 +1360,12 @@
   <data name="Buy {0} credits" xml:space="preserve">
     <value>Comprar {0} créditos</value>
   </data>
+  <data name="About {0} {1}" xml:space="preserve">
+    <value>Aprox. {0} {1}</value>
+  </data>
+  <data name="Estimated from the time zone in your profile. Stripe charges in {0} at its own exchange rate." xml:space="preserve">
+    <value>Estimación según la zona horaria de tu perfil. Stripe cobra en {0} con su propio tipo de cambio.</value>
+  </data>
   <data name="Checkout is handled by Stripe, in your local currency when available." xml:space="preserve">
     <value>Pago gestionado por Stripe, en tu moneda local si está disponible.</value>
   </data>

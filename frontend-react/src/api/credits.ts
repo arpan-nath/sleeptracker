@@ -10,7 +10,8 @@ export type CreditTransaction = {
   createdAt: string
 }
 
-export type CreditPackage = { id: number; credits: number; priceUsd: number }
+// localPrice : prix approximatif dans la devise du fuseau horaire du profil (taux BCE) ; Stripe facture avec son propre taux.
+export type CreditPackage = { id: number; credits: number; priceUsd: number; localPrice: number | null }
 
 export type CreditsOverview = {
   balance: number
@@ -21,6 +22,9 @@ export type CreditsOverview = {
   referralRewardLimit: number
   referralNightsRequired: number
   checkoutAvailable: boolean
+  // Devise (ISO 4217) déduite du fuseau horaire du profil ; null : prix en USD seulement.
+  localCurrency: string | null
+  localCurrencyDecimals: number
 }
 
 export type CreditCheckout = { url: string }

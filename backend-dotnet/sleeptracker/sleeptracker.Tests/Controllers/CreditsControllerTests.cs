@@ -14,6 +14,7 @@ using sleeptracker.DTOs.Payments;
 using sleeptracker.Services;
 using sleeptracker.Services.Identity;
 using sleeptracker.Services.Payments;
+using sleeptracker.Tests.Payments;
 using sleeptracker.Tests.Reports;
 using sleeptracker.Tests.Support;
 
@@ -63,9 +64,9 @@ public sealed class CreditsControllerTests
     private static IOptions<IdentityServerSettings> React => Options.Create(new IdentityServerSettings());
 
     private static CreditsApiController Api(StripeOptions stripe, TestHostEnvironment environment, ICreditService? credits = null,
-        IPaymentService? payments = null, IdentityServerSettings? identity = null)
+        IPaymentService? payments = null, IdentityServerSettings? identity = null, LocalPrice? local = null)
     {
-        var controller = new CreditsApiController(credits ?? new Credits(), payments ?? new Payments(false), Options.Create(stripe),
+        var controller = new CreditsApiController(credits ?? new Credits(), payments ?? new Payments(false), new StubLocalPricing(local), Options.Create(stripe),
             identity is null ? React : Options.Create(identity), environment, NullLogger<CreditsApiController>.Instance, ReportServiceTests.Localizer());
         Prepare(controller);
         return controller;
@@ -97,6 +98,16 @@ public sealed class CreditsControllerTests
         Assert.Equal("alice", credits.UserId);
         Assert.Equal(10, overview.Balance);
         Assert.True(overview.CheckoutAvailable);
+        Assert.Null(overview.LocalCurrency);
+        Assert.Null(overview.Packages.Single().LocalPrice);
+    }
+
+    [Fact]
+    public async Task Prix_converti_dans_la_devise_du_fuseau_horaire()
+    {
+        var overview = await Api(Ready, TestHostEnvironment.Development, local: new LocalPrice("EUR", 2, 0.922m)).Get();
+        Assert.Equal(("EUR", 2), (overview.LocalCurrency, overview.LocalCurrencyDecimals));
+        Assert.Equal((10m, 9.22m), (overview.Packages.Single().PriceUsd, overview.Packages.Single().LocalPrice));
     }
 
     [Fact]

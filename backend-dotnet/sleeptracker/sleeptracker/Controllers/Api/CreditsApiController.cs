@@ -14,6 +14,7 @@ namespace sleeptracker.Controllers.Api;
 public sealed class CreditsApiController(
     ICreditService credits,
     IPaymentService payments,
+    ILocalPricing localPricing,
     IOptions<StripeOptions> stripe,
     IOptions<IdentityServerSettings> identityServer,
     IHostEnvironment environment,
@@ -26,16 +27,19 @@ public sealed class CreditsApiController(
     {
         Response.Headers.CacheControl = "no-store";
         var overview = await credits.GetAsync(UserId, cancellationToken);
+        var local = await localPricing.ForUserAsync(UserId, cancellationToken);
         return new CreditsOverviewApiDto(
             overview.Balance,
             overview.Transactions.Select(t => new CreditTransactionApiDto(
                 t.Id, TypeName(t.Type), t.Amount, t.Balance, t.CreatedAt)).ToList(),
-            overview.Packages.Select(p => new CreditPackageApiDto(p.Id, p.Credits, p.PriceUsd)).ToList(),
+            overview.Packages.Select(p => new CreditPackageApiDto(p.Id, p.Credits, p.PriceUsd, local?.Convert(p.PriceUsd))).ToList(),
             overview.ReferralCode,
             overview.Transactions.Count(t => t.Type == CreditTransactionType.ReferralReward),
             ReferralService.RewardLimit,
             ReferralService.NightsRequired,
-            CanCheckout());
+            CanCheckout(),
+            local?.Currency,
+            local?.Decimals ?? 2);
     }
 
     [HttpPost("checkout")]

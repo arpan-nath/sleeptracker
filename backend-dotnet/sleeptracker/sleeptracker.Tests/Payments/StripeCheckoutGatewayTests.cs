@@ -64,7 +64,7 @@ public sealed class StripeCheckoutGatewayTests
         using var http = new HttpClient(handler);
         var client = new StripeClient(Config.SecretKey, httpClient: new SystemNetHttpClient(http));
         var gateway = new StripeCheckoutGateway(Options.Create(Config), client);
-        var result = await gateway.CreateAsync(new CreditPackageDto(1, "30 crédits", 30, 10m), Urls);
+        var result = await gateway.CreateAsync(new CreditPackageDto(1, "30 crédits", 30, 10m), Urls, null);
         Assert.Equal("cs_test_checkout", result.SessionId);
         Assert.Contains("line_items[0][price_data][unit_amount]=1000", handler.Body);
         Assert.Contains("line_items[0][price_data][currency]=usd", handler.Body);
@@ -74,7 +74,29 @@ public sealed class StripeCheckoutGatewayTests
         Assert.Contains("success_url=http://localhost:5175/Credits?payment=returned", handler.Body);
         Assert.Contains("cancel_url=http://localhost:5175/Credits?payment=canceled", handler.Body);
         Assert.False(string.IsNullOrWhiteSpace(handler.IdempotencyKey));
+        Assert.DoesNotContain("customer_email", handler.Body);
     }
+
+    [Fact]
+    public async Task Pays_du_client_envoie_le_courriel_de_simulation_Stripe()
+    {
+        var handler = new StripeHandler();
+        using var http = new HttpClient(handler);
+        var client = new StripeClient(Config.SecretKey, httpClient: new SystemNetHttpClient(http));
+        await new StripeCheckoutGateway(Options.Create(Config), client).CreateAsync(new(1, "Forfait", 30, 10), Urls, "FR");
+        Assert.Contains("customer_email=test+location_FR@example.com", handler.Body);
+        Assert.Contains("line_items[0][price_data][currency]=usd", handler.Body);
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    [InlineData(" jp ", "test+location_JP@example.com")]
+    [InlineData("FRA", null)]
+    [InlineData("F1", null)]
+    [InlineData("É?", null)]
+    public void Courriel_de_simulation_seulement_pour_un_code_a_deux_lettres(string? country, string? expected) =>
+        Assert.Equal(expected, StripeCheckoutGateway.TestLocationEmail(country));
 
     [Fact]
     public async Task Configuration_absente_ou_live_refusee_avant_appel_reseau()
@@ -82,7 +104,7 @@ public sealed class StripeCheckoutGatewayTests
         var config = Config;
         config.SecretKey = "sk_live_cle_factice";
         var gateway = new StripeCheckoutGateway(Options.Create(config));
-        await Assert.ThrowsAsync<PaymentConfigurationException>(() => gateway.CreateAsync(new(1, "Forfait", 30, 10), Urls));
+        await Assert.ThrowsAsync<PaymentConfigurationException>(() => gateway.CreateAsync(new(1, "Forfait", 30, 10), Urls, null));
         Assert.Throws<PaymentConfigurationException>(() => new StripeCheckoutGateway(Options.Create(new StripeOptions())).Verify("", ""));
     }
 
@@ -92,7 +114,7 @@ public sealed class StripeCheckoutGatewayTests
         var config = Config;
         config.WebhookSecret = "";
         await Assert.ThrowsAsync<PaymentConfigurationException>(() =>
-            new StripeCheckoutGateway(Options.Create(config)).CreateAsync(new(1, "Forfait", 30, 10), Urls));
+            new StripeCheckoutGateway(Options.Create(config)).CreateAsync(new(1, "Forfait", 30, 10), Urls, null));
     }
 
     [Theory]
@@ -108,7 +130,7 @@ public sealed class StripeCheckoutGatewayTests
         using var http = new HttpClient(handler);
         var client = new StripeClient(Config.SecretKey, httpClient: new SystemNetHttpClient(http));
         await Assert.ThrowsAsync<PaymentConfigurationException>(() =>
-            new StripeCheckoutGateway(Options.Create(Config), client).CreateAsync(new(1, "Forfait", 30, 10), new(url, url)));
+            new StripeCheckoutGateway(Options.Create(Config), client).CreateAsync(new(1, "Forfait", 30, 10), new(url, url), null));
         Assert.Equal("", handler.Body);
     }
 

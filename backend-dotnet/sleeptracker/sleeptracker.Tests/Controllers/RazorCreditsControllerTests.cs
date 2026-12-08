@@ -10,6 +10,7 @@ using sleeptracker.DTOs.Payments;
 using sleeptracker.Models.ViewModels.Credits;
 using sleeptracker.Services;
 using sleeptracker.Services.Payments;
+using sleeptracker.Tests.Payments;
 using sleeptracker.Tests.Support;
 
 namespace sleeptracker.Tests.Controllers;
@@ -57,7 +58,7 @@ public sealed class RazorCreditsControllerTests
     public async Task Retour_Stripe_ne_modifie_pas_le_solde_et_filtre_le_message(string payment, string? notice)
     {
         var credits = new Credits();
-        var controller = new CreditsController(credits, Options.Create(Ready), TestHostEnvironment.Development);
+        var controller = new CreditsController(credits, new StubLocalPricing(), Options.Create(Ready), TestHostEnvironment.Development);
         Prepare(controller);
         var view = Assert.IsType<ViewResult>(await controller.Index(payment));
         var model = Assert.IsType<CreditsViewModel>(view.Model);
@@ -70,7 +71,7 @@ public sealed class RazorCreditsControllerTests
     [Fact]
     public async Task Configuration_incomplete_desactive_achat_et_conserve_solde()
     {
-        var controller = new CreditsController(new Credits(), Options.Create(new StripeOptions()), TestHostEnvironment.Development);
+        var controller = new CreditsController(new Credits(), new StubLocalPricing(), Options.Create(new StripeOptions()), TestHostEnvironment.Development);
         Prepare(controller);
         var model = Assert.IsType<CreditsViewModel>(Assert.IsType<ViewResult>(await controller.Index(null)).Model);
         Assert.False(model.CheckoutAvailable);
@@ -88,7 +89,7 @@ public sealed class RazorCreditsControllerTests
     {
         var options = Ready;
         options.PublicBaseUrl = publicBaseUrl;
-        var controller = new CreditsController(new Credits(), Options.Create(options), TestHostEnvironment.Production);
+        var controller = new CreditsController(new Credits(), new StubLocalPricing(), Options.Create(options), TestHostEnvironment.Production);
         Prepare(controller);
         var model = Assert.IsType<CreditsViewModel>(Assert.IsType<ViewResult>(await controller.Index(null)).Model);
         Assert.Equal(expected, model.CheckoutAvailable);
@@ -99,7 +100,7 @@ public sealed class RazorCreditsControllerTests
     [InlineData("192.168.1.20:5175", false)]
     public async Task En_developpement_achat_disponible_seulement_si_le_retour_est_valide(string host, bool expected)
     {
-        var controller = new CreditsController(new Credits(), Options.Create(Ready), TestHostEnvironment.Development);
+        var controller = new CreditsController(new Credits(), new StubLocalPricing(), Options.Create(Ready), TestHostEnvironment.Development);
         Prepare(controller);
         controller.HttpContext.Request.Scheme = "http";
         controller.HttpContext.Request.Host = new HostString(host);
@@ -111,7 +112,7 @@ public sealed class RazorCreditsControllerTests
     public async Task Identite_absente_refuse_la_lecture()
     {
         var credits = new Credits();
-        var controller = new CreditsController(credits, Options.Create(Ready), TestHostEnvironment.Development);
+        var controller = new CreditsController(credits, new StubLocalPricing(), Options.Create(Ready), TestHostEnvironment.Development);
         Prepare(controller, false);
         Assert.IsType<UnauthorizedResult>(await controller.Index(null));
         Assert.Null(credits.UserId);
