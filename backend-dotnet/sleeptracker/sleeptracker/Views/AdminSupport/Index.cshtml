@@ -1,0 +1,79 @@
+@model sleeptracker.DTOs.Support.SupportQueueDto
+@using sleeptracker.Enums
+@using sleeptracker.Services.Support
+@* Views/AdminSupport/Index.cshtml — file du support (#109) : onglets par statut avec leur nombre ; les demandes
+   ouvertes les plus anciennes d'abord (au support de répondre). *@
+@{
+    Layout = "_AdminLayout"; ViewData["Title"] = Localizer["Support"].Value;
+    string StatusUrl(SupportRequestStatus status, int page = 1) => Url.Action("Index") + Microsoft.AspNetCore.Http.QueryString.Create(
+        new Dictionary<string, string?> { ["status"] = status.ToString(), ["page"] = page == 1 ? null : page.ToString(System.Globalization.CultureInfo.InvariantCulture) }
+            .Where(p => p.Value is not null));
+    var tabs = new[]
+    {
+        (Status: SupportRequestStatus.Open, Count: Model.OpenCount),
+        (Status: SupportRequestStatus.AwaitingUser, Count: Model.AwaitingUserCount),
+        (Status: SupportRequestStatus.Resolved, Count: Model.ResolvedCount)
+    };
+    var empty = Model.Status switch
+    {
+        SupportRequestStatus.Open => "No open requests. Every user has an answer.",
+        SupportRequestStatus.AwaitingUser => "No requests awaiting a user.",
+        _ => "No resolved requests yet."
+    };
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/support.css" asp-append-version="true" /> }
+<div class="st-support">
+    <header class="st-admin__head">
+        <h1 class="st-admin__title">@Localizer["Support"]</h1>
+        <p class="st-admin__intro">@Localizer["Read user requests and reply in their conversation. Open requests waiting the longest appear first."]</p>
+    </header>
+    <section class="st-admin__card" aria-labelledby="st-support-list-title">
+        <h2 class="visually-hidden" id="st-support-list-title">@Localizer[SupportText.Status(Model.Status, true)]</h2>
+        <nav class="st-support__tabs" aria-label="@Localizer["Request status"]">
+            @foreach (var tab in tabs)
+            {
+                <a class="st-support__tab" href="@StatusUrl(tab.Status)" aria-current="@(tab.Status == Model.Status ? "page" : null)">
+                    @Localizer[SupportText.Status(tab.Status, true)] <span class="st-support__tab-count">@tab.Count</span>
+                </a>
+            }
+        </nav>
+        @if (Model.Requests.Count == 0)
+        {
+            <p class="st-admin__section mb-0">@Localizer[empty]</p>
+        }
+        else
+        {
+            <table class="st-admin__table" role="table">
+                <thead role="rowgroup"><tr role="row">
+                    <th role="columnheader" scope="col">@Localizer["User"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Topic"]</th>
+                    <th role="columnheader" scope="col">@Localizer["Request"]</th>
+                    <th role="columnheader" scope="col">@Localizer[Model.Status == SupportRequestStatus.Open ? "Waiting since" : "Updated"]</th>
+                    <th role="columnheader" scope="col"><span class="visually-hidden">@Localizer["Actions"]</span></th>
+                </tr></thead>
+                <tbody role="rowgroup">
+                @foreach (var request in Model.Requests)
+                {
+                    <tr role="row">
+                        <td role="cell"><span class="st-admin__name">@request.Email</span></td>
+                        <td role="cell"><span class="st-admin__mlabel">@Localizer["Topic"]: </span>@Localizer[SupportText.Topic(request.Topic)]</td>
+                        <td role="cell" class="st-support__cell-preview"><span class="st-admin__mlabel">@Localizer["Request"]: </span><span class="st-support__preview">@request.Preview</span></td>
+                        <td role="cell"><span class="st-admin__mlabel">@Localizer[Model.Status == SupportRequestStatus.Open ? "Waiting since" : "Updated"]: </span><time datetime="@SupportText.Iso(request.UpdatedAt)">@SupportText.Utc(request.UpdatedAt) @Localizer["UTC"]</time></td>
+                        <td role="cell" class="st-admin__cell-actions"><a class="btn btn-st-ghost" asp-action="Details" asp-route-id="@request.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Open request no. {0} from {1}", request.Id, request.Email ?? ""]">@Localizer["Open request"]</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (Model.PageCount > 1)
+            {
+                <nav class="st-admin__pager" aria-label="@Localizer["Pagination"]">
+                    <span class="st-admin__count">@Localizer["Page {0} of {1}", Model.Page, Model.PageCount]</span>
+                    <div class="st-admin__pager-links">
+                        @if (Model.Page > 1) { <a class="btn btn-st-ghost" href="@StatusUrl(Model.Status, Model.Page - 1)">@Localizer["Previous page"]</a> }
+                        @if (Model.Page < Model.PageCount) { <a class="btn btn-st-ghost" href="@StatusUrl(Model.Status, Model.Page + 1)">@Localizer["Next page"]</a> }
+                    </div>
+                </nav>
+            }
+        }
+    </section>
+</div>

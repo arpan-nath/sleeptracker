@@ -42,6 +42,11 @@
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
 <script src="~/js/layout.js" asp-append-version="true"></script>
+@if (User.Identity?.IsAuthenticated == true && sleeptracker.Services.AdminAccess.HasUserSpace(User) && !sleeptracker.Services.AdminAccess.IsAdminSpace(Context))
+{
+    @* Assistance (#109) : compteur des réponses du support en temps réel *@
+    <script src="~/js/support-live.js" asp-append-version="true" defer></script>
+}
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

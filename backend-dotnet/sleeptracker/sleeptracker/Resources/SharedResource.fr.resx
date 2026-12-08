@@ -1743,6 +1743,225 @@
   <data name="My data" xml:space="preserve">
     <value>Mes données</value>
   </data>
+  <data name="your support requests and their messages;" xml:space="preserve">
+    <value>vos demandes d’assistance et leurs messages ;</value>
+  </data>
+  <data name="Support" xml:space="preserve">
+    <value>Assistance</value>
+  </data>
+  <data name="unread replies" xml:space="preserve">
+    <value>réponses non lues</value>
+  </data>
+  <data name="New support reply" xml:space="preserve">
+    <value>nouvelle réponse du support</value>
+  </data>
+  <data name="My requests" xml:space="preserve">
+    <value>Mes demandes</value>
+  </data>
+  <data name="Something not working? Write to us: the support team replies here, and you are notified in SleepTrack." xml:space="preserve">
+    <value>Quelque chose ne fonctionne pas ? Écrivez-nous : l’équipe de support répond ici, et vous êtes averti dans SleepTrack.</value>
+  </data>
+  <data name="New request" xml:space="preserve">
+    <value>Nouvelle demande</value>
+  </data>
+  <data name="You have no requests yet." xml:space="preserve">
+    <value>Vous n’avez encore aucune demande.</value>
+  </data>
+  <data name="New reply" xml:space="preserve">
+    <value>Nouvelle réponse</value>
+  </data>
+  <data name="Request no. {0}" xml:space="preserve">
+    <value>Demande nº {0}</value>
+  </data>
+  <data name="Updated {0}" xml:space="preserve">
+    <value>Mise à jour le {0}</value>
+  </data>
+  <data name="Opened {0}" xml:space="preserve">
+    <value>Ouverte le {0}</value>
+  </data>
+  <data name="Topic" xml:space="preserve">
+    <value>Sujet</value>
+  </data>
+  <data name="Choose a topic" xml:space="preserve">
+    <value>Choisissez un sujet</value>
+  </data>
+  <data name="Choose a topic." xml:space="preserve">
+    <value>Choisissez un sujet.</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Ouverte</value>
+  </data>
+  <data name="Awaiting user" xml:space="preserve">
+    <value>En attente de l’utilisateur</value>
+  </data>
+  <data name="Awaiting your reply" xml:space="preserve">
+    <value>En attente de votre réponse</value>
+  </data>
+  <data name="Resolved" xml:space="preserve">
+    <value>Résolue</value>
+  </data>
+  <data name="Describe the problem as precisely as you can. The support team replies in this conversation." xml:space="preserve">
+    <value>Décrivez le problème le plus précisément possible. L’équipe de support répond dans cette conversation.</value>
+  </data>
+  <data name="Related report (optional)" xml:space="preserve">
+    <value>Rapport concerné (facultatif)</value>
+  </data>
+  <data name="No report" xml:space="preserve">
+    <value>Aucun rapport</value>
+  </data>
+  <data name="Report {0}" xml:space="preserve">
+    <value>Rapport du {0}</value>
+  </data>
+  <data name="The support team sees which report you mean." xml:space="preserve">
+    <value>L’équipe de support verra de quel rapport il s’agit.</value>
+  </data>
+  <data name="Your message" xml:space="preserve">
+    <value>Votre message</value>
+  </data>
+  <data name="Up to 2000 characters. Do not include your password." xml:space="preserve">
+    <value>2000 caractères au plus. N’indiquez jamais votre mot de passe.</value>
+  </data>
+  <data name="Send request" xml:space="preserve">
+    <value>Envoyer la demande</value>
+  </data>
+  <data name="Your request was not sent. Check the highlighted fields." xml:space="preserve">
+    <value>Votre demande n’a pas été envoyée. Vérifiez les champs signalés.</value>
+  </data>
+  <data name="Write a message of 1 to 2000 characters." xml:space="preserve">
+    <value>Écrivez un message de 1 à 2000 caractères.</value>
+  </data>
+  <data name="Choose one of your reports, or none." xml:space="preserve">
+    <value>Choisissez un de vos rapports, ou aucun.</value>
+  </data>
+  <data name="Back to my requests" xml:space="preserve">
+    <value>Retour à mes demandes</value>
+  </data>
+  <data name="Related report:" xml:space="preserve">
+    <value>Rapport concerné :</value>
+  </data>
+  <data name="Report deleted" xml:space="preserve">
+    <value>Rapport supprimé</value>
+  </data>
+  <data name="Messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="SleepTrack team" xml:space="preserve">
+    <value>Équipe SleepTrack</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Vous</value>
+  </data>
+  <data name="Your request has been sent. The support team will reply here." xml:space="preserve">
+    <value>Votre demande a été envoyée. L’équipe de support vous répondra ici.</value>
+  </data>
+  <data name="Your message has been sent." xml:space="preserve">
+    <value>Votre message a été envoyé.</value>
+  </data>
+  <data name="The request is marked as resolved." xml:space="preserve">
+    <value>La demande est marquée comme résolue.</value>
+  </data>
+  <data name="The support team has replied." xml:space="preserve">
+    <value>L’équipe de support a répondu.</value>
+  </data>
+  <data name="Show the reply" xml:space="preserve">
+    <value>Afficher la réponse</value>
+  </data>
+  <data name="This request is resolved. You can still read it; to ask something else, open a new request." xml:space="preserve">
+    <value>Cette demande est résolue. Vous pouvez toujours la lire ; pour une autre question, ouvrez une nouvelle demande.</value>
+  </data>
+  <data name="Open a new request" xml:space="preserve">
+    <value>Ouvrir une nouvelle demande</value>
+  </data>
+  <data name="Your message was not sent. Check the highlighted field." xml:space="preserve">
+    <value>Votre message n’a pas été envoyé. Vérifiez le champ signalé.</value>
+  </data>
+  <data name="Your reply" xml:space="preserve">
+    <value>Votre réponse</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="Problem solved? Close the request; it stays in your history." xml:space="preserve">
+    <value>Problème réglé ? Fermez la demande ; elle reste dans votre historique.</value>
+  </data>
+  <data name="Mark as resolved" xml:space="preserve">
+    <value>Marquer comme résolue</value>
+  </data>
+  <data name="Report a problem with this report" xml:space="preserve">
+    <value>Signaler un problème avec ce rapport</value>
+  </data>
+  <data name="Read user requests and reply in their conversation. Open requests waiting the longest appear first." xml:space="preserve">
+    <value>Lisez les demandes des utilisateurs et répondez dans leur conversation. Les demandes ouvertes qui attendent depuis le plus longtemps apparaissent en premier.</value>
+  </data>
+  <data name="Request status" xml:space="preserve">
+    <value>Statut des demandes</value>
+  </data>
+  <data name="No open requests. Every user has an answer." xml:space="preserve">
+    <value>Aucune demande ouverte : chaque utilisateur a une réponse.</value>
+  </data>
+  <data name="No requests awaiting a user." xml:space="preserve">
+    <value>Aucune demande en attente d’un utilisateur.</value>
+  </data>
+  <data name="No resolved requests yet." xml:space="preserve">
+    <value>Aucune demande résolue pour l’instant.</value>
+  </data>
+  <data name="Request" xml:space="preserve">
+    <value>Demande</value>
+  </data>
+  <data name="Waiting since" xml:space="preserve">
+    <value>En attente depuis</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Mise à jour</value>
+  </data>
+  <data name="Open request" xml:space="preserve">
+    <value>Ouvrir la demande</value>
+  </data>
+  <data name="Open request no. {0} from {1}" xml:space="preserve">
+    <value>Ouvrir la demande nº {0} de {1}</value>
+  </data>
+  <data name="Your reply has been sent. The user is notified in SleepTrack." xml:space="preserve">
+    <value>Votre réponse a été envoyée. L’utilisateur est averti dans SleepTrack.</value>
+  </data>
+  <data name="Report no. {0}" xml:space="preserve">
+    <value>Rapport nº {0}</value>
+  </data>
+  <data name="Former support member" xml:space="preserve">
+    <value>Ancien membre du support</value>
+  </data>
+  <data name="This request is resolved. The conversation is read-only." xml:space="preserve">
+    <value>Cette demande est résolue. La conversation est en lecture seule.</value>
+  </data>
+  <data name="This is your own request: another support member must answer it." xml:space="preserve">
+    <value>C’est votre propre demande : un autre membre du support doit y répondre.</value>
+  </data>
+  <data name="Up to 2000 characters. The user sees it signed “SleepTrack team”." xml:space="preserve">
+    <value>2000 caractères au plus. L’utilisateur la voit signée « Équipe SleepTrack ».</value>
+  </data>
+  <data name="Send reply" xml:space="preserve">
+    <value>Envoyer la réponse</value>
+  </data>
+  <data name="Problem solved? The user can still read the conversation but can no longer reply." xml:space="preserve">
+    <value>Problème réglé ? L’utilisateur pourra toujours lire la conversation, mais plus y répondre.</value>
+  </data>
+  <data name="Back to requests" xml:space="preserve">
+    <value>Retour aux demandes</value>
+  </data>
+  <data name="This request was not found." xml:space="preserve">
+    <value>Cette demande est introuvable.</value>
+  </data>
+  <data name="This request is resolved. Open a new request if you still need help." xml:space="preserve">
+    <value>Cette demande est résolue. Ouvrez une nouvelle demande si vous avez encore besoin d’aide.</value>
+  </data>
+  <data name="This request is already resolved." xml:space="preserve">
+    <value>Cette demande est déjà résolue.</value>
+  </data>
   <data name="Your sleep goal is used to score the duration of your nights; your time zone sets the date of each day." xml:space="preserve">
     <value>Votre objectif de sommeil sert à noter la durée de vos nuits ; votre fuseau horaire fixe la date de chaque journée.</value>
   </data>

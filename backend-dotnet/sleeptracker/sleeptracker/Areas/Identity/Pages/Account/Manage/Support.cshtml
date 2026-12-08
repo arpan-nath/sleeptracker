@@ -1,0 +1,63 @@
+@page
+@* Areas/Identity/Pages/Account/Manage/Support.cshtml — « Assistance » (#109) : demandes de l'utilisateur, non résolues
+   d'abord. Une réponse du support non lue est signalée par le texte « Nouvelle réponse », pas seulement par la couleur. *@
+@model SupportModel
+@using sleeptracker.Services.Support
+@{
+    ViewData["Title"] = Localizer["Support"].Value;
+    ViewData["AccountPage"] = "support";
+    var requests = Model.Requests;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/support.css" asp-append-version="true"/>
+}
+
+<section class="st-account__card st-support" aria-labelledby="st-support-title">
+    <div class="st-support__head">
+        <div>
+            <h2 class="st-account__card-title" id="st-support-title">@Localizer["My requests"]</h2>
+            <p class="st-auth__text mb-0">@Localizer["Something not working? Write to us: the support team replies here, and you are notified in SleepTrack."]</p>
+        </div>
+        <a class="btn btn-st" asp-page="./SupportNew">@Localizer["New request"]</a>
+    </div>
+
+    @if (requests.Requests.Count == 0)
+    {
+        <p class="st-support__empty">@Localizer["You have no requests yet."]</p>
+    }
+    else
+    {
+        <ul class="st-support__list" role="list">
+            @foreach (var request in requests.Requests)
+            {
+                <li>
+                    <a class="st-support__item@(request.Unread ? " is-unread" : null)" asp-page="./SupportRequest" asp-route-id="@request.Id">
+                        <span class="st-support__row">
+                            <span class="st-support__topic">@Localizer[SupportText.Topic(request.Topic)]</span>
+                            <span class="st-chip @SupportText.Chip(request.Status)"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[SupportText.Status(request.Status, false)]</span>
+                            @if (request.Unread)
+                            {
+                                <span class="st-support__new">@Localizer["New reply"]</span>
+                            }
+                        </span>
+                        <span class="st-support__preview">@request.Preview</span>
+                        <span class="st-support__meta">
+                            @Localizer["Request no. {0}", request.Id] ·
+                            @Localizer["Updated {0}", SupportText.Local(request.UpdatedAt, Model.Timezone)]
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+        @if (requests.PageCount > 1)
+        {
+            <nav class="st-support__pager" aria-label="@Localizer["Pagination"]">
+                <span class="st-support__meta">@Localizer["Page {0} of {1}", requests.Page, requests.PageCount]</span>
+                <span class="st-account__actions">
+                    @if (requests.Page > 1) { <a class="btn btn-st-ghost" href="?p=@(requests.Page - 1)">@Localizer["Previous page"]</a> }
+                    @if (requests.Page < requests.PageCount) { <a class="btn btn-st-ghost" href="?p=@(requests.Page + 1)">@Localizer["Next page"]</a> }
+                </span>
+            </nav>
+        }
+    }
+</section>

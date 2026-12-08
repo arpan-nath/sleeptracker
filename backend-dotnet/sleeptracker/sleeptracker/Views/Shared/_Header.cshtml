@@ -4,6 +4,7 @@
 @using sleeptracker.Services.Navigation
 @inject IStringLocalizer<sleeptracker.SharedResource> L
 @inject sleeptracker.Services.Navigation.RouteAvailability Routes
+@inject sleeptracker.Services.Support.ISupportService Support
 @{
     var react = await IdentityNavigation.IsReactAsync(Context);
     string ClientPath(string path) => Url.Content("~" + IdentityNavigation.Path(path, react));
@@ -13,6 +14,10 @@
     string AuthPath(string page) => Url.Page("/Account/" + page, new { area = "Identity", returnUrl = authReturn })!;
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdmin = sleeptracker.Services.AdminAccess.IsAdminSpace(Context);
+    // Assistance (#109) : réponses du support non lues, dans l'espace usager seulement
+    var supportUnread = isAuthenticated && !isAdmin && sleeptracker.Services.AdminAccess.HasUserSpace(User)
+        ? await Support.CountUnreadAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "")
+        : 0;
 
     // Chemins écrits tels quels (asp-controller produirait un href vide pour un contrôleur absent).
     // Un lien n'apparaît que si son contrôleur existe : pas de 404 vers une page pas encore construite.
@@ -131,8 +136,9 @@
                     <div class="dropdown">
                         <button class="btn st-user-toggle dropdown-toggle" type="button"
                                 data-bs-toggle="dropdown" aria-expanded="false"
-                                aria-label="@displayName, @L["Account menu"]">
-                            <span class="st-avatar st-avatar--initial" aria-hidden="true">@initial</span>
+                                aria-label="@displayName, @L["Account menu"]@(supportUnread > 0 ? ", " + L["New support reply"].Value : "")" data-st-support-toggle
+                                data-st-support-label="@displayName, @L["Account menu"]" data-st-support-unread-label="@displayName, @L["Account menu"], @L["New support reply"]">
+                            <span class="st-avatar st-avatar--initial" aria-hidden="true">@initial<span class="st-avatar__dot" data-st-support-dot hidden="@(supportUnread == 0)"></span></span>
                             <span class="st-user-name d-none d-sm-inline-block fw-semibold">@displayName</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end st-dropdown">
@@ -146,6 +152,7 @@
                                     <li><a class="dropdown-item" href="@ClientPath("/Writer/Articles")">@L["My articles"]</a></li>
                                 }
                                 <li><a class="dropdown-item" href="@ClientPath("/Identity/Account/Manage")">@L["My profile"]</a></li>
+                                <li><a class="dropdown-item st-dropdown__support" href="@ClientPath("/Identity/Account/Manage/Support")">@L["Support"]<span class="st-count" data-st-support-badge hidden="@(supportUnread == 0)"><span data-st-support-count>@supportUnread</span><span class="visually-hidden"> @L["unread replies"]</span></span></a></li>
                             }
                             else
                             {

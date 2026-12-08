@@ -1,0 +1,74 @@
+@page
+@* Areas/Identity/Pages/Account/Manage/SupportNew.cshtml — nouvelle demande d'assistance (#109). *@
+@model SupportNewModel
+@using sleeptracker.Enums
+@using sleeptracker.Services.Support
+@{
+    ViewData["Title"] = Localizer["New request"].Value;
+    ViewData["AccountPage"] = "support";
+
+    string? Error(string field) =>
+        ViewData.ModelState.TryGetValue($"Input.{field}", out var state) && state.Errors.Count > 0
+            ? Localizer[state.Errors[0].ErrorMessage].Value
+            : null;
+    string? Invalid(string field) => Error(field) is null ? null : "true";
+    string DescribedBy(string field, string helpId) => Error(field) is null ? helpId : $"{helpId} st-{field.ToLowerInvariant()}-error";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/support.css" asp-append-version="true"/>
+}
+
+<section class="st-account__card st-support" aria-labelledby="st-support-new-title">
+    <h2 class="st-account__card-title" id="st-support-new-title">@Localizer["New request"]</h2>
+    <p class="st-auth__text">@Localizer["Describe the problem as precisely as you can. The support team replies in this conversation."]</p>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <p class="st-status st-status--error" role="alert">@Localizer["Your request was not sent. Check the highlighted fields."]</p>
+    }
+
+    <form method="post" novalidate>
+        <div class="st-field">
+            <label class="form-label" for="st-support-topic">@Localizer["Topic"]</label>
+            <select class="form-select" id="st-support-topic" name="Input.Topic" required
+                    aria-invalid="@Invalid("Topic")" aria-describedby="@(Error("Topic") is null ? null : "st-topic-error")">
+                <option value="" selected="@(Model.Input.Topic is null)">@Localizer["Choose a topic"]</option>
+                @foreach (var topic in Enum.GetValues<SupportTopic>())
+                {
+                    <option value="@topic" selected="@(Model.Input.Topic == topic)">@Localizer[SupportText.Topic(topic)]</option>
+                }
+            </select>
+            @if (Error("Topic") is { } topicError) { <p class="st-error" id="st-topic-error">@topicError</p> }
+        </div>
+
+        @if (Model.Reports.Count > 0)
+        {
+            <div class="st-field">
+                <label class="form-label" for="st-support-report">@Localizer["Related report (optional)"]</label>
+                <select class="form-select" id="st-support-report" name="Input.ReportId"
+                        aria-invalid="@Invalid("ReportId")" aria-describedby="@DescribedBy("ReportId", "st-report-help")">
+                    <option value="" selected="@(Model.Input.ReportId is null)">@Localizer["No report"]</option>
+                    @foreach (var report in Model.Reports)
+                    {
+                        <option value="@report.Id" selected="@(Model.Input.ReportId == report.Id)">@Localizer["Report {0}", SupportText.ReportRange(report.Start, report.End)]</option>
+                    }
+                </select>
+                <p class="st-support__help" id="st-report-help">@Localizer["The support team sees which report you mean."]</p>
+                @if (Error("ReportId") is { } reportError) { <p class="st-error" id="st-reportid-error">@reportError</p> }
+            </div>
+        }
+
+        <div class="st-field">
+            <label class="form-label" for="st-support-body">@Localizer["Your message"]</label>
+            <textarea class="form-control st-support__textarea" id="st-support-body" name="Input.Body" rows="7" maxlength="2000" required
+                      aria-invalid="@Invalid("Body")" aria-describedby="@DescribedBy("Body", "st-body-help")">@Model.Input.Body</textarea>
+            <p class="st-support__help" id="st-body-help">@Localizer["Up to 2000 characters. Do not include your password."]</p>
+            @if (Error("Body") is { } bodyError) { <p class="st-error" id="st-body-error">@bodyError</p> }
+        </div>
+
+        <div class="st-account__actions">
+            <button type="submit" class="btn btn-st">@Localizer["Send request"]</button>
+            <a class="btn btn-st-ghost" asp-page="./Support">@Localizer["Cancel"]</a>
+        </div>
+    </form>
+</section>
