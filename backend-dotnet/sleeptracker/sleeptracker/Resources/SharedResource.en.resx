@@ -2104,7 +2104,6 @@
   <data name="This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone." xml:space="preserve"><value>This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone.</value></data>
   <data name="Saved changes are immediately visible on the public equipment page." xml:space="preserve"><value>Saved changes are immediately visible on the public equipment page.</value></data>
   <data name="The product was not saved. Check the fields below." xml:space="preserve"><value>The product was not saved. Check the fields below.</value></data>
-  <data name="All fields except the image URL are required." xml:space="preserve"><value>All fields except the image URL are required.</value></data>
   <data name="Product name" xml:space="preserve"><value>Product name</value></data>
   <data name="Product description" xml:space="preserve"><value>Product description</value></data>
   <data name="Product category" xml:space="preserve"><value>Product category</value></data>
@@ -2694,4 +2693,12 @@
   <data name="Enter the English description, or clear the English name." xml:space="preserve"><value>Enter the English description, or clear the English name.</value></data>
   <data name="Enter the Spanish name, or clear the Spanish description." xml:space="preserve"><value>Enter the Spanish name, or clear the Spanish description.</value></data>
   <data name="Enter the Spanish description, or clear the Spanish name." xml:space="preserve"><value>Enter the Spanish description, or clear the Spanish name.</value></data>
+  <data name="Enter the name and description in French. The English and Spanish versions and the image URL are optional." xml:space="preserve"><value>Enter the name and description in French. The English and Spanish versions and the image URL are optional.</value></data>
+  <data name="English version (optional)" xml:space="preserve"><value>English version (optional)</value></data>
+  <data name="Spanish version (optional)" xml:space="preserve"><value>Spanish version (optional)</value></data>
+  <data name="Leave both fields empty to show the French version." xml:space="preserve"><value>Leave both fields empty to show the French version.</value></data>
+  <data name="English name" xml:space="preserve"><value>English name</value></data>
+  <data name="English description" xml:space="preserve"><value>English description</value></data>
+  <data name="Spanish name" xml:space="preserve"><value>Spanish name</value></data>
+  <data name="Spanish description" xml:space="preserve"><value>Spanish description</value></data>
 </root>
