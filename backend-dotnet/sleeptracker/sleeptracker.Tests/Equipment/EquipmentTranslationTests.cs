@@ -226,6 +226,29 @@ public sealed class EquipmentTranslationTests : IDisposable
         Assert.Equal(("Eye mask", "Blocks the light."), (english.Name, english.Description));
     }
 
+    // Un admin qui ne touche pas à la traduction (ici l'ordre d'affichage) n'écrase pas celle modifiée au même moment
+    [Fact]
+    public async Task Paire_inchangee_ne_reecrit_pas_la_traduction_d_un_autre_admin()
+    {
+        await admin.SaveAsync(Mask);
+        var id = (await db.Equipment.SingleAsync()).Id;
+        var concurrent = new BeforeSaveOnce(connection, other =>
+        {
+            var english = other.EquipmentTranslations.Single(t => t.EquipmentId == id && t.Language == "en");
+            english.Name = "Eye mask"; english.Description = "Blocks light.";
+        });
+        using var racing = new SqliteApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite(connection).AddInterceptors(concurrent).Options);
+
+        Assert.Equal(EquipmentSaveStatus.Saved, (await new AdminEquipmentService(racing).SaveAsync(Mask with { Id = id, DisplayOrder = 99 })).Status);
+
+        Assert.True(concurrent.Done);
+        db.ChangeTracker.Clear();
+        var saved = await db.EquipmentTranslations.SingleAsync(t => t.EquipmentId == id && t.Language == "en");
+        Assert.Equal(("Eye mask", "Blocks light."), (saved.Name, saved.Description));
+        Assert.Equal(99, (await db.Equipment.SingleAsync()).DisplayOrder);
+    }
+
     // Exécute une écriture concurrente (autre contexte, même base) juste avant le premier enregistrement
     private sealed class BeforeSaveOnce(SqliteConnection connection, Action<ApplicationDbContext> change) : SaveChangesInterceptor
     {

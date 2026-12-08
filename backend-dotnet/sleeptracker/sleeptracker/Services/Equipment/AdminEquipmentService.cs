@@ -124,10 +124,12 @@ public sealed class AdminEquipmentService(ApplicationDbContext db) : IAdminEquip
             var current = product.Translations.SingleOrDefault(t => t.Language == language);
             if (translatedName.Length == 0) { if (current is not null) product.Translations.Remove(current); continue; }
             if (current is null) product.Translations.Add(current = new EquipmentTranslation { Language = language });
+            var changed = current.Name != translatedName || current.Description != translatedDescription;
             current.Name = translatedName; current.Description = translatedDescription;
-            // Nom et description écrits ensemble : deux enregistrements simultanés ne mélangent pas leurs paires
+            // Paire modifiée : nom et description écrits ensemble, pour que deux enregistrements simultanés ne mélangent
+            // pas leurs paires. Paire inchangée : rien n'est écrit (l'édition simultanée d'un autre admin est gardée).
             var entry = db.Entry(current);
-            if (entry.State is EntityState.Unchanged or EntityState.Modified)
+            if (changed && entry.State is EntityState.Unchanged or EntityState.Modified)
             {
                 entry.Property(t => t.Name).IsModified = true;
                 entry.Property(t => t.Description).IsModified = true;
