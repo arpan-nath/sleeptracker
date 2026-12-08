@@ -83,10 +83,11 @@ public sealed class AuditTableLayoutTests
     [Fact]
     public void Le_seuil_des_colonnes_laisse_assez_de_place_a_la_carte_React()
     {
-        // glass.css élargit la marge du conteneur React : la carte y est plus étroite qu'en Razor
+        // glass.css n'élargit plus la marge du conteneur React (#105) : il garde la gouttière Bootstrap (1.5rem / 2 = 12 px).
+        // Si une marge y revient, ce calcul devra la reprendre : la carte React serait alors plus étroite qu'en Razor.
         var glass = File.ReadAllText(Path.Combine(RepositoryRoot(), "frontend-react", "src", "glass", "glass.css"));
-        int Pixels(string pattern) => int.Parse(System.Text.RegularExpressions.Regex.Match(glass, pattern).Groups[1].Value);
-        var padding = Pixels(@"--st-pane-inset:\s*(\d+)px") + Pixels(@"padding-inline:\s*calc\(var\(--st-pane-inset\) \+ (\d+)px\)");
+        Assert.DoesNotMatch(@"container-xxl[^{]*\{[^}]*padding", glass);
+        const int padding = 12;
         var breakpoint = int.Parse(System.Text.RegularExpressions.Regex.Match(Css("admin-audit.css"),
             @"@media \(min-width: (\d+)px\) \{\s*\.st-admin__table\.st-audit__table").Groups[1].Value);
         // Barre de défilement de 15 px, rangée g-4 (+24 px), col-lg-9, puis gouttière (24 px) et bordures (2 px)
