@@ -4,7 +4,7 @@
 <div class="st-equipment-admin">
     <header class="st-admin__head"><h1 class="st-admin__title">@Localizer["Delete product"]</h1></header>
     <section class="st-equipment-admin__panel" aria-labelledby="product-title">
-        <h2 class="st-equipment-admin__heading" id="product-title">@Model.Name</h2>
+        <h2 class="st-equipment-admin__heading" id="product-title" lang="@Model.DisplayLanguage">@Model.DisplayName</h2>
         <p>@Localizer["This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone."]</p>
         <form class="st-equipment-admin__actions" method="post" asp-action="DeleteConfirmed" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]">
             <button class="btn btn-st" type="submit">@Localizer["Confirm deletion"]</button>

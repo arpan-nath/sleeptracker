@@ -759,6 +759,32 @@ namespace sleeptracker.Migrations
                     b.ToTable("EquipmentLikes");
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.EquipmentTranslation", b =>
+                {
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("EquipmentId", "Language");
+
+                    b.ToTable("EquipmentTranslations", t =>
+                        {
+                            t.HasCheckConstraint("CK_EquipmentTranslation_Language", "Language IN ('en', 'es')");
+                        });
+                });
+
             modelBuilder.Entity("sleeptracker.Models.HabitEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -1427,6 +1453,17 @@ namespace sleeptracker.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("sleeptracker.Models.EquipmentTranslation", b =>
+                {
+                    b.HasOne("sleeptracker.Models.Equipment", "Equipment")
+                        .WithMany("Translations")
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Equipment");
+                });
+
             modelBuilder.Entity("sleeptracker.Models.HabitEntry", b =>
                 {
                     b.HasOne("sleeptracker.Models.AppUser", "User")
@@ -1598,6 +1635,8 @@ namespace sleeptracker.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");
+
+                    b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("sleeptracker.Models.EquipmentCategory", b =>

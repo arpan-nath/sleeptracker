@@ -6,7 +6,9 @@ public sealed record EquipmentApiItemDto(
     string Name,
     string Description,
     string? ImageUrl,
-    EquipmentCategoryDto Category);
+    EquipmentCategoryDto Category,
+    // Langue réelle du nom et de la description (fr, en, es), pour l'attribut lang des fiches (#96)
+    string Language = "fr");
 
 public sealed record EquipmentApiListDto(
     IReadOnlyList<EquipmentApiItemDto> Items,

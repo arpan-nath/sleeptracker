@@ -7,6 +7,8 @@ export type EquipmentItem = {
   description: string
   imageUrl: string | null
   category: EquipmentCategory
+  // Langue réelle du nom et de la description : le français de repli garde son attribut lang (#96)
+  language: string
 }
 export type EquipmentList = {
   items: EquipmentItem[]

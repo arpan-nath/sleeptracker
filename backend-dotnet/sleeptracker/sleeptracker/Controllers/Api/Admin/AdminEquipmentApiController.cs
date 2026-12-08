@@ -14,7 +14,9 @@ public sealed class AdminEquipmentApiController(IAdminEquipmentService equipment
     : AdminApiControllerBase(localizer)
 {
     // Liste blanche : aucun compteur ni indicateur de mise en avant ne provient du client.
-    public sealed record Input(string? Name, string? Description, string? ImageUrl, string? AffiliateUrl, int? CategoryId, int? DisplayOrder);
+    // NameEn, DescriptionEn, NameEs, DescriptionEs : traductions facultatives (#96), le français reste obligatoire.
+    public sealed record Input(string? Name, string? Description, string? ImageUrl, string? AffiliateUrl, int? CategoryId, int? DisplayOrder,
+        string? NameEn = null, string? DescriptionEn = null, string? NameEs = null, string? DescriptionEs = null);
 
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken ct, string? search = null, int? categoryId = null, int page = 1)
@@ -45,7 +47,8 @@ public sealed class AdminEquipmentApiController(IAdminEquipmentService equipment
         if (input.CategoryId is null) errors.Add(new("CategoryId", "required", "Choose a product category."));
         if (input.DisplayOrder is null) errors.Add(new("DisplayOrder", "required", "Enter a whole number for the display order."));
         if (errors.Count > 0) return UnprocessableProblem("The product was not saved. Check the fields below.", errors);
-        var result = await equipment.SaveAsync(new(id, input.Name!, input.Description!, input.ImageUrl, input.AffiliateUrl!, input.CategoryId!.Value, input.DisplayOrder!.Value), ct, UserId);
+        var result = await equipment.SaveAsync(new(id, input.Name!, input.Description!, input.ImageUrl, input.AffiliateUrl!, input.CategoryId!.Value, input.DisplayOrder!.Value,
+            input.NameEn, input.DescriptionEn, input.NameEs, input.DescriptionEs), ct, UserId);
         return result.Status switch {
             EquipmentSaveStatus.Saved => NoContent(),
             EquipmentSaveStatus.NotFound => NotFound(),

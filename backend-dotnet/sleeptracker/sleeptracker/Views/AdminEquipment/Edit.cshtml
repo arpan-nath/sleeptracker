@@ -23,7 +23,7 @@
         </div>
     }
     <form class="st-equipment-admin__panel" method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" data-st-admin-validate novalidate>
-        <p class="st-equipment-admin__help">@Localizer["All fields except the image URL are required."]</p>
+        <p class="st-equipment-admin__help">@Localizer["Enter the name and description in French. The English and Spanish versions and the image URL are optional."]</p>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.Name">@Localizer["Product name"]</label>
             <input class="form-control" asp-for="Form.Name" data-st-required="@Localizer["Enter the product name."]" maxlength="200" aria-describedby="Name-help Name-error" aria-invalid="@Invalid("Name")" />
@@ -36,6 +36,35 @@
             <span class="st-equipment-admin__error" id="Description-error" asp-validation-for="Form.Description"></span>
             <p class="st-equipment-admin__help" id="Description-help">@Localizer["Describe the product factually, without health claims or promises of better sleep."]</p>
         </div>
+        @* Versions traduites (#96) : facultatives, le français est affiché quand les deux champs sont vides *@
+        <fieldset class="st-equipment-admin__lang" aria-describedby="translation-en-help">
+            <legend class="st-equipment-admin__legend">@Localizer["English version (optional)"]</legend>
+            <p class="st-equipment-admin__help" id="translation-en-help">@Localizer["Leave both fields empty to show the French version."]</p>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Form.NameEn">@Localizer["English name"]</label>
+                <input class="form-control" asp-for="Form.NameEn" lang="en" maxlength="200" data-st-pair="Form_DescriptionEn" data-st-pair-missing="@Localizer["Enter the English name, or clear the English description."]" aria-describedby="NameEn-error" aria-invalid="@Invalid("NameEn")" />
+                <span class="st-equipment-admin__error" id="NameEn-error" asp-validation-for="Form.NameEn"></span>
+            </div>
+            <div>
+                <label class="form-label" asp-for="Form.DescriptionEn">@Localizer["English description"]</label>
+                <textarea class="form-control" asp-for="Form.DescriptionEn" lang="en" rows="4" data-st-pair="Form_NameEn" data-st-pair-missing="@Localizer["Enter the English description, or clear the English name."]" aria-describedby="DescriptionEn-error" aria-invalid="@Invalid("DescriptionEn")"></textarea>
+                <span class="st-equipment-admin__error" id="DescriptionEn-error" asp-validation-for="Form.DescriptionEn"></span>
+            </div>
+        </fieldset>
+        <fieldset class="st-equipment-admin__lang" aria-describedby="translation-es-help">
+            <legend class="st-equipment-admin__legend">@Localizer["Spanish version (optional)"]</legend>
+            <p class="st-equipment-admin__help" id="translation-es-help">@Localizer["Leave both fields empty to show the French version."]</p>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Form.NameEs">@Localizer["Spanish name"]</label>
+                <input class="form-control" asp-for="Form.NameEs" lang="es" maxlength="200" data-st-pair="Form_DescriptionEs" data-st-pair-missing="@Localizer["Enter the Spanish name, or clear the Spanish description."]" aria-describedby="NameEs-error" aria-invalid="@Invalid("NameEs")" />
+                <span class="st-equipment-admin__error" id="NameEs-error" asp-validation-for="Form.NameEs"></span>
+            </div>
+            <div>
+                <label class="form-label" asp-for="Form.DescriptionEs">@Localizer["Spanish description"]</label>
+                <textarea class="form-control" asp-for="Form.DescriptionEs" lang="es" rows="4" data-st-pair="Form_NameEs" data-st-pair-missing="@Localizer["Enter the Spanish description, or clear the Spanish name."]" aria-describedby="DescriptionEs-error" aria-invalid="@Invalid("DescriptionEs")"></textarea>
+                <span class="st-equipment-admin__error" id="DescriptionEs-error" asp-validation-for="Form.DescriptionEs"></span>
+            </div>
+        </fieldset>
         <div class="mb-4">
             <label class="form-label" asp-for="Form.CategoryId">@Localizer["Product category"]</label>
             <select class="form-select" asp-for="Form.CategoryId" data-st-required="@Localizer["Choose a product category."]"  aria-describedby="CategoryId-error" aria-invalid="@Invalid("CategoryId")">

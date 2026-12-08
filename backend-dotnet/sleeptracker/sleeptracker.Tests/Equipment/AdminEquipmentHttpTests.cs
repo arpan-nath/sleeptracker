@@ -183,4 +183,40 @@ public sealed class AdminEquipmentHttpTests(ApiFactory factory) : IClassFixture<
         using var db=factory.NewDb();
         Assert.False(await db.Equipment.AnyAsync(e=>e.Name==form["Form.Name"]));
     }
+
+    // #96 : versions anglaise et espagnole saisies dans le formulaire Razor, relues, validées par paire et retirées
+    [Fact]
+    public async Task Formulaire_razor_enregistre_relit_valide_et_retire_les_traductions()
+    {
+        using var client=await Login("AdminMateriel","es");
+        var name="Traduit-"+Guid.NewGuid().ToString("N");var spanish="Antifaz "+name;
+        var form=Form(name);form["Form.NameEs"]=spanish;form["Form.DescriptionEs"]="Descripción factual";form["Form.NameEn"]="";form["Form.DescriptionEn"]="";
+        Assert.Equal(HttpStatusCode.Redirect,(await Post(client,"/Admin/Equipment/new",form)).StatusCode);
+        int id;
+        using(var db=factory.NewDb()) id=(await db.Equipment.SingleAsync(e=>e.Name==name)).Id;
+
+        var page=WebUtility.HtmlDecode(await client.GetStringAsync($"/Admin/Equipment/{id}/edit"));
+        Assert.Equal(spanish,Value(page,"Form.NameEs"));Assert.Equal("",Value(page,"Form.NameEn"));
+        Assert.Contains("Versión en inglés (opcional)",page);
+        Assert.Contains(spanish,WebUtility.HtmlDecode(await client.GetStringAsync("/Admin/Equipment?search="+Uri.EscapeDataString(name))));
+        using(var visitor=factory.ClientFor(null,"es")) Assert.Contains(spanish,WebUtility.HtmlDecode(await visitor.GetStringAsync("/Equipment")));
+        using(var visitor=factory.ClientFor(null,"en"))
+            Assert.Contains($"lang=\"fr\">{name}</h2>",WebUtility.HtmlDecode(await visitor.GetStringAsync("/Equipment")));
+
+        // Description espagnole vidée : refus localisé, lié au champ, saisie conservée et rien d'écrit
+        form["Form.DescriptionEs"]="";
+        var refused=await Post(client,$"/Admin/Equipment/{id}/edit",form);
+        Assert.Equal(HttpStatusCode.BadRequest,refused.StatusCode);
+        var html=WebUtility.HtmlDecode(await refused.Content.ReadAsStringAsync());
+        Assert.Contains("Introduce la descripción en español, o borra el nombre en español.",Regex.Match(html,"id=\"DescriptionEs-error\"[^>]*>([^<]*)<").Groups[1].Value);
+        Assert.Matches("<textarea[^>]*aria-invalid=\"true\"[^>]*name=\"Form.DescriptionEs\"|<textarea[^>]*name=\"Form.DescriptionEs\"[^>]*aria-invalid=\"true\"",html);
+        Assert.Equal(spanish,Value(html,"Form.NameEs"));
+        Assert.Contains("href=\"#Form_DescriptionEs\"",html);
+        using(var db=factory.NewDb()) Assert.Equal("Descripción factual",(await db.EquipmentTranslations.SingleAsync(t=>t.EquipmentId==id)).Description);
+
+        // Les deux champs vides : la version espagnole est retirée
+        form["Form.NameEs"]="";
+        Assert.Equal(HttpStatusCode.Redirect,(await Post(client,$"/Admin/Equipment/{id}/edit",form)).StatusCode);
+        using(var db=factory.NewDb()) Assert.False(await db.EquipmentTranslations.AnyAsync(t=>t.EquipmentId==id));
+    }
 }

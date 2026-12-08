@@ -2104,7 +2104,6 @@
   <data name="This permanently deletes the product, its comments, likes and click total. The category is kept. This cannot be undone." xml:space="preserve"><value>Cette action supprime définitivement le produit, ses commentaires, ses mentions J’aime et son total de clics. La catégorie est conservée. Cette action est irréversible.</value></data>
   <data name="Saved changes are immediately visible on the public equipment page." xml:space="preserve"><value>Les changements enregistrés sont immédiatement visibles sur la page publique du matériel.</value></data>
   <data name="The product was not saved. Check the fields below." xml:space="preserve"><value>Le produit n’a pas été enregistré. Vérifiez les champs ci-dessous.</value></data>
-  <data name="All fields except the image URL are required." xml:space="preserve"><value>Tous les champs sauf l’URL de l’image sont obligatoires.</value></data>
   <data name="Product name" xml:space="preserve"><value>Nom du produit</value></data>
   <data name="Product description" xml:space="preserve"><value>Description du produit</value></data>
   <data name="Product category" xml:space="preserve"><value>Catégorie du produit</value></data>
@@ -2689,4 +2688,17 @@
   <data name="AuditAction.DownloadAdminReport" xml:space="preserve"><value>Téléchargement d’un rapport IA administratif en PDF</value></data>
   <data name="Use an http:// or https:// address, or a local path starting with /img/ (for example /img/demo/materiel/masque-de-nuit.webp)." xml:space="preserve"><value>Utilisez une adresse http:// ou https://, ou un chemin local commençant par /img/ (par exemple /img/demo/materiel/masque-de-nuit.webp).</value></data>
   <data name="Use an HTTP or HTTPS image URL without credentials, or a path starting with /img/ that contains only unaccented letters, digits, hyphens, underscores and dots." xml:space="preserve"><value>Utilisez une URL d’image HTTP ou HTTPS sans identifiants de connexion, ou un chemin local commençant par /img/ composé seulement de lettres sans accents, de chiffres, de traits d’union, de traits de soulignement et de points.</value></data>
+  <data name="Use 200 characters or fewer." xml:space="preserve"><value>Utilisez 200 caractères ou moins.</value></data>
+  <data name="Enter the English name, or clear the English description." xml:space="preserve"><value>Saisissez le nom en anglais, ou videz la description en anglais.</value></data>
+  <data name="Enter the English description, or clear the English name." xml:space="preserve"><value>Saisissez la description en anglais, ou videz le nom en anglais.</value></data>
+  <data name="Enter the Spanish name, or clear the Spanish description." xml:space="preserve"><value>Saisissez le nom en espagnol, ou videz la description en espagnol.</value></data>
+  <data name="Enter the Spanish description, or clear the Spanish name." xml:space="preserve"><value>Saisissez la description en espagnol, ou videz le nom en espagnol.</value></data>
+  <data name="Enter the name and description in French. The English and Spanish versions and the image URL are optional." xml:space="preserve"><value>Saisissez le nom et la description en français. Les versions anglaise et espagnole et l’URL de l’image sont facultatives.</value></data>
+  <data name="English version (optional)" xml:space="preserve"><value>Version anglaise (facultative)</value></data>
+  <data name="Spanish version (optional)" xml:space="preserve"><value>Version espagnole (facultative)</value></data>
+  <data name="Leave both fields empty to show the French version." xml:space="preserve"><value>Laissez les deux champs vides pour afficher la version française.</value></data>
+  <data name="English name" xml:space="preserve"><value>Nom en anglais</value></data>
+  <data name="English description" xml:space="preserve"><value>Description en anglais</value></data>
+  <data name="Spanish name" xml:space="preserve"><value>Nom en espagnol</value></data>
+  <data name="Spanish description" xml:space="preserve"><value>Description en espagnol</value></data>
 </root>

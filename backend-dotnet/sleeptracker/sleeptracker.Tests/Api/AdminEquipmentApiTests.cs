@@ -109,4 +109,43 @@ public sealed class AdminEquipmentApiTests(ApiFactory factory) : IClassFixture<A
         errors = (await Json(invalid)).GetProperty("errors");
         Assert.True(errors.TryGetProperty("affiliateUrl", out _)); Assert.True(errors.TryGetProperty("categoryId", out _));
     }
+
+    // #96 : le client React envoie et relit les traductions ; displayName suit la langue de la requête
+    [Fact]
+    public async Task Traductions_enregistrees_relues_et_affichees_dans_la_langue_du_client()
+    {
+        var user = await TestAccounts.CreateAsync(factory, "AdminMateriel");
+        using var client = factory.ClientFor(user.Id, "en");
+        var name = "Masque " + Guid.NewGuid().ToString("N");
+        var english = "Mask " + Guid.NewGuid().ToString("N");
+        object Body(string descriptionEn) => new {
+            name, description = "Description factuelle", categoryId = 1, displayOrder = 0, affiliateUrl = "https://example.com/p",
+            imageUrl = "", nameEn = english, descriptionEn, nameEs = "", descriptionEs = ""
+        };
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync(Url, Body("Factual description"))).StatusCode);
+        var item = (await Json(await client.GetAsync(Url + "?search=" + Uri.EscapeDataString(english)))).GetProperty("items")[0];
+        var id = item.GetProperty("id").GetInt32();
+        Assert.Equal(english, item.GetProperty("displayName").GetString());
+        Assert.Equal(name, item.GetProperty("name").GetString());
+        Assert.Equal("Factual description", item.GetProperty("descriptionEn").GetString());
+        Assert.True(!item.TryGetProperty("nameEs", out var es) || es.ValueKind == JsonValueKind.Null);
+
+        using var visitor = factory.ClientFor(null);
+        var publicEn = await visitor.GetStringAsync("/api/equipment?lang=en");
+        Assert.Contains(english, publicEn); Assert.Contains("Factual description", publicEn);
+        Assert.Contains(name, await visitor.GetStringAsync("/api/equipment?lang=es"));
+
+        using var spanish = factory.ClientFor(user.Id, "es");
+        var refused = await spanish.PutAsJsonAsync($"{Url}/{id}", Body(""));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        var errors = (await Json(refused)).GetProperty("errors");
+        Assert.Equal("Introduce la descripción en inglés, o borra el nombre en inglés.", errors.GetProperty("descriptionEn")[0].GetString());
+        using (var db = factory.NewDb())
+            Assert.Equal("Factual description", (await db.EquipmentTranslations.SingleAsync(t => t.EquipmentId == id)).Description);
+
+        // Requête à l'ancien format (sans champs de traduction) : la version anglaise est conservée
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsJsonAsync($"{Url}/{id}", Input(name, 1))).StatusCode);
+        using (var db = factory.NewDb())
+            Assert.Equal(english, (await db.EquipmentTranslations.SingleAsync(t => t.EquipmentId == id)).Name);
+    }
 }
