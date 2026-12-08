@@ -90,6 +90,9 @@
 .st-product__placeholder { color: var(--st-subtle); opacity: .6; }
 .st-product__image { display: block; width: 100%; height: 100%; object-fit: cover; }
 .st-product__body { display: flex; flex-direction: column; gap: 10px; padding: var(--st-card-pad); flex: 1; }
+.st-product__top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
 .st-product__category { margin: 0; }
 .st-product__name { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .st-product__description { margin: 0; color: var(--st-muted); line-height: 1.6; flex: 1; }
@@ -99,6 +102,56 @@
     margin-top: 6px;
 }
 
+.st-like-form { display: inline-flex; margin: 0; }
+.st-like-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: var(--st-touch); padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--st-control-border);
+    background: var(--st-card-bg); color: var(--bs-body-color);
+    font-family: var(--st-font); font-size: .875rem; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none; cursor: pointer;
+    transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
+}
+.st-like-btn:hover {
+    border-color: var(--st-brand-strong);
+    background: var(--st-soft);
+    color: var(--bs-link-hover-color);
+}
+.st-like-btn:active { transform: scale(.96); }
+.st-like-btn:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+.st-like-btn:disabled { opacity: .65; cursor: progress; }
+.st-like-btn__icon { width: 18px; height: 18px; flex: none; transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
+.st-like-btn[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--st-brand) 12%, var(--st-card-bg));
+    border-color: var(--st-brand-strong);
+    color: var(--st-brand-strong);
+}
+.st-like-btn[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--st-brand) 18%, var(--st-card-bg));
+    border-color: var(--st-brand-strong-hover);
+    color: var(--st-brand-strong-hover);
+}
+.st-like-btn[aria-pressed="true"] .st-like-btn__icon { fill: currentColor; }
+[data-bs-theme="dark"] .st-like-btn[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--st-brand) 18%, var(--st-soft));
+    border-color: var(--st-brand);
+    color: var(--st-night-accent);
+}
+[data-bs-theme="dark"] .st-like-btn[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--st-brand) 24%, var(--st-soft));
+    border-color: var(--st-night-accent);
+    color: var(--st-night-accent);
+}
+
+.st-equipment__like-error {
+    margin: 0 0 14px; font-size: .9rem; font-weight: 600; color: var(--st-brand-strong);
+}
+[data-bs-theme="dark"] .st-equipment__like-error { color: var(--st-night-accent); }
+
 @media (prefers-reduced-motion: reduce) {
-    .st-pill { transition: none; }
+    .st-pill,
+    .st-like-btn,
+    .st-like-btn__icon { transition: none; }
+    .st-like-btn:active { transform: none; }
 }

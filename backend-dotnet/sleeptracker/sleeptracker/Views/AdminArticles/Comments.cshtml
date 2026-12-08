@@ -1,0 +1,65 @@
+@model sleeptracker.DTOs.Articles.AdminArticleCommentsDto
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Localizer["Moderate comments"].Value;
+    var status = TempData["AdminArticleCommentStatus"] as string;
+    var returnUrl = ViewData["AdminListReturnUrl"] as string ?? Url.Action("Index")!;
+    var commentCount = Model.Comments.Count;
+}
+@section Styles { <link rel="stylesheet" href="~/css/pages/admin-articles.css" asp-append-version="true" /> }
+<div class="st-article-admin">
+    <header class="st-admin__head">
+        <div>
+            <h1 class="st-admin__title">@Localizer["Moderate comments"]</h1>
+            <p class="st-admin__intro">@Localizer["Review and remove inappropriate reader comments."]</p>
+        </div>
+    </header>
+
+    @if (status == "Comment deleted.")
+    {
+        <p class="st-article-admin__notice" role="status">@Localizer[status]</p>
+    }
+
+    <section class="st-article-admin__panel mb-4" aria-labelledby="article-comments-heading">
+        <h2 id="article-comments-heading" class="st-article-admin__heading">@Model.ArticleTitle</h2>
+        <p class="st-article-admin__slug">@Model.ArticleSlug</p>
+        <div class="st-admin-comments__summary">
+            <span class="st-chip">@(Model.LikeCount == 1 ? Localizer["{0} like", Model.LikeCount] : Localizer["{0} likes", Model.LikeCount])</span>
+            <span class="st-chip">@(commentCount == 1 ? Localizer["{0} comment", commentCount] : Localizer["{0} comments", commentCount])</span>
+        </div>
+
+        @if (commentCount == 0)
+        {
+            <p class="mb-0 text-body-secondary">@Localizer["No comments on this article."]</p>
+        }
+        else
+        {
+            <ol class="st-admin-comments__list list-unstyled">
+                @foreach (var comment in Model.Comments)
+                {
+                    <li class="st-admin-comments__item">
+                        <div class="st-admin-comments__head">
+                            <div class="st-admin-comments__meta">
+                                <span class="st-admin-comments__author">@comment.AuthorName</span>
+                                <span class="st-admin-comments__sub">
+                                    @comment.AuthorEmail · <time datetime="@comment.CreatedAt.ToString("O")">@comment.CreatedAt.ToString("g")</time> (UTC)
+                                </span>
+                            </div>
+                            <form class="st-admin-comments__form" method="post" asp-action="DeleteComment"
+                                  asp-route-id="@Model.ArticleId" asp-route-commentId="@comment.Id"
+                                  asp-route-returnUrl="@returnUrl">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-st-ghost" aria-label="@Localizer["Delete comment"]">
+                                    @Localizer["Delete"]
+                                </button>
+                            </form>
+                        </div>
+                        <p class="st-admin-comments__body">@comment.Content</p>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+
+    <a class="btn btn-st-ghost" href="@returnUrl">@Localizer["Manage articles"]</a>
+</div>

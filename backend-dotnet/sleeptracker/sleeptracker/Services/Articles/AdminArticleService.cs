@@ -15,7 +15,8 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
 {
     private static readonly Expression<Func<Article, AdminArticleDto>> Projection = a => new(
         a.Id, a.Title, a.Slug, a.TypeId, a.Summary, a.Body, a.CoverImageUrl, a.PublishedAt,
-        a.ArticleTags.OrderBy(t => t.Tag.Name).Select(t => t.Tag.Name).ToList(), a.Status, a.RequiresReview, a.RejectionReason, a.AuthorUserId, a.SubmissionToken);
+        a.ArticleTags.OrderBy(t => t.Tag.Name).Select(t => t.Tag.Name).ToList(), a.Status, a.RequiresReview, a.RejectionReason, a.AuthorUserId, a.SubmissionToken,
+        a.Likes.Count(), a.Comments.Count());
 
     private IQueryable<Article> Filtered(string? search = null, string? state = null, int? typeId = null)
     {
@@ -155,6 +156,45 @@ public sealed partial class AdminArticleService(ApplicationDbContext db, TimePro
         if (article is null) return false;
         db.Articles.Remove(article);
         AuditTrail.Add(db, actorId, AuditAction.DeleteArticle, AuditCategory.Article, new { ArticleId = id }, time.GetUtcNow().UtcDateTime);
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<AdminArticleCommentsDto?> GetCommentsAsync(int articleId, CancellationToken cancellationToken = default)
+    {
+        var article = await db.Articles.AsNoTracking()
+            .Where(a => a.Id == articleId)
+            .Select(a => new { a.Id, a.Title, a.Slug, LikeCount = a.Likes.Count() })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (article is null) return null;
+
+        var rawComments = await db.ArticleComments.AsNoTracking()
+            .Where(c => c.ArticleId == articleId)
+            .OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id)
+            .Select(c => new { c.Id, c.User.UserName, c.User.Email, c.Content, c.CreatedAt })
+            .ToListAsync(cancellationToken);
+
+        var comments = rawComments
+            .Select(c => new AdminArticleCommentDto(
+                c.Id,
+                ArticleService.FormatAuthorName(c.UserName, c.Email),
+                c.Email ?? c.UserName ?? "",
+                c.Content,
+                c.CreatedAt))
+            .ToList();
+
+        return new AdminArticleCommentsDto(article.Id, article.Title, article.Slug, article.LikeCount, comments);
+    }
+
+    public async Task<bool> DeleteCommentAsync(int articleId, int commentId, CancellationToken cancellationToken = default, string? actorId = null)
+    {
+        var comment = await db.ArticleComments
+            .SingleOrDefaultAsync(c => c.Id == commentId && c.ArticleId == articleId, cancellationToken);
+        if (comment is null) return false;
+        var affectedUserId = comment.UserId;
+        db.ArticleComments.Remove(comment);
+        AuditTrail.Add(db, actorId, AuditAction.ModerateComment, AuditCategory.Article,
+            new { ArticleId = articleId, CommentId = commentId }, time.GetUtcNow().UtcDateTime, affectedUserId);
         await db.SaveChangesAsync(cancellationToken);
         return true;
     }

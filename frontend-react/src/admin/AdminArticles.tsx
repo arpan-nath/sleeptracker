@@ -92,11 +92,15 @@ export default function AdminArticles() {
           const published = article.status === 2 && article.publishedAt !== null && Date.parse(/[Zz]|[+-]\d\d:\d\d$/.test(article.publishedAt) ? article.publishedAt : article.publishedAt + 'Z') <= Date.parse(data.utcNow)
           const label = article.status === 2 && !published ? 'Scheduled' : statusLabel(article.status)
           const edit = link(appRoutes.adminArticle(article.id, article.requiresReview ? 'review' : 'edit'))
+          const comments = link(appRoutes.adminArticle(article.id, 'comments'))
           const remove = link(appRoutes.adminArticle(article.id, 'delete'))
-          return <tr key={article.id} role="row"><td role="cell"><span className="st-admin__name">{article.title}</span><span className="st-admin__sub">{article.slug}</span></td><td role="cell"><span className={`st-chip ${published ? 'st-chip--ok' : article.status === 3 ? 'st-chip--danger' : article.requiresReview || label === 'Scheduled' ? 'st-chip--pending' : ''}`}><span className="st-chip__dot" aria-hidden="true" />{t(label)}</span></td>
+          const likesText = article.likeCount === 1 ? t('{0} like', article.likeCount) : t('{0} likes', article.likeCount)
+          const commentsText = article.commentCount === 1 ? t('{0} comment', article.commentCount) : t('{0} comments', article.commentCount)
+          return <tr key={article.id} role="row"><td role="cell"><span className="st-admin__name">{article.title}</span><span className="st-admin__sub">{article.slug} · {likesText} · {commentsText}</span></td><td role="cell"><span className={`st-chip ${published ? 'st-chip--ok' : article.status === 3 ? 'st-chip--danger' : article.requiresReview || label === 'Scheduled' ? 'st-chip--pending' : ''}`}><span className="st-chip__dot" aria-hidden="true" />{t(label)}</span></td>
             <td role="cell">{article.publishedAt && <><span className="st-admin__mlabel">{t('Publication date (UTC)')}: </span><time dateTime={article.publishedAt}>{shortDateTime(lang, article.publishedAt)}</time></>}</td>
             <td role="cell" className="st-admin__cell-actions"><div className="st-admin__row-actions">
               <a className="btn btn-st-ghost" href={edit} onClick={e => followLink(e, edit)} aria-label={t(article.requiresReview ? 'Review {0}' : 'Edit {0}', article.title)}>{t(article.requiresReview ? 'Review article' : 'Edit')}</a>
+              <a className="btn btn-st-ghost" href={comments} onClick={e => followLink(e, comments)} aria-label={t('Moderate comments for {0}', article.title)}>{t('Comments ({0})', article.commentCount)}</a>
               {(!article.requiresReview || published) && <button className="btn btn-st-ghost" disabled={busy} onClick={() => { void publish(article.id, !published) }} aria-label={t(published ? 'Unpublish {0}' : 'Publish {0}', article.title)}>{t(published ? 'Unpublish' : 'Publish')}</button>}
               <a className="btn btn-st-ghost" href={remove} onClick={e => followLink(e, remove)} aria-label={t('Delete {0}', article.title)}>{t('Delete')}</a>
             </div></td></tr>

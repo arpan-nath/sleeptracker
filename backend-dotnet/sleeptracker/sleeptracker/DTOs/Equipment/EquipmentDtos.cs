@@ -3,6 +3,8 @@ namespace sleeptracker.DTOs.Equipment;
 
 public sealed record EquipmentCategoryDto(int Id, string Name);
 
+public sealed record EquipmentLikeStatusDto(bool Liked, int LikeCount);
+
 public sealed record EquipmentItemDto(
     int Id,
     string Name,
@@ -11,7 +13,9 @@ public sealed record EquipmentItemDto(
     string AffiliateUrl,
     EquipmentCategoryDto Category,
     // Langue réelle du nom et de la description (fr, en, es) : le français de repli garde son attribut lang (#96)
-    string Language = "fr");
+    string Language = "fr",
+    int LikeCount = 0,
+    bool LikedByCurrentUser = false);
 
 public sealed record EquipmentListDto
 {

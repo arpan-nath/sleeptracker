@@ -150,3 +150,22 @@ export async function publicApiFetch<T>(path: string, init: RequestInit = {}): P
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
+
+/**
+ * Appelle une lecture publique en joignant le jeton d'accès s'il est en mémoire (pour connaître les j'aime et
+ * commentaires du membre connecté), sans jamais déclencher de redirection sur 401.
+ */
+export async function optionalAuthApiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  headers.set('Accept', 'application/json')
+  if (!headers.has('Accept-Language') && document.documentElement.lang) {
+    headers.set('Accept-Language', document.documentElement.lang)
+  }
+  const token = await getAccessToken()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+
+  const response = await fetch(path, { ...init, headers, credentials: 'omit' })
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response))
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}

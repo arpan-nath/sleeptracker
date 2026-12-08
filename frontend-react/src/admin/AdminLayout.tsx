@@ -22,7 +22,7 @@ const svg = (children: ReactNode) => (
 const sections: Section[] = [
   { key: 'overview', href: appRoutes.admin, label: 'Overview', screens: ['admin'], visible: () => true,
     icon: svg(<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" />) },
-  { key: 'articles', href: appRoutes.adminArticles, screens: ['adminArticles', 'adminArticleNew', 'adminArticleEdit', 'adminArticleReview', 'adminArticleDelete'], label: 'Manage articles', visible: (s) => s.articles,
+  { key: 'articles', href: appRoutes.adminArticles, screens: ['adminArticles', 'adminArticleNew', 'adminArticleEdit', 'adminArticleReview', 'adminArticleDelete', 'adminArticleComments'], label: 'Manage articles', visible: (s) => s.articles,
     icon: svg(<><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></>) },
   { key: 'equipment', href: appRoutes.adminEquipment, screens: ['adminEquipment', 'adminProductNew', 'adminProductEdit', 'adminProductDelete'], label: 'Manage equipment', visible: (s) => s.equipment,
     icon: svg(<><path d="M21 8 12 3 3 8v8l9 5 9-5z" /><path d="m3 8 9 5 9-5M12 13v8" /></>) },

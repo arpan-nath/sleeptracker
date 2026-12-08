@@ -25,6 +25,7 @@ const AdminEquipment = lazy(() => import('./admin/AdminEquipment'))
 const AdminEquipmentEditor = lazy(() => import('./admin/AdminEquipmentEditor'))
 const AdminArticles = lazy(() => import('./admin/AdminArticles'))
 const AdminArticleDecision = lazy(() => import('./admin/AdminArticleDecision'))
+const AdminArticleComments = lazy(() => import('./admin/AdminArticleComments'))
 const AdminOverview = lazy(() => import('./admin/AdminOverview'))
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const Home = lazy(() => import('./public/Home'))
@@ -66,6 +67,7 @@ const screens: Array<{ screen: Screen; title: MessageKey; heading: MessageKey }>
   { screen: 'adminArticleEdit', title: 'Edit article', heading: 'Edit article' },
   { screen: 'adminArticleReview', title: 'Review article', heading: 'Review article' },
   { screen: 'adminArticleDelete', title: 'Delete article', heading: 'Delete article' },
+  { screen: 'adminArticleComments', title: 'Moderate comments', heading: 'Moderate comments' },
   { screen: 'admin', title: 'Administration', heading: 'Administration' },
   { screen: 'home', title: 'Home', heading: 'Home' },
   { screen: 'notFound', title: 'Page not found', heading: 'Page not found' },
@@ -108,6 +110,7 @@ function AdminScreenContent({ screen }: { screen: AdminScreen }) {
     case 'adminArticleEdit': return <WriterArticleEditor admin />
     case 'adminArticleReview': return <AdminArticleDecision />
     case 'adminArticleDelete': return <AdminArticleDecision remove />
+    case 'adminArticleComments': return <AdminArticleComments />
     case 'admin': return <AdminOverview />
   }
 }
@@ -130,9 +133,9 @@ function ScreenContent({ screen, publicMode }: { screen: Screen; publicMode: boo
     case 'writerArticleNew':
     case 'writerArticleEdit': return <WriterArticleEditor />
     case 'writerArticle': return <WriterArticleDetails />
-    case 'articles': return <ArticleList />
-    case 'article': return <ArticleDetail />
-    case 'equipment': return <Equipment />
+    case 'articles': return <ArticleList publicMode={publicMode} />
+    case 'article': return <ArticleDetail publicMode={publicMode} />
+    case 'equipment': return <Equipment publicMode={publicMode} />
     default: return <Dashboard />
   }
 }
