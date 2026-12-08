@@ -71,6 +71,8 @@ public sealed class AdminAccessTests(ApiFactory factory) : IClassFixture<ApiFact
                 Assert.Equal(path.StartsWith("/app") ? "/app/admin" : "/Admin", denied.Headers.Location!.ToString());
             }
             Assert.NotEqual(HttpStatusCode.Redirect, (await client.GetAsync("/app/admin")).StatusCode);
+            // Retour de connexion OIDC du client React : jamais redirigé, sinon le code est perdu (boucle de connexion)
+            Assert.NotEqual(HttpStatusCode.Redirect, (await client.GetAsync("/app/callback?code=test&state=test")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync("/Identity/Account/Register", new FormUrlEncodedContent(new Dictionary<string, string>()))).StatusCode);
             var deniedWrite = await client.PostAsync("/Credits/Checkout", new FormUrlEncodedContent(new Dictionary<string, string> { ["packageId"] = "1" }));
             Assert.Equal(HttpStatusCode.Forbidden, deniedWrite.StatusCode);
