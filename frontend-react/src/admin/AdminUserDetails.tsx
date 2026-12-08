@@ -10,6 +10,7 @@ import { usePageStyles } from '../usePageStyles'
 import { useAccountAccess } from '../shell/accountAccess'
 import { count, shortDateTime, signed } from './format'
 import AuditTable from './AuditTable'
+import { DelayedLoading } from './adminLoading'
 import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/admin-users.css?inline'
 import auditCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/admin-audit.css?inline'
 
@@ -84,7 +85,7 @@ export default function AdminUserDetails() {
     </section> : <>
     {error && <div className="st-user-admin__notice st-user-admin__notice--error" role="alert" ref={errorRef} tabIndex={-1}><p>{error}</p><button className="btn btn-st-ghost" disabled={busy} onClick={() => setReload(n => n + 1)}>{t('Try again')}</button></div>}
     <AdminNotice text={notice} tone={noticeTone} occurrence={`${id}:${reload}`} />
-    {!data && !error && <p className="st-admin__count" role="status">{t('Loading…')}</p>}
+    <DelayedLoading active={!data && !error} />
     {confirmation && <section className="st-admin__card st-admin__section mb-4" ref={confirmRef} tabIndex={-1} aria-labelledby="confirm-user">
       <h2 className="st-admin__h2" id="confirm-user">{confirmation === 'suspend' ? t('Suspend account') : t(confirmation.assigned ? 'Assign the {0} role?' : 'Remove the {0} role?', roleLabel(confirmation.role))}</h2>
       {confirmation === 'suspend' ? <p>{t('This account will no longer be able to sign in. Existing access will be refused on the next protected request. You can reactivate it later.')}</p> : <>

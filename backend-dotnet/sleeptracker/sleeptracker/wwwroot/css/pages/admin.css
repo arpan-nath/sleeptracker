@@ -240,7 +240,17 @@
 .st-admin__search .form-control { flex: 1 1 10rem; min-width: 0; }
 .st-admin__count, .st-admin__hint { color: var(--st-muted); font-size: .875rem; margin: 0; font-variant-numeric: tabular-nums; }
 
-.st-admin__table { width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.st-admin__table { width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; transition: opacity .16s ease-out; animation: st-admin-reveal .18s ease-out; }
+.st-admin__pager { transition: opacity .16s ease-out; }
+.st-admin__metrics { transition: opacity .16s ease-out; }
+.st-admin__card[aria-busy="true"] .st-admin__table,
+.st-admin__card[aria-busy="true"] .st-admin__pager,
+.st-admin__metrics[aria-busy="true"] { opacity: .62; }
+.st-admin__loading { animation: st-admin-reveal .18s ease-out; }
+@keyframes st-admin-reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
 .st-admin__table th {
     padding: .6rem 1.25rem; text-align: start; background: var(--st-soft);
     color: var(--st-muted); font-size: .8rem; font-weight: 600;
@@ -355,8 +365,13 @@
     .st-admin__back svg,
     .st-admin__quick,
     .st-admin__quick-arrow,
+    .st-admin__table,
+    .st-admin__pager,
+    .st-admin__metrics,
     .st-admin__table tbody tr,
     .btn-st-danger-ghost { transition: none; }
+    .st-admin__table,
+    .st-admin__loading { animation: none; }
     .st-admin__link:active,
     .st-admin__quick:active,
     .st-admin__quick:hover .st-admin__quick-arrow,

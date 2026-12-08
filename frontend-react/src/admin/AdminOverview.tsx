@@ -9,6 +9,8 @@ import { usePageStyles } from '../usePageStyles'
 import AdminStatistics from './AdminStatistics'
 import AuditTable from './AuditTable'
 import { appRoutes, followLink } from '../router'
+import { deleteAdminCache, readAdminCache, writeAdminCache } from './adminCache'
+import { DelayedLoading } from './adminLoading'
 import { count } from './format'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; overview: Overview }
@@ -25,16 +27,26 @@ const quickLinks = {
 export default function AdminOverview() {
   usePageStyles(adminAuditCss)
   const { t, lang } = useI18n()
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const cacheKey = `overview:${lang}`
+  const [state, setState] = useState<State>(() => {
+    const cached = readAdminCache<Overview>(cacheKey)
+    return cached ? { status: 'ready', overview: cached } : { status: 'loading' }
+  })
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let active = true
     getAdminOverview()
-      .then((overview) => { if (active) setState({ status: 'ready', overview }) })
-      .catch(() => { if (active) setState({ status: 'error' }) })
+      .then((overview) => {
+        writeAdminCache(cacheKey, overview)
+        if (active) setState({ status: 'ready', overview })
+      })
+      .catch(() => {
+        deleteAdminCache(cacheKey)
+        if (active) setState({ status: 'error' })
+      })
     return () => { active = false }
-  }, [reload, lang])
+  }, [reload, lang, cacheKey])
 
   const header = (
     <header className="st-admin__head">
@@ -42,7 +54,7 @@ export default function AdminOverview() {
       <p className="st-admin__intro">{t('An overview of SleepTrack activity across all available data.')}</p>
     </header>
   )
-  if (state.status === 'loading') return <>{header}<p className="st-app-state" role="status">{t('Loading…')}</p></>
+  if (state.status === 'loading') return <>{header}<DelayedLoading active className="st-app-state" /></>
   if (state.status === 'error') {
     return (
       <>

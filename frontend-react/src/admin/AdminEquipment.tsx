@@ -6,6 +6,8 @@ import { useI18n } from '../i18n/context'
 import { appRoutes, followLink, navigate, useLocation } from '../router'
 import { usePageStyles } from '../usePageStyles'
 import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/admin-equipment.css?inline'
+import { clearAdminCache, deleteAdminCache, readAdminCache, writeAdminCache } from './adminCache'
+import { DelayedLoading } from './adminLoading'
 import { count } from './format'
 
 const notices = { created: 'Product created.', updated: 'Product updated.', deleted: 'Product deleted.' } as const
@@ -18,10 +20,11 @@ export default function AdminEquipment() {
   const [term, setTerm] = useState(applied)
   const [lastTerm, setLastTerm] = useState(applied)
   if (lastTerm !== applied) { setLastTerm(applied); setTerm(applied) }
-  const [data, setData] = useState<EquipmentPage | null>(null)
+  const cacheKey = `equipment:${lang}:${search}`
+  const [data, setData] = useState<EquipmentPage | null>(() => readAdminCache<EquipmentPage>(cacheKey))
   const [error, setError] = useState('')
   const [forbidden, setForbidden] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => !readAdminCache<EquipmentPage>(cacheKey))
   const [reload, setReload] = useState(0)
   const noticeKey = params.get('notice') ?? ''
   const notice = Object.hasOwn(notices, noticeKey) ? notices[noticeKey as keyof typeof notices] : null
@@ -29,15 +32,20 @@ export default function AdminEquipment() {
   const link = (url: string) => url + '?returnTo=' + encodeURIComponent(appRoutes.adminEquipment + search)
   useEffect(() => {
     let active = true
-    getAdminEquipment(search, lang).then(result => { if (active) { setData(result); setError(''); setForbidden(false); setLoading(false) } })
+    getAdminEquipment(search, lang).then(result => {
+      writeAdminCache(cacheKey, result)
+      if (active) { setData(result); setError(''); setForbidden(false); setLoading(false) }
+    })
       .catch((e: unknown) => {
+        if (e instanceof ApiError && e.status === 403) clearAdminCache()
+        else deleteAdminCache(cacheKey)
         if (!active) return
         setData(null); setLoading(false)
         if (e instanceof ApiError && e.status === 403) { setForbidden(true); setError('') }
         else setError(e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.'))
       })
     return () => { active = false }
-  }, [search, lang, t, reload])
+  }, [search, lang, t, reload, cacheKey])
   const filter = (key: string, value: string) => {
     const next = new URLSearchParams(search); next.delete('notice'); next.delete('page')
     if (value) next.set(key, value); else next.delete(key)
@@ -56,7 +64,7 @@ export default function AdminEquipment() {
     </section> : <>
     <AdminNotice text={notice ? t(notice) : ''} occurrence={search} tone={noticeKey === 'deleted' ? 'danger' : 'success'} />
     {error && <div className="st-equipment-admin__notice" role="alert"><p>{error}</p><button className="btn btn-st-ghost" onClick={() => { setLoading(true); setReload(n => n + 1) }}>{t('Try again')}</button></div>}
-    {loading && <p className="st-admin__count" role="status">{t('Loading…')}</p>}
+    <DelayedLoading active={loading && !data} />
     <section className="st-admin__card" aria-label={t('Manage equipment')} aria-busy={loading}>
       <form className="st-admin__toolbar" role="search" onSubmit={e => { e.preventDefault(); filter('search', term.trim()) }}>
         <div className="st-admin__search"><label className="visually-hidden" htmlFor="catalog-search">{t('Search by product name')}</label><input className="form-control" id="catalog-search" type="search" maxLength={200} value={term} onChange={e => setTerm(e.target.value)} placeholder={t('Search by product name')} /><button className="btn btn-st" type="submit">{t('Search')}</button></div>

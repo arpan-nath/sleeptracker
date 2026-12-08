@@ -5,6 +5,8 @@ import { applicationStatuses, getApplications, type ApplicationPage } from '../a
 import { useI18n } from '../i18n/context'
 import { appRoutes, followLink, navigate, useLocation } from '../router'
 import { usePageStyles } from '../usePageStyles'
+import { clearAdminCache, deleteAdminCache, readAdminCache, writeAdminCache } from './adminCache'
+import { DelayedLoading } from './adminLoading'
 import { count, shortDateTime } from './format'
 import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/writer-applications.css?inline'
 
@@ -17,20 +19,29 @@ export default function AdminWriterApplications() {
   const [term, setTerm] = useState(applied)
   const [previous, setPrevious] = useState(applied)
   if (previous !== applied) { setPrevious(applied); setTerm(applied) }
-  const [result, setResult] = useState<{ query: string; data?: ApplicationPage; error?: string; forbidden?: boolean } | null>(null)
+  const cacheKey = `writer-apps:${lang}:${search}`
+  const [result, setResult] = useState<{ query: string; data?: ApplicationPage; error?: string; forbidden?: boolean } | null>(() => {
+    const cached = readAdminCache<ApplicationPage>(cacheKey)
+    return cached ? { query: search, data: cached } : null
+  })
   const [reload, setReload] = useState(0)
   useEffect(() => {
     let active = true
-    getApplications(search, lang).then(data => { if (active) setResult({ query: search, data }) })
+    getApplications(search, lang).then(data => {
+      writeAdminCache(cacheKey, data)
+      if (active) setResult({ query: search, data })
+    })
       .catch((e: unknown) => {
+        if (e instanceof ApiError && e.status === 403) clearAdminCache()
+        else deleteAdminCache(cacheKey)
         if (!active) return
         if (e instanceof ApiError && e.status === 403) setResult({ query: search, forbidden: true })
         else setResult({ query: search, error: e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.') })
       })
     return () => { active = false }
-  }, [search, lang, t, reload])
+  }, [search, lang, t, reload, cacheKey])
   const current = result?.query === search ? result : null
-  const data = current?.data
+  const data = current?.data ?? result?.data
   const filtered = !!(applied || params.get('status'))
   const url = (key: string, value: string) => {
     const next = new URLSearchParams(search)
@@ -49,7 +60,7 @@ export default function AdminWriterApplications() {
       <p className="mb-3">{t('You do not have access to this administration section.')}</p>
       <a className="btn btn-st-ghost" href={appRoutes.admin} onClick={e => followLink(e, appRoutes.admin)}>{t('Back to overview')}</a>
     </section> : <>
-    {!current && <p className="st-admin__count" role="status">{t('Loading…')}</p>}
+    <DelayedLoading active={!current && !data} />
     {current?.error && <div className="st-writer__notice" role="alert"><p>{current.error}</p><button className="btn btn-st-ghost" onClick={() => setReload(n => n + 1)}>{t('Try again')}</button></div>}
     <section className="st-admin__card" aria-label={t('Writer applications')} aria-busy={!current}>
       <form className="st-admin__toolbar flex-column align-items-stretch" role="search" onSubmit={e => { e.preventDefault(); filter('search', term.trim()) }}>

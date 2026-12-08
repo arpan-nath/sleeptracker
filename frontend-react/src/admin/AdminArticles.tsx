@@ -7,6 +7,8 @@ import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, useLocation } from '../router'
 import { statusLabel, useWriterStyles } from '../writer/common'
+import { clearAdminCache, deleteAdminCache, readAdminCache, writeAdminCache } from './adminCache'
+import { DelayedLoading } from './adminLoading'
 import { count, shortDateTime } from './format'
 
 const notices = { saved: 'Article saved as a draft.', updated: 'Article updated.', published: 'Article published.', unpublished: 'Article unpublished.', deleted: 'Article deleted.', rejected: 'Article rejected.' } as const
@@ -19,10 +21,11 @@ export default function AdminArticles() {
   const [lastSearch, setLastSearch] = useState(params.get('search') ?? '')
   const activeSearch = params.get('search') ?? ''
   if (lastSearch !== activeSearch) { setLastSearch(activeSearch); setTerm(activeSearch) }
-  const [data, setData] = useState<ArticlePage | null>(null)
+  const cacheKey = `articles:${lang}:${search}`
+  const [data, setData] = useState<ArticlePage | null>(() => readAdminCache<ArticlePage>(cacheKey))
   const [error, setError] = useState('')
   const [forbidden, setForbidden] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => !readAdminCache<ArticlePage>(cacheKey))
   const [busy, setBusy] = useState(false)
   const [reload, setReload] = useState(0)
   const noticeKey = params.get('notice') ?? ''
@@ -31,15 +34,20 @@ export default function AdminArticles() {
   const link = (url: string) => url + '?returnTo=' + encodeURIComponent(returnTo)
   useEffect(() => {
     let active = true
-    getAdminArticles(search).then(page => { if (active) { setData(page); setError(''); setForbidden(false); setLoading(false) } })
+    getAdminArticles(search).then(page => {
+      writeAdminCache(cacheKey, page)
+      if (active) { setData(page); setError(''); setForbidden(false); setLoading(false) }
+    })
       .catch((e: unknown) => {
+        if (e instanceof ApiError && e.status === 403) clearAdminCache()
+        else deleteAdminCache(cacheKey)
         if (!active) return
         setData(null); setLoading(false)
         if (e instanceof ApiError && e.status === 403) { setForbidden(true); setError('') }
         else setError(e instanceof ApiError ? e.message : t('The server could not be reached. Check your connection, then try again.'))
       })
     return () => { active = false }
-  }, [search, lang, t, reload])
+  }, [search, lang, t, reload, cacheKey])
   const filter = (key: string, value: string) => {
     const next = new URLSearchParams(search)
     next.delete('notice'); next.delete('page')
@@ -67,7 +75,7 @@ export default function AdminArticles() {
     </section> : <>
     <AdminNotice text={notice ? t(notice) : ''} occurrence={`${search}:${reload}`} tone={noticeKey === 'deleted' || noticeKey === 'rejected' ? 'danger' : noticeKey === 'unpublished' ? 'warning' : 'success'} />
     {error && <div className="st-article-admin__notice" role="alert"><p>{error}</p><button className="btn btn-st-ghost" onClick={() => { setLoading(true); setReload(n => n + 1) }}>{t('Try again')}</button></div>}
-    {loading && <p className="st-admin__count" role="status">{t('Loading…')}</p>}
+    <DelayedLoading active={loading && !data} />
     <section className="st-admin__card" aria-label={t('Manage articles')} aria-busy={loading}>
       <form className="st-admin__toolbar" role="search" onSubmit={e => { e.preventDefault(); filter('search', term.trim()) }}>
         <div className="st-admin__search"><label className="visually-hidden" htmlFor="catalog-search">{t('Search by title or slug')}</label>

@@ -6,6 +6,8 @@ import { getAdminStatistics, comparisonModes, statisticsPeriods, type AdminStati
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { count, decimal2, shortDate, shortDateTime, signed } from './format'
+import { deleteAdminCache, readAdminCache, writeAdminCache } from './adminCache'
+import { DelayedLoading } from './adminLoading'
 import StatisticsChart from './StatisticsChart'
 import { statisticsPresets } from './statisticsPresets'
 import { setSummarySelection } from './summarySelection'
@@ -13,11 +15,12 @@ import { setSummarySelection } from './summarySelection'
 type Metric = { key: keyof StatisticsPoint; label: MessageKey; measured?: boolean }
 export default function AdminStatistics({ hasManualTestData = false }: { hasManualTestData?: boolean }) {
   const { t, lang } = useI18n()
+  const defaultCacheKey = `stats:${lang}`
   const [query, setQuery] = useState<Partial<StatisticsQuery>>({})
-  const [results, setResults] = useState<Results | null>(null)
+  const [results, setResults] = useState<Results | null>(() => readAdminCache<Results>(defaultCacheKey))
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const [failed, setFailed] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => !readAdminCache<Results>(defaultCacheKey))
   const [attempt, setAttempt] = useState(0)
   const [metricKey, setMetricKey] = useState<keyof StatisticsPoint>('registrations')
   useEffect(() => {
@@ -27,15 +30,18 @@ export default function AdminStatistics({ hasManualTestData = false }: { hasManu
       queueMicrotask(() => { if (active) { setResults(null); setErrors(Object.fromEntries(['from', 'to'].filter(k => query[k as 'from' | 'to'] === '').map(k => [k, [t('Choose a start date and an end date.')]]))); setLoading(false); setFailed(true) } })
       return () => { active = false }
     }
+    const isDefault = Object.keys(query).length === 0
     getAdminStatistics(query).then(data => {
+      if (isDefault) writeAdminCache(defaultCacheKey, data)
       if (!active) return
       setResults(data); setErrors({}); setFailed(false); setLoading(false)
     }).catch((error: unknown) => {
+      if (isDefault) deleteAdminCache(defaultCacheKey)
       if (!active) return
       setResults(null); setErrors(error instanceof ApiError ? error.fieldErrors : {}); setFailed(true); setLoading(false)
     })
     return () => { active = false }
-  }, [query, lang, t, attempt])
+  }, [query, lang, t, attempt, defaultCacheKey])
   // Période des résultats affichés : le rapport IA de la colonne latérale la reprend (data-st-ai-selection dans Razor)
   useEffect(() => {
     // Filtres invalides ou chargement : la dernière période valide reste (comme Razor)
@@ -113,7 +119,7 @@ export default function AdminStatistics({ hasManualTestData = false }: { hasManu
         </div>
       </div>
     </form>
-    {loading && <div className="st-admin__card st-admin__section mb-3" role="status"><p className="st-admin__count mb-0">{t('Loading…')}</p></div>}
+    <DelayedLoading active={loading && !results} card />
     {failed && <div className="st-admin__card st-admin__section mb-3" role="alert"><p className="mb-2">{t('Check the highlighted fields before continuing.')}</p>
       {Object.keys(errors).length === 0 && <><p className="st-admin__count mb-3">{t('The server could not be reached. Check your connection, then try again.')}</p><button className="btn btn-st-ghost" onClick={() => { setLoading(true); setAttempt(n => n + 1) }}>{t('Try again')}</button></>}
     </div>}
@@ -123,7 +129,7 @@ export default function AdminStatistics({ hasManualTestData = false }: { hasManu
           <div className="col-12 col-md-4" key={metric.label}>
             <div className="st-admin__metric">
               <h3 className="h6 m-0 fw-semibold">{t((metric.label === 'Completed reports' ? 'Generated reports' : metric.label) as MessageKey)}</h3>
-              <p className="st-admin__number">{count(lang, loading ? null : metric.current)}</p>
+              <p className="st-admin__number">{count(lang, metric.current)}</p>
               <p>{t('Analyzed period')}: {shortDate(lang, results.from)} — {shortDate(lang, results.to)} ({t('UTC')})</p>
               {!loading && !metric.currentComplete && <p className="st-admin__sub">{t('Incomplete period')}</p>}
             </div>
