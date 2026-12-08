@@ -28,6 +28,7 @@ export const appRoutes = {
   profile: `${base}profile`,
   // Réglages du compte (issue #86) ; la double authentification reste dans les pages Identity
   accountPassword: `${base}account/password`,
+  accountTwoFactor: `${base}account/two-factor`,
   accountData: `${base}account/data`,
   writerApplication: `${base}writer-application`,
   // Espace rédacteur (issue #86)
@@ -61,7 +62,7 @@ function equipmentUrl(categoryIds: number[] = []): string {
   return appRoutes.equipment + (search ? '?' + search : '')
 }
 
-export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | 'notFound' | AdminScreen
+export type Screen = 'home' | 'privacy' | 'dashboard' | 'tracking' | 'habits' | 'reports' | 'credits' | 'profile' | 'accountPassword' | 'accountTwoFactor' | 'accountData' | 'writerApplication' | 'writerArticles' | 'writerArticleNew' | 'writerArticle' | 'writerArticleEdit' | 'articles' | 'article' | 'equipment' | 'notFound' | AdminScreen
 
 /** Écrans de l'administration : en-tête, menu et pied de page de l'espace administratif. */
 export type AdminScreen = 'adminWriterApplications' | 'adminWriterApplication' | 'adminWriterApplicationAccept' | 'adminAudit' | 'adminUsers' | 'adminUserNew' | 'adminUser' | 'adminEquipment' | 'adminProductNew' | 'adminProductEdit' | 'adminProductDelete' | 'admin' | 'adminArticles' | 'adminArticleNew' | 'adminArticleEdit' | 'adminArticleReview' | 'adminArticleDelete'
@@ -77,6 +78,7 @@ export function screenOf(pathname: string): Screen {
   if (path === appRoutes.credits) return 'credits'
   if (path === appRoutes.profile) return 'profile'
   if (path === appRoutes.accountPassword) return 'accountPassword'
+  if (path === appRoutes.accountTwoFactor) return 'accountTwoFactor'
   if (path === appRoutes.accountData) return 'accountData'
   if (path === appRoutes.writerApplication) return 'writerApplication'
   if (path === appRoutes.writerArticles) return 'writerArticles'

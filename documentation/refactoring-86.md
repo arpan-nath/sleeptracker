@@ -108,7 +108,7 @@ Légende : ✅ migré et vérifié · 🟡 migré, vérification de parité fine
 | Identity `Account/Manage/Index` (profil) | `/app/profile` | ✅ |
 | Identity `Account/Manage/ChangePassword` | `/app/account/password` (usager) ; page Identity pour un admin pur | ✅ / 🔒 |
 | Identity `Account/Manage/PersonalData` | `/app/account/data` | ✅ |
-| Identity `TwoFactorAuthentication`, `EnableAuthenticator`, `ShowRecoveryCodes` | page Identity | 🔒 |
+| Identity `TwoFactorAuthentication`, `EnableAuthenticator`, `ShowRecoveryCodes` | `/app/account/two-factor` (API `/api/account/two-factor`, issue #101) ; `LoginWith2fa` reste une page Identity | ✅ |
 | Identity `Login`, `LoginWith2fa`, `LoginWithRecoveryCode`, `Register`, `ForgotPassword*`, `ResetPassword*`, `Logout`, `AccessDenied` | page Identity | 🔒 |
 | `Admin/Index` (+ `_Statistics`, `_AdminAiReport`) | `/app/admin` | ✅ |
 | `AdminArticles/Index`, `Edit`, `Review`, `Delete` | `/app/admin/articles`, `/new`, `/{id}/edit`, `/{id}/review`, `/{id}/delete` | ✅ |

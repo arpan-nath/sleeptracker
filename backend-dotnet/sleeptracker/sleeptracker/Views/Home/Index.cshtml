@@ -68,15 +68,15 @@
 }
 
 <div class="st-home">
+    <div class="st-home__scene" aria-hidden="true" data-st-home-scene>
+        <img class="st-home__sky" src="~/img/home/nuit-22h.webp" asp-append-version="true" width="1920" height="1080" alt="" fetchpriority="high" data-st-sky="dusk"/>
+        <img class="st-home__sky st-home__sky--later" src="~/img/home/nuit-03h.webp" asp-append-version="true" width="1920" height="1080" alt="" loading="eager" data-st-sky="night"/>
+        <img class="st-home__sky st-home__sky--later" src="~/img/home/nuit-07h.webp" asp-append-version="true" width="1920" height="1080" alt="" loading="eager" data-st-sky="dawn"/>
+    </div>
 
     @* ===================== LA NUIT (défilement) ===================== *@
     <section class="st-night" aria-labelledby="st-night-title" data-st-night>
         <div class="st-night__stage" aria-hidden="true">
-            <img class="st-night__sky" src="~/img/home/nuit-22h.webp" asp-append-version="true" width="1920" height="1080" alt="" fetchpriority="high" data-st-sky="dusk"/>
-            <img class="st-night__sky st-night__sky--later" src="~/img/home/nuit-03h.webp" asp-append-version="true" width="1920" height="1080" alt="" loading="lazy" data-st-sky="night"/>
-            <img class="st-night__sky st-night__sky--later" src="~/img/home/nuit-07h.webp" asp-append-version="true" width="1920" height="1080" alt="" loading="lazy" data-st-sky="dawn"/>
-            <span class="st-night__veil"></span>
-
             <div class="st-clock">
                 <ol class="st-clock__ticks list-unstyled">
                     @foreach (var h in new[] { 22, 23, 0, 1, 2, 3, 4, 5, 6, 7 })

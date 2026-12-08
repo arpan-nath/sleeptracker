@@ -247,7 +247,7 @@
 .st-footer {
     margin-top: 80px;
     padding: 60px 0 28px;
-    background: var(--bs-secondary-bg);
+    background: color-mix(in srgb, var(--bs-secondary-bg) 86%, transparent);
     border-top: 1px solid var(--st-accent-line);
 }
 .st-footer__tagline {
