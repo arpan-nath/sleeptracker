@@ -9,6 +9,8 @@ import { usePageStyles } from '../usePageStyles'
 import AdminStatistics from './AdminStatistics'
 import AuditTable from './AuditTable'
 import { appRoutes, followLink } from '../router'
+import { deleteAdminCache, readAdminCache, writeAdminCache } from './adminCache'
+import { DelayedLoading } from './adminLoading'
 import { count } from './format'
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; overview: Overview }
@@ -25,16 +27,26 @@ const quickLinks = {
 export default function AdminOverview() {
   usePageStyles(adminAuditCss)
   const { t, lang } = useI18n()
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const cacheKey = `overview:${lang}`
+  const [state, setState] = useState<State>(() => {
+    const cached = readAdminCache<Overview>(cacheKey)
+    return cached ? { status: 'ready', overview: cached } : { status: 'loading' }
+  })
   const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let active = true
     getAdminOverview()
-      .then((overview) => { if (active) setState({ status: 'ready', overview }) })
-      .catch(() => { if (active) setState({ status: 'error' }) })
+      .then((overview) => {
+        writeAdminCache(cacheKey, overview)
+        if (active) setState({ status: 'ready', overview })
+      })
+      .catch(() => {
+        deleteAdminCache(cacheKey)
+        if (active) setState({ status: 'error' })
+      })
     return () => { active = false }
-  }, [reload, lang])
+  }, [reload, lang, cacheKey])
 
   const header = (
     <header className="st-admin__head">
@@ -42,7 +54,7 @@ export default function AdminOverview() {
       <p className="st-admin__intro">{t('An overview of SleepTrack activity across all available data.')}</p>
     </header>
   )
-  if (state.status === 'loading') return <>{header}<p className="st-app-state" role="status">{t('Loading…')}</p></>
+  if (state.status === 'loading') return <>{header}<DelayedLoading active className="st-app-state" /></>
   if (state.status === 'error') {
     return (
       <>
@@ -68,14 +80,19 @@ export default function AdminOverview() {
   return (
     <>
       {header}
-      {overview.hasManualTestData && <p className="st-admin__hint mb-3">{t('This database contains manual test data. Statistics include fictitious accounts and purchases.')}</p>}
       {quick.length > 0 && (
         <section className="st-admin__section-block st-admin__shortcuts" aria-labelledby="admin-queues-heading">
           <div className="st-admin__section-head"><h2 id="admin-queues-heading" className="st-admin__h2">{t('Quick access')}</h2></div>
           <div className="st-admin__grid">
             {quick.map((item) => (
               <a key={item.key} className="st-admin__quick" href={item.href} onClick={['articles', 'equipment', 'suspended', 'applications'].includes(item.key) ? e => followLink(e, item.href) : undefined}>
-                <span className="st-admin__quick-head">{t(item.head)}</span>{' '}
+                <span className="st-admin__quick-head">
+                  <span>{t(item.head)}</span>
+                  <svg className="st-admin__quick-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                </span>{' '}
                 <span className="st-admin__quick-count">{count(lang, item.value)}</span>{' '}
                 <span className="st-admin__quick-meta">{item.meta}</span>
               </a>
@@ -83,7 +100,7 @@ export default function AdminOverview() {
           </div>
         </section>
       )}
-      <AdminStatistics />
+      <AdminStatistics hasManualTestData={overview.hasManualTestData} />
       {overview.canViewAudit && (
         <section className="st-admin__section-block" aria-labelledby="admin-recent-audit-heading">
           <div className="st-admin__section-head">

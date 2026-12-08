@@ -10,6 +10,7 @@ import { counterId } from '../forms/formUtils'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/messages'
 import { adminArticleIdOf, adminArticleReturn, appRoutes, followLink, navigate, useLocation, writerArticleIdOf } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
 import { useWriterStyles } from './common'
 
 type Field = keyof ArticleInput
@@ -144,7 +145,7 @@ export default function WriterArticleEditor({ admin = false }: { admin?: boolean
         <p className="st-admin__intro">{t(admin ? (id === null ? 'New articles are saved as drafts. Publish them from the article list.' : 'Changes to a published article are immediately visible to readers.') : 'Save your draft, then submit it from My articles. An administrator must approve publication.')}</p>
       </header>
 
-      {load.status === 'loading' && <p className="st-app-state" role="status">{t('Loading…')}</p>}
+      <DelayedLoading active={load.status === 'loading'} />
       {load.status === 'notFound' && <div className="st-article-admin__panel"><p>{t('This article does not exist.')}</p>{cancel}</div>}
       {load.status === 'error' && (
         <div className="st-app-state st-app-state--error" role="alert">

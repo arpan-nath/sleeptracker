@@ -22,8 +22,15 @@
     --bs-nav-link-font-weight: 500;
     gap: 4px;
 }
-.st-header .nav-link { font-size: 1.05rem; padding-inline: 12px !important; border-radius: 8px; white-space: nowrap; }
+.st-header .nav-link {
+    font-size: 1.05rem; padding-inline: 12px !important; border-radius: 8px; white-space: nowrap;
+    transition: background-color .16s ease-out, color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
+}
+.st-header .nav-link:active { transform: scale(.96); }
 .st-header .nav-link.active { font-weight: 700; }
+.st-header .st-brand__icon { transition: transform .2s cubic-bezier(.2, 0, 0, 1); }
+.st-header .st-brand:hover .st-brand__icon { transform: rotate(-10deg) scale(1.04); }
+.st-header .st-brand:active .st-brand__icon { transform: scale(.94); }
 
 /* Desktop : grille 3 colonnes (logo | menu | actions) avec colonnes latérales égales,
    pour que le menu reste centré quelle que soit la longueur des libellés à droite
@@ -70,8 +77,9 @@
     border: 0; border-radius: 10px;
     background: transparent; color: var(--bs-body-color);
     font-size: .875rem; font-weight: 600; letter-spacing: .02em;
-    transition: background-color .15s ease, color .15s ease;
+    transition: background-color .16s ease-out, color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
 }
+.st-lang__toggle:not(:disabled):active { transform: scale(.96); }
 .st-lang__toggle:hover,
 .st-lang__toggle.show {
     background: var(--st-soft);
@@ -114,7 +122,9 @@
     width: var(--st-control-h); height: var(--st-control-h); padding: 0;
     border: 0; border-radius: 50%;
     color: var(--st-subtle); background: transparent;
+    transition: background-color .16s ease-out, color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
 }
+.st-icon-btn:not(:disabled):active { transform: scale(.96); }
 .st-icon-btn:hover { color: var(--bs-link-color); background: var(--st-soft); }
 .st-icon-btn.navbar-toggler { color: var(--bs-body-color); border: 0; }
 .st-icon-btn .navbar-toggler-icon { width: 22px; height: 22px; }
@@ -128,6 +138,14 @@
 .st-icon-moon { display: none; }
 [data-bs-theme="dark"] .st-icon-sun { display: none; }
 [data-bs-theme="dark"] .st-icon-moon { display: block; }
+@keyframes st-theme-icon-in {
+    from { opacity: 0; transform: rotate(-45deg) scale(.82); }
+    to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+.st-theme-fading .st-icon-sun,
+.st-theme-fading .st-icon-moon {
+    animation: st-theme-icon-in .24s cubic-bezier(.2, 0, 0, 1);
+}
 
 /* Menu utilisateur */
 .st-user-toggle {
@@ -135,7 +153,9 @@
     display: inline-flex; align-items: center; gap: 10px;
     padding: 2px 6px 2px 2px; border: 0; border-radius: 999px;
     color: var(--bs-body-color);
+    transition: background-color .16s ease-out, border-color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
 }
+.st-user-toggle:not(:disabled):active { transform: scale(.96); }
 .st-user-toggle::after { color: var(--st-subtle); }
 .st-user-name {
     max-width: 10rem;
@@ -161,8 +181,39 @@
     max-width: 260px;
     box-shadow: var(--st-card-shadow);
 }
-.st-dropdown .dropdown-item { border-radius: 8px; padding-block: .55rem; }
+.st-dropdown .dropdown-item {
+    border-radius: 8px; padding-block: .55rem;
+    transition: background-color .14s ease-out, color .14s ease-out, transform .12s cubic-bezier(.2, 0, 0, 1);
+}
+.st-dropdown .dropdown-item:active { transform: scale(.98); }
 .st-dropdown .st-dropdown__danger { color: var(--bs-danger-text-emphasis); }
+/* Menus déroulants React : ouverture (200 ms) et fermeture (140 ms) fluides, réversibles en cours de route */
+.st-dropdown--animated {
+    display: block;
+    transform-origin: top right;
+    opacity: 0;
+    transform: translateY(-6px) scale(.97);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .14s ease-out, transform .14s ease-out, visibility 0s linear .14s;
+}
+.st-dropdown--animated.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .2s cubic-bezier(.2, 0, 0, 1), transform .2s cubic-bezier(.2, 0, 0, 1), visibility 0s linear 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+    .st-dropdown--animated { transform: none; }
+    .st-header .nav-link:active,
+    .st-header .st-brand:hover .st-brand__icon,
+    .st-header .st-brand:active .st-brand__icon,
+    .st-lang__toggle:not(:disabled):active,
+    .st-icon-btn:not(:disabled):active,
+    .st-user-toggle:not(:disabled):active,
+    .st-dropdown .dropdown-item:active { transform: none; }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1199.98px) {           /* < xl : menu burger */

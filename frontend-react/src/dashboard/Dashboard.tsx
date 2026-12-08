@@ -11,6 +11,8 @@ import { useChartAnimation } from '../glass/useChartAnimation'
 import { localDate } from '../i18n/format'
 import dashboardCss from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/dashboard.css?inline'
 import { appRoutes, followLink } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
+import { deleteScreenCache, readScreenCache, writeScreenCache } from '../shell/screenCache'
 import { usePageStyles } from '../usePageStyles'
 import { buildCharts, setHabitSeriesVisible } from './charts'
 import Experiments from './Experiments'
@@ -38,7 +40,11 @@ export default function Dashboard() {
   const i18n = useI18n()
   const { t } = i18n
   const [period, setPeriod] = useState(periodFromUrl)
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const cacheKey = `dashboard:${period}`
+  const [state, setState] = useState<State>(() => {
+    const cached = readScreenCache<DashboardData>(cacheKey)
+    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
+  })
   const [reload, setReload] = useState(0)
   const [liveMessage, setLiveMessage] = useState('')
 
@@ -48,14 +54,18 @@ export default function Dashboard() {
   useEffect(() => {
     let isCurrent = true
     getDashboard(period)
-      .then((data) => { if (isCurrent) setState({ status: 'ready', data }) })
+      .then((data) => {
+        writeScreenCache(cacheKey, data)
+        if (isCurrent) setState({ status: 'ready', data })
+      })
       .catch((error: unknown) => {
+        deleteScreenCache(cacheKey)
         if (!isCurrent) return
         console.warn('Tableau de bord indisponible', error instanceof ApiError ? error.status : error)
         setState((current) => (current.status === 'ready' ? current : { status: 'error' }))
       })
     return () => { isCurrent = false }
-  }, [period, reload])
+  }, [period, reload, cacheKey])
 
   // Retour arrière du navigateur entre les périodes
   useEffect(() => {
@@ -93,9 +103,7 @@ export default function Dashboard() {
     <div className="container-xxl st-dash">
       <Header data={state.status === 'ready' ? state.data : null} period={period} onPeriod={choosePeriod} />
 
-      {state.status === 'loading' && (
-        <p className="st-dash__state" role="status">{t('Loading your dashboard…')}</p>
-      )}
+      <DelayedLoading active={state.status === 'loading'} text="Loading your dashboard…" className="st-dash__state" />
       {state.status === 'error' && (
         <div className="st-card st-dash__state" role="alert">
           <p>{t('Your dashboard could not be loaded. Check your connection, then try again.')}</p>

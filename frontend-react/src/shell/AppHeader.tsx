@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/context'
 import { languages, type Language } from '../i18n/messages'
-import { appRoutes, followLink, type Screen } from '../router'
+import { appRoutes, followLink, isAdminScreen, type Screen } from '../router'
 import { currentTheme, setTheme, type Theme } from '../theme'
 import { adminNavItems, navItems, publicNavItems } from './navigation'
 import UserMenu from './UserMenu'
@@ -56,8 +56,9 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
       nav.style.setProperty('--st-pill-x', `${link.left - box.left - nav.clientLeft + nav.scrollLeft}px`)
       nav.style.setProperty('--st-pill-w', `${link.width}px`)
       // Première position sans glissement ; ensuite seulement, la pastille glisse
-      if (!nav.hasAttribute('data-st-pill')) {
+      if (nav.getAttribute('data-st-pill') !== 'ready') {
         nav.setAttribute('data-st-pill', '')
+        cancelAnimationFrame(frame)
         frame = requestAnimationFrame(() => nav.setAttribute('data-st-pill', 'ready'))
       }
       // Pilule qui défile (téléphone, tablette) : le lien actif reste visible
@@ -105,8 +106,13 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
     'st-header sticky-top',
     glass ? 'st-header--glass' : 'st-header--solid',
     compact ? 'st-header--compact' : '',
+    adminSpace ? 'st-header--admin' : '',
     scrolled ? 'is-scrolled' : '',
   ].filter(Boolean).join(' ')
+  // Depuis l'accueil public ou une 404, la connexion / inscription mène au tableau de bord (/app/) plutôt que de renvoyer à la vitrine
+  const authReturn = encodeURIComponent(
+    screen === 'home' || screen === 'notFound' ? appRoutes.dashboard : window.location.pathname + window.location.search,
+  )
 
   return (
     <header ref={headerRef} className={`st-header sticky-top ${screen === 'home' ? 'st-header--home' : 'st-header--glass'}`}>
@@ -162,7 +168,7 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
           <div className="navbar-collapse st-app-header__links">
             <ul className="navbar-nav mx-auto st-app-header__nav" ref={navRef}>
               {links.map((item) => {
-                const active = !!item.screens?.includes(screen)
+                const active = (item.key === 'admin' && isAdminScreen(screen)) || !!item.screens?.includes(screen)
                 return (
                   <li className="nav-item" key={item.key}>
                     <a className={`nav-link${active ? ' active' : ''}`} href={item.href}
@@ -173,6 +179,12 @@ export default function AppHeader({ screen, publicMode = false, adminSpace = fal
                   </li>
                 )
               })}
+              {/* < md : « Inscription » quitte la barre (place à « Connexion ») et reste accessible ici */}
+              {publicMode && (
+                <li className="nav-item d-md-none">
+                  <a className="nav-link" href={'/Identity/Account/Register?returnUrl=' + authReturn}>{t('Sign up')}</a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
@@ -241,8 +253,8 @@ function Preferences({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: ()
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
-        <ul id={menuId} className={`dropdown-menu dropdown-menu-end st-dropdown st-lang__menu${open ? ' show' : ''}`}
-            data-bs-popper="static">
+        <ul id={menuId} className={`dropdown-menu dropdown-menu-end st-dropdown st-dropdown--animated st-lang__menu${open ? ' show' : ''}`}
+            data-bs-popper="static" aria-hidden={!open}>
           {languages.map((l) => {
             const active = l === lang
             return (

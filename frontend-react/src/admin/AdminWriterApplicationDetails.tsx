@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/context'
 import { messages, type MessageKey } from '../i18n/messages'
 import { adminWriterApplicationIdOf, adminWriterApplicationsReturn, appRoutes, followLink, navigate, useLocation } from '../router'
 import { usePageStyles } from '../usePageStyles'
+import { DelayedLoading } from './adminLoading'
 import css from '../../../backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/writer-applications.css?inline'
 
 export default function AdminWriterApplicationDetails({ accept = false }: { accept?: boolean }) {
@@ -80,7 +81,7 @@ export default function AdminWriterApplicationDetails({ accept = false }: { acce
       {error && <p>{localized(error)}</p>}<ul>{Object.entries(fields).flatMap(([field, values]) => values.map(value => <li key={field + value}>{field === 'reason' ? <a href="#writer-reason">{localized(value)}</a> : localized(value)}</li>))}</ul>
       {error && <button className="btn btn-st-ghost" disabled={busy} onClick={() => setReload(n => n + 1)}>{t('Try again')}</button>}
     </div>}
-    {!data && !error && <p role="status">{t('Loading…')}</p>}
+    <DelayedLoading active={!data && !error} className="" />
     {application && (accept ? <section className="st-writer__panel" aria-labelledby="accept-applicant">
       <h2 className="st-writer__heading" id="accept-applicant">{application.email}</h2><p>{t('This account will receive the writer role and will have to sign in again. The private CV will be deleted. This decision cannot be changed here.')}</p>
       <form className="st-writer__actions" onSubmit={e => { void decide(e) }}><button className="btn btn-st" disabled={busy}>{t('Confirm acceptance')}</button><a className="btn btn-st-ghost" href={detailUrl} onClick={e => followLink(e, detailUrl)}>{t('Cancel')}</a></form>

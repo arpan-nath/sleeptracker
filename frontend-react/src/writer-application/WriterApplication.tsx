@@ -3,6 +3,7 @@ import { ApiError } from '../api/apiFetch'
 import { getWriterApplication, submitWriterApplication, type WriterApplicationPage } from '../api/writerApplications'
 import { useI18n } from '../i18n/context'
 import { useLocation } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
 import { useWriterApplicationStyles } from './common'
 
 function formatUtc(value: string, lang: string, ceilToMinute = false): string {
@@ -102,7 +103,7 @@ export default function WriterApplication() {
             <p className="st-admin__intro">{t('Tell us why you would like to contribute and send your PDF CV for review.')}</p>
           </header>
 
-          {loading && <p className="st-writer__help" role="status">{t('Loading your application…')}</p>}
+          <DelayedLoading active={loading} text="Loading your application…" className="st-writer__help" />
           {loadError && <div className="st-writer__notice" role="alert"><p>{t('Your application could not be loaded. Check your connection, then try again.')}</p><button className="btn btn-st-ghost" type="button" onClick={() => { void load() }}>{t('Try again')}</button></div>}
           {uploadTooLarge && <p className="st-status st-status--error" role="alert">{t('The CV exceeds the allowed size.')}</p>}
 

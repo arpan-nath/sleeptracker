@@ -54,6 +54,12 @@
 .btn-st,
 .btn-st-ghost {
     --bs-btn-focus-box-shadow: none;
+    transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out,
+                box-shadow .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
+}
+.btn-st:not(:disabled):not(.disabled):active,
+.btn-st-ghost:not(:disabled):not(.disabled):active {
+    transform: scale(.96);
 }
 .btn-st:focus-visible,
 .btn-st-ghost:focus-visible {
@@ -129,6 +135,11 @@
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
+        animation: none !important;
+    }
+    .btn-st:not(:disabled):not(.disabled):active,
+    .btn-st-ghost:not(:disabled):not(.disabled):active {
+        transform: none;
     }
 }
 

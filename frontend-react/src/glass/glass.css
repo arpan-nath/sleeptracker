@@ -88,11 +88,13 @@ body:has(.st-glass)::before {
 /* Surfaces douces dans les cartes : même verre, plus léger.
    Tableau de bord : lignes de nuits (limitées à .st-nights : la section d'accueil porte aussi .st-night), pavés d'expérience, pastilles. Suivi et habitudes : durée calculée, saisie
    express, entrée en cours de modification, icône d'état vide. */
-.st-glass :is(.st-nights .st-night a, .st-exp__cell, .st-exp__item, .st-exp__status:not(:empty), .st-chip,
+.st-glass :is(.st-nights .st-night a, .st-exp__cell, .st-exp__item, .st-exp__status:not(:empty), .st-chip:not(.st-audit__importance),
               .st-duration, .st-express:not(.st-express--empty, .st-express--prefilled), .st-entry.is-editing, .st-empty__icon) {
     background: var(--st-glass-soft);
 }
+.st-glass .st-nights .st-night a { transition: background-color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1); }
 .st-glass .st-nights .st-night a:hover { background: color-mix(in srgb, var(--st-brand) 12%, var(--st-glass-soft)); }
+.st-glass .st-nights .st-night a:active { transform: scale(.985); }
 .st-glass .st-exp__cell--diff { background: color-mix(in srgb, var(--st-data) 8%, var(--st-glass-soft)); }
 .st-glass .st-chip--done { background: color-mix(in srgb, var(--st-data) 18%, var(--st-glass-soft)); }
 /* Les tableaux de données gardent le verre de leur carte */
@@ -120,8 +122,12 @@ body:has(.st-glass)::before {
     -webkit-backdrop-filter: var(--st-glass-blur);
     backdrop-filter: var(--st-glass-blur);
 }
-.st-glass .st-period__link { border-radius: 999px; color: var(--bs-body-color); }
+.st-glass .st-period__link {
+    border-radius: 999px; color: var(--bs-body-color);
+    transition: background-color .16s ease-out, color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
+}
 .st-glass .st-period__link:hover { background: var(--st-glass-soft); }
+.st-glass .st-period__link:active { transform: scale(.96); }
 .st-glass .st-period__link[aria-current="page"] {
     background: var(--bs-body-color); color: var(--bs-body-bg);
     box-shadow: none;
@@ -232,7 +238,10 @@ body:has(.st-glass)::before {
 /* Pastille qui glisse d'un écran à l'autre (App.tsx mesure le lien actif : --st-pill-x, --st-pill-w).
    Sans mesure (data-st-pill absent), le lien actif garde son propre fond ci-dessus. */
 .st-header--glass .st-app-header__nav { position: relative; }
-.st-header--glass .st-app-header__nav .nav-link { position: relative; transition: color .25s ease-out; }
+.st-header--glass .st-app-header__nav .nav-link {
+    position: relative;
+    transition: background-color .16s ease-out, color .22s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
+}
 .st-header--glass .st-app-header__nav[data-st-pill]::before {
     content: ""; position: absolute; top: 4px; bottom: 4px; left: 0;
     width: var(--st-pill-w); transform: translateX(var(--st-pill-x));
@@ -242,6 +251,19 @@ body:has(.st-glass)::before {
     transition: transform .35s cubic-bezier(.22, 1, .36, 1), width .35s cubic-bezier(.22, 1, .36, 1);
 }
 .st-header--glass .st-app-header__nav[data-st-pill] .nav-link.active { background: transparent; }
+
+/* Espace admin : la pilule unique reprend l'accent de la barre latérale (évite l'inversion blanc vif en sombre) */
+.st-header--glass.st-header--admin .st-app-header__nav .nav-link.active {
+    background: var(--st-brand-strong);
+    color: var(--st-on-brand);
+}
+.st-header--glass.st-header--admin .st-app-header__nav[data-st-pill]::before {
+    background: var(--st-brand-strong);
+}
+.st-header--glass.st-header--admin .st-app-header__nav[data-st-pill] .nav-link.active {
+    background: transparent;
+    color: var(--st-on-brand);
+}
 
 .st-header--glass .st-icon-btn { color: var(--bs-body-color); }
 .st-header--glass .st-icon-btn:hover { background-color: var(--st-glass-soft); color: var(--bs-link-color); }
@@ -330,8 +352,32 @@ body:has(.st-glass)::before {
         -webkit-backdrop-filter: var(--st-glass-blur);
         backdrop-filter: var(--st-glass-blur);
     }
-    .st-header__mobile-auth[hidden] { display: none !important; }
-    .st-header__mobile-auth .btn { width: 100%; justify-content: center; }
+    .st-header--compact .navbar > .st-app-header { display: flex; flex-wrap: wrap; row-gap: 8px; }
+    .st-header--compact .st-app-header .st-header__actions { order: 2 !important; }
+    .st-header--compact .st-app-header__links {
+        order: 3; flex-basis: 100% !important; min-width: 0; justify-content: center;
+        margin: 0; padding: 0; border: 0;
+    }
+    .st-header--compact .st-app-header__nav {
+        max-width: 100%; margin-inline: auto !important;
+        overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    }
+    .st-header--compact .st-app-header__nav::-webkit-scrollbar { display: none; }
+    .st-header--compact .st-app-header__nav .nav-item { flex: 0 0 auto; }
+    .st-header--solid .st-app-header__nav {
+        width: 100%; justify-content: center; gap: 4px;
+        padding-top: 6px; border-top: 1px solid var(--bs-border-color);
+    }
+    /* Sur mobile/tablette, l'espace admin a déjà sa propre barre d'onglets : évite la rangée « Admin » redondante
+       (!important : .navbar-expand .navbar-collapse de Bootstrap impose display: flex !important) */
+    .st-header--admin .st-app-header__links { display: none !important; }
+}
+/* Téléphone : pilule sur toute la largeur, liens répartis */
+@media (max-width: 575.98px) {
+    :is(.st-header--glass, .st-header--solid) .st-app-header__nav { width: 100%; }
+    :is(.st-header--glass, .st-header--solid) .st-app-header__nav .nav-item { flex: 1 0 auto; }
+    :is(.st-header--glass, .st-header--solid) .st-app-header__nav .nav-link { justify-content: center; padding-inline: 12px !important; }
+    .st-header--solid .navbar { min-height: auto; padding-block: 8px; }
 }
 /* Petit téléphone, visiteur : le bouton « Connexion » ne laisse pas la place au nom à côté de la langue et du thème.
    Le logo se réduit à son icône ; le nom reste lu par les lecteurs d'écran (même technique que .visually-hidden). */
@@ -361,8 +407,19 @@ body:has(.st-glass)::before {
         --st-glass-line: var(--bs-border-color);
     }
 }
+@keyframes st-loading-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.st-loading { animation: st-loading-fade .18s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
     .st-sky__layer,
+    .st-glass .st-nights .st-night a,
+    .st-glass .st-period__link,
     .st-header--glass .st-app-header__nav .nav-link,
     .st-header--glass .st-app-header__nav[data-st-pill="ready"]::before { transition: none; }
+    .st-loading { animation: none; }
+    .st-glass .st-nights .st-night a:active,
+    .st-glass .st-period__link:active { transform: none; }
 }

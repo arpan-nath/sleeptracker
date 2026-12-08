@@ -52,6 +52,7 @@ export default function AdminAiReport() {
   const [result, setResult] = useState<SummaryResult | null>(null)
   const [status, setStatus] = useState<MessageKey | null>(null)
   const [busy, setBusy] = useState(false)
+  const [generating, setGenerating] = useState(false)
   const [failed, setFailed] = useState(false)
   const [reader, setReader] = useState<Reader | null>(null)
   const request = useRef(0)
@@ -86,7 +87,7 @@ export default function AdminAiReport() {
 
   const generate = async () => {
     const id = ++request.current
-    setBusy(true); setResult(null); setReader(null); setStatus('Preparing your administrative report…')
+    setBusy(true); setGenerating(true); setResult(null); setReader(null); setStatus('Preparing your administrative report…')
     try {
       const generated = await generateSummary(selection, lang)
       if (request.current !== id) return
@@ -99,7 +100,7 @@ export default function AdminAiReport() {
         : code === 422 ? 'The selected period is invalid. Update the filters.' : code === 504 ? 'The AI took too long to respond. Try again.'
         : 'The AI is unavailable or its response could not be validated. Try again later.')
     } finally {
-      if (request.current === id) setBusy(false)
+      if (request.current === id) { setBusy(false); setGenerating(false) }
     }
   }
 
@@ -208,11 +209,11 @@ export default function AdminAiReport() {
   }
 
   return (
-    <section className="st-admin__card st-admin-report mt-3 p-3" aria-labelledby="admin-ai-title" aria-busy={busy}>
+    <section className="st-admin__card st-admin-report p-3" aria-labelledby="admin-ai-title" aria-busy={busy}>
       <h2 className="st-admin__h2" id="admin-ai-title">{t('Administrative AI report')}</h2>
-      <p className="st-admin__count">{t('A detailed review of your authorized sections and the selected period.')}</p>
-      <p className="st-admin__count">{dates}</p>
-      <button className="btn btn-st w-100" type="button" disabled={busy} onClick={() => { void generate() }}>
+      <p className="st-admin__count st-admin-report__desc">{t('A detailed review of your authorized sections and the selected period.')}</p>
+      <p className="st-admin__count st-admin-report__dates">{dates}</p>
+      <button className="btn btn-st w-100" type="button" disabled={generating} onClick={() => { void generate() }}>
         {t(result ? 'Refresh my report' : failed ? 'Try again' : 'Generate my report')}
       </button>
       {result && <>

@@ -22,6 +22,7 @@ import { useI18n } from '../i18n/context'
 import { localDate, localTime } from '../i18n/format'
 import type { MessageKey } from '../i18n/messages'
 import { appRoutes, followLink, navigate, navigationEvent } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
 import saveFeedbackCss from '../forms/save-feedback.css?inline'
 import { usePageStyles } from '../usePageStyles'
 
@@ -715,7 +716,7 @@ export default function Tracking() {
 
             <Pagination page={history.page} pageCount={history.pageCount} setPage={history.setPage} />
 
-            {entries.status === 'loading' && <p className="st-track__state" role="status">{t('Loading your nights…')}</p>}
+            <DelayedLoading active={entries.status === 'loading'} text="Loading your nights…" className="st-track__state" />
             {entries.status === 'error' && (
               <div className="st-track__state st-track__state--error" role="alert">
                 <p>{t('Your nights could not be loaded. Check your connection, then try again.')}</p>

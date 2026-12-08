@@ -6,6 +6,8 @@ import { ApiError } from '../api/apiFetch'
 import { getArticles, type ArticleList as ArticleListData } from '../api/articles'
 import { useI18n } from '../i18n/context'
 import { appRoutes, followLink, navigate, useLocation } from '../router'
+import { DelayedLoading } from '../shell/DelayedLoading'
+import { deleteScreenCache, readScreenCache, writeScreenCache } from '../shell/screenCache'
 import ArticleCardMeta from './ArticleCardMeta'
 import { useArticleStyles } from './common'
 
@@ -25,21 +27,29 @@ export default function ArticleList() {
   const { search } = useLocation()
   const type = filterOf(search, 'type')
   const tag = filterOf(search, 'tag')
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const cacheKey = `articles:${type ?? ''}:${tag ?? ''}`
+  const [state, setState] = useState<State>(() => {
+    const cached = readScreenCache<ArticleListData>(cacheKey)
+    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
+  })
   const [reload, setReload] = useState(0)
 
   // Les résultats affichés restent pendant le rechargement d'un autre filtre ; une réponse remplacée est ignorée
   useEffect(() => {
     let isCurrent = true
     getArticles(type, tag)
-      .then((data) => { if (isCurrent) setState({ status: 'ready', data }) })
+      .then((data) => {
+        writeScreenCache(cacheKey, data)
+        if (isCurrent) setState({ status: 'ready', data })
+      })
       .catch((error: unknown) => {
+        deleteScreenCache(cacheKey)
         if (!isCurrent) return
         console.warn('Articles indisponibles', error instanceof ApiError ? error.status : error)
         setState((current) => (current.status === 'ready' ? current : { status: 'error' }))
       })
     return () => { isCurrent = false }
-  }, [type, tag, reload])
+  }, [type, tag, reload, cacheKey])
 
   const filter = (next: { type?: number | null; tag?: number | null }) =>
     navigate(appRoutes.filteredArticles({ type, tag, ...next }))
@@ -51,7 +61,7 @@ export default function ArticleList() {
         <p className="st-articles__sub">{t('Practical guidance to understand sleep and improve your nights.')}</p>
       </header>
 
-      {state.status === 'loading' && <p className="st-app-state" role="status">{t('Loading articles…')}</p>}
+      <DelayedLoading active={state.status === 'loading'} text="Loading articles…" />
       {state.status === 'error' && (
         <div className="st-app-state st-app-state--error" role="alert">
           <p>{t('The articles could not be loaded. Check your connection, then try again.')}</p>

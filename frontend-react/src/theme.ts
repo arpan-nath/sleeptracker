@@ -1,18 +1,27 @@
 // src/theme.ts — thème clair / sombre : data-bs-theme sur <html>, gardé dans localStorage « st-theme »
 // (même mécanisme que l'app Razor ; le script d'index.html l'applique avant l'affichage).
 import { useEffect, useState } from 'react'
+import { prefersReducedMotion } from './forms/formUtils'
 
 export type Theme = 'light' | 'dark'
 
 const STORAGE_KEY = 'st-theme'
 const THEME_EVENT = 'st-theme-change'
+let fadeTimer = 0
 
 export function currentTheme(): Theme {
   return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
 }
 
 export function setTheme(theme: Theme): void {
-  document.documentElement.setAttribute('data-bs-theme', theme)
+  const root = document.documentElement
+  const changed = currentTheme() !== theme
+  if (changed && !prefersReducedMotion()) {
+    root.classList.add('st-theme-fading')
+    window.clearTimeout(fadeTimer)
+    fadeTimer = window.setTimeout(() => root.classList.remove('st-theme-fading'), 320)
+  }
+  root.setAttribute('data-bs-theme', theme)
   try {
     localStorage.setItem(STORAGE_KEY, theme)
   } catch {

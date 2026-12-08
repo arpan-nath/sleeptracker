@@ -7,6 +7,7 @@ import { counterId } from '../forms/formUtils'
 import { useI18n } from '../i18n/context'
 import { adminArticleIdOf, adminArticleReturn, appRoutes, followLink, navigate, useLocation } from '../router'
 import { statusLabel, useWriterStyles } from '../writer/common'
+import { DelayedLoading } from './adminLoading'
 
 export default function AdminArticleDecision({ remove = false }: { remove?: boolean }) {
   useWriterStyles()
@@ -42,7 +43,7 @@ export default function AdminArticleDecision({ remove = false }: { remove?: bool
   const a = data?.article
   return <div className="st-article-admin"><header className="st-admin__head"><h1 className="st-admin__title">{remove ? t('Delete article') : a?.title ?? t('Review article')}</h1>{!remove && <p className="st-admin__intro">{t('Review the submitted article before publishing or giving a rejection reason.')}</p>}</header>
     {error && <p className="st-article-admin__notice" role="alert">{error}</p>}
-    {!a && !error && <p role="status">{t('Loading…')}</p>}
+    <DelayedLoading active={!a && !error} className="" />
     {a && (remove ? <section className="st-article-admin__panel" aria-labelledby="article-title"><h2 id="article-title" className="st-article-admin__heading">{a.title}</h2><p className="st-article-admin__slug">{a.slug}</p><p>{t('This permanently deletes the article, its comments and likes. Shared tags are kept. This cannot be undone.')}</p>
       <button className="btn btn-st" disabled={busy} onClick={() => { void act(false) }}>{t('Confirm deletion')}</button></section> : <>
       <div className="st-article-admin__panel"><p><strong>{t(statusLabel(a.status))}</strong></p>

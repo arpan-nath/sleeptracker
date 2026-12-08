@@ -91,7 +91,7 @@ export default function UserMenu({ adminSpace = false }: { adminSpace?: boolean 
         {name && <span className="st-user-name d-none d-sm-inline-block fw-semibold">{name}</span>}
       </button>
       {/* data-bs-popper : positionnement statique de Bootstrap (aligné à droite, sous le bouton) sans Popper */}
-      <ul id={menuId} className={`dropdown-menu dropdown-menu-end st-dropdown${open ? ' show' : ''}`} data-bs-popper="static">
+      <ul id={menuId} className={`dropdown-menu dropdown-menu-end st-dropdown st-dropdown--animated${open ? ' show' : ''}`} data-bs-popper="static" aria-hidden={!open}>
         {/* Rappel du nom : il est masqué dans la barre quand la place manque */}
         {name && <li><span className="dropdown-header text-truncate">{name}</span></li>}
         {userLinks ? (

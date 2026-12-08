@@ -10,10 +10,18 @@ import { shortDateTime } from './format'
 const chip = (category: string) =>
   category === 'UserManagement' ? 'st-chip--ok' : category === 'AdminManagement' ? 'st-chip--pending' : 'st-chip--outline'
 
-// Point de coupure après l'arobase : un courriel se casse à cet endroit plutôt que lettre par lettre
+// Point de coupure après l'arobase et avant les points du domaine : évite les coupures au milieu d'un mot
 const breakable = (email: string) => {
   const at = email.indexOf('@')
-  return at < 0 ? email : <>{email.slice(0, at + 1)}<wbr />{email.slice(at + 1)}</>
+  if (at < 0) return email
+  const domainParts = email.slice(at + 1).split('.')
+  return (
+    <>
+      {email.slice(0, at + 1)}
+      <wbr />
+      {domainParts.map((part, i) => i === 0 ? part : <span key={i}><wbr />.{part}</span>)}
+    </>
+  )
 }
 
 // forAccount : historique d'un compte (fiche AdminUsers/Details) — sans la colonne « Compte concerné », qui serait ce compte

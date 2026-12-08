@@ -3,8 +3,21 @@
    dans une carte, pastilles de statut. Composants partagés par toutes les listes admin. */
 .st-admin { padding-block: clamp(1rem, 3vw, 2rem) 3rem; }
 
+/* Disposition : sur mobile, onglets → contenu principal (<h1> tout de suite visible) → rapport IA en dessous ;
+   sur ordinateur (≥ 992 px), colonne latérale collante (1/4) + contenu principal (3/4). */
+.st-admin__layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+.st-admin__aside { display: contents; }
+.st-admin__content { order: 2; min-width: 0; }
+.st-admin__ai { order: 3; }
+
 /* ---------- Navigation (barre latérale carte, unifiée avec « Mon compte ») ---------- */
 .st-admin__nav {
+    order: 1;
+    position: relative;
     display: flex;
     gap: .375rem;
     padding: .5rem;
@@ -16,6 +29,8 @@
     box-shadow: var(--st-card-shadow);
 }
 .st-admin__link {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: .65rem;
@@ -27,8 +42,9 @@
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color .15s ease, color .15s ease;
+    transition: background-color .16s ease-out, color .18s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
 }
+.st-admin__link:active { transform: scale(.97); }
 .st-admin__link svg { flex: 0 0 20px; }
 .st-admin__link:hover { background: var(--st-soft); color: var(--bs-body-color); }
 .st-admin__link[aria-current] {
@@ -40,9 +56,50 @@
     background: var(--st-brand-strong-hover);
     color: var(--st-on-brand);
 }
+/* Pastille active glissante dans React (AdminLayout.tsx mesure --st-nav-x/y/w/h) ; sans mesure, le fond ci-dessus reste actif */
+.st-admin__nav[data-st-nav-pill]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--st-nav-w);
+    height: var(--st-nav-h);
+    transform: translate3d(var(--st-nav-x), var(--st-nav-y), 0);
+    border-radius: var(--st-radius-control);
+    background: var(--st-brand-strong);
+    pointer-events: none;
+    z-index: 0;
+}
+.st-admin__nav[data-st-nav-pill="ready"]::before {
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1),
+                width .28s cubic-bezier(.22, 1, .36, 1),
+                height .28s cubic-bezier(.22, 1, .36, 1);
+}
+.st-admin__nav[data-st-nav-pill] .st-admin__link[aria-current] {
+    background: transparent;
+}
+.st-admin__nav[data-st-nav-pill] .st-admin__link[aria-current]:hover {
+    background: color-mix(in srgb, var(--st-on-brand) 10%, transparent);
+}
 .st-admin__link:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 @media (min-width: 992px) {
-    .st-admin__aside { position: sticky; top: 5.5rem; align-self: flex-start; }
+    .st-admin__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+        gap: 1.5rem;
+        align-items: start;
+    }
+    .st-admin__aside {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        position: sticky;
+        top: 5.5rem;
+        align-self: flex-start;
+        max-height: calc(100dvh - 6.5rem);
+        overflow-y: auto;
+    }
+    .st-admin__nav, .st-admin__content, .st-admin__ai { order: 0; }
     .st-admin__nav { flex-direction: column; gap: .25rem; padding: .625rem; overflow: visible; }
     .st-admin__link { width: 100%; white-space: normal; }
 }
@@ -52,8 +109,14 @@
 .st-admin__head { margin-bottom: 1.5rem; }
 .st-admin__title { margin: 0; font-family: var(--st-font-brand); font-size: clamp(1.5rem, 1.25rem + .8vw, 1.85rem); font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
 .st-admin__intro { color: var(--st-muted); margin: .5rem 0 0; max-width: 56rem; overflow-wrap: anywhere; }
-.st-admin__back { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; min-height: var(--st-touch); margin-bottom: .25rem; color: var(--st-muted); text-decoration: none; overflow-wrap: anywhere; }
+.st-admin__back {
+    display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; min-height: var(--st-touch);
+    margin-bottom: .25rem; color: var(--st-muted); text-decoration: none; overflow-wrap: anywhere;
+    transition: color .15s ease-out;
+}
+.st-admin__back svg { transition: transform .16s cubic-bezier(.2, 0, 0, 1); }
 .st-admin__back:hover { color: var(--bs-body-color); text-decoration: underline; text-underline-offset: .2em; }
+.st-admin__back:hover svg { transform: translateX(-2px); }
 .st-admin__back:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 
 /* ---------- Vue d'ensemble, files d'attente et activité ---------- */
@@ -106,13 +169,16 @@
     box-shadow: var(--st-card-shadow);
     color: var(--bs-body-color);
     text-decoration: none;
-    transition: border-color .15s ease, background-color .15s ease;
+    transition: border-color .18s ease-out, background-color .18s ease-out, box-shadow .18s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
 }
 .st-admin__quick:hover {
     background: var(--st-soft);
     border-color: var(--bs-link-color);
     color: var(--bs-body-color);
 }
+.st-admin__quick:active { transform: scale(.985); }
+.st-admin__quick-arrow { transition: transform .18s cubic-bezier(.2, 0, 0, 1); }
+.st-admin__quick:hover .st-admin__quick-arrow { transform: translateX(3px); }
 .st-admin__quick:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 .st-admin__quick-head {
     display: flex;
@@ -174,12 +240,23 @@
 .st-admin__search .form-control { flex: 1 1 10rem; min-width: 0; }
 .st-admin__count, .st-admin__hint { color: var(--st-muted); font-size: .875rem; margin: 0; font-variant-numeric: tabular-nums; }
 
-.st-admin__table { width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.st-admin__table { width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; transition: opacity .16s ease-out; animation: st-admin-reveal .18s ease-out; }
+.st-admin__pager { transition: opacity .16s ease-out; }
+.st-admin__metrics { transition: opacity .16s ease-out; }
+.st-admin__card[aria-busy="true"] .st-admin__table,
+.st-admin__card[aria-busy="true"] .st-admin__pager,
+.st-admin__metrics[aria-busy="true"] { opacity: .62; }
+.st-admin__loading { animation: st-admin-reveal .18s ease-out; }
+@keyframes st-admin-reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
 .st-admin__table th {
     padding: .6rem 1.25rem; text-align: start; background: var(--st-soft);
     color: var(--st-muted); font-size: .8rem; font-weight: 600;
 }
 .st-admin__table td { padding: .35rem 1.25rem; border-top: 1px solid var(--st-control-border); vertical-align: middle; }
+.st-admin__table tbody tr { transition: background-color .14s ease-out; }
 .st-admin__table tbody tr:first-child td { border-top: 0; }
 .st-admin__table tbody tr:hover { background: var(--st-soft); }
 .st-admin__table .st-admin__num { text-align: end; }
@@ -243,6 +320,29 @@
 .st-admin__card .btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: var(--st-touch); }
 .st-admin__card a.btn-st-ghost { color: var(--bs-body-color); }
 .st-admin__card a.btn-st { color: var(--bs-btn-color); }
+.st-admin__card .btn-st:disabled {
+    opacity: .68;
+    background-color: var(--st-brand-strong);
+    border-color: var(--st-brand-strong);
+    color: var(--st-on-brand);
+}
+/* Action sensible (ex. Suspendre le compte) : teinte d'avertissement/danger discrète, 100 % tokens Bootstrap */
+.btn-st-danger-ghost {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+    --bs-btn-bg: var(--bs-danger-bg-subtle);
+    --bs-btn-border-color: var(--bs-danger-border-subtle);
+    --bs-btn-hover-color: var(--bs-danger-text-emphasis);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--bs-danger-bg-subtle) 70%, var(--bs-danger-border-subtle));
+    --bs-btn-hover-border-color: var(--bs-danger-text-emphasis);
+    --bs-btn-active-color: var(--bs-danger-text-emphasis);
+    --bs-btn-active-bg: color-mix(in srgb, var(--bs-danger-bg-subtle) 55%, var(--bs-danger-border-subtle));
+    --bs-btn-active-border-color: var(--bs-danger-text-emphasis);
+    --bs-btn-focus-box-shadow: none;
+    font-weight: 600;
+    transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out, transform .15s cubic-bezier(.2, 0, 0, 1);
+}
+.btn-st-danger-ghost:not(:disabled):not(.disabled):active { transform: scale(.96); }
+.btn-st-danger-ghost:focus-visible { outline: 2px solid var(--bs-danger-text-emphasis); outline-offset: 2px; }
 .st-admin__card :is(a, button):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 .st-admin__confirm { max-width: 42rem; padding: 1.5rem; }
 .st-admin__consequences { margin: 1rem 0 1.25rem; padding-inline-start: 1.2rem; }
@@ -259,20 +359,35 @@
     .st-admin__table time { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
+    .st-admin__nav[data-st-nav-pill="ready"]::before,
     .st-admin__link,
-    .st-admin__quick { transition: none; }
+    .st-admin__back,
+    .st-admin__back svg,
+    .st-admin__quick,
+    .st-admin__quick-arrow,
+    .st-admin__table,
+    .st-admin__pager,
+    .st-admin__metrics,
+    .st-admin__table tbody tr,
+    .btn-st-danger-ghost { transition: none; }
+    .st-admin__table,
+    .st-admin__loading { animation: none; }
+    .st-admin__link:active,
+    .st-admin__quick:active,
+    .st-admin__quick:hover .st-admin__quick-arrow,
+    .st-admin__back:hover svg,
+    .btn-st-danger-ghost:not(:disabled):not(.disabled):active { transform: none; }
 }
 
 /* Création de comptes : cases à cocher aux couleurs du système. */
 .st-user-create .form-check-input:checked { background-color: var(--st-brand-strong); border-color: var(--st-brand-strong); }
 
 /* Rapport dans l'espace sous la navigation ; son texte reste lisible sans agrandir toute la colonne. */
-.st-admin-report__body { max-height: 50vh; overflow-y: auto; overflow-wrap: anywhere; padding-inline-end: .5rem; }
+.st-admin-report__desc { margin-top: .35rem; }
+.st-admin-report__dates { margin: .5rem 0 .9rem; font-weight: 500; }
+.st-admin-report__body { max-height: 50vh; overflow-y: auto; overflow-wrap: anywhere; padding-inline-end: .5rem; margin-top: .75rem; }
 .st-admin-report__body h3 { margin-top: 1.5rem; }
 .st-admin-report__body p { line-height: 1.6; }
-@media (min-width: 992px) {
-    .st-admin__aside { max-height: calc(100dvh - 6.5rem); overflow-y: auto; }
-}
 
 /* Lecture longue : une seule zone défilante, indépendante de la colonne admin. */
 .st-admin-report-modal .modal-content { background: var(--st-card-bg); color: var(--bs-body-color); }
