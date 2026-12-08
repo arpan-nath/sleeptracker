@@ -46,6 +46,9 @@ public static class ApiAuth
 
     public const string ReactClientId = "sleeptrack-react";
     public const string McpClientId = "sleeptrack-mcp";
+    /// <summary>App mobile React Native / Expo (#108) : client public, code + PKCE, retour par schéma d'URL.</summary>
+    public const string MobileClientId = "sleeptrack-mobile";
+    public const string MobileRedirectUri = "sleeptrack://callback";
 
     /// <summary>Chemin du client React, sous lequel il reçoit le code d'autorisation (/app/callback).</summary>
     public const string ReactBasePath = "/app/";
@@ -58,6 +61,12 @@ public sealed class IdentityServerSettings
 
     /// <summary>Origines qui servent le client React (ex. https://sleeptrack.exemple.com). Développement : Vite.</summary>
     public string[] ReactOrigins { get; set; } = ["http://localhost:5173", "http://127.0.0.1:5173"];
+
+    /// <summary>
+    /// Adresses de retour supplémentaires de l'app mobile (#108), en plus de « sleeptrack://callback » (build de l'app). Avec
+    /// Expo Go en développement : l'adresse exp://…/--/callback affichée par Metro (IdentityServer:MobileRedirectUris:0, user-secrets).
+    /// </summary>
+    public string[] MobileRedirectUris { get; set; } = [];
 
     /// <summary>Origines valides de <see cref="ReactOrigins"/> (http(s), sans chemin, identifiants ni paramètres), sans « / » final.</summary>
     public string[] ValidReactOrigins() => ReactOrigins
@@ -129,6 +138,35 @@ public static class IdentityServerConfig
             },
             // Pas de jeton de rafraîchissement : le jeton reste en mémoire et la session de l'app le renouvelle
             AllowOfflineAccess = false,
+            AccessTokenLifetime = 3600
+        };
+
+        // App mobile (#108) : même page de connexion et mêmes API que le client React. Le navigateur système ouvre la
+        // connexion, puis revient dans l'app par son schéma d'URL. Jeton de rafraîchissement à usage unique, gardé dans
+        // le stockage sécurisé du téléphone, pour ne pas redemander le mot de passe toutes les heures.
+        var mobileRedirects = settings.MobileRedirectUris.Prepend(ApiAuth.MobileRedirectUri)
+            .Select(u => u.Trim()).Where(u => u.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+        yield return new Client
+        {
+            ClientId = ApiAuth.MobileClientId,
+            ClientName = "SleepTrack (mobile)",
+            AllowedGrantTypes = GrantTypes.Code,
+            RequirePkce = true,
+            RequireClientSecret = false,
+            RequireConsent = false,
+            RedirectUris = mobileRedirects,
+            PostLogoutRedirectUris = mobileRedirects,
+            AllowedScopes =
+            {
+                IdentityServerConstants.StandardScopes.OpenId,
+                IdentityServerConstants.StandardScopes.Profile,
+                ApiAuth.ApiScope
+            },
+            AllowOfflineAccess = true,
+            RefreshTokenUsage = TokenUsage.OneTimeOnly,
+            RefreshTokenExpiration = TokenExpiration.Sliding,
+            SlidingRefreshTokenLifetime = 14 * 24 * 3600,
+            AbsoluteRefreshTokenLifetime = 30 * 24 * 3600,
             AccessTokenLifetime = 3600
         };
 

@@ -178,7 +178,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 var identityServer = builder.Configuration.GetSection(IdentityServerSettings.SectionName).Get<IdentityServerSettings>()
                      ?? new IdentityServerSettings();
 builder.Services.Configure<IdentityServerSettings>(builder.Configuration.GetSection(IdentityServerSettings.SectionName));
-builder.Services
+var identityServerBuilder = builder.Services
     .AddIdentityServer(o =>
     {
         o.UserInteraction.LoginUrl = "/Identity/Account/Login";
@@ -194,6 +194,9 @@ builder.Services
     .AddInMemoryApiResources(IdentityServerConfig.ApiResources)
     .AddInMemoryClients(IdentityServerConfig.Clients(identityServer).ToList())
     .AddAspNetIdentity<AppUser>();
+// App mobile avec Expo Go (#108) : en développement, adresse de retour exp://<poste>:<port>/--/callback acceptée
+if (builder.Environment.IsDevelopment())
+    identityServerBuilder.AddRedirectUriValidator<ExpoGoRedirectUriValidator>();
 // Les contrôleurs Razor lisent ClaimTypes.NameIdentifier : on le garde à côté de « sub » dans la session
 NameIdentifierClaimsFactory.Decorate(builder.Services);
 // AddAspNetIdentity passe les cookies en SameSite=None (session par iframe, non utilisée ici) : les navigateurs les
@@ -423,6 +426,8 @@ app.UseRouting();
 
 // Le client JavaScript de SignalR envoie le jeton dans la query string (?access_token=) pour les WebSockets
 app.Use(HubAccessToken.CopyToAuthorizationHeader);
+// App mobile : le retour de connexion vers l'app passe par une page à toucher (voir NativeAppReturn)
+app.Use(NativeAppReturn.Middleware);
 // UseIdentityServer inclut UseAuthentication
 app.UseIdentityServer();
 app.UseMiddleware<ActiveAccountMiddleware>();
