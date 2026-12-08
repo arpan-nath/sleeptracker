@@ -2,6 +2,9 @@
 // auto-application progressive (data-st-auto-filter, bouton Appliquer dans <noscript>) et réinitialisation.
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using sleeptracker.Enums;
 using sleeptracker.Models;
 using sleeptracker.Tests.Api;
@@ -81,5 +84,60 @@ public sealed class ArticlesHttpTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Contains("Conseil HTTP", html);
         Assert.DoesNotContain("Science HTTP", html);
         Assert.Matches(@"<a[^>]*class=""[^""]*btn-st-ghost[^""]*""[^>]*href=""/Articles""[^>]*>", html);
+    }
+
+    [Fact]
+    public async Task Detail_article_affiche_jaime_et_commentaires_et_permet_a_un_membre_de_commenter_et_d_aimer()
+    {
+        await SeedPublishedArticlesAsync();
+        const string password = "MotDePasse123!";
+        var email = $"article-member-{Guid.NewGuid():N}@test.local";
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = new AppUser
+            {
+                UserName = email, Email = email, Timezone = "UTC", TargetSleepHours = 8,
+                Goal = "Test", DateOfBirth = new DateOnly(2000, 1, 1)
+            };
+            Assert.True((await users.CreateAsync(user, password)).Succeeded);
+            Assert.True((await users.AddToRoleAsync(user, "User")).Succeeded);
+        }
+
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var loginPage = await client.GetStringAsync("/Identity/Account/Login");
+        var loginToken = Regex.Match(loginPage, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""").Groups[1].Value;
+        var loginRes = await client.PostAsync("/Identity/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = password,
+            ["__RequestVerificationToken"] = loginToken
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, loginRes.StatusCode);
+
+        var detailHtml = await client.GetStringAsync("/Articles/http-conseil");
+        Assert.Contains("id=\"comments\"", detailHtml);
+        Assert.Contains("data-st-like-form", detailHtml);
+
+        var token = Regex.Match(detailHtml, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""").Groups[1].Value;
+        var likeReq = new HttpRequestMessage(HttpMethod.Post, "/Articles/http-conseil/like")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token })
+        };
+        likeReq.Headers.Accept.ParseAdd("application/json");
+        var likeRes = await client.SendAsync(likeReq);
+        Assert.Equal(HttpStatusCode.OK, likeRes.StatusCode);
+        Assert.Contains("\"liked\":true", await likeRes.Content.ReadAsStringAsync());
+
+        var commentRes = await client.PostAsync("/Articles/http-conseil/comments", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["content"] = "Très bon article sur le sommeil.",
+            ["__RequestVerificationToken"] = token
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, commentRes.StatusCode);
+
+        var afterHtml = WebUtility.HtmlDecode(await client.GetStringAsync("/Articles/http-conseil"));
+        Assert.Contains("Très bon article sur le sommeil.", afterHtml);
+        Assert.DoesNotContain("@test.local", afterHtml);
     }
 }

@@ -1,6 +1,7 @@
 // ArticlesApiTests : /api/articles pour le client React (issue #86) — mêmes articles que /Articles,
 // types traduits dans la langue de la requête, 404 pour un article absent ou non publié, jeton obligatoire.
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using sleeptracker.Enums;
 using sleeptracker.Models;
@@ -115,5 +116,65 @@ public sealed class ArticlesApiTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/articles")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/articles/api-conseil")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await api.GetAsync("/api/articles/api-brouillon")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Actions_jaime_et_commentaires_exigent_un_jeton()
+    {
+        await SeedAsync();
+        using var anonymous = factory.ClientFor(null);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsync("/api/articles/api-conseil/like", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsJsonAsync("/api/articles/api-conseil/comments", new { content = "Bonjour" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.DeleteAsync("/api/articles/api-conseil/comments/1")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Jaime_article_bascule_et_remonte_dans_la_liste_et_le_detail()
+    {
+        await SeedAsync();
+        using var userA = factory.ClientFor(ApiFactory.UserA);
+        using var likeRes = await userA.PostAsync("/api/articles/api-science/like", null);
+        Assert.Equal(HttpStatusCode.OK, likeRes.StatusCode);
+        using var likeJson = JsonDocument.Parse(await likeRes.Content.ReadAsStringAsync());
+        Assert.True(likeJson.RootElement.GetProperty("liked").GetBoolean());
+        Assert.Equal(1, likeJson.RootElement.GetProperty("likeCount").GetInt32());
+
+        var detail = await GetJsonAsync("/api/articles/api-science");
+        Assert.True(detail.GetProperty("likedByCurrentUser").GetBoolean());
+        Assert.Equal(1, detail.GetProperty("likeCount").GetInt32());
+
+        using var unlikeRes = await userA.PostAsync("/api/articles/api-science/like", null);
+        Assert.Equal(HttpStatusCode.OK, unlikeRes.StatusCode);
+        using var unlikeJson = JsonDocument.Parse(await unlikeRes.Content.ReadAsStringAsync());
+        Assert.False(unlikeJson.RootElement.GetProperty("liked").GetBoolean());
+        Assert.Equal(0, unlikeJson.RootElement.GetProperty("likeCount").GetInt32());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await userA.PostAsync("/api/articles/api-brouillon/like", null)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Commentaires_article_ajout_validation_et_suppression_restreinte_a_l_auteur()
+    {
+        await SeedAsync();
+        using var userA = factory.ClientFor(ApiFactory.UserA);
+        using var userB = factory.ClientFor(ApiFactory.UserB);
+
+        // Validation 422 sur contenu vide
+        using var emptyRes = await userA.PostAsJsonAsync("/api/articles/api-conseil/comments", new { content = "   " });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, emptyRes.StatusCode);
+
+        // Création 201
+        using var createdRes = await userA.PostAsJsonAsync("/api/articles/api-conseil/comments", new { content = "Excellent conseil !" });
+        Assert.Equal(HttpStatusCode.Created, createdRes.StatusCode);
+        using var createdDoc = JsonDocument.Parse(await createdRes.Content.ReadAsStringAsync());
+        var commentId = createdDoc.RootElement.GetProperty("id").GetInt32();
+        Assert.Equal("Excellent conseil !", createdDoc.RootElement.GetProperty("content").GetString());
+        Assert.True(createdDoc.RootElement.GetProperty("canDelete").GetBoolean());
+
+        // User B ne peut pas supprimer le commentaire de User A (403)
+        Assert.Equal(HttpStatusCode.Forbidden, (await userB.DeleteAsync($"/api/articles/api-conseil/comments/{commentId}")).StatusCode);
+
+        // User A peut supprimer son propre commentaire (204)
+        Assert.Equal(HttpStatusCode.NoContent, (await userA.DeleteAsync($"/api/articles/api-conseil/comments/{commentId}")).StatusCode);
     }
 }

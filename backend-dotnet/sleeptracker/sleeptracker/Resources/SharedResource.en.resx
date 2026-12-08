@@ -2932,4 +2932,41 @@
   <data name="English description" xml:space="preserve"><value>English description</value></data>
   <data name="Spanish name" xml:space="preserve"><value>Spanish name</value></data>
   <data name="Spanish description" xml:space="preserve"><value>Spanish description</value></data>
+  <data name="This product does not exist." xml:space="preserve"><value>This product does not exist.</value></data>
+  <data name="This comment does not exist." xml:space="preserve"><value>This comment does not exist.</value></data>
+  <data name="Check your comment before posting." xml:space="preserve"><value>Check your comment before posting.</value></data>
+  <data name="Write a comment before posting." xml:space="preserve"><value>Write a comment before posting.</value></data>
+  <data name="A comment cannot exceed 2000 characters." xml:space="preserve"><value>A comment cannot exceed 2000 characters.</value></data>
+  <data name="Your comment has been posted." xml:space="preserve"><value>Your comment has been posted.</value></data>
+  <data name="Your comment has been deleted." xml:space="preserve"><value>Your comment has been deleted.</value></data>
+  <data name="Like" xml:space="preserve"><value>Like</value></data>
+  <data name="Liked" xml:space="preserve"><value>Liked</value></data>
+  <data name="Like this article" xml:space="preserve"><value>Like this article</value></data>
+  <data name="Remove like from this article" xml:space="preserve"><value>Remove like from this article</value></data>
+  <data name="Like this product" xml:space="preserve"><value>Like this product</value></data>
+  <data name="Remove like from this product" xml:space="preserve"><value>Remove like from this product</value></data>
+  <data name="{0} like" xml:space="preserve"><value>{0} like</value></data>
+  <data name="{0} likes" xml:space="preserve"><value>{0} likes</value></data>
+  <data name="Comments" xml:space="preserve"><value>Comments</value></data>
+  <data name="{0} comment" xml:space="preserve"><value>{0} comment</value></data>
+  <data name="{0} comments" xml:space="preserve"><value>{0} comments</value></data>
+  <data name="Add a comment" xml:space="preserve"><value>Add a comment</value></data>
+  <data name="Share your thoughts or experience…" xml:space="preserve"><value>Share your thoughts or experience…</value></data>
+  <data name="Post comment" xml:space="preserve"><value>Post comment</value></data>
+  <data name="Posting…" xml:space="preserve"><value>Posting…</value></data>
+  <data name="Deleting…" xml:space="preserve"><value>Deleting…</value></data>
+  <data name="Delete comment" xml:space="preserve"><value>Delete comment</value></data>
+  <data name="No comments yet. Be the first to share your thoughts." xml:space="preserve"><value>No comments yet. Be the first to share your thoughts.</value></data>
+  <data name="Log in to like this article and leave a comment." xml:space="preserve"><value>Log in to like this article and leave a comment.</value></data>
+  <data name="Log in to like articles." xml:space="preserve"><value>Log in to like articles.</value></data>
+  <data name="Log in to like products." xml:space="preserve"><value>Log in to like products.</value></data>
+  <data name="Could not update your like. Please try again." xml:space="preserve"><value>Could not update your like. Please try again.</value></data>
+  <data name="Could not post your comment. Please try again." xml:space="preserve"><value>Could not post your comment. Please try again.</value></data>
+  <data name="Could not delete this comment. Please try again." xml:space="preserve"><value>Could not delete this comment. Please try again.</value></data>
+  <data name="Moderate comments" xml:space="preserve"><value>Moderate comments</value></data>
+  <data name="Moderate comments for {0}" xml:space="preserve"><value>Moderate comments for {0}</value></data>
+  <data name="Comment deleted." xml:space="preserve"><value>Comment deleted.</value></data>
+  <data name="No comments on this article." xml:space="preserve"><value>No comments on this article.</value></data>
+  <data name="Review and remove inappropriate reader comments." xml:space="preserve"><value>Review and remove inappropriate reader comments.</value></data>
+  <data name="Comments ({0})" xml:space="preserve"><value>Comments ({0})</value></data>
 </root>

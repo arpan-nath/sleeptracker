@@ -77,7 +77,12 @@
                         : article.Status == sleeptracker.Enums.ArticleStatus.Rejected ? "st-chip--danger"
                         : article.RequiresReview || statusKey == "Scheduled" ? "st-chip--pending" : "";
                     <tr role="row">
-                        <td role="cell"><span class="st-admin__name">@article.Title</span><span class="st-admin__sub">@article.Slug</span></td>
+                        <td role="cell">
+                            <span class="st-admin__name">@article.Title</span>
+                            <span class="st-admin__sub">
+                                @article.Slug · @(article.LikeCount == 1 ? Localizer["{0} like", article.LikeCount] : Localizer["{0} likes", article.LikeCount]) · @(article.CommentCount == 1 ? Localizer["{0} comment", article.CommentCount] : Localizer["{0} comments", article.CommentCount])
+                            </span>
+                        </td>
                         <td role="cell"><span class="visually-hidden">@Localizer["Status"]: </span><span class="st-chip @chip"><span class="st-chip__dot" aria-hidden="true"></span>@Localizer[statusKey]</span></td>
                         <td role="cell">
                             @if (article.PublishedAt is { } publication)
@@ -88,6 +93,7 @@
                         <td role="cell" class="st-admin__cell-actions">
                             <div class="st-admin__row-actions">
                                 <a class="btn btn-st-ghost" asp-action="@(article.RequiresReview ? "Review" : "Edit")" asp-route-id="@article.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer[article.RequiresReview ? "Review {0}" : "Edit {0}", article.Title]">@Localizer[article.RequiresReview ? "Review article" : "Edit"]</a>
+                                <a class="btn btn-st-ghost" asp-action="Comments" asp-route-id="@article.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]" aria-label="@Localizer["Moderate comments for {0}", article.Title]">@Localizer["Comments ({0})", article.CommentCount]</a>
                                 @if (!article.RequiresReview || published)
                                 {
                                     <form method="post" asp-action="@(published ? "Unpublish" : "Publish")" asp-route-id="@article.Id" asp-route-returnUrl="@ViewData["AdminListReturnUrl"]">

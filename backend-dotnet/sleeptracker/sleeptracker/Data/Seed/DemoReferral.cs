@@ -28,7 +28,7 @@ public static class DemoReferral
         var now = time.GetUtcNow().UtcDateTime;
         var friend = await EnsureFriendAccountAsync(userManager, context, now, cancellationToken);
 
-        await DemoCredits.SeedAsync(context, friend.Id);
+        await DemoCredits.SeedAsync(context, friend.Id, time);
 
         var today = await userClock.GetTodayAsync(friend.Id, cancellationToken);
         var zone = string.IsNullOrWhiteSpace(friend.Timezone) ? DefaultTimeZone : friend.Timezone;

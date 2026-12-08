@@ -10,7 +10,7 @@ namespace sleeptracker.Data.Seed;
 
 public static class DemoCredits
 {
-    public static async Task SeedAsync(ApplicationDbContext context, string userId)
+    public static async Task SeedAsync(ApplicationDbContext context, string userId, TimeProvider? time = null)
     {
         if (await context.CreditTransactions.AnyAsync(t => t.UserId == userId)) return;
 
@@ -18,7 +18,7 @@ public static class DemoCredits
         {
             UserId = userId, Type = CreditTransactionType.FreeGrant,
             Amount = RegistrationRules.FreeCredits, Balance = RegistrationRules.FreeCredits,
-            ReferenceId = RegistrationRules.FreeCreditsReference, CreatedAt = DateTime.UtcNow
+            ReferenceId = RegistrationRules.FreeCreditsReference, CreatedAt = (time ?? TimeProvider.System).GetUtcNow().UtcDateTime
         });
         await context.SaveChangesAsync();
     }

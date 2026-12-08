@@ -158,4 +158,85 @@ public sealed class ArticleServiceTests : IDisposable
         Assert.Equal(["un", "<script>alert(1)</script>"], blocks[2].Items);
         Assert.Empty(ArticleBodyParser.Parse("   "));
     }
+
+    [Fact]
+    public async Task ToggleLike_bascule_le_jaime_et_refuse_brouillon_ou_inconnu()
+    {
+        var first = await With(s => s.ToggleLikeAsync("a-conseil", "author"));
+        Assert.NotNull(first);
+        Assert.True(first.Liked);
+        Assert.Equal(1, first.LikeCount);
+
+        var detail = await With(s => s.GetBySlugAsync("a-conseil", default, "author"));
+        Assert.NotNull(detail);
+        Assert.True(detail.LikedByCurrentUser);
+        Assert.Equal(1, detail.LikeCount);
+
+        var list = await With(s => s.GetListAsync(null, null, default, "author"));
+        var summary = Assert.Single(list.Articles, a => a.Slug == "a-conseil");
+        Assert.True(summary.LikedByCurrentUser);
+        Assert.Equal(1, summary.LikeCount);
+
+        var second = await With(s => s.ToggleLikeAsync("a-conseil", "author"));
+        Assert.NotNull(second);
+        Assert.False(second.Liked);
+        Assert.Equal(0, second.LikeCount);
+
+        Assert.Null(await With(s => s.ToggleLikeAsync("e-brouillon", "author")));
+        Assert.Null(await With(s => s.ToggleLikeAsync("d-futur", "author")));
+        Assert.Null(await With(s => s.ToggleLikeAsync("inconnu", "author")));
+    }
+
+    [Fact]
+    public async Task Commentaires_creation_validation_format_auteur_et_suppression()
+    {
+        await using (var db = NewDb())
+        {
+            db.Users.Add(new AppUser
+            {
+                Id = "reader", UserName = "sophie.martin@example.com", Email = "sophie.martin@example.com",
+                Timezone = "UTC", TargetSleepHours = 8, Goal = "", DateOfBirth = new DateOnly(2000, 1, 1)
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var empty = await With(s => s.AddCommentAsync("a-conseil", "reader", "   "));
+        Assert.Equal(ArticleCommentSaveStatus.InvalidInput, empty.Status);
+        Assert.Single(empty.ValidationErrors, e => e.Code == "required");
+
+        var tooLong = await With(s => s.AddCommentAsync("a-conseil", "reader", new string('a', ArticleService.MaxCommentLength + 1)));
+        Assert.Equal(ArticleCommentSaveStatus.InvalidInput, tooLong.Status);
+        Assert.Single(tooLong.ValidationErrors, e => e.Code == "too_long");
+
+        var draft = await With(s => s.AddCommentAsync("e-brouillon", "reader", "Bonjour"));
+        Assert.Equal(ArticleCommentSaveStatus.NotFound, draft.Status);
+
+        var created = await With(s => s.AddCommentAsync("a-conseil", "reader", "  Très utile pour ma routine.  "));
+        Assert.Equal(ArticleCommentSaveStatus.Created, created.Status);
+        Assert.NotNull(created.Comment);
+        Assert.Equal("Sophie Martin", created.Comment.AuthorName);
+        Assert.DoesNotContain("@", created.Comment.AuthorName);
+        Assert.Equal("Très utile pour ma routine.", created.Comment.Content);
+        Assert.True(created.Comment.CanDelete);
+
+        // Un autre utilisateur voit le commentaire sans pouvoir le supprimer
+        var detailForOther = await With(s => s.GetBySlugAsync("a-conseil", default, "author"));
+        var listed = Assert.Single(detailForOther!.CommentList);
+        Assert.False(listed.CanDelete);
+
+        Assert.Equal(ArticleCommentDeleteStatus.Forbidden,
+            await With(s => s.DeleteCommentAsync("a-conseil", created.Comment.Id, "author")));
+
+        // L'auteur peut supprimer son commentaire
+        Assert.Equal(ArticleCommentDeleteStatus.Deleted,
+            await With(s => s.DeleteCommentAsync("a-conseil", created.Comment.Id, "reader")));
+
+        var afterDelete = await With(s => s.GetBySlugAsync("a-conseil", default, "reader"));
+        Assert.Empty(afterDelete!.CommentList);
+
+        // Un modérateur autorisé peut supprimer le commentaire d'un autre utilisateur
+        var second = await With(s => s.AddCommentAsync("a-conseil", "reader", "Second commentaire"));
+        Assert.Equal(ArticleCommentDeleteStatus.Deleted,
+            await With(s => s.DeleteCommentAsync("a-conseil", second.Comment!.Id, "author", canModerate: true)));
+    }
 }

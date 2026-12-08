@@ -123,6 +123,9 @@ public sealed partial class UiSidebarAndButtonsTests(ApiFactory factory) : IClas
     [Theory]
     [InlineData("backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/account.css")]
     [InlineData("backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/admin.css")]
+    [InlineData("backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/articles.css")]
+    [InlineData("backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/equipment.css")]
+    [InlineData("backend-dotnet/sleeptracker/sleeptracker/wwwroot/css/pages/admin-articles.css")]
     public void Feuilles_de_page_n_ont_ni_root_ni_couleur_en_dur(string relativePath)
     {
         var css = StripComments(ReadRepoFile(relativePath));

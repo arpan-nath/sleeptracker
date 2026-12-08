@@ -1,6 +1,7 @@
-import { publicApiFetch } from './apiFetch'
+import { apiFetch, optionalAuthApiFetch } from './apiFetch'
 
 export type EquipmentCategory = { id: number; name: string }
+export type EquipmentLikeStatus = { liked: boolean; likeCount: number }
 export type EquipmentItem = {
   id: number
   name: string
@@ -9,6 +10,8 @@ export type EquipmentItem = {
   category: EquipmentCategory
   // Langue réelle du nom et de la description : le français de repli garde son attribut lang (#96)
   language: string
+  likeCount: number
+  likedByCurrentUser: boolean
 }
 export type EquipmentList = {
   items: EquipmentItem[]
@@ -20,7 +23,13 @@ export function getEquipment(categoryIds: number[], lang: string): Promise<Equip
   const query = new URLSearchParams()
   categoryIds.forEach((id) => query.append('categoryIds', String(id)))
   query.set('lang', lang)
-  return publicApiFetch<EquipmentList>('/api/equipment?' + query.toString(), {
+  return optionalAuthApiFetch<EquipmentList>('/api/equipment?' + query.toString(), {
     headers: { 'Accept-Language': lang },
+  })
+}
+
+export function toggleEquipmentLike(id: number): Promise<EquipmentLikeStatus> {
+  return apiFetch<EquipmentLikeStatus>(`/api/equipment/${id}/like`, {
+    method: 'POST',
   })
 }

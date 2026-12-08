@@ -46,6 +46,12 @@ public static class DatabaseSeeder
         await DemoEquipment.SeedAsync(context);
         // Jeu manuel déjà en base (--seed-manual-test-data) : complète ses images manquantes, sans en écraser aucune
         await ManualTestData.FillMissingImagesAsync(context);
+
+        if (await userManager.FindByEmailAsync(DemoEmail) is { } demoForEngagement)
+        {
+            var friend = await userManager.FindByEmailAsync(DemoReferral.FriendEmail);
+            await DemoEngagement.SeedAsync(context, demoForEngagement.Id, friend?.Id);
+        }
     }
 
     /// <summary>Rôles de l'app : « User » est donné à chaque inscription, les autres à l'administration.</summary>

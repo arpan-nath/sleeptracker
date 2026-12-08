@@ -103,6 +103,23 @@ public sealed class AdminArticlesController(IAdminArticleService articles, IWrit
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet("{id:int}/comments")]
+    public async Task<IActionResult> Comments(int id, CancellationToken ct)
+    {
+        var model = await articles.GetCommentsAsync(id, ct);
+        return model is null ? NotFound() : View(model);
+    }
+
+    [HttpPost("{id:int}/comments/{commentId:int}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteComment(int id, int commentId, CancellationToken ct)
+    {
+        if (!await articles.DeleteCommentAsync(id, commentId, ct, User.FindFirstValue(ClaimTypes.NameIdentifier)))
+            return NotFound();
+        TempData["AdminArticleCommentStatus"] = "Comment deleted.";
+        return RedirectToAction(nameof(Comments), new { id });
+    }
+
     [HttpGet("{id:int}/review")]
     public async Task<IActionResult> Review(int id, CancellationToken ct)
     {

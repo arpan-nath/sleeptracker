@@ -13,4 +13,6 @@ public interface IAdminArticleService
     Task<SaveResult<ArticleSaveStatus>> SaveAsync(string authorUserId, SaveArticleCommand command, CancellationToken cancellationToken = default);
     Task<bool> SetPublishedAsync(int id, bool published, CancellationToken cancellationToken = default, string? actorId = null);
     Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default, string? actorId = null);
+    Task<AdminArticleCommentsDto?> GetCommentsAsync(int articleId, CancellationToken cancellationToken = default);
+    Task<bool> DeleteCommentAsync(int articleId, int commentId, CancellationToken cancellationToken = default, string? actorId = null);
 }

@@ -145,4 +145,49 @@ public sealed class EquipmentServiceTests : IDisposable
         Assert.Null(unknown.CategoryId);
         Assert.Equal(4, unknown.Items.Count);
     }
+
+    [Fact]
+    public async Task ToggleLike_bascule_le_jaime_et_ignore_produit_inconnu_ou_masque()
+    {
+        int itemId;
+        int unsafeId;
+        await using (var db = NewDb())
+        {
+            db.Users.Add(new AppUser
+            {
+                Id = "reader", UserName = "reader@test", Email = "reader@test", Timezone = "UTC",
+                TargetSleepHours = 8, Goal = "", DateOfBirth = new DateOnly(2000, 1, 1)
+            });
+            var unsafeItem = new Models.Equipment
+            {
+                Name = "LienInvalide", CategoryId = 1, DisplayOrder = 99, Description = "x", AffiliateUrl = "javascript:alert(1)"
+            };
+            db.Equipment.Add(unsafeItem);
+            await db.SaveChangesAsync();
+            itemId = db.Equipment.Single(e => e.Name == "A").Id;
+            unsafeId = unsafeItem.Id;
+        }
+
+        await using (var db = NewDb())
+        {
+            var service = new EquipmentService(db, NullLogger<EquipmentService>.Instance);
+            var liked = await service.ToggleLikeAsync(itemId, "reader");
+            Assert.NotNull(liked);
+            Assert.True(liked.Liked);
+            Assert.Equal(1, liked.LikeCount);
+
+            var list = await service.GetListAsync(null, default, "reader");
+            var item = Assert.Single(list.Items, i => i.Id == itemId);
+            Assert.True(item.LikedByCurrentUser);
+            Assert.Equal(1, item.LikeCount);
+
+            var unliked = await service.ToggleLikeAsync(itemId, "reader");
+            Assert.NotNull(unliked);
+            Assert.False(unliked.Liked);
+            Assert.Equal(0, unliked.LikeCount);
+
+            Assert.Null(await service.ToggleLikeAsync(unsafeId, "reader"));
+            Assert.Null(await service.ToggleLikeAsync(999999, "reader"));
+        }
+    }
 }

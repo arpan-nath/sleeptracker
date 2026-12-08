@@ -31,3 +31,25 @@
 .st-article-admin .st-admin__head > div { min-width: 0; }
 .st-article-admin .st-admin__head .btn { display: inline-flex; align-items: center; flex: 0 0 auto; }
 .st-article-admin .st-admin__intro { max-width: none; }
+
+.st-admin-comments__summary {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    margin: 0 0 1.25rem;
+}
+.st-admin-comments__list { display: grid; gap: 1rem; margin: 0; }
+.st-admin-comments__item {
+    display: grid; gap: .75rem;
+    padding: var(--st-card-pad);
+    background: var(--st-card-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--st-card-radius);
+    box-shadow: var(--st-card-shadow);
+}
+.st-admin-comments__head {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1rem;
+}
+.st-admin-comments__meta { display: grid; gap: 2px; min-width: 0; }
+.st-admin-comments__author { font-weight: 600; color: var(--bs-body-color); overflow-wrap: anywhere; }
+.st-admin-comments__sub { font-size: .875rem; color: var(--st-muted); overflow-wrap: anywhere; }
+.st-admin-comments__body { margin: 0; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.st-admin-comments__form { margin: 0; }
