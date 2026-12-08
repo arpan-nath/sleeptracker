@@ -23,9 +23,11 @@
 :is(.st-audit, .st-stats) [aria-invalid="true"] { border-color: var(--bs-danger-text-emphasis); }
 .st-stats__chart { position: relative; height: 18rem; }
 .st-stats__scroll { max-height: 28rem; overflow: auto; margin-top: .75rem; }
+.st-admin__card > .st-stats__scroll { margin-top: 0; }
 .st-stats__scroll:focus-visible { outline: 2px solid var(--st-brand-strong); outline-offset: 2px; }
 .st-stats__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-family: var(--st-font); }
-.st-stats__table th, .st-stats__table td { padding: .75rem; border-bottom: 1px solid var(--st-control-border); text-align: end; }
+.st-stats__table th, .st-stats__table td { padding: .75rem 1rem; border-bottom: 1px solid var(--st-control-border); text-align: end; }
+.st-stats__table tbody tr:last-child th, .st-stats__table tbody tr:last-child td { border-bottom: 0; }
 .st-stats__table th:first-child { text-align: start; white-space: nowrap; }
 .st-stats__table thead { background: var(--st-soft); }
 .st-stats__articles { padding-inline-start: 1.5rem; }
@@ -58,6 +60,7 @@
     .st-audit__table .st-audit__link { min-width: 7rem; }
     .st-audit__table .st-audit__details { min-width: 6rem; }
     .st-audit__table .st-admin__sub { overflow-wrap: break-word; }
+    .st-audit__table .st-chip { font-size: .75rem; padding: .15rem .5rem; line-height: 1.35; }
 }
 /* Sous 1280 px : même empilement que le tableau admin sur téléphone (admin.css), étendu aux tablettes et petits portables. */
 @media (max-width: 1279.98px) {
@@ -72,13 +75,11 @@
     .st-audit__table .st-admin__mlabel { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
 }
 .st-admin__shortcuts { margin-bottom: 1.5rem; }
-.st-admin__shortcuts .st-admin__quick { padding: .875rem 1rem; }
-.st-admin__shortcuts .st-admin__quick-count { font-size: 1.5rem; }
-.st-admin__shortcuts .st-admin__quick-meta { display: none; }
-.st-admin__shortcuts .st-admin__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 1200px) {
-    .st-admin__shortcuts .st-admin__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
+.st-admin__shortcuts .st-admin__quick { padding: 1rem 1.15rem; }
+.st-admin__shortcuts .st-admin__quick-count { font-size: 1.65rem; }
+.st-admin__shortcuts .st-admin__quick-arrow { flex: none; color: var(--st-subtle); transition: transform .15s ease, color .15s ease; }
+.st-admin__shortcuts .st-admin__quick:hover .st-admin__quick-arrow { color: var(--bs-link-color); transform: translateX(3px); }
+.st-admin__shortcuts .st-admin__grid { grid-template-columns: repeat(auto-fit, minmax(min(13.5rem, 100%), 1fr)); }
 
 /* Recherche sur sa propre ligne, avec une largeur de formulaire plutôt que toute la carte.
    Spécificité 0,2,0 : l'emporte sur « .st-admin__search { flex: 1 1 16rem } » d'admin.css (0,1,0) quel que soit l'ordre
@@ -108,10 +109,14 @@
 
 /* Les choix gardent leur largeur lors de l'activation ou de l'effacement des filtres. */
 .st-audit__filter-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; width: 100%; }
-.st-audit__filter-field { min-width: 0; }
-.st-audit__filter-field .form-select { width: 100%; }
+.st-audit__filter-field { min-width: 0; display: flex; flex-direction: column; }
+.st-audit__filter-field .form-select,
+.st-audit__filter-field .form-control { flex: 0 0 auto; width: 100%; margin-top: auto; }
 .st-audit__filter-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; padding-top: .5rem; }
 .st-audit__filter-footer .btn { margin-inline-start: auto; }
 @media (min-width: 768px) {
     .st-audit__filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+    .st-audit__filter-grid--selects { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 }

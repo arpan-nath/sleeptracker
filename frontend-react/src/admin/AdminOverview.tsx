@@ -75,7 +75,13 @@ export default function AdminOverview() {
           <div className="st-admin__grid">
             {quick.map((item) => (
               <a key={item.key} className="st-admin__quick" href={item.href} onClick={['articles', 'equipment', 'suspended', 'applications'].includes(item.key) ? e => followLink(e, item.href) : undefined}>
-                <span className="st-admin__quick-head">{t(item.head)}</span>{' '}
+                <span className="st-admin__quick-head">
+                  <span>{t(item.head)}</span>
+                  <svg className="st-admin__quick-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                </span>{' '}
                 <span className="st-admin__quick-count">{count(lang, item.value)}</span>{' '}
                 <span className="st-admin__quick-meta">{item.meta}</span>
               </a>
