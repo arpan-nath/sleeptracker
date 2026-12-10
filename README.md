@@ -1,12 +1,26 @@
 # SleepTracker
 
-SleepTracker est une application web de suivi du sommeil développée dans le cadre d’un projet de session en Techniques de l’informatique au Cégep de Rosemont.
+SleepTracker (nom d’interface **SleepTrack**) est une application web de suivi du sommeil développée en équipe dans le cadre d’un projet de session en Techniques de l’informatique au Collège de Rosemont. Le dépôt d’origine est hébergé sur le GitLab de l’école ; cette copie publique sur GitHub en conserve l’historique des commits et des branches.
+
+> *SleepTracker is a team-built sleep-tracking web app (ASP.NET Core, React, SQL Server) from Collège de Rosemont, Techniques de l’informatique.*
 
 L’application permet à un utilisateur de consigner ses données de sommeil et certaines habitudes de vie, de consulter son historique, d’obtenir un score de sommeil, de visualiser des tendances et de générer des rapports détaillés.
 
 Le projet comprend également un système de crédits, une section d’articles, une section de matériel lié au sommeil, plusieurs rôles administratifs et des fonctionnalités de journalisation.
 
 ---
+
+## Fonctionnalités
+
+- **Suivi du sommeil et des habitudes** : saisie des nuits (dont une saisie express « comme hier »), enregistrement d’habitudes de vie, historique.
+- **Score de sommeil et tableau de bord** : Score de Sommeil selon un barème documenté ([barème v0](documentation/scoring/hypotheses-v0.md)), tendances, série de saisie et défis de régularité, expériences personnelles (comparaison avant / pendant).
+- **Rapports** : rapports détaillés générés en arrière-plan et exportés en PDF (QuestPDF), avec aperçu et envoi par courriel ; liens entre habitudes et score et recommandations formulés par une IA locale (Ollama), avec texte de repli sans IA.
+- **Crédits et paiements** : achat de crédits via Stripe (mode test) pour les rapports premium, parrainage.
+- **Contenu** : articles (rédigés par des rédacteurs vérifiés, sur candidature) et matériel lié au sommeil.
+- **Compte** : profil, mot de passe, double authentification, export et suppression des données ; interface en français, anglais et espagnol.
+- **Administration** : gestion des utilisateurs, des rôles administratifs, du contenu, journal d’audit et synthèse IA.
+- **Assistance** : demandes de support en temps réel (SignalR), aussi dans une app mobile Expo / React Native.
+- **Deux interfaces web** sur le même backend : pages Razor (ASP.NET Core MVC) et client React.
 
 ## Objectifs du projet
 
@@ -37,6 +51,7 @@ Le projet comprend également plusieurs fonctionnalités administratives pour la
 - React
 - TypeScript
 - Vite
+- React Native / Expo (app mobile, `mobile-expo/`)
 
 ## Backend
 
@@ -79,6 +94,8 @@ project_sleeptracker/
 │   ├── sleeptracker.Tests/            tests xUnit (unitaires, intégration, architecture)
 │   └── Dockerfile                     image de déploiement
 ├── frontend-react/                    client React complet (Vite, servi sous /app/)
+├── mobile-expo/                       app mobile React Native / Expo (demandes d’assistance)
+├── deploy/                            déploiement sur un VPS : Docker Compose, Caddy, script et job GitLab CI
 ├── documentation/                     cahier des charges, UML, maquettes, templates HTML et guides
 ├── docker-compose.yml                 SQL Server et Mailpit pour le développement
 ├── .gitlab-ci.yml                     build et tests .NET, lint et build React, SAST, secrets, bundle de migrations
@@ -151,3 +168,15 @@ Les références fonctionnelles restent le [cahier des charges](documentation/ca
 - Le pipeline (build Release et tests .NET, lint et build du client React, SAST, détection de secrets, bundle de migrations) doit être vert avant la fusion. Le job React (`frontend_build`) ne tourne que si `frontend-react/`, les `.resx`, `wwwroot/css` ou `.gitlab-ci.yml` changent.
 - Aucun secret dans le dépôt : user-secrets en local, variables d’environnement en déploiement.
 - Les règles d’interface (tokens, accessibilité, thème, skill impeccable) sont dans `CLAUDE.md` et `AGENTS.md`.
+
+---
+
+# Équipe
+
+Projet d’équipe réalisé en Techniques de l’informatique au Collège de Rosemont, à l’origine sur le GitLab de l’école.
+
+- Arpan Nath
+- David Champagne
+- Timothy Chatelier
+- Marc-Hernest Pierre-Louis
+- Dini Ahamada (membre du projet GitLab)
